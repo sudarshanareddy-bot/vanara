@@ -3,6 +3,7 @@ extends SliceExtra
 ##   bowls: {"id", "at": [x, z], "up": metres above the ground, "look": beacon | hearth | brush | pyre, "secs": how long it burns
 ##          (0: for good), "lit", "great": only a line or a great fire can light it (a beacon is), "dries": [line id, ...]}
 ##   lines: {"id", "to": bowl id, "way": [[x, z, metres above ground or water], ...] from the hand to the bowl, "wet": [from, to] in metres}
+##   out:   bowls that must all be dark instead (false fires); "grows": {"to": 2, "when": [facts]}: from then on the power is a step farther
 ##   all:   bowls that must burn at the same moment; then this extra is done and "opens" hears of it.
 ## Step 1: he lights a line, and the fire runs along it. Step 2: he points at a burning fire and it comes home into his
 ## mace; the place goes dark, and the next throw is a great one. Step 3: the held click sets a ring of light round him.
@@ -48,7 +49,7 @@ var _told := {}
 
 
 func first() -> Dictionary:
-	return {"bowls": [], "lines": [], "all": [], "holds": 1.0}
+	return {"bowls": [], "lines": [], "all": [], "out": [], "grows": {}, "holds": 1.0}
 
 
 func keeps_clear(x: float, z: float) -> bool:
@@ -506,7 +507,17 @@ func own_held(h: SliceHero) -> void:
 # ------------------------------------------------------------------ every frame
 func tick(dt: float) -> void:
 	if Engine.get_process_frames() % 20 == 0 and lv.gifts is SlicePowers and lv.gifts.ways.get("agni") != self and _far() < lv.gifts.ways.agni._far():
+		var was: SliceExtra = lv.gifts.ways.agni
+		if held.is_empty() and not was.held.is_empty(): # the flame in his mace goes with him from place to place
+			held = was.held
+			_fx = was._fx
+			_flame = was._flame
+			was.held = {}
+			was._fx = null
+			was._flame = null
 		lv.gifts.ways["agni"] = self # several fire places in one level: the nearest answers him
+	if not d.grows.is_empty() and lv.gifts is SlicePowers and step() < int(d.grows.to) and lv.story.holds(d.grows.when):
+		lv.gifts.grow("agni", int(d.grows.to))
 	for l in lines.values():
 		_run(l, dt)
 	for b in bowls.values():
@@ -531,10 +542,26 @@ func tick(dt: float) -> void:
 		ring.t += dt
 		if ring.t > RING_SECS:
 			ring = {}
+	if not on and not d.out.is_empty() and not d.out.any(burning):
+		finish()
 	if not on and not d.all.is_empty() and d.all.all(burning):
 		finish()
 		for id in d.all: # they have done it: now they burn on
 			bowls[id].t = 0.0
+
+
+## Where the sign hovers: over a false fire that still burns, or over the end of the first rope whose bowl is dark.
+func sign_at() -> Vector3:
+	for id_ in d.out:
+		if burning(id_):
+			return top(bowls[id_])
+	for id_ in d.all:
+		if not burning(id_):
+			for l in lines.values():
+				if l.d.to == id_:
+					return l.pts[0]
+			return top(bowls[id_])
+	return super()
 
 
 func _arrived(f: Dictionary) -> void:
@@ -632,8 +659,19 @@ func robot(w: Object, m: SliceTask) -> bool:
 		lv.gifts.use(h)
 		lv.gifts.aim.fixed = Vector3.INF
 		await w.t._frames(50)
+	for id_ in d.out: # a false fire is called home, and thrown where it harms nobody
+		if burning(id_):
+			await w._go(top(bowls[id_]) + Vector3(-4.0, 0, 0), 2.5)
+			await fire.call(top(bowls[id_]))
+			for i in 60: # until the flame has come to him
+				if not held.is_empty():
+					break
+				await w.t._frames(5)
+			await w.t._frames(20)
+			await fire.call(top(bowls[id_]) + Vector3(18.0, -2.0, 0))
+			await w.t._frames(30)
 	for turn in 3:
-		if on:
+		if on or d.all.is_empty():
 			break
 		for l in lines.values(): # dry first
 			for b in bowls.values():
@@ -659,10 +697,18 @@ func robot(w: Object, m: SliceTask) -> bool:
 			for id_ in d.all:
 				if lines.values().any(func(l): return l.d.to == id_):
 					continue
+				for b in bowls.values(): # nothing burns that he could take: he lights the driftwood again
+					if not b.d.great and not b.burns and held.is_empty():
+						await w._go(b.n.position + Vector3(-3.5, 0, 0), 1.5)
+						await fire.call(top(b))
+						await w.t._frames(40)
 				for b in bowls.values():
 					if b.burns and not b.id in d.all and held.is_empty():
 						await fire.call(top(b))
-						await w.t._frames(60)
+						for i in 60:
+							if not held.is_empty():
+								break
+							await w.t._frames(5)
 				await fire.call(top(bowls[id_]))
 		for i in 260:
 			if on:
@@ -686,3 +732,5 @@ func recall(m: Dictionary) -> void:
 	if on:
 		for id in d.all:
 			_light(bowls[id], true)
+		for id in d.out:
+			_dark(bowls[id])

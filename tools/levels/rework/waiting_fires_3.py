@@ -74,7 +74,7 @@ d = {
               scene("gone", "The Way Home", "To the harbour", [0, 0], {"hanuman": {"look": "hanuman", "double": True, "at": [3, 10.0, 97], "face": [3, 0, 140]}, "fire": {"look": "thing:tail_fire", "at": [0, -9, 0]}}, gone, after="run", r=140)],
     "ending": {"after": "gone"},
 }
-story = {"cast": {}, "talks": [], "barks": [
+story = {"cast": {}, "talks": [], "earned": [{"card": "coolassnow", "when": ["done:run"]}], "barks": [
     {"id": "lead", "who": "hanuman", "when": ["done:cool"], "says": "You wanted to show them my tail. Then let them see it."},
 ]}
 write(d, story)

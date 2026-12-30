@@ -150,6 +150,7 @@ d = {
 }
 story = {
     "cast": {}, "talks": [],
+    "earned": [{"card": "simshapa", "when": ["done:tales"]}, {"card": "tokenring", "when": ["done:ring"]}, {"card": "shestays", "when": ["done:stays"]}],
     "barks": [{"id": "roofs", "who": "hanuman", "when": [], "says": "I have looked in every house. She is in none of them. There is one more wall."},
               {"id": "garden", "who": "hanuman", "when": ["done:wall"], "says": "Red flowers, and women asleep in the grass. I must stay in the trees."}],
 }

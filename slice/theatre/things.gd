@@ -4,7 +4,7 @@ extends RefCounted
 ##   golden_bundle (Sita's scarf with the knot tied)   plate (Sugriva's, covered; plate_open: rice on it; lid)   campfire   seat_log
 ##   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
-##   clay_lamp (without its flame) and flame ("lies": it bows down)   blade (one blade of grass, lying)   tail_fire (the burning end of Hanuman's tail)   ring (Rama's, with his name cut in the seal)   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
+##   clay_lamp (without its flame) and flame ("lies": it bows down)   blade (one blade of grass, lying)   wild_fire (a creeping fire)   tail_fire (the burning end of Hanuman's tail)   ring (Rama's, with his name cut in the seal)   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ## In a scene's cast: {"look": "thing:garland"}.
 
 const GOLD := Color(0.95, 0.66, 0.20)
@@ -40,6 +40,10 @@ static func make(kind: String) -> Node3D:
 			l.omni_range = 4.0
 			l.position.y = 0.3
 			n.add_child(l)
+		"wild_fire": # burning wreckage that creeps over the sand; "grow" lets it bow down or rise
+			n.add_child(SliceFx.fire(1.25, true))
+			n.add_child(SliceFx.fire(0.8, false))
+			n.get_child(1).position = Vector3(0.15, 0, 0.8)
 		"tail_fire": n.add_child(SliceFx.fire(0.55, true))
 		"splinter": _splinter(n)
 		"plate": _plate(n, true)

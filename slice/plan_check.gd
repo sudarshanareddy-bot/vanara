@@ -20,7 +20,7 @@ func _tell(bad: bool, says: String, at: Variant = null) -> void:
 
 
 func _on_land(p: Array) -> bool:
-	return lv.world.rim(p[0], p[1]) < -1.0
+	return lv.world.rim(p[0], p[1]) < -1.0 or lv.extras.any(func(x): return x.has_method("carries") and x.carries(p[0], p[1])) # or on rock that an extra has laid into the sea
 
 
 ## Can somebody stand here, and walk here from the start?

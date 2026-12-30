@@ -1,6 +1,26 @@
 {
  "cast": {},
  "talks": [],
+ "earned": [
+  {
+   "card": "simshapa",
+   "when": [
+    "done:tales"
+   ]
+  },
+  {
+   "card": "tokenring",
+   "when": [
+    "done:ring"
+   ]
+  },
+  {
+   "card": "shestays",
+   "when": [
+    "done:stays"
+   ]
+  }
+ ],
  "barks": [
   {
    "id": "roofs",

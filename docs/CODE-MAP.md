@@ -239,7 +239,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `burning_tail.gd` 6: Hanuman runs over the roofs of Lanka with his tail on fire (The Waiting Fires).
 - `find.gd` 4: Something worth finding off the road.
 - `fire_climb.gd` 8: A fire that climbs behind him.
-- `fires.gd` 24: Agni's fire as it grows through chapter 7.
+- `fires.gd` 26: Agni's fire as it grows through chapter 7.
 - `flag.gd` 1: A name for "this has been done": another extra of the same level calls finish() on it, and a step "solve" ...
 - `gate_tower.gd` 8: The front of a temple gate, climbed from ledge to ledge, seen from the side view.
 - `gatekeepers.gd` 5: An envoy goes up a street between the king's guards.
@@ -247,6 +247,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `grove_watch.gd` 8: The night watch in Sita's grove (The Waiting Fires): women with lamps walk between the trees, others sleep in ...
 - `mason.gd` 11: Cuts stone, bronze and wood into ornate Indian shapes for the extras of a level: carved pillars, cornices, ...
 - `pilgrim_steps.gd` 4: An old processional stair: worn slabs laid up a slope, each a little higher than the ground, with a carved ...
+- `reef.gd` 2: Flat rock that the ebb has laid bare, out from the shore into the sea: one can walk on it.
 - `roofs.gd` 17: Roofs of a city that are a way of their own, high above the streets.
 - `shadows.gd` 6: Shadows that something in the sea reaches for (The Stolen Shadows).
 - `sky_towers.gd` 28: The Serpent Towers: round towers above a sea of clouds, and what lives on them.

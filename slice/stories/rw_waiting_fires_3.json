@@ -1,6 +1,14 @@
 {
  "cast": {},
  "talks": [],
+ "earned": [
+  {
+   "card": "coolassnow",
+   "when": [
+    "done:run"
+   ]
+  }
+ ],
  "barks": [
   {
    "id": "lead",

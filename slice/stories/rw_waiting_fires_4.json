@@ -1,0 +1,68 @@
+{
+ "about": "The Waiting Fires, midnight on the shore",
+ "cast": {
+  "nila": [
+   {
+    "when": [
+     "!done:sun"
+    ],
+    "at": [
+     16.6,
+     61.9
+    ],
+    "yaw": 90
+   },
+   {
+    "when": [
+     "done:dark"
+    ],
+    "at": [
+     10,
+     171
+    ],
+    "yaw": 90
+   }
+  ],
+  "laghu": [
+   {
+    "when": [
+     "!done:sun"
+    ],
+    "at": [
+     18.4,
+     60.5
+    ],
+    "yaw": 90
+   }
+  ]
+ },
+ "talks": [],
+ "barks": [
+  {
+   "id": "wreck",
+   "who": "laghu",
+   "when": [
+    "done:sun",
+    "entered:huts"
+   ],
+   "says": "Those aren't our fires! He'll fly straight onto the rocks!"
+  },
+  {
+   "id": "cut",
+   "who": "laghu",
+   "when": [
+    "entered:beacons",
+    "done:dark"
+   ],
+   "says": "They've cut the third rope! How do we get a fire out there now?"
+  }
+ ],
+ "earned": [
+  {
+   "card": "threefires",
+   "when": [
+    "done:beacons"
+   ]
+  }
+ ]
+}
