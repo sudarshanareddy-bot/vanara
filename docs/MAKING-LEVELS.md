@@ -388,6 +388,14 @@ Rules for every level. `tools/check.sh camera:<level id>` plays the level with t
 
 "Calm camera" (settings, Comfort; on unless the player turns it off; `SliceViews.calm`) adds: no shake at all, no leaning in for a finisher, flights a quarter slower, the usual camera tilts at most 32 degrees a second for a cliff (34 for the picture as a whole, `level.gd _calm_aim`: in a leap he may slip from the middle for a moment), talks and lookouts give the picture back slowly. A boss's entrance and last blow have cameras of their own; there the check allows single cuts, but no swing and no two jumps within half a second.
 
+### Nothing hides him, and the player's own small turn (Reddy, 30 Dec: "the flat 2d wall blocks angada completely ... give camera control to player")
+- A building's open side faces the usual camera (it looks north-east, so fronts look west or south), and its way in is seen from where he comes: broad lit steps, paving that leads to them, the marker at their foot (a step `solve` with `"lead": true` points at `entry` until he has been there, then at the pieces).
+- Whatever is built and stands between camera and him opens in a soft round window (`slice/veil.gd`, `veil_window.gdshaderinc`; in temple.gdshader, ornate.gdshader and all carved stone of `SliceMason`). A new shader for buildings includes it and calls `veil_open()`.
+- The right stick (mouse: middle button held) turns the picture up to 30 degrees to each side and it drifts back (`slice/gaze.gd`). Off while a power is aimed, a foe is marked, in a fight, in a side view, in a scene; setting "Turn the camera a little" (Comfort). Test: `tools/one_test.sh twin rw_two_doors court=turn`.
+- `limits` `"off": ["climb"]` now really stops climbing (before 30 Dec it was only shown on the strip). `"ledges"`: he does not pull himself up on an edge either, unless he is in a side view. A camera area may have `"between": [low, high]` and a stage `"ends"`: how far from its ends it takes him.
+- Passing a puzzle by is tried with the real Angada: `tools/one_test.sh twin rw_two_doors court=by` (from 24 places round the galleries). `court=film shots` with a picture films the way in.
+- `twin_gallery`: `"flip": true` is its mirror image (beginning at the other end), `"base"` its ground, a gate with `"back": false` gives way to nobody from behind.
+
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the
 usual values: `FIRST` in `slice/pieces.gd`.
