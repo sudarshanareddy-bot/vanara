@@ -10,13 +10,16 @@ extends RefCounted
 ## him wherever the game plays it. The others:
 ##   Idle_1, 2, 3   what he does now and then while he stands      Talk_1.. with a line, Talk_Ask, Talk_Loud with ? and !
 ##   Hear_1, 2      while somebody else speaks                     Arms_Idle  standing with his weapon
+##   Arms_<name>    any of them with his weapon in his hand (the princes with the bow: SliceShared.with_bow)
+## const TEMPER := {"slow": 1.2, ...}: how he does the movements that all share, see slice/anim/shared.gd.
 
 const HOLDS := {"jambavan": "sapling"} ## what he never puts down, not even to talk
-const STICKS := {"laghu_lame": "L", "old": "R", "dadhimukha": "R"} ## who leans on a walking stick, and in which hand
+const STICKS := {"laghu_lame": ["L", "cane"], "elder": ["R", "cane"], "dadhimukha": ["R", "goad"]} ## who has a stick, in which hand, and which
+const DOWN := ["Sit", "Bench", "Knee", "Feet", "Hug", "Wounded", "Give", "Take", "Heart", "Namaste", "Lift", "Bow_Hands"] ## what they can't do with it in the hand
 ## People of the crowd share a few ways of moving; "_2" is the same with left and right changed, so that neighbours are no doubles.
 const SETS := {"citizen1": "young", "citizen2": "young_2", "citizen3": "young", "scout": "young_2", "messenger": "young", "hillman1": "young", "hillman2": "young_2", "honey": "young_2",
 	"worker1": "young", "worker2": "young_2", "worker3": "young", "woman1": "woman", "woman2": "woman_2", "woman3": "woman", "maid1": "woman_2", "maid2": "woman", "mother": "woman_2",
-	"elder": "old", "hermit": "old", "pilgrim": "old", "soldier": "guard"}
+	"hermit": "elder", "pilgrim": "elder", "soldier": "guard"}
 const DIR := "res://slice/assets/anim/manners/"
 const PEOPLE := "res://slice/anim/people/"
 
@@ -99,12 +102,32 @@ static func all() -> Array:
 	return out
 
 
+## His own clips, and beneath them the movements that everybody shares (slice/anim/shared.gd).
 static func of(who: String) -> Dictionary:
+	var own := {}
 	match who:
-		"hanuman": return _hanuman()
-		"jambavan": return _jambavan()
-		"vali", "angada": return SliceStagings.of(who)
-	return file_of(who).clips() if file_of(who) else {}
+		"hanuman": own = _hanuman()
+		"jambavan": own = _jambavan()
+		"vali", "angada": own = SliceStagings.of(who)
+		_: own = file_of(who).clips() if file_of(who) else {}
+	if not own.has("Idle"):
+		return own
+	var temper: Dictionary = file_of(who).get_script_constant_map().get("TEMPER", {}) if file_of(who) else {}
+	var stand: Dictionary = own.Idle.at[0][1]
+	var all_do := SliceShared.of(stand, {"staff": who == "jambavan"}.merged(temper, true))
+	if STICKS.has(who): # for some things he lays the stick down (slice/vanara.gd)
+		var bare := stand.duplicate()
+		var hangs := [0.31, -0.62, 0.08]
+		for c in ["rw", "lw", "free"]:
+			bare.erase(c)
+		bare.merge({"free": [1.0], "op": [0.5, 0.5]} , true)
+		bare["rh" if STICKS[who][0] == "R" else "lh"] = [-hangs[0] if STICKS[who][0] == "R" else hangs[0], hangs[1], hangs[2]]
+		var without := SliceShared.of(bare, temper)
+		for n in without:
+			if DOWN.any(func(d): return n.begins_with(d)):
+				without[n]["bare"] = true
+				all_do[n] = without[n]
+	return all_do.merged(own, true)
 
 
 ## How he breathes and keeps his balance.

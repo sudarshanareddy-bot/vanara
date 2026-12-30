@@ -6,7 +6,6 @@
 		"young_2": {"is": "citizen2"},
 		"woman": {"is": "woman1"},
 		"woman_2": {"is": "woman2"},
-		"old": {"is": "elder"},
 		"guard": {"is": "soldier"},
 		"queen_bees": {"is": "honey"},
 		"indrajit": {"is": "r_indrajit"},

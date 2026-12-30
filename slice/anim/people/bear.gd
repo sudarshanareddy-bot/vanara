@@ -2,6 +2,7 @@ extends RefCounted
 ## Jambavan's bears: heavy, patient, their weight always on its way from one side to the other.
 
 const LIFE := {"breath": 4.4, "deep": 2.0, "sway": 6.4, "wide": 0.030}
+const TEMPER := {"slow": 1.3, "soft": 1.0}
 
 
 static func clips() -> Dictionary:

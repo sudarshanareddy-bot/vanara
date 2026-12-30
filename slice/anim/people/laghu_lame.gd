@@ -3,6 +3,7 @@ extends RefCounted
 ## foot, the stick. He is the same boy, and he does not want to be helped. SliceManners.lame says when.
 
 const LIFE := {"breath": 2.8, "deep": 1.0, "sway": 5.6, "wide": 0.008}
+const TEMPER := {"slow": 1.0, "soft": 0.9}
 const BLOWS := {"k1": {"clip": "Blow_1", "from": 0.0, "hit": 0.66, "to": 1.15, "snap": 1.25}}
 const LONG := 0.88 ## of his stick, from the fist down
 

@@ -392,6 +392,17 @@ func _cane() -> void:
 	_rod(p, w, Color(0.40, 0.25, 0.13), false, 6)
 
 
+## The gardener's stick: held low, nearly all of it above the fist, to point and to threaten with.
+func _goad() -> void:
+	var p := []
+	var w := []
+	for i in 9:
+		var t := i / 8.0
+		p.append(Vector3(sin(t * 6.0) * 0.012, lerpf(-0.20, 0.92, t), cos(t * 5.0) * 0.008))
+		w.append(lerpf(0.019, 0.011, t) + (0.004 if i in [2, 5] else 0.0))
+	_rod(p, w, Color(0.40, 0.25, 0.13), false, 6)
+
+
 ## The old bear's staff: a hill sapling with its burl left on, bound in gold, a moonstone in the fork.
 func _sapling() -> void:
 	var p := []

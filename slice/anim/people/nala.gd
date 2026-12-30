@@ -3,6 +3,7 @@ extends RefCounted
 ## counts on his fingers, and draws in the air what is not there yet.
 
 const LIFE := {"breath": 3.6, "deep": 1.0, "sway": 7.0, "wide": 0.012}
+const TEMPER := {"slow": 1.0, "soft": 1.0}
 
 
 static func clips() -> Dictionary:

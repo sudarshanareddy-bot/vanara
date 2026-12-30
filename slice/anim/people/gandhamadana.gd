@@ -2,6 +2,7 @@ extends RefCounted
 ## Gandhamadana, big as his mountain and as quiet. Every movement starts late and goes all the way.
 
 const LIFE := {"breath": 4.6, "deep": 1.7, "sway": 9.6, "wide": 0.020}
+const TEMPER := {"slow": 1.3, "soft": 1.05}
 
 
 static func clips() -> Dictionary:

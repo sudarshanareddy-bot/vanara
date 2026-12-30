@@ -2,6 +2,7 @@ extends RefCounted
 ## Soldiers of the city: feet apart, fists closed, eyes on the street. They nod rather than speak.
 
 const LIFE := {"breath": 3.8, "deep": 1.0, "sway": 10.0, "wide": 0.004}
+const TEMPER := {"slow": 0.95, "soft": 0.85}
 
 
 static func clips() -> Dictionary:

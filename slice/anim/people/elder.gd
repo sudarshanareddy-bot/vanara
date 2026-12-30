@@ -2,6 +2,7 @@ extends RefCounted
 ## The old people of the crowd: bent, slow, a stick; the free hand still has a lot to say.
 
 const LIFE := {"breath": 3.8, "deep": 1.2, "sway": 7.4, "wide": 0.010}
+const TEMPER := {"slow": 1.3, "soft": 0.9}
 
 
 static func clips() -> Dictionary:
@@ -21,8 +22,9 @@ static func clips() -> Dictionary:
 		"twist": 6.0, "chest": 4.0, "lean": 12, "bend": 20, "nod": 1.0, "arm": [0.33, -0.38, 0.16, 0.14, 0.06], "le": [0.8, -0.3, -0.7], "op": [0, 0.3], "with": walks(1.626, 0.88)})
 	# both hands on the stick, and he looks at the road
 	c["Idle_1"] = SliceManners._from(stand, 6.0, [
-		[1.0, {"on": [1.0, 0.09], "look": [4, 14], "cr": [-4, 23, 0], "hip": [-0.01, -0.08, -0.02]}], [3.0, {"on": [1.0, 0.09], "look": [-12, 10], "cr": [-4, 24, 0], "hip": [-0.01, -0.08, -0.02]}],
-		[4.6, {"on": [1.0, 0.09], "look": [10, 4], "cr": [-4, 21, 0], "hip": [-0.01, -0.08, -0.02]}]])
+		[0.55, {"on": [0.0, 0.09], "lh": [0.14, -0.36, 0.42], "look": [2, 10]}],
+		[1.1, {"on": [1.0, 0.09], "look": [4, 14], "cr": [-4, 23, 0], "hip": [-0.01, -0.08, -0.02]}], [3.0, {"on": [1.0, 0.09], "look": [-12, 10], "cr": [-4, 24, 0], "hip": [-0.01, -0.08, -0.02]}],
+		[4.6, {"on": [1.0, 0.09], "look": [10, 4], "cr": [-4, 21, 0], "hip": [-0.01, -0.08, -0.02]}], [5.25, {"on": [0.0, 0.09], "lh": [0.14, -0.36, 0.42]}]])
 	return c
 
 

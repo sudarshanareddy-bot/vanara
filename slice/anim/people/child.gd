@@ -2,6 +2,7 @@ extends RefCounted
 ## Children: they lean back to look at the grown-ups, twist on the spot, bounce, and run before they walk.
 
 const LIFE := {"breath": 2.0, "deep": 0.9, "sway": 3.0, "wide": 0.018}
+const TEMPER := {"slow": 0.75, "soft": 1.2}
 
 
 static func clips() -> Dictionary:

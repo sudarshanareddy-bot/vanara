@@ -2,6 +2,7 @@ extends RefCounted
 ## The men of the towns and hills: at ease, a little curious. young_2.gd is the same from the other side.
 
 const LIFE := {"breath": 3.4, "deep": 1.0, "sway": 6.8, "wide": 0.012}
+const TEMPER := {}
 
 
 static func clips() -> Dictionary:

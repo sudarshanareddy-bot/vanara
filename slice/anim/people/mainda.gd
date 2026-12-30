@@ -3,6 +3,7 @@ extends RefCounted
 ## (dvivida.gd) moves as his reflection does.
 
 const LIFE := {"breath": 2.9, "deep": 0.9, "sway": 5.4, "wide": 0.014}
+const TEMPER := {"slow": 0.92, "soft": 1.1}
 
 
 static func clips() -> Dictionary:

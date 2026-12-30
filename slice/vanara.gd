@@ -41,6 +41,8 @@ var manner := "" ## whose own way of moving he has (slice/anim/manners.gd); "": 
 var armed := false ## holds his weapon: then he stands, walks and runs with it
 var _now_and_then := 6.0 ## seconds until he does something of his own while he stands
 var _fresh := true ## has not stood yet: a crowd must not breathe all at once
+var _stick: Node3D ## the walking stick in his hand
+var _laid: Node3D ## and the same on the ground beside him
 var _asked := "" ## what the game last asked him to play
 var wakeful := false ## one whose steps are felt even when nobody sees him
 var dozing := false
@@ -290,17 +292,36 @@ func take_manner(whose: String) -> bool:
 		anim.remove_animation_library("")
 	anim.add_animation_library("", own if own else common)
 	manner = whose if own else ""
+	if _laid:
+		_laid.queue_free()
+		_laid = null
 	var old := skel.get_node_or_null("Stick")
 	if old:
 		skel.remove_child(old)
 		old.queue_free()
 	if own and SliceManners.STICKS.has(whose):
-		SliceRakshasa.hold(skel, PolyArms.make("cane"), SliceManners.STICKS[whose], 1.0)
+		SliceRakshasa.hold(skel, PolyArms.make(SliceManners.STICKS[whose][1]), SliceManners.STICKS[whose][0], 1.0)
 		skel.get_child(-1).name = "Stick"
+	_stick = skel.get_node_or_null("Stick")
 	stop_action()
 	_clip = ""
 	_fresh = true
 	return own != null
+
+
+## For some things he needs both hands: then the stick lies beside him.
+func _lay_stick(down: bool) -> void:
+	if down == (_laid != null):
+		return
+	_stick.visible = not down
+	if down:
+		_laid = PolyArms.make(SliceManners.STICKS[manner][1])
+		add_child(_laid)
+		var side := -1.0 if SliceManners.STICKS[manner][0] == "R" else 1.0
+		_laid.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5).rotated(Vector3.UP, side * 0.25), Vector3(side * 0.52, 0.03, 0.45))
+	else:
+		_laid.queue_free()
+		_laid = null
 
 
 ## The game asks for the clips everybody has; who has manners of his own gives his.
@@ -314,8 +335,9 @@ func play_clip(key: String, blend := 0.2, speed := 1.0) -> void:
 		stop_action() # he goes, or lifts his weapon: no time for that now
 		blend = maxf(blend, 0.25)
 	var n: String = {"Polearm_Idle": "Idle", "Polearm_Run": "Jog_Fwd"}.get(key, key)
-	if armed and ARMED.has(n) and anim.has_animation(ARMED[n]):
-		n = ARMED[n]
+	var held: String = ARMED.get(n, "Arms_" + n)
+	if armed and anim.has_animation(held):
+		n = held
 	if anim.has_animation(n) and anim.get_animation(n).has_meta("pace"): # his steps are as long as they are
 		speed *= float(COMMON.get(key, 1.4)) / float(anim.get_animation(n).get_meta("pace"))
 	super(n, blend, speed)
@@ -338,13 +360,18 @@ func _full_hands() -> bool:
 
 ## Is he at something that only passes the time or goes with words?
 func _own_time() -> bool:
-	return action.begins_with("Idle_") or action.begins_with("Talk_") or action.begins_with("Hear_")
+	var a := action.trim_prefix("Arms_")
+	return a.begins_with("Idle_") or a.begins_with("Talk_") or a.begins_with("Hear_")
 
 
 ## One of his own small doings: "Idle", "Talk", "Hear". `like`: "Ask", "Loud", or "" for any.
 func gesture(kind: String, like := "") -> bool:
-	if manner == "" or anim == null or action != "" and not _own_time() or _full_hands():
+	if manner == "" or anim == null or action != "" and not _own_time():
 		return false
+	if _full_hands(): # only who has learned to do it with the weapon in his hand
+		kind = "Arms_" + kind
+		if not anim.has_animation(kind + "_1"):
+			return false
 	var n := "%s_%s" % [kind, like]
 	if not anim.has_animation(n):
 		var them := []
@@ -374,6 +401,8 @@ func _process(dt: float) -> void:
 	_doze()
 	if dozing:
 		return
+	if _stick:
+		_lay_stick(anim.current_animation != "" and anim.get_animation(anim.current_animation).has_meta("bare"))
 	if action != "":
 		action_left -= dt
 		if action_left <= 0.0:

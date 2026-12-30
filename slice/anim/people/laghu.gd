@@ -3,6 +3,7 @@ extends RefCounted
 ## both arms and walks with a hop. After his injury he is slice/anim/people/laghu_lame.gd.
 
 const LIFE := {"breath": 2.3, "deep": 1.0, "sway": 3.0, "wide": 0.016}
+const TEMPER := {"slow": 0.8, "soft": 1.15}
 const BLOWS := {"k1": {"clip": "Blow_1", "from": 0.0, "hit": 0.66, "to": 1.15, "snap": 1.25}}
 
 

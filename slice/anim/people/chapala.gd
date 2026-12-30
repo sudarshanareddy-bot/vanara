@@ -3,6 +3,7 @@ extends RefCounted
 ## ready to go, sees everything first, and says it straight. The spear is part of her.
 
 const LIFE := {"breath": 3.2, "deep": 0.8, "sway": 6.4, "wide": 0.008}
+const TEMPER := {"slow": 0.88, "soft": 1.0}
 const BLOWS := {
 	"s1": {"clip": "Blow_1", "from": 0.0, "hit": 0.34, "to": 0.86, "snap": 1.25},
 	"s2": {"clip": "Blow_2", "from": 0.0, "hit": 0.42, "to": 1.06, "snap": 1.25},
