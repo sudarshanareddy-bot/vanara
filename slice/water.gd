@@ -128,8 +128,10 @@ static func _show(on: Node3D, mesh: Mesh, m: Material, at := Vector3.ZERO) -> Me
 
 ## Water that leaves a rock and falls. `lip`: the edge it goes over, `way`: whereto it leaves (level), high: how deep it
 ## falls, wide: 1 to 6 m. `run` 0 to 1 says how far it has come; it can start and stop. Spray rises where it lands.
-static func fall(lip: Vector3, way: Vector3, high: float, wide: float) -> Fall:
-	return Fall.new(lip, way, high, wide)
+## rock: the stone of the cliff (SliceBoulders.material). With it the fall brings its own mouth: a bed worn into the rock
+## `back` metres long, banks, rocks that part the water, a round edge. open: a brook joins it from behind, else it rises in a pool.
+static func fall(lip: Vector3, way: Vector3, high: float, wide: float, rock: Material = null, back := 5.0, open := false) -> Fall:
+	return Fall.new(lip, way, high, wide, rock, back, open)
 
 
 class Fall:
@@ -138,20 +140,41 @@ class Fall:
 	var _mats: Array[ShaderMaterial] = []
 	var _spray: Array[GPUParticles3D] = []
 	var _foot: MeshInstance3D
+	var mouth: MeshInstance3D # the rock it comes out of; stays when the water stops
 
-	func _init(lip: Vector3, way: Vector3, high: float, wide: float) -> void:
+	var _back := 0.8 # metres it runs over the rock before it drops
+	var _stones: Array[Vector4] = [] # what parts it: x, z, half as wide, height over the bed
+	var _no := FastNoiseLite.new()
+
+	func _init(lip: Vector3, way: Vector3, high: float, wide: float, rock: Material, back: float, open: bool) -> void:
 		position = lip
 		rotation.y = atan2(way.x, way.z) # from here on it falls towards its own +z
+		_no.seed = int(absf(lip.x * 7.0 + lip.z * 13.0)) + 3
+		_no.frequency = 0.5
+		if rock:
+			_back = back
+			var big := clampf(wide * 0.13, 0.22, 0.55)
+			_stones.append(Vector4(wide * 0.17, -0.25, big, 0.75))
+			if wide > 2.0:
+				_stones.append(Vector4(-wide * 0.27, -0.05, big * 0.62, 0.55))
+				_stones.append(Vector4(-wide * 0.10, -back * 0.42, big * 0.8, 0.62))
+				_stones.append(Vector4(wide * 0.36, -back * 0.62, big * 0.7, 0.66))
+			_mouth(wide, high, rock, open)
 		var reach := 0.85 * sqrt(high / 4.9)
-		# the body, what tears loose in front of it, and two thin threads that find their own way down the rock
-		for q: Array in [[0.0, wide, 1.0, 0.0, 0.0], [0.0, wide * 0.94, 1.45, 1.0, 0.37], [wide * 0.60, wide * 0.16, 0.45, 0.0, 0.61], [-wide * 0.66, wide * 0.09, 0.35, 0.0, 0.83]]:
+		# the body and what tears loose in front of it
+		for q: Array in [[wide, 1.0, 0.0, 0.0], [wide * 0.94, 1.45, 1.0, 0.37]]:
 			var m := SliceWater.mat("fall.gdshader", "spring")
-			var n := SliceWater._show(self, _sheet(q[1], high, reach * q[2], q[3], m), m, Vector3(q[0], 0, 0))
-			n.custom_aabb = AABB(Vector3(-wide, -high - 1.0, -2.0), Vector3(wide * 2.0, high + 2.0, 5.0))
-			m.set_shader_parameter("seed", q[4])
-			m.set_shader_parameter("shred", q[3])
-			m.set_shader_parameter("tears", clampf(high * 0.55, 1.6, 4.5) * (0.5 if q[1] < wide * 0.5 else 1.0))
-			m.render_priority = int(q[3]) + 1
+			var n := SliceWater._show(self, _sheet(q[0], high, reach * q[1], q[2], m), m)
+			n.custom_aabb = AABB(Vector3(-wide, -high - 1.0, -_back - 2.0), Vector3(wide * 2.0, high + 2.0, _back + 5.0))
+			m.set_shader_parameter("seed", q[3])
+			m.set_shader_parameter("shred", q[2])
+			m.set_shader_parameter("tears", clampf(high * 0.55, 1.6, 4.5) * (0.5 if wide < 1.0 else 1.0))
+			var parts := PackedVector4Array()
+			for i in 2:
+				var on := i < _stones.size()
+				parts.append(Vector4(_stones[i].x, _stones[i].z * 1.05, high * (0.62 if i == 0 else 0.34), 0) if on else Vector4(0, 0, 1, 0))
+			m.set_shader_parameter("parts", parts)
+			m.render_priority = int(q[2]) + 1
 			_mats.append(m)
 		var foot := Vector3(0, 0.06 - high, reach * 0.95)
 		var flat := PlaneMesh.new()
@@ -170,23 +193,91 @@ class Fall:
 		wet.size = Vector3(wide * 1.25 + 2.4, 5.0, high * 1.06)
 		wet.position = Vector3(0, -high * 0.5, -0.6)
 		wet.rotation.x = PI / 2
-		wet.albedo_mix = 0.72
+		wet.albedo_mix = 0.5
 		wet.upper_fade = 0.02
 		wet.lower_fade = 0.02
 		wet.distance_fade_enabled = true
 		wet.distance_fade_begin = 60.0
 		add_child(wet)
 
+	## How far the worn edge stands out or in at x.
+	func _edge(x: float) -> float:
+		return 0.55 * _no.get_noise_1d(x * 1.3) + 0.22 * _no.get_noise_1d(x * 4.0 + 50.0) if _back > 1.0 else 0.0
+
+	## Half the width of the water z metres before the edge: broad behind, drawn together at the edge.
+	func _half(wide: float, z: float) -> float:
+		var k := smoothstep(0.4, _back, -z)
+		return wide * 0.5 * (1.0 + 0.30 * k) + 0.30 * k * _no.get_noise_2d(z * 1.6, 9.0) * wide
+
+	## The surface of the water z metres before the edge: nearly level, then it bends down faster and faster.
+	func _level(z: float) -> float:
+		return 0.16 * smoothstep(0.0, 1.6, -z) + 0.05 * maxf(-z - 1.6, 0.0) if _back > 1.0 else 0.0
+
+	## The rock it has worn for itself: bed, banks, rocks in the way, and the round edge down to 3 m below.
+	func _mouth(wide: float, high: float, rock: Material, open: bool) -> void:
+		const GRAIN := 0.14
+		const ROUND := 0.55
+		var line: Array[Vector4] = [] # z, y of the bed's own line; which way is out: z, y
+		var from := -_back - (0.0 if open else 2.6)
+		var rows := int((-ROUND - from) / GRAIN)
+		for i in rows:
+			line.append(Vector4(lerpf(from, -ROUND, float(i) / rows), 0, 0, 1))
+		for i in 7:
+			var a := PI * 0.5 * i / 6.0
+			line.append(Vector4(-ROUND + ROUND * sin(a), -ROUND + ROUND * cos(a), sin(a), cos(a)))
+		var deep := minf(3.0, high * 0.5)
+		for i in range(1, int(deep / GRAIN) + 1):
+			line.append(Vector4(0.0, -ROUND - i * GRAIN, 1, 0))
+		var half := wide * 0.65 + 3.2
+		var cols := int(half * 2.0 / GRAIN)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_smooth_group(0)
+		for q in line:
+			var down := clampf((-ROUND - q.y) / deep, 0.0, 1.0)
+			for j in cols + 1:
+				var x := lerpf(-half, half, float(j) / cols)
+				var off := absf(x) - _half(wide, q.x) # metres outside the water
+				if not open and q.x < -_back + 1.6: # behind it closes round
+					off = maxf(off, Vector2(x / maxf(_half(wide, q.x), 0.1), (q.x + _back - 1.6) / 1.6).length() * 1.6 - 1.6)
+				off += 0.35 * _no.get_noise_3d(x * 1.5, q.y * 1.5, q.x * 1.5) + 0.12 * _no.get_noise_3d(x * 5.0, q.y * 5.0, q.x * 5.0)
+				var bank := 0.55 + 0.45 * _no.get_noise_3d(x * 1.1 + 20.0, q.y, q.x * 1.1)
+				var h := lerpf(-0.42, -0.10, smoothstep(-0.8, 0.0, off)) # the bed
+				h = lerpf(h, bank, smoothstep(-0.05, 0.45, off))
+				h = lerpf(h, -1.1, smoothstep(0.7, 2.1, off)) # and into the land again
+				h = lerpf(h, minf(h, 0.22), smoothstep(-0.9, 0.3, q.x) * q.z) # no swellings beside it on the face
+				h += 0.16 * _no.get_noise_3d(x * 3.0, q.y * 3.0, q.x * 3.0) + 0.07 * _no.get_noise_3d(x * 8.0, q.y * 8.0, q.x * 8.0)
+				h -= 1.0 * smoothstep(0.45, 1.0, down) # its foot sinks into the cliff
+				for s in _stones:
+					var along := q.x - s.y - (q.y if q.w < 0.99 else 0.0)
+					var near := Vector2((x - s.x) / s.z, along / (s.z * (2.0 if along > 0.0 else 1.25))).length()
+					near += 0.25 * _no.get_noise_3d(x * 4.0, q.y * 4.0, q.x * 4.0)
+					h = maxf(h, -0.42 + (s.w + 0.12) * (1.0 - pow(clampf(near, 0.0, 1.0), 2.6)) if near < 1.0 else h)
+				h += _level(q.x) * q.w
+				var e := _edge(x) * smoothstep(-1.6, -0.3, q.x)
+				st.add_vertex(Vector3(x, q.y + h * q.w, q.x + e + h * q.z))
+		for i in line.size() - 1:
+			for j in cols:
+				var k := i * (cols + 1) + j
+				for t in [k, k + 1, k + cols + 1, k + 1, k + cols + 2, k + cols + 1]:
+					st.add_index(t)
+		st.generate_normals()
+		var n := SliceWater._show(self, st.commit(), rock)
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		n.create_trimesh_collision()
+		mouth = n
+
 	## One hanging sheet: runs over the rock, bends over the lip, leaves the wall, bulges in the middle.
 	func _sheet(wide: float, high: float, reach: float, loose: float, m: ShaderMaterial) -> ArrayMesh:
-		const LIP := 0.8
 		var line: Array[Vector3] = [] # z, y, dropped
-		for i in 6:
-			line.append(Vector3(-LIP + LIP * i / 6.0, -0.06 + 0.15 * i / 5.0, 0.0))
+		var steps := maxi(6, int(_back / 0.2))
+		for i in steps:
+			var z := -_back + _back * i / steps
+			line.append(Vector3(z, _level(z) + (0.0 if _back > 1.0 else -0.06 + 0.15 * i / steps), 0.0))
 		var n := maxi(12, int(high / 0.28))
 		for i in range(0, n + 1):
 			var down := high * pow(float(i) / n, 1.25)
-			line.append(Vector3(reach * sqrt(down / high) + 0.04 + loose * 0.05, 0.10 - down, down))
+			line.append(Vector3(reach * sqrt(down / high) + 0.04 + loose * 0.05, (0.0 if _back > 1.0 else 0.10) - down, down))
 		var cols := maxi(5, int(wide / 0.16))
 		var v := PackedVector3Array()
 		var no := PackedVector3Array()
@@ -205,7 +296,10 @@ class Fall:
 				var u := float(j) / cols
 				var c := u * 2.0 - 1.0
 				var bulge := (1.0 - c * c) * minf(wide * 0.16, 0.45) * k - 0.10 * (1.0 - k) * c * c
-				v.append(Vector3(c * wide * 0.5 * (1.0 - 0.10 * k), line[i].y, line[i].x + bulge * k) + out * (bulge * (1.0 - k)))
+				var x := c * wide * 0.5 * (1.0 - 0.10 * k)
+				if line[i].x < 0.0:
+					x = c * (_half(wide, line[i].x) + 0.25 * smoothstep(0.0, 0.6, -line[i].x) * smoothstep(0.8, 1.1, _back))
+				v.append(Vector3(x, line[i].y, line[i].x + bulge * k + _edge(x) * smoothstep(-1.6, -0.3, line[i].x)) + out * (bulge * (1.0 - k)))
 				no.append((out + Vector3(c * 0.8 * k, 0, 0)).normalized())
 				uv.append(Vector2(u, along))
 				uv2.append(Vector2(wide, line[i].z))
@@ -213,7 +307,7 @@ class Fall:
 					var e := v.size() - 1
 					idx.append_array([e, e - 1, e - cols - 2, e, e - cols - 2, e - cols - 1])
 		m.set_shader_parameter("long", along)
-		m.set_shader_parameter("lip", LIP)
+		m.set_shader_parameter("lip", _back)
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = v
@@ -285,7 +379,8 @@ class Fall:
 
 	func _set_run(v: float) -> void:
 		run = clampf(v, 0.0, 1.0)
-		visible = run > 0.01
+		for n in get_children():
+			n.visible = run > 0.01 or n == mouth
 		for m in _mats:
 			m.set_shader_parameter("full", run)
 		for p in _spray:
