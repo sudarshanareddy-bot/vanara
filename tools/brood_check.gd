@@ -10,8 +10,12 @@ func _init() -> void:
 	PolyGame.on = true
 	var arms: Dictionary = (load("res://slice/tests/brood_film.gd") as GDScript).get_script_constant_map().ARMS
 	var who: Array = SliceManners.all().filter(func(w): return w.begins_with("r_") or w in ["kumbhakarna", "ravana"])
+	var live := false ## as the game shows it, after slice/clear.gd
 	for a in OS.get_cmdline_user_args():
-		who = Array(a.split(","))
+		if a == "live":
+			live = true
+		else:
+			who = Array(a.split(","))
 	var faults := 0
 	for w in who:
 		var a := SliceActor.new()
@@ -22,6 +26,7 @@ func _init() -> void:
 				PolyDemon.give(a.skel, arms[w][i], ["R", "L"][i])
 		var sk := a.skel
 		var c := SliceClear.new()
+		c._much = 1.0
 		c._m = SliceClear.measure(sk, SliceManners.body_of(w))
 		var own: AnimationLibrary = load(SliceManners.DIR + w + ".res")
 		var sole := {}
@@ -47,6 +52,13 @@ func _init() -> void:
 					q.now = now
 					q.inv = now.affine_inverse()
 					c._rings.append(q)
+				if live and not SliceClear.REST.any(func(r: String) -> bool: return n.begins_with(r)): # what the game does about it (slice/clear.gd)
+					var r := c._held(sk, "R")
+					c._arm(sk, "R", c._m.arm.get("R", 0.05), 0.0334)
+					if not r.is_empty():
+						c._shaft(sk, "R", r, 0.0334)
+						c._arm(sk, "R", c._m.arm.get("R", 0.05), 0.0334, false)
+					c._arm(sk, "L", c._m.arm.get("L", 0.05), 0.0334)
 				var low := INF
 				for b in sole:
 					var h := sk.get_bone_global_pose(sk.find_bone(b)).origin.y - float(sole[b])
