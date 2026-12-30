@@ -31,7 +31,7 @@ func _reach(what: String, p: Array, must := true) -> void:
 	var at := lv.ground(p)
 	if lv.world.pond_at(p[0], p[1]) > 0.0:
 		_tell(must and not lv.plan.d.playground, "%s lies in the water" % what, p)
-	elif lv.world.in_stone(at + Vector3(0, 1, 0)):
+	elif lv.world.in_stone(at + Vector3(0, 1, 0)) and lv.extras.all(func(x): return not x.has_method("aloft") or not x.aloft(p)):
 		_tell(must, "%s is inside a building or a rock" % what, p)
 	elif lv.world.way(lv.plan.start, at).is_empty() and Vector2(at.x - lv.plan.start.x, at.z - lv.plan.start.z).length() > 2.0:
 		_tell(false, "There is no way on foot to %s; he would have to climb, and others cannot follow" % what[0].to_lower() + what.substr(1), p)

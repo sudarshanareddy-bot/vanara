@@ -17,7 +17,7 @@ extends Node3D
 ##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
 ##                 blend: secs into the clip (a cut: 0)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
-##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd)
+##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd), or "ravanas_hall:<hour>" (slice/theatre/ravanas_hall.gd)
 ##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
 ##                hands also by name: "bless:<id>" (his right hand on that one's head), "shoulder:<id>", "hug:<id>" (arms round the shoulders), "hug_low:<id>" (round the waist), "arm:<id>" (a hand on his arm)
 ##                in_hands: [id, "both" | "L" | "R", x, up, z, turn]   a prop is held in his hands and goes where they go; null: he lets go where it is
@@ -116,11 +116,12 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 func _build_room(what: String) -> void:
 	_mid.y += 160.0
 	var garden := what.begins_with("ashoka_grove")
-	room = SliceAshokaGrove.new() if garden else SliceKingsHall.new()
+	var lanka := what.begins_with("ravanas_hall")
+	room = SliceAshokaGrove.new() if garden else SliceRavanasHall.new() if lanka else SliceKingsHall.new()
 	add_child(room)
 	_made.append(room)
-	if garden:
-		room.build_set(lv, what.get_slice(":", 1))
+	if garden or lanka:
+		room.build_set(lv, what.substr(what.find(":") + 1) if lanka else what.get_slice(":", 1))
 	else:
 		room.build()
 	room.global_transform = Transform3D(_turn, _mid)
@@ -591,7 +592,7 @@ func _next() -> void:
 			f.play_action(w.act, float(w.get("speed", 1.0)), 0.15)
 	_cued = 0
 	if room and _i == 0:
-		room.set_doors(1.0)
+		room.set_doors(0.0 if room is SliceRavanasHall else 1.0)
 	if s.has("says"):
 		lv.hud.say(s.says[0], s.says[1], float(s.secs) + 0.2)
 		_mouth(s, s.says[1])

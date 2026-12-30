@@ -47,6 +47,7 @@ Reddy: better attack animations for the mace, and the arc behind it as in the Ha
 - Film: `--slice-fight scene=mace blows=four,over,turn,rise,rush,dive [near at=90] solo`, `scene=extras`. Check: `EXTRA="--blocky old-world" tools/check.sh fight allies`.
 
 ## Not in a build yet, 30 December: trees, camera areas, his movement
+## 30 December: trees, camera areas, his movement
 Reddy: jump straight onto a tree and from perch to perch like Monkey King; no flicker at a camera border; no climbing while the camera is switched; trees must not look goofy; animations need care.
 - TREES (`world.gd` Perch, `mover.gd` "vault", `canopy.gd`): one jump at a tree puts him on its top, the next jump on the marked tree (12 m). Climbing up trunks is gone; cliffs and ruins stay climbable. [Hang] hangs him by the tail under the crown and brings him back up, an attack dives, a dodge drops him.
 - The marker is a pale, see-through lotus. The crown bends under his weight, its leaves stay whole under him; none fill the screen when he swings back up.

@@ -344,6 +344,10 @@ Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant
 - In a level he walks through: `"extras": [{"do": "ashoka_grove", "id": "grove", "at": [x, z], "turn": 0, "lamps": 1, "room": 37}]` in realm `garden`; 72 m square, real trees to sit in, walls and gate. `lv.extras` ... `.grove.lit = 0..1` dims the lamps.
 - Where things are (`PLACES` in `slice/theatre/ashoka_grove.gd`): Sita's seat `[1.5, 0, -1.9]`, the bark to lean on `[0.55, 0, -1.25]`, whoever speaks with her `[0, 0, -5]`, gate `[0, 0, -31]`, lotus tank `[14, 0, 3]`, pavilion `[0, 0, 23]`. Everything within 6 m of the tree is free. Good cameras: from `[-3, 1.5, -6]` to Sita; the first sight of the place from `[2, 2.6, -19]` to `[0, 3.2, 0]`.
 
+### Ravana's hall (one place, used in chapters 7, 9 and 10)
+- In a scene: `"set": "ravanas_hall:<hour>"`, night (torches and the moon) or day; `"ravanas_hall:night:empty"` leaves out the court along the pillars. Cues `doors` open its doors. Throne at +z, doors at -z; places (`PLACES` in `slice/theatre/ravanas_hall.gd`), metres from the middle of the floor: guest `[0, 0, 3]`, the king on his throne `[0, 2.71, 17]` with clip `Sitting_Idle`, the king come down `[0, 0, 7.4]`, his son and general `[3.4, 0, 8]` and `[-3.4, 0, 8]`, doors `[0, 0, -20]`. The seven steps begin at z 9.4 (0.25 m up, 0.55 m deep each). Free floor: x -5 to 5, z -20 to 9. Good cameras: from `[0, 2, -17]` to `[0, 5, 16]` (fov 62), from `[1.5, 3.6, 12.6]` to the throne `[0, 4.2, 17]`, from `[5.5, 4.5, 14.5]` over the whole court. Example: `slice/stories/scenes/ravanas_hall_look.json`.
+- In a level he walks through: extra `throne_hall` (chapter 9, Ravana's Court).
+
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the
 usual values: `FIRST` in `slice/pieces.gd`.

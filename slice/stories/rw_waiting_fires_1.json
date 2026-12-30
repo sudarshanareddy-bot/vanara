@@ -1,0 +1,100 @@
+{
+ "about": "The Waiting Fires, on the shore",
+ "cast": {
+  "nila": [
+   {
+    "when": [
+     "!done:lamp"
+    ],
+    "at": [
+     4.2,
+     0.6
+    ],
+    "yaw": 250
+   }
+  ],
+  "laghu": [
+   {
+    "when": [
+     "!said:wood"
+    ],
+    "at": [
+     2.4,
+     3.6
+    ],
+    "yaw": 190
+   }
+  ]
+ },
+ "talks": [
+  {
+   "id": "wood",
+   "who": "nila",
+   "when": [
+    "!said:wood"
+   ],
+   "calls": "Bring that wood over here, Angada.",
+   "lines": [
+    [
+     "nila",
+     "That one will burn until midnight. That one until morning, if nobody touches it."
+    ],
+    [
+     "angada",
+     "And how long does he need?"
+    ],
+    [
+     "nila",
+     "I only know about fires."
+    ],
+    [
+     "laghu",
+     "How's he going to find us again? You can't see your own feet in this."
+    ],
+    [
+     "angada",
+     "The fishermen have fire bowls out on the rocks, all along the cliffs. We'll light those, so that he knows it's us."
+    ],
+    [
+     "nila",
+     "Then ask at the hut for oil. Somebody has a light in the window."
+    ]
+   ]
+  }
+ ],
+ "barks": [
+  {
+   "id": "rope",
+   "who": "agni",
+   "when": [
+    "entered:first"
+   ],
+   "says": "Put me to the end of the rope, and I will run along it for you."
+  },
+  {
+   "id": "dry",
+   "who": "agni",
+   "when": [
+    "entered:wet"
+   ],
+   "says": "Give me something dry and a way to go, and I will run for you all night."
+  },
+  {
+   "id": "short",
+   "who": "laghu",
+   "when": [
+    "entered:pair",
+    "done:wreckers"
+   ],
+   "says": "They've drunk the oil! There's only a mouthful left in each bowl."
+  },
+  {
+   "id": "done",
+   "who": "laghu",
+   "when": [
+    "done:pair"
+   ],
+   "says": "If he looks this way now, he'll see us."
+  }
+ ]
+}

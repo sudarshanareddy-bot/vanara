@@ -1,0 +1,56 @@
+{
+	"about": "Ravana's Court",
+	"cast": {
+		"captain1": [{"when": ["done:inside"], "at": [0, 26.2], "yaw": 180}],
+		"captain2": [{"when": ["done:way1"], "at": [0, 54.1], "yaw": 180}],
+		"captain3": [{"when": ["done:way2"], "at": [0, 82.0], "yaw": 180}]
+	},
+	"talks": [
+		{
+			"id": "at_g1",
+			"who": "captain1",
+			"when": ["done:inside"],
+			"title": "First captain",
+			"lines": [
+				["captain1", "They've sent a boy! Has your king run out of men?"],
+				[
+					"?",
+					[
+						["Come outside, and I'll show you what a boy can do."],
+						["No. He'd like all of them to live, and all of you. That's why I'm here."]
+					]
+				]
+			],
+			"near": 3.4,
+			"mark": [0, 24.0],
+			"main": true
+		},
+		{
+			"id": "at_g2",
+			"who": "captain2",
+			"when": ["extra:g1"],
+			"title": "Second captain",
+			"lines": [
+				["captain2", "You serve the man who shot your father. How do you sleep?"],
+				["?", [["Say that once more."], ["Badly, for a long time. May I go through now?"], ["I don't serve him."]]]
+			],
+			"near": 3.4,
+			"mark": [0, 51.9],
+			"main": true
+		},
+		{
+			"id": "at_g3",
+			"who": "captain3",
+			"when": ["extra:g2"],
+			"title": "Third captain",
+			"lines": [
+				["captain3", "On your knees, monkey. That's how one goes to the king."],
+				["?", [["Make me."], ["I kneel to my elders, because I love them. I've only come here with a message."]]]
+			],
+			"near": 3.4,
+			"mark": [0, 79.8],
+			"main": true
+		}
+	],
+	"earned": [{"card": "message", "when": ["done:plate"]}, {"card": "foot", "when": ["done:plate"]}]
+}

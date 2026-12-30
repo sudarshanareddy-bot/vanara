@@ -55,6 +55,8 @@ func run(from: Node, level: SliceLevel) -> void:
 				Input.action_release(a)
 		t._check(m.done, "%s: step \"%s\" (%s) can be done (%.0f s)" % [lv.plan.id, m.id, m.d.type, lv.elapsed - began])
 		if not m.done:
+			if not m.foes().is_empty(): # who is left, and where
+				print("    still there: ", m.entered, " ", m.foes().map(func(g_): return [g_.kind, g_.position.round(), g_.hp, g_.state]))
 			print("    he is at %s, step at %s, talk %s, hero input %s, mover %s" % [h.position, m.d.area, lv.story.talk.get("id", "-"), h.input_enabled, h.mover.state])
 			m.entered = true
 			m._finish()
@@ -223,6 +225,8 @@ func _slay_all(some: Array) -> void:
 	for f in some:
 		if is_instance_valid(f) and not f.dead:
 			f.take_hit(99999.0, h.position)
+			if not f.dead: # a shield turns it: then from behind
+				f.take_hit(99999.0, f.position * 2.0 - h.position)
 
 
 # ------------------------------------------------------------------ the steps
@@ -267,6 +271,9 @@ func _do(m: SliceTask) -> void:
 			else:
 				_slay_all(m.foes())
 				m._finish()
+			return
+	for x in lv.extras: # a mechanic of one level may know how its own riddle is solved
+		if x.has_method("robot") and await x.robot(self, m):
 			return
 	match m.d.type:
 		"reach":
