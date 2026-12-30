@@ -107,6 +107,11 @@ L.step("line", "wall", "The Army Turns Round", 6, "Drive the rakshasas back to t
 L.d["buildings"] += [["lanka_gate", 0, 214, 3.14, 1.0]] + [["lanka_wall", s * x, 214, 3.14, 1.0] for x in (13.6, 23.4, 33.2) for s in (-1, 1)]
 L.extra("find", "jar", (-15.5, 120), what="jar", yaw=30, size=2.2, tip="Look", says="Wine. Somebody emptied that before breakfast, and it wasn't the only one.", tells="A jar as tall as a man")
 L.d["litter"] = [["arrows", 4, 12, 20], ["wreck", -9, 60, 75], ["banner", 8, 66, 40], ["shield", 6, 104, 10], ["arrows", -7, 108, 190], ["chariot", 13, 122, 300], ["black_banner", -11, 188, 20], ["arrows", 10, 176, 80], ["wheel", -6, 172, 0]]
+# the host comes towards him: from behind him one sees it come, how wide the gaps are, and Lanka with the giant
+L.view("behind", (0, 31), (24, 22), yaw=0, shows=20, tilt=22)
+L.view("behind", (0, 82), (32, 27), yaw=0, shows=30, tilt=30)
+L.view("behind", (0, 146), (40, 35), yaw=0, shows=36, tilt=30)
+L.view("behind", (0, 194), (40, 13), yaw=0, shows=24, tilt=14)
 L.epilogue(7, {"kumbhakarna": {"size": 1.6, "at": [-14, 8, 30], "face": [-4, 0], "clip": "Walk"}, "angada": {"look": "runner", "at": [0, 0], "face": [0, 14], "clip": "Idle"}, "nala": {"look": "runner", "tint": "c8b088", "at": [-2.2, -1.6], "face": [0, 14]}, "bear": {"look": "jambavan", "tint": "c8a080", "at": [2.4, -1.8], "face": [0, 14]}}, [
     shot(6.0, [3.2, 0.9, -6.5], [-9, 13.0, 24], [2.8, 0.8, -6.0], fov=58, fx=[[1.0, "quake", [0, 0, 24], 0.9], [3.6, "quake", [0, 0, 22], 1.2], [0.2, "sound:drone", -2.0, 0.5]], do={"kumbhakarna": {"go": [-14, 8, 25], "over": 6.0, "rate": 0.27}}),
     shot(5.0, [1.8, 1.4, 3.4], [0, 1.5, 0], [1.6, 1.4, 3.0], fov=38, do={"angada": {"eyes": [0, 10, 24]}, "nala": {"eyes": [0, 10, 24]}, "bear": {"eyes": [0, 10, 24]}}, fx=[[1.2, "quake", [0, 0, 18], 1.2]])])

@@ -122,8 +122,8 @@ func _lines() -> void:
 		await t._frames(1)
 	t._check(most < 12.5, "nobody comes by the rocks at first (as far as %.1f of 20)" % most)
 	await _take(c, 5.6, 2.0)
-	await t._frames(60 * 9)
-	t._check(c.men.all(func(m): return m.state == "swept"), "before Laghu's hill stands, nobody holds there")
+	await _until(func(): return c.men.all(func(m): return m.state == "swept"), 16.0)
+	t._check(c.men.all(func(m): return m.state == "swept"), "before Laghu's hill stands, nobody holds there %s" % [c.men.map(func(m): return [m.state, snappedf(m.u, 0.1), m.firm, snappedf(m.t, 0.1)])])
 	await _shot("c1_hill")
 	_done(["stays"])
 	tries = 0

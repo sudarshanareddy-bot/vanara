@@ -122,6 +122,7 @@ func _ready() -> void:
 		await load("res://slice/tests/stone_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=waking" in only:
+		RenderingServer.render_loop_enabled = false
 		await main._begin()
 		await load("res://slice/tests/waking_tests.gd").new().run(self, lv)
 		return _done()

@@ -624,6 +624,56 @@
 		{"at": [-38, 176], "wide": 14, "high": 18, "flat": 8.5, "step": 0, "to": [-38, 236]},
 		{"at": [38, 176], "wide": 14, "high": 14, "flat": 8.5, "step": 0, "to": [38, 236]}
 	],
+	"views": [
+		{
+			"look": "behind",
+			"at": [0, 31],
+			"half": [24, 22],
+			"yaw": 0,
+			"line": false,
+			"cut": false,
+			"tilt": 22,
+			"high": 2,
+			"follow": true,
+			"shows": 20
+		},
+		{
+			"look": "behind",
+			"at": [0, 82],
+			"half": [32, 27],
+			"yaw": 0,
+			"line": false,
+			"cut": false,
+			"tilt": 30,
+			"high": 2,
+			"follow": true,
+			"shows": 30
+		},
+		{
+			"look": "behind",
+			"at": [0, 146],
+			"half": [40, 35],
+			"yaw": 0,
+			"line": false,
+			"cut": false,
+			"tilt": 30,
+			"high": 2,
+			"follow": true,
+			"shows": 36
+		},
+		{
+			"look": "behind",
+			"at": [0, 194],
+			"half": [40, 13],
+			"yaw": 0,
+			"line": false,
+			"cut": false,
+			"tilt": 14,
+			"high": 2,
+			"follow": true,
+			"shows": 24
+		}
+	],
 	"extras": [
 		{"do": "feast", "id": "supper", "at": [0, 222]},
 		{

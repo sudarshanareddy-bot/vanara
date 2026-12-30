@@ -521,3 +521,12 @@ A closing film tells its moment FIRST and ONCE. No talk, done text, lore card,
 end card or painted page of the same level may give it away or tell it again:
 end the play just before it, and hand the lore card over with
 `when=["stage:won"]`.
+
+### A line that people hold (`hold_line`) and stones for ropes (`rope_stones`)
+
+Both explained at the top of their files in `slice/extras/`; used in `tools/levels/rework/waking_1.py` and `waking_2.py`.
+`hold_line`: a host runs, he takes one by the arm, a man holds only with his arms at rock or at another who holds.
+`rope_stones` kind "wagon" is the small lesson, kind "giant" the fight. `looms` places take a third number: how much
+higher he stands there (behind a wall). In a scene Angada who sits or bows is `{"look": "runner"}` under the id
+`angada` (his double knows all movements; `"look": "angada"` is the player himself, who cannot sit; no look at all
+leaves him out of the picture). One scene in pictures: `part=scene level=<id> take=<step> each=1 leap`.
