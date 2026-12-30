@@ -389,7 +389,8 @@ func tick(dt: float) -> void:
 	elif input_enabled:
 		_near_things()
 		_said = level.tip
-		_buttons(move, dt)
+		if _was_free: # the press that ended a talk is no jump and no blow
+			_buttons(move, dt)
 	if skel and arsenal:
 		arsenal.lay_down(PolyStance.seated(skel), self)
 	if skel and PolyStance.seated(skel): # he has to stand up before he can go anywhere
@@ -421,6 +422,7 @@ func tick(dt: float) -> void:
 		elif want.length() > 0.5:
 			_skids = false
 		want = _going
+	_was_free = input_enabled
 	if attacking():
 		_tick_attack(dt)
 	if weapon == "bow" and attacking() and not hit_done:
@@ -485,6 +487,7 @@ func _buttons(move: Vector3, dt: float) -> void:
 		dodge(move if move.length() > 0.1 else forward())
 
 
+var _was_free := true ## did he have his hands free a moment ago?
 var _said := "" ## the hint he gave himself last
 
 

@@ -247,7 +247,7 @@ func _tell(h: SliceHero) -> void:
 		elif lv.gifts.now() == d.by:
 			lv.tip = "[s_gift]  Use " + SliceGifts.title(d.by) if lv.gifts.ready_share() >= 1.0 else ""
 		elif d.by in lv.gifts.have:
-			lv.tip = "Hold [s_gift]  Change to " + SliceGifts.title(d.by)
+			lv.tip = ("Hold [s_gift] and press [s_pick_right]:  change to " if SliceKeys.pad else "Hold [s_gift]  Change to ") + SliceGifts.title(d.by)
 		return
 
 

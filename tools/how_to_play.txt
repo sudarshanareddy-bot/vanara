@@ -25,7 +25,7 @@ ALSO IN THE GAME
     after the other. Levels opens a map of old India and Lanka: drag it, turn
     the wheel to go from the whole land down to a single place, click a sign.
     Q and E change the chapter.
-  * GIFTS OF THE GODS (X, or D-pad right on a controller): a god lends Angada one power for a few
+  * GIFTS OF THE GODS (X, or LT on a controller): a god lends Angada one power for a few
     levels. Press X to use it. With more than one gift, hold X for the next.
   * FEEDBACK (F8): stops the game, keeps a picture and the place, and lets you
     say Good, Bad, Broken or Idea in two clicks. A line of words is optional.
@@ -49,18 +49,18 @@ be changed under Settings, Controls.
   Aim .............. mouse / right stick
   Light blow ....... left click / RB     keep clicking for a combo
   Heavy blow ....... right click / RT    hold to charge it
-  Change weapon .... 1 gada, 2 spear, 3 sling, or mouse wheel / tap LB
+  Change weapon .... 1 gada, 2 spear, 3 sling, or mouse wheel / tap D-pad right
                      (4, 5, 6: the weapons you make yourself)
-                     hold Tab / LB for the weapon wheel; tapping Tab swaps back
+                     hold Tab / D-pad right for the weapon wheel; tapping Tab swaps back
   Use .............. E / Y    finish a dazed enemy, silent takedown,
                               tear out a young palm, light the diya,
                               talk, pick up a story leaf,
                               shake, cut or pray at a tree,
                               chant at a name stone, let an enemy go
-  Hang by the tail . C / LT   on a branch, or while jumping under one.
+  Hang by the tail . C / press the left stick   on a branch, or while jumping under one.
                               Move to swing, Space to fling off, C to climb up
-  Aim at one foe ... hold LT with no branch near (controller only); a flick
-                     of the right stick takes the next one
+  Lock on to a foe . press the right stick (controller only), again to let go;
+                     a flick of it takes the next one
   Jump ............. Space / A   (again in the air for a double jump)
   Climb ............ run or jump at any tree, cliff or ruin
   Dodge ............ Shift / B   (at the last moment, time slows)
@@ -70,13 +70,18 @@ be changed under Settings, Controls.
   Bhakti Wave ...... Q / D-pad up   (costs four petals of the lotus)
   Rama Nama shield . R / D-pad left   (from Bhakti 2; costs three petals)
   Medicine ......... F / X   hold it to choose which one
-  Satchel .......... B / press the right stick   make weapons and medicine
+  Satchel .......... B / hold View   make weapons and medicine
   Lift and throw ... E lifts a stone, log, pot or body, left click / RB
                      throws it, E again sets it down without a sound
   Set a trap ....... T / crouched, D-pad left   hold it to choose which one
   Call companions .. G / D-pad down   Chapala leaps in, Laghu throws
                      three quick stones; with nobody near: wait here, or come
-  Gift of a god .... X / D-pad right on a controller   hold it for the next gift
+  Gift of a god .... X / LT   hold X for the next gift. Controller: tap LT and
+                     it goes to the nearest foe or to what it is meant for; hold
+                     LT, move the spot with the right stick, let go to send it, B
+                     puts it away. With several gifts D-pad left and right change
+                     them while you hold LT.
+  Vibration ........ Settings, Xbox controller: off, gentle, normal, strong
   Map .............. M / View
   Feedback note .... F8
   Pause ............ Esc / Start
