@@ -46,7 +46,7 @@ const MOVES := [
 		["[s_trap]", "Set a trap of your own. Hold: choose which"],
 	]],
 	["Healing and making", [
-		["[s_heal]", "Take medicine. Hold: choose which"],
+		["[s_heal]", "Take medicine. Hold: sit down and meditate. Hold and point: choose a medicine"],
 		["[s_interact]", "Shake or cut a tree for fruit, wood and herbs"],
 		["[s_bag]", "Your satchel: make medicine and weapons"],
 		["[s_interact]", "Light a diya, or rest at one: heals you and saves"],
@@ -437,7 +437,7 @@ func moves(back: Callable) -> void:
 			r.draw.connect(func():
 				var w := SliceUi.line_width(m[0], SliceUi.body_font(), 21)
 				SliceUi.draw_line(r, Vector2(150 - w, 22), m[0], SliceUi.body_font(), 21, SliceUi.INK)
-				SliceUi.draw_line(r, Vector2(170, 22), m[1], SliceUi.body_font(), 22, SliceUi.INK))
+				SliceUi.draw_line(r, Vector2(170, 22), SliceDevotion.plain(m[1]), SliceUi.body_font(), 22, SliceUi.INK))
 			r.add_to_group("shows_buttons")
 			v.add_child(r)
 	if not back.is_valid():
@@ -591,7 +591,7 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 			for a in SliceKeys.ACTIONS:
 				if not a[4]:
 					continue
-				var r := SliceRow.make("keys", a[1], a[0])
+				var r := SliceRow.make("keys", SliceDevotion.plain(a[1]), a[0])
 				r.part = 1 if SliceKeys.pad else 0
 				r.on_press = _wait_for.bind(r)
 				box.add_child(r)

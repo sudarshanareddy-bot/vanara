@@ -1,6 +1,6 @@
 extends "res://slice/tests/fight_shots.gd"
 ## Films devotion: name stones, mercy, the shield, the great tree, the pages.
-##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-bhakti scene=stone,mercy,shield,tree,hurl,signs,page [quick|near] [every=3] [size=640x360]
+##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-bhakti scene=stone,mercy,shield,tree,hurl,signs,page,om,omnight [quick|near] [every=3] [size=640x360]
 ## Pages alone take seconds: scene=page flat every=9999 size=1600x900
 
 var dv: SliceDevotion
@@ -155,3 +155,29 @@ func _still(what: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("res://shots/moves/%s/%s.png" % [folder, what])
 	print("snap ", what)
+
+
+## He sits down and meditates, the Om over his head; then he gets up. scene=om by day, scene=omnight at night;
+## in a cave: scene=om level=rw_c2_25_cave (there he sits by the third lamp, in the lightless hall).
+func _om(sky := "day") -> void:
+	_have(26)
+	var at: Vector3 = lv.lamps[2].at if dv.stones.is_empty() else dv.stones[0].position + Vector3(-3.0, 0, -2.0)
+	if dv.stones.is_empty():
+		sky = "lightless"
+	await _spot(lv.world.collide(at, 0.5).p)
+	lv.weather.hold = [sky, "clear", 999.0]
+	lv.weather.show_now(sky, "clear")
+	h.facing = PI * 0.4
+	h.hp = 45.0
+	h.bhakti = 5.0
+	await _wait(1.0)
+	await _press("s_heal", 16)
+	for i in 18: # nobody comes by while he sits
+		_clear()
+		await _wait(0.5)
+	await _hold(Vector3(-0.7, 0, 0.3), 0.8)
+	await _wait(1.6)
+
+
+func _omnight() -> void:
+	await _om("dark") # the game's own "night" is a bright moonlit one

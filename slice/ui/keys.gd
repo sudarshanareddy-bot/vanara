@@ -25,7 +25,7 @@ const ACTIONS := [
 	["s_shield", "Rama Nama shield", "k:82", "b:13", true],
 	["s_ally", "Call companions", "k:71", "b:12", true],
 	["s_gift", "Use or aim the god's gift", "k:88", "a:4+", true],
-	["s_heal", "Medicine", "k:70", "b:2", true],
+	["s_heal", "Medicine. Hold: meditate", "k:70", "b:2", true],
 	["s_crouch", "Crouch", "k:4194326", "b:7", true],
 	["s_call", "Koel call", "k:86", "b:12", true],
 	["s_wheel", "Next weapon, or the wheel", "k:4194306", "b:14", true],
@@ -96,7 +96,7 @@ static func standard(action: String, on_pad: bool) -> String:
 static func title(action: String) -> String:
 	for a in ACTIONS:
 		if a[0] == action:
-			return a[1]
+			return SliceDevotion.plain(a[1])
 	return ""
 
 

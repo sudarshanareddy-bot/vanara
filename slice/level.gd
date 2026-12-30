@@ -87,6 +87,7 @@ var wheel_open := false ## he is choosing a weapon: time nearly stops
 var shake_enabled := true
 var elapsed := 0.0
 var cam_dist := CAM_DIST
+var om_view := 0.0 ## 1: he sits in meditation, the camera has come nearer and lower (devotion/meditation.gd)
 var _kick := Vector3.ZERO
 var _cam_pos := Vector3.ZERO
 var _cam_focus := Vector3.ZERO
@@ -409,8 +410,15 @@ func apply_quality(q: int) -> void:
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][q], true)
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
 	RenderingServer.environment_set_volumetric_fog_volume_size(64 if q < 2 else 96, 48 if q < 2 else 64)
+	# firelight: how many fires throw shadows, how soft, and whether the flame's wandering moves them
+	SliceWeather.casters = [1, 3, 3][q] # High had 5: with five fires near, 60 fps fell to 46 on the RTX 2060
+	FlickerLight.sway = [0.0, 1.0, 1.0][q]
+	FlickerLight.soft = [0.0, 0.0, 0.22][q]
+	FlickerLight.cube = q >= 2
+	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
 	var vp := get_viewport()
 	if vp:
+		vp.positional_shadow_atlas_size = [2048, 4096, 4096][q]
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 1 else Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = [0.6, 1.0, 1.0][q]
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q < 1 else Viewport.SCREEN_SPACE_AA_DISABLED
@@ -811,7 +819,10 @@ func _dress() -> void:
 			else:
 				var t := _tree_for(pz, s, size, rng) if r < 0.09 else []
 				if not t.is_empty() and d > t[2] * 0.45 and _room_for_tree(px, pz, t[2]):
-					_grow(t[0], pos, t[1], yaw, t[2])
+					if _covers_the_way(px, pz, t[2] * 0.5): # its room stays taken, so that the rest of the jungle grows as before
+						_tree_spots.append(Vector3(px, pz, t[2]))
+					else:
+						_grow(t[0], pos, t[1], yaw, t[2])
 				elif r < 0.17:
 					# by the path they stay low: tall leaves there always mean a place to hide
 					_mm_add(_tall_plant(wet, rng), pos, 1.3 + size * 1.1 if d > DEEP else 0.7 + size * 0.45, yaw)
@@ -1143,6 +1154,21 @@ func _hides_somebody(x: float, z: float, crown := 1.0) -> bool:
 	return false
 
 
+## Reddy, 30 December: "too many trees on the way up and the monsters were tough to spot". The camera looks
+## from the south-west and from above: a wild tree up to 8 m on that side of a path, or of the ground of a
+## fight, stands in front of him. The far side stays as lush as it was. Trees a level's file names are not asked.
+func _covers_the_way(x: float, z: float, crown: float) -> bool:
+	for n in range(1, int(9.0 + crown * 0.5)):
+		if plan.trail_dist(Vector2(x + n * 0.7071, z + n * 0.7071)) < crown * 0.8:
+			return true
+	for m in missions:
+		if m.d.type == "fight" and m.d.get("area") is Array and m.d.area.size() >= 3:
+			var r := minf(float(m.d.area[2]), 9.0)
+			if Vector2(x - m.d.area[0] + 2.8, z - m.d.area[1] + 2.8).length() < r * 0.75 + 4.0:
+				return true
+	return false
+
+
 func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 	if _hides_somebody(x, z, gap * 0.5):
 		return false
@@ -1363,22 +1389,71 @@ func _see_through(mesh: Mesh, name: String, wood: Mesh = null) -> Mesh:
 		sm.set_shader_parameter("dry", float(plan.realm.dry) if leafy else 0.0)
 		sm.set_shader_parameter("cut", 0.0 if not leafy else maxf(m.alpha_scissor_threshold, 0.3) if painted.is_empty() else 0.3)
 		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
-		sm.set_shader_parameter("bows", _reach(out) if leafy and not tall else 0.0)
+		sm.set_shader_parameter("bows", _reach(out) if leafy and not name in TREES else 0.0)
+		sm.set_shader_parameter("stiff", 0.4 if tall else 1.0) # a banana or a tall shrub gives a little, a fern a lot
 		sm.set_shader_parameter("keeps", 0.65 if name == "k_ixora" else 0.0) # its red still says "hide here"
 		out.surface_set_material(i, sm)
 	_clear[mesh] = out
 	return out
 
 
-## Everybody near him who goes through the plants stirs them.
+## Everybody near him who goes through the plants stirs them: he, rakshasas, companions, animals.
+## Only where a body is, and the way that body goes: never round anybody (the "fisheye lens" of v0.39).
+var _aloft := 0.0 ## how far he has fallen since he left the ground
 func _tick_brush(dt: float) -> void:
 	var at := hero.position
+	brush.plain = quality < 1
 	if at.y - height_at(at.x, at.z) < 0.9:
 		brush.touch(at, hero.vel, 0.34, 0.6 if hero.crouching else 1.0)
+		if _aloft > 1.2: # he came down on it: trodden flat under his feet, no more
+			brush.press(at, 0.45, clampf(_aloft * 0.25, 0.4, 0.9))
+		_aloft = 0.0
+	else:
+		_aloft = maxf(_aloft, 0.0) + maxf(-hero.vel.y, 0.0) * dt
 	for d in demons:
-		if is_instance_valid(d) and d.visible and d.position.distance_squared_to(at) < 40.0 and d.position.y - height_at(d.position.x, d.position.z) < 0.9:
+		if is_instance_valid(d) and d.visible and d.position.distance_squared_to(at) < 58.0 and d.position.y - height_at(d.position.x, d.position.z) < 0.9:
 			brush.touch(d.position, d.vel, d.radius * 0.75, 1.0)
+	for a in allies.bodies() if allies else []:
+		if a.position.distance_squared_to(at) < 58.0 and a.position.y - height_at(a.position.x, a.position.z) < 0.9:
+			brush.touch(a.position, a.position - a.get_meta("trod", a.position), 0.3, 0.8)
+		a.set_meta("trod", a.position)
+	for w in wildlife:
+		if is_instance_valid(w) and w.visible and w.position.distance_squared_to(at) < 58.0 and w.position.y - height_at(w.position.x, w.position.z) < 0.6:
+			brush.touch(w.position, w.vel, 0.3, 0.7)
 	brush.tick(dt, at)
+
+
+## A blow of his goes through whatever grows there: swept along with the stroke, flat under a blow on the ground,
+## and where there is green a few leaves are torn off.
+func _blow_in_plants(h: SliceHero, c: Dictionary) -> void:
+	var at := h.global_position
+	if at.y - height_at(at.x, at.z) > 1.2 or not c.shape in ["arc", "line", "slam", "ring"]:
+		return
+	var ahead := h.forward()
+	var reach := minf(float(c.get("range", 2.0)), 4.5)
+	var hard: bool = c.get("effect", "") != "" or float(c.get("dmg", 0.0)) >= 22.0
+	var mid := atan2(ahead.x, ahead.z)
+	var fly: Vector3 = h.arsenal.way() if h.arsenal else Vector3.ZERO
+	var turn := signf(fly.dot(Vector3(ahead.z, 0, -ahead.x)))
+	if turn == 0.0:
+		turn = 1.0
+	var where := at + ahead * minf(reach * 0.7, 1.6)
+	match c.shape:
+		"arc":
+			var half := deg_to_rad(float(c.get("arc", 120.0))) * 0.5
+			brush.sweep(at, mid - half * turn, mid + half * turn, reach, 1.0 if hard else 0.8)
+		"ring":
+			brush.sweep(at, mid, mid + TAU * turn, reach, 1.0)
+			where = at
+		"line":
+			for i in int(reach / 0.4) + 1:
+				brush.touch(at + ahead * (0.5 + i * 0.4), ahead * 8.0, maxf(float(c.get("width", 0.8)) * 0.5, 0.3), 1.0)
+		"slam":
+			where = at + ahead * 1.3
+			brush.press(where, minf(reach * 0.55, 2.2), 1.0, 0.4)
+	if SliceTread.ground(self, where) == "grass" or world.cover_at(where.x, where.z):
+		SliceBits.of(self).throw("leaf", 12 if hard else 4, where + Vector3(0, 0.35, 0), {"dir": (fly if fly != Vector3.ZERO else ahead) * 0.8 + Vector3.UP, "spread": 55.0, "speed": [1.2, 4.2 if hard else 2.6], "round": 0.5,
+			"fall": 5.0, "drag": 1.8, "life": [0.6, 1.3], "size": [0.09, 0.17], "spin": 3.0, "colours": [Color(0.36, 0.56, 0.14), Color(0.24, 0.42, 0.10), Color(0.5, 0.58, 0.2)]})
 
 
 ## How far a plant's leaves reach from its root.
@@ -2237,9 +2312,11 @@ func _look_ahead(dt: float) -> Vector3:
 
 
 func _cam_target(focus: Vector3) -> Vector3:
-	var p := deg_to_rad(cam_pitch)
-	var back := Vector3(-1, 0, -1).normalized() * cam_dist * cos(p)
-	return focus + back + Vector3(0, cam_dist * sin(p), 0)
+	var near := smoothstep(0.0, 1.0, om_view)
+	var p := deg_to_rad(cam_pitch) - 0.2 * near
+	var far := cam_dist * lerpf(1.0, 0.62, near)
+	var back := Vector3(-1, 0, -1).normalized() * far * cos(p)
+	return focus + back + Vector3(0, far * sin(p), 0)
 
 
 ## Is the way from the camera to him clear of rock at this angle?
@@ -3031,6 +3108,7 @@ func _respawn() -> void:
 func hero_strike(h: SliceHero, c: Dictionary) -> void:
 	var slam: bool = c.shape == "slam"
 	var ahead := h.forward()
+	_blow_in_plants(h, c)
 	var center := h.global_position + (ahead * 1.3 if slam else Vector3.ZERO)
 	var any := false
 	var killed := false
@@ -3772,6 +3850,7 @@ func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 	hero.kills += 1
 	hero.bhakti = minf(hero.max_bhakti, hero.bhakti + 8.0)
 	var big := 2.4 if d.kind == "brute" else 1.5 if d.heavy() else 1.0
+	brush.press(d.global_position + push.normalized() * Vector3(0.5, 0, 0.5), 0.55 * big, 1.0, 3.0) # where he falls the plants lie flat
 	if not d.quiet and d.visible: # one who is spared or slips away does not bleed
 		SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), "ichor", (push.normalized() + Vector3.UP).normalized(), 1.4 * big)
 	if d.visible:

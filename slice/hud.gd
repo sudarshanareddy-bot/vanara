@@ -17,6 +17,7 @@ var coach: SliceCoach
 var chart := SliceChart.new() ## the small map, and the picture for the large one
 var wheel: SliceWheel
 var cures: SliceCureWheel
+var wake_line: Label ## under "fallen": devotion.gd words it by chapter
 var trap_wheel: SliceTrapWheel
 var story_box: VBoxContainer
 var story_kicker: Label
@@ -228,6 +229,7 @@ func _build_death() -> void:
 	line.draw.connect(func(): SliceUi.divider(line, line.size * 0.5, 300.0, SliceUi.GOLD, 10.0))
 	box.add_child(line)
 	var b := SliceUi.label(box, "Rama's name carries you back to the last light", font_body, 27, SliceUi.LEAF_LIT, 5)
+	wake_line = b
 	for l in [a, b]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	death_box.modulate.a = 0.0

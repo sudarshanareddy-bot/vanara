@@ -69,7 +69,7 @@ static func _made_of(what: String) -> ArrayMesh:
 
 ## Where the string is tied, above the grip (below it the same).
 static func bow_tip() -> Vector3:
-	return Vector3(0, 0.785, -0.088) if ResourceLoader.exists(FILES + "bow.glb") else Vector3(0, 0.70, -0.208)
+	return Vector3(0, 0.773, -0.175) if ResourceLoader.exists(FILES + "bow.glb") else Vector3(0, 0.70, -0.208)
 
 
 ## The arrow that flies: feathers at 0, its point along +Y. Null if there is no file.

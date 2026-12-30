@@ -19,7 +19,9 @@ uniform float parts = 0.0; // 1: a second picture says what is metal and how rou
 uniform sampler2D metal_tex : repeat_enable, filter_nearest;
 uniform float ember = 0.0; // his own glow (eyes, coals), from a third picture
 uniform sampler2D ember_tex : source_color, repeat_enable, filter_nearest;
+uniform vec4 climber = vec4(0.0); // who climbs on him (the world), and how far what hides him from the eye has gone: 0 all there
 varying vec3 at;
+varying vec3 wp;
 
 vec3 linear_of(vec3 c) {
 	return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
@@ -27,9 +29,27 @@ vec3 linear_of(vec3 c) {
 
 void vertex() {
 	at = VERTEX;
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+// 0 all there, 1 gone: what stands against the lens, and what lies between it and the climber
+float gives_way(vec3 eye) {
+	vec3 to = climber.xyz - eye;
+	float far = length(to);
+	vec3 d = wp - eye;
+	float along = dot(d, to / far);
+	float beside = length(d - to / far * along);
+	float window = (1.0 - smoothstep(0.9, 2.0, beside)) * (1.0 - smoothstep(far - 1.9, far - 1.2, along));
+	return max(window, 1.0 - smoothstep(1.8, 3.4, length(d))) * climber.w;
 }
 
 void fragment() {
+	if (climber.w > 0.0 && !IN_SHADOW_PASS) { // a dotted fade; his shadow stays whole
+		float grain = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))));
+		if (gives_way(CAMERA_POSITION_WORLD) > grain * 0.98 + 0.01) {
+			discard;
+		}
+	}
 	vec3 skin = linear_of(COLOR.rgb);
 	if (painted > 0.0) {
 		skin = texture(skin_tex, UV).rgb * own.rgb;

@@ -16,10 +16,10 @@ const ROWS := [
 		["chapala", "Chapala", "spear"], ["soldier", "Vanara soldier", "gada"], ["scout", "Vanara scout"], ["messenger", "Messenger"], ["elder", "Elder"], ["laghu", "Laghu"], ["hillman1", "Hill vanara 1", "spear"], ["hillman2", "Hill vanara 2"]]],
 	[-36.0, 3.4, [
 		["worker1", "Worker 1"], ["worker2", "Worker 2"], ["worker3", "Worker 3"], ["pilgrim", "Pilgrim"], ["maid1", "Maid 1"], ["maid2", "Maid 2"], ["mother", "Mother"], ["child", "Child"],
-		["bear", "Bear", "sapling"], ["hermit", "Hermit"], ["citizen1", "Citizen 1"], ["citizen2", "Citizen 2"], ["citizen3", "Citizen 3"], ["woman1", "Woman 1"], ["woman2", "Woman 2"], ["woman3", "Woman 3"]]],
+		["bear", "Bear", "sapling"], ["hermit", "Hermit"], ["citizen1", "Citizen 1"], ["citizen2", "Citizen 2"], ["citizen3", "Citizen 3"], ["woman1", "Woman 1"], ["woman2", "Woman 2"], ["woman3", "Woman 3"], ["bharata", "Bharata"], ["child_human", "Child of Ayodhya"]]],
 	[-30.0, 4.6, [
 		["r_warrior", "Rakshasa warrior", "khadga", "", 1.9], ["r_scout", "Rakshasa scout", "spear", "", 1.72], ["r_archer", "Rakshasa archer", "", "bow", 2.0], ["r_ghoul", "Ghoul", "", "", 1.72], ["r_sorcerer", "Sorcerer", "staff", "", 1.95], ["r_brute", "Brute", "club", "", 2.65],
-		["r_general", "Rakshasa general", "gada"], ["r_courtier", "Courtier"], ["r_shuka", "Shuka", "staff", "", 2.3], ["r_indrajit", "Indrajit", "khadga", "bow", 2.5], ["ravana", "Ravana", "khadga"]]],
+		["r_general", "Rakshasa general", "gada"], ["r_courtier", "Courtier"], ["trijata", "Trijata"], ["r_mother", "Old mother"], ["r_shuka", "Shuka", "staff", "", 2.3], ["r_indrajit", "Indrajit", "khadga", "bow", 2.5], ["ravana", "Ravana", "khadga"]]],
 	[-22.5, 6.2, [
 		["r_narantaka", "Narantaka", "spear", "", 3.0], ["r_vajra", "Vajradamshtra", "khadga", "", 3.4], ["r_seizer", "The Seizer", "", "", 3.6], ["r_mahaparshva", "Mahaparshva", "parashu", "", 3.7], ["r_vikata", "Vikata", "parashu", "", 3.7],
 		["r_ten", "The Ten-Faced Guard", "khadga", "", 3.8], ["r_guardian", "The Guardian", "khadga", "", 3.9], ["r_vikarala", "Vikarala", "club", "", 4.2], ["r_asura", "The Asura", "club", "", 4.2]]],

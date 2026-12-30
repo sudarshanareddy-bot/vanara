@@ -2,12 +2,51 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.55.0 "First Feel 4", 30 December: the joined build after Reddy's third play
+Joined on `claude/project-thread-olkydo` from First Feel 3 (957788ab), each with its own entry below or in its branch's notes:
+- the remade bodies, 69 people and both bows (`mrpd9g` a241c90); Rama, Lakshmana and Rama as king keep First Feel 3's bodies.
+- soft, moving leaves (`13pbbw` 8bb8f8ae); meditation with the Om (`m5bau5` 25bec32); The Hall of Two Doors made clear (`7c2t4a` cba6b2e); dark nights with firelight and shadows (`l0tbwy` cae605b).
+- HOW-TO-PLAY.txt: meditation and a short "New in First Feel 4".
+
+## In 0.55.0: meditation with the Om (branch `claude/project-thread-m5bau5`)
+Reddy: focus builds by meditation and heals him; "just an animated icon over his head", torso size, its light on the surroundings.
+- ONE PIECE for every level: `devotion/meditation.gd` (`lv.devotion.calm`). Hold the medicine button (`s_heal`): he sits cross-legged. Quiet: lotus +10 and health +12 a second. Enemies near: only the focus he has becomes health (1.25 focus for 1 health), from 5 focus up; a blow ends it; whole again, he gets up by himself. Numbers at the top of the file.
+- THE OM: `devotion/om_sign.gd`, drawn by `tools/make_om.py` from the Om of the game's font Eczar as carved gold. Faces the camera always (never mirrored), never on the ground, brighter as the lotus fills, with a warm light on him and the land.
+- BUTTON: a short press is medicine as before. Held 0.55 s without pointing: meditation. Held and pointed (stick or mouse): the medicine wheel as before (`ui/wheel.gd` holds(), long_hold()). My choice: he need not keep holding; stick, jump, dodge, a blow or the button again ends it.
+- LAMPS (`lamp.gd`): resting at a diya seats him before it; health and focus fill in about three seconds, the journey is saved, the Om sound is heard as wired before. The first lighting still heals at once.
+- RAMA IS NOT YET HIS GOD before chapter 8: `SliceDevotion.rama_known`, `plain()`, `lore_of()`. Before it: no name on the standing stones ("Sit in silence"), no letters in the shield ("Shield of stillness"), no name under "fallen", and the lore lines about praying his name are hidden.
+- After the coordinator's look: bolder strokes; the light is a sixth by day and full at night and in caves (sky value "night"); the camera comes nearer and lower while he sits (`level.om_view`); his weapon lies farther from his knee (`arsenal.gd` lay_down). The model has no eyelids: his head is lowered. The Bhakti step "The Name" reads "Stillness" before chapter 8; lore notes that name Rama open from chapter 2.
+- Checks: `tools/check.sh bhakti save fight`. Films: `--slice-bhakti scene=om,omnight quick`.
+
+## In 0.55.0: dark nights, firelight and shadows (branch `claude/project-thread-l0tbwy`)
+Reddy, 30 Dec, playing First Feel 3: "the night needs to be much darker and there should be fire and shadows ray traced".
+- NIGHT is about four times darker (`skies.json`, "night"): moon 1.45 to 0.42, sky light 1.4 to 0.42, the haze nearly black, Angada's own glow 2.2 to 1.3. The moon on the edges of people (`weather.gd` EDGE) stays. Other hours are unchanged.
+- FIRE is the light of the night (`flicker_light.gd`): every flame turns orange-gold at night, shines more than twice as bright and 85% farther. The nearest fires to Angada throw soft shadows, and the light wanders with the flame so the shadows move; they fade in and out, never pop (`weather.gd` `_shade_fires`).
+- GRAPHICS (`level.gd` `apply_quality`): Low 1 fire with shadows, still; Medium 3, moving; High 3 (was 5: 60 fps fell to 46 with five fires near on the RTX 2060), finer, softer far from the foot.
+- RAY TRACING: Godot 4.8 has none ready for shadows or light (its own class list names it only in `RenderingDevice`, raw building blocks). My choice: ordinary real-time shadows, softened.
+- Check `sky`: night may be dark now ("dark but never black"); "lightless" is left out like the caves (it failed before).
+- NOT MEASURED: speed on Reddy's card. Not seen: night in rain, the other night levels, a controller.
+
 ## Calm camera (30 Dec, after First Feel 3; not in a build yet)
 - Reddy: the camera was nauseating. Every flight of the picture is now paced by its size and eased; big turns and far shots are a short cut through black; no shake on ordinary blows; setting "Calm camera" (on). The Hall of Two Doors keeps one direction on road and courts (9 turns became 1). Rules: MAKING-LEVELS.md "A calm camera"; check `camera:<level id>`; `tools/camera_plan.py`.
 - Mended: a side-view stage dragged Angada back when he was set down elsewhere while the picture closed (`views.gd hold`). My choice: in The Hall of Two Doors the gates and the second and third bar of the great door are told by words and sound; only the first bar is shown. About 10 black cuts became 4.
 
+## After 0.54.0: plants that answer (branch `claude/project-thread-muyp7r`, on 13pbbw 8bb8f8ae)
+Reddy, 30 Dec: "same treatment for vegetation and also its interactions with the physics with the objects in the game", and: the bending once caused the "fish lens".
+- THE RULE, kept: a plant moves only when something really touches it, the way that thing moves, and each plant in its own time. Nothing is pushed away round anybody, nothing travels with him, the ground and the picture are never bent. Checked on film (walking, stopping, turning in the grass of The Forbidden Hill, play camera and long lens): no disc, no ring.
+- GRASS: broader, softer blades (`meadow.gd`), and it moves in the same gusts as the trees (`grass.gdshader` uses `gust_at`), each clump a little late.
+- BUSHES, FERNS, low plants: lit as one round soft thing, dark at the heart (`foliage.gdshader`, the `bows` part). TALL plants (banana, monstera, shrubs) now give a little at a touch too (`stiff`).
+- WHO TOUCHES (`level.gd _tick_brush`): Angada, rakshasas, companions, animals. A landing from a height treads the grass flat under his feet only.
+- BLOWS (`level.gd _blow_in_plants`): a swing sweeps the plants along with the stroke, a blow on the ground presses them flat, a line blow parts them; a few leaves fly where there is green.
+- WHAT LASTS (`brush.gd press`, `scorch`; second small map, half-metre squares, 15 m round him): under a thrown or rolling stone, a fallen rakshasa, a felled tree, plants lie flat and pale, then rise in 14 s; where fire burnt they are black and shrunk for some 40 s. Rain weighs grass and leaves down. Vayu's wind bent them already.
+- LOW graphics: every plant asks one square of the map instead of five (`brush.plain`).
+- Film it: `--slice-plants level=<id> at=x,z scene=walk,blow,stone,gust,fire [close]` (`slice/tests/plant_shots.gd`).
+- My choices: grass height unchanged, so enemies and warnings on the ground stay as easy to see as before; no ring in the grass at a landing.
+- Not done: creepers and reeds have no shapes of their own in the game yet (they are drawn as other low plants); palms move as trees. Speed on Reddy's PC not measured.
+
 ## 0.54.0 "First Feel 3", 30 December: everything from Reddy's second play
 - RUN: the hand-made run `Bound_Run` is out again, Angada runs with `Jog_Fwd` as in v0.51 (`hero.gd`). JUMP: arms nearly straight in the air (`forge.gd` AIR, AIR_FOLD).
+- **The remade characters of 30 December are in**: 69 bodies (clean jewellery that follows one bone, folded shoulder cloths, firm elbows, the bear in Jambavan's style) and both new bows, whose string now runs 17.5 cm behind the grip. Rama, Lakshmana and Rama as king keep the bodies of First Feel 3. Bharata, Trijata, the old rakshasa mother and a human child have bodies and cards (joined from 8t5gml). Everybody's movements were made again.
 - THE FORBIDDEN HILL: reworked, and nothing throws him back (`stone_feet.gd`; check `thrown:<level id>`). While somebody speaks the curse waits, and the strip of moves is hidden (`limits.gd`).
 - Joined: trees and takedowns (5bfrj3 e8422811), the hill (sjblej 8856c375), Mahaparshva and the Tree-Feller (vo1vp1 cd6872e3). Their own entries follow.
 
