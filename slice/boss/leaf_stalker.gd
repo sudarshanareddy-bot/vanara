@@ -14,12 +14,17 @@ var _p_t := 0.0
 var _round := 1.0
 var _tread_t := 0.0
 var _side_ := 1.0
+var _held := 0.0 ## how long he has not got on
 var _in_hiding := false
 var _shown := false
 
 
 func lives_among(x: SliceExtra) -> void:
 	tree = x
+
+
+func _once(key: String, words: String) -> void: # what is said of other smoky ones does not fit him
+	super(key, {"smoke": "Your blows go through him. Watch the leaves, and strike where he walks", "gust": "He is torn out of hiding. Strike!"}.get(key, words))
 
 
 func has_gone() -> bool:
@@ -73,6 +78,11 @@ func _on_unseen(dt: float, to: Vector3, dist: float) -> void:
 				next = arena.centre + c.normalized() * (arena.ring_r - 1.6)
 				_round = -_round if randf() < dt * 2.0 else _round
 			var free: Vector3 = level.world.collide(Vector3(next.x, position.y, next.z), radius).p
+			var went := (free - position).slide(Vector3.UP).dot(go) / maxf(float(move.get("pace", 3.1)) * dt, 0.001)
+			_held = _held + dt if went < 0.4 else 0.0
+			if _held > 0.25: # a root stands in his way: the other way round
+				_held = 0.0
+				_round = -_round
 			position = Vector3(free.x, level.world.height(free.x, free.z), free.z)
 			facing = atan2(go.x, go.z)
 			_tread_leaves(dt)

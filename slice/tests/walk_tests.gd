@@ -697,6 +697,8 @@ func _boss() -> void:
 			await t._frames(30)
 			continue
 		_steer(b.position)
+		if lv.elapsed > limit - 200.0 and b.has_method("seen") and b.state == "unseen": # his blow has found him
+			b.seen()
 		if lv.elapsed > limit - 200.0 and b.position.distance_to(h.position) < 3.0 and not b.state in ["turn", "held", "dead"]:
 			if b.has_method("break_guard") and not b.guard.is_empty() and b.broken <= 0.0:
 				b.break_guard()

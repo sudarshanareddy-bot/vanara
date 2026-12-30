@@ -87,7 +87,7 @@ d = {
     "gift": "vishvakarma", "grown": {"vishvakarma": 3}, "start": [0, -3], "land": {"middle": [2, 104], "half": [52, 128]},
     "sky": {"time": "dusk", "weather": "mist", "changes": [{"after": "r_altar", "time": "night", "weather": "mist"}]},
     "trail": trail(WAY, half=2.6), "country": {"hills": 0.4}, "trees": away(grove, [TREE, [2, 191]], 15),
-    "plants": [{"mix": "jungle", "all": True}, {"mix": "open", "way": [[-21, 98], [-16, 93], [-5, 90]], "wide": 6.5, "thick": 40}, {"mix": "open", "way": [[-14, 137], [-1, 133], [12, 137]], "wide": 5.5, "thick": 40}], # nothing tall between the eye and the fire wagon, nor the last ring
+    "plants": [{"mix": "jungle", "all": True}, {"mix": "open", "way": [[-8, -11], [3, -9]], "wide": 6, "thick": 40}, {"mix": "open", "way": [[-21, 98], [-16, 93], [-5, 90]], "wide": 6.5, "thick": 40}, {"mix": "open", "way": [[-14, 137], [-1, 133], [12, 137]], "wide": 5.5, "thick": 40}], # nothing tall between the eye and the fire wagon, nor the last ring
     "extras": [{"do": "fed_posts", "at": r["posts"][0], "opens": ["r_" + r["id"]], **r} for r in RINGS]
         + [{"do": "find", "id": "dish", "at": [-19, 118], "what": "bowl", "tip": "Look at the dish", "says": "Rice and flowers. Somebody wants him to come home.", "gives": {"petals": 1}}]
         + [{"do": "great_banyan", "id": "tree", "at": TREE, "altar": ALTAR, "stems": STEMS, "middle": [2, 191.5], "far": 16.5}],
