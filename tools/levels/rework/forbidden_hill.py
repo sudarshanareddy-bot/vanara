@@ -49,7 +49,7 @@ d = {
     "source": "Valmiki's Ramayana, Kishkindha Kanda 6, 11 and 12, and a side story", "goal": "Climb the hill",
     "seed": 106, "mix": False, "realm": "hills", "land_look": {"water": "none"}, "start": [0, -4],
     "land": {"middle": [40, 134], "half": [72, 154]},
-    "sky": {"time": "before_dawn", "weather": "mist", "changes": [{"after": "meet", "time": "first_light", "weather": "mist"}, {"after": "pass", "time": "sunrise", "weather": "clear"}]},
+    "sky": {"time": "before_dawn", "weather": "mist", "changes": [{"after": "meet", "time": "first_light", "weather": "clear"}, {"after": "pass", "time": "sunrise", "weather": "clear"}]},
     "trail": trail(LOW, MID, TOP),
     "country": {"hills": 1.0},
     "mounts": [{**m, "slick": True, "until": OFF} for m in (
