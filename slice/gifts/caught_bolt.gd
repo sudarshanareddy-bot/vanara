@@ -97,7 +97,7 @@ func tick(dt: float) -> void:
 		_hum = 1.1
 		lv.audio.play_at("ward", end, -10.0, 1.7)
 	var g := lv.gifts as SlicePowers
-	if left > 0.0 and g and g.in_water(h.position) and h.mover.state in ["ground", "swim"]:
+	if left > 0.0 and g and (g.in_water(h.position) and h.mover.state in ["ground", "swim"] or h.mover.state == "air" and g.in_water(lv.ground([h.position.x, h.position.z]))): # who leaps over it loses it too: it jumps down
 		_quench(g)
 
 

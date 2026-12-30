@@ -1,0 +1,20 @@
+{
+	"about": "The Drowned Fort",
+	"cast": {"chapala": [{"when": ["!said:gate"], "at": [1.6, -26.5], "yaw": 192}], "laghu": [{"when": [], "at": [-1.4, -26.0], "yaw": 170}]},
+	"talks": [
+		{
+			"id": "gate",
+			"who": "chapala",
+			"when": ["!said:gate"],
+			"lines": [
+				["chapala", "Rakshasas have shut the big gate in the old fort. The whole river is piling up behind it."],
+				["angada", "What happens when it runs over?"],
+				["chapala", "Four villages are gone, and then the lower town."],
+				["laghu", "Can't we just open the gate?"],
+				["chapala", "It's made of iron. It took twelve oxen to move it, when we still had the oxen."],
+				["laghu", "Did you see that? It ran along the water!"],
+				["angada", "Yes. I saw it. Laghu, you're a clever boy. Now get up on that wall, and don't put your feet in anything wet."]
+			]
+		}
+	]
+}

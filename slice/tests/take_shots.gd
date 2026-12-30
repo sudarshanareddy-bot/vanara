@@ -3,6 +3,7 @@ extends Node
 ## pictures nothing is drawn, so it is quick without a graphics card.
 ##   xvfb-run -a godot --rendering-driver vulkan --fixed-fps 30 -- --slice-take level=<id> "do=at 0,17; strike 0,14; shot; turn b w; wait 3; low 45; shot" size=960x540
 ## Words: at x,z | walk x,z | wait secs | strike x,z | catch | turn <extra> <wheel> | done <step id> | sky <hour>/<weather>
+##        | scene <step> [first shot] [last shot]
 ##        | grow <god> <step> | usual | low <yaw> [back up] | shot [name] | film <secs>   Saved in shots/take.
 
 var lv: SliceLevel
@@ -103,6 +104,29 @@ func _one(w: PackedStringArray) -> void:
 			var back := float(w[2]) if w.size() > 2 else 7.0
 			var up := float(w[3]) if w.size() > 3 else 3.2
 			own.look_at_from_position(h.position - to * back + Vector3(0, up, 0), h.position + to * 8.0 + Vector3(0, 2.0, 0))
+		"scene": # scene <step> [first] [last]: a picture from the middle of each of its shots
+			var what: Dictionary = lv._mission(w[1]).d.duplicate(true)
+			for m in lv.missions:
+				m.done = true
+				m.entered = true
+			lv.stage = "won"
+			if what.get("at") == null:
+				what.at = [what.area[0], what.area[1]]
+			var sc := SliceScene.new()
+			lv.add_child(sc)
+			sc.play(lv, what)
+			cam = "scene"
+			for i in what.shots.size():
+				var secs: float = what.shots[i].secs
+				await _wait(secs * 0.62)
+				if i >= (int(w[2]) if w.size() > 2 else 0) and i <= (int(w[3]) if w.size() > 3 else 999):
+					await _shot("%02d" % i, 3)
+				while is_instance_valid(sc) and sc._i == i:
+					if what.shots[i].has("asks") and sc._t > 1.0:
+						Input.action_press("s_interact")
+						await get_tree().process_frame
+						Input.action_release("s_interact")
+					await get_tree().process_frame
 		"shot":
 			await _shot(w[1] if w.size() > 1 else "")
 		"film":
@@ -119,7 +143,9 @@ func _wait(secs: float) -> void:
 
 
 func _shot(name_: String, frames := 3) -> void:
-	if cam == "low":
+	if cam == "scene":
+		pass
+	elif cam == "low":
 		own.make_current()
 	else:
 		lv.cam.make_current()
