@@ -215,7 +215,7 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"gather": return calm and h.gather.is_empty() and not lv.grove.near(h).is_empty()
 		"bag": return calm and not lv.bag.could().is_empty()
 		"cure": return calm and lv.bag.cures().size() > 1 and learned.has("bag")
-		"moves": return calm and learned.has("wheel")
+		"moves": return calm and learned.has("wheel") and SliceKeys.words("s_moves") != "" # on a gamepad: Pause, More
 	return false
 
 

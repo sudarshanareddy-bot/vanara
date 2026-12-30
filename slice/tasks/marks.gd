@@ -247,7 +247,7 @@ func _tell(h: SliceHero) -> void:
 		elif lv.gifts.now() == d.by:
 			lv.tip = "[s_gift]  Use " + SliceGifts.title(d.by) if lv.gifts.ready_share() >= 1.0 else ""
 		elif d.by in lv.gifts.have:
-			lv.tip = "Hold [s_gift]  Change to " + SliceGifts.title(d.by)
+			lv.tip = ("Hold [s_gift] and press [s_pick_right]:  change to " if SliceKeys.pad else "Hold [s_gift]  Change to ") + SliceGifts.title(d.by)
 		return
 
 
@@ -301,6 +301,10 @@ func struck(h: SliceHero, c: Dictionary) -> void:
 		if _hits[i] >= int(d.blows) or d.by != "blow":
 			lv.ground_impact(_nodes[i].position, 0.7)
 			_take(i)
+
+
+func gift_spots(what: String) -> Array:
+	return range(_nodes.size()).filter(func(i): return not i in got).map(func(i): return _nodes[i].position) if d.by == what and entered else []
 
 
 func gifted(what: String, from: Vector3, dir: Vector3, reach: float) -> void:

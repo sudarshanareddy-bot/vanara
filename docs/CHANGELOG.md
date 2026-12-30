@@ -2,6 +2,17 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: trees, camera areas, his movement
+Reddy: jump straight onto a tree and from perch to perch like Monkey King; no flicker at a camera border; no climbing while the camera is switched; trees must not look goofy; animations need care.
+- TREES (`world.gd` Perch, `mover.gd` "vault", `canopy.gd`): one jump at a tree puts him on its top, the next jump on the marked tree (12 m). Climbing up trunks is gone; cliffs and ruins stay climbable. [Hang] hangs him by the tail under the crown and brings him back up, an attack dives, a dodge drops him.
+- The marker is a pale, see-through lotus. The crown bends under his weight, its leaves stay whole under him; none fill the screen when he swings back up.
+- CAMERA AREAS (`views.gd`): the border has a width, so standing on it changes nothing; the camera flies as one movement; keys keep their meaning until let go. Inside an area he climbs no walls; ledges and perches still work.
+- MOVEMENT (`anim/blows.gd`): new run with the mace, sling and bow, a stop with weight, a somersault for the second jump, he leans into bends.
+- "Valmiki's Ramayana" wherever the epic is meant.
+- My choices: distances (5 m from the ground, 12 m between trees), [Hang] for the tail.
+- Checks: `tools/check.sh moves1 moves2 views`. Films: `--slice-moves scene=perch|ways -- --blocky old-world`.
+- Fail the same way before this round, not mended: checks ui (10 lines), tasks, scene, beasts, doors; the robot cannot finish c1_12_spy, blocky_kishkindha, c2_27, c2_195 (its own check passes), c3_37 and c5_86, nor c5_85 without the polygon people.
+
 ## Not in a build yet, 30 December: the parry, and difficulty
 Reddy: a parry with the satisfaction of Sekiro's but easy to time, chained attacks, and a difficulty setting.
 - PARRY (`slice/parry.gd`): Z or the side mouse button, LB on the controller. A rakshasa's weapon flashes white; any press from the flash until the blow lands turns it aside. Pressed close to the blow it is a clean one: he sinks on one knee and can be finished at once with [Interact]. After any parry the next light blow hits 1.7 times as hard and carries the combo on; the heavy one throws him into the air.
@@ -13,6 +24,15 @@ Reddy: a parry with the satisfaction of Sekiro's but easy to time, chained attac
 - BOSSES: every swing flashes white and can be parried; turn aside all the blows of one swing and he stands open for 2.2 seconds. A red glint means: get out of the way. Giants (Kumbhakarna, the Makara) have no such blows.
 - Not yet: a sound of its own.
 - Check: `tools/check.sh fight boss`. Film: `--slice-fight scene=chain|parry|kinds`, `--slice-boss scene=parry`.
+
+## Controller and vibration, 30 December (on `claude/project-thread-oy39zt`, for the next build)
+- Reddy: the controller was "bad and broken", powers "janky, would lock to certain distances". Cause: with a pad the aim was a direction only, always 7 m away (3 m in story levels). Now `gifts/pad_aim.gd`: hold LT, the right stick moves a spot freely within reach, it stays; let go (or RB, RT) to send; B puts it away. A tap goes to the nearest foe or unfinished puzzle piece, what he faces first.
+- Layout: LT god's power, LB parry (its own button), D-pad right weapons, R3 lock on (a toggle), L3 crouch or tail hang on a tree, View map, held: satchel. Unchanged: Reddy's A, B, X, Y, RB, RT, L3, D-pad up, left, down. Buttons that share: `SliceKeys.may_share`.
+- With several gifts the pad could not change them where powers are aimed (playground, puzzle levels): D-pad left and right while LT is held; D-pad up and down set the height of a stone. The playground's keys T, Y, N, P are in its pause menu.
+- Mended: a knock of the mouse took the pad's signs away; pressing the right stick by accident opened the satchel; A that ended a talk also jumped; every small screen shake made the pad hum.
+- Vibration: `SliceKeys.feel(name)`, patterns in `SliceKeys.FEEL`; strength off, gentle, normal, strong. Only the "quake" follows `level.kick`, and only from 0.1 up.
+- My choices: release sends the power; the tail hang left LT; when a locked foe falls the next is taken.
+- Not checkable by machine: how vibration feels. Checks: `tools/check.sh pad aim:playground aim:prologue`.
 
 ## 0.51.0, "Falling Water 1", 29 December: The Falling Water
 - NEW LEVEL, The Falling Water (chapter 5, Varuna's rain), between The Sage's Curse and The Sleeping Asura. A dead waterfall in six steps; Angada mends the way of the water from below, and at the end the whole river comes down to the search party. Written by `tools/builder_levels/falling_water.py`.

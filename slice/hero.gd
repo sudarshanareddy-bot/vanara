@@ -391,7 +391,8 @@ func tick(dt: float) -> void:
 	elif input_enabled:
 		_near_things()
 		_said = level.tip
-		_buttons(move, dt)
+		if _was_free: # the press that ended a talk is no jump and no blow
+			_buttons(move, dt)
 	if skel and arsenal:
 		arsenal.lay_down(PolyStance.seated(skel), self)
 	if skel and PolyStance.seated(skel): # he has to stand up before he can go anywhere
@@ -425,6 +426,7 @@ func tick(dt: float) -> void:
 		elif want.length() > 0.5:
 			_skids = false
 		want = _going
+	_was_free = input_enabled
 	if attacking():
 		_tick_attack(dt)
 	if weapon == "bow" and attacking() and not hit_done:
@@ -451,6 +453,7 @@ func tick(dt: float) -> void:
 func _buttons(move: Vector3, dt: float) -> void:
 	SliceKeys.low = crouching
 	SliceKeys.idle["s_trap"] = level.bag.traps().is_empty()
+	SliceKeys.aloft = mover.state in ["hang", "limb", "air"] or mover.grounded() and mover.floor_kind in ["limb", "perch"]
 	if level.loose.buttons(self, move):
 		return
 	if _finish_wish > 0.0:
@@ -464,13 +467,15 @@ func _buttons(move: Vector3, dt: float) -> void:
 	if Input.is_action_just_pressed("s_interact") and _act():
 		return
 	if hold_crouch:
-		crouch(Input.is_action_pressed("s_crouch"))
-	elif Input.is_action_just_pressed("s_crouch"):
+		crouch(Input.is_action_pressed("s_crouch") and not (SliceKeys.pad and SliceKeys.aloft))
+	elif SliceKeys.just("s_crouch"):
 		crouch(not crouching)
 	if SliceKeys.just("s_call"):
 		bird_call()
-	if Input.is_action_just_pressed("s_hang"):
+	if SliceKeys.just("s_hang"):
 		tail_hang(move)
+	if SliceKeys.pad and Input.is_action_just_pressed("s_lock"):
+		level.mark.toggle(self)
 	var aims: bool = level.gifts.aiming() # the mouse belongs to a god's power now
 	if Input.is_action_just_pressed("s_parry"):
 		parry.press()
@@ -486,14 +491,16 @@ func _buttons(move: Vector3, dt: float) -> void:
 	if not aims and Input.is_action_just_pressed("s_prev"):
 		_cycle(-1)
 	level.gifts.buttons(self, dt)
-	if SliceKeys.just("s_shield"):
+	if not aims and SliceKeys.just("s_shield"):
 		level.devotion.raise_shield()
-	_wave_button(dt)
-	if Input.is_action_just_pressed("s_dodge"):
+	if not aims:
+		_wave_button(dt)
+	if Input.is_action_just_pressed("s_dodge") and not (aims and SliceKeys.pad and move.length() < 0.3): # standing still, it only puts the power away
 		dodge(move if move.length() > 0.1 else forward())
 
 
 var _finish_wish := 0.0 ## a finisher asked for in the middle of a blow
+var _was_free := true ## did he have his hands free a moment ago?
 var _said := "" ## the hint he gave himself last
 
 
@@ -604,6 +611,7 @@ func _show(what: String, v: float) -> void:
 			level.canopy.leave(mover)
 		"perch":
 			play_action("Perch_Land", 1.0, 0.05)
+			SliceKeys.feel("tree")
 			level.canopy.land(mover)
 		"double":
 			_flip(1.0)
@@ -623,6 +631,7 @@ func _show(what: String, v: float) -> void:
 			level.audio.play_at("swing0", mover.pos, -12.0, 0.7)
 			level.rustle(v_pos())
 		"taut": # the branch takes his weight
+			SliceKeys.feel("tree")
 			level.audio.play_at("step", mover.pos, -6.0, 0.5)
 			level.rustle(v_pos())
 			SliceFx.burst(level, v_pos() + Vector3(0, -0.2, 0), "leaves", Vector3.DOWN, 0.35)
@@ -640,12 +649,15 @@ func _show(what: String, v: float) -> void:
 			if not takedown.is_empty():
 				return
 			level.audio.play_at("step", mover.pos, -4.0, 0.7)
+			if mover.floor_kind in ["limb", "perch"]:
+				SliceKeys.feel("tree")
 			if v > 5.0:
 				# the hero landing: one knee, one fist, the ground answers
 				play_action("Land_Hero", 1.7, 0.05)
 				anim.seek(0.42, true)
 				action_left = 0.42
 				land_lock = 0.24
+				SliceKeys.feel("ground")
 				level.ground_impact(mover.pos, clampf(v / 10.0, 0.6, 1.3))
 				level.noise(mover.pos, SliceSenses.LANDING)
 			elif v > 1.2:
@@ -1063,7 +1075,7 @@ func _step_attack(h: float) -> void:
 				_aim_on()
 			if charge >= 1.0 and not _charged_fx:
 				_charged_fx = true
-				SliceKeys.buzz(0.5, 0.0, 0.12)
+				SliceKeys.feel("ready")
 				SliceFx.burst(level, arsenal.tip() if arsenal else global_position, "gold", Vector3.UP, 0.5)
 				level.audio.play_at("bell", global_position, -10.0, 1.4)
 	else:
@@ -1447,10 +1459,8 @@ func tail_hang(move: Vector3) -> void:
 		level.hang_hints -= 1
 	elif mover.perch_ahead(move):
 		mover.vault(mover.perch_ahead(move))
-	elif level.using_pad and level.mark.take(self): # no bough: he fixes his eye on one foe
-		pass
-	elif mover.state in ["air", "ground", "limb"]:
-		level.hud.toast("No branch and no enemy near" if level.using_pad else "No branch within reach of his tail", true)
+	elif mover.state in ["air", "ground", "limb"] and not (SliceKeys.pad and mover.state == "air"): # in the air the stick is pressed by accident
+		level.hud.toast("No branch within reach of his tail", true)
 
 
 # ------------------------------------------------------------------ stealth
@@ -1737,6 +1747,7 @@ func bhakti_wave() -> void:
 		return
 	bhakti -= 40.0
 	power_cd = 1.0
+	SliceKeys.feel("wave")
 	_end_attack()
 	if mover.grounded():
 		play_action("Spell_Simple_Shoot", 1.6, 0.05)
@@ -1809,7 +1820,7 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 	crouch(false)
 	last_hit = Time.get_ticks_msec() / 1000.0
 	flash(0.7)
-	SliceKeys.buzz(clampf(dmg / 30.0, 0.25, 0.8), clampf(dmg / 22.0, 0.3, 1.0), 0.22)
+	SliceKeys.feel("hurt", clampf(dmg / 24.0, 0.45, 1.0))
 	if not attacking() and dodge_t <= 0.0 and mover.grounded() and not firm:
 		play_action("Hit_Chest", 1.6, 0.05)
 	var push := global_position - from

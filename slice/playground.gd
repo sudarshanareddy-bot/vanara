@@ -25,7 +25,7 @@ const SPOT := {
 	"surya": [0, 109.5, "The dark cave: mirrors, a sun stone, a false wall, a black spring"],
 	"indra": [-13, 16.5, "Guards stand in the shallow pool, and have not seen you"],
 	"vayu": [-34, 134, "Smoke, a windmill that opens a gate. By the inlet a boat has a sail"],
-	"agni": [38, 27, "Thorns and barrels. Hold the click to set your weapon alight"],
+	"agni": [38, 27, "Thorns and barrels. Hold [s_attack] while you aim to set your weapon alight"],
 	"ashvins": [18, 9, "Two plates open the gate, and somebody must stand on each"],
 	"varuna": [-28, 58, "Rain on the water: lotus leaves open, and you can cross"],
 	"vishvakarma": [26, 146, "Garlands hang out of reach"],
@@ -76,7 +76,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		go_to(q)
 		get_viewport().set_input_as_handled()
 	elif key == KEY_Y:
-		go_to([lv.plan.boss_at.x, lv.plan.boss_at.z - lv.plan.ring - 5.0, "Mahaparshva waits in the ring"])
+		to_boss()
 		get_viewport().set_input_as_handled()
 	elif key == KEY_P and gallery:
 		go_to(SlicePlaygroundGallery.ENTRY)
@@ -88,18 +88,35 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		gallery.look_closer(not gallery.closer)
 		get_viewport().set_input_as_handled()
 	elif key == KEY_N:
-		night = not night
-		lv.hud.toast("Night" if night else "Day")
+		turn_night()
 		get_viewport().set_input_as_handled()
 	elif key == KEY_BACKSPACE:
 		afresh()
 		get_viewport().set_input_as_handled()
 
 
+## The same with a gamepad in hand has other words.
+static func does(id: String) -> String:
+	if SliceKeys.pad and id == "agni":
+		return "A ball of fire. While you aim, hold [s_attack]: your weapon burns"
+	if SliceKeys.pad and id == "vishvakarma":
+		return "Raise a stone where you point. [s_pick_up] [s_pick_down] how high. Four at most"
+	return DOES[id]
+
+
+func to_boss() -> void:
+	go_to([lv.plan.boss_at.x, lv.plan.boss_at.z - lv.plan.ring - 5.0, "Mahaparshva waits in the ring"])
+
+
+func turn_night() -> void:
+	night = not night
+	lv.hud.toast("Night" if night else "Day")
+
+
 func choose(i: int) -> void:
 	lv.gifts.at = lv.gifts.have.find(ORDER[i])
 	lv.audio.play("click", -6.0)
-	lv.hud.toast(SliceGifts.title(ORDER[i]) + ".  " + DOES[ORDER[i]])
+	lv.hud.toast(SliceGifts.title(ORDER[i]) + ".  " + does(ORDER[i]))
 
 
 ## Straight to a place where a power has something to work on.
@@ -255,9 +272,16 @@ func _draw_row() -> void:
 		_row.draw_circle(at, 25.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
 		_row.draw_texture_rect(lv.hud._god_sign(id), Rect2(at - Vector2(17, 17), Vector2(34, 34)), false, Color(c.lightened(0.25), 1.0 if on else 0.6))
 		_row.draw_arc(at, 25.0, 0, TAU, 40, c if on else Color(SliceUi.IVORY, 0.25), 4.0 if on else 1.5, true)
+		if SliceKeys.pad: # there are no numbers on it
+			continue
 		var n := str(i + 1)
 		SliceUi.draw_line(_row, at + Vector2(-f.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x * 0.5, 38), n, f, 19, SliceUi.IVORY if on else Color(SliceUi.IVORY, 0.75), 5)
 	if lv.hud._title_up(): # the name of the place has the word
+		return
+	if SliceKeys.pad:
+		_row.draw_rect(Rect2(_row.size.x * 0.5 - 395, 84, 790, 62), Color(SliceUi.SHADE, 0.55), true)
+		for q in [[106, 19, "Tap [s_gift]  nearest target.   Hold [s_gift]  and [aim]  aim, let go to cast"], [134, 17, "While you hold it:  [s_pick_left] [s_pick_right]  another power,  [s_dodge]  put it away.   [s_pause]  more to try"]]:
+			SliceUi.draw_line(_row, Vector2(_row.size.x * 0.5 - SliceUi.line_width(q[2], f, q[1]) * 0.5, q[0]), q[2], f, q[1], Color(SliceUi.IVORY, 0.85), 5)
 		return
 	var t := "1 to 9: choose a power.   [s_gift]  Aim, then click.   [code:k:%d]  Where to try it.   [code:k:%d]  The boss" % [KEY_T, KEY_Y]
 	_row.draw_rect(Rect2(_row.size.x * 0.5 - 395, 84, 790, 86), Color(SliceUi.SHADE, 0.55), true)

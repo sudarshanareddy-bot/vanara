@@ -152,6 +152,8 @@ func ground_point() -> Vector3:
 	if fixed != Vector3.INF:
 		return fixed
 	var h := lv.hero
+	if lv.gifts.pad.pointing():
+		return lv.gifts.pad.ground(on_top)
 	if lv.using_pad or lv.cam == null:
 		var a := lv.aim_point() - h.position
 		a.y = 0.0
