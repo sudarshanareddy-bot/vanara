@@ -39,8 +39,8 @@ const ALL := [
 			["Valmiki's Ramayana", "Kishkindha Kanda 27 and 28", "Rama and Lakshmana live in a cave on Prasravana hill for the four months of rain. Rama describes it: clouds like stairs to the sun, frogs like drums."],
 			["Later tradition", "Hampi, to this day", "People show the place on Malyavanta hill, where a temple of Rama stands."]],
 		"levels": [
-			{"name": "Four Months of Rain", "parts": ["c1_11_monsoon"], "at": [76.5136, 15.3148]},
-			{"name": "The Drowned Fort", "parts": [], "at": [76.5047, 15.3213]},
+			{"name": "Four Months of Rain", "parts": ["rw_four_months"], "at": [76.5136, 15.3148]},
+			{"name": "The Drowned Fort", "parts": ["rw_drowned_fort"], "at": [76.5047, 15.3213]},
 			{"name": "A Stranger in the Palace", "parts": ["c1_12_spy"], "at": [76.5378, 15.3344]}]},
 	{"name": "The Gathering Host", "place": "Anjanadri hill, Anegundi", "at": [76.4511, 15.351], "wide": 2.0, "god": "vayu", "gift": "Vayu, the Wind",
 		"tale": "Vanaras come from every mountain. Four armies will search the four quarters of the world, and Angada leads the one that goes south.",

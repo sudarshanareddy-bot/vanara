@@ -21,7 +21,7 @@ void fragment() {
 	white *= smoothstep(0.0, 0.03, deep) * mix(0.85, 0.6, silt);
 	seen *= mix(1.0, 0.0, silt * smoothstep(0.0, 0.35, deep));
 	NORMAL = normalize((VIEW_MATRIX * vec4(-s.x, 1.0, -s.y, 0.0)).xyz);
-	ALBEDO = mix(own(path) * (0.85 + 0.3 * soft), foam_white(wp.xz) * mix(vec3(1.0), vec3(0.66, 0.50, 0.34), silt), white);
+	ALBEDO = mix(own(path) * mix(0.85 + 0.3 * soft, 0.55 + 0.9 * soft, silt), foam_white(wp.xz) * mix(vec3(1.0), vec3(0.66, 0.50, 0.34), silt), white);
 	EMISSION = seen * (1.0 - white * 0.9);
 	ROUGHNESS = mix(0.06, 0.8, white);
 	SPECULAR = mix(0.5, 0.2, white);

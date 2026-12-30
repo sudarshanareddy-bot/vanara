@@ -119,6 +119,9 @@ func _ready() -> void:
 	if "--slice-print" in args:
 		add_child(load("res://slice/tests/land_print.gd").new())
 		return
+	if "--slice-take" in args:
+		add_child(load("res://slice/tests/take_shots.gd").new())
+		return
 	if "--slice-map" in args:
 		add_child(load("res://slice/tests/map_shot.gd").new())
 		return

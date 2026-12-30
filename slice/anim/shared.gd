@@ -17,6 +17,7 @@ extends RefCounted
 ##   Bench_Down > Bench > Bench_Up, Bench_Talk  on a stone or a wall, 0.45 m high
 ##   Wounded, Wounded_Talk, Wounded_Give, Wounded_Sink                          against a rock
 ##   Load, Load_Walk    something on his shoulder        Bear, Bear_Walk    somebody in both arms
+##   Tow_Hold, Tow, Tow_Slip                 at a rope that comes from above and in front: holding, one long pull, it drags him back
 ##   Crouch, Crouch_Point    Bow_Head (for the dead, for a queen)
 
 ## slow: 1.2 takes a fifth longer   soft: how far he bends and swings (0.8 a king)   neat: 1 knees together, small gestures (a woman in a sari)
@@ -95,6 +96,12 @@ static func of(stand: Dictionary, how := {}) -> Dictionary:
 	c["Give_Low_Out"] = {"then": "Give_Low", "at": [[0.0, _o(rest, held)], [1.1 * s, stoops]]}
 	c["Give_Low"] = _loop(stoops, 6.0)
 	c["Give_Low_Back"] = {"then": "Idle", "at": [[0.0, stoops], [1.4 * s, rest]]}
+	var rope := {"hip": [0.0, -0.13, -0.10], "hr": [0, -6, 0], "cr": [4, -9, 0], "look": [0, -12, 0], "rh": [-0.05, 0.00, 0.44], "lh": [0.05, 0.14, 0.52], "op": [0.0, 0.0], "re": [-0.9, -0.5, -0.1], "le": [0.9, -0.5, -0.1], "lf": [0.15, 0.32, 6, 0, 0], "rf": [-0.17, -0.26, -28, 0, 8]}
+	var drawn := _o(rope, {"hip": [0.0, -0.24, -0.26], "hr": [0, -14, 0], "cr": [-6, -16, 0], "look": [0, -20, 0], "rh": [-0.08, -0.20, 0.24], "lh": [0.07, -0.05, 0.34]})
+	var dragged := _o(rope, {"hip": [0.0, -0.10, 0.06], "hr": [0, 8, 0], "cr": [8, 8, 0], "rh": [-0.04, 0.12, 0.54], "lh": [0.05, 0.26, 0.58]})
+	c["Tow_Hold"] = {"loop": 3.0, "at": [[0.0, _whole(rest, rope)], [1.5, _whole(rest, _o(rope, {"cr": [4, -11, 0], "hip": [0.0, -0.145, -0.12]}))]]}
+	c["Tow"] = {"then": "Tow_Hold", "at": [[0.0, _whole(rest, rope)], [0.25, _whole(rest, _o(rope, {"cr": [6, -2, 0], "rh": [-0.05, 0.05, 0.50], "lh": [0.05, 0.20, 0.56]}))], [1.05, _whole(rest, drawn)], [1.45, _whole(rest, drawn)], [2.1, _whole(rest, rope)]]}
+	c["Tow_Slip"] = {"then": "Tow_Hold", "at": [[0.0, _whole(rest, rope)], [0.9, _whole(rest, drawn)], [1.3, _whole(rest, drawn)], [1.55, _whole(rest, dragged)], [2.3, _whole(rest, rope)]]}
 	c["Take_Out"] = {"then": "Take", "at": [[0.0, _whole(rest, give)], [0.95 * s, _o(rest, _o(give, {"look": [0, 13, 0]}))]]}
 	c["Take"] = _loop(_o(rest, _o(give, {"look": [0, 13, 0]})), 6.0)
 	c["Take_Home"] = {"then": "Hold", "at": [[0.0, _o(rest, _o(give, {"look": [0, 13, 0]}))], [1.0 * s, _o(rest, held)]]}

@@ -49,6 +49,9 @@ var ways := {}
 var _by: Object ## whose turn it is, while he aims
 var _boss_rest := {} ## power -> seconds until a boss can be opened by it again
 var _spread := 0.0
+var bolt_held := SliceCaughtBolt.new() ## Indra, third step: the lightning in his mace
+var _catch := false ## he points at himself: the mace shall catch it
+var _hold_key := 0.0 ## how long the button has been held since the aiming began
 
 
 func setup(level: SliceLevel) -> void:
@@ -56,6 +59,8 @@ func setup(level: SliceLevel) -> void:
 	aim = SliceAim.new()
 	add_child(aim)
 	aim.setup(level)
+	add_child(bolt_held)
+	bolt_held.setup(level)
 
 
 func clear() -> void:
@@ -75,6 +80,7 @@ func clear() -> void:
 	_balls.clear()
 	_end_tide()
 	_boss_rest.clear()
+	bolt_held.clear()
 
 
 # ------------------------------------------------------------------ the button and the mouse
@@ -148,6 +154,8 @@ func _quick_spot(h: SliceHero) -> Vector3:
 	var p := pad.best(now(), 8.0 if now() == "vishvakarma" else span())
 	var ahead := (p - h.position) * Vector3(1, 0, 1)
 	if p == SlicePadAim.NEVER:
+		if catches():
+			return h.position
 		ahead = h.forward() * (2.4 if now() == "vishvakarma" else 3.0 if now() == "ashvins" else minf(span() * 0.5, 5.0))
 		p = h.position + ahead
 	elif now() == "ashvins" and pad.what in ["foe", "marked"]: # beside him, not in him
@@ -188,6 +196,7 @@ func buttons(h: SliceHero, dt: float) -> void:
 
 func choose_aim() -> void:
 	aim.start(now())
+	_hold_key = 0.0
 	var c := col()
 	c.s = minf(1.0, c.s * 1.5 + 0.12) # strong enough to be seen on sand by day
 	aim.colour(c)
@@ -202,6 +211,13 @@ func stop_aim() -> void:
 
 
 func _aim_buttons(h: SliceHero, dt: float) -> void:
+	if catches() and _hold_key >= 0.0: # the button held down from the start: the mace goes up
+		_hold_key = _hold_key + dt / maxf(Engine.time_scale, 0.01) if Input.is_action_pressed("s_gift") else -1.0
+		if _hold_key > 0.45:
+			aim.fixed = h.position
+			_let_go(h)
+			aim.fixed = Vector3.INF
+			return
 	if Input.is_action_just_pressed("s_gift") or Input.is_action_just_pressed("s_heavy"):
 		_click = true
 		lv.audio.play("click", -12.0)
@@ -349,6 +365,7 @@ func tick(dt: float) -> void:
 	_tick_twin(dt)
 	_tick_tide(dt)
 	_tick_fire(dt)
+	bolt_held.tick(dt)
 	for k in _boss_rest:
 		_boss_rest[k] -= dt
 	lv.weather.gust = move_toward(lv.weather.gust, 0.0, dt * 1.3)
@@ -521,11 +538,58 @@ func _night_share() -> float:
 
 # ------------------------------------------------------------------ Indra: lightning
 func _in_water(p: Vector3) -> bool:
-	return lv.world.pond_at(p.x, p.z) > 0.0 or lv.world.water_over(p) > 0.05
+	return lv.world.pond_at(p.x, p.z) > 0.0 and p.y < lv.height_at(p.x, p.z) + 0.5 or lv.world.water_over(p) > 0.05 or lv.extras.any(func(x): return x.water_at(p) > p.y + 0.05)
+
+
+func in_water(p: Vector3) -> bool:
+	return _in_water(p)
+
+
+## Third step: he may call it into his own mace.
+func catches() -> bool:
+	return now() == "indra" and grown("indra") >= 3
+
+
+## What stands between this place and the sky, or null.
+func roof_over(p: Vector3) -> SliceWorld.Box:
+	var best: SliceWorld.Box = null
+	for b: SliceWorld.Box in lv.world.near_boxes(p):
+		var q := b.local(p).abs()
+		if b.y1 > p.y + 1.7 and q.x < b.h.x and q.y < b.h.y and (best == null or b.y1 > best.y1):
+			best = b
+	return best
+
+
+## The light that runs over whatever water this place lies in.
+func flash_water(at: Vector3) -> void:
+	var y := lv.height_at(at.x, at.z) + 0.2
+	if lv.world.water_over(at) > 0.0:
+		y = maxf(y, SliceCountry.WATER)
+	for x in lv.extras:
+		y = maxf(y, x.water_at(at))
+	SliceGlory.live_water(lv, at, 5.0, y, col("indra"), 1.3)
 
 
 func _plan_indra(h: SliceHero) -> void:
+	_catch = false
+	if catches():
+		aim.point(REACH.indra)
+		if Vector2(aim.spot.x - h.position.x, aim.spot.z - h.position.z).length() < 1.9:
+			_catch = true
+			aim.spot = h.position
+			aim.dir = h.forward()
+			_links = []
+			if roof_over(h.position + Vector3(0, 0.3, 0)):
+				aim.ok = false
+				why = "There is a roof between you and the sky"
+			elif _in_water(h.position):
+				aim.ok = false
+				why = "Not while you stand in the water"
+			return
 	aim.point(REACH.indra, 1.5)
+	var roof := roof_over(aim.spot + Vector3(0, 0.1, 0))
+	if roof: # it strikes the first thing it meets
+		aim.spot.y = roof.y1
 	var near: SliceDemon = null
 	for d in _round(aim.spot, 2.4):
 		if d.position.distance_to(h.position) < REACH.indra + 1.0 and (near == null or d.position.distance_to(aim.spot) < near.position.distance_to(aim.spot)):
@@ -558,6 +622,10 @@ func _wet(d: SliceDemon) -> bool:
 
 
 func _show_indra(_h: SliceHero) -> void:
+	if _catch:
+		aim.area("ring", aim.spot, {"far": 1.3})
+		aim.lines([[aim.spot + Vector3(0, 2.4, 0), aim.spot + Vector3(0, 5.0, 0), aim.spot + Vector3(0, 9.0, 0)]], 0.2)
+		return
 	aim.area("ring", aim.spot, {"far": 2.2})
 	aim.lines(_links.map(func(l): return [l[0] + Vector3(0, 0.9, 0), (l[0] + l[1]) * 0.5 + Vector3(0, 1.7, 0), l[1] + Vector3(0, 0.9, 0)]), 0.13)
 
@@ -565,12 +633,14 @@ func _show_indra(_h: SliceHero) -> void:
 func _cast_indra(h: SliceHero) -> bool:
 	_plan_indra(h)
 	var c := col("indra")
+	if _catch:
+		bolt_held.catch_it(c)
+		return false
 	var spot := aim.spot
 	var pool := _in_water(spot)
 	SliceGlory.bolt(lv, spot, c)
 	if pool:
-		var y := spot.y if lv.world.water_over(spot) <= 0.0 else SliceCountry.WATER
-		SliceGlory.live_water(lv, spot, 5.0, maxf(y, lv.height_at(spot.x, spot.z) + 0.2), c, 1.3)
+		flash_water(spot)
 	lv.ground_impact(spot, 1.6)
 	SliceFx.stain(lv, spot, 1.6, true)
 	lv.audio.play_at("slam", spot, 3.0, 1.35)
@@ -814,10 +884,13 @@ func struck(h: SliceHero, c: Dictionary) -> void:
 		super(h, c)
 
 
+
 func share(d: SliceDemon, c: Dictionary) -> float:
 	if is_instance_valid(twin) and not c.get("gift", false):
 		_spared[d] = 3.0
 		d.lured = null
+	if bolt_held.on() and not c.get("gift", false) and lv.hero.attacking() and d.position.distance_to(lv.hero.position) < 5.0:
+		bolt_held.strikes.call_deferred(d) # his mace has touched somebody: what it holds goes over
 	return super.share(d, c)
 
 

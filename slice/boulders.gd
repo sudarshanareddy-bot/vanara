@@ -77,6 +77,12 @@ static func taken(plan: SlicePlan) -> Array[Vector3]:
 	for q in plan.d.extras: # a garden, a yard: no boulder in it
 		if q.has("room"):
 			out.append(Vector3(q.at[0], q.at[1], q.room))
+		if q.get("floors") is Array: # nor on a floor that somebody laid (fort_ground.gd)
+			for f: Array in q.floors:
+				if f[4] > 0.0:
+					for i in ceili((f[2] - f[0]) / 5.0):
+						for j in ceili((f[3] - f[1]) / 5.0):
+							out.append(Vector3(minf(f[0] + 2.5 + i * 5.0, f[2]), minf(f[1] + 2.5 + j * 5.0, f[3]), 3.4))
 	for r in plan.d.ruins:
 		out.append(Vector3(r.at[0], r.at[1], 7.0))
 	for f in plan.d.tasks:

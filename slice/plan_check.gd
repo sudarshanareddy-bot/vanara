@@ -29,7 +29,8 @@ func _reach(what: String, p: Array, must := true) -> void:
 		_tell(true, "%s lies outside the land" % what, p)
 		return
 	var at := lv.ground(p)
-	if lv.world.pond_at(p[0], p[1]) > 0.0:
+	var shallow: bool = lv.plan.d.ponds.any(func(q): return q[3] <= 0.4 and Vector2(q[0] - p[0], q[1] - p[1]).length() < q[2] + 0.5) # a puddle
+	if lv.world.pond_at(p[0], p[1]) > 0.0 and not shallow:
 		_tell(must and not lv.plan.d.playground, "%s lies in the water" % what, p)
 	elif lv.world.in_stone(at + Vector3(0, 1, 0)):
 		_tell(must, "%s is inside a building or a rock" % what, p)
@@ -125,6 +126,9 @@ func _pieces(d: Dictionary) -> void:
 			for q in [p.at, p.to]:
 				if lv.height_at(q[0], q[1]) > SliceCountry.WATER - 0.3:
 					_tell(true, "The boat does not lie in water at one of its ends", q)
+	for x in d.extras: # a mechanic of its own can lead to a step too
+		for o in x.get("opens", []):
+			opened[o] = true
 	for s in d.tasks:
 		if s is Dictionary and s.type == "solve" and not opened.has(s.id):
 			_tell(true, "Nothing leads to the step \"%s\", so it can never be done. Choose a piece, press Opens, and click the step" % s.get("title", ""), s.entry)

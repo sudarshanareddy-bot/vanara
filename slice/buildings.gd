@@ -43,7 +43,7 @@ const SCANS := {
 	# built by tools/make_temple_pieces.py: Kishkindha's granite, then Lanka's dark stone and gold
 	"pillar": GRANITE_OLD, "pillar_carved": GRANITE, "wall": GRANITE_OLD, "shrine_carved": GRANITE, "shrine_1": GRANITE, "shrine_2": GRANITE, "shrine_3": GRANITE, "carved_base": GRANITE_OLD, "elephant_stone": GRANITE_OLD, "lion_seated": GRANITE,
 	"mandapa": GRANITE, "mandapa_ruin": GRANITE_OLD, "hill_shrine": GRANITE, "gopuram": GRANITE, "gopuram_old": GRANITE_OLD, "tower_b": GRANITE, "lamp_tower": GRANITE, "lamp_shrine": GRANITE_OLD, "well": GRANITE_OLD,
-	"balance_gate": GRANITE, "steps": GRANITE_OLD, "tank": GRANITE, "court_wall": GRANITE, "court_wall_broken": GRANITE_OLD, "cave": GRANITE_OLD, "dripstone": DRIP, "cave_column": DRIP,
+	"balance_gate": GRANITE, "balance_gate_worn": GRANITE_OLD, "steps": GRANITE_OLD, "tank": GRANITE, "court_wall": GRANITE, "court_wall_broken": GRANITE_OLD, "cave": GRANITE_OLD, "dripstone": DRIP, "cave_column": DRIP,
 	"lanka_wall": LANKA, "lanka_gate": LANKA, "lanka_tower": LANKA, "lanka_hall": LANKA,
 	# Ayodhya: lime plaster, rose and ochre washes
 	"house_a": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.75, 1.64, 1.38), "age": 0.12, "plain": 0.85, "house": 1.0, "leaf": 0.0, "trim": Color(1.22, 1.08, 0.90)},

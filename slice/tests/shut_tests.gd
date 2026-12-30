@@ -14,6 +14,7 @@ var gift: Array = [] ## what the power of this level adds, if it has one
 var tops := {} ## cell -> how high one stands there
 var hard := {} ## cell -> nothing holds there
 var bald := {} ## cell -> loose and steep: he slides off
+var over: Array = [] ## ways that the level's own mechanics open: [[x, z], [x, z]]
 var trod := {} ## ledges of the extras that he has reached
 var came := {} ## cell -> the one he came from
 
@@ -44,6 +45,9 @@ static func run(t, level: SliceLevel) -> void:
 	if t.fails > 0:
 		me._way(gates + level.plan.d.keeps.map(func(q): return {"id": q.get("id", ""), "d": {"keeps": q.at}}))
 	me._read([], false)
+	for x in level.extras:
+		if not x.crossing().is_empty():
+			me.over.append(x.crossing())
 	var open := me._flood()
 	for g in gates:
 		if not g.d.get("keeps", []).is_empty():
@@ -84,7 +88,7 @@ func _floating(t) -> void:
 		for q in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2.ZERO]:
 			var p := b.world(b.h * q * 0.95, b.y0)
 			gap = maxf(gap, b.y0 - w.height(p.x, p.z))
-		if gap < 0.06 or w.boxes.any(func(o): return o != b and o.y1 > b.y0 - 0.1 and o.y0 < b.y0 and o.local(Vector3(b.c.x, 0, b.c.y)).abs().x < o.h.x + b.h.x and o.local(Vector3(b.c.x, 0, b.c.y)).abs().y < o.h.y + b.h.y):
+		if gap < 0.06 or w.boxes.any(func(o): return o != b and o.y1 > b.y0 - 0.5 and o.y0 < b.y0 and o.local(Vector3(b.c.x, 0, b.c.y)).abs().x < o.h.x + b.h.x and o.local(Vector3(b.c.x, 0, b.c.y)).abs().y < o.h.y + b.h.y):
 			continue
 		n += 1
 		if n <= 12:
@@ -113,6 +117,8 @@ func _read(gates: Array, shut: bool) -> void:
 		for x in w.wide:
 			var far := w.country.rim(w.x0 + x, w.z0 + z) # the thorns behind the hills and the open sea let nobody through
 			if far > SliceCountry.HILLS + 7.0 or w.country.wet(w.x0 + x, w.z0 + z) > 26.0:
+				continue
+			if lv.extras.any(func(e): return e.sweeps(Vector3(w.x0 + x, 0, w.z0 + z))):
 				continue
 			tops[Vector2i(w.x0 + x, w.z0 + z)] = maxf(w.height(w.x0 + x, w.z0 + z), SliceWorld.WATER - 1.0)
 	if not shut:
@@ -159,6 +165,13 @@ func _flood() -> Dictionary:
 		var c: Vector2i = todo[next]
 		next += 1
 		_from(Vector3(c.x, tops[c], c.y), ways, seen, todo)
+		for q in over:
+			for k in 2:
+				var to := Vector2i(roundi(q[1 - k][0]), roundi(q[1 - k][1]))
+				if Vector2(q[k][0] - c.x, q[k][1] - c.y).length() < 3.0 and tops.has(to) and not seen.has(to):
+					seen[to] = true
+					_mark(to, c)
+					todo.append(to)
 		if not lv.plan.d.limits.is_empty() and "trees" in lv.limits.off_at(Vector3(c.x, tops[c], c.y)):
 			continue
 		for p: SliceWorld.Perch in w.near_perches(Vector3(c.x, tops[c], c.y), SliceMover.LEAP_AT):

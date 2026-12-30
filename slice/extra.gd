@@ -80,6 +80,36 @@ func stands_on(_m: Dictionary) -> bool:
 	return false
 
 
+## Does the water here run so fast that nobody swims across it (rain_valley.gd)? The search for ways round asks too.
+func sweeps(_p: Vector3) -> bool:
+	return false
+
+
+## A way it opens once it is solved, from one place to another, each [x, z]; [] none. Only the search for ways round asks.
+func crossing() -> Array:
+	return []
+
+
+## The part of the land where covers() has something to say.
+func roofs() -> Rect2:
+	return Rect2()
+
+
+## The height of a roof of its own over this place, under which no rain falls; -INF: none. (weather/rain.gd)
+func covers(_x: float, _z: float) -> float:
+	return -INF
+
+
+## How high water of its own stands at this place (channels, basins above the river); -INF: none.
+func water_at(_p: Vector3) -> float:
+	return -INF
+
+
+## Where a quick press of this power should go by itself.
+func gift_spots(_what: String) -> Array:
+	return []
+
+
 ## A blow of his has landed: c is the move (moveset.gd), as for steps.
 func struck(_h: SliceHero, _c: Dictionary) -> void:
 	pass
