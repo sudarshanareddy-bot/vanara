@@ -96,6 +96,9 @@ A clip there with a common name ("Idle", "Walk") takes that one's place for him 
 - **Sticks** (`SliceManners.STICKS`): Laghu's and the elder's cane, Dadhimukha's goad. For what needs both hands (`DOWN`, all of festive.gd) the stick lies on the ground meanwhile.
 - **Laghu's limp**: from chapter 6 on by itself (`slice/level.gd`). In the scene where he is hurt: `SliceManners.hurt(laghu)`, and he limps from then on.
 
+- **With a child** (Laghu is 1.25 m): `Shoulder_Low`, `Give_Low`, `Bless` (hand on his head), `Hug_Low`, all 0.55 to 0.6 m apart.
+- **Carrying somebody**: `carrier.carry(laghu)`, the carrier in `Bear` or `Bear_Walk`; Laghu then lies across his arms (`Borne`). `carrier.put_down()` ends it. In a scene file: `"bears": "laghu"` with the carrier, `"clip": "Borne"` with Laghu.
+
 Heights and distances in a clip are those of a man of 1.8 m; the clip shrinks with the body.
 Empty hands are kept out of chest and belly by themselves (`slice/anim/trunk.gd` measures each body).
 

@@ -8,14 +8,17 @@ extends RefCounted
 ##   Bench_Taste, Bench_Pass    at the table: he tastes from his bowl; he hands a bowl on to his left
 ##   Bench_Shell                beans in the lap, one after the other
 ##   Rail                       both hands on a rail 0.95 m high, 0.35 m before him
+##   Borne                      he lies across somebody's arms, hurt or asleep (SliceVanara.carry)
+##   Shoulder_Low, Give_Low_Out > Give_Low > Give_Low_Back   grown-ups with a child (1.25 m) before them: a hand on his shoulder; something held out to him.
+##                              Bless is a hand on his head, Hug_Low a hug on their knees; both fit as they are, 0.6 m apart
 ##   Look_Up, Tug, Listen       a child: up at a grown-up; pulling at his cloth (his hand at 0.7 m, 0.3 m before him); on the ground, chin in hands
 const BEAT := 0.6
 const MUSIC := ["Light_Low", "Light_Sill", "Clap", "Dance", "Flute", "Drum", "Bench_Taste", "Bench_Pass", "Bench_Shell", "Rail"]
 const TABLE := ["Light_Low", "Light_Sill", "Clap", "Bench_Taste", "Bench_Pass", "Rail"]
 const WHO := {"young": MUSIC, "young_2": MUSIC, "elder": MUSIC, "guard": ["Clap", "Light_Sill", "Rail"],
 	"woman": ["Light_Low", "Light_Sill", "Clap", "Dance", "Bench_Taste", "Bench_Pass", "Bench_Shell", "Rail"], "woman_2": ["Light_Low", "Light_Sill", "Clap", "Dance", "Bench_Taste", "Bench_Pass", "Bench_Shell", "Rail"],
-	"child": ["Light_Low", "Clap", "Dance", "Look_Up", "Tug", "Listen", "Bench_Taste"],
-	"chapala": TABLE + ["Dance"], "laghu": TABLE + ["Dance"], "laghu_lame": TABLE, "dadhimukha": TABLE, "nila": TABLE, "nala": TABLE + ["Dance"], "mainda": TABLE + ["Dance"], "dvivida": TABLE + ["Dance"], "sushena": TABLE, "gandhamadana": TABLE}
+	"child": ["Light_Low", "Clap", "Dance", "Look_Up", "Tug", "Listen", "Bench_Taste", "Borne"],
+	"chapala": TABLE + ["Dance"], "laghu": TABLE + ["Dance", "Borne"], "laghu_lame": TABLE + ["Borne"], "dadhimukha": TABLE, "nila": TABLE, "nala": TABLE + ["Dance"], "mainda": TABLE + ["Dance"], "dvivida": TABLE + ["Dance"], "sushena": TABLE, "gandhamadana": TABLE}
 
 
 static func _o(a: Dictionary, b: Dictionary) -> Dictionary:
@@ -78,10 +81,32 @@ static func of(who: String, stand: Dictionary, how := {}) -> Dictionary:
 	var seat: Dictionary = SliceShared.of(stand, _o(how, {"neat": 0.0, "staff": false})).Sit.at[0][1]
 	var listen := _o(seat, {"hr": [0, 12, 0], "cr": [0, 26, 0], "look": [0, -32, 0], "rh": [-0.07, 0.02, -8.0], "lh": [0.07, 0.02, -8.0], "ra": [0.15, 0.95, 0.1, 0.8, 0.0, -0.6, 1], "la": [-0.15, 0.95, 0.1, -0.8, 0.0, -0.6, 1], "op": [0.35, 0.35], "re": [-0.5, -1.0, 0.2], "le": [0.5, -1.0, 0.2]})
 	c["Listen"] = {"loop": 7.0, "at": [[0.0, listen], [2.6, _o(listen, {"look": [4, -34, 5]})], [4.8, _o(listen, {"look": [-3, -29, -4], "cr": [0, 24, 0]})]]}
+	c["Borne"] = {"loop": 5.0, "at": [[0.0, _borne(rest)], [2.4, _o(_borne(rest), {"look": [-28, -43, -4], "lh": [0.05, -0.29, 0.26]})]]}
 	var out := {}
 	for n in WHO[who]:
 		out[n] = c[n]
 	return out
+
+
+## With a child of 1.25 m before him.
+static func small(who: String, stand: Dictionary, how := {}) -> Dictionary:
+	if who in ["child", "laghu", "laghu_lame"] or how.get("staff", false) or stand.has("rw") or float(stand.get("free", [1.0])[0]) < 0.5:
+		return {}
+	var s: float = how.get("slow", 1.0)
+	var rest := SliceShared._whole(stand)
+	var c := {}
+	var hand := {"cr": [8, 11, 0], "hr": [3, 7, 0], "look": [0, 27, 0], "rh": [-0.14, 1.02, 0.45, 3.0], "ra": [0.15, -0.30, 0.95, 0.1, -0.95, -0.3, 1], "op": [0.7, rest.op[1]], "re": [-0.9, -0.3, -0.2]}
+	c["Shoulder_Low"] = SliceShared._way(rest, 5.0 * s, [[0.85 * s, hand], [3.7 * s, _o(hand, {"look": [2, 29, 0]})]])
+	var give := {"hip": [rest.hip[0], rest.hip[1] - 0.03, rest.hip[2] - 0.03], "cr": [0, 12, 0], "hr": [0, 10, 0], "look": [0, 25, 0], "rh": [-0.105, 0.96, 0.50, 3.0], "lh": [0.105, 0.96, 0.50, 3.0], "ra": [0.12, -0.10, 1.0, 0.25, 1.0, 0.0, 1], "la": [-0.12, -0.10, 1.0, -0.25, 1.0, 0.0, 1], "op": [0.65, 0.65], "re": [-0.9, -0.5, -0.3], "le": [0.9, -0.5, -0.3]}
+	SliceShared._ways(c, "Give_Low", ["Out", "", "Back"], rest, _o(rest, give), 1.1 * s, 1.0 * s, 6.0, [])
+	return c
+
+
+## On his back in somebody's arms: the knees over one of them, the shoulders on the other, the head against a chest.
+static func _borne(rest: Dictionary) -> Dictionary:
+	return _o(rest, {"hip": [0.0, 0.0, 0.0], "hr": [0, -64, 0], "cr": [0, 16, -6], "look": [-24, -40, -4], "free": [1.0], "op": [0.55, 0.55],
+		"lf": [0.07, 0.60, 4, 0.56, 50], "rf": [-0.06, 0.54, -4, 0.50, 54], "lk": [0.10, 0.9, 0.8], "rk": [-0.05, 0.9, 0.8],
+		"rh": [-0.13, -0.33, 0.24], "ra": [0.8, -0.3, 0.3, 0.0, -0.2, -1.0, 1], "re": [-1.0, -0.6, -0.2], "lh": [0.05, -0.30, 0.25], "la": [-0.85, -0.2, 0.3, 0.0, -0.2, -1.0, 1], "le": [0.9, -0.6, -0.2]})
 
 
 static func _clap(rest: Dictionary) -> Dictionary:
