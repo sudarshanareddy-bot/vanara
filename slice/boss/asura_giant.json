@@ -1,0 +1,212 @@
+{
+ "about": "Kishkindha Kanda 48: a huge asura shouts that they are all dead; Angada takes him for Ravana and kills him with his open hand.",
+ "script": "asura",
+ "name": "The Asura of the Dead Forest",
+ "intro": "The hill opens its eyes and stands up. Angada thinks only one name: Ravana.",
+ "hp": 3200,
+ "speed": 1.5,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "brute",
+  "right": "",
+  "left": "",
+  "tall": 14.0,
+  "radius": 2.6,
+  "tints": [
+   "8a8468"
+  ],
+  "poly": "r_asura"
+ },
+ "scale": 1.5,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.65,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "trample",
+   "moves": {
+    "trample": 7,
+    "sweep": 4,
+    "stomp": 2,
+    "palm": 2
+   },
+   "asks": "print"
+  },
+  {
+   "from": 0.66,
+   "pause": [
+    0.65,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "timber",
+   "moves": {
+    "timber": 5,
+    "sweep2": 5,
+    "trample": 3,
+    "stomp": 2
+   },
+   "says": "He pulls his foot free and tears out the trees. Dead roots still hang on his arm",
+   "asks": "roots"
+  },
+  {
+   "from": 0.33,
+   "pause": [
+    0.5,
+    0.79
+   ],
+   "quick": 1.06,
+   "opener": "trample4",
+   "moves": {
+    "trample4": 6,
+    "sweep2": 4,
+    "timber": 3,
+    "stomp": 2
+   },
+   "says": "He tears loose, and stamps after Angada",
+   "asks": "ring"
+  }
+ ],
+ "moves": {
+  "trample": {
+   "kind": "trample",
+   "near": 0,
+   "far": 40,
+   "steps": 3,
+   "radius": 3.0,
+   "dmg": 18,
+   "every": 2
+  },
+  "trample4": {
+   "kind": "trample",
+   "near": 0,
+   "far": 40,
+   "steps": 4,
+   "radius": 3.0,
+   "dmg": 17,
+   "every": 3
+  },
+  "sweep": {
+   "kind": "swing",
+   "near": 0,
+   "far": 9.5,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 1.25,
+     "arc": 150,
+     "range": 9.0,
+     "dmg": 22
+    }
+   ],
+   "every": 4
+  },
+  "sweep2": {
+   "kind": "swing",
+   "near": 0,
+   "far": 9.5,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 1.2,
+     "arc": 150,
+     "range": 9.0,
+     "dmg": 19
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.95,
+     "arc": 150,
+     "range": 9.0,
+     "dmg": 19
+    }
+   ],
+   "every": 4,
+   "tired": 1.2
+  },
+  "stomp": {
+   "kind": "stomp",
+   "near": 0,
+   "far": 6.0,
+   "wind": 1.3,
+   "radius": 5.4,
+   "dmg": 26,
+   "every": 7
+  },
+  "palm": {
+   "kind": "palm",
+   "near": 0,
+   "far": 40,
+   "wind": 1.5,
+   "radius": 3.4,
+   "dmg": 29,
+   "rest": 3.6,
+   "every": 9,
+   "open": 0.88
+  },
+  "timber": {
+   "kind": "hurl",
+   "near": 4.0,
+   "far": 40.0,
+   "wind": 0.95,
+   "what": "timber",
+   "shots": 2,
+   "radius": 2.5,
+   "dmg": 19,
+   "every": 6
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "route": "man",
+ "strikes": 5,
+ "swat": 16,
+ "scars": [
+  [
+   "arm",
+   0.12,
+   [
+    -1,
+    0,
+    -0.6
+   ]
+  ],
+  [
+   "back",
+   0.55,
+   [
+    0,
+    0,
+    -1
+   ]
+  ],
+  [
+   "head",
+   0.12,
+   [
+    0,
+    0,
+    1
+   ]
+  ]
+ ],
+ "tall": 14.0,
+ "near": 7.0,
+ "climb": 1.0,
+ "skin": 0.9,
+ "soft": 9.0,
+ "stuck": 5.5,
+ "needs": 3.0,
+ "held": 10.0,
+ "ring_stays": 13.0,
+ "last": "",
+ "hint": "From the ground no blow can wound him. The rain can hold him"
+}

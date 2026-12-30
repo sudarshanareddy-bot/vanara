@@ -33,7 +33,10 @@ level = {
         {"type": "reach", "id": "shoulder_step", "title": "The Breathing Hills", "goal": "Let it rain into the hollow while the hill breathes out, and climb onto the leaf", "area": at(-3, 8.5) + [5.5], "up": 4.5, "entry": at(-4, -4), "after": "feeders", "main": True},
         {"type": "reach", "id": "flank_step", "title": "Hang Still", "goal": "Wake the dead roots and climb. When the hill holds its breath, hang still", "area": at(3, 19) + [5], "up": 10, "entry": at(-2, 9), "after": "shoulder_step", "main": True},
         {"type": "reach", "id": "hand_step", "title": "The Open Hand", "goal": "Keep the rain over the hand in the gap until it is full", "area": at(0, 34.2) + [3], "up": 10, "entry": at(2, 20), "after": "flank_step", "main": True},
+        {"type": "reach", "id": "wakes", "title": "x", "goal": "x", "area": at(0, 34.2) + [3], "up": 10, "after": "hand_step", "main": True},
+        {"type": "reach", "id": "one_blow", "title": "x", "goal": "x", "area": [0, 92, 20], "after": "boss", "main": True},
     ],
+    "boss": {"file": "asura_giant", "at": [0, 90], "ring": 20.0, "wake": 26.0, "lamp": "before", "goal": "Defeat the giant", "when": ["extra:fallen"]},
 }
 story = {"about": "The Sleeping Asura", "films": {}, "cast": {}, "talks": [], "barks": []}
 write(level, story)

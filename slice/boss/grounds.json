@@ -53,5 +53,6 @@
 		"_": "The curse of Agastya is on him, and on the place.",
 		"wall": "curse", "pillar": "stack", "at": [[-7.8, 4.4, 0.3, 0.9], [7.4, -4.6, 1.4, 0.95], [1.4, 8.8, 2.3, 0.85], [-6.6, -7.4, 0.9, 0.95]],
 		"floor": ["lotus", [0.07, 0.03, 0.1], 0.6], "round": [["dead_tree", 7, 7.0], ["sea_rock", 5, 5.5]]
-	}
+	},
+	"asura_giant": {"_": "The bowl in which he slept: his own bed, empty.", "wall": "rot", "floor": ["roots", [0.02, 0.016, 0.014], 0.6], "light": [0.86, 1.0, 0.78, 2.2]}
 }

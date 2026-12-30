@@ -433,8 +433,49 @@
    ],
    "after": "flank_step",
    "main": true
+  },
+  {
+   "type": "reach",
+   "id": "wakes",
+   "title": "x",
+   "goal": "x",
+   "area": [
+    0,
+    104.2,
+    3
+   ],
+   "up": 10,
+   "after": "hand_step",
+   "main": true
+  },
+  {
+   "type": "reach",
+   "id": "one_blow",
+   "title": "x",
+   "goal": "x",
+   "area": [
+    0,
+    92,
+    20
+   ],
+   "after": "boss",
+   "main": true
   }
  ],
+ "boss": {
+  "file": "asura_giant",
+  "at": [
+   0,
+   90
+  ],
+  "ring": 20.0,
+  "wake": 26.0,
+  "lamp": "before",
+  "goal": "Defeat the giant",
+  "when": [
+   "extra:fallen"
+  ]
+ },
  "format": 1,
  "story": "rw_sleeping_asura"
 }
