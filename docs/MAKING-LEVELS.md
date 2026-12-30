@@ -298,6 +298,7 @@ Trees are a road and a way of fighting that only a vanara has. Only where it sui
 - Goals: follow somebody through the crowns without being seen, cross above a patrol, reach a prisoner from above.
 - The best finds lie on ways only a vanara can take: a crown that stands a little too high, reached from one certain tree.
 - Example: The Forbidden Hill, the woodcutters. Six trees stand in the camp (extra `grove`, `"axes": ["cutters"]`). Sitting is safe for two seconds, then a brute comes and cuts his tree in four blows; it falls away from the axe, onto whoever stands there. So he lures them under it.
+- No trunk is climbed: a crown too high for one jump (24 m) needs a lower tree beside it. A guard can be dropped on only right underneath: his place or his round must pass within 2.7 m of a bough or 3 m of the trunk.
 - Perches: reach from the ground 5 m, from crown to crown 12 m, up to 9 m higher. Where a leap must not lead past a gate, no tree within 14 m of it (`tools/check.sh shut:`).
 
 ### Gates and fights that cannot be passed by (`tall`, `when`, `slick`)
