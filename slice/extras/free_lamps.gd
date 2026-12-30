@@ -104,6 +104,7 @@ func begin() -> void:
 		mat.set_shader_parameter("bank", d.bank)
 		var n := MultiMeshInstance3D.new()
 		n.multimesh = mm
+		mat.render_priority = 20 # after the water
 		n.material_override = mat
 		n.custom_aabb = AABB(Vector3(-400, -60, -400), Vector3(800, 160, 800))
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

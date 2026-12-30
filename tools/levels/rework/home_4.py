@@ -123,6 +123,19 @@ for z in (-24, -15.6, -7.2, 3.6, 12, 20.4, 28.8): # from balcony to balcony
 garlands += [[-3.15, 5.0, -36.9, 3.15, 5.0, -36.9]]
 
 
+# a tower of lamps in the middle of the square, and lamps where the houses have none of their own
+b.append(["lamp_tower", 0, 58, 0.0, 1.0])
+more = []
+for k, (up, half) in enumerate(((0.42, 1.55), (0.82, 1.2), (1.22, 0.9), (2.12, 0.62), (3.3, 0.62), (4.4, 0.6), (5.5, 0.58), (6.6, 0.56), (7.7, 0.54), (8.8, 0.5))):
+    for q in range(12 if k < 3 else 8):
+        a = q * math.tau / (12 if k < 3 else 8)
+        c, s = math.cos(a), math.sin(a)
+        far = half / max(abs(c), abs(s)) if k < 3 else half
+        more.append([round(c * far, 2), up, round(58 + s * far, 2)])
+more += [[17.2, 0.92, 41 + 0.75 * k] for k in range(25) if abs(41 + 0.75 * k - 50) > 3.8]   # the edge of the hall
+more += [[x, 0.0, z] for z in (76.6, 77.4) for x in (-5.5, -4.5, -3.5, -2.5, 2.5, 3.5, 4.5, 5.5)]   # before the temple
+
+
 def behind(at, half, yaw, shows, tilt, high):
     return {"look": "behind", "at": at, "half": half, "yaw": yaw, "shows": shows, "tilt": tilt, "high": high, "climb": True}
 
@@ -145,12 +158,17 @@ d = {"id": "rw_home_4", "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVE
      "garlands": garlands,
      "views": [behind([0, -68], [9, 22], 0, 12, 7, 2.2),  # the gate grows before him
                behind([0, -33], [6, 13], 0, 8, 5, 1.7),  # through it, the camera too
-               behind([0, 10], [8, 30], 0, 12, 9, 2.2),
-               behind([-24.5, 50], [13.5, 13], 270, 12, 4, 1.9)],
-     "extras": [{"do": "free_lamps", "id": "lamps", "at": [0, 0], "low": low, "when": ["done:sandals"], "all": ["done:street"], "day": ["done:river"], "bank": -36, "lit": 0.3},
+               behind([0, 28], [10, 50], 0, 12, 8, 2.2),
+               behind([-24.5, 50], [13.5, 13], 270, 12, 4, 1.9),
+               behind([20.5, 50], [10, 12], 90, 13, 7, 2.2),
+               behind([-28.5, 25], [3.5, 11.8], 0, 11, 6, 2.0), behind([-28.5, 75], [3.5, 11.8], 0, 11, 6, 2.0)]  # along the water,
+     "extras": [{"do": "free_lamps", "id": "lamps", "at": [0, 0], "low": low, "when": ["done:sandals"], "all": ["done:street"], "day": ["done:river"], "bank": -36, "lit": 0.3, "more": more},
                 {"do": "city_ground", "id": "ground", "at": [0, 0], "flat": [[-30, -36, 56, 92, 0.0, 14], [-124, -30, -78, 112, 0.0, 10]],
                  "river_steps": [[-30, 14, 86, -1, -5.0], [-78, -2, 102, 1, -5.0]]},
                 {"do": "city_things", "id": "things", "at": [0, 0], "things": things},
+                # on the roof by the gate, from where one sees the road to the south
+                {"do": "find", "id": "years", "at": [9.6, -23.4], "up": 7.34, "what": "diya", "size": 1.8, "near": 2.0, "tip": "Look at the lamp",
+                 "tells": "Fourteen notches are cut into the foot of this lamp. Somebody has counted the years up here.", "gives": {"petals": 1}},
                 {"do": "street_life", "id": "life", "at": [0, 0], "people": people, "chats": chats, "leads": leads,
                  "rest": {"at": [-30, 50, 6.5], "yaw": -90, "when": ["done:street"], "tip": "Sit down by the water"}, "opens": ["river"]}],
      "tasks": [scene("sandals", "Two sandals", "ch11_two_sandals", [0, -62, 6], [0, -62], 180, goal="Go with Rama to the city", room=9.0),

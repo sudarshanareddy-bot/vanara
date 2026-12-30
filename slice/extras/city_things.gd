@@ -59,13 +59,13 @@ func _oven(m: SliceMason, n: Node3D) -> void:
 			var a := TAU * (j + 0.5 * (i % 2)) / 11.0
 			if i < 4 and absf(wrapf(a - PI * 1.5, -PI, PI)) < 0.42: # its mouth, towards -z
 				continue
-			m.box("red" if (i * 7 + j * 3) % 5 else "deep", Vector3(cos(a) * r, y, sin(a) * r), Vector3(0.36, 0.14, 0.17), 0.0, -a + PI * 0.5)
+			m.box("brick" if (i * 7 + j * 3) % 5 else "deep", Vector3(cos(a) * r, y, sin(a) * r), Vector3(0.36, 0.14, 0.17), 0.0, -a + PI * 0.5)
 	m.turned("shade", Vector3.ZERO, [[0.60, 0.02], [0.52, 1.0], [0.28, 1.62], [0.0, 1.62]], 14)
 	m.box("glow", Vector3(0, 0.05, -0.52), Vector3(0.34, 0.10, 0.12))
 	m.box("wood", Vector3(0, 0.60, -0.70), Vector3(0.66, 0.09, 0.16))
 	m.turned("bronze", Vector3(0.98, 0.0, -0.35), [[0.0, 0.0], [0.20, 0.02], [0.31, 0.16], [0.30, 0.30], [0.20, 0.38], [0.25, 0.43]], 14)
 	for i in 5: # bricks he has not used yet
-		m.box("red", Vector3(-1.0 + 0.05 * (i % 2), 0.13 * (i / 2), -0.45 + 0.2 * (i % 2)), Vector3(0.36, 0.13, 0.17), 0.0, 0.2 * i)
+		m.box("brick", Vector3(-1.0 + 0.05 * (i % 2), 0.13 * (i / 2), -0.45 + 0.2 * (i % 2)), Vector3(0.36, 0.13, 0.17), 0.0, 0.2 * i)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.50, 0.18)
 	l.light_energy = 0.9

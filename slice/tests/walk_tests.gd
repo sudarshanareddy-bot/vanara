@@ -786,7 +786,7 @@ func scene(from: Node, level: SliceLevel) -> void:
 	if "bare" in OS.get_cmdline_user_args():
 		_bare()
 	if files.is_empty():
-		await _one_scene(what, "", each, first_, draw)
+		await _one_scene(what, str(take) if take else "", each, first_, draw)
 	for f: String in files:
 		var path := f if f.begins_with("res://") else "res://slice/stories/scenes/%s.json" % f
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
