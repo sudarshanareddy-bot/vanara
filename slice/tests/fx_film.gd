@@ -1,5 +1,5 @@
 extends RefCounted
-## Films effects on a small yard and lays the pictures on one sheet: part=fx level=test_fx one=vayu,indra [step=3] [night] [every=2] [many=12] [from=0] [near|low|mace] [out=/tmp/fx]
+## Films effects on a small yard and lays the pictures on one sheet: part=fx level=test_fx one=vayu,indra [step=3] [night] [every=2] [many=12] [from=0] [near|low|mace] [at=x,z] [out=/tmp/fx]
 ## Run it with a screen and --fixed-fps 24. A name is a function _do_<name> here. The camera is the game's own; "near" goes to a third of the way.
 
 var t: Node
@@ -37,7 +37,8 @@ func run(test: Node, level: SliceLevel) -> void:
 	var many := int(arg("many", "12"))
 	var every := int(arg("every", "2"))
 	for one in arg("one", "vayu").split(","):
-		await clear(Vector2(0, 14))
+		var spot := arg("at", "0,14").split_floats(",")
+		await clear(Vector2(spot[0], spot[1]))
 		if one.get_slice("_", 0) in ["come", "grow", "home"]:
 			_gift(one.get_slice("_", 0), one.get_slice("_", 1))
 		elif one.begins_with("burst_"):
@@ -361,3 +362,7 @@ func _do_falls() -> void:
 
 func _do_impact() -> void:
 	lv.ground_impact(lv.ground([2, 17]), 1.6)
+
+
+func _do_plunge() -> void:
+	SliceFx.splash(lv, lv.ground([1.5, 16]), 1.4)

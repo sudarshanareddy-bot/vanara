@@ -370,28 +370,40 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 	var many := sqrt(clampf(power, 0.2, 4.0))
 	match kind:
 		"ichor":
-			b.throw("drop", int(16 * power), pos, {"dir": dir, "spread": 50.0, "speed": [2.5 * power, 7.0 * power], "fall": 15.0, "drag": 0.8, "life": [0.45, 0.9], "size": [0.035, 0.08],
+			b.throw("drop", int(16 * power), pos, {"dir": dir, "spread": 50.0, "speed": [2.5 * power, 7.0 * power], "fall": 15.0, "drag": 0.8, "life": [0.45, 0.9], "size": [0.05, 0.11],
 				"long": 0.8, "floor": low, "colours": [Color(0.34, 0.02, 0.02), Color(0.22, 0.01, 0.015), Color(0.45, 0.05, 0.03)]})
+			if _level(parent): # the way the blow went, for a blink
+				var s := SliceFlow.new()
+				var side := dir.cross(Vector3.UP).normalized() if absf(dir.normalized().y) < 0.95 else Vector3.RIGHT
+				for i in 5:
+					var way := PackedVector3Array()
+					var off := side * randf_range(-0.55, 0.55) + Vector3(0, randf_range(-0.35, 0.45), 0)
+					for j in 7:
+						var u := j / 6.0
+						way.append((dir.normalized() + off) * u * randf_range(0.95, 1.0) * (0.6 + 0.6 * many) - Vector3(0, 0.35 * u * u, 0))
+					s.line(way, 0.055, 0.1 * i)
+				s.lay(_level(parent), pos, Color(0.62, 0.035, 0.02), 0.24, {"tail": 0.7, "dark": 0.35, "heart": 0.12, "much": 0.95})
 		"ash":
 			# burnt flakes that climb with the heat, like paper from a fire: never lumps
-			b.throw("leaf", int(34 * power), pos, {"spread": 80.0, "speed": [0.5, 2.2 * many], "round": 0.5 * power, "high": 0.7 * power, "fall": -1.1, "drag": 1.7, "life": [0.9, 2.1], "size": [0.025, 0.06], "spin": 1.6,
+			b.throw("leaf", int(34 * power), pos, {"spread": 80.0, "speed": [0.5, 2.2 * many], "round": 0.5 * power, "high": 0.7 * power, "fall": -1.1, "drag": 1.7, "life": [0.9, 2.1], "size": [0.05, 0.12], "spin": 1.6,
 				"colours": [Color(0.1, 0.09, 0.09), Color(0.2, 0.17, 0.15), Color(0.32, 0.27, 0.23), Color(0.55, 0.2, 0.06)]})
-			b.throw("glow", int(12 * power), pos, {"spread": 80.0, "speed": [1.0, 4.0 * power], "round": 0.3 * power, "high": 0.6 * power, "fall": -1.5, "drag": 1.8, "life": [0.5, 1.4], "size": [0.018, 0.04],
-				"colours": [Color(1.5, 0.42, 0.06), Color(1.1, 0.2, 0.03)]})
+			b.throw("glow", int(12 * power), pos, {"spread": 80.0, "speed": [1.0, 4.0 * power], "round": 0.3 * power, "high": 0.6 * power, "fall": -1.5, "drag": 1.8, "life": [0.5, 1.4], "size": [0.03, 0.06],
+				"colours": [Color(1.8, 0.5, 0.06), Color(1.4, 0.25, 0.03)]})
+			b.throw("puff", int(7 * many), pos, {"spread": 60.0, "speed": [0.4, 1.4], "round": 0.4 * many, "high": 0.5 * many, "fall": -0.8, "drag": 1.8, "life": [0.6, 1.2], "size": [0.18, 0.4] , "spin": 0.3, "colours": [Color(0.22, 0.19, 0.18), Color(0.32, 0.28, 0.26)], "thick": 0.55})
 		"smoke":
 			# a column that hides a man for a moment and then tears apart: many small wisps
 			b.throw("puff", int(64 * many), pos, {"spread": 28.0, "speed": [0.8, 3.4 * many], "round": 0.4 * many, "high": 1.0 * many, "out": [0.2, 1.3 * many], "ring": 0.2, "fall": -0.9, "drag": 2.2, "life": [0.4, 1.3], "size": [0.1, 0.27], "long": 2.1, "spin": 0.3,
 				"colours": [Color(0.4, 0.34, 0.29), Color(0.3, 0.255, 0.22), Color(0.5, 0.43, 0.37), Color(0.21, 0.18, 0.16)]})
-			b.throw("leaf", int(14 * power), pos, {"spread": 80.0, "speed": [0.6, 2.6 * many], "round": 0.6 * many, "high": 0.9 * many, "fall": -1.0, "drag": 1.6, "life": [0.7, 1.7], "size": [0.03, 0.08], "spin": 1.6,
+			b.throw("leaf", int(14 * power), pos, {"spread": 80.0, "speed": [0.6, 2.6 * many], "round": 0.6 * many, "high": 0.9 * many, "fall": -1.0, "drag": 1.6, "life": [0.7, 1.7], "size": [0.05, 0.11], "spin": 1.6,
 				"colours": [Color(0.1, 0.09, 0.09), Color(0.55, 0.2, 0.06)]})
 		"sparks":
 			b.throw("glow", int(12 * power), pos, {"dir": dir, "spread": 75.0, "speed": [4.0 * power, 12.0 * power], "fall": 16.0, "drag": 3.0, "life": [0.16, 0.42], "size": [0.03, 0.06], "long": 1.2, "floor": low,
 				"colours": [Color(3.0, 2.1, 0.9), Color(2.6, 1.2, 0.3)]})
 		"embers":
-			b.throw("glow", int(20 * power), pos, {"spread": 80.0, "speed": [1.0, 4.0 * power], "round": 0.5 * power, "fall": -1.5, "drag": 1.4, "life": [0.6, 1.5], "size": [0.018, 0.042],
-				"colours": [Color(1.7, 0.55, 0.08), Color(1.3, 0.28, 0.04)]})
+			b.throw("glow", int(20 * power), pos, {"spread": 80.0, "speed": [1.0, 4.0 * power], "round": 0.5 * power, "fall": -1.5, "drag": 1.4, "life": [0.6, 1.5], "size": [0.032, 0.065],
+				"colours": [Color(2.0, 0.65, 0.08), Color(1.6, 0.32, 0.04)]})
 		"gold":
-			b.throw("glow", int(34 * power), pos, {"spread": 60.0, "speed": [1.0, 3.5 * power], "out": [2.5 * power, 6.0 * power], "ring": 0.35, "fall": 1.0, "drag": 2.4, "life": [0.5, 1.1], "size": [0.03, 0.075], "long": 0.7,
+			b.throw("glow", int(34 * power), pos, {"spread": 60.0, "speed": [1.0, 3.5 * power], "out": [2.5 * power, 6.0 * power], "ring": 0.35, "fall": 1.0, "drag": 2.4, "life": [0.5, 1.2], "size": [0.045, 0.095], "long": 0.7,
 				"colours": [Color(1.9, 1.05, 0.26), Color(1.5, 0.66, 0.12)]})
 		"dust":
 			var earth := earth_at(parent, pos)
@@ -402,16 +414,19 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 		"water":
 			splash(parent, pos, power)
 		"leaves":
-			b.throw("leaf", int(16 * power), pos, {"spread": 180.0, "speed": [0.4, 2.4 * power], "round": 0.7 * power, "high": 0.5 * power, "fall": 2.0, "drag": 1.8, "life": [1.0, 2.2], "size": [0.12, 0.24], "spin": 0.9, "floor": low,
+			b.throw("leaf", int(16 * power), pos, {"spread": 180.0, "speed": [0.4, 2.4 * power], "round": 0.7 * power, "high": 0.5 * power, "fall": 2.0, "drag": 1.8, "life": [1.0, 2.2], "size": [0.18, 0.34], "spin": 0.9, "floor": low,
 				"colours": [Color(0.30, 0.47, 0.12), Color(0.2, 0.36, 0.08), Color(0.46, 0.52, 0.16)]})
 		"chips":
-			b.throw("shard", int(14 * power), pos, {"dir": dir, "spread": 50.0, "speed": [1.5, 5.0 * power], "fall": 13.0, "drag": 0.6, "life": [0.5, 1.0], "size": [0.06, 0.17], "spin": 3.0, "floor": low,
+			b.throw("puff", int(6 * many), pos, {"spread": 80.0, "speed": [0.5, 1.8], "round": 0.2, "fall": -0.2, "drag": 2.6, "life": [0.35, 0.8], "size": [0.16, 0.36], "colours": [Color(0.34, 0.27, 0.19), Color(0.27, 0.20, 0.13)], "thick": 0.6})
+			b.throw("shard", int(14 * power), pos, {"dir": dir, "spread": 50.0, "speed": [1.5, 5.0 * power], "fall": 13.0, "drag": 0.6, "life": [0.5, 1.0], "size": [0.09, 0.24], "spin": 3.0, "floor": low,
 				"colours": [Color(0.75, 0.55, 0.32), Color(0.55, 0.37, 0.2)]})
 		"shards":
-			b.throw("shard", int(20 * power), pos, {"dir": dir, "spread": 70.0, "speed": [1.5, 5.5 * power], "fall": 14.0, "drag": 0.5, "life": [0.7, 1.3], "size": [0.08, 0.24], "spin": 2.5, "floor": low,
+			b.throw("puff", int(6 * many), pos, {"spread": 80.0, "speed": [0.5, 1.8], "round": 0.2, "fall": -0.2, "drag": 2.6, "life": [0.35, 0.8], "size": [0.16, 0.36], "colours": [Color(0.38, 0.24, 0.17), Color(0.30, 0.18, 0.12)], "thick": 0.6})
+			b.throw("shard", int(20 * power), pos, {"dir": dir, "spread": 70.0, "speed": [1.5, 5.5 * power], "fall": 14.0, "drag": 0.5, "life": [0.7, 1.3], "size": [0.11, 0.30], "spin": 2.5, "floor": low,
 				"colours": [Color(0.72, 0.34, 0.16), Color(0.52, 0.22, 0.1)]})
 		"stones":
-			b.throw("shard", int(10 * power), pos, {"dir": dir, "spread": 60.0, "speed": [1.5, 5.5 * many], "fall": 15.0, "drag": 0.5, "life": [0.5, 0.95], "size": [0.06, 0.17 * many], "spin": 2.0, "floor": low,
+			b.throw("puff", int(6 * many), pos, {"spread": 80.0, "speed": [0.5, 1.8], "round": 0.2, "fall": -0.2, "drag": 2.6, "life": [0.35, 0.8], "size": [0.16, 0.36], "colours": [Color(0.33, 0.31, 0.29), Color(0.25, 0.24, 0.22)], "thick": 0.6})
+			b.throw("shard", int(10 * power), pos, {"dir": dir, "spread": 60.0, "speed": [1.5, 5.5 * many], "fall": 15.0, "drag": 0.5, "life": [0.5, 0.95], "size": [0.10, 0.24 * many], "spin": 2.0, "floor": low,
 				"colours": [Color(0.56, 0.54, 0.5), Color(0.4, 0.38, 0.35)]})
 		"blessing": # golden leaves drifting down on him
 			b.throw("leaf", int(14 * power), pos, {"spread": 40.0, "speed": [0.3, 1.0], "round": 1.3, "high": 1.0, "fall": 0.8, "drag": 1.2, "life": [1.3, 2.4], "size": [0.12, 0.2], "spin": 0.6, "floor": low,
@@ -425,6 +440,8 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 
 ## Drops thrown up in a crown, foam, and a ring that runs out over the water.
 static func splash(parent: Node, pos: Vector3, power := 1.0) -> void:
+	if power >= 0.9 and _level(parent): # a body falls in, a wave strikes: a crown of water
+		return SliceWonder.splash(_level(parent), pos, clampf(sqrt(power) * 0.85, 0.7, 2.2))
 	var b := SliceBits.of(parent)
 	var many := sqrt(clampf(power, 0.1, 4.0))
 	var white := [Color(0.86, 0.95, 0.97), Color(0.62, 0.84, 0.9), Color(0.75, 0.9, 0.95)]
