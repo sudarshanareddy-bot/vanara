@@ -34,7 +34,7 @@ TREES
   press attack: he drops on him. Press jump right after to get back up.
   Hard blows and archers can knock him out of the tree.
 
-THE PLAYGROUND (from the main menu)
+THE PLAYGROUND ("Powers playground" in the main menu)
   1 to 9   choose a god's power
   T        go where that power can be tried
   G        go to the camp under the trees
