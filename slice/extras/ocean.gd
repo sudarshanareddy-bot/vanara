@@ -108,6 +108,7 @@ func _place(f: Dictionary, dt: float) -> void:
 		var q: Vector2 = b.local(h.position).abs()
 		on = q.x < b.h.x + 0.3 and q.y < b.h.y + 0.3 and absf(h.position.y - b.y1) < 0.35 and h.mover.state == "ground"
 	var bob: float = 0.0 if f.fixed else 0.05 * sin(_t * 1.3 + f.bob)
+	f.at.y = water()
 	b.y1 = f.at.y + f.size.y * 0.36 + bob + f.up
 	b.y0 = b.y1 - f.size.y
 	b.c = Vector2(f.at.x, f.at.z)
@@ -320,7 +321,7 @@ func _road_from(h: SliceHero, dir: Vector3) -> Vector3:
 		var q := p + dir * k * 0.5
 		if lv.height_at(q.x, q.z) < water() - 0.1:
 			for m in [6.0, 9.0, 12.0]: # and there must be some depth to open
-				var r := q + dir * m
+				var r: Vector3 = q + dir * m
 				if lv.height_at(r.x, r.z) > water() - 1.0:
 					return Vector3.INF
 			return Vector3(q.x, water(), q.z) - dir * 0.6
