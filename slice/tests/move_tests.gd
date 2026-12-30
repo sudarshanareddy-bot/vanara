@@ -118,6 +118,7 @@ func _trees() -> void:
 		m.vel = dir * 3.0
 		if not _go(Vector3.ZERO, 5.0, func(): return m.grounded() and m.perch == null):
 			down += 1
+			print("    %s at %.1v, top %.1v: hangs %s %s at %.1v" % [p.kind, p.foot, p.top, m.state, m.floor_kind, m.pos])
 	var n := w.perches.size()
 	t._check(bad == 0, "one jump brings him to the top of every tree (%d of %d; %d stand where no jump reaches them)" % [n - bad - blocked, n, blocked])
 	t._check(blocked < n * 0.1, "few trees stand out of reach")

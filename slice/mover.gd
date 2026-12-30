@@ -522,7 +522,7 @@ func _air(h: float, stick: Vector3) -> void:
 					lo = m
 			to = from.lerp(to, lo)
 			pos = to
-			if can_grab and not tied:
+			if can_grab and not tied and (not _through or stick != Vector3.ZERO): # letting go beside a cliff, he slides down it to the ground
 				pos.y = world.height(pos.x, pos.z)
 				_grab_cliff(stick)
 			else:
