@@ -39,6 +39,12 @@ Reddy: "build it all"; enemies a real challenge, more than two at once; every bo
 - BOSSES (`boss/arts.gd`, `docs/BOSSES.md`): eleven bosses lose the shared slam and get moves of their own. Vikata is unchanged.
 - My choices: all numbers; kinds are mixed into old levels by themselves unless a level says `"mix": false`.
 - Checks: `tools/check.sh ranks treewatch arts fight`. How hard: `godot --headless --fixed-fps 60 -- --slice-tests part=trial`. Films: `--slice-fight scene=ranks|watch`.
+## Not in a build yet, 30 December: a richer world
+Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".
+- WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
+- ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
+- ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
+- My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
 
 ## Not in a build yet, 30 December: the mace, and an arc for every weapon
 Reddy: better attack animations for the mace, and the arc behind it as in the Hanuman trailer; effects for everybody, not only Angada.

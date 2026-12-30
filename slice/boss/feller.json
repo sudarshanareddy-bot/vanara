@@ -1,0 +1,188 @@
+{
+ "about": "Side story: captain of the woodcutters on Rishyamuka.",
+ "script": "feller",
+ "name": "The Tree-Feller",
+ "intro": "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground.",
+ "hp": 2600,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "parashu",
+  "left": "",
+  "tall": 3.9,
+  "tints": [
+   "8a7a5c"
+  ]
+ },
+ "scale": 1.1,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "cut",
+   "moves": {
+    "cut": 4,
+    "trunk": 2
+   }
+  },
+  {
+   "from": 0.7,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "trunks",
+   "moves": {
+    "cut": 3,
+    "trunk": 5,
+    "trunks": 3
+   },
+   "says": "He sweeps the trees away. Five are left",
+   "calls": true
+  },
+  {
+   "from": 0.42,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "cut",
+   "moves": {
+    "cut": 3,
+    "trunk": 3
+   },
+   "says": "One more tree, boy. Then you'll have to stand on the ground, and your father's curse will do the rest.",
+   "calls": true
+  },
+  {
+   "from": 0.2,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "three",
+   "moves": {
+    "three": 9
+   },
+   "says": "The water runs out over the ground, and the ground holds him"
+  }
+ ],
+ "moves": {
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 1.0,
+     "arc": 170,
+     "range": 4.4,
+     "dmg": 20
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.75,
+     "arc": 170,
+     "range": 4.4,
+     "dmg": 18
+    }
+   ]
+  },
+  "three": {
+   "kind": "swing",
+   "near": 0,
+   "far": 40.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 1.05,
+     "arc": 170,
+     "range": 4.4,
+     "dmg": 19
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.85,
+     "arc": 170,
+     "range": 4.4,
+     "dmg": 17
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 1.1,
+     "arc": 360,
+     "range": 4.6,
+     "dmg": 22
+    }
+   ],
+   "tired": 1.2
+  },
+  "trunk": {
+   "kind": "hurl",
+   "near": 4.0,
+   "far": 40.0,
+   "wind": 0.95,
+   "what": "timber",
+   "shots": 1,
+   "radius": 2.3,
+   "dmg": 19,
+   "every": 5
+  },
+  "trunks": {
+   "kind": "hurl",
+   "near": 4.0,
+   "far": 40.0,
+   "wind": 0.95,
+   "what": "timber",
+   "shots": 2,
+   "radius": 2.3,
+   "dmg": 17,
+   "every": 8,
+   "open": 2.11
+  },
+  "fell": {
+   "kind": "fell",
+   "near": 0,
+   "far": 60.0,
+   "wind": 1.0,
+   "stuck": 2.0,
+   "strokes": 2,
+   "every": 2.0
+  },
+  "last": {
+   "kind": "fell",
+   "near": 0,
+   "far": 60.0,
+   "wind": 1.2,
+   "stuck": 2.4,
+   "strokes": 3
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "wall": "dust",
+ "trees": "court_trees",
+ "altar": "altar",
+ "leave": [
+  9,
+  5,
+  1,
+  0
+ ],
+ "met": 3,
+ "last": "The ground... it should have taken you..."
+}

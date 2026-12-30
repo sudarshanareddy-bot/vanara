@@ -9,6 +9,7 @@
  "source": "Valmiki's Ramayana, Kishkindha Kanda 6, 11 and 12, and a side story",
  "goal": "Climb the hill",
  "seed": 106,
+ "mix": false,
  "realm": "hills",
  "land_look": {
   "water": "none"
@@ -20,11 +21,11 @@
  "land": {
   "middle": [
    40,
-   126
+   134
   ],
   "half": [
    72,
-   146
+   154
   ]
  },
  "sky": {
@@ -111,28 +112,28 @@
    54,
    184,
    46,
-   196,
+   197,
    1.8
   ],
   [
    46,
-   210,
+   211,
    46,
-   226,
+   227,
    1.8
   ],
   [
    46,
-   226,
+   227,
    40,
-   246,
+   248,
    1.8
   ],
   [
    40,
-   246,
+   248,
    32,
-   260,
+   262,
    1.8
   ]
  ],
@@ -151,7 +152,7 @@
    "step": 6,
    "slick": true,
    "until": [
-    "done:feller"
+    "camp:boss"
    ]
   },
   {
@@ -169,7 +170,7 @@
    "step": 7,
    "slick": true,
    "until": [
-    "done:feller"
+    "camp:boss"
    ]
   },
   {
@@ -187,7 +188,7 @@
    "step": 8,
    "slick": true,
    "until": [
-    "done:feller"
+    "camp:boss"
    ]
   },
   {
@@ -205,7 +206,7 @@
    "step": 9,
    "slick": true,
    "until": [
-    "done:feller"
+    "camp:boss"
    ]
   },
   {
@@ -224,7 +225,7 @@
    "rough": 1.4,
    "slick": true,
    "until": [
-    "done:feller"
+    "camp:boss"
    ]
   },
   {
@@ -243,7 +244,7 @@
    "rough": 0.4,
    "slick": true,
    "until": [
-    "done:feller"
+    "camp:boss"
    ]
   },
   {
@@ -262,7 +263,7 @@
    "rough": 0.4,
    "slick": true,
    "until": [
-    "done:feller"
+    "camp:boss"
    ]
   },
   {
@@ -280,7 +281,7 @@
    "step": 0,
    "slick": true,
    "until": [
-    "done:feller"
+    "camp:boss"
    ]
   }
  ],
@@ -360,7 +361,7 @@
     ],
     [
      46,
-     196,
+     197,
      46,
      8
     ]
@@ -371,27 +372,27 @@
    "way": [
     [
      46,
-     210,
+     211,
      66,
-     7
+     11
     ],
     [
      46,
-     226,
+     227,
      66,
-     17
+     18
     ],
     [
      40,
-     246,
+     248,
      68,
      6
     ],
     [
      32,
-     260,
+     262,
      72,
-     9
+     10
     ]
    ],
    "bank": 2.5
@@ -441,12 +442,68 @@
    9.875
   ]
  ],
+ "epilogue": {},
  "extras": [
+  {
+   "do": "grove",
+   "id": "sala",
+   "trees": [
+    [
+     "k_peepal",
+     16.0,
+     275,
+     11.0,
+     0
+    ],
+    [
+     "k_peepal",
+     20.6,
+     275,
+     11.0,
+     40
+    ],
+    [
+     "k_peepal",
+     25.2,
+     275,
+     11.0,
+     80
+    ],
+    [
+     "k_peepal",
+     29.799999999999997,
+     275,
+     11.0,
+     120
+    ],
+    [
+     "k_peepal",
+     34.4,
+     275,
+     11.0,
+     160
+    ],
+    [
+     "k_peepal",
+     39.0,
+     275,
+     11.0,
+     200
+    ],
+    [
+     "k_peepal",
+     43.599999999999994,
+     275,
+     11.0,
+     240
+    ]
+   ]
+  },
   {
    "do": "stone_feet",
    "id": "curse",
    "until": [
-    "done:feller"
+    "camp:boss"
    ]
   },
   {
@@ -572,90 +629,218 @@
      64.3,
      176.2,
      8.0
-    ],
-    [
-     "k_mango",
-     55.1,
-     178.8,
-     8.0
-    ],
-    [
-     "k_mango",
-     54.3,
-     188.2,
-     8.0
-    ],
-    [
-     "k_mango",
-     45.6,
-     192.0,
-     8.0
     ]
    ]
+  },
+  {
+   "do": "fire_climb",
+   "id": "fire",
+   "way": [
+    [
+     83,
+     150
+    ],
+    [
+     68,
+     168
+    ],
+    [
+     54,
+     184
+    ],
+    [
+     46,
+     197
+    ]
+   ],
+   "wide": 6,
+   "grove": "pass_trees",
+   "lighters": [
+    "pass"
+   ],
+   "spouts": [
+    [
+     66.2,
+     162.0
+    ],
+    [
+     61.2,
+     184.0
+    ]
+   ],
+   "says": "They have set the pass on fire"
+  },
+  {
+   "do": "gate_tower",
+   "id": "tower",
+   "at": [
+    46,
+    204
+   ],
+   "low": 46,
+   "throws": 4.2,
+   "ledges": [
+    [
+     -6,
+     1,
+     2.0,
+     ""
+    ],
+    [
+     0,
+     2,
+     1.7,
+     "cracked"
+    ],
+    [
+     6,
+     3,
+     2.0,
+     ""
+    ],
+    [
+     0.5,
+     4,
+     1.0,
+     "head"
+    ],
+    [
+     -5,
+     5,
+     1.6,
+     "cracked"
+    ],
+    [
+     -9.0,
+     5,
+     1.8,
+     ""
+    ],
+    [
+     3.4,
+     6,
+     6.6,
+     ""
+    ],
+    [
+     10.0,
+     4,
+     1.0,
+     ""
+    ]
+   ]
+  },
+  {
+   "do": "find",
+   "id": "swing",
+   "at": [
+    12.5,
+    33
+   ],
+   "yaw": 40,
+   "what": "swing",
+   "tip": "Touch the swing",
+   "near": 2.6,
+   "says": "People lived here. Where did they all go?",
+   "gives": {
+    "petals": 1
+   }
+  },
+  {
+   "do": "find",
+   "id": "small_mace",
+   "at": [
+    36,
+    203.1
+   ],
+   "up": 59.32,
+   "what": "mace",
+   "smoke": true,
+   "tip": "Pick it up",
+   "tells": "He puts it back exactly where it lay",
+   "gives": {
+    "dive": 0.25
+   }
+  },
+  {
+   "do": "altar",
+   "id": "altar",
+   "at": [
+    46,
+    216.5
+   ],
+   "roots": [
+    46,
+    227
+   ],
+   "far": 17,
+   "opens": [
+    "washed"
+   ],
+   "needs": [
+    "done:water"
+   ],
+   "says": "There. That's all I can do."
   },
   {
    "do": "grove",
    "id": "court_trees",
    "trees": [
     [
-     "k_peepal",
-     56.8,
-     229.2,
-     9.5
-    ],
-    [
-     "k_peepal",
-     52.1,
-     236.2,
-     9.5
-    ],
-    [
-     "k_peepal",
-     43.8,
-     237.8,
-     9.5
-    ],
-    [
-     "k_peepal",
-     36.8,
-     233.1,
-     9.5
-    ],
-    [
-     "k_peepal",
-     35.2,
-     224.8,
-     9.5
-    ],
-    [
-     "k_peepal",
-     39.9,
-     217.8,
-     9.5
-    ],
-    [
-     "k_peepal",
-     48.2,
-     216.2,
-     9.5
-    ],
-    [
-     "k_peepal",
-     55.2,
-     220.9,
-     9.5
-    ],
-    [
      "k_banyan",
      46,
-     227,
-     11.0
+     229,
+     9.5
+    ],
+    [
+     "k_mango",
+     56.6,
+     233.4,
+     8.0
+    ],
+    [
+     "k_mango",
+     50.4,
+     239.6,
+     8.0
+    ],
+    [
+     "k_mango",
+     41.6,
+     239.6,
+     8.0
+    ],
+    [
+     "k_mango",
+     35.4,
+     233.4,
+     8.0
+    ],
+    [
+     "k_mango",
+     35.4,
+     224.6,
+     8.0
+    ],
+    [
+     "k_mango",
+     41.6,
+     218.4,
+     8.0
+    ],
+    [
+     "k_mango",
+     50.4,
+     218.4,
+     8.0
+    ],
+    [
+     "k_mango",
+     56.6,
+     224.6,
+     8.0
     ]
-   ],
-   "axes": [
-    "feller"
-   ],
-   "blows": 2
+   ]
   }
  ],
  "pieces": [
@@ -678,6 +863,27 @@
    ]
   }
  ],
+ "courts": [
+  [
+   46,
+   226,
+   14,
+   15
+  ]
+ ],
+ "buildings": [
+  [
+   "pillar_tall",
+   4.2,
+   2.6,
+   0.5,
+   1.0,
+   {
+    "high": 3.2,
+    "stone": "granite"
+   }
+  ]
+ ],
  "views": [
   {
    "at": [
@@ -694,6 +900,19 @@
   },
   {
    "at": [
+    34,
+    258
+   ],
+   "half": [
+    10,
+    9
+   ],
+   "yaw": 200,
+   "look": "behind",
+   "shows": 18
+  },
+  {
+   "at": [
     84,
     131
    ],
@@ -707,8 +926,45 @@
    "tall": 20,
    "cut": true,
    "ends": 6
+  },
+  {
+   "at": [
+    46,
+    203.1
+   ],
+   "half": [
+    13,
+    2.4
+   ],
+   "yaw": 0,
+   "look": "stage",
+   "shows": 26,
+   "tall": 25,
+   "ends": 13,
+   "between": [
+    40,
+    65.7
+   ]
   }
  ],
+ "boss": {
+  "file": "feller",
+  "at": [
+   46,
+   229
+  ],
+  "ring": 14.5,
+  "wake": 14,
+  "burnt": 0,
+  "lamp": "court",
+  "goal": "Defeat the Tree-Feller",
+  "helpers": 2,
+  "when": [
+   "extra:altar"
+  ],
+  "calls": "Two warriors come through the gate",
+  "calls_none": ""
+ },
  "lamps": [
   {
    "id": "foot",
@@ -720,6 +976,42 @@
    "wake": [
     1,
     -3
+   ]
+  },
+  {
+   "id": "well",
+   "name": "The Stepwell",
+   "at": [
+    77,
+    121
+   ],
+   "wake": [
+    79,
+    120
+   ]
+  },
+  {
+   "id": "tower",
+   "name": "The Gate Tower",
+   "at": [
+    52,
+    198
+   ],
+   "wake": [
+    50,
+    197
+   ]
+  },
+  {
+   "id": "court",
+   "name": "The Altar",
+   "at": [
+    37,
+    214
+   ],
+   "wake": [
+    39,
+    213
    ]
   }
  ],
@@ -806,14 +1098,88 @@
   {
    "type": "reach",
    "id": "pass",
-   "title": "The Pass",
-   "goal": "Up the pass",
+   "title": "The Burning Pass",
+   "goal": "Up the pass, faster than the fire",
    "area": [
-    48,
+    47,
     194,
     6
    ],
    "after": "water",
+   "main": true,
+   "guards": [
+    {
+     "kind": "scout",
+     "at": [
+      76,
+      160
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      73,
+      163
+     ]
+    },
+    {
+     "kind": "spy",
+     "at": [
+      69,
+      168
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      63,
+      174
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      60,
+      177
+     ]
+    },
+    {
+     "kind": "spy",
+     "at": [
+      54,
+      185
+     ]
+    }
+   ]
+  },
+  {
+   "type": "reach",
+   "id": "tower_top",
+   "title": "The Gate Tower",
+   "goal": "Climb the front of the gate",
+   "area": [
+    46,
+    209,
+    5
+   ],
+   "after": "pass",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "washed",
+   "title": "The Altar",
+   "goal": "Wash the altar",
+   "area": [
+    46,
+    216.5,
+    6
+   ],
+   "entry": [
+    46,
+    211
+   ],
+   "after": "tower_top",
    "main": true
   },
   {
@@ -822,12 +1188,13 @@
    "title": "The Peak",
    "goal": "Go to the peak",
    "area": [
-    32,
-    258,
+    33,
+    260,
     5
    ],
-   "after": "pass",
+   "after": "boss",
    "main": true
   }
- ]
+ ],
+ "story": "rw_forbidden_hill"
 }
