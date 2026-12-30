@@ -31,6 +31,7 @@ class Limb:
 	var bu: Vector3 ## bark side 0 points this way, side SIDES / 4 along bv
 	var bv: Vector3
 	var tree: Dictionary = {} ## {mesh: TriangleMesh, inv: Transform3D}
+	var perch: Perch ## where he sits when he leaps into this tree
 
 	func steep() -> bool:
 		return dir.y > LIMB_FLAT
@@ -52,6 +53,20 @@ class Limb:
 		var j2 := (j + 1) % SIDES
 		var f := side - int(side)
 		return lerpf(lerpf(bark[i * SIDES + j], bark[i * SIDES + j2], f), lerpf(bark[(i + 1) * SIDES + j], bark[(i + 1) * SIDES + j2], f), row - i)
+
+
+## A place he leaps to in one jump and sits on: the top of a tree; anything else high and narrow may be one too.
+class Perch:
+	var top: Vector3 ## where his soles are
+	var foot: Vector3 ## where it stands on the ground
+	var wide := 1.0 ## how far its leaves reach
+	var kind := ""
+	var limb: Limb ## the wood under it, or null
+	var limbs: Array[Limb] = []
+	var closed := false ## broken, felled or burning: nobody can sit there now
+
+	func gives() -> bool:
+		return not closed
 
 
 class Box:
@@ -87,6 +102,8 @@ var feet: Array = [] ## where buildings stand: SliceBuildings.footings
 var heights := PackedFloat32Array()
 var limbs := {} ## cell -> Array[Limb]
 var boxes: Array[Box] = []
+var perches: Array[Perch] = []
+var _perches := {} ## square of PERCH_CELL metres -> its perches
 var ring_c := Vector2.ZERO ## Vikata's ring of smoke, only during his fight
 var ring_r := 0.0
 var _noise := FastNoiseLite.new()
@@ -503,7 +520,8 @@ static func _fit_wood(pts: Array, tm: TriangleMesh, inv: Transform3D) -> Array:
 
 ## A whole tree from local points: [x, y, z, radius, index of the piece below].
 ## bark and mesh: from measure_bark, so that what he touches is what he sees.
-func add_tree(pts: Array, xf: Transform3D, scale_v: float, wood := {}) -> void:
+## crown: from measure_crown, where he sits in it; without one, on the end of its highest bough.
+func add_tree(pts: Array, xf: Transform3D, scale_v: float, wood := {}, crown := {}) -> void:
 	if not wood.is_empty():
 		pts = wood.pts
 	var made: Array[Limb] = []
@@ -524,6 +542,85 @@ func add_tree(pts: Array, xf: Transform3D, scale_v: float, wood := {}) -> void:
 			l.bu = turn * (wood.u[i] as Vector3)
 			l.bv = turn * (wood.v[i] as Vector3)
 			l.tree = {"mesh": wood.mesh, "source": wood.source, "inv": (xf * (wood.xf as Transform3D)).affine_inverse(), "kind": wood.get("kind", "dead")}
+	var p := Perch.new()
+	for l in made:
+		if l == null:
+			continue
+		p.limbs.append(l)
+		if l.nexts.is_empty() and (p.limb == null or l.b.y > p.limb.b.y):
+			p.limb = l
+	if p.limb == null:
+		return
+	for l in p.limbs:
+		l.perch = p
+	p.kind = wood.get("kind", "dead")
+	p.foot = p.limbs[0].a
+	p.top = xf * (crown.top as Vector3) if crown else p.limb.b
+	p.wide = float(crown.wide) * scale_v if crown else 0.6
+	add_perch(p)
+
+
+func add_perch(p: Perch) -> void:
+	perches.append(p)
+	var k := Vector2i(floori(p.top.x / PERCH_CELL), floori(p.top.z / PERCH_CELL))
+	if not _perches.has(k):
+		_perches[k] = []
+	_perches[k].append(p)
+
+
+const PERCH_CELL := 8.0
+
+
+func near_perches(at: Vector3, far: float) -> Array:
+	var out := []
+	for i in range(floori((at.x - far) / PERCH_CELL), floori((at.x + far) / PERCH_CELL) + 1):
+		for j in range(floori((at.z - far) / PERCH_CELL), floori((at.z + far) / PERCH_CELL) + 1):
+			out.append_array(_perches.get(Vector2i(i, j), []))
+	return out
+
+
+## Where one can sit on top of the leaves, once per kind of tree: the highest place near its
+## trunk that is thick with them. leaves: [mesh, into the space of the wood's points].
+static func measure_crown(leaves: Array, pts: Array) -> Dictionary:
+	var all := PackedVector3Array()
+	for part in leaves:
+		var xf: Transform3D = part[1]
+		for s in part[0].get_surface_count():
+			var vs: PackedVector3Array = part[0].surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+			for i in range(0, vs.size(), maxi(1, vs.size() / 9000)):
+				all.append(xf * vs[i])
+	if all.is_empty():
+		return {}
+	var tall := 0.01
+	for v in all:
+		tall = maxf(tall, v.y)
+	var heart := Vector3.ZERO # the middle of the wood in its upper half
+	var n := 0
+	for p in pts:
+		if p[1] > tall * 0.5:
+			heart += Vector3(p[0], 0, p[2])
+			n += 1
+	heart = heart / n if n else Vector3(pts[0][0], 0, pts[0][2])
+	var cell := tall * 0.055
+	var tops := {}
+	var wide: Array[float] = []
+	for v in all:
+		var k := Vector2i(roundi(v.x / cell), roundi(v.z / cell))
+		tops[k] = maxf(tops.get(k, 0.0), v.y)
+		wide.append(Vector2(v.x - heart.x, v.z - heart.z).length())
+	wide.sort()
+	var best := -INF
+	var out := {}
+	for k: Vector2i in tops:
+		var sum := 0.0
+		for i in [-1, 0, 1]:
+			for j in [-1, 0, 1]:
+				sum += tops.get(k + Vector2i(i, j), 0.0) / 9.0
+		var score := sum - Vector2(k.x * cell - heart.x, k.y * cell - heart.z).length() * 0.35
+		if score > best:
+			best = score
+			out = {"top": Vector3(k.x * cell, minf(sum, tops[k]), k.y * cell), "wide": wide[int(wide.size() * 0.92)]}
+	return out
 
 
 ## Measures the drawn wood round every climbable piece, once per kind of tree.
@@ -739,6 +836,9 @@ func floor_at(p: Vector3, up: float, trees := true) -> Dictionary:
 		var y := c.y + r * 0.95
 		if y <= top and y > out.y and Vector2(p.x - c.x, p.z - c.z).length() < maxf(r, 0.42):
 			out = {"y": y, "kind": "limb", "limb": l}
+	for q: Perch in near_perches(p, 1.0):
+		if q.top.y <= top and q.top.y > out.y - 0.4 and Vector2(p.x - q.top.x, p.z - q.top.z).length() < 1.0:
+			out = {"y": q.top.y, "kind": "perch", "limb": q.limb, "perch": q}
 	return out
 
 

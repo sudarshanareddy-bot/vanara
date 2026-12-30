@@ -21,7 +21,7 @@ const FORGED := "res://slice/assets/anim/forged.res"
 const LOOPS := ["Idle", "Idle_Talking", "Idle_Torch", "Walk", "Walk_Formal", "Jog_Fwd", "Sprint",
 	"Crouch_Idle", "Crouch_Fwd", "Spell_Simple_Idle", "Sword_Idle", "Pistol_Idle", "Swim_Idle", "Swim_Fwd",
 	"Sitting_Idle", "Sitting_Talking", "Zombie_Idle", "Zombie_Walk_Fwd", "Dance",
-	"Leap_Fly", "Climb_Trunk", "Climb_Wall", "Ledge_Hang", "Freefall", "Leap_Super", "Jump_Air", "Tumble", "Wall_Run",
+	"Leap_Fly", "Perch", "Climb_Trunk", "Climb_Wall", "Ledge_Hang", "Freefall", "Leap_Super", "Jump_Air", "Tumble", "Wall_Run",
 	"Polearm_Idle", "Polearm_Run", "Dizzy", "Idle_Hurt", "Rope_Hang", "Rope_Swing", "Idle_FoldArms", "Fixing_Kneeling", "Push"]
 
 ## UAL2 bone -> UAL1 bone

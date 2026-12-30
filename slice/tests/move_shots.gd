@@ -101,6 +101,55 @@ func _tree() -> void:
 	await _wait(0.6)
 
 
+## Up into a tree in one jump, from top to top, down by the tail and up again, and off with a blow.
+func _perch() -> void:
+	var best: SliceWorld.Perch = null
+	var most := -1
+	for p: SliceWorld.Perch in lv.world.perches:
+		if p.kind in ["dead", "k_palm"] or p.kind.begins_with("k_areca") or absf(p.foot.z - 30.0) > 60.0:
+			continue
+		var many := lv.world.near_perches(p.top, 9.0).filter(func(q): return q.kind != "dead").size()
+		if many > most:
+			most = many
+			best = p
+	print("perch: ", best.kind, " ", best.foot, " with ", most, " near")
+	await _at(best.foot + Vector3(-3.6, 0, -3.6))
+	await _hold(best.foot - h.position, 0.25)
+	await _leap(best.foot - h.position)
+	await _until_perched()
+	await _wait(0.7)
+	var seen := [best]
+	for i in 3:
+		var to: SliceWorld.Perch = null
+		for k in 16: # some way where a tree waits
+			var d := Vector3(cos(k * TAU / 16), 0, sin(k * TAU / 16))
+			var q := h.mover.perch_ahead(d)
+			if q and not q in seen and (to == null or q.top.distance_to(h.position) > to.top.distance_to(h.position)):
+				to = q
+		if to == null:
+			break
+		print("perch: on to ", to.kind, " ", to.top.distance_to(h.position), " m")
+		seen.append(to)
+		await _hold(to.top - h.position, 0.35)
+		await _leap(to.top - h.position)
+		await _until_perched()
+		await _wait(0.35)
+	await _tap("s_hang")
+	await _wait(1.0)
+	await _tap("s_hang")
+	await _until_perched()
+	await _wait(0.5)
+	await _tap("s_attack")
+	await _wait(1.0)
+
+
+func _until_perched() -> void:
+	for i in 40:
+		await _frame(Vector3.ZERO)
+		if h.mover.perch:
+			return
+
+
 func _ambush() -> void:
 	# from the tree beside the first camp, down onto the rakshasas
 	var l := _tree_near(Vector3(-8.5, 0, 18.0))
