@@ -63,6 +63,12 @@ func bodies() -> Array:
 # ------------------------------------------------------------------ who is here
 func _roll() -> void:
 	for line in lv.plan.d.allies:
+		if line.has("until") and lv.story.holds(line.until): # goes home, once nobody looks
+			for a in band.duplicate():
+				if a.who == line.who and (lv.hero.position.distance_to(a.position) > 14.0 or not lv.hero.input_enabled):
+					band.erase(a)
+					a.queue_free()
+			continue
 		if not SliceAlly.KINDS.has(line.who) or band.any(func(a): return a.who == line.who):
 			continue
 		var met: bool = "ally:" + line.who in lv.story.said
@@ -117,7 +123,8 @@ func _join(who: String, met: bool) -> void:
 			a._bound(at, 1.1)
 	if not met:
 		lv.story._hear("ally:" + who)
-		say(a, "join", true)
+		if not lv.solemn(): # no brave words on the way to a pyre
+			say(a, "join", true)
 	if waiting:
 		a._set_state("wait")
 
@@ -126,7 +133,8 @@ func _join(who: String, met: bool) -> void:
 func meets(a: SliceAlly) -> void:
 	a._set_state("with")
 	lv.story._hear("ally:" + a.who)
-	say(a, "join", true)
+	if not lv.solemn():
+		say(a, "join", true)
 
 
 # ------------------------------------------------------------------ every frame

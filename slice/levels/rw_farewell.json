@@ -1,0 +1,442 @@
+{
+	"about": "Written by tools/levels/rework/farewell.py; change it there.",
+	"format": 1,
+	"id": "rw_farewell",
+	"name": "Farewell to Vali",
+	"kicker": "CHAPTER TWO",
+	"intro": "Vali is dead. His son has to light the fire.",
+	"number": 9,
+	"chapter": 2,
+	"source": "Valmiki's Ramayana, Kishkindha Kanda 25 and 26",
+	"goal": "Say goodbye to your father",
+	"seed": 109,
+	"realm": "garden",
+	"start": [0, 0],
+	"trail": [
+		[0, 2, 0, 2, 2.8],
+		[1.1, 0.1, -0.1, -0.5, 1.3],
+		[-3.3, 1.9, -4.7, 3.6, 2.3],
+		[2.6, 3.1, 3.4, 1.4, 1.8],
+		[0, 2, 10, 41, 3.2],
+		[10, 41, 10, 41, 2.7],
+		[11.9, 40.0, 11.7, 38.0, 2.0],
+		[8.1, 39.8, 6.4, 40.4, 1.9],
+		[10, 41, 0, 164, 3.2],
+		[0, 164, 31, 211, 3.2],
+		[31, 211, 31, 211, 2.6],
+		[27.3, 213.3, 27.4, 214.9, 1.6],
+		[35.1, 211.2, 34.8, 209.2, 2.0],
+		[30.1, 206.5, 28.5, 206.5, 1.6],
+		[31, 211, 13, 192, 3.2],
+		[13, 192, 13, 192, 2.6],
+		[11.2, 192.8, 11.2, 194.9, 2.1],
+		[14.9, 194.1, 16.0, 192.6, 1.9],
+		[13, 192, -40, 226, 3.2],
+		[-40, 226, -40, 226, 2.9],
+		[-35.6, 227.2, -35.8, 225.2, 2.0],
+		[-38.7, 222.3, -39.8, 221.0, 1.7],
+		[-43.9, 230.7, -41.9, 231.9, 2.3],
+		[-40, 226, -17, 218, 3.2],
+		[-17, 218, -17, 218, 2.7],
+		[-14.5, 217.8, -14.2, 215.8, 2.0],
+		[-19.2, 214.5, -20.4, 216.2, 2.1],
+		[-19.2, 219.7, -18.6, 220.9, 1.3],
+		[0, -32, 0, 0, 5.4],
+		[0, 0, 0, 40, 5.4],
+		[0, 40, 0, 96, 5.4],
+		[0, 96, 0, 142, 5.4],
+		[0, 142, 0, 158, 5.4],
+		[0, 158, 0, 172, 5.4],
+		[0, 172, 0, 184, 5.4],
+		[0, 180, 0, 196, 2.6],
+		[0, 200, 0, 200, 5],
+		[0, 204, -17, 216, 2.2],
+		[-22, 218, -36, 224, 1.8],
+		[10, 200, 19, 203, 1.4],
+		[19, 203, 24, 207, 1.4],
+		[24, 207, 31, 211, 1.4]
+	],
+	"sky": {
+		"time": "first_light",
+		"weather": "mist",
+		"changes": [
+			{"after": "morning", "time": "morning", "weather": "mist"},
+			{"after": "flowers", "time": "day", "weather": "clouds"},
+			{"after": "fire", "time": "dusk", "weather": "clear"},
+			{"after": "lamps", "time": "dusk", "weather": "clouds"}
+		]
+	},
+	"tasks": [
+		{
+			"type": "scene",
+			"id": "morning",
+			"title": "The Morning",
+			"kicker": "CHAPTER TWO",
+			"goal": "Go to your mother",
+			"area": [0, 0, 9],
+			"entry": [0, 2],
+			"main": true,
+			"plays": ["morning"],
+			"clear": [[0, 2, 7]]
+		},
+		{
+			"type": "solve",
+			"id": "flowers",
+			"title": "Flowers From His Places",
+			"kicker": "CHAPTER TWO",
+			"goal": "Gather flowers from three places he loved",
+			"area": [0, 110, 200],
+			"entry": [0, 12],
+			"after": "morning",
+			"main": true,
+			"clear": [[10, 41, 5]]
+		},
+		{
+			"type": "solve",
+			"id": "sandalwood",
+			"title": "Sandalwood",
+			"kicker": "CHAPTER TWO",
+			"goal": "Carry the sandalwood to the sandy isle",
+			"area": [13, 192, 60],
+			"entry": [13, 192],
+			"after": "flowers",
+			"main": true,
+			"clear": [[13, 192, 6]]
+		},
+		{
+			"type": "scene",
+			"id": "laid",
+			"title": "The Pyre",
+			"kicker": "CHAPTER TWO",
+			"goal": "Go to your father",
+			"area": [-40, 226, 8],
+			"entry": [-40, 226],
+			"after": "sandalwood",
+			"main": true,
+			"plays": ["the_pyre"],
+			"at": [-45, 224],
+			"clear": [[-40, 226, 11]]
+		},
+		{
+			"type": "solve",
+			"id": "fire",
+			"title": "The Fire",
+			"kicker": "CHAPTER TWO",
+			"goal": "Light the fire",
+			"area": [-40, 226, 12],
+			"entry": [-40, 226],
+			"after": "laid",
+			"main": true,
+			"clear": [[-40, 226, 11]]
+		},
+		{
+			"type": "solve",
+			"id": "lamps",
+			"title": "Four Lamps",
+			"kicker": "CHAPTER TWO",
+			"goal": "Set the lamps on the river",
+			"area": [-17, 218, 16],
+			"entry": [-17, 218],
+			"after": "fire",
+			"main": true,
+			"clear": [[-17, 218, 8]]
+		},
+		{
+			"type": "scene",
+			"id": "four_months",
+			"title": "Four Months",
+			"kicker": "CHAPTER TWO",
+			"goal": "Go up the steps",
+			"area": [-17, 218, 5],
+			"entry": [-17, 218],
+			"after": "lamps",
+			"main": true,
+			"plays": ["four_months"],
+			"at": [-17, 218],
+			"clear": [[-17, 218, 8]]
+		},
+		{
+			"type": "scene",
+			"id": "plate",
+			"title": "The Plate",
+			"kicker": "CHAPTER TWO",
+			"goal": "Sit down by the river",
+			"area": [-17, 218, 9],
+			"entry": [-17, 218],
+			"after": "four_months",
+			"main": true,
+			"plays": ["the_plate"],
+			"at": [-17, 218],
+			"clear": [[-17, 218, 8]]
+		}
+	],
+	"lamps": [
+		{"id": "palace", "name": "The Palace Steps", "at": [5, 5], "wake": [3.0, 5.2]},
+		{"id": "field", "name": "The Field", "at": [9, 195], "wake": [11.0, 195.2]},
+		{"id": "river", "name": "The River Steps", "at": [-11, 214], "wake": [-13.0, 214.2]}
+	],
+	"buildings": [
+		["ghat", -17, 224.2, 3.141592653589793, 1.0, {"long": 14, "steps": 12}],
+		["palace_front", 0, -30, 3.141592653589793, 1.0, {"wide": 30}],
+		["tower_front", 0, 164, 0, 1.0, {"wide": 22, "door": 6, "floors": 2, "gaps": true}],
+		["town_house", -11.4, -15, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 3, "stone": "sandstone"}],
+		["town_house", -11.9, -6, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 4, "stone": "pale"}],
+		["town_house", -11.4, 3, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["town_house", -18.5, 36.5, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 3, "stone": "sandstone"}],
+		["town_house", -19.0, 45.5, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 4, "stone": "pale"}],
+		["town_house", -18.5, 103.5, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["town_house", -19.0, 112.5, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 1, "stone": "pale"}],
+		["town_house", 11.4, -15, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["town_house", 11.9, -6, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 1, "stone": "pale"}],
+		["town_house", 11.4, 3, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 2, "stone": "sandstone"}],
+		["town_house", 18.5, 36.5, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 3, "stone": "sandstone"}],
+		["town_house", 19.0, 45.5, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 4, "stone": "pale"}],
+		["town_house", 18.5, 103.5, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["town_house", 19.0, 112.5, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 1, "stone": "pale"}],
+		["town_house", -11.9, 12, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 2, "stone": "sandstone"}],
+		["town_house", -11.4, 21, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 3, "stone": "sandstone"}],
+		["town_house", -11.9, 30, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 4, "stone": "pale"}],
+		["town_house", -11.4, 52, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["town_house", -11.9, 61, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 1, "stone": "pale"}],
+		["town_house", -11.4, 70, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 2, "stone": "sandstone"}],
+		["town_house", -11.9, 79, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 3, "stone": "sandstone"}],
+		["town_house", -11.4, 88, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 4, "stone": "pale"}],
+		["town_house", -11.9, 97, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["town_house", -11.4, 119, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 1, "stone": "pale"}],
+		["town_house", -11.9, 128, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 2, "stone": "sandstone"}],
+		["town_house", -11.4, 137, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 3, "stone": "sandstone"}],
+		["town_house", -11.9, 146, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 4, "stone": "pale"}],
+		["town_house", 11.4, 12, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 2, "stone": "sandstone"}],
+		["town_house", 11.9, 21, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 3, "stone": "sandstone"}],
+		["town_house", 11.4, 30, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 4, "stone": "pale"}],
+		["town_house", 11.9, 52, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["town_house", 11.4, 61, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 1, "stone": "pale"}],
+		["town_house", 11.9, 70, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 2, "stone": "sandstone"}],
+		["town_house", 11.4, 79, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 3, "stone": "sandstone"}],
+		["town_house", 11.9, 88, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 4, "stone": "pale"}],
+		["town_house", 11.4, 97, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["town_house", 11.9, 119, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 1, "stone": "pale"}],
+		["town_house", 11.4, 128, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 2, "stone": "sandstone"}],
+		["town_house", 17.0, 137, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["pillared_hall", 13, 147, 1.5707963267948966, 1.0, {"bays": [2, 2], "high": 4.4, "stone": "granite"}]
+	],
+	"palms": [[-9.7, 155.0], [12.9, 157.0], [44.2, 210.2], [19.0, 54.5], [39.8, 207.5], [6.9, 152.9], [-28.8, 232.9], [-20.2, 231.1]],
+	"animals": [
+		{"kind": "peacock", "at": [-54.1, 236.6]},
+		{"kind": "peacock", "at": [22.9, 185.9]},
+		{"kind": "macaque", "at": [-21.6, 64.5]},
+		{"kind": "macaque", "at": [-24.6, 149.7]},
+		{"kind": "chital", "at": [34.3, 47.6]},
+		{"kind": "peacock", "at": [40.0, 208.8]},
+		{"kind": "peacock", "at": [-22.6, 141.2]},
+		{"kind": "macaque", "at": [-22.3, 66.9]},
+		{"kind": "kite", "at": [10, 41], "up": -1},
+		{"kind": "myna", "at": [31, 211], "up": -1},
+		{"kind": "kite", "at": [-40, 226], "up": -1}
+	],
+	"allies": [{"who": "chapala", "when": ["done:morning"], "until": ["done:sandalwood"]}],
+	"camps": [],
+	"places": [{"id": "start", "name": "The start", "what": "Vali is dead. His son has to light the fire."}],
+	"grown": {"ashvins": 3},
+	"mounts": [
+		{"at": [-45, -34], "wide": 27, "high": 25, "flat": 6, "step": 8, "to": [-45, 168]},
+		{"at": [45, -34], "wide": 27, "high": 27, "flat": 6, "step": 8, "to": [45, 168]},
+		{"at": [-30, 170], "wide": 17, "high": 20, "flat": 4, "step": 7, "to": [-60, 170]},
+		{"at": [22, 170], "wide": 15, "high": 19, "flat": 4, "step": 7, "to": [60, 170]},
+		{"at": [-19, 170], "wide": 17, "high": 31, "flat": 7.5, "step": 9},
+		{"at": [-30, -56], "wide": 26, "high": 24, "flat": 8, "step": 8, "to": [30, -56]},
+		{"at": [31, 211], "wide": 13, "high": 8.5, "flat": 7, "step": 5}
+	],
+	"climbs": [
+		{
+			"way": [
+				[0, -32, 6.6, 17],
+				[0, 0, 6.5, 17],
+				[0, 40, 5.4, 16],
+				[0, 96, 2.8, 16],
+				[0, 142, 0.8, 16],
+				[0, 158, 0.4, 8],
+				[0, 172, 0.3, 8],
+				[0, 184, 0.3, 14]
+			],
+			"bank": 1.5
+		},
+		{"way": [[-19, 41, 5.37, 5.5], [0, 41, 5.37, 5.5], [19, 41, 5.37, 5.5]], "bank": 1.5},
+		{"way": [[-19, 108, 2.3, 5.5], [0, 108, 2.3, 5.5], [19, 108, 2.3, 5.5]], "bank": 1.5},
+		{"way": [[0, 184, 0.3, 18], [0, 200, 0.3, 19], [0, 214, 0.2, 18]], "bank": 5},
+		{
+			"way": [[0, 203, 0.3, 6], [-8, 211, -2.2, 5], [-17, 218, -4.6, 7.5], [-27, 219, -6.6, 5], [-35, 222, -7.5, 5], [-45, 224, -7.35, 11]],
+			"bank": 4
+		},
+		{"way": [[-17, 218, -4.6, 7.5], [-17, 224, -4.8999999999999995, 7.5], [-17, 228, -7.3, 7.5], [-17, 231.5, -7.8, 7.5]], "bank": 3},
+		{"way": [[10, 200, 0.3, 4], [19, 203, 2.2, 2.6], [24, 207, 5.5, 2.6], [31, 211, 8.4, 7]], "bank": 2}
+	],
+	"views": [
+		{
+			"look": "behind",
+			"at": [-24, 214],
+			"half": [34, 26],
+			"yaw": -48,
+			"line": false,
+			"cut": false,
+			"tilt": 9,
+			"high": 2.6,
+			"follow": true,
+			"shows": 17,
+			"when": ["done:sandalwood"]
+		}
+	],
+	"extras": [
+		{"do": "twin_grows", "id": "silent", "at": [0, 0], "ends": ["!camp:none"]},
+		{
+			"do": "flower_place",
+			"id": "yard",
+			"at": [11.5, 41],
+			"kind": "marigold",
+			"thing": "post",
+			"opens": ["flowers"],
+			"lines": [
+				["Angada", "I was six. He used to make me stand here while he tried to push me over. He never let me win.", 6.5],
+				["Angada", "He broke this post on the day I was born. My mother says he was so happy that he had to hit something.", 6.8],
+				["Chapala", "He gave me my first spear here. Everybody else told me to go home and help my mother.", 6.0]
+			]
+		},
+		{
+			"do": "flower_place",
+			"id": "roof",
+			"at": [0, 168],
+			"up": "floor",
+			"kind": "jasmine",
+			"opens": ["flowers"],
+			"lines": [
+				["Angada", "We used to race from here to the river. I never beat him.", 4.6],
+				["Angada", "I always thought there'd be another time.", 4.0]
+			]
+		},
+		{
+			"do": "flower_place",
+			"id": "hill",
+			"at": [33, 212],
+			"kind": "mango",
+			"opens": ["flowers"],
+			"lines": [
+				["Angada", "He carried me up here on his shoulders to watch the sun go down.", 4.8],
+				["Angada", "He'd fall asleep under this tree, and the deer would come and lie down next to him.", 5.4],
+				["Chapala", "Did you tell him about the seven trees?", 3.6],
+				["Angada", "Yes. I told him.", 3.4]
+			]
+		},
+		{
+			"do": "long_log",
+			"id": "log",
+			"at": [13, 192],
+			"yaw": 100,
+			"to": [-39.5, 227.5],
+			"opens": ["sandalwood"],
+			"from": [4, 187],
+			"before": ["done:flowers"],
+			"lines": [
+				["Sugriva", "That's too heavy for one person. Let me take the other end.", 4.6],
+				["Angada", "You wanted him dead.", 3.0],
+				["Sugriva", "Yes, I did, for years. And now I'd give anything to hear him shout at me again.", 6.4],
+				["", "", 2.6],
+				["Angada", "Take that end, then.", 3.0]
+			]
+		},
+		{
+			"do": "kings_pyre",
+			"id": "pyre",
+			"at": [-45, 224],
+			"bowl": [-39.8, 222.8],
+			"opens": ["fire"],
+			"laid": ["entered:laid"],
+			"gone": ["done:lamps"],
+			"people": [
+				["tara", "queen", "ffffff", -46.7, 217.4],
+				["sugriva", "king", "ffffff", -45.2, 216.6],
+				["chapala", "chapala", "ffffff", -43.5, 216.9],
+				["one", "runner", "c89a70", -48.4, 217.6],
+				["two", "runner", "a87850", -49.7, 218.6],
+				["three", "runner", "d8b088", -41.9, 216.4],
+				["four", "runner", "b88860", -48.9, 216.1],
+				["five", "runner", "c0a080", -44.4, 215.2]
+			]
+		},
+		{
+			"do": "river_lamps",
+			"id": "four",
+			"at": [-17, 231.0],
+			"places": [[-21.2, 231.0], [-18.4, 231.0], [-15.6, 231.0], [-12.8, 231.0]],
+			"out": [-1, 0.35],
+			"last": "Good night, Father.",
+			"before": ["done:fire"],
+			"opens": ["lamps"]
+		}
+	],
+	"land": {"middle": [0, 102], "half": [66, 148]},
+	"lines": [
+		{
+			"do": "river",
+			"wide": 22,
+			"deep": 2.2,
+			"way": [[-90, 246, 100], [-62, 243, 90], [-40, 243, 80], [-17, 243.5, 100], [6, 245, 100], [30, 247, 100], [70, 246, 100]]
+		},
+		{
+			"do": "river",
+			"wide": 6,
+			"deep": 0.55,
+			"way": [[-29, 236, 100], [-32.5, 226, 100], [-33, 216, 100], [-42, 209, 100], [-56, 212, 100], [-66, 232, 120]]
+		}
+	],
+	"land_look": {"paved": 1.0, "grass": 0.8},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Kishkindha",
+				"kind": "city",
+				"at": [250, 190],
+				"r": 95,
+				"h": 54,
+				"note": "The cave city of the vanaras",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["tower_b", 16, -52, -0.7, 2.0],
+					["tower_a", -50, -10, -0.9, 2.2],
+					["hall", -40, -40, -0.8, 1.7],
+					["tower_c", 2, -22, -0.8, 2.0],
+					["stone_temple", 34, -30, -0.8, 1.9]
+				],
+				"map": [-0.52, -0.44]
+			},
+			{
+				"name": "Rishyamukha",
+				"kind": "hill",
+				"at": [112, 372],
+				"r": 125,
+				"h": 92,
+				"note": "The one hill Vali could never enter",
+				"map": [0.62, -0.56]
+			},
+			{
+				"name": "Prasravana",
+				"kind": "hill",
+				"at": [330, 340],
+				"r": 170,
+				"h": 120,
+				"note": "The rain hill. Its caves are dry in the monsoon",
+				"map": [0.05, -0.6]
+			}
+		]
+	},
+	"ending": {
+		"title": "THE FIRST RAIN",
+		"text": "Four months of rain. The plate stayed where it was.",
+		"page": "The First Rain",
+		"kicker": "Farewell to Vali",
+		"says": "Four months of rain. The plate stayed where it was.",
+		"quiet": true
+	},
+	"meadows": [[0, 2, 7], [10, 41, 5], [31, 211, 8], [13, 192, 6], [-40, 226, 11], [-17, 218, 8]],
+	"story": "rw_farewell"
+}

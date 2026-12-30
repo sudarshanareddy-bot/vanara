@@ -73,7 +73,9 @@
 		"armlets",
 		"kingangada",
 		"sushena",
-		"chyavana"
+		"chyavana",
+		"sandyisle",
+		"crownprince"
 	],
 	"cards": {
 		"vanaras": {
@@ -659,6 +661,22 @@
 			"picture": "kishkindha",
 			"view": [0.5, 0.5, 0.6],
 			"text": "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same."
+		},
+		"sandyisle": {
+			"title": "The Pyre on the Sand",
+			"tag": "Valmiki's Ramayana",
+			"where": "Kishkindha Kanda 25",
+			"picture": "kishkindha",
+			"view": [0.5, 0.5, 0.6],
+			"text": "In Valmiki's Ramayana Vali is carried out of the city on a litter, and the pyre is built on a sandy bank of the mountain river. Angada lights it and walks round his father, against the way of the sun, as one does for the dead. Then they all go down to the water and offer some of it to him.\n\nThe log, the lamps on the river and the memories are ours."
+		},
+		"crownprince": {
+			"title": "The Crown Prince",
+			"tag": "Valmiki's Ramayana",
+			"where": "Kishkindha Kanda 26",
+			"picture": "kishkindha",
+			"view": [0.5, 0.4, 0.6],
+			"text": "Sugriva is crowned king, and at Rama's word he makes Angada crown prince. Rama himself doesn't enter the city: he has promised his father to live in the forest for fourteen years. He waits in a cave until the rains have ended.\n\nTara and the covered plate are ours."
 		}
 	}
 }

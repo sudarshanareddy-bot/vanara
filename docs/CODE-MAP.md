@@ -240,10 +240,14 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `find.gd` 4: Something worth finding off the road.
 - `fire_climb.gd` 8: A fire that climbs behind him.
 - `fires.gd` 22: Agni's fire as it grows through chapter 7.
+- `flower_place.gd` 5: A place somebody loved, and flowers growing there.
 - `gate_tower.gd` 8: The front of a temple gate, climbed from ledge to ledge, seen from the side view.
 - `grove.gd` 7: Trees that can fall: each stands on its own, he sits in it, and an axe, a fire or a boss brings it down for ...
+- `kings_pyre.gd` 7: A king's pyre on the sand, and his son who lights it.
+- `long_log.gd` 8: A log for two bearers.
 - `mason.gd` 11: Cuts stone, bronze and wood into ornate Indian shapes for the extras of a level: carved pillars, cornices, ...
 - `pilgrim_steps.gd` 4: An old processional stair: worn slabs laid up a slope, each a little higher than the ground, with a carved ...
+- `river_lamps.gd` 3: Lamps for the dead.
 - `shadows.gd` 6: Shadows that something in the sea reaches for (The Stolen Shadows).
 - `shelter_cart.gd` 4: The temple cart of the festival, with a stone roof on four pillars.
 - `stage_things.gd` 1: Things from the story's scenes (slice/theatre/things.gd) that also lie there in play; a scene brings its own, ...
@@ -367,6 +371,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `editor_shots.gd` 11: Pictures of the level editor at work, in shots/editor.
 - `editor_tests.gd` 14: The level editor, worked with mouse and keys the way a person does (part=editor).
 - `falling_tests.gd` 6: Plays The Falling Water as a person would: rains on the basins in the right order and in wrong ones, holds ...
+- `farewell_tests.gd` 6: Farewell to Vali, played with the real buttons (part=farewell level=rw_farewell): court=flowers | log | fire ...
 - `fight_shots.gd` 30: Films every weapon and the tail hang through the real buttons.
 - `fight_tests.gd` 17: Checks every weapon and the tail through the real buttons.
 - `fires_tests.gd` 5: Chapter 7's fire in level=test_fires: part=fires.

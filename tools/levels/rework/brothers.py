@@ -5,14 +5,7 @@ L = Level("brothers", 2, "Brother Against Brother", [(0, 2, 7), (0, 22, 6), (0, 
           source="Valmiki's Ramayana, Kishkindha Kanda 14 to 24", intro="Sugriva has come back to the gate, and he is shouting for a fight.", goal="Reach your father", grown={"ashvins": 3})
 land(L, slick=True)
 L.d["start"] = [0, 0]
-for side in (-1, 1):
-    houses(L, side, [-15, -6, 3], 3 + side)
-    houses(L, side, [36.5, 45.5, 103.5, 112.5], 2, off=18.5)  # the back of the side lanes
-houses(L, -1, [12, 21, 30, 52, 61, 70, 79, 88, 97, 119, 128, 137, 146], 1)
-houses(L, 1, [12, 21, 30, 52, 61, 70, 79, 88, 97, 119, 128], 6)
-houses(L, 1, [137], 4, off=17)
-L.d["buildings"].append(["pillared_hall", 13, 147, math.pi / 2, 1.0, {"bays": [2, 2], "high": 4.4, "stone": "granite"}])
-L.keep.append([13, 147, 7])
+streets(L)
 L.extra("brothers", "fight", CRAG, face=[0, 40], until=["done:gatehouse"])
 L.extra("twin_grows", "ends", ends=["done:twin_goes"])
 L.lamp("palace", "The Palace Steps", 0, 5, 3)
@@ -35,7 +28,7 @@ L.step("escort", "gatehouse", "The House of Stone", 1, "Take the mother and her 
        thanks="Thank you. Now go, your father's still out there.",
        stops=[{"at": 2, "by": "beam"}, {"at": 4, "by": "cart"}, {"at": 6, "by": "inner_gate"}, {"at": 8, "by": "rock"}],
        waves=[{"at": 2, "guards": [["scout", -2, 54], ["scout", 3, 56]]}, {"at": 5, "guards": [["warrior", -3, 100], ["archer", 4, 103]]},
-              {"at": 8, "guards": [["warrior", -1.5, 143], ["brute", 1, 145], ["warrior", 2.5, 142]]}, {"at": 9, "guards": [["scout", -10, 144], ["warrior", -11, 147], ["archer", 9, 139], ["warrior", 10, 141]]}],
+              {"at": 8, "guards": [["warrior", -1.5, 143], ["brute", 1, 145], ["warrior", 2.5, 142]]}, {"at": 9, "guards": [["scout", -5.5, 145], ["warrior", -6, 148], ["archer", 9, 139], ["warrior", 10, 141]]}],
        clear=[[0, z, 7] for z in range(20, 152, 9)], sky={"time": "dusk", "weather": "clouds"})
 L.step("scene", "twin_goes", "Only His Son", 6, "Go to the city gate", plays=["twin_goes"], area=[0, 156, 5])
 L.d["pieces"].append({"kind": "gate", "id": "city", "at": [0, GATE + 3.4], "yaw": 180, "wide": 6.4, "tall": 7, "when": ["done:twin_goes"], "stay": -1})
