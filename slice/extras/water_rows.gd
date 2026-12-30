@@ -16,6 +16,9 @@ var _pool: MeshInstance3D
 var _hurt := 0.0
 var _grove: SliceExtra
 var _told := false
+var _stuck := 0.0 ## seconds beside the trough without a row going out
+var _hinted := 0
+var _outs := 0
 
 
 func first() -> Dictionary:
@@ -254,6 +257,7 @@ func tick(dt: float) -> void:
 		_douse(r, dt)
 	_hands()
 	_burns(dt)
+	_hints(dt)
 	if not on and not rows.is_empty() and rows.all(func(r): return r.out):
 		finish()
 
@@ -382,6 +386,25 @@ func _hands() -> void:
 				turn(r)
 		elif r.stone > 0.0 and h.position.distance_to(r.rock.position) < 3.2 and r.has("said"):
 			lv.tip = "[s_attack]  Break the stone"
+
+
+## For somebody who gets no further here: one plain hint after a minute, a clearer one 45 s later, as in twin_grows.
+func _hints(dt: float) -> void:
+	var outs := rows.filter(func(r): return r.out).size()
+	if outs != _outs:
+		_outs = outs
+		_stuck = 0.0
+		_hinted = 0
+	var h := lv.hero.position
+	var mid: float = (float(d.ends[0]) + float(d.ends[1])) * 0.5
+	if on or absf(h.z - mid) > 26.0 or absf(h.x - d.trough) > 50.0 or lv.hud.speaking() or lv.demons.any(func(e): return is_instance_valid(e) and not e.dead and e.aware > 0.5):
+		return
+	_stuck += dt
+	if _hinted < 2 and _stuck > 60.0 + 45.0 * _hinted:
+		var choked := rows.any(func(r): return r.open and not r.out and r.stone > 0.0)
+		var says: String = ["Each sluice at the trough lets the water into one row of trees.", "A stone chokes one channel. Break it with the mace." if choked else "The water leaves by the lowest open sluice. Shut the others to send it where you want."][_hinted]
+		lv.hud.note("A HINT", "The Burning Rows", says, 10.0)
+		_hinted += 1
 
 
 func turn(r: Dictionary) -> void:

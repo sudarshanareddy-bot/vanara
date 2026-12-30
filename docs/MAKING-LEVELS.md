@@ -373,6 +373,12 @@ It costs little: flat pictures, one weak light from the fires' side (`light`), a
 (the country is drawn 720 m far, the camera sees 1100 m) and small: scale comes from layers, not from size. They are seen from low camera
 areas, lookouts and scenes, hardly from the usual camera: so show them once from a height, in a slow scene picture turned away from the sun,
 and let what he does put them out one by one. Pictures with all of them lit: add `far_fires=lit` to the arguments.
+What makes them epic (31 December): a dark sky, hour `last_dark` ("Last of the night", in skies.json) for the picture that shows them, a lighter
+hour only when the scene is over; each fire is a line of small fires along its ridge that spreads from the top to both sides; the smoke is a
+wide torn cloud lit from below, and all smoke leans with one wind (`"wind": [x, z]`); the ridges are dark outlines against the glow. For
+depth give the far fires a much higher ridge (`high` 125 to 165, `wide` 700) than the near ones (30 to 55), so that they stand behind and
+above them, and make the nearest fire the biggest. Trap: an unlit colour of 0.1 already shows pale grey at night, so the ridge's colours
+are a tenth of that; and the fires' one light must not light the air (`light_volumetric_fog_energy` 0).
 
 ### Sita's ashoka grove (one place, used in chapters 3, 7, 8, 9 and 10)
 - In a scene: `"set": "ashoka_grove:<hour>"`, hour day, evening, night, first_light or morning. It is a room of its own with its own sky, so it can be shown from the middle of any level. Places are metres from the foot of the great simshapa tree.

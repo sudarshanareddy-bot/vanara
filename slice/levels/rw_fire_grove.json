@@ -4,7 +4,7 @@
  "kicker": "CHAPTER ONE",
  "chapter": 1,
  "number": 0,
- "intro": "Kishkindha, the kingdom of the vanaras, on the same morning.",
+ "intro": "Kishkindha, the kingdom of the vanaras, at the end of that night.",
  "source": "Side story, after Valmiki's Ramayana, Aranya Kanda 54",
  "goal": "Drive the rakshasas out of the grove",
  "seed": 2031,
@@ -25,11 +25,15 @@
   ]
  },
  "sky": {
-  "time": "first_light",
+  "time": "last_dark",
   "weather": "clear",
   "changes": [
    {
     "after": "tree",
+    "time": "before_dawn"
+   },
+   {
+    "after": "road",
     "time": "sunrise"
    },
    {
@@ -352,8 +356,8 @@
   ],
   [
    "k_mango",
-   -9.5,
-   24,
+   10.5,
+   19,
    8.5
   ],
   [
@@ -364,8 +368,8 @@
   ],
   [
    "k_peepal",
-   -9,
-   150,
+   12,
+   149,
    9.6
   ],
   [
@@ -647,13 +651,14 @@
   {
    "do": "far_fires",
    "id": "hills",
+   "gap": 1.15,
    "fires": [
     {
      "at": [
       -305,
       -136
      ],
-     "size": 1.0,
+     "size": 1.25,
      "high": 30,
      "lit": "tree:5",
      "out": "road"
@@ -673,7 +678,7 @@
       -392,
       -362
      ],
-     "size": 1.2,
+     "size": 1.1,
      "high": 55,
      "lit": "tree:5",
      "out": "rows"
@@ -683,8 +688,9 @@
       -689,
       2
      ],
-     "size": 1.3,
-     "high": 70,
+     "size": 1.0,
+     "high": 125,
+     "wide": 700,
      "lit": "tree:5",
      "out": "watchers"
     },
@@ -693,8 +699,9 @@
       -612,
       -252
      ],
-     "size": 1.4,
-     "high": 95,
+     "size": 1.15,
+     "high": 165,
+     "wide": 760,
      "lit": "tree:5",
      "out": "watchers"
     },
@@ -703,7 +710,7 @@
       -225,
       -503
      ],
-     "size": 1.1,
+     "size": 1.0,
      "high": 50,
      "lit": "tree:5",
      "out": "rows"
@@ -1108,7 +1115,7 @@
      ]
     },
     {
-     "secs": 10.0,
+     "secs": 13.0,
      "from": [
       3.0,
       30.0,
@@ -1373,8 +1380,8 @@
      "name": "drummer",
      "kind": "warrior",
      "at": [
-      -53.5,
-      125
+      -51.5,
+      126.5
      ],
      "looks": [
       120,
@@ -2318,7 +2325,7 @@
     8,
     13
    ],
-   "yaw": 4,
+   "yaw": 45,
    "look": "behind",
    "shows": 24,
    "tilt": 9,

@@ -40,10 +40,10 @@ func run(from: Node, level: SliceLevel) -> void:
 		_small(true)
 	if "vista" in OS.get_cmdline_user_args(): # the far fires as the opening scene shows them: nothing is pressed, a picture every other frame
 		DirAccess.make_dir_recursive_absolute("res://shots/grove")
-		RenderingServer.render_loop_enabled = false
-		await t._frames(636)
-		RenderingServer.render_loop_enabled = true
-		for i in 170:
+		t.get_tree().root.disable_3d = true # in the cloud a frame without the 3D picture takes 35 ms, not 2 s
+		await t._frames(640)
+		t.get_tree().root.disable_3d = false
+		for i in 205:
 			await t._frames(2)
 			await RenderingServer.frame_post_draw
 			t.get_viewport().get_texture().get_image().save_jpg("res://shots/grove/v%03d.jpg" % i, 0.9)

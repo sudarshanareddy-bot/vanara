@@ -2,6 +2,14 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## The far fires of Fire in the Sacred Grove, 31 December (not in a build yet)
+Branch `claude/project-thread-w5pw4e`, from the far fires (`culg4c` 5aec6b6) with First Feel 4 joined in.
+- The opening is the last of the night (new hour `last_dark`); before dawn when the scene ends, sunrise after the road fight.
+- Far fires (`slice/extras/far_fires.gd`): a line of fires along each ridge, dark ridges, wide torn smoke lit from below, one wind; two far mountains stand behind the near ridges.
+- Three guards stood behind a tree for the play camera: two trees and one guard moved. The low camera at the giant tree keeps the usual side (no turn there and back).
+- The water puzzle gives two hints to a player who gets no further. Opening words: "at the end of that night" (my choice; part one ends in the evening).
+- Picture tool and the scene film are fast in the cloud (3D switched off while waiting).
+
 ## 0.55.0 "First Feel 4", 30 December: the joined build after Reddy's third play
 Joined on `claude/project-thread-olkydo` from First Feel 3 (957788ab), each with its own entry below or in its branch's notes:
 - the remade bodies, 69 people and both bows (`mrpd9g` a241c90); Rama, Lakshmana and Rama as king keep First Feel 3's bodies.

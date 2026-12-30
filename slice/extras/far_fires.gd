@@ -22,42 +22,60 @@ const FLAME := """shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
 uniform float lit = 0.0; uniform float seed = 0.0;
 %s
-void fragment() {
-	float edge = smoothstep(0.0, 0.28, UV.x) * smoothstep(1.0, 0.72, UV.x);
-	float tall = (0.25 + 0.75 * noise(vec2(UV.x * 6.0 + seed, TIME * 0.1 + seed))) * min(lit, 1.3) * (0.3 + 0.7 * edge);
-	float lick = fbm(vec2(UV.x * 9.0 + seed * 3.0, UV.y * 3.0 - TIME * 0.18));
-	float f = smoothstep(tall, tall * 0.2, UV.y + (lick - 0.5) * 0.3) * edge;
-	ALBEDO = mix(vec3(1.0, 0.2, 0.02), vec3(1.5, 0.85, 0.28), f * f) * 1.35;
-	ALPHA = smoothstep(0.0, 0.5, f) * clamp(lit, 0.0, 1.0);
+void fragment() { // many small fires in one mesh, along the ridge: COLOR.r tells them apart, COLOR.g is how late each catches
+	float sd = seed + COLOR.r * 40.0;
+	float l = clamp(lit * 1.7 - COLOR.g * 0.7, 0.0, 1.3);
+	float edge = smoothstep(0.0, 0.3, UV.x) * smoothstep(1.0, 0.7, UV.x);
+	float tall = (0.3 + 0.7 * noise(vec2(UV.x * 5.0 + sd, TIME * 0.12 + sd))) * l * (0.25 + 0.75 * edge);
+	float lick = fbm(vec2(UV.x * 8.0 + sd * 3.0, UV.y * 3.0 - TIME * 0.22));
+	float f = smoothstep(tall, tall * 0.15, UV.y + (lick - 0.5) * 0.34) * edge;
+	ALBEDO = mix(vec3(1.0, 0.16, 0.01), vec3(1.7, 1.0, 0.36), f * f) * 1.5;
+	ALPHA = smoothstep(0.0, 0.45, f) * clamp(l, 0.0, 1.0);
 }""" % NOISE
 const GLOW := """shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
 uniform float lit = 0.0; uniform float seed = 0.0;
-void fragment() {
-	vec2 p = (UV - vec2(0.5, 0.4)) * vec2(2.0, 2.5);
-	float g = pow(max(1.0 - length(p), 0.0), 2.0);
-	ALBEDO = vec3(1.0, 0.4, 0.1) * (0.9 + 0.1 * sin(TIME * 0.6 + seed));
-	ALPHA = g * 0.7 * clamp(lit, 0.0, 1.2);
-}"""
+%s
+void fragment() { // light in the air over the fire: wide and low, it thins out to nothing, no edge to be seen
+	vec2 p = (UV - vec2(0.5, 0.3)) * vec2(2.0, 2.4);
+	p.y *= p.y > 0.0 ? 1.0 : 1.8;
+	float n = fbm(vec2(UV.x * 5.0 + seed, UV.y * 3.0 - TIME * 0.03));
+	float g = exp(-dot(p, p) * (4.2 + 2.5 * n)) * smoothstep(1.0, 0.7, length(p));
+	ALBEDO = vec3(1.0, 0.36, 0.08) * (0.9 + 0.1 * sin(TIME * 0.7 + seed));
+	ALPHA = g * 0.3 * clamp(lit, 0.0, 1.2);
+}""" % NOISE
 const SMOKE := """shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
 uniform float lit = 0.0; uniform float much = 0.0; uniform float pale = 0.0; uniform float seed = 0.0;
 uniform vec3 haze = vec3(0.7);
 %s
-void fragment() {
-	float edge = smoothstep(0.0, 0.34, UV.x) * smoothstep(1.0, 0.66, UV.x);
-	float n = fbm(vec2(UV.x * 3.2 + seed + sin(UV.y * 9.0 + seed) * 0.25, UV.y * 9.0 - TIME * 0.04 + seed));
-	float a = edge * smoothstep(1.0, 0.45, UV.y) * smoothstep(0.0, 0.02, UV.y) * smoothstep(0.24, 0.5, n * edge + 0.3 * (1.0 - UV.y));
-	vec3 c = mix(vec3(0.05, 0.045, 0.045), mix(vec3(0.16, 0.14, 0.15), haze, 0.3), UV.y * UV.y) * (0.7 + 0.6 * n);
-	c += vec3(1.0, 0.32, 0.06) * clamp(lit, 0.0, 1.2) * pow(1.0 - UV.y, 7.0) * (0.4 + n) * 1.2;
+void fragment() { // a torn, billowing cloud that wanders as it climbs; its underside takes the fire's light
+	float up = UV.y;
+	float mid = 0.5 + (noise(vec2(up * 2.6 + seed, TIME * 0.012)) - 0.5) * 0.3 * up;
+	float half = mix(0.2, 0.46, sqrt(up));
+	float away = abs(UV.x - mid) / half;
+	vec2 q = vec2((UV.x - 0.5) * (1.0 + 4.5 * up) * 2.4 + seed, up * 11.0 - TIME * 0.05 + seed); // billows stay round though the sheet widens
+	float warp = fbm(q * 1.6 + 3.7);
+	float n = fbm(q + warp * 1.1);
+	float below = fbm(q + warp * 1.1 - vec2(0.0, 0.22));
+	float body = smoothstep(1.0, 0.25, away + (n - 0.5) * 1.0);
+	float torn = smoothstep(0.16 + 0.26 * up, 0.42 + 0.22 * up, n + 0.3 * (1.0 - up));
+	float a = body * torn * smoothstep(1.0, 0.5, up) * smoothstep(0.0, 0.025, up);
+	vec3 c = mix(vec3(0.03, 0.027, 0.032), mix(vec3(0.1, 0.095, 0.11), haze, 0.5), up) * (0.7 + 0.6 * n);
+	float under = clamp((n - below) * 3.5 + 0.45, 0.0, 1.0); // the lower side of each billow faces the fire
+	float reach = exp(-up * 15.0) * 1.4 + exp(-up * 6.0) * 0.2;
+	c += vec3(1.0, 0.34, 0.07) * clamp(lit, 0.0, 1.2) * reach * (0.12 + 1.0 * under * under);
 	ALBEDO = mix(c, mix(vec3(0.8, 0.74, 0.72), haze, 0.4) * (0.85 + 0.25 * n), pale);
-	ALPHA = a * much * mix(0.95, 0.55, pale);
+	ALPHA = a * much * mix(0.95, 0.5, pale);
 }""" % NOISE
 const RIDGE := """shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled;
-uniform float lit = 0.0;
-void fragment() {
-	ALBEDO = mix(vec3(0.045, 0.07, 0.06), vec3(0.075, 0.105, 0.085), COLOR.g) + vec3(1.0, 0.34, 0.07) * pow(COLOR.r, 3.0) * clamp(lit, 0.0, 1.2) * 0.55;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
+uniform float lit = 0.0; uniform vec3 haze = vec3(0.7);
+void fragment() { // a dark outline that pales with distance into the colour of the air; only its crest takes the fire's light
+	// the numbers are small on purpose: an unlit colour of 0.1 already shows pale grey at night
+	vec3 c = mix(vec3(0.002, 0.004, 0.005), vec3(0.006, 0.01, 0.009), COLOR.g);
+	c = mix(c, haze * 0.22, clamp(1.0 - exp(-length(VERTEX) * 0.0011), 0.0, 0.7));
+	ALBEDO = c + vec3(1.0, 0.3, 0.05) * pow(COLOR.r, 4.0) * clamp(lit, 0.0, 1.2) * 0.22;
 }"""
 const EMBERS := """shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled, world_vertex_coords;
@@ -91,7 +109,7 @@ var _all := "far_fires=lit" in OS.get_cmdline_user_args() ## for pictures: all o
 
 
 func first() -> Dictionary:
-	return {"gap": 1.6, "fires": [], "embers": 46, "light": 0.5, "dawn": 0.4, "at": [0, 0]}
+	return {"gap": 1.6, "fires": [], "embers": 46, "light": 0.5, "dawn": 0.4, "wind": [1.0, 0.45], "at": [0, 0]}
 
 
 func begin() -> void:
@@ -100,6 +118,7 @@ func begin() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(lv.plan.d.get("id", "")) + 77
 	var mid := Vector3(lv.plan.middle.x, 0, lv.plan.middle.y)
+	var wind := Vector3(d.wind[0], 0, d.wind[1]).normalized()
 	for i in d.fires.size():
 		var q: Dictionary = d.fires[i]
 		var size: float = q.get("size", 1.0)
@@ -119,13 +138,16 @@ func begin() -> void:
 		var away := back.normalized()
 		var side := Vector3.UP.cross(away)
 		var s := rng.randf() * 50.0
-		if q.get("ridge", true) and high > 0.0:
-			_show(_ridge(at, side, q.get("wide", 560.0 * size), high + 30.0, rng), RIDGE, f, s, -4)
-		_show(_sheet(at + Vector3(0, -24.0 * size, 0) - away * 2.0, side, 170.0 * size, 120.0 * size, 0.0, 0.0), GLOW, f, s, 3)
-		_show(_sheet(at + Vector3(0, -6.0 * size, 0) + away * 3.0, side, 46.0 * size, 19.0 * size, 0.0, 0.0), FLAME, f, s, 4)
-		_show(_sheet(at - away * 1.0, side, 38.0 * size, 330.0 * size, 4.2, 130.0 * size * (1.0 if rng.randf() < 0.85 else 0.6)), SMOKE, f, s, 2)
+		var shape := [rng.randf() * 9.0, rng.randf_range(-0.25, 0.25)]
+		var wide: float = q.get("wide", 560.0 * size)
+		var drawn: bool = q.get("ridge", true) and high > 0.0
+		if drawn:
+			_show(_ridge(at, side, wide, high + 30.0, shape), RIDGE, f, s, -4)
+		_show(_sheet(at + Vector3(0, -22.0 * size, 0) + away * 5.0, side, 230.0 * size, 120.0 * size, 0.0, 0.0), GLOW, f, s, 3)
+		_show(_flames(at + away * 3.0, side, wide, high + 30.0 if drawn else 0.0, shape, size, rng), FLAME, f, s, 4)
+		_show(_sheet(at - away * 1.0, side, 64.0 * size, 300.0 * size, 5.5, side.dot(wind) * 190.0 * size), SMOKE, f, s, 2) # one wind for all
 		fires.append(f)
-		if i < _flared.size() and _flared[i]: # it burnt before he left
+		if _all or (i < _flared.size() and _flared[i]): # it burnt before he left
 			f.on = true
 			f.k = 1.0
 			f.smoke = 1.0
@@ -139,6 +161,7 @@ func begin() -> void:
 		_light.light_color = Color(1.0, 0.5, 0.2)
 		_light.shadow_enabled = false
 		_light.light_specular = 0.2
+		_light.light_volumetric_fog_energy = 0.0 # else the whole air glows, and far ridges turn pale
 		_light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 		_light.light_energy = 0.0
 		add_child(_light)
@@ -291,34 +314,71 @@ static func _sheet(foot: Vector3, side: Vector3, wide: float, tall: float, sprea
 	return m
 
 
+## How high the wooded ridge stands at `u` (-1..1 along it); `shape` is [roughness, skew]. x of the answer: 1 at the top, 0 far from it.
+static func _outline(u: float, i: float, high: float, shape: Array) -> Vector2:
+	var w: float = u + shape[1] * (1.0 - u * u)
+	var bump := pow(maxf(1.0 - w * w, 0.0), 1.6)
+	var rough: float = 0.5 + 0.5 * sin(u * 7.0 + shape[0]) * sin(u * 3.1 + shape[0] * 2.0)
+	var trees: float = sin(i * 2.4 + shape[0]) * 1.6 + sin(i * 5.3) * 0.9
+	var y := high * bump * (0.8 + 0.2 * rough) + trees * minf(bump * 6.0, 1.0)
+	if absf(w) < 0.03:
+		y = high
+	return Vector2(maxf(1.0 - absf(w) * 2.4, 0.0), y)
+
+
 ## The outline of a wooded ridge whose highest place is `top`: a flat picture that stands across the line of sight.
-static func _ridge(top: Vector3, side: Vector3, wide: float, high: float, rng: RandomNumberGenerator) -> ArrayMesh:
+static func _ridge(top: Vector3, side: Vector3, wide: float, high: float, shape: Array) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var col := PackedColorArray()
 	var idx := PackedInt32Array()
 	var n := 48
-	var a := rng.randf() * 9.0
-	var skew := rng.randf_range(-0.25, 0.25)
 	for i in n + 1:
 		var u := float(i) / n * 2.0 - 1.0
-		var w := u + skew * (1.0 - u * u)
-		var bump := pow(maxf(1.0 - w * w, 0.0), 1.6)
-		var rough := 0.5 + 0.5 * sin(u * 7.0 + a) * sin(u * 3.1 + a * 2.0)
-		var trees := sin(i * 2.4 + a) * 1.6 + sin(i * 5.3) * 0.9
-		var y := high * bump * (0.8 + 0.2 * rough) + trees * minf(bump * 6.0, 1.0)
-		if absf(w) < 0.03:
-			y = high
+		var o := _outline(u, i, high, shape)
 		var p := top + side * u * wide * 0.5
-		v.append(Vector3(p.x, top.y - high + y, p.z))
+		v.append(Vector3(p.x, top.y - high + o.y, p.z))
 		v.append(Vector3(p.x, top.y - high - 60.0, p.z))
-		var near := maxf(1.0 - absf(w) * 5.0, 0.0)
-		col.append(Color(near, 1.0, 0.0))
+		col.append(Color(o.x, 1.0, 0.0))
 		col.append(Color(0.0, 0.0, 0.0))
 		if i < n:
 			idx.append_array([i * 2, i * 2 + 2, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 1])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_COLOR] = col
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+
+## A line of fires along the ridge, the greatest at its top, smaller and later to both sides: one mesh for all of them.
+static func _flames(top: Vector3, side: Vector3, wide: float, high: float, shape: Array, size: float, rng: RandomNumberGenerator) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var col := PackedColorArray()
+	var idx := PackedInt32Array()
+	var n := 11
+	for k in n:
+		var t := (k - (n - 1) * 0.5) / ((n - 1) * 0.5) # -1..1, 0 is the top
+		var u := t * 0.3 + (rng.randf_range(-0.02, 0.02) if k != (n - 1) / 2 else 0.0)
+		var big := (1.0 - 0.6 * absf(t)) * rng.randf_range(0.8, 1.15) if t != 0.0 else 1.25
+		var w := 34.0 * size * big
+		var h := 22.0 * size * big
+		var y := top.y - 5.0 * size
+		if high > 0.0:
+			y += _outline(u, (u + 1.0) * 24.0, high, shape).y - high
+		var foot := Vector3(top.x, y, top.z) + side * u * wide * 0.5
+		var b := v.size()
+		v.append_array([foot - side * w * 0.5, foot + side * w * 0.5, foot + side * w * 0.5 + Vector3(0, h, 0), foot - side * w * 0.5 + Vector3(0, h, 0)])
+		uv.append_array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+		var c := Color(rng.randf(), absf(t), 0.0)
+		col.append_array([c, c, c, c])
+		idx.append_array([b, b + 1, b + 2, b, b + 2, b + 3])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_TEX_UV] = uv
 	arr[Mesh.ARRAY_COLOR] = col
 	arr[Mesh.ARRAY_INDEX] = idx
 	var m := ArrayMesh.new()
