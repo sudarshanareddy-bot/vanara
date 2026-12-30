@@ -1825,7 +1825,7 @@ func _tick_takedown(dt: float) -> void:
 				d.take_hit(minf(d.max_hp * 0.3, 90.0), position, 2.2, "down", 60.0)
 				if not d.dead:
 					d.daze(2.4, true)
-				level.ground_impact(position, 1.0)
+				level.ground_impact(position, 0.5 if k.get("home") else 1.0) # little dust under a tree: it would hide them both
 				level.noise(position, SliceSenses.LANDING)
 			else:
 				level.silent_kill(self, d)

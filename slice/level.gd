@@ -2358,17 +2358,41 @@ func _over_a_fight(dt: float, focus: Vector3) -> void:
 		_open = 0.0
 		return
 	var crown := foe != Vector3.INF and foe.distance_to(focus) < 9.0
+	var prey := Vector3.INF
+	if not crown and canopy.prey_at() != Vector3.INF: # a small window in the leaves, over the guard he could drop on
+		prey = canopy.prey_at()
+		_open_at = prey if _open <= 0.0 else _open_at.lerp(prey, clampf(dt * 8.0, 0, 1))
 	if crown and _open <= 0.0:
 		_open_at = focus
 	if crown:
 		_open_at = _open_at.lerp((focus + foe) * 0.5, clampf(dt * 3.0, 0, 1))
 	var was := _open
-	_open = move_toward(_open, 1.0 if crown else 0.0, dt * (1.6 if crown else 0.7))
+	var wide := 1.0 if crown else 0.22 if prey != Vector3.INF else 0.0
+	_open = move_toward(_open, wide, dt * (1.6 if wide > _open else 0.7))
 	if _open > 0.0 or was > 0.0:
 		RenderingServer.global_shader_parameter_set("fight_ring", Vector4(_open_at.x, _open_at.y, _open_at.z, _open * 1.2))
 
 
 var _pitch_want := 0.0
+
+
+var _downward := 0.0 ## how far the picture leans towards the guard under his tree, 0 to 1
+var _fell_on := Vector3.INF ## where he drops, or has just dropped, on somebody out of a tree
+var _fell_t := 0.0
+
+
+## A point over the place where he comes down on somebody, for as long as the picture stays under the leaves there.
+func _drop_spot(dt: float) -> Vector3:
+	var k := hero.takedown
+	if k.get("drop", false) and k.get("home") and is_instance_valid(k.d):
+		if _fell_t <= 0.0:
+			_fell_on = k.at + Vector3(0, 4.6, 0)
+		_fell_t = 0.8
+	else:
+		_fell_t -= dt
+		if hero.mover.state == "vault" or _in_a_fight() or Vector2(hero.position.x - _fell_on.x, hero.position.z - _fell_on.z).length() > 3.0:
+			_fell_t = 0.0
+	return _fell_on if _fell_t > 0.0 else Vector3.INF
 
 
 func _tick_camera(dt: float) -> void:
@@ -2385,15 +2409,24 @@ func _tick_camera(dt: float) -> void:
 		want = _beneath.x
 	cam_pitch = lerpf(cam_pitch, want, clampf(dt * ((40.0 if world.in_stone(cam.global_position) else 14.0) if want > cam_pitch else 3.0), 0, 1))
 	# under a bough near the ground the camera ducks beneath the leaves
-	var ducks: bool = hero.mover.state == "hang" and hero.mover.bough.p.y - height_at(focus.x, focus.z) < 6.0
-	_duck = move_toward(_duck, 1.0 if ducks else 0.0, dt / maxf(Engine.time_scale, 0.1) * (3.0 if canopy.up() else 1.8))
+	# and it goes down with him when he drops on somebody: from above a crown hides them both
+	var over := _drop_spot(dt)
+	if hero.mover.state == "hang" and hero.mover.bough.p.y - height_at(focus.x, focus.z) < 6.0:
+		over = hero.mover.bough.p
+	var ducks := over != Vector3.INF
+	_duck = move_toward(_duck, 1.0 if ducks else 0.0, dt / maxf(Engine.time_scale, 0.1) * (3.0 if canopy.up() or not hero.takedown.is_empty() else 1.8))
 	var low := smoothstep(0.0, 1.0, _duck)
 	if ducks:
-		if _duck_for != hero.mover.bough.p:
-			_duck_for = hero.mover.bough.p
+		if _duck_for != over:
+			_duck_for = over
 			_duck_view = _clear_view(_duck_for)
+		if hero.mover.state != "hang": # on the two of them, not on the trunk
+			focus = Vector3(over.x, focus.y, over.z)
 		var floor_y := height_at(focus.x, focus.z)
-		focus.y = floor_y + (hero.mover.bough.p.y - floor_y) * 0.5 - 0.9
+		focus.y = floor_y + (over.y - floor_y) * 0.5 - 0.9
+	_downward = move_toward(_downward, 1.0 if hero.mover.perch and canopy.prey_at() != Vector3.INF else 0.0, dt * 2.0)
+	if _downward > 0.0 and canopy._prey_at != Vector3.INF: # both of them in the picture: him, and the guard underneath
+		focus = focus.lerp(canopy._prey_at, 0.55 * smoothstep(0.0, 1.0, _downward))
 	if hero.mover.state == "vault": # the picture rises ahead of him, out of the leaves
 		focus.y = lerpf(focus.y, hero.mover.bound_for.top.y, 0.75)
 	# step back a little when he is off the ground, to show where he can go

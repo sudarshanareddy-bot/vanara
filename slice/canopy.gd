@@ -14,7 +14,8 @@ var _light: ShaderMaterial
 var _k := 0.0
 var _prey: MeshInstance3D ## the same lotus, red as a hibiscus, round the feet of a guard he can drop on
 var _prey_k := 0.0
-var _prey_at := Vector3.ZERO
+var _prey_at := Vector3.INF
+var _prey_on := false
 var _t := 0.0
 var _held := 0.0 ## seconds the marked tree still stays marked when the stick rests
 var _tree: SliceWorld.Perch ## the one that moves
@@ -46,6 +47,11 @@ func setup(level: SliceLevel) -> void:
 ## Is he in the treetops, or on his way there?
 func up() -> bool:
 	return lv.hero.mover.perch != null or lv.hero.mover.state == "vault"
+
+
+## Where the guard stands on whom he could drop now, or INF.
+func prey_at() -> Vector3:
+	return _prey_at if _prey_on else Vector3.INF
 
 
 ## How far the camera steps back, so that the next trees are in the picture.
@@ -105,7 +111,8 @@ func _show(m: SliceMover, dt: float) -> void:
 	var h := lv.hero
 	var free: bool = lv.mode == "play" and not h.dead and h.input_enabled and not lv.in_scene() and not h.attacking()
 	var prey: Dictionary = h._silent_prey() if free and h.takedown.is_empty() and (m.perch or m.state == "hang") else {}
-	if not prey.is_empty():
+	_prey_on = not prey.is_empty()
+	if _prey_on:
 		_prey_at = prey.d.position
 	_prey_k = move_toward(_prey_k, 0.0 if prey.is_empty() else 1.0, dt * 7.0)
 	_prey.visible = _prey_k > 0.01
