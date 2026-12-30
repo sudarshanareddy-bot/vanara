@@ -111,6 +111,9 @@ func _ready() -> void:
 	if "part=falling" in only:
 		await load("res://slice/tests/falling_tests.gd").new().run(self, lv)
 		return
+	if "part=ocean" in only: # Saagara's three steps, chapter 8
+		await load("res://slice/tests/ocean_tests.gd").new().run(self, lv)
+		return
 	if "part=beasts" in only:
 		await load("res://slice/tests/beasts_tests.gd").new().run(self, lv)
 		return
