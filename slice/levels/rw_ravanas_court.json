@@ -820,7 +820,11 @@
 						"angada": {"clip": "Idle_FoldArms", "eyes": "ravana"}
 					},
 					"cues": [
-						[5.0, "ravana", {"kneel": 1, "bend": 0.75, "hands": {"L": ["angada", 0.12, 0.2, 0.34], "R": ["angada", -0.12, 0.2, 0.34]}}],
+						[
+							5.0,
+							"ravana",
+							{"kneel": 1, "slowly": 1.5, "bend": 0.75, "hands": {"L": ["angada", 0.12, 0.2, 0.34], "R": ["angada", -0.12, 0.2, 0.34]}}
+						],
 						[8.0, "angada", {"from": [0, 0, 3.0], "go": [0, 0, 2.35], "over": 0.7, "steps": true, "clip": "Walk", "then": "Idle"}],
 						[8.3, "ravana", {"hands": {}}]
 					],

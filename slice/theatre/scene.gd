@@ -872,7 +872,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 				feet.forget()
 		var l := SliceLimbs.on(f.skel)
 		if n.get("kneel", 0) > 0:
-			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * 1.4)
+			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * (1.4 if n.get("slowly") is bool else 1.0 / maxf(0.3, float(n.get("slowly", 0.7))))) # "slowly": true = 0.7 s, or the seconds it takes
 			_kneels(f, smoothstep(0.0, 1.0, n.down))
 		else:
 			l.sink = move_toward(l.sink, float(n.get("sink", 0.0)), dt * 0.8)

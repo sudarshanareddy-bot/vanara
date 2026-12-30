@@ -206,7 +206,7 @@ scene("bends", "The King Bends Down", HALL, {"angada": {"at": [0, 3.0], "face": 
     # one long picture from the side: the king comes, bends down, and the prince takes his foot away; the hall watches
     sh([-6.2, 1.25, 4.3], [0, 1.25, 4.3], None, to=[-5.4, 1.15, 3.9], fov=40, secs=10.6,
        do={"ravana": {"from": [2.6, 0, 8.4], "go": [0, 0, 4.35], "over": 4.4, "steps": True, "clip": "Walk_Formal", "then": "Idle", "face": "angada"}, "angada": {"clip": "Idle_FoldArms", "eyes": "ravana"}},
-       cues=[[5.0, "ravana", {"kneel": 1, "bend": 0.75, "hands": {"L": ["angada", 0.12, 0.2, 0.34], "R": ["angada", -0.12, 0.2, 0.34]}}],
+       cues=[[5.0, "ravana", {"kneel": 1, "slowly": 1.5, "bend": 0.75, "hands": {"L": ["angada", 0.12, 0.2, 0.34], "R": ["angada", -0.12, 0.2, 0.34]}}],
              [8.0, "angada", {"from": [0, 0, 3.0], "go": [0, 0, 2.35], "over": 0.7, "steps": True, "clip": "Walk", "then": "Idle"}], [8.3, "ravana", {"hands": {}}]]),
     sh([-1.7, 1.3, 4.6], [0, 1.5, 2.35], "Angada: Not my feet. Go and touch Rama's. He'd lift you up.", to=[-1.55, 1.3, 4.45], fov=32, do={"ravana": {"kneel": 1, "bend": 0.5}, "angada": {"from": [0, 0, 2.35], "clip": "Idle", "eyes": "ravana"}}),
     sh([-3.8, 1.6, -0.6], [0.1, 1.5, 4.4], None, to=[-3.6, 1.6, -0.4], fov=44, secs=4.6, do={"ravana": {"kneel": 0, "bend": 0, "eyes": None}}),
