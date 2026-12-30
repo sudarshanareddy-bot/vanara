@@ -343,7 +343,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `closeup.gd` 2: Close-up review shots of the hero combo and the rakshasas (shots/slice/cu_*.png).
 - `craft_shots.gd` 6: Films gathering, the made weapons, the satchel and the medicine wheel.
 - `craft_tests.gd` 10: Checks gathering, making, medicine and the made weapons, through the real buttons.
-- `crown_probe.gd` 3: How the treetops look where he sits, one line for each kind: --slice-tests part=crowns.
+- `crown_probe.gd` 4: How the treetops look where he sits, one line for each kind: --slice-tests part=crowns.
 - `crude.gd` 5: Finds every model that shows a cruder mesh of itself while the player stands near it: each is drawn as the ...
 - `devotion_shots.gd` 4: Films devotion: name stones, mercy, the shield, the great tree, the pages.
 - `devotion_tests.gd` 12: Checks Bhakti through the real buttons: deeds, steps, blessings, powers, name stones, mercy, the shield, the ...
@@ -371,7 +371,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `mood_shots.gd` 4: Films the land sickening and healing, from the game camera (shots/mood/).
 - `mood_tests.gd` 4: Checks that the land sickens and heals as it should.
 - `mountain_tests.gd` 2: Checks of slice/mountain.gd and slice/extra.gd, without a picture: part=mountain level=<a level with climbs>.
-- `move_shots.gd` 22: Films Angada running, climbing, leaping and striking through the real buttons, seen by the game camera.
+- `move_shots.gd` 25: Films Angada running, climbing, leaping and striking through the real buttons, seen by the game camera.
 - `move_tests.gd` 11: Can he really go anywhere? Runs Angada's movement on its own, thousands of steps a second: every tree, every ...
 - `note_shots.gd` 2: Checks the note key and films its page: -- --slice-notes [shots] [level=<id>] Saves shots/slice/note.jpg
 - `pad_tests.gd` 13: Plays with an Xbox controller: real button, trigger and stick events, one for every move, in every situation ...
