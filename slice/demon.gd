@@ -1599,9 +1599,9 @@ func eat(_at: Vector3, secs: float, away: Vector3) -> void:
 	stop_action()
 
 
-## A pot on the head: he sees stars.
-func daze(secs: float) -> void:
-	if dead or heavy() or seized or kind == "brute":
+## A pot on the head: he sees stars. sure: even somebody big (a blow from right above).
+func daze(secs: float, sure := false) -> void:
+	if dead or heavy() and not sure or seized or kind == "brute":
 		return
 	_leave_ground_marks()
 	_daze_for = secs

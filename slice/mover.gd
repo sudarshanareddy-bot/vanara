@@ -143,7 +143,26 @@ func perch_ahead(stick: Vector3) -> SliceWorld.Perch:
 		if cost < least and _clear_to(p):
 			least = cost
 			best = p
+	if best == null and home(): # the tree he has just dropped out of takes him back, wherever he looks
+		return _home
 	return best
+
+
+var _home: SliceWorld.Perch ## the tree he dropped out of on somebody
+var _home_t := 0.0
+const HOME_FOR := 4.0 ## seconds
+
+
+func way_home(p: SliceWorld.Perch) -> void:
+	_home = p
+	_home_t = HOME_FOR
+
+
+## The tree he can go straight back up into after a drop, if there is one.
+func home() -> SliceWorld.Perch:
+	if _home == null or _home_t <= 0.0 or perch or state != "ground" or not _home.gives():
+		return null
+	return _home if ((_home.top - pos) * Vector3(1, 0, 1)).length() < 10.0 and _clear_to(_home) else null
 
 
 func _arc_to(p: SliceWorld.Perch) -> Dictionary:
@@ -224,6 +243,7 @@ func _sit(p: SliceWorld.Perch) -> void:
 
 func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool) -> void:
 	_no_grab = maxf(0.0, _no_grab - h)
+	_home_t = maxf(0.0, _home_t - h)
 	_coyote = maxf(0.0, _coyote - h)
 	_buffer = maxf(0.0, _buffer - h)
 	if _held != Vector3.ZERO and (stick.length() < 0.3 or stick.normalized().dot(_held) < 0.7):
@@ -993,6 +1013,14 @@ func leave_perch() -> void:
 
 
 ## Drops from where he is onto this spot.
+## While he drops on somebody who walks: so that he comes down on him and not where he stood.
+func steer_dive(p: Vector3) -> void:
+	var fall := maxf(pos.y - p.y - 1.0, 0.1)
+	var t := (vel.y + sqrt(vel.y * vel.y + 2.0 * 34.0 * fall)) / 34.0
+	var want := Vector3((p.x - pos.x) / maxf(t, 0.06), 0, (p.z - pos.z) / maxf(t, 0.06)).limit_length(13.0)
+	vel = Vector3(want.x, vel.y, want.z)
+
+
 func dive_at(p: Vector3) -> void:
 	_no_grab = 1.0
 	var fall := maxf(pos.y - p.y - 1.4, 0.3)
