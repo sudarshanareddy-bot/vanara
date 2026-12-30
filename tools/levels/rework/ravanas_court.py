@@ -162,13 +162,13 @@ scene("friend", "The Friend of His Father", HALL, {**throne, **men, "angada": {"
     sh([1.0, 1.4, 4.7], [-0.05, 1.42, 2.6], None, to=[0.9, 1.4, 4.5], fov=30, secs=4.0, do={"angada": {"clip": "Bow_Head_Stay", "eyes": None}}),
 ], "Walk up to the throne", r=16)
 scene("gift", "What Ravana Gives", HALL, {**A, **low, **men, "servant": {"look": "rakshasa", "at": [4.0, 9.4], "face": "angada", "size": 0.95}, "garland": {"look": "thing:garland_held", "hidden": True}}, [
-    sh([-2.6, 1.7, 0.6], [1.0, 1.5, 6.0], None, fov=46, secs=4.6, do={"servant": {"from": [6.4, 0, 6.2], "go": [1.7, 0, 5.2], "over": 3.8, "steps": True, "clip": "Walk_Formal", "then": "Idle", "hands": {"L": ["servant", 0.2, 1.05, 0.42], "R": ["servant", -0.2, 1.05, 0.42]}}, "garland": {"show": True, "in_hands": ["servant", "both"]}}),
+    sh([2.9, 1.7, 0.4], [0.6, 1.5, 6.0], None, to=[2.7, 1.7, 0.7], fov=46, secs=4.6, do={"servant": {"from": [6.4, 0, 6.2], "go": [1.7, 0, 5.2], "over": 3.8, "steps": True, "clip": "Walk_Formal", "then": "Idle", "hands": {"L": ["servant", 0.2, 1.05, 0.42], "R": ["servant", -0.2, 1.05, 0.42]}}, "garland": {"show": True, "in_hands": ["servant", "both"]}}),
     sh([-1.9, 1.7, 2.2], [0.3, 1.9, 5.6], "Ravana: A stranger shot your father from behind a tree. Your uncle paid him for it with an army. And you carry their messages.", fov=38, do={"angada": {"eyes": "garland"}, "garland": {"in_hands": ["servant", "both"]}}),
     sh([3.4, 1.7, 6.2], [0.2, 1.6, 2.6], "Ravana: Take ten thousand of my men. Go home over your bridge, and take back what belongs to you. I want nothing for it.", to=[2.6, 1.7, 5.6], fov=42,
        do={"ravana": {"from": [-1.6, 0, 4.6], "go": [-1.9, 0, 0.9], "over": 5.0, "steps": True, "clip": "Walk_Formal", "then": "Idle", "face": [-1.9, -4]}, "servant": {"show": False}, "garland": {"show": False}}, cues=[[5.2, "ravana", {"face": "angada"}]]),
     sh([1.2, 1.5, 4.7], [-0.1, 1.45, 2.6], "Angada: Nothing?", fov=34, do={"angada": {"face": [0, 20]}}),
-    sh([-1.8, 1.8, 2.0], [0.4, 1.9, 5.2], "Ravana: You're my brother's son. In this house you're mine.", fov=36, do={"ravana": {"from": [0.2, 0, 4.5], "face": "angada", "hands": {"L": ["ravana", 0.2, 1.12, 0.44], "R": ["ravana", -0.2, 1.12, 0.44]}}, "garland": {"show": True, "in_hands": ["ravana", "both"]}}),
-    sh([2.6, 1.5, 3.7], [0.0, 1.35, 3.4], None, to=[2.3, 1.45, 3.6], fov=36, secs=5.0, do={"garland": {"in_hands": ["ravana", "both"]}, "angada": {"from": [0, 0, 3.0], "hands": {"L": ["angada", 0.18, 1.08, 0.42], "R": ["angada", -0.18, 1.08, 0.42]}}}, cues=[[2.4, "garland", {"in_hands": ["angada", "both"], "within": 0.6}], [3.2, "ravana", {"hands": {}}]]),
+    sh([-2.3, 1.6, 1.0], [0.3, 1.7, 4.5], "Ravana: You're my brother's son. In this house you're mine.", to=[-2.1, 1.6, 1.3], fov=42, do={"ravana": {"from": [0.2, 0, 4.5], "face": "angada", "hands": {"L": ["ravana", 0.2, 1.12, 0.44], "R": ["ravana", -0.2, 1.12, 0.44]}}, "garland": {"show": True, "in_hands": ["ravana", "both"]}}),
+    sh([3.7, 1.4, 3.75], [0.1, 1.35, 3.75], None, to=[3.3, 1.4, 3.75], fov=40, secs=5.0, heads=[], do={"garland": {"in_hands": ["ravana", "both"]}, "angada": {"from": [0, 0, 3.0], "hands": {"L": ["angada", 0.18, 1.08, 0.42], "R": ["angada", -0.18, 1.08, 0.42]}}}, cues=[[2.4, "garland", {"in_hands": ["angada", "both"], "within": 0.6}], [3.2, "ravana", {"hands": {}}]]),
 ], "Listen to the king", r=16)
 # he stands with it as long as he likes; Ravana waits beside the steps
 L.d["folk"] += [{"at": [hx + 4.4, hz + 7.0], "yaw": 215, "look": "ravana", "who": "ravana", "clip": "Idle", "when": ["done:gift", "!entered:everything"]},
@@ -211,7 +211,7 @@ scene("bends", "The King Bends Down", HALL, {"angada": {"at": [0, 3.0], "face": 
     sh([2.4, 1.0, 4.4], [0, 1.45, 2.35], "Angada: Not my feet. Go and touch Rama's. He'd lift you up.", to=[2.2, 1.0, 4.3], fov=36, do={"ravana": {"kneel": 1, "bend": 0.5}, "angada": {"from": [0, 0, 2.35], "clip": "Idle", "eyes": "ravana"}}),
     sh([-3.8, 1.6, -0.6], [0.1, 1.5, 4.4], None, to=[-3.6, 1.6, -0.4], fov=44, secs=4.6, do={"ravana": {"kneel": 0, "bend": 0, "eyes": None}}),
     # his face from below, the gold of his hall over him
-    sh([0.8, 0.8, 2.9], [0.05, 2.15, 4.35], "Ravana: Seize him!", fov=36, secs=3.0, do={"ravana": {"eyes": "angada", "clip": "Idle"}}),
+    sh([1.0, 1.25, 2.5], [0.05, 2.25, 4.35], "Ravana: Seize him!", fov=36, secs=3.0, do={"ravana": {"eyes": "angada", "clip": "Idle"}}),
 ], "Stand still", r=16)
 L.step("seized", "seize", "Four Against One", 0, "Let them take hold of you", area=[hx, hz + 2.4, 8], entry=[hx, hz], clear=[], hint="Leap, with all four of them")
 

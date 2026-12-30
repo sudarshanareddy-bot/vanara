@@ -516,8 +516,8 @@
 			},
 			"shots": [
 				{
-					"from": [-2.6, 1.7, 0.6],
-					"at": [1.0, 1.5, 6.0],
+					"from": [2.9, 1.7, 0.4],
+					"at": [0.6, 1.5, 6.0],
 					"fov": 46,
 					"do": {
 						"servant": {
@@ -531,6 +531,7 @@
 						},
 						"garland": {"show": true, "in_hands": ["servant", "both"]}
 					},
+					"to": [2.7, 1.7, 0.7],
 					"secs": 4.6
 				},
 				{
@@ -578,27 +579,29 @@
 					"secs": 2.5
 				},
 				{
-					"from": [-1.8, 1.8, 2.0],
-					"at": [0.4, 1.9, 5.2],
-					"fov": 36,
+					"from": [-2.3, 1.6, 1.0],
+					"at": [0.3, 1.7, 4.5],
+					"fov": 42,
 					"do": {
 						"ravana": {"from": [0.2, 0, 4.5], "face": "angada", "hands": {"L": ["ravana", 0.2, 1.12, 0.44], "R": ["ravana", -0.2, 1.12, 0.44]}},
 						"garland": {"show": true, "in_hands": ["ravana", "both"]}
 					},
+					"to": [-2.1, 1.6, 1.3],
 					"says": ["Ravana", "You're my brother's son. In this house you're mine."],
 					"speaker": "ravana",
 					"secs": 5.2
 				},
 				{
-					"from": [2.6, 1.5, 3.7],
-					"at": [0.0, 1.35, 3.4],
-					"fov": 36,
+					"from": [3.7, 1.4, 3.75],
+					"at": [0.1, 1.35, 3.75],
+					"fov": 40,
+					"heads": [],
 					"do": {
 						"garland": {"in_hands": ["ravana", "both"]},
 						"angada": {"from": [0, 0, 3.0], "hands": {"L": ["angada", 0.18, 1.08, 0.42], "R": ["angada", -0.18, 1.08, 0.42]}}
 					},
 					"cues": [[2.4, "garland", {"in_hands": ["angada", "both"], "within": 0.6}], [3.2, "ravana", {"hands": {}}]],
-					"to": [2.3, 1.45, 3.6],
+					"to": [3.3, 1.4, 3.75],
 					"secs": 5.0
 				}
 			],
@@ -843,8 +846,8 @@
 					"secs": 4.6
 				},
 				{
-					"from": [0.8, 0.8, 2.9],
-					"at": [0.05, 2.15, 4.35],
+					"from": [1.0, 1.25, 2.5],
+					"at": [0.05, 2.25, 4.35],
 					"fov": 36,
 					"do": {"ravana": {"eyes": "angada", "clip": "Idle"}},
 					"says": ["Ravana", "Seize him!"],
