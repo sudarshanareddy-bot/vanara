@@ -1,6 +1,6 @@
 {
  "about": "Angada wrecks Indrajit's chariot on the first day and kills his horses and driver (Yuddha Kanda 43 and 44).",
- "script": "lord",
+ "script": "arts",
  "name": "Indrajit, Son of Ravana",
  "intro": "He bound the king of the gods in chains, and took the name Conqueror of Indra. Indra's grandson stands before him.",
  "hp": 3400,
@@ -29,11 +29,9 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "arrows",
+   "opener": "ride",
    "moves": {
-    "arrows": 5,
-    "cut": 4,
-    "step": 4
+    "ride": 9
    }
   },
   {
@@ -43,13 +41,12 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "lanes",
+   "opener": "cut",
    "moves": {
     "arrows": 4,
-    "cut": 3,
-    "lanes": 4,
-    "hunt": 4,
-    "slam": 3
+    "cut": 4,
+    "step": 4,
+    "lanes": 3
    },
    "says": "His chariot burns. He does not look back at it"
   },
@@ -63,15 +60,26 @@
    "opener": "arrows12",
    "moves": {
     "arrows12": 4,
-    "cut3": 4,
-    "lanes5": 4,
-    "hunt": 4,
-    "slam": 3
+    "cut3": 5,
+    "lanes5": 3,
+    "hunt": 4
    },
    "says": "He is no longer smiling"
   }
  ],
  "moves": {
+  "ride": {
+   "kind": "ride",
+   "near": 0,
+   "far": 60.0,
+   "wind": 1.15,
+   "wheel": 6,
+   "pace": 8.5,
+   "each": 1.7,
+   "every_across": 7.0,
+   "dmg": 14,
+   "open": 3.17
+  },
   "arrows": {
    "kind": "volley",
    "near": 3.0,
@@ -81,7 +89,8 @@
    "shots": 6,
    "radius": 1.4,
    "dmg": 12,
-   "every": 8
+   "every": 8,
+   "open": 1.76
   },
   "arrows12": {
    "kind": "volley",
@@ -174,8 +183,7 @@
     "arc": 150,
     "range": 4.2,
     "dmg": 16
-   },
-   "then": "slam"
+   }
   },
   "lanes": {
    "kind": "lanes",
@@ -196,16 +204,8 @@
    "wide": 1.5,
    "dmg": 18,
    "every": 9,
-   "spread": 0.4
-  },
-  "slam": {
-   "kind": "slam",
-   "near": 0,
-   "far": 8.0,
-   "wind": 1.1,
-   "radius": 4.0,
-   "dmg": 29,
-   "open": 2.46
+   "spread": 0.4,
+   "open": 2.11
   }
  },
  "arena": {
