@@ -583,3 +583,10 @@ end the play just before it, and hand the lore card over with
 
 ## Music
 A level gets its music by itself: calm by its `realm`, drums when it comes to a fight, more drums for the boss, the Om at every lamp. Only if a level needs something else, add its id to `levels` in `slice/music.json` (`calm`, `fight`, `boss`; `""` = silence, only the land is heard). While a great scene is played there is silence. Making or changing a piece: the skill `indian-music`.
+
+## A river with a sailing boat
+Example: `tools/levels/rework/river_sails.py` (The River of Sails). Everything on the river is placed by s (metres down it) and l (metres right of its middle): `river_way.py` in the recipe, `slice/river_way.gd` in the game. In the boat itself +x is LEFT, +z the bow.
+- `river_boat`: the boat with sail, rowers and passengers. Wind on the sail drives it, wind from the side pushes it sideways. `rocks` [s, l, r], `fast` [[from, to, speed]] rapids, `berths` where it can lie, `oars_at` + `oars_by` the gate one passes only by calling the rowers. Whoever falls in is fished out.
+- `river_gate`: a chain between stone drums, held down by the wheels in `by`. `hold` and `rise` seconds decide what haste can do; `eddy` and `back` push the boat away, so that speed alone does not carry it over.
+- `river_quay`: `quays` (masonry, also weirs) and `isles`. `river_fog`: `banks`; a wind clears it, but not through a sail. `river_mark`: a condition is met when the boat passes s.
+- Tests: `file=river_tests only=begin|chain|isle|weir|fog|lower|narrows|alone|rail|play`; `alone` = what must NOT work. Pictures: `only=shots "spots=60:sail,341:look"` with `--fixed-fps 20 --disable-render-loop`.

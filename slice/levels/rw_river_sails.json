@@ -1,0 +1,2890 @@
+{
+ "id": "rw_river_sails",
+ "name": "The River of Sails",
+ "kicker": "CHAPTER FOUR",
+ "chapter": 4,
+ "number": 0,
+ "intro": "The river tribes come down to the camp by boat. The oldest of the boats has no wind.",
+ "source": "Side story",
+ "goal": "Bring the boat down the river",
+ "seed": 405,
+ "mix": false,
+ "realm": "jungle",
+ "land_look": {
+  "water": "none",
+  "level": -1.2,
+  "bed": -4.6
+ },
+ "start": [
+  -29.97,
+  -1.74
+ ],
+ "land": {
+  "middle": [
+   57,
+   212
+  ],
+  "half": [
+   100,
+   256
+  ]
+ },
+ "sky": {
+  "time": "morning",
+  "weather": "clear",
+  "own": {
+   "mist": 0.12,
+   "warm": 0.12
+  },
+  "changes": [
+   {
+    "after": "fight_c",
+    "time": "day",
+    "weather": "clear"
+   },
+   {
+    "after": "narrows",
+    "time": "evening",
+    "weather": "clear"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "do": "river",
+   "wide": 23,
+   "deep": 3.4,
+   "way": [
+    [
+     -14,
+     -46
+    ],
+    [
+     -6,
+     -4
+    ],
+    [
+     0,
+     34
+    ],
+    [
+     20,
+     66
+    ],
+    [
+     52,
+     88
+    ],
+    [
+     78,
+     114,
+     120
+    ],
+    [
+     80,
+     152,
+     190
+    ],
+    [
+     60,
+     186,
+     150
+    ],
+    [
+     62,
+     224
+    ],
+    [
+     92,
+     254
+    ],
+    [
+     118,
+     286
+    ],
+    [
+     114,
+     326
+    ],
+    [
+     104,
+     354
+    ],
+    [
+     116,
+     394
+    ],
+    [
+     130,
+     440
+    ],
+    [
+     138,
+     480
+    ]
+   ]
+  }
+ ],
+ "mounts": [
+  {
+   "at": [
+    22.82,
+    -53.09
+   ],
+   "to": [
+    29.33,
+    -19.43
+   ],
+   "wide": 20,
+   "high": 16,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 0.9
+  },
+  {
+   "at": [
+    49.35,
+    -58.12
+   ],
+   "to": [
+    56.66,
+    -20.06
+   ],
+   "wide": 26,
+   "high": 28.0,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    27.36,
+    -19.07
+   ],
+   "to": [
+    32.54,
+    19.02
+   ],
+   "wide": 19,
+   "high": 22,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 0.7
+  },
+  {
+   "at": [
+    53.13,
+    -28.15
+   ],
+   "to": [
+    58.81,
+    12.87
+   ],
+   "wide": 26,
+   "high": 35.5,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    34.49,
+    18.58
+   ],
+   "to": [
+    44.4,
+    36.97
+   ],
+   "wide": 20,
+   "high": 15,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 1.2
+  },
+  {
+   "at": [
+    60.73,
+    12.0
+   ],
+   "to": [
+    65.96,
+    20.69
+   ],
+   "wide": 26,
+   "high": 26.75,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    45.18,
+    36.35
+   ],
+   "to": [
+    61.85,
+    48.34
+   ],
+   "wide": 20,
+   "high": 24,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 0.9
+  },
+  {
+   "at": [
+    65.45,
+    18.43
+   ],
+   "to": [
+    81.06,
+    28.47
+   ],
+   "wide": 26,
+   "high": 38.0,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    61.85,
+    48.34
+   ],
+   "to": [
+    103.37,
+    80.7
+   ],
+   "wide": 21,
+   "high": 18,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 0.7
+  },
+  {
+   "at": [
+    71.71,
+    22.8
+   ],
+   "to": [
+    130.94,
+    71.75
+   ],
+   "wide": 26,
+   "high": 30.5,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    102.61,
+    81.35
+   ],
+   "to": [
+    127.91,
+    149.75
+   ],
+   "wide": 20,
+   "high": 22,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 1.2
+  },
+  {
+   "at": [
+    117.0,
+    57.55
+   ],
+   "to": [
+    154.06,
+    161.56
+   ],
+   "wide": 26,
+   "high": 35.5,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    125.92,
+    149.51
+   ],
+   "to": [
+    100.96,
+    199.53
+   ],
+   "wide": 18,
+   "high": 27,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 0.9
+  },
+  {
+   "at": [
+    152.66,
+    144.88
+   ],
+   "to": [
+    123.75,
+    212.54
+   ],
+   "wide": 26,
+   "high": 41.75,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    102.62,
+    200.65
+   ],
+   "to": [
+    97.47,
+    206.4
+   ],
+   "wide": 20,
+   "high": 17,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 0.7
+  },
+  {
+   "at": [
+    125.95,
+    215.66
+   ],
+   "to": [
+    123.48,
+    201.97
+   ],
+   "wide": 26,
+   "high": 29.25,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    100.44,
+    205.97
+   ],
+   "to": [
+    105.98,
+    212.6
+   ],
+   "wide": 20,
+   "high": 24,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 1.2
+  },
+  {
+   "at": [
+    127.82,
+    202.3
+   ],
+   "to": [
+    126.94,
+    194.7
+   ],
+   "wide": 26,
+   "high": 38.0,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    100.96,
+    218.82
+   ],
+   "to": [
+    132.12,
+    248.44
+   ],
+   "wide": 18,
+   "high": 20,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 0.9
+  },
+  {
+   "at": [
+    114.87,
+    195.51
+   ],
+   "to": [
+    156.78,
+    235.67
+   ],
+   "wide": 26,
+   "high": 33.0,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    131.38,
+    249.11
+   ],
+   "to": [
+    149.77,
+    309.41
+   ],
+   "wide": 17,
+   "high": 26,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 0.7
+  },
+  {
+   "at": [
+    147.28,
+    226.64
+   ],
+   "to": [
+    175.48,
+    319.43
+   ],
+   "wide": 26,
+   "high": 40.5,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    152.75,
+    309.82
+   ],
+   "to": [
+    140.21,
+    353.48
+   ],
+   "wide": 19,
+   "high": 22,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 1.2
+  },
+  {
+   "at": [
+    180.32,
+    306.3
+   ],
+   "to": [
+    164.03,
+    366.27
+   ],
+   "wide": 26,
+   "high": 35.5,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    143.87,
+    355.1
+   ],
+   "to": [
+    142.87,
+    357.01
+   ],
+   "wide": 20,
+   "high": 28,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 0.9
+  },
+  {
+   "at": [
+    170.33,
+    362.15
+   ],
+   "to": [
+    168.92,
+    349.67
+   ],
+   "wide": 26,
+   "high": 43.0,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    140.0,
+    357.9
+   ],
+   "to": [
+    150.6,
+    385.76
+   ],
+   "wide": 17,
+   "high": 34,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 0.7
+  },
+  {
+   "at": [
+    165.88,
+    350.4
+   ],
+   "to": [
+    177.57,
+    381.53
+   ],
+   "wide": 26,
+   "high": 50.5,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    144.88,
+    387.57
+   ],
+   "to": [
+    152.83,
+    412.47
+   ],
+   "wide": 17,
+   "high": 38,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 1.2
+  },
+  {
+   "at": [
+    169.12,
+    374.61
+   ],
+   "to": [
+    179.92,
+    408.69
+   ],
+   "wide": 26,
+   "high": 55.5,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    159.51,
+    410.39
+   ],
+   "to": [
+    169.52,
+    450.18
+   ],
+   "wide": 20,
+   "high": 24,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 0.9
+  },
+  {
+   "at": [
+    183.98,
+    398.2
+   ],
+   "to": [
+    196.83,
+    449.29
+   ],
+   "wide": 26,
+   "high": 38.0,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    -64.57,
+    -36.26
+   ],
+   "to": [
+    -59.61,
+    -10.77
+   ],
+   "wide": 20,
+   "high": 14,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 0.7
+  },
+  {
+   "at": [
+    -63.54,
+    -10.02
+   ],
+   "to": [
+    -58.41,
+    26.46
+   ],
+   "wide": 20,
+   "high": 17,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 0.9
+  },
+  {
+   "at": [
+    -41.56,
+    24.2
+   ],
+   "to": [
+    -21.43,
+    75.64
+   ],
+   "wide": 20,
+   "high": 20,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 1.2
+  },
+  {
+   "at": [
+    -68.97,
+    22.2
+   ],
+   "to": [
+    -39.94,
+    96.24
+   ],
+   "wide": 26,
+   "high": 33.0,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    -18.95,
+    73.96
+   ],
+   "to": [
+    20.51,
+    109.45
+   ],
+   "wide": 19,
+   "high": 15,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 0.9
+  },
+  {
+   "at": [
+    -44.85,
+    83.63
+   ],
+   "to": [
+    9.52,
+    134.29
+   ],
+   "wide": 26,
+   "high": 26.75,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    18.99,
+    112.03
+   ],
+   "to": [
+    41.96,
+    130.84
+   ],
+   "wide": 20,
+   "high": 23,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 0.7
+  },
+  {
+   "at": [
+    1.52,
+    133.13
+   ],
+   "to": [
+    21.71,
+    149.06
+   ],
+   "wide": 26,
+   "high": 36.75,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    43.39,
+    129.44
+   ],
+   "to": [
+    38.8,
+    134.07
+   ],
+   "wide": 19,
+   "high": 17,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 1.2
+  },
+  {
+   "at": [
+    23.91,
+    147.86
+   ],
+   "to": [
+    10.81,
+    135.28
+   ],
+   "wide": 26,
+   "high": 29.25,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    40.8,
+    133.98
+   ],
+   "to": [
+    37.12,
+    139.64
+   ],
+   "wide": 18,
+   "high": 21,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 0.9
+  },
+  {
+   "at": [
+    14.9,
+    135.34
+   ],
+   "to": [
+    14.04,
+    126.22
+   ],
+   "wide": 26,
+   "high": 34.25,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    35.51,
+    138.44
+   ],
+   "to": [
+    18.5,
+    202.02
+   ],
+   "wide": 19,
+   "high": 25,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 0.7
+  },
+  {
+   "at": [
+    13.9,
+    121.57
+   ],
+   "to": [
+    -7.64,
+    209.64
+   ],
+   "wide": 26,
+   "high": 39.25,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    14.5,
+    202.01
+   ],
+   "to": [
+    52.28,
+    272.57
+   ],
+   "wide": 20,
+   "high": 18,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 1.2
+  },
+  {
+   "at": [
+    -12.93,
+    194.07
+   ],
+   "to": [
+    38.48,
+    296.22
+   ],
+   "wide": 26,
+   "high": 30.5,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    57.95,
+    265.59
+   ],
+   "to": [
+    82.66,
+    289.29
+   ],
+   "wide": 17,
+   "high": 25,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 0.9
+  },
+  {
+   "at": [
+    36.91,
+    283.14
+   ],
+   "to": [
+    64.68,
+    309.54
+   ],
+   "wide": 26,
+   "high": 39.25,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    81.94,
+    289.99
+   ],
+   "to": [
+    86.66,
+    298.33
+   ],
+   "wide": 17,
+   "high": 19,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 0.7
+  },
+  {
+   "at": [
+    60.5,
+    306.73
+   ],
+   "to": [
+    59.65,
+    296.83
+   ],
+   "wide": 26,
+   "high": 31.75,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    85.67,
+    298.24
+   ],
+   "to": [
+    78.9,
+    324.07
+   ],
+   "wide": 18,
+   "high": 27,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 1.2
+  },
+  {
+   "at": [
+    58.79,
+    296.18
+   ],
+   "to": [
+    52.25,
+    317.44
+   ],
+   "wide": 26,
+   "high": 41.75,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    74.33,
+    322.03
+   ],
+   "to": [
+    70.31,
+    382.79
+   ],
+   "wide": 20,
+   "high": 22,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 0.9
+  },
+  {
+   "at": [
+    50.74,
+    308.73
+   ],
+   "to": [
+    47.06,
+    397.74
+   ],
+   "wide": 26,
+   "high": 35.5,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    77.88,
+    380.21
+   ],
+   "to": [
+    88.24,
+    407.5
+   ],
+   "wide": 17,
+   "high": 36,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 0.7
+  },
+  {
+   "at": [
+    50.09,
+    381.79
+   ],
+   "to": [
+    63.75,
+    419.61
+   ],
+   "wide": 26,
+   "high": 53.0,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    89.2,
+    407.21
+   ],
+   "to": [
+    95.93,
+    428.2
+   ],
+   "wide": 16,
+   "high": 38,
+   "flat": 4,
+   "step": 7,
+   "slick": true,
+   "rough": 1.2
+  },
+  {
+   "at": [
+    62.44,
+    412.03
+   ],
+   "to": [
+    71.25,
+    439.77
+   ],
+   "wide": 26,
+   "high": 55.5,
+   "flat": 4,
+   "step": 0,
+   "slick": true,
+   "rough": 1.3
+  },
+  {
+   "at": [
+    71.13,
+    436.02
+   ],
+   "to": [
+    79.71,
+    470.37
+   ],
+   "wide": 20,
+   "high": 20,
+   "flat": 4,
+   "step": 6,
+   "slick": true,
+   "rough": 0.9
+  }
+ ],
+ "trail": [
+  [
+   -30.95,
+   -1.57,
+   -17.66,
+   -0.96,
+   2.4
+  ],
+  [
+   118.0,
+   441.5,
+   102.93,
+   447.16,
+   2.6
+  ]
+ ],
+ "boulders": [
+  [
+   84.8,
+   254.14,
+   4.369999999999999
+  ],
+  [
+   102.82,
+   258.46,
+   4.56
+  ],
+  [
+   107.26,
+   276.05,
+   4.56
+  ],
+  [
+   123.83,
+   283.24,
+   4.18
+  ],
+  [
+   125.51,
+   306.02,
+   3.8
+  ],
+  [
+   109.36,
+   317.24,
+   3.9899999999999998
+  ]
+ ],
+ "plants": [
+  {
+   "mix": "jungle",
+   "all": true,
+   "thick": 80
+  },
+  {
+   "mix": "river",
+   "wide": 9,
+   "thick": 85,
+   "way": [
+    [
+     2.95,
+     -45.21
+    ],
+    [
+     5.25,
+     -33.46
+    ],
+    [
+     7.55,
+     -21.6
+    ],
+    [
+     9.78,
+     -9.52
+    ],
+    [
+     11.6,
+     3.43
+    ],
+    [
+     12.74,
+     15.15
+    ],
+    [
+     14.36,
+     24.7
+    ],
+    [
+     17.56,
+     33.24
+    ],
+    [
+     22.3,
+     42.02
+    ],
+    [
+     28.05,
+     50.15
+    ],
+    [
+     34.1,
+     56.63
+    ],
+    [
+     41.83,
+     62.03
+    ],
+    [
+     52.31,
+     68.28
+    ],
+    [
+     63.64,
+     76.15
+    ],
+    [
+     73.53,
+     83.57
+    ],
+    [
+     84.58,
+     92.88
+    ],
+    [
+     95.54,
+     106.94
+    ],
+    [
+     102.67,
+     123.13
+    ],
+    [
+     106.45,
+     139.12
+    ],
+    [
+     106.46,
+     155.99
+    ],
+    [
+     98.46,
+     175.15
+    ],
+    [
+     88.71,
+     185.89
+    ],
+    [
+     82.88,
+     190.65
+    ],
+    [
+     79.96,
+     195.09
+    ],
+    [
+     77.5,
+     203.6
+    ],
+    [
+     76.59,
+     212.26
+    ],
+    [
+     77.63,
+     218.92
+    ],
+    [
+     82.33,
+     224.52
+    ],
+    [
+     90.91,
+     231.27
+    ],
+    [
+     101.34,
+     239.94
+    ],
+    [
+     109.78,
+     248.63
+    ],
+    [
+     118.68,
+     257.49
+    ],
+    [
+     128.18,
+     269.26
+    ],
+    [
+     134.94,
+     286.06
+    ],
+    [
+     135.49,
+     302.48
+    ],
+    [
+     133.27,
+     316.34
+    ],
+    [
+     130.27,
+     328.91
+    ],
+    [
+     125.45,
+     342.5
+    ],
+    [
+     121.29,
+     351.99
+    ],
+    [
+     120.48,
+     357.49
+    ],
+    [
+     122.36,
+     365.02
+    ],
+    [
+     126.45,
+     375.12
+    ],
+    [
+     131.21,
+     387.39
+    ],
+    [
+     134.88,
+     399.08
+    ],
+    [
+     138.56,
+     410.5
+    ],
+    [
+     142.23,
+     422.28
+    ],
+    [
+     145.63,
+     434.49
+    ],
+    [
+     148.46,
+     446.87
+    ]
+   ]
+  },
+  {
+   "mix": "river",
+   "wide": 9,
+   "thick": 85,
+   "way": [
+    [
+     -29.45,
+     -38.94
+    ],
+    [
+     -27.14,
+     -27.12
+    ],
+    [
+     -24.87,
+     -15.43
+    ],
+    [
+     -22.74,
+     -3.9
+    ],
+    [
+     -21.21,
+     6.9
+    ],
+    [
+     -20.03,
+     19.07
+    ],
+    [
+     -17.54,
+     33.14
+    ],
+    [
+     -12.4,
+     47.07
+    ],
+    [
+     -5.75,
+     59.4
+    ],
+    [
+     2.35,
+     70.86
+    ],
+    [
+     12.77,
+     81.77
+    ],
+    [
+     24.79,
+     89.98
+    ],
+    [
+     34.96,
+     95.93
+    ],
+    [
+     43.07,
+     102.09
+    ],
+    [
+     51.92,
+     109.67
+    ],
+    [
+     58.56,
+     116.55
+    ],
+    [
+     60.98,
+     122.27
+    ],
+    [
+     60.0,
+     129.2
+    ],
+    [
+     57.3,
+     137.16
+    ],
+    [
+     54.41,
+     144.09
+    ],
+    [
+     53.28,
+     146.94
+    ],
+    [
+     48.69,
+     155.44
+    ],
+    [
+     41.16,
+     170.57
+    ],
+    [
+     37.76,
+     189.16
+    ],
+    [
+     38.87,
+     204.58
+    ],
+    [
+     42.48,
+     219.74
+    ],
+    [
+     49.68,
+     235.5
+    ],
+    [
+     60.59,
+     248.02
+    ],
+    [
+     70.51,
+     256.54
+    ],
+    [
+     78.29,
+     263.51
+    ],
+    [
+     86.53,
+     272.05
+    ],
+    [
+     94.65,
+     280.11
+    ],
+    [
+     100.3,
+     286.92
+    ],
+    [
+     102.51,
+     292.19
+    ],
+    [
+     102.61,
+     299.68
+    ],
+    [
+     100.99,
+     309.51
+    ],
+    [
+     98.42,
+     320.28
+    ],
+    [
+     95.22,
+     329.26
+    ],
+    [
+     89.9,
+     341.81
+    ],
+    [
+     87.57,
+     359.9
+    ],
+    [
+     91.13,
+     375.68
+    ],
+    [
+     95.99,
+     387.84
+    ],
+    [
+     99.94,
+     397.93
+    ],
+    [
+     103.45,
+     409.14
+    ],
+    [
+     107.13,
+     420.56
+    ],
+    [
+     110.61,
+     431.69
+    ],
+    [
+     113.64,
+     442.61
+    ],
+    [
+     116.16,
+     453.62
+    ]
+   ]
+  },
+  {
+   "mix": "open",
+   "wide": 15,
+   "thick": 60,
+   "way": [
+    [
+     -29.18,
+     -8.62
+    ],
+    [
+     -26.68,
+     7.48
+    ]
+   ]
+  },
+  {
+   "mix": "open",
+   "wide": 16,
+   "thick": 60,
+   "way": [
+    [
+     104.91,
+     435.34
+    ],
+    [
+     109.41,
+     453.12
+    ]
+   ]
+  }
+ ],
+ "trees": [
+  [
+   "k_banyan",
+   -32.49,
+   -9.99,
+   11
+  ],
+  [
+   "k_peepal",
+   94.35,
+   169.13,
+   8.5
+  ],
+  [
+   "k_palm",
+   96.77,
+   157.37,
+   8
+  ]
+ ],
+ "gift": "vayu",
+ "grown": {
+  "vayu": 1
+ },
+ "extras": [
+  {
+   "do": "wind",
+   "id": "wind"
+  },
+  {
+   "do": "river_quay",
+   "id": "quays",
+   "quays": [
+    {
+     "s": 160,
+     "l": [
+      -16.55545911988026,
+      -5.0
+     ],
+     "half": 2.6,
+     "y": 0.0,
+     "posts": false
+    },
+    {
+     "s": 160,
+     "l": [
+      5.0,
+      16.55545911988026
+     ],
+     "half": 2.6,
+     "y": 0.0,
+     "posts": false
+    },
+    {
+     "s": 318,
+     "l": [
+      -19.148585566757752,
+      -5.0
+     ],
+     "half": 4.6,
+     "y": 0.0,
+     "posts": false
+    },
+    {
+     "s": 318,
+     "l": [
+      5.0,
+      19.148585566757752
+     ],
+     "half": 4.6,
+     "y": 0.0,
+     "posts": false
+    },
+    {
+     "s": 466,
+     "l": [
+      -19.5,
+      -5.0
+     ],
+     "half": 4.4,
+     "y": 0.0,
+     "posts": false
+    },
+    {
+     "s": 466,
+     "l": [
+      5.0,
+      19.5
+     ],
+     "half": 4.4,
+     "y": 0.0,
+     "posts": false
+    },
+    {
+     "s": 520,
+     "l": [
+      -15.5,
+      -5.0
+     ],
+     "half": 2.6,
+     "y": 0.0,
+     "posts": false
+    },
+    {
+     "s": 520,
+     "l": [
+      5.0,
+      15.5
+     ],
+     "half": 2.6,
+     "y": 0.0,
+     "posts": false
+    },
+    {
+     "s": 44,
+     "l": [
+      8.0,
+      17
+     ],
+     "half": 9,
+     "y": 0.0,
+     "posts": true
+    },
+    {
+     "s": 556,
+     "l": [
+      8.0,
+      17
+     ],
+     "half": 9,
+     "y": 0.0,
+     "posts": true
+    },
+    {
+     "s": 238,
+     "l": [
+      -11.6,
+      -9.3
+     ],
+     "half": 3.2,
+     "y": -0.1
+    },
+    {
+     "s": 147,
+     "l": [
+      -15.1,
+      -11.299999999999999
+     ],
+     "half": 1.9,
+     "y": 0.1
+    },
+    {
+     "s": 303,
+     "l": [
+      -15.5,
+      -11.7
+     ],
+     "half": 1.9,
+     "y": 0.1
+    },
+    {
+     "s": 300,
+     "l": [
+      11.7,
+      15.5
+     ],
+     "half": 1.9,
+     "y": 0.1
+    },
+    {
+     "s": 464.2,
+     "l": [
+      -11.5,
+      -7.699999999999999
+     ],
+     "half": 1.9,
+     "y": 0.1
+    },
+    {
+     "s": 495,
+     "l": [
+      -14.9,
+      -11.1
+     ],
+     "half": 1.9,
+     "y": 0.1
+    }
+   ],
+   "isles": [
+    {
+     "s": 239,
+     "l": -16.6,
+     "r": 7.4,
+     "y": 0.1
+    }
+   ]
+  },
+  {
+   "do": "wind_wheel",
+   "id": "wheel_a",
+   "at": [
+    49.72,
+    70.35
+   ],
+   "yaw": -18.9
+  },
+  {
+   "do": "wind_wheel",
+   "id": "wheel_c1",
+   "at": [
+    72.68,
+    212.35
+   ],
+   "yaw": -58.2
+  },
+  {
+   "do": "wind_wheel",
+   "id": "wheel_c2",
+   "at": [
+    45.38,
+    214.03
+   ],
+   "yaw": 68.9
+  },
+  {
+   "do": "wind_wheel",
+   "id": "wheel_e",
+   "at": [
+    113.88,
+    352.78
+   ],
+   "yaw": -161.3,
+   "heavy": true
+  },
+  {
+   "do": "wind_wheel",
+   "id": "wheel_f",
+   "at": [
+    122.82,
+    375.55
+   ],
+   "yaw": -42.5,
+   "heavy": true,
+   "r": 3.2,
+   "up": 6.2
+  },
+  {
+   "do": "river_gate",
+   "id": "gate_a",
+   "s": 160,
+   "by": [
+    "wheel_a"
+   ],
+   "hold": 5.0,
+   "opens": [
+    "first_chain"
+   ]
+  },
+  {
+   "do": "river_gate",
+   "id": "gate_c",
+   "s": 318,
+   "by": [
+    "wheel_c1",
+    "wheel_c2"
+   ],
+   "hold": 4.0,
+   "needs": [
+    "done:fight_c"
+   ],
+   "opens": [
+    "two_mills"
+   ]
+  },
+  {
+   "do": "river_gate",
+   "id": "gate_e",
+   "s": 466,
+   "by": [
+    "wheel_e"
+   ],
+   "hold": 0.3,
+   "sink": 1.4,
+   "rise": 1.0,
+   "eddy": 7.0,
+   "needs": [
+    "done:fight_e"
+   ],
+   "opens": [
+    "one_line"
+   ]
+  },
+  {
+   "do": "river_gate",
+   "id": "gate_f",
+   "s": 520,
+   "by": [
+    "wheel_f"
+   ],
+   "hold": 0.2,
+   "sink": 3.6,
+   "rise": 1.0,
+   "eddy": 9.0,
+   "back": 1.2,
+   "opens": [
+    "narrows"
+   ]
+  },
+  {
+   "do": "river_fog",
+   "id": "fog",
+   "banks": [
+    [
+     336,
+     400
+    ]
+   ]
+  },
+  {
+   "do": "river_boat",
+   "id": "boat",
+   "s": 44,
+   "l": 4.6,
+   "ends": 556,
+   "end_l": 4.6,
+   "sets_out": [
+    "said:grandmother"
+   ],
+   "rocks": [
+    [
+     350,
+     5.2,
+     2.3
+    ],
+    [
+     366,
+     -4.6,
+     2.4
+    ],
+    [
+     382,
+     4.4,
+     2.4
+    ],
+    [
+     396,
+     -6.4,
+     2.2
+    ],
+    [
+     416,
+     -7.0,
+     2.0
+    ],
+    [
+     430,
+     6.6,
+     2.1
+    ],
+    [
+     239,
+     -16.6,
+     7.6
+    ]
+   ],
+   "berths": [
+    {
+     "s": 238,
+     "l": -6.1
+    }
+   ],
+   "fast": [
+    [
+     408,
+     440,
+     5.6
+    ]
+   ],
+   "speaks": "vayu",
+   "moored": [
+    [
+     557,
+     -7.6,
+     1
+    ],
+    [
+     575,
+     4.4,
+     -1
+    ]
+   ],
+   "oars_at": 520,
+   "oars_by": "wheel_f",
+   "opens": [
+    "landing"
+   ],
+   "call": [
+    [
+     "angada",
+     "Everybody who can hold an oar, please! I can't do this one alone!",
+     4.97
+    ]
+   ]
+  },
+  {
+   "do": "wind_speaks",
+   "id": "vayu",
+   "at": [
+    -10.35,
+    -2.08
+   ],
+   "r": 14,
+   "when": [
+    "extra:open_water"
+   ],
+   "gives": false,
+   "step": 2,
+   "opens": [
+    "wind_given"
+   ],
+   "lines": [
+    [
+     "hand",
+     "",
+     0
+    ],
+    [
+     "vayu",
+     "Gently. There are people in it.",
+     2.998
+    ]
+   ]
+  },
+  {
+   "do": "river_mark",
+   "id": "aboard",
+   "s": 45.5,
+   "opens": [
+    "get_in"
+   ]
+  },
+  {
+   "do": "river_mark",
+   "id": "open_water",
+   "s": 62
+  },
+  {
+   "do": "river_mark",
+   "id": "past_fog",
+   "s": 406,
+   "opens": [
+    "fog_"
+   ]
+  },
+  {
+   "do": "old_oar",
+   "id": "oar",
+   "at": [
+    91.15,
+    159.73
+   ],
+   "yaw": 60,
+   "lines": [
+    [
+     "boatwoman",
+     "He'd have liked you. He didn't talk much either.",
+     3.984
+    ]
+   ]
+  },
+  {
+   "do": "overheard",
+   "id": "small",
+   "says": [
+    {
+     "when": [
+      "extra:gate_a"
+     ],
+     "lines": [
+      [
+       "boatwoman",
+       "You're good. You're also the only one on this boat who's sweating. Have you noticed?",
+       6.072
+      ],
+      [
+       "angada",
+       "It has to be done.",
+       2.6
+      ],
+      [
+       "boatwoman",
+       "There are eleven people behind you who know how to row. You haven't asked one of them.",
+       6.188000000000001
+      ]
+     ]
+    },
+    {
+     "at": [
+      93.44,
+      163.53
+     ],
+     "r": 8.5,
+     "lines": [
+      [
+       "boatwoman",
+       "That's my husband's. He rowed this river for fifty years, and he always stopped here to eat.",
+       6.5360000000000005
+      ]
+     ]
+    },
+    {
+     "when": [
+      "extra:open_water",
+      "!extra:gate_a"
+     ],
+     "at": [
+      46.17,
+      83.72
+     ],
+     "r": 14,
+     "stuck": 45,
+     "lines": [
+      [
+       "boatwoman",
+       "It won't wait for us, and we're slow.",
+       3.346
+      ]
+     ]
+    },
+    {
+     "when": [
+      "done:fight_c",
+      "!extra:gate_c"
+     ],
+     "at": [
+      60.83,
+      220.83
+     ],
+     "r": 14,
+     "stuck": 60,
+     "lines": [
+      [
+       "boatwoman",
+       "It won't wait for us, and we're slow.",
+       3.346
+      ]
+     ]
+    },
+    {
+     "when": [
+      "extra:gate_c",
+      "!extra:past_fog"
+     ],
+     "at": [
+      80.71,
+      243.91
+     ],
+     "r": 12,
+     "stuck": 4,
+     "lines": [
+      [
+       "boatwoman",
+       "I know there are rocks here. I'd just like to see them.",
+       4.39
+      ]
+     ]
+    },
+    {
+     "when": [
+      "done:fight_e",
+      "!extra:gate_e"
+     ],
+     "at": [
+      108.25,
+      340.42
+     ],
+     "r": 14,
+     "stuck": 40,
+     "lines": [
+      [
+       "boatwoman",
+       "Look at that. The mill's standing right behind our sail.",
+       4.448
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "views": [],
+ "lamps": [
+  {
+   "id": "stage",
+   "name": "The Landing",
+   "at": [
+    -21.1,
+    -6.13
+   ],
+   "wake": [
+    -19.29,
+    -4.5
+   ]
+  },
+  {
+   "id": "weir",
+   "name": "The Old Weir",
+   "at": [
+    52.4,
+    239.12
+   ],
+   "wake": [
+    54.01,
+    236.23
+   ]
+  },
+  {
+   "id": "camp",
+   "name": "The Camp on the River",
+   "at": [
+    116.9,
+    447.62
+   ],
+   "wake": [
+    117.94,
+    445.43
+   ]
+  }
+ ],
+ "folk": [
+  {
+   "at": [
+    111.75,
+    449.75
+   ],
+   "yaw": 132,
+   "look": "runner",
+   "tint": "e8c070",
+   "clip": "Idle"
+  },
+  {
+   "at": [
+    109.24,
+    445.61
+   ],
+   "yaw": 119,
+   "look": "runner",
+   "tint": "b0563c",
+   "clip": "Idle_Talking"
+  },
+  {
+   "at": [
+    106.65,
+    441.57
+   ],
+   "yaw": 107,
+   "look": "chapala",
+   "tint": "8a7060",
+   "clip": "Sitting_Idle"
+  },
+  {
+   "at": [
+    103.98,
+    437.55
+   ],
+   "yaw": 97,
+   "look": "runner",
+   "tint": "f0e6d6",
+   "clip": "Idle"
+  },
+  {
+   "at": [
+    105.29,
+    448.43
+   ],
+   "yaw": 121,
+   "look": "chapala",
+   "tint": "c87850",
+   "clip": "Idle_Talking"
+  },
+  {
+   "at": [
+    102.76,
+    444.45
+   ],
+   "yaw": 111,
+   "look": "runner",
+   "tint": "5c4a40",
+   "clip": "Sitting_Idle"
+  },
+  {
+   "at": [
+    108.82,
+    438.11
+   ],
+   "yaw": 100,
+   "look": "runner",
+   "tint": "e8c070",
+   "clip": "Idle"
+  },
+  {
+   "at": [
+    110.08,
+    449.18
+   ],
+   "yaw": 128,
+   "look": "runner",
+   "tint": "b0563c",
+   "clip": "Idle_Talking"
+  },
+  {
+   "at": [
+    107.56,
+    445.09
+   ],
+   "yaw": 116,
+   "look": "chapala",
+   "tint": "8a7060",
+   "clip": "Sitting_Idle"
+  },
+  {
+   "at": [
+    104.97,
+    441.07
+   ],
+   "yaw": 105,
+   "look": "runner",
+   "tint": "f0e6d6",
+   "clip": "Idle"
+  },
+  {
+   "at": [
+    102.29,
+    437.07
+   ],
+   "yaw": 95,
+   "look": "chapala",
+   "tint": "c87850",
+   "clip": "Idle_Talking"
+  },
+  {
+   "at": [
+    103.62,
+    447.9
+   ],
+   "yaw": 118,
+   "look": "runner",
+   "tint": "5c4a40",
+   "clip": "Sitting_Idle"
+  }
+ ],
+ "litter": [
+  [
+   "fire",
+   105.69,
+   439.93,
+   0
+  ],
+  [
+   "fire",
+   106.09,
+   451.96,
+   70
+  ],
+  [
+   "meal",
+   106.16,
+   438.27,
+   40
+  ],
+  [
+   "meal",
+   107.58,
+   453.14,
+   200
+  ],
+  [
+   "drum",
+   107.06,
+   449.87,
+   30
+  ],
+  [
+   "sack",
+   111.71,
+   435.83,
+   20
+  ],
+  [
+   "sack",
+   111.09,
+   436.6,
+   80
+  ],
+  [
+   "jar",
+   110.45,
+   435.8,
+   0
+  ],
+  [
+   "rope",
+   121.22,
+   443.66,
+   0
+  ],
+  [
+   "rope",
+   119.61,
+   436.61,
+   50
+  ],
+  [
+   "sack",
+   114.31,
+   449.75,
+   0
+  ],
+  [
+   "jar",
+   115.19,
+   450.04,
+   0
+  ],
+  [
+   "jar",
+   115.13,
+   449.28,
+   0
+  ],
+  [
+   "post",
+   122.73,
+   447.08,
+   0
+  ],
+  [
+   "post",
+   119.49,
+   434.33,
+   0
+  ],
+  [
+   "rope",
+   -15.81,
+   -6.08,
+   0
+  ],
+  [
+   "sack",
+   -21.43,
+   5.8,
+   30
+  ],
+  [
+   "sack",
+   -20.59,
+   6.08,
+   100
+  ],
+  [
+   "jar",
+   -21.87,
+   5.39,
+   0
+  ]
+ ],
+ "animals": [
+  {
+   "kind": "elephant",
+   "at": [
+    25.77,
+    43.7
+   ]
+  },
+  {
+   "kind": "kite",
+   "at": [
+    28.24,
+    72.79
+   ],
+   "up": -1
+  },
+  {
+   "kind": "kite",
+   "at": [
+    97.92,
+    356.74
+   ],
+   "up": -1
+  },
+  {
+   "kind": "peacock",
+   "at": [
+    104.65,
+    122.85
+   ]
+  },
+  {
+   "kind": "chital",
+   "at": [
+    42.56,
+    160.34
+   ]
+  },
+  {
+   "kind": "chital",
+   "at": [
+    38.5,
+    165.29
+   ]
+  },
+  {
+   "kind": "macaque",
+   "at": [
+    -14.21,
+    47.91
+   ]
+  }
+ ],
+ "buildings": [
+  [
+   "hut",
+   99.15,
+   437.02,
+   1.45,
+   0.9
+  ],
+  [
+   "hut",
+   98.83,
+   447.27,
+   1.85,
+   0.95
+  ],
+  [
+   "hut",
+   101.97,
+   456.58,
+   2.22,
+   0.85
+  ],
+  [
+   "hill_shrine",
+   93.6,
+   164.6,
+   1.2,
+   0.55
+  ],
+  [
+   "mandapa_ruin",
+   6.05,
+   85.2,
+   2.6,
+   0.7
+  ],
+  [
+   "lamp_tower",
+   -24.45,
+   15.2,
+   0.6,
+   0.9
+  ],
+  [
+   "shrine_carved",
+   54.41,
+   128.97,
+   2.0,
+   0.9
+  ],
+  [
+   "pillar_carved",
+   80.0,
+   197.91,
+   0.4,
+   1.0
+  ],
+  [
+   "pillar_carved",
+   79.65,
+   202.84,
+   0.4,
+   0.8
+  ],
+  [
+   "elephant_stone",
+   90.83,
+   331.62,
+   4.0,
+   0.9
+  ],
+  [
+   "lamp_tower",
+   106.22,
+   431.01,
+   0.6,
+   1.0
+  ]
+ ],
+ "tasks": [
+  {
+   "type": "talk",
+   "id": "t_boat",
+   "title": "The Grandmother's Boat",
+   "goal": "Speak with the boatwoman",
+   "area": [
+    -16.67,
+    -1.11,
+    7
+   ],
+   "main": true,
+   "say": "grandmother"
+  },
+  {
+   "type": "solve",
+   "id": "get_in",
+   "title": "The Grandmother's Boat",
+   "goal": "Get in the boat",
+   "area": [
+    -10.74,
+    -2.02,
+    6
+   ],
+   "entry": [
+    -17.66,
+    -0.96
+   ],
+   "main": true,
+   "after": "t_boat"
+  },
+  {
+   "type": "solve",
+   "id": "wind_given",
+   "title": "Vayu",
+   "goal": "Hold out your hand to the wind",
+   "area": [
+    -3.86,
+    15.12,
+    9
+   ],
+   "entry": [
+    -17.66,
+    -0.96
+   ],
+   "main": true,
+   "after": "get_in"
+  },
+  {
+   "type": "solve",
+   "id": "first_chain",
+   "title": "The Chain",
+   "goal": "Get the boat past the chain",
+   "area": [
+    53.36,
+    89.12,
+    12
+   ],
+   "entry": [
+    48.39,
+    95.39
+   ],
+   "main": true,
+   "after": "wind_given"
+  },
+  {
+   "type": "fight",
+   "id": "fight_c",
+   "title": "The Old Weir",
+   "goal": "Drive the rakshasas off the old weir",
+   "area": [
+    63.65,
+    227.21,
+    18
+   ],
+   "entry": [
+    57.31,
+    233.97
+   ],
+   "main": true,
+   "after": "first_chain",
+   "guards": [
+    {
+     "kind": "shield",
+     "at": [
+      70.93,
+      223.75
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      75.22,
+      222.87
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      55.64,
+      236.77
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      56.67,
+      232.1
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      56.46,
+      235.36
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      53.19,
+      236.79
+     ]
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "two_mills",
+   "title": "Two Mills",
+   "goal": "Get the boat past the old weir",
+   "area": [
+    64.74,
+    228.89,
+    12
+   ],
+   "entry": [
+    57.31,
+    233.97
+   ],
+   "main": true,
+   "after": "fight_c"
+  },
+  {
+   "type": "solve",
+   "id": "fog_",
+   "title": "The Fog",
+   "goal": "Find a way through the fog",
+   "area": [
+    83.83,
+    246.42,
+    12
+   ],
+   "entry": [
+    57.31,
+    233.97
+   ],
+   "main": true,
+   "after": "two_mills"
+  },
+  {
+   "type": "fight",
+   "id": "fight_e",
+   "title": "The Lower Weir",
+   "goal": "Drive the rakshasas off the lower weir",
+   "area": [
+    104.5,
+    350.74,
+    18
+   ],
+   "entry": [
+    95.22,
+    351.52
+   ],
+   "main": true,
+   "after": "fog_",
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      95.22,
+      351.52
+     ],
+     "health": 1.5
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      91.86,
+      350.35
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      97.51,
+      349.96
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      116.94,
+      355.51
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      90.03,
+      353.09
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      92.98,
+      354.01
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      116.64,
+      353.79
+     ]
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "one_line",
+   "title": "One Wind",
+   "goal": "Get the boat past the lower weir",
+   "area": [
+    104.15,
+    352.71,
+    12
+   ],
+   "entry": [
+    95.22,
+    351.52
+   ],
+   "main": true,
+   "after": "fight_e"
+  },
+  {
+   "type": "solve",
+   "id": "narrows",
+   "title": "The Last Narrows",
+   "goal": "Get the boat through the last narrows",
+   "area": [
+    119.16,
+    404.11,
+    14
+   ],
+   "entry": [
+    110.97,
+    406.73
+   ],
+   "main": true,
+   "after": "one_line"
+  },
+  {
+   "type": "solve",
+   "id": "landing",
+   "title": "The Camp",
+   "goal": "Bring the boat to the landing",
+   "area": [
+    125.76,
+    439.53,
+    12
+   ],
+   "entry": [
+    118.0,
+    441.5
+   ],
+   "main": true,
+   "after": "narrows"
+  },
+  {
+   "type": "talk",
+   "id": "t_end",
+   "title": "The Camp",
+   "goal": "Speak with the boatwoman",
+   "area": [
+    123.82,
+    440.02,
+    12
+   ],
+   "main": true,
+   "after": "landing",
+   "say": "landed"
+  }
+ ],
+ "ending": {
+  "title": "THE RIVER OF SAILS",
+  "text": "",
+  "page": "The River of Sails",
+  "says": ""
+ },
+ "format": 1,
+ "story": "rw_river_sails"
+}

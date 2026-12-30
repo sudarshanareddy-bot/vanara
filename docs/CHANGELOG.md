@@ -2,6 +2,19 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: chapter 4, The River of Sails
+- LEVEL `rw_river_sails` (recipe `tools/levels/rework/river_sails.py`): one sails the grandmother's boat down a gorge to the camp. Vayu's second step is given on the water. Chain and mill, an island with an old oar, two mills at once, fog, one wind for mill and sail, and a last gate that wind alone cannot pass: he has to ask the people behind him to row.
+- PARTS: `river_boat`, `river_gate`, `river_quay`, `river_fog`, `river_mark`, `old_oar`; `river_way.gd`, `river_hull.gd`, `boat_folk.gd`. How: MAKING-LEVELS.md, "A river with a sailing boat".
+- My choices: numbers of boat and wind; two fights on the weirs; the boat cannot sink.
+- Checks: `-- --slice-tests part=own level=rw_river_sails file=river_tests`, `tools/check.sh plan shut floating` with the level.
+
+## Not in a build yet, 30 December: chapter 4, Vayu's wind and The March of the Bears
+- WIND in three steps (`extras/wind.gd`, first among a level's extras): gust; held on, a steady wind; let go, a whirlwind that stays 12 s. `extras/wind_speaks.gd`: the god's gift without altar, leaves and a voice, he opens his hand.
+- PARTS that wind moves: `wind_wheel`, `windfall` (leaning pine, trunk on a rope), `drawbridge`; `chasm` cuts a gorge ("back": who falls in stands on the edge again); `bears` are too heavy to fly, wait before each gap, cross one by one; `overheard` small lines; `carved` stone, wood, bronze, cloth.
+- LEVEL `rw_march` (recipe `tools/levels/rework/march.py`): snare wood from the treetops, cages, three gaps to be bridged for the bears, ambush in the pass, the forgotten guard (small stair), fires at night. Not yet staged: Rama and Sugriva at the start.
+- Checks: `-- --slice-tests part=own level=rw_march file=march_tests` (plays all of it), `level=rw_test_wind file=wind_tests`, `tools/check.sh shut:rw_march floating:rw_march`.
+- Mended on the way: a "behind" camera area pulled him along a line.
+
 ## 30 Dec, late: the Galleries of the Twins are easy to enter (Reddy: the wall hid him, the stair was hard to find)
 - The galleries stand on the east side of the road at (12, 67.5), front to the west: seen whole from the road, the picture turns 45 degrees instead of 135 (no cut to black). Broad steps with three lamps at the south end, paving from the road, marker at their foot. Way out before the gate of the second court.
 - New: slice/veil.gd (a window in whatever is built between camera and him, all levels), slice/gaze.gd (right stick or middle mouse button turns the picture 30 degrees; setting in Comfort).
