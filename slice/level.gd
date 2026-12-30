@@ -4002,7 +4002,11 @@ func _separate() -> void:
 					a.nudge(push)
 				elif hero.mover.state == "ground":
 					hero.mover.shove(push)
-	for p in story.standing() + events.standing(): # those who stand about keep their place; the others go round them
+	var stands := story.standing() + events.standing()
+	for x in extras:
+		if x.has_method("standing"):
+			stands += x.standing()
+	for p in stands: # those who stand about keep their place; the others go round them
 		for a: SliceActor in all:
 			var dv: Vector3 = a.position - p.position
 			var near := a.radius + (0.75 if PolyGame.on else 0.32) # broad shoulders and wide skirts

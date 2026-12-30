@@ -255,6 +255,10 @@ func place(i: int) -> Vector3:
 	return _low[i]
 
 
+func is_lit(i: int) -> bool:
+	return _lit[i]
+
+
 func light(i: int, wait := 0.0, answered := true) -> void:
 	_lit[i] = true
 	_to[i] = 1.0
