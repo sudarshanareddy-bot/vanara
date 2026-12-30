@@ -63,7 +63,7 @@ func pointing() -> bool:
 func ground(top: Callable) -> Vector3:
 	var p := at()
 	if on and _side_on():
-		return Vector3(p.x, maxf(lv.world.floor_at(p + Vector3(0, 0.5, 0), 0.5, false).y, SliceCountry.WATER), p.z)
+		return Vector3(p.x, maxf(lv.world.floor_at(p + Vector3(0, 0.5, 0), 0.5, false).y, maxf(SliceCountry.WATER, lv.gifts.aim.gap(p) if lv.gifts is SlicePowers else -INF)), p.z)
 	return top.call(p)
 
 
