@@ -230,7 +230,11 @@ func use(h: SliceHero) -> bool:
 	if id == "garuda":
 		return super.use(h)
 	if id == "ashvins" and is_instance_valid(twin):
-		_change_places(h)
+		if lv.plan.d.grown.has("ashvins") and grown("ashvins") < 2: # his first step: he stands and holds. Called again, he comes back
+			_drop_twin()
+			wait.ashvins = 0.0
+		else:
+			_change_places(h)
 		return true
 	aim.id = id
 	_plan(h)
@@ -757,8 +761,9 @@ func lure_hit(dmg: float) -> void:
 
 
 ## Whoever Angada himself strikes turns on him for a while.
-func struck(_h: SliceHero, _c: Dictionary) -> void:
-	pass
+func struck(h: SliceHero, c: Dictionary) -> void:
+	if lv.plan.d.grown.has("ashvins") and grown("ashvins") >= 3 and is_instance_valid(twin): # his third step: one blow, struck by two
+		super(h, c)
 
 
 func share(d: SliceDemon, c: Dictionary) -> float:
