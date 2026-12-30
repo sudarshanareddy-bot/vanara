@@ -17,6 +17,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	for a in OS.get_cmdline_user_args():
 		if "=" in a:
 			o[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	print("    begins ", Time.get_ticks_msec())
 	await t.main._begin()
 	h = lv.hero
 	await frames(20)
@@ -24,8 +25,8 @@ func run(from: Node, level: SliceLevel) -> void:
 		DirAccess.make_dir_recursive_absolute("res://shots/golden")
 		t.main.film.process_mode = Node.PROCESS_MODE_DISABLED
 		# between pictures nothing is drawn, only played (else a run takes minutes without a graphics card)
-		# (needs --fixed-fps; the pictures switch it on again)
-		RenderingServer.render_loop_enabled = o.has("film")
+		t.get_viewport().disable_3d = not o.has("film")
+	print("    plays ", Time.get_ticks_msec())
 	var id: String = "_" + str(lv.plan.d.id).trim_prefix("rw_").trim_prefix("test_")
 	if o.has("do"):
 		await call("_" + o.do)
@@ -46,10 +47,10 @@ func frames(n: int) -> void:
 
 func snap(what: String) -> void:
 	if o.has("shot"):
-		RenderingServer.render_loop_enabled = true
-		await frames(int(o.get("warm", "8")))
+		t.get_viewport().disable_3d = false
+		await frames(int(o.get("warm", "4")))
 		await _save(what)
-		RenderingServer.render_loop_enabled = o.has("film")
+		t.get_viewport().disable_3d = not o.has("film")
 
 
 func _save(what: String) -> void:
