@@ -107,6 +107,20 @@ Reddy: "build it all"; no way round, nothing floats, the power is the puzzle.
 - My choices: a fall costs 4 life and puts him back at the edge; the rock cannot be climbed here; seven ghouls in the long hall.
 - Checks: `tools/check.sh plan:rw_c2_25_cave shut:rw_c2_25_cave floating:rw_c2_25_cave`; a robot plays it: `tools/golden/par.sh rw_c2_25_cave "" "do=careless stage=0 seed=1"` (stages 0 to 4). Pictures: `tools/golden/tour.sh rw_c2_25_cave "u,v;u,v"`.
 
+
+## Not in a build yet, 30 December: Ravana's Court (branch `claude/project-thread-ncqqy8`)
+Chapter 9's first level, made from nothing: `tools/levels/rework/ravanas_court.py`, played as `rw_ravanas_court`.
+- THE HALL (`theatre/ravanas_hall.gd`): the one throne hall of the game, for scenes and to walk through (`extras/throne_hall.gd`), by night and by day.
+- THE STREET (`extras/gatekeepers.gd`): an envoy between guards; three captains, a wrong word costs ground, never a dead end.
+- THE FOOT (`tasks/foot.gd`, `still`): he wins by doing nothing; striking is the temptation.
+- THE ROOFS (`extras/roofs.gd`): roofs, ledges, hanging lamps that sink, archers in windows, flowers and pavilions; who falls stands on the last roof again. THE BELLS (`extras/alarm_bell.gd`): the rope's peg, and the bell on whoever stands beneath.
+- My choices: the captains' order, the three bells, the clay army on the palace roof, where the fights are.
+## Not in a build yet, 30 December: scenes of chapters 3 and 4 (branch `claude/project-thread-gunebm`)
+
+- A STRANGER IN THE PALACE: nine scenes, CHAPTER 4: ten, written by `tools/stage/ch3.py` and `ch4.py`. The March of the Bears plays its opening, the old bear and the forgotten guard as scenes; `kit.py staged()` puts a scene into a level.
+- Everybody in a scene turns with weight, no jerk of the head; feet stop when the walk is over; animals near a scene step aside.
+- Sita, carried off by Ravana, reaches for the forest and calls.
+
 ## Not in a build yet, 30 December: effects (branch `claude/project-thread-thobwz`)
 Reddy, 30 Dec: "pay attention to effects animations (not just for angada) throughout the game". How and with what calls: `docs/EFFECTS.md`; film any of them with `part=fx`.
 - POWERS of the nine gods drawn new in three steps each (`gifts/wonder.gd`): one style, no hoops, no white blots.
@@ -140,6 +154,13 @@ Reddy, 07:43 UTC: "is there an intermediate build you can drop for me?" Everythi
 - Joined: new Angada, Hanuman and Vali (e59f76b), arcs and effects (73c8460), enemies (09fc924), mountains, limits, carved buildings (706c54a), bosses (5a509dd), any hero (`played.gd`).
 - Checks: `tools/check.sh drops:mango_groves crowns:mango_groves playground:playground`.
 
+## Not in a build yet, 30 December: chapter 4, Vayu's wind and The March of the Bears
+- WIND in three steps (`extras/wind.gd`, first among a level's extras): gust; held on, a steady wind; let go, a whirlwind that stays 12 s. `extras/wind_speaks.gd`: the god's gift without altar, leaves and a voice, he opens his hand.
+- PARTS that wind moves: `wind_wheel`, `windfall` (leaning pine, trunk on a rope), `drawbridge`; `chasm` cuts a gorge ("back": who falls in stands on the edge again); `bears` are too heavy to fly, wait before each gap, cross one by one; `overheard` small lines; `carved` stone, wood, bronze, cloth.
+- LEVEL `rw_march` (recipe `tools/levels/rework/march.py`): snare wood from the treetops, cages, three gaps to be bridged for the bears, ambush in the pass, the forgotten guard (small stair), fires at night. Not yet staged: Rama and Sugriva at the start.
+- Checks: `-- --slice-tests part=own level=rw_march file=march_tests` (plays all of it), `level=rw_test_wind file=wind_tests`, `tools/check.sh shut:rw_march floating:rw_march`.
+- Mended on the way: a "behind" camera area pulled him along a line.
+
 ## 30 December: enemies and bosses with questions of their own
 Reddy: "build it all"; enemies a real challenge, more than two at once; every boss his own question; "use that tree hopping mechanic smartly in the game for enemy camp takeouts".
 - ENEMIES (`ranks.gd`, `docs/ENEMIES.md`): shield bearer, captain, stalker, a sorcerer's ward; all grow by chapter; 2 to 4 strike at once, never in the same moment; on Normal and Hard a light blow no longer stops a blow that is on its way.
@@ -154,6 +175,7 @@ Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to 
 - ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
 - My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
 
+## 30 December: trees, camera areas, his movement
 ## Not in a build yet, 30 December: the mace, and an arc for every weapon
 Reddy: better attack animations for the mace, and the arc behind it as in the Hanuman trailer; effects for everybody, not only Angada.
 - THE SWINGS (`slice/anim/blows.gd`, Gada_*): deeper wind-up, hips first and the mace last, a follow-through that goes past its end and settles. The third blow is a full turn with the mace (it was a kick; my choice), the fourth he leaps into the air for, the charged one goes higher. A leaping strike has poses of its own (Gada_Dive, Gada_Crash). When each blow lands, its reach and damage are as before.

@@ -6,6 +6,7 @@ extends SliceTask
 ## pulls in his own rhythm; some only pretend. Holding E presses the foot down.
 ## That costs breath, so it is given when they pull and not all the time.
 ##   facing: where he looks (degrees). begin, lost: words.
+##   still: true: he wins by doing nothing. They pull and mock him, the strike button lights up; who presses it slips, and the first man begins again.
 ##   rounds: [{"who": name, "kinds": ["warrior", ...], "says": words, "heaves": [[gathers, pulls], ...], "fails": words}, ...]
 ##           seconds each; a heave of [0.8, 0] is a feint.
 ## Three times moved, and the round starts again.
@@ -34,7 +35,7 @@ var _sag := 0.0
 
 
 func first() -> Dictionary:
-	return {"goal": "Let nobody move your foot", "begin": "Set your foot down", "facing": 0.0, "lost": "Your foot has been moved. Set it down again", "rounds": []}
+	return {"goal": "Let nobody move your foot", "begin": "Set your foot down", "facing": 0.0, "lost": "Your foot has been moved. Set it down again", "rounds": [], "still": false, "taunt": "Strike him"}
 
 
 func start() -> void:
@@ -61,11 +62,35 @@ func tick(dt: float) -> bool:
 		return true
 	lv.hud.objective("%s    %s" % [d.goal, d.rounds[_round].who])
 	_stance(h, dt)
+	if d.still:
+		_tempt()
 	_t += dt
 	call("_" + _phase, dt)
 	if _on:
 		_picture(dt)
 	return true
+
+
+## The way out that is none: a blow would be so easy.
+func _tempt() -> void:
+	if not _phase in ["kneel", "gather", "pull", "between"]:
+		return
+	lv.tip = "[s_attack]  " + d.taunt if fmod(_t, 0.9) < 0.62 else ""
+	for a in ["s_attack", "s_heavy", "s_dodge", "s_jump"]:
+		if InputMap.has_action(a) and Input.is_action_just_pressed(a):
+			lv.audio.play("hurt", -4.0)
+			lv.kick(0.5)
+			_slid = 0.3
+			for m in _men + _fallen:
+				if is_instance_valid(m):
+					m.queue_free()
+			_men.clear()
+			_fallen.clear()
+			lv.hud.toast(d.lost)
+			heaving = false
+			_round = 0
+			_go("silence")
+			return
 
 
 func begin() -> void:
@@ -107,9 +132,9 @@ func sole() -> Vector3:
 
 ## Upright, arms folded, one foot forward: he hardly seems to notice them.
 func _stance(h: SliceHero, dt: float) -> void:
-	var pressing := Input.is_action_pressed("s_interact") and _spent <= 0.0 and _phase in ["kneel", "gather", "pull", "between"]
+	var pressing: bool = _phase == "pull" if d.still else Input.is_action_pressed("s_interact") and _spent <= 0.0 and _phase in ["kneel", "gather", "pull", "between"]
 	_spent -= dt
-	if pressing:
+	if pressing and not d.still:
 		_breath -= dt / BREATH
 		if _breath <= 0.0:
 			_breath = 0.0
@@ -130,7 +155,7 @@ func _stance(h: SliceHero, dt: float) -> void:
 	l.look_up = -0.12
 	l.aim("foot.R", sole() + Vector3(0, ankle, 0), 1.0, _ahead)
 	l.aim("foot.L", _spot - _ahead * 0.32 - left * 1.6 + Vector3(0, ankle, 0), 1.0, _ahead)
-	if pressing:
+	if pressing and not d.still:
 		lv.hud.hold(_breath)
 
 
@@ -211,7 +236,7 @@ func _kneeling(m: SliceActor, pull: float, dt: float) -> void:
 func _kneel(dt: float) -> void:
 	for m in _men:
 		_kneeling(m, 0.0, dt)
-	if _round == 0:
+	if _round == 0 and not d.still:
 		lv.tip = "Hold [s_interact] when they pull. Breathe when they rest"
 	if _t > 1.1:
 		_go("gather")
@@ -225,7 +250,7 @@ func _pulls() -> Array:
 func _gather(dt: float) -> void:
 	for m in _men:
 		_kneeling(m, -0.55 * smoothstep(0.0, 0.8, _t / float(_pulls()[_heave][0])), dt)
-	if _round == 0 or _slips > 0:
+	if (_round == 0 or _slips > 0) and not d.still:
 		lv.tip = "Hold [s_interact] when they pull. Breathe when they rest"
 	if _t >= float(_pulls()[_heave][0]):
 		if float(_pulls()[_heave][1]) > 0.0:
@@ -240,9 +265,9 @@ func _gather(dt: float) -> void:
 func _pull(dt: float) -> void:
 	for m in _men:
 		_kneeling(m, 1.0, dt)
-	if _round == 0 or _slips > 0:
+	if (_round == 0 or _slips > 0) and not d.still:
 		lv.tip = "Hold [s_interact]"
-	var held := Input.is_action_pressed("s_interact") and _spent <= 0.0
+	var held: bool = d.still or Input.is_action_pressed("s_interact") and _spent <= 0.0
 	lv.kick(0.025 if held else 0.06)
 	if not held:
 		_slip += dt
@@ -256,6 +281,8 @@ func _pull(dt: float) -> void:
 
 
 func _between(dt: float) -> void:
+	if d.still and _t <= dt and _heave < _pulls().size() and _heave <= d.rounds[_round].get("shouts", []).size() and _heave > 0:
+		lv.hud.say(d.rounds[_round].who, d.rounds[_round].shouts[_heave - 1], 2.4)
 	for m in _men:
 		_kneeling(m, 0.0, dt)
 	if _heave >= _pulls().size():
@@ -291,6 +318,9 @@ func _thrown() -> void:
 		SliceLimbs.on(m.skel).rest()
 		var away: Vector3 = _ahead.rotated(Vector3.UP, float(m.get_meta("fan")) * 1.3 + 0.25) * randf_range(3.2, 4.0) - _side * 1.2
 		m.play_action("Hit_Knockback", 0.9, 0.08)
+		var lands: Vector3 = m.position + away - _spot # nobody comes to lie in the way before him, where the king walks next, nor under those who stand and watch
+		var wide := lands.dot(_ahead.cross(Vector3.UP))
+		away += _ahead.cross(Vector3.UP) * ((1.0 if wide >= 0.0 else -1.0) * clampf(absf(wide), 1.7, 3.6) - wide) + _ahead * (clampf(lands.dot(_ahead), 0.4, 3.4) - lands.dot(_ahead))
 		var tw := m.create_tween()
 		tw.tween_property(m, "position", m.position + away, 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		tw.tween_callback(func() -> void:

@@ -1,7 +1,8 @@
 class_name SliceStageThings
 extends RefCounted
 ## What the people in the story's scenes hand to each other and stand beside, made for a close camera:
-##   golden_bundle (Sita's scarf with the knot tied)   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
+##   golden_bundle (Sita's scarf with the knot tied)   plate (Sugriva's, covered; plate_open: rice on it; lid)   campfire   seat_log
+##   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
 ##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
 ##   grass_blade   dish (food)   plate (covered)   blankets   cup   pack (on a back)
@@ -30,6 +31,11 @@ static func make(kind: String) -> Node3D:
 		"sala": _sala(n)
 		"watch_tree": _watch_tree(n)
 		"dam_stone": _dam_stone(n)
+		"meal_plate": _plate(n, true)
+		"meal_plate_open": _plate(n, false)
+		"lid": SliceArsenal._lathe(n, [[0.20, 0.0], [0.205, 0.02], [0.17, 0.09], [0.08, 0.13], [0.02, 0.14], [0.03, 0.17], [0.0, 0.19]], _mat(GOLD, 0.35, 0.8), 18)
+		"campfire": _campfire(n)
+		"seat_log": _seat_log(n)
 		"flowers": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02, MARIGOLD)
 		"flowers_wide": _garland(n, false, [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], 0.185, -0.19, 0.055, MARIGOLD)
 		"flowers_held": _garland(n, true, [], 0.0, 0.0, 0.0, MARIGOLD)
@@ -48,6 +54,17 @@ static func make(kind: String) -> Node3D:
 		"plate": _dish(n, false)
 		"blankets": _blankets(n)
 		"cup": _cup(n)
+		"couch": _couch(n)
+		"clay_pot": _turned_on_a_wheel(n, [[0.0, 0.05], [0.02, 0.13], [0.12, 0.20], [0.22, 0.19], [0.29, 0.10], [0.33, 0.12], [0.33, 0.10], [0.28, 0.08]], _mat(Color(0.62, 0.32, 0.17)), 14)
+		"veena_covered": _veena_rest(n, true)
+		"veena_bare": _veena_rest(n, false)
+		"veena_cloth": _hanging(n)
+		"arrow_plain": _arrow(n)
+		"food_bundle": _body(n, [[Vector3(0, -0.02, 0), 0.10, 0.09], [Vector3(0, 0.03, 0), 0.155, 0.14], [Vector3(0, 0.10, 0), 0.14, 0.13], [Vector3(0, 0.155, 0), 0.045, 0.045], [Vector3(0, 0.19, 0), 0.085, 0.07], [Vector3(0, 0.23, 0), 0.03, 0.05]], 10, 0.10, 8, _mat(Color(0.86, 0.72, 0.42), 0.95))
+		"seat_rock": _slab(n, 0.46, 1.05, 0.42, 4)
+		"high_rock": _slab(n, 0.90, 1.5, 1.2, 6)
+		"cord": _turned_on_a_wheel(n, [[-0.012, 0.033], [-0.008, 0.040], [0.008, 0.040], [0.012, 0.033], [-0.012, 0.033]], _mat(Color(0.80, 0.22, 0.12), 0.9), 10)
+		"his_mace": _laid_mace(n)
 		"pack": _pack(n)
 	return n
 
@@ -320,6 +337,43 @@ static func _watch_tree(n: Node3D) -> void:
 		_body(n, [[o + Vector3(0, -w * 0.45, 0), w * 0.5, w * 0.5], [o, w, w], [o + Vector3(0, w * 0.5, 0), w * 0.75, w * 0.75], [o + Vector3(0, w * 0.8, 0), w * 0.2, w * 0.2]], 7, 0.18, i, _mat(Color(0.24, 0.42, 0.13).lightened(rng.randf() * 0.12), 0.9))
 
 
+## The plate that Sugriva carries to Angada every evening.
+static func _plate(n: Node3D, covered: bool) -> void:
+	n.set_meta("hangs", true) # always in somebody's hands or beside him
+	SliceArsenal._lathe(n, [[0.0, 0.0], [0.17, 0.0], [0.235, 0.03], [0.24, 0.045], [0.17, 0.02], [0.0, 0.015]], _mat(GOLD, 0.35, 0.8), 20)
+	if covered:
+		var lid := make("lid")
+		lid.position.y = 0.03
+		n.add_child(lid)
+		return
+	SliceArsenal._lathe(n, [[0.13, 0.015], [0.12, 0.05], [0.07, 0.085], [0.0, 0.095]], _mat(Color(0.93, 0.89, 0.78)), 12)
+	for q in [[0.15, 0.04, Color(0.75, 0.42, 0.08)], [-0.14, 0.07, Color(0.32, 0.42, 0.12)]]:
+		var b := SliceArsenal._lathe(n, [[0.055, 0.015], [0.05, 0.045], [0.0, 0.055]], _mat(q[2]), 10)
+		b.position = Vector3(q[0], 0, q[1])
+
+
+static func _campfire(n: Node3D) -> void:
+	for i in 9:
+		var a := TAU * i / 9.0
+		_body(n, [[Vector3(sin(a) * 0.5, -0.06, cos(a) * 0.5), 0.13, 0.13], [Vector3(sin(a) * 0.5, 0.06, cos(a) * 0.5), 0.14, 0.12], [Vector3(sin(a) * 0.48, 0.13, cos(a) * 0.48), 0.05, 0.05]], 6, 0.03, i + 3, _mat(Color(0.33, 0.31, 0.29)))
+	for i in 4:
+		var a := TAU * i / 4.0 + 0.3
+		SliceTask._rod(Vector3(sin(a) * 0.38, 0.04, cos(a) * 0.38), Vector3(-sin(a) * 0.08, 0.26, -cos(a) * 0.08), 0.05, _mat(Color(0.16, 0.09, 0.05)), n)
+	var f := SliceFx.fire(0.7, false)
+	f.position.y = 0.1
+	n.add_child(f)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.6, 0.28)
+	l.light_energy = 4.0
+	l.omni_range = 9.0
+	l.position.y = 1.0
+	n.add_child(l)
+
+
+static func _seat_log(n: Node3D) -> void:
+	SliceTask._rod(Vector3(-1.1, 0.2, 0), Vector3(1.1, 0.2, 0), 0.23, _mat(Color(0.27, 0.18, 0.11)), n)
+	for s in [-1.0, 1.0]:
+		SliceTask._rod(Vector3(s * 1.1, 0.2, 0), Vector3(s * 1.115, 0.2, 0), 0.19, _mat(Color(0.62, 0.45, 0.28)), n)
 static func _two(c: Color) -> StandardMaterial3D:
 	var m := _mat(c, 0.8).duplicate() as StandardMaterial3D
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -433,3 +487,62 @@ static func _pack(n: Node3D) -> void:
 	_rod(n, Vector3(-0.32, 0.30, -0.18), Vector3(0.32, 0.30, -0.18), 0.075, 0.075, _mat(Color(0.55, 0.16, 0.12), 0.95), 9)
 	_turned_on_a_wheel(n, [[-0.45, 0.02], [-0.44, 0.09], [-0.36, 0.11], [-0.33, 0.10]], _mat(Color(0.25, 0.22, 0.20), 0.4, 0.7), 10)
 	n.get_child(-1).position = Vector3(0.16, 0, -0.34)
+
+
+## Cushions to lie on, 0.2 m high; the bolsters at +x, he who lies there looks to +z.
+static func _couch(n: Node3D) -> void:
+	var red := _mat(Color(0.50, 0.11, 0.10), 0.95)
+	_body(n, [[Vector3(0, 0.0, 0), 1.02, 0.52], [Vector3(0, 0.05, 0), 1.08, 0.57], [Vector3(0, 0.15, 0), 1.08, 0.57], [Vector3(0, 0.20, 0), 1.00, 0.50]], 14, 0.02, 3, red)
+	_rod(n, Vector3(-0.98, 0.10, 0.555), Vector3(0.98, 0.10, 0.555), 0.022, 0.022, _mat(GOLD, 0.35, 0.8))
+	for q in [[0.62, 0.33, Color(0.78, 0.50, 0.14)], [0.84, 0.44, Color(0.16, 0.30, 0.34)]]:
+		var m := _mat(q[2], 0.95)
+		_rod(n, Vector3(q[0], q[1], -0.42), Vector3(q[0], q[1], 0.42), 0.145, 0.145, m, 10)
+		for z in [-1.0, 1.0]:
+			_rod(n, Vector3(q[0], q[1], 0.42 * z), Vector3(q[0], q[1], 0.49 * z), 0.145, 0.05, m, 10)
+			_gem(n, Vector3(q[0], q[1], 0.50 * z), 0.035, GOLD)
+
+
+## The veena on a low stand, 0.75 m high, under its cloth or bare.
+static func _veena_rest(n: Node3D, covered: bool) -> void:
+	var wood := _mat(Color(0.30, 0.16, 0.08), 0.6)
+	for x in [-0.30, 0.42]:
+		for z in [-0.17, 0.17]:
+			_rod(n, Vector3(x, 0, z * 1.25), Vector3(x, 0.72, z), 0.026, 0.022, wood)
+		_rod(n, Vector3(x, 0.70, -0.21), Vector3(x, 0.70, 0.21), 0.026, 0.026, wood)
+	_rod(n, Vector3(-0.30, 0.30, 0), Vector3(0.42, 0.30, 0), 0.02, 0.02, wood)
+	if not covered:
+		var v := Node3D.new()
+		n.add_child(v)
+		_veena(v)
+		v.rotation.x = -PI / 2
+		v.position = Vector3(-0.30, 0.86, 0)
+		return
+	_body(n, [[Vector3(0.08, 0.50, 0), 0.64, 0.27], [Vector3(0.08, 0.78, 0), 0.60, 0.22], [Vector3(0.03, 0.93, 0), 0.50, 0.15], [Vector3(-0.12, 1.00, 0), 0.24, 0.09], [Vector3(-0.22, 1.02, 0), 0.06, 0.05]], 13, 0.12, 9, _mat(Color(0.36, 0.16, 0.30), 0.95))
+
+
+## A cloth that hangs from the hand that holds it.
+static func _hanging(n: Node3D) -> void:
+	_body(n, [[Vector3(0, 0.02, 0), 0.03, 0.03], [Vector3(0, -0.12, 0.01), 0.09, 0.06], [Vector3(0.01, -0.45, 0.02), 0.16, 0.08], [Vector3(0.0, -0.72, 0.01), 0.20, 0.09]], 9, 0.18, 6, _mat(Color(0.36, 0.16, 0.30), 0.95))
+
+
+## Along +z, its end at the string.
+static func _arrow(n: Node3D) -> void:
+	_rod(n, Vector3.ZERO, Vector3(0, 0, 0.80), 0.006, 0.006, _mat(Color(0.52, 0.36, 0.18)))
+	_rod(n, Vector3(0, 0, 0.80), Vector3(0, 0, 0.88), 0.016, 0.001, _mat(Color(0.62, 0.62, 0.60), 0.3, 0.9), 4)
+	for i in 3:
+		var a := TAU * i / 3.0
+		_rod(n, Vector3(cos(a), sin(a), 0) * 0.012 + Vector3(0, 0, 0.04), Vector3(cos(a), sin(a), 0) * 0.012 + Vector3(0, 0, 0.15), 0.013, 0.004, _mat(Color(0.88, 0.84, 0.74)), 3)
+
+
+## Angada's mace as it lies in the grass, its head towards +z.
+static func _laid_mace(n: Node3D) -> void:
+	var m := PolyArms.make("mace")
+	m.set_meta("dressed", true)
+	n.add_child(m)
+	m.rotation = Vector3(PI / 2, 0, 0)
+	m.position.y = 0.10
+
+
+## A rock with a flat top, so high; half its width and half its depth.
+static func _slab(n: Node3D, high: float, wide: float, deep: float, seed_: int) -> void:
+	_body(n, [[Vector3(0, -0.25, 0), wide * 1.12, deep * 1.18], [Vector3(0, high * 0.45, 0), wide * 1.10, deep * 1.12], [Vector3(0, high * 0.88, 0), wide * 1.04, deep * 1.02], [Vector3(0, high, 0), wide * 0.93, deep * 0.88]], 11, 0.07, seed_, _mat(Color(0.47, 0.44, 0.40), 0.95))

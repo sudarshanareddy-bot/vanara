@@ -50,6 +50,13 @@ def leaps(trees, far=11.5):
             print("alone:", t)
 
 
+def staged(name, id, title, goal, area, at, turn, **more):
+    """A step that plays a scene of tools/stage/ch*.py (slice/stories/scenes/<name>.json) at that place of the level, its +z turned by so many degrees."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../slice/stories/scenes", name + ".json")) as f:
+        s = json.load(f)
+    return {"type": "scene", "id": id, "title": title, "goal": goal, "area": area, "main": True, **{k: v for k, v in s.items() if k != "about"}, "at": at, "turn": turn, **more}
+
+
 def write(d, story=None):
     d.setdefault("format", 1)
     json.dump(d, open(os.path.join(ROOT, "slice/levels", d["id"] + ".json"), "w"), indent=1, ensure_ascii=False)

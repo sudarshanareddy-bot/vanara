@@ -271,6 +271,9 @@ func _do(m: SliceTask) -> void:
 				_slay_all(m.foes())
 				m._finish()
 			return
+	for x in lv.extras: # a mechanic of one level may know how its own riddle is solved
+		if x.has_method("robot") and await x.robot(self, m):
+			return
 	match m.d.type:
 		"reach":
 			await _go(m._at(m.d.area))
@@ -764,6 +767,13 @@ func scene(from: Node, level: SliceLevel) -> void:
 			if m.id == take:
 				m.entered = true
 				break
+		var later := false
+		for m in lv.missions: # a scene that follows in the same room must not begin over this one
+			if later and m is SliceSceneStep:
+				m.d.area = [1.0e6, 1.0e6, 1.0]
+			elif later: # nor does the step after it lay hands on him meanwhile (the four who seize him did)
+				m.d.after = "never"
+			later = later or m.id == take
 	else:
 		for m in lv.missions: # the end of the level: everything is done
 			m.done = true
