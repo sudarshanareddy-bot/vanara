@@ -67,8 +67,8 @@ func _words() -> void:
 		for on_pad in [false, true]:
 			var c := SliceKeys.standard(a[0], on_pad)
 			var key := "%s%s" % [on_pad, c]
-			t._check(c == "" or not seen.has(key) or on_pad and (SliceKeys.LOW.has(a[0]) or SliceKeys.LOW.values().has(a[0])), "no button does two things (%s, %s)" % [a[0], c])
-			seen[key] = true
+			t._check(c == "" or not seen.has(key) or on_pad and SliceKeys.may_share(a[0], seen[key]), "no button does two things (%s, %s)" % [a[0], c])
+			seen[key] = a[0]
 
 
 func _title_and_play() -> void:

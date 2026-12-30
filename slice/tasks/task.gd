@@ -242,6 +242,11 @@ func struck(_h: SliceHero, _c: Dictionary) -> void:
 	pass
 
 
+## Where a god's power would do something for this step, so that a quick press finds it.
+func gift_spots(_what: String) -> Array:
+	return []
+
+
 ## He used the gift of a god.
 func gifted(_what: String, _from: Vector3, _dir: Vector3, _reach: float) -> void:
 	pass

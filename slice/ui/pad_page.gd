@@ -5,10 +5,10 @@ extends Control
 
 const SAY := {
 	"s_jump": "Jump\nAgain in the air: twice", "s_dodge": "Dodge, or let go", "s_attack": "Attack", "s_heavy": "Heavy attack\nHold to charge it",
-	"s_interact": "Use, talk, help up\nFinish or take down", "s_hang": "Hang by the tail\nHold: aim at one foe",
-	"s_power": "Bhakti Wave", "s_shield": "Rama Nama shield", "s_ally": "Call your companions", "s_gift": "Gift of a god\nHold: the next gift",
-	"s_heal": "Medicine\nHold to choose", "s_crouch": "Move\nPress to crouch", "s_call": "Crouched: koel call", "s_trap": "Crouched: set a trap",
-	"s_wheel": "Next weapon\nHold to choose", "s_bag": "Look and aim\nPress: satchel, crafting", "s_map": "Map", "s_pause": "Pause",
+	"s_interact": "Use, talk, help up\nFinish or take down", "s_hang": "On a tree: hang by the tail", "s_lock": "Look and aim\nPress: lock on to one foe", "s_parry": "Parry",
+	"s_power": "Bhakti Wave", "s_shield": "Rama Nama shield", "s_ally": "Call your companions", "s_gift": "God's power, nearest target\nHold: aim, let go to cast",
+	"s_heal": "Medicine\nHold to choose", "s_crouch": "Move\nPress: crouch", "s_call": "Crouched: koel call", "s_trap": "Crouched: set a trap",
+	"s_wheel": "Next weapon\nHold to choose", "s_bag": "Hold: satchel", "s_map": "Map", "s_pause": "Pause",
 	"s_moves": "List of moves", "s_next": "Next weapon",
 }
 ## [button, where on the pad (its height is 1), side, row of its words]

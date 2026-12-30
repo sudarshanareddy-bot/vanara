@@ -303,6 +303,10 @@ func struck(h: SliceHero, c: Dictionary) -> void:
 			_take(i)
 
 
+func gift_spots(what: String) -> Array:
+	return range(_nodes.size()).filter(func(i): return not i in got).map(func(i): return _nodes[i].position) if d.by == what and entered else []
+
+
 func gifted(what: String, from: Vector3, dir: Vector3, reach: float) -> void:
 	if d.by != what or not entered:
 		return
