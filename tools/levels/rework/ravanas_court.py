@@ -6,7 +6,8 @@ import math
 from lib import *
 
 HALL = (80, -50)
-L = Level("rw_ravanas_court", 65, 5, "Ravana's Court", [(0, -60, 9), (0, -20, 8), (0, 10, 5), (0, 40, 0), (0, 98, 5)], realm="lanka", sky=("night", "clear"), wide=5.4,
+# number 0 until it takes the place of c5_65_court and c5_66_roof in slice/chapters.gd (then 65): only levels of the chapter list count
+L = Level("rw_ravanas_court", 0, 5, "Ravana's Court", [(0, -60, 9), (0, -20, 8), (0, 10, 5), (0, 40, 0), (0, 98, 5)], realm="lanka", sky=("night", "clear"), wide=5.4,
           source="Valmiki's Ramayana, Yuddha Kanda 41, and later tradition (the foot)", intro="Before the first arrow flies, Rama asks once more for peace.", goal="Carry Rama's words to Ravana")
 L.d["land"] = {"middle": [36, 100], "half": [90, 200]}
 L.d["scatter_hills"] = False

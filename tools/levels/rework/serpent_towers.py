@@ -2,7 +2,8 @@
 Plan: /mnt/project-files/rework/plans-ch9.md, words: script/new/chapter-9.md."""
 from lib import *
 
-L = Level("rw_serpent_towers", 69, 5, "The Serpent Towers", [(0, 0, 10), (-2, -22, 9)], realm="jungle", sky=("morning", "clear"),
+# number 0 until it takes the place of c5_69_wings in slice/chapters.gd (then 69)
+L = Level("rw_serpent_towers", 0, 5, "The Serpent Towers", [(0, 0, 10), (-2, -22, 9)], realm="jungle", sky=("morning", "clear"),
           source="Valmiki's Ramayana, Yuddha Kanda 50, and a side story", intro="Two nights they have lain bound. Then a wind comes from the sea.", goal="Stay with Rama and Lakshmana")
 L.d["land"] = {"middle": [60, 50], "half": [130, 110]}
 L.d["scatter_hills"] = False

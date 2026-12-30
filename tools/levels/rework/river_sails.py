@@ -82,7 +82,7 @@ for s, l, size in ((S_END - 10, 29, 0.9), (S_END + 1, 32, 0.95), (S_END + 12, 31
     huts.append(["hut", *p, round(math.atan2(q[0] - p[0], q[1] - p[1]), 2), size])
 banks = [[at(s, side * (R.half(s) + 5)) for s in range(4, 574, 12)] for side in (L, RT)]
 d = {
-    "id": "rw_river_sails", "name": "The River of Sails", "kicker": "CHAPTER FOUR", "chapter": 4, "number": 0,
+    "id": "rw_river_sails", "name": "The River of Sails", "kicker": "CHAPTER FOUR", "chapter": 4, "number": 13,
     "intro": "The river tribes come down to the camp by boat. The oldest of the boats has no wind.",
     "source": "Side story", "goal": "Bring the boat down the river",
     "seed": 405, "mix": False, "realm": "jungle", "land_look": {"water": "none", "level": -1.2, "bed": -4.6}, "start": at(S0 - 3, 24),
