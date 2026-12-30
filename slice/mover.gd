@@ -22,6 +22,11 @@ const GIRTH := 0.36 ## and how far when he stands or runs beside it
 var world: SliceWorld
 var state := "ground" ## ground, air, vault, wall, cliff, hoist, swim, hang, fly
 var perch: SliceWorld.Perch ## what he sits on, or null
+var slick := false ## bare rock that breaks off in his hand: he cannot even hold on (tied is set too)
+var slipped := 0.0 ## seconds since it last did so, counted down from 0.3
+var no_double := false ## this place gives him one jump only (limits.gd),
+var no_trees := false ## or no leap into a tree
+var refused := "" ## the move he has just tried in vain: double, trees, climb
 var tied := false ## a camera area holds the picture: no cliff and no wall is climbed, only ledges and perches
 var pos := Vector3.ZERO
 var vel := Vector3.ZERO
@@ -106,6 +111,7 @@ func tick(dt: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool,
 const LEAP_AT := 5.0 ## so near its trunk he leaps into a tree
 const LEAP_ON := 12.0 ## and so far from one perch to the next
 var bound_for: SliceWorld.Perch ## while he flies there
+var asking := false ## only asks whether there is a tree
 var _arc := {} ## that flight: from, to, up (seconds), all (seconds), v (speed up), g
 var _arc_t := 0.0
 var _through := false ## he has let himself fall out of a tree: no bough catches him before the ground
@@ -114,7 +120,7 @@ var far_leap := false ## that flight is a long one, from one crown to another
 
 ## The perch a jump that way would bring him to, or null.
 func perch_ahead(stick: Vector3) -> SliceWorld.Perch:
-	if state == "vault" or on_climb() or state in ["swim", "hang", "hoist", "fly"] or laden or plunging or diving:
+	if no_trees and not asking or state == "vault" or on_climb() or state in ["swim", "hang", "hoist", "fly"] or laden or plunging or diving:
 		return null
 	if perch == null and floor_limb and floor_limb.perch and state == "ground" and floor_kind in ["limb", "perch"]:
 		return floor_limb.perch # on a bough among the leaves: out at the top
@@ -392,6 +398,11 @@ func press_jump() -> void:
 
 ## Returns true when a jump, double jump or leap from a climb began.
 func jump(stick: Vector3) -> bool:
+	if no_trees:
+		asking = true
+		if perch_ahead(stick):
+			refused = "trees"
+		asking = false
 	var tree := perch_ahead(stick)
 	if tree:
 		vault(tree)
@@ -406,6 +417,10 @@ func jump(stick: Vector3) -> bool:
 			if _coyote > 0.0:
 				_leave(stick * AIR_SPEED, JUMP, "jump")
 				return true
+			if jumps_left > 0 and no_double:
+				refused = "double"
+				_buffer = 0.0
+				return false
 			if jumps_left > 0:
 				jumps_left -= 1
 				var flat := stick * AIR_SPEED if stick.length() > 0.2 else Vector3(vel.x, 0, vel.z)
@@ -547,6 +562,10 @@ func _air(h: float, stick: Vector3) -> void:
 				_grab_cliff(stick)
 			else:
 				# slide off the face until he can hold on again
+				if tied and stick != Vector3.ZERO:
+					refused = "climb"
+				if slick and stick != Vector3.ZERO:
+					slipped = 0.3
 				var out := Vector3(-g.x, 0, -g.y).normalized()
 				vel = Vector3(out.x * 3.0, vel.y, out.z * 3.0)
 				pos += out * 0.08
@@ -596,6 +615,7 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 		_haul(top)
 		return true
 	if tied:
+		refused = "climb"
 		return false
 	_start_climb("wall", stick)
 	return true
@@ -657,6 +677,9 @@ func _on_wall(h: float, stick: Vector3, screen: Vector2) -> void:
 	var v := _climb_input(h, stick, screen)
 	if state != "wall":
 		return
+	if slick:
+		slipped = 0.3
+		return let_go(3.0)
 	var side := _side(_n)
 	pos += (side * v.x + Vector3.UP * v.y) * CLIMB * h
 	# round the corner when he reaches the end of this face
@@ -724,6 +747,10 @@ func _on_cliff(h: float, stick: Vector3, screen: Vector2) -> void:
 	var v := _climb_input(h, stick, screen)
 	if state != "cliff":
 		return
+	if slick:
+		slipped = 0.3
+		refused = "climb"
+		return let_go(3.0)
 	var g := world.grad(pos.x, pos.z)
 	var steep := g.length()
 	if steep < SliceWorld.STEEP * 0.75:

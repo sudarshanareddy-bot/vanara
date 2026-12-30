@@ -150,9 +150,12 @@ func _init(of: SlicePlan) -> void:
 			for a in t.arms:
 				var on: Vector2 = Vector2(t.at[0], t.at[1]) + Vector2(sin(deg_to_rad(t.yaw)), cos(deg_to_rad(t.yaw))) * a[0]
 				_channel([on.x, on.y, t.yaw, a[1]])
+	SliceMountain.lay(self)
 	SliceShape.lay(self)
 	SliceLines.lay(self)
 	SliceShape.soften(self)
+	for x in plan.extras:
+		x.shape(self)
 	for f in feet:
 		_level_off(f)
 	for p in plan.ponds:

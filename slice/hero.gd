@@ -399,7 +399,12 @@ func tick(dt: float) -> void:
 		level.tip = ""
 		return
 	_sneak(dt)
-	mover.tied = not level.views.now.is_empty()
+	var holds: int = level.rock_holds(mover.pos)
+	mover.slick = holds < 0
+	mover.tied = holds < 0 or holds == 0 and level.views.ties()
+	mover.slipped = maxf(0.0, mover.slipped - dt)
+	if mover.slipped > 0.0 and randf() < dt * 30.0:
+		SliceBits.of(level).throw("shard", 3, mover.pos + Vector3(0, 1.4, 0) + mover.face * 0.4, {"spread": 60.0, "speed": [0.5, 2.0], "round": 0.6, "fall": 13.0, "life": [0.5, 0.9], "size": [0.05, 0.16], "colours": [Color(0.42, 0.38, 0.34), Color(0.30, 0.27, 0.25)]})
 	var screen := _stick()
 	# camera looks along +X+Z diagonal (yaw 45 degrees)
 	var move: Vector3 = level.views.way(screen)
@@ -551,7 +556,10 @@ func _buttons(move: Vector3, dt: float) -> void:
 		_next_button(dt)
 	if not aims and Input.is_action_just_pressed("s_prev"):
 		_cycle(-1)
-	level.gifts.buttons(self, dt)
+	if level.limits.has("power"):
+		level.gifts.buttons(self, dt)
+	elif Input.is_action_just_pressed("s_gift"):
+		level.limits.power()
 	if not aims and SliceKeys.just("s_shield"):
 		level.devotion.raise_shield()
 	if not aims:
@@ -1807,7 +1815,7 @@ func dodge(dir: Vector3) -> void:
 		return
 	if not finishing.is_empty():
 		return
-	if dodge_cd > 0.0 or not mover.grounded():
+	if dodge_cd > 0.0 or not mover.grounded() or not level.limits.dash():
 		return
 	_end_attack()
 	parry.drop()

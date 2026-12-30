@@ -35,6 +35,7 @@ var pad: SlicePadAim ## the spot he moves with the right stick, and what a quick
 var _pad_t := -1.0 ## how long the button has been held without aiming yet
 var _after := false ## the attack button that sent it is still down: it must not strike too
 var _sight: SliceAim ## shows that spot, for the powers of this file (powers.gd has its own)
+var _grown := {} ## name -> step it has reached in this level
 var silent := false ## the gods do not answer
 
 
@@ -97,6 +98,16 @@ func col(id := now()) -> Color:
 
 
 ## 0 just used, 1 ready.
+## How far this power has grown, 1 to 3: "grown": {"vayu": 2} in the level's file, or what a step has raised it to (grow).
+func grown(id: String) -> int:
+	return clampi(int(_grown.get(id, lv.plan.d.grown.get(id, 1))), 1, 3)
+
+
+## It grows within a level. Whoever calls this calls it again when a save is read (an extra's recall).
+func grow(id: String, step: int) -> void:
+	_grown[id] = maxi(step, grown(id))
+
+
 func ready_share() -> float:
 	var id := now()
 	return 1.0 - clampf(wait.get(id, 0.0) / float(book()[id].again), 0.0, 1.0) if id != "" else 0.0
