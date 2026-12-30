@@ -96,6 +96,9 @@ func _ready() -> void:
 	if "part=beasts" in only:
 		await load("res://slice/tests/beasts_tests.gd").new().run(self, lv)
 		return
+	if "part=helpers" in only:
+		await load("res://slice/tests/helper_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return

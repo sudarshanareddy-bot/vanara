@@ -322,6 +322,8 @@ func _people() -> void:
 		elif far > 45.0:
 			fig.queue_free()
 			c.fig = null
+		elif not s.has("sits") and not s.get("walks", false) and _helps(fig, who):
+			pass # rakshasas are near: he does not stand and watch
 		else:
 			fig.eyes.at = h.position + Vector3(0, 1.55, 0) if far < 9.0 else Vector3.INF
 			if s.get("walks", false) and fig.position.distance_to(at) > 0.15:
@@ -337,6 +339,11 @@ func _people() -> void:
 				var yaw := atan2(to.x, to.z) if far < 5.0 else deg_to_rad(s.yaw)
 				fig.rotation.y = lerp_angle(fig.rotation.y, yaw, clampf(get_process_delta_time() * 4.0, 0, 1))
 				fig.play_clip("Idle", 0.3)
+
+
+func _helps(fig: SliceVanara, who: String) -> bool:
+	var help := SliceHelper.of(fig, lv, who)
+	return help != null and help.tick(get_process_delta_time())
 
 
 var _going: Array = [] ## who has said what he had to say and walks off: {fig, way, t}

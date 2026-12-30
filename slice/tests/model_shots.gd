@@ -82,6 +82,8 @@ func _frame(d: Vector3) -> void:
 			Input.action_press(p[0], p[1])
 		else:
 			Input.action_release(p[0])
+	var shown := film or n % every == 0 or "drawn" in OS.get_cmdline_user_args() # "drawn": every frame, for particles
+	RenderingServer.render_loop_enabled = shown
 	await get_tree().process_frame
 	if film or n % every == 0:
 		await RenderingServer.frame_post_draw
@@ -314,6 +316,17 @@ func _carrying() -> void:
 		lv.loose.held = null
 		lv.loose.all.erase(th)
 		th.node.queue_free()
+
+
+## The mace on his back while his hands are full: does it lie against him, standing, running, crouching?
+func _back() -> void:
+	angles = [150.0, 215.0, 90.0]
+	dist = 2.4
+	every = 6
+	await _spot()
+	lv.loose.lift(h, lv.loose.cargo("jar", "jar", h.position + Vector3(0, 0, 0.9), 0.75))
+	await _hold(Vector3.ZERO, 0.9)
+	await _hold(Vector3(0, 0, 1), 1.0)
 
 
 ## The first talk of the level: do they look each other in the face?
