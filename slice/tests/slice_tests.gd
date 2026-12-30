@@ -129,6 +129,9 @@ func _ready() -> void:
 	if "part=helpers" in only:
 		await load("res://slice/tests/helper_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=music" in only: # best also with level=c5_65_court
+		await load("res://slice/tests/music_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=stone" in only:
 		await main._begin()
 		await load("res://slice/tests/stone_tests.gd").new().run(self, lv)

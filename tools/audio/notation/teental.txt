@@ -1,0 +1,6 @@
+instrument: tabla
+taal: teental
+speed: 100
+Dha Dhin Dhin Dha | Dha Dhin Dhin Dha | Dha Tin Tin Ta | Ta Dhin Dhin Dha  x2
+X                 | 2                 | 0              | 3
+Dha

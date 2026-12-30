@@ -1,18 +1,16 @@
 class_name SliceAudio
 extends Node
-## Sound for the dark slice: music bed that swaps to war drums in combat,
-## ambience loops and a pool of one-shot players (2D and 3D).
+## Sound for the dark slice: ambience loops and a pool of one-shot players (2D
+## and 3D). The music is chosen by score.gd.
 
 const DIR := "res://slice/assets/audio/"
 var _cache := {}
+var _takes := {}
 static var _fetched: Array[Resource] = []
 var _pool: Array[AudioStreamPlayer] = []
 var _pool3d: Array[AudioStreamPlayer3D] = []
-var drone: AudioStreamPlayer
-var combat: AudioStreamPlayer
 var wind: AudioStreamPlayer
-var combat_level := 0.0
-var _target := 0.0
+var score: SliceScore
 
 
 func _ready() -> void:
@@ -29,17 +27,29 @@ func _ready() -> void:
 		p.max_distance = 45.0
 		add_child(p)
 		_pool3d.append(p)
-	drone = _loop_player("drone", "Music", -6.0)
-	combat = _loop_player("combat", "Music", -60.0)
+	score = SliceScore.new()
+	score.lv = get_parent() as SliceLevel
+	add_child(score)
 	wind = _loop_player("wind", "Effects", -14.0)
 
 
 ## Every sound is fetched before the level begins, not at the first blow.
 func fetch() -> void:
+	score.fetch()
 	if _fetched.is_empty():
 		for f in ResourceLoader.list_directory(DIR):
 			if f.ends_with(".wav"):
 				_fetched.append(load(DIR + f))
+
+
+## One of the takes of a sound: growl0, growl0_b, growl0_c.
+func take(n: String) -> AudioStream:
+	if not _takes.has(n):
+		_takes[n] = [n]
+		for more in ["_b", "_c"]:
+			if ResourceLoader.exists(DIR + n + more + ".wav"):
+				_takes[n].append(n + more)
+	return stream(_takes[n].pick_random())
 
 
 func stream(n: String, loop := false) -> AudioStream:
@@ -81,7 +91,7 @@ func attach_loop(parent: Node3D, n: String, db := -6.0) -> AudioStreamPlayer3D:
 func play(n: String, db := 0.0, pitch_jitter := 0.08) -> void:
 	for p in _pool:
 		if not p.playing:
-			p.stream = stream(n)
+			p.stream = take(n)
 			p.volume_db = db
 			p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 			p.play()
@@ -92,7 +102,7 @@ func play(n: String, db := 0.0, pitch_jitter := 0.08) -> void:
 func tone(n: String, db: float, pitch: float) -> void:
 	for p in _pool:
 		if not p.playing:
-			p.stream = stream(n)
+			p.stream = take(n)
 			p.volume_db = db
 			p.pitch_scale = pitch
 			p.play()
@@ -102,7 +112,7 @@ func tone(n: String, db: float, pitch: float) -> void:
 func play_at(n: String, pos: Vector3, db := 0.0, pitch := 1.0) -> void:
 	for p in _pool3d:
 		if not p.playing:
-			p.stream = stream(n)
+			p.stream = take(n)
 			p.volume_db = db
 			p.pitch_scale = pitch * (1.0 + randf_range(-0.08, 0.08))
 			p.global_position = pos
@@ -111,10 +121,4 @@ func play_at(n: String, pos: Vector3, db := 0.0, pitch := 1.0) -> void:
 
 
 func set_combat(on: bool) -> void:
-	_target = 1.0 if on else 0.0
-
-
-func _process(dt: float) -> void:
-	combat_level = move_toward(combat_level, _target, dt * (0.6 if _target > combat_level else 0.25))
-	combat.volume_db = linear_to_db(maxf(combat_level, 0.001)) - 4.0
-	drone.volume_db = linear_to_db(maxf(1.0 - combat_level * 0.6, 0.001)) - 6.0
+	score.fighting = on

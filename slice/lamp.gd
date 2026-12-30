@@ -89,6 +89,7 @@ func kindle(quiet := false) -> void:
 	SliceFx.burst(lv, position + Vector3(0, 0.5 if great else 1.0, 0), "gold", Vector3.UP, 1.6 if great else 1.0)
 	lv.audio.play("ignite", -4.0)
 	lv.audio.play("bell", -2.0, 0.0)
+	lv.audio.score.om(position)
 	h.bhakti = h.max_bhakti if great else minf(h.max_bhakti, h.bhakti + 25.0)
 	lv.devotion.deed("lamp", id)
 	_restore(h)
@@ -97,6 +98,7 @@ func kindle(quiet := false) -> void:
 
 func rest(h: SliceHero) -> void:
 	lv.audio.play("bell", -8.0, 0.0)
+	lv.audio.score.om(position)
 	SliceFx.burst(lv, h.position + Vector3(0, 1.0, 0), "gold", Vector3.UP, 0.7)
 	_restore(h)
 

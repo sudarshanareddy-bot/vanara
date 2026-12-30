@@ -536,3 +536,6 @@ end the play just before it, and hand the lore card over with
 - extra `twin_works` (plate, shrine, wheel, gong, stand, great door), `twin_gallery` (two storeys for a side view), `twin_cart` (needs two to push), `twin_court` (carved walls round a court), `twin_grows` (his three steps). `SliceMason` (slice/extras/mason.gd) makes carved stone for any of them: box, turned, pillar, eave, tower, screen, lotus.
 - A camera area "above" or "behind" needs `"line": false`, or he can only walk to the left and right in it; base.py `view` writes it.
 - Robot with the real power: `tools/one_test.sh twin rw_two_doors court=1` (1, g, 2, 3, 4, or nothing for all). Pictures: `WAIT=75 tools/look_quick.sh <folder> <level> "x,z;x,z,height" usual,low 640x360`, then `tools/sheet.py`. A stage picture must begin at one of its ends.
+
+## Music
+A level gets its music by itself: calm by its `realm`, drums when it comes to a fight, more drums for the boss, the Om at every lamp. Only if a level needs something else, add its id to `levels` in `slice/music.json` (`calm`, `fight`, `boss`; `""` = silence, only the land is heard). While a great scene is played there is silence. Making or changing a piece: the skill `indian-music`.

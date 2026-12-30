@@ -53,7 +53,7 @@ def veena(f, v=1.0, d=1.6, slide=0.0):
     amps = [abs(np.sin(np.pi * h * .19)) * h ** -.8 * (1 - .7 * np.exp(-u / (.008 * h))) * np.exp(-u * (1.0 + .22 * h)) for h in range(1, n + 1)]
     s = harmonics(phase(f * bend), amps) + .2 * band(rng.normal(0, 1, len(u)), 700, 3000) * np.exp(-u / .005)
     return v * s * np.clip(u / .001, 0, 1) * np.clip((d - u) / .1, 0, 1)
-def vina(notes, tail=2.2, base=SA, v=1.0, dark=0.0, shake=1.0):
+def vina(notes, tail=2.2, base=SA, v=1.0, dark=0.0, shake=1.0, soft=0.0):
     """The leading veena. notes: (start s, length s, semitone, loudness). Loudness 0 = no new pluck: the finger pulls the
     ringing string on to that note. The wide bridge makes the overtones bloom late and sink slowly (the buzz).
     Sa and Pa are held still, the other long notes are shaken, as the tradition has it. Returns (sound, first start)."""
@@ -73,17 +73,17 @@ def vina(notes, tail=2.2, base=SA, v=1.0, dark=0.0, shake=1.0):
         hc = 3 + 20 * lv * np.exp(-u / (.9 + dark * .6))
         for h in range(1, top + 1):
             pluck = (.25 + abs(np.sin(np.pi * h * .12))) * h ** (-.95 + .2 * lv) * (.45 if h == 1 else 1)
-            buzz = .55 * h ** -.45 * np.exp(-(np.log(h / hc) / .55) ** 2) * (1 - np.exp(-u / .05))
+            pluck *= h ** (-.7 * soft); buzz = .55 * (1 - .9 * soft) * h ** -.45 * np.exp(-(np.log(h / hc) / .55) ** 2) * (1 - np.exp(-u / .05))
             wood = 1 + .9 / (1 + ((h * f0 - 230) / 70) ** 2) + .6 / (1 + ((h * f0 - 430) / 120) ** 2)
             amps.append(wood * (pluck * np.exp(-u * (.55 + .11 * h)) + buzz * np.exp(-u * .75)) * (1 + .25 * np.sin(2 * np.pi * .7 * u + h)))
-        s = harmonics(phase(f), amps) + .7 * band(rng.normal(0, 1, len(u)), 900, 4200) * np.exp(-u / .006)
-        s = lv * s * np.clip(u / .0015, 0, 1) * np.clip((d - u) / .05, 0, 1); a = int(st * SR); out[a:a + len(s)] += s; i = j
+        s = harmonics(phase(f), amps) + .7 * (1 - .85 * soft) * band(rng.normal(0, 1, len(u)), 900, 4200) * np.exp(-u / .006)
+        s = lv * s * np.clip(u / (.0015 + .006 * soft), 0, 1) * np.clip((d - u) / .05, 0, 1); a = int(st * SR); out[a:a + len(s)] += s; i = j
     return v * out, t0
 def side_strings(f=SA * 2, v=.5, d=3.5):
-    """The three drone strings at the side of the veena, brushed with the little finger."""
+    """The three drone strings at the side, brushed with the little finger."""
     out = np.zeros(int(SR * (d + .2)))
     for i, q in enumerate((1, 1.5, 2)):
-        x, _ = vina([(0, .5, 0, .5)], d - .5, f * q); a = int(.035 * i * SR); out[a:a + len(x)][:len(out) - a] += x[:len(out) - a]
+        x, _ = vina([(0, .5, 0, .5)], d - .5, f * q, soft=.8); a = int(.035 * i * SR); out[a:a + len(x)][:len(out) - a] += x[:len(out) - a]
     return v * out
 
 _body = [(210, 90, 1.0), (450, 160, 1.1), (900, 400, .8), (2400, 1100, .45)]

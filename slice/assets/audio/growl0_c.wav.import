@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://bd3nsg4faxgkt"
-path="res://.godot/imported/drone.wav-86a2fabff985fb4de4db8ce91907305b.sample"
+uid="uid://cw5wfwpk7lxkw"
+path="res://.godot/imported/growl0_c.wav-e770e5e6daa5cd6cde2dc61f003eba8a.sample"
 
 [deps]
 
-source_file="res://slice/assets/audio/drone.wav"
-dest_files=["res://.godot/imported/drone.wav-86a2fabff985fb4de4db8ce91907305b.sample"]
+source_file="res://slice/assets/audio/growl0_c.wav"
+dest_files=["res://.godot/imported/growl0_c.wav-e770e5e6daa5cd6cde2dc61f003eba8a.sample"]
 
 [params]
 

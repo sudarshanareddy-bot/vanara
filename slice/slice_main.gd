@@ -339,6 +339,7 @@ func edit(id: String, only_play := false) -> void:
 	for i in 3:
 		await get_tree().process_frame
 	get_tree().paused = false
+	level.audio.score.leave(get_tree().root)
 	get_tree().reload_current_scene()
 
 
@@ -351,6 +352,7 @@ func open_level(id: String, place := "") -> void:
 		await get_tree().process_frame
 	get_tree().paused = false
 	Engine.time_scale = 1.0
+	level.audio.score.leave(get_tree().root)
 	get_tree().reload_current_scene()
 
 
@@ -417,8 +419,7 @@ func leave() -> void:
 		level.mode = "title"
 		hud.visible = false # with whatever stood on it, words or the death of the hero; every way back builds it anew
 		level.story.box.visible = false
-		level.audio.set_combat(false)
-		level.audio.combat_level = 0.0
+		level.audio.score.hush()
 		menu.title()
 		get_tree().paused = true # the land behind it stands still and makes no sound
 		_pointer()
@@ -427,6 +428,7 @@ func leave() -> void:
 	for i in 3: # the page must be seen before the work begins
 		await get_tree().process_frame
 	get_tree().paused = false
+	level.audio.score.leave(get_tree().root)
 	get_tree().reload_current_scene()
 
 

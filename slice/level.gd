@@ -2897,6 +2897,7 @@ func _end_card() -> void:
 	hud.story("", plan.d.ending.get("title", plan.title), plan.d.ending.get("text", ""))
 	get_tree().create_timer(7.0, false, false, true).timeout.connect(func(): # not while the title is up
 		mode = "done"
+		audio.score.om()
 		finished.emit({"time": elapsed, "kills": hero.kills, "deaths": hero.deaths}))
 
 
