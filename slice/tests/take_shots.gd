@@ -90,6 +90,8 @@ func _one(w: PackedStringArray) -> void:
 		"done":
 			for m in lv.missions:
 				if m.id == w[1]:
+					if m is SliceSceneStep: # stops it, if it has begun
+						m.reset()
 					m._finish()
 			await _wait(0.3)
 		"grow":

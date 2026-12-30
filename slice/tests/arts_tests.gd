@@ -98,11 +98,12 @@ func _pits() -> void:
 
 
 func _pools() -> void:
-	var v := await _boss("vikarala")
+	var v := await _boss("narantaka")
 	_at(lv.arena.centre + Vector3(0, 0, -6.0))
+	v.plan.moves["jar"] = {"kind": "hurl", "near": 0, "far": 40.0, "wind": 0.95, "what": "mortar", "shots": 1, "radius": 2.4, "dmg": 19, "every": 6, "leaves": "pool"} # no boss has it now, the art stays
 	v.begin("jar")
 	await _secs(6.0, func(): return not v._spots.is_empty())
-	t._check(v._spots.size() == 1 and v._spots[0].kind == "pool", "Vikarala's jar leaves water")
+	t._check(v._spots.size() == 1 and v._spots[0].kind == "pool", "a thrown jar leaves water")
 	await _is(v, ["chase"])
 	v.cd = 999.0
 	lv.gifts.used.emit("indra", v._spots[0].at, Vector3.ZERO, 2.2)

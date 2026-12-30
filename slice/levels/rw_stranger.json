@@ -1488,7 +1488,19 @@
 		]
 	},
 	"land_look": {"paved": 0.6, "grass": 0.8},
-	"plants": [{"mix": "clear", "all": true}],
+	"plants": [
+		{"mix": "clear", "all": true},
+		{"mix": "open", "wide": 2.6, "thick": 260, "seed": 2, "way": [[-4.6, -14], [-4.6, 34]]},
+		{"mix": "open", "wide": 2.6, "thick": 260, "seed": 3, "way": [[4.6, -14], [4.6, 2]]},
+		{"mix": "open", "wide": 2.6, "thick": 260, "seed": 4, "way": [[4.6, 10], [4.6, 34]]},
+		{"mix": "open", "wide": 3.4, "thick": 260, "seed": 5, "way": [[-29, -14], [-29, 54]]},
+		{"mix": "open", "wide": 3.4, "thick": 260, "seed": 6, "way": [[29, -14], [29, 54]]},
+		{"mix": "open", "wide": 3.0, "thick": 260, "seed": 7, "way": [[-26, 53], [-6, 53]]},
+		{"mix": "open", "wide": 3.0, "thick": 260, "seed": 8, "way": [[6, 53], [26, 53]]},
+		{"mix": "open", "wide": 3.0, "thick": 260, "seed": 9, "way": [[8, 20.5], [14, 24], [14.5, 30], [8, 33.5], [2, 30]]},
+		{"mix": "open", "wide": 4.0, "thick": 260, "seed": 10, "way": [[-28, -16], [-10, -16]]},
+		{"mix": "open", "wide": 4.0, "thick": 260, "seed": 11, "way": [[10, -16], [28, -16]]}
+	],
 	"props": [
 		["jar", 14.5, 5.0, 0, 1.0],
 		["jar", 19.5, 4.2, 40, 1.2],
@@ -1500,6 +1512,13 @@
 		{"kind": "gate", "id": "stairs", "at": [0, 58], "yaw": 180, "stay": -1, "tall": 7, "when": ["extra:guests"], "keeps": [0, 66]},
 		{"kind": "gate", "id": "bells", "at": [0, 181.2], "yaw": 180, "stay": -1, "tall": 5.2, "when": ["done:over_the_wall"], "keeps": [0, 188]},
 		{"kind": "gate", "id": "front", "at": [0, -19.0], "yaw": 180, "stay": -1, "tall": 7, "wide": 5.4, "when": ["done:boss"], "keeps": [0, -40]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [-2.8, -13]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [2.8, -13]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [-2.8, 2.5]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [2.8, 9.5]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [-14.5, 14.5]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [22.6, 1.0]},
+		{"kind": "block", "id": "stove", "at": [15.5, 4.3], "wide": 1.5, "deep": 0.9, "high": 0.55, "stone": "sandstone"},
 		{"kind": "block", "id": "ledge", "at": [0, 226.0], "wide": 33, "deep": 2.8, "high": 3.4, "stone": "granite"}
 	],
 	"limits": [

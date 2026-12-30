@@ -44,7 +44,7 @@ func run(tests: Node, lv: SliceLevel) -> void:
 	var hung := _clusters()
 	var mine := hung.filter(func(q): return q.begins_with("TheTestsOwnBox"))
 	tests._check(mine.size() == 1, "a box hung in the air is found")
-	hung = hung.filter(func(q): return not q in mine)
+	hung = hung.filter(func(q): return not q in mine and not "(scene.gd)" in q) # a scene that plays by now: its things lie in people's hands
 	for q in hung:
 		print("  HANGS %s" % q)
 	var buried := _buried()

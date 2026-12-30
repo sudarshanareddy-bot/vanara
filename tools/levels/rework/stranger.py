@@ -52,7 +52,10 @@ trees = [("k_mango", 8, 14, 9), ("k_peepal", 17.5, 18, 9.5), ("k_mango", 11, 34,
          ("k_mango", -13, 8, 9), ("k_peepal", -15, 22.5, 9.5), ("k_mango", -8, 29, 9), ("k_mango", -21, 29, 9), ("k_mango", -22, 40, 9),
          ("k_mango", -5, 19, 9), ("k_mango", 3, 35, 8.5), ("k_mango", 5, 5, 9)]
 d["trees"] = [list(t) for t in trees]
-d["plants"] = [{"mix": "clear", "all": True}]
+# a palace garden: beds of flowers beside the path, along the walls and round the pond; fires burn in its front half, the potter's end is dark
+d["plants"] = [{"mix": "clear", "all": True}] + [{"mix": "open", "wide": w, "thick": 260, "seed": i + 2, "way": way} for i, (w, way) in enumerate((
+    (2.6, [[-4.6, -14], [-4.6, 34]]), (2.6, [[4.6, -14], [4.6, 2]]), (2.6, [[4.6, 10], [4.6, 34]]), (3.4, [[-29, -14], [-29, 54]]), (3.4, [[29, -14], [29, 54]]),
+    (3.0, [[-26, 53], [-6, 53]]), (3.0, [[6, 53], [26, 53]]), (3.0, [[8, 20.5], [14, 24], [14.5, 30], [8, 33.5], [2, 30]]), (4.0, [[-28, -16], [-10, -16]]), (4.0, [[10, -16], [28, -16]])))]
 d["hides"] = [[8, 20, 2.0], [-18, 34, 2.0], [8, 41, 2.0]]
 d["props"] = [["jar", 14.5, 5.0, 0, 1.0], ["jar", 19.5, 4.2, 40, 1.2], ["jar", -15.0, 45.2, 20, 0.9], ["jar", -11.4, 45.4, 70, 1.1], ["sack", 20.6, 6.2, 30, 0.8]]
 
@@ -78,6 +81,8 @@ d["limits"] = [{"at": [0, -27], "half": [38, 11], "off": ["climb"], "why": "The 
 d["views"] = [{"look": "behind", "at": [3, 145], "half": [3.4, 12.5], "yaw": 0, "shows": 17, "tilt": 15, "climb": True},
               {"look": "behind", "at": [-28.5, 37], "half": [4.0, 5.0], "yaw": 270, "shows": 22, "tilt": 12, "climb": True}]
 
+d["pieces"] += [{"kind": "fire", "look": "basket", "lit": True, "at": q} for q in ([-2.8, -13], [2.8, -13], [-2.8, 2.5], [2.8, 9.5], [-14.5, 14.5], [22.6, 1.0])]
+d["pieces"].append({"kind": "block", "id": "stove", "at": [15.5, 4.3], "wide": 1.5, "deep": 0.9, "high": 0.55, "stone": "sandstone"})
 LEDGE = 224.6 # the walk along the north wall, 3.4 m high: Vikarala stands there
 d["pieces"].append({"kind": "block", "id": "ledge", "at": [0, LEDGE + 1.4], "wide": 33, "deep": 2.8, "high": 3.4, "stone": "granite"})
 T1, T3 = (-15, 71, 15, 82), (-15, 161, 15, 181.8)
