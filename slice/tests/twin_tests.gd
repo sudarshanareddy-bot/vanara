@@ -316,6 +316,7 @@ func _third() -> void:
 	await _press("s_attack")
 	await t._frames(60)
 	t._check(not _x("g1").on, "one gong alone is not enough")
+	await _go(_x("g1").out(Vector3(0, 0, 3.0)), 0.6) # back from the gong first: the straight line to the lift runs through its post, and the blow may have carried him between post and disc
 	await _go(lv.pieces.of("lift").at, 0.4)
 	await _send(_x("cp").position)
 	await t._frames(170)
