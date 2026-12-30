@@ -2559,7 +2559,8 @@ func _lean_shot(dt: float) -> void:
 	_shot_new -= 1
 	var was := _shot_k
 	var real := dt / maxf(Engine.time_scale, 0.1)
-	_shot_k = move_toward(_shot_k, 1.0 if _shot_new > 0 else 0.0, real * _shot_pace)
+	var pace := _shot_pace
+	_shot_k = move_toward(_shot_k, 1.0 if _shot_new > 0 else 0.0, real * pace)
 	_shot_dip -= real
 	if _shot_way == 0 and was <= 0.0 and _shot_new > 0 and SliceViews.calm and not in_scene() and is_instance_valid(hud) and hud.has_method("fade_to") and _shot.origin.distance_to(cam.global_position) > 18.0:
 		_shot_way = 1
