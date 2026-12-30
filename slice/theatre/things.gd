@@ -13,6 +13,9 @@ static var _mats := {}
 static func make(kind: String) -> Node3D:
 	var n := Node3D.new()
 	match kind:
+		"cup": # a drinking cup of brass
+			var c := Carved._put(n, Carved.turned([[0.001, 0.0], [0.03, 0.0], [0.034, 0.012], [0.046, 0.05], [0.052, 0.085], [0.048, 0.085], [0.04, 0.05], [0.02, 0.02], [0.001, 0.018]], 16), _mat(Color(0.86, 0.6, 0.2), 0.35, 0.7))
+			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		"golden_bundle": _bundle(n)
 		"golden_cloth": _cloth(n)
 		"garland": _garland(n, false)

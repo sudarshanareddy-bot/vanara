@@ -7,7 +7,7 @@ extends SliceExtra
 ##   lift: a great lotus that carries him from the floor of the hall back up to the first gallery
 
 const Flag := preload("res://slice/extras/flag.gd")
-const RING := 2.1
+const RING := 2.35
 var laghu: SliceVanara
 var caged := false
 var _spears: Array = []
@@ -85,7 +85,7 @@ func beast() -> Dictionary:
 func trapped() -> bool:
 	var b := beast()
 	var c := lv.ground(d.cage)
-	return not b.is_empty() and b.still and Vector2(b.at.x - c.x, b.at.z - c.z).length() < RING - 0.5
+	return not b.is_empty() and b.still and Vector2(b.at.x - c.x, b.at.z - c.z).length() < RING - 0.4
 
 
 func call_him() -> void:

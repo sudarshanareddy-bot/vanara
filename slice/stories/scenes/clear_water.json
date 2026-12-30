@@ -1,0 +1,31 @@
+{
+	"about": "Chapter 6, The House of the Sun, 'Clear water'. In the spring chamber. Local places: +x to the left of the play picture, +z away from its camera; the spring's middle is at [5.2, -0.4], its edge 2.7 m from there; the door they come through lies at [-4, 1].",
+	"uv": [-21.8, -9], "turn": 45,
+	"cast": {
+		"woman3": {"look": "lady", "at": [2.0, 1.5], "face": [5.0, -0.4]},
+		"child": {"look": "runner", "at": [1.9, -1.6], "face": [5.0, -0.4], "size": 0.72},
+		"angada": {"look": "runner", "at": [1.8, 0.1], "face": [5.0, -0.4]},
+		"laghu": {"look": "runner", "at": [-1.4, 0.2], "face": [5.0, -0.4]},
+		"jambavan": {"look": "jambavan", "at": [-3.4, 1.6], "face": [5.0, -0.4]},
+		"nila": {"look": "runner", "at": [-3.0, -0.9], "face": [5.0, -0.4]},
+		"cup": {"look": "thing:cup", "at": [1.6, -0.1]}
+	},
+	"shots": [
+		{"secs": 3.8, "from": [-1.0, 2.6, -3.6], "to": [-0.6, 2.4, -3.3], "at": [4.0, 0.5, 0.2], "fov": 46,
+			"do": {"cup": {"show": false}, "woman3": {"eyes": [5, 0, -0.4]}, "child": {"kneel": 1, "eyes": [3.6, 0, -1.0]}}},
+		{"secs": 3.8, "from": [4.3, 1.5, 1.2], "to": [4.1, 1.5, 1.2], "at": [2.0, 1.4, 1.5], "fov": 36, "speaker": "woman3", "says": ["Old woman", "It's clear! Come and drink, all of you!"],
+			"do": {"woman3": {"clip": "Talk_1", "face": [-3, 0, 0.6], "eyes": "jambavan"}, "jambavan": {"go": [-0.4, 0, 1.9], "over": 3.6, "steps": true}, "nila": {"go": [0.4, 0, -1.7], "over": 3.6, "steps": true}}},
+		{"secs": 5.6, "from": [0.0, 1.2, -3.0], "to": [0.2, 1.5, -2.9], "at": [4.4, 2.4, 0.4], "fov": 48, "says": ["Surya", "Thank you. I have not been able to look in here for three days."],
+			"do": {"angada": {"clip": "Bow_Head_Stay", "blend": 0.4}, "woman3": {"clip": "Idle", "face": [5, 0, -0.4], "eyes": [5.2, 4, -0.4]}}, "fx": [[0.3, "shaft", [5.2, 0, -0.4], 2.4, "ffd890"]]},
+		{"secs": 3.2, "from": [3.9, 1.2, 1.7], "to": [3.7, 1.2, 1.5], "at": [1.9, 0.6, 0.0], "fov": 36,
+			"do": {"angada": {"clip": "Idle", "kneel": 1, "eyes": [2.8, 0, -0.1], "hands": {"R": [2.72, 0.14, -0.05]}}, "cup": {"show": true, "in_hands": ["angada", "R", 0, 0.02, 0.03]}}},
+		{"secs": 3.6, "from": [0.9, 1.6, 2.9], "to": [0.8, 1.6, 2.7], "at": [0.3, 1.25, 0.1], "fov": 38,
+			"do": {"angada": {"from": [0.85, 0, 0.1], "kneel": 0, "face": "laghu", "eyes": "laghu", "clip": "Give", "hands": {}}, "laghu": {"from": [-0.35, 0, 0.1], "face": "angada", "eyes": "cup"}}},
+		{"secs": 3.4, "from": [1.4, 1.6, 1.9], "to": [1.3, 1.6, 1.8], "at": [-0.35, 1.4, 0.1], "fov": 34,
+			"do": {"cup": {"in_hands": ["laghu", "R", 0, 0.02, 0.03]}, "laghu": {"clip": "Drink", "eyes": null}, "angada": {"clip": "Idle"}}},
+		{"secs": 4.0, "from": [1.4, 1.6, 1.9], "to": [1.35, 1.6, 1.85], "at": [-0.35, 1.4, 0.1], "fov": 34, "speaker": "laghu", "says": ["Laghu", "Thank you."],
+			"do": {"cup": {"in_hands": ["angada", "R", 0, 0.02, 0.03]}, "laghu": {"clip": "Idle", "eyes": "angada"}}},
+		{"secs": 5.0, "from": [2.6, 1.7, -1.6], "to": [2.5, 1.7, -1.5], "at": [-0.6, 1.3, 0.4], "fov": 44,
+			"do": {"laghu": {"eyes": null, "go": [-5.2, 0, 0.8], "over": 5.0, "steps": true}, "angada": {"face": "laghu", "eyes": "laghu"}}}
+	]
+}

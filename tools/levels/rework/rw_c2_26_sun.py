@@ -27,9 +27,9 @@ for u in (-12.6, -4.2, 4.2):
     items += [item("pillar", u, 7.7, tall=5.0, thick=0.5)]
 for u in (-14.6, 14.6):
     items += [item("pillar", u, 22.6, tall=7.2, thick=0.6)]
-for u, v in ((-14.4, -7.6), (6.5, -8.0)):
+for u, v in ((-14.6, 6.6), (6.5, -8.0)):
     items += [item("bowl", u, v, 0, big=0.8)]
-items += [item("lotus_floor", 0, 2.6, 0, r=2.6), item("panel", -13.4, 23.6, size=[4.2, 4.6, 0.7], carve="sun"), item("panel", 6.4, 23.7, size=[4.6, 4.6, 0.7], carve="sun")]
+items += [item("lotus_floor", 0, 2.6, 0, r=2.6), item("panel", -13.4, 23.6, size=[4.2, 4.6, 0.7], carve="sun")]
 
 # 1. the court of the black pool
 items += [item("pillar", u, 19.4, tall=7.0) for u in (-46, -34.6)] + [item("pillar", -26.0, 19.6, tall=7.0), item("pillar", -46, 4.4, tall=4.6)]
@@ -69,7 +69,7 @@ def at3(u, v, y):
 
 H = 1.85
 M5, M3, M6, M7 = at3(0, 17.7, 20 + H), at3(0, -5, 10 + H), at3(-11, 12.5, 15 + H), at3(11, 12.5, 15 + H)
-WL, WR, SPRING, CAGE = at3(-4.6, 15.95, 17.5), at3(4.6, 15.95, 17.5), at3(-25, -9.4, 10 + H), at3(9, -1.6, 11.3)
+WL, WR, SPRING, CAGE = at3(-4.6, 15.4, 17.5), at3(4.6, 15.4, 17.5), at3(-27, -9.4, 10 + H), at3(9, -1.6, 11.3)
 
 
 def from_to(a, b):
@@ -92,11 +92,11 @@ mirrors = [
     {"id": "m7", "rail": [p(4.6, 12.5), p(11, 12.5)], "stops": [0.0, 1.0], "place": 0.0, "aim_at": 1.0, "sets": [AWAY, from_to(M3, at3(2, 9.4, 15.6)), from_to(M3, WR)], "now": 0},
 ]
 wheels = [{"id": "w_court", "at": p(-30, 19.6), "yaw": FACE, "r": 1.3, "y": 20 + H + 0.1, "post": True, "opens": "w1"},
-          {"id": "w_left", "at": p(-4.6, 15.95), "yaw": FACE, "r": 1.45, "y": 17.5, "stay": 40, "opens": "wl"},
-          {"id": "w_right", "at": p(4.6, 15.95), "yaw": FACE, "r": 1.45, "y": 17.5, "stay": 40, "opens": "wr"}]
+          {"id": "w_left", "at": p(-4.6, 15.4), "yaw": FACE, "r": 1.45, "y": 17.5, "stay": 40, "opens": "wl"},
+          {"id": "w_right", "at": p(4.6, 15.4), "yaw": FACE, "r": 1.45, "y": 17.5, "stay": 40, "opens": "wr"}]
 walls = [{"id": "f_aisle", "at": p(-31.5, 39.0), "yaw": FACE, "size": [5.0, 4.8, 0.7], "carve": "lotus", "opens": "behind"},
          {"id": "f_garden", "at": p(16.6, 19), "yaw": LEFT, "size": [5.0, 4.6, 0.6], "carve": "lotus", "opens": "garden"}]
-pools = [{"id": "p_court", "at": p(-31.6, 14), "r": 2.7}, {"id": "p_spring", "at": p(-25, -9.4), "r": 3.3, "opens": "spring"}, {"id": "p_hall", "at": p(-9.4, 2.2), "r": 2.9}]
+pools = [{"id": "p_court", "at": p(-31.6, 14), "r": 2.7}, {"id": "p_spring", "at": p(-27, -9.4), "r": 2.7, "opens": "spring"}, {"id": "p_hall", "at": p(-9.4, 2.2), "r": 2.9}]
 
 
 def flag(id_, **more):

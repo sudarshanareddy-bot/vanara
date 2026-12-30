@@ -628,7 +628,7 @@ func _buttons(dt: float) -> void:
 
 
 func _turn_button(m: Dictionary) -> void:
-	if not _by(m.node.global_position, 2.1):
+	if not _by(m.node.global_position, 2.4):
 		return
 	lv.tip = "[s_interact]  Turn the mirror" + ("" if m.rail.is_empty() else "      Walk against it to push it")
 	if Input.is_action_just_pressed("s_interact") and m.turning <= 0.0:
