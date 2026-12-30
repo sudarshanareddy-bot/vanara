@@ -21,7 +21,7 @@ one() {
 	[ "$part" = floating ] && how="xvfb-run -a godot --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 320x200 --disable-render-loop" # the places of trees and boulders can only be read with a real picture
 	timeout "$LIMIT" $how --fixed-fps 60 -- --slice-tests part="$part" $level $EXTRA 2>&1 | awk '{ print } /SCRIPT ERROR/ && ++n > 200 { exit 9 }' >"$log" # a broken script fills the disk otherwise
 	code=${PIPESTATUS[0]}
-	if [ $code = 0 ] && grep -q "SLICE TESTS: PASS" "$log" && ! grep -q "SCRIPT ERROR" "$log"; then
+	if [ $code = 0 ] && grep -qE "(SLICE TESTS|HEAVY): PASS" "$log" && ! grep -q "SCRIPT ERROR" "$log"; then
 		echo "pass $1 ($(grep -c '^  ok ' "$log") checks)"
 		return 0
 	fi

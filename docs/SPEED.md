@@ -1,0 +1,31 @@
+# Speed: what is measured, and how
+
+Goal (Reddy, 30 Dec): at his own screen, 3440x1440 on High, 60 pictures a second on average in the
+heaviest fight, and no second below 30. His PC: RTX 2060 6 GB, i5-10400F, 16 GB.
+
+## The heavy test, for every build
+The densest wood of a real level, 14 foes of all kinds (no step sends more than 7 at once: two crowds
+run together), two companions, a blow, burst, crack or stain five times a second; then the same at night among five fires.
+
+    On the PC, nothing else open:   godot -- --blocky old-world --slice-heavy level=rw_forbidden_hill grade=2
+    Any computer, script time only: tools/check.sh heavy:rw_forbidden_hill
+
+- `parts` takes one thing after another away while all stands still, and says what each costs the card.
+- `size=1920x1080`, `secs=20`, `out=<folder>` (a picture of each part) are possible.
+- It fails below 60 on average or 30 in the worst second; without a picture above 9 ms of script on average or 30 ms once.
+
+## Single jerks
+`tools/check.sh` with `EXTRA=watch`, or the word `watch` after any robot, lists every picture in which one
+part of the level took more than 15 ms, and every look the card has to prepare during play (only with a real picture).
+`part=speed level=<id>` finds places where one step of a body is dear.
+
+## Notes from play
+The game writes `slow_moments.txt` beside the .exe: when, where, which part, how long the card took.
+Card time that jumps tenfold at the same place with the same draw calls is another program on the card.
+
+## Rules learned
+- Nothing that searches a whole tree, a whole level or all limbs may run in every picture, not even for a hint.
+- `lv.world.drop_limb(l)` takes wood out of the world. Never look for it in every square.
+- Whoever appears during play is made once behind the loading page: `rehearsal.gd` finds him by the level's
+  file, by the story's cast and by the folk. A new way for people to appear must be added there.
+- Never let one of our own jobs (import, export, film, Blender) run on the PC while Reddy plays.
