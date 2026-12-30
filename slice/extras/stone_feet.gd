@@ -16,7 +16,7 @@ uniform float up = 0.0; // how high it has crept, metres above his soles
 uniform vec3 here; // where he stands
 uniform float turn = 0.0; // which way he faces
 uniform float gone = 0.0; // 0 to 1: the share of the pieces that has broken off
-uniform float fine = 9.0; // pieces to the metre
+uniform float fine = 6.5; // pieces to the metre
 varying vec3 p;
 vec3 h3(vec3 q) {
 	q = vec3(dot(q, vec3(127.1, 311.7, 74.7)), dot(q, vec3(269.5, 183.3, 246.1)), dot(q, vec3(113.5, 271.9, 124.6)));
@@ -53,13 +53,13 @@ void fragment() {
 	// Every piece ends at its own height: a jagged, broken edge where it creeps up.
 	float edge = up - 0.17 * pc.y - 0.05 * big;
 	if (h > edge || pc.y < gone) { discard; }
-	vec3 rock = mix(vec3(0.105, 0.078, 0.052), vec3(0.05, 0.042, 0.035), big); // the hill's grey-brown rock
-	rock *= (0.6 + 0.8 * pc.y) * (0.8 + 0.4 * small);
-	float moss = smoothstep(0.56, 0.70, soft(u * 0.33 + 7.0)) * smoothstep(0.3, 0.6, small + pc.y * 0.4);
-	rock = mix(rock, vec3(0.035, 0.07, 0.012), moss * 0.8);
-	float crack = 1.0 - smoothstep(0.02, 0.10, pc.x);
+	vec3 rock = mix(vec3(0.15, 0.10, 0.058), vec3(0.08, 0.06, 0.04), big); // the hill's grey-brown rock
+	rock *= (0.7 + 0.6 * pc.y) * (0.75 + 0.5 * small);
+	float moss = smoothstep(0.66, 0.78, soft(u * 0.5 + 7.0)) * smoothstep(0.3, 0.6, small + pc.y * 0.4);
+	rock = mix(rock, vec3(0.045, 0.085, 0.015), moss * 0.7);
+	float crack = 1.0 - smoothstep(0.01, 0.055, pc.x);
 	crack = max(crack, 1.0 - smoothstep(0.0, 0.025, edge - h)); // dark broken rim at the top
-	rock = mix(rock, vec3(0.004), crack * 0.92);
+	rock = mix(rock, vec3(0.012, 0.009, 0.007), crack * 0.9);
 	ALBEDO = rock;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.02;
