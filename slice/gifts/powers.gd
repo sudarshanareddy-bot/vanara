@@ -49,6 +49,7 @@ var ways := {}
 var _by: Object ## whose turn it is, while he aims
 var _boss_rest := {} ## power -> seconds until a boss can be opened by it again
 var _spread := 0.0
+var lifts := false ## the wind carries him wherever he is in the air, not only over a broken bridge (extras/wind.gd)
 
 
 func setup(level: SliceLevel) -> void:
@@ -94,7 +95,7 @@ func _ready_to(_h: SliceHero) -> bool:
 
 ## Over a broken bridge there is no time to aim: the wind carries him.
 func _over_bridge(h: SliceHero) -> bool:
-	return now() == "vayu" and not silent and h.mover.state == "air" and lv.missions.any(func(m): return m is SliceSpan and m.above(h.position))
+	return now() == "vayu" and not silent and h.mover.state == "air" and (lifts or lv.missions.any(func(m): return m is SliceSpan and m.above(h.position)))
 
 
 func _show_aim() -> void:

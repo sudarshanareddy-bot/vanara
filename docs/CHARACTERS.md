@@ -91,6 +91,9 @@ A clip there with a common name ("Idle", "Walk") takes that one's place for him 
 - `slice/anim/gestures.gd`: about 30 gestures (give, shrug, ask, count, chin, hips, Wave, Cheer ...); `SliceGestures.fill` gives a person those that suit him.
 - `slice/anim/shared.gd`: everybody can do these (point, kneel, hug, sit, bench, hold out and take, wounded, carry).
 - `slice/anim/festive.gd`: lamps, clapping, dancing, flute, drum, table, rail, a child that looks up, tugs, listens. `WHO` there says who has which. Flute and drum appear by themselves (`"prop"`).
+- `slice/anim/giving.gd`: an armlet fastened, a garland or pearls from neck to neck, sandals, a cloth unwrapped, a ring, a rope hauled, a hand laid on a head at the rock, the veena, bread, the mace to the sky. Its first lines list them; add a name to `WHO` and make that person's clips again.
+- The same file, for chapters 3 and 4: Sugriva lolls on his couch, talks from it, falls asleep, rises (`Loll*`); Angada takes, holds and puts down a cup, kneels and lays something down, holds out his palm; Jambavan dozes and wakes (`Doze*`); Laghu ties a knot; Lakshmana lowers bow and arrow, ashamed (`people/lakshmana.gd`). Shuka has his own body and movements: `who: "shuka"`. SITA CARRIED OFF: `Carried` (on Ravana's arm, in the air) and `Car_Call` (in the chariot, a hand at the rail): she reaches for the forest and calls.
+- Turning: `turns` in a scene is how fast (2.5 slow, 5 usual, 11 startled; above 30 at once). A body gathers way before it turns (`_turned` in `theatre/scene.gd`).
 - **People of a crowd** need no file: `SliceManners.SETS` gives each card one of young, young_2, woman, woman_2, guard, elder (_2 is the mirror image); children have `child`.
 - **Sticks** (`SliceManners.STICKS`): Laghu's and the elder's cane, Dadhimukha's goad. For what needs both hands (`DOWN`, all of festive.gd) the stick lies on the ground meanwhile.
 - **Laghu's limp**: from chapter 6 on by itself (`slice/level.gd`). In the scene where he is hurt: `SliceManners.hurt(laghu)`, and he limps from then on.
@@ -127,6 +130,11 @@ scene, `mood` in a scene draws his brows. Nothing has to be set up; a model with
 - Sizes of cloth and garlands follow the body: measure the new chest when a model changes (`garland` is Vali's, `garland_slim` Sugriva's).
 - `heads: [ids]`: whose heads must be whole in the picture. `eyes`: a person, a place, or null; it follows a seated head too.
 - An arrow or anything that flies past its aim needs a `face` far beyond it, or it turns round at the end.
+- **Write a scene** in `tools/stage/ch<n>.py` (helpers: `tools/stage/stage.py`, example `ch11.py`): it knows where everybody stands and how tall he is, so a camera is `over("angada", "rama")` or `two("sita", "hanuman")`, and a walk is `"walk": (x, z)`. The older scenes were written by hand.
+- **Watch it move without pictures**: `tools/stage/watch.sh c1_08_duel 0,0 garland_1 the_goodbye` (15 seconds) names feet that slide, float or sink, jerks, people inside each other, somebody who kneels and gets up again. Pictures: `tools/stage/look.sh 2 <scene>` (50 seconds). `heads` prints eye heights. `at=x,z,turn` plays it on another spot of the level.
+- Feet take steps by themselves when somebody turns or stops in a scene (`slice/anim/steps.gd`), and who walks looks where he goes; `face` counts again when he is there.
+- A clip that is over is not played twice: he goes on to what follows it, a gesture ends in the way he stands, kneels or sits. Only Talk and Hear go round.
+- A small thing in the fist: `fist: [id, "R"]`. An armlet: `on: [id, "L", 0.5]`. Somebody without a body of his own: `who` in the cast (Bharata has Lakshmana's until his comes).
 - Try scenes on a bare floor, several in one run, nothing drawn between two pictures: `part=scene level=c1_08_duel take=words file=garland_1,garland_2 each=2 bare`; `shot=8 last=10` only those, `drawn` when sparks and dust matter.
 - **Chapters 1 and 2**, in order: boy_in_the_tree, boys_are_back, golden_bundle, the_arrow, gate_hall_1, gate_hall_2, the_reason, garland_1, garland_2, the_goodbye, morning, four_months. Each file's `about` says what ground it needs.
 
