@@ -35,7 +35,7 @@ def raiders():
     L.fight("captain2", "The Last Captain", 3, "brute brute sorcerer archer warrior", "Defeat the last captain", done=("It is finished", "You wait for the next enemy to come out of the trees. None comes. The war is over."))
     L.step("carry", "treasure", "The Stolen Treasures", 4, "Gather the stolen treasures", items=[L.at(3, -3, 3), L.at(3, 3, 3), L.at(4, -4, -3), L.at(4, 4, -3)], to=[L.at(4, -2, 3) + [0], L.at(4, 0, 4) + [0], L.at(4, 2, 3) + [0], L.at(4, 4, 2) + [0]], what="chest", name="A stolen chest", pace=0.7,
            each=[["laghu", "It bears the seal of Kubera, Ravana's own brother. Ravana robbed his own house first."], ["chapala", "These were a bride's. She was taken on her wedding day."], ["laghu", "Cups and lamps. Somebody's home."]], done=("All of it is returned", "All but one clay cup. A green bird has taken it, and flown out over the sea."))
-    L.step("gift", "kubera", "The Lord of Treasures", 5, "Give thanks", area=L.at(5, 0, 3) + [5], gives="kubera", says="All this my brother took from me, and you give it back without asking for a reward. I am Kubera. Take my chariot, Pushpaka, for this one evening. It goes where your heart goes.", sky={"time": "evening", "weather": "clear"}, done=("Kubera's chariot", "It is made of flowers and gold, and it waits for you like a living thing."))
+    L.step("talk", "kubera", "The Lord of Treasures", 5, "Listen to the lord of treasures", area=L.at(5, 0, 3) + [5], lines=[["Kubera", "All this my brother took from me, and you give it back without asking for a reward. I am Kubera.", 6.0], ["Kubera", "Take my chariot, Pushpaka, for this one evening. It goes where your heart goes.", 6.0]], sky={"time": "evening", "weather": "clear"}, done=("Kubera's chariot", "It is made of flowers and gold, and it waits for you like a living thing."))
     L.card("pushpaka", "The Flying Chariot", "Valmiki's Ramayana", "Uttara Kanda 15", "Pushpaka, \"the flowery one\", was made by Vishvakarma and belonged to Kubera, lord of treasures. Kubera was Ravana's elder half-brother and the first king of Lanka. Ravana drove him out and took the city and the chariot from him.\n\nAfter the war Rama flies home in it, and then sends it back to its owner.", "council", [0.5, 0.35, 0.5])
     L.ending("The Clay Cup", "\"That was Shuka,\" says Laghu. \"He was a man of prayer once. Where will he go now, prince?\"")
     L.temples((1, "well"), (2, "mandapa_ruin"), (4, "lamp_tower"), (5, "hill_shrine"))
@@ -45,7 +45,7 @@ def raiders():
 @level
 def laststand():
     L = Level("c6_95_laststand", 95, 6, "Shuka Remembers", [(0, 0, 9), (14, 26, 6), (-10, 50, 6), (0, 78, 14)], realm="isle", sky=("evening", "clear"),
-              source="Later tradition, the Adhyatma Ramayana, and a side story", gift="kubera", intro="The curse is breaking. A rakshasa could forget what he had done. A man must remember all of it.", goal="Follow Shuka")
+              source="Later tradition, the Adhyatma Ramayana, and a side story", gift="vishvakarma", intro="The curse is breaking. A rakshasa could forget what he had done. A man must remember all of it.", goal="Follow Shuka")
     L.d["scatter_hills"] = False
     L.lamp("rock", "The Landing Rock", 0, 5, 2)
     L.lamp("last", "The Bare Island", 3, -11, -9)

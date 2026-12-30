@@ -18,7 +18,7 @@ const FIRST := {
 	"buildings": [], "ruins": [], "fallen": [], "stakes": [],
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
 	"country": {}, "town": false, "boulders": [], "lookouts": [],
-	"tides": [], "props": [], "silt": false, "hazards": [], "folk": [], "looms": {}, "rout": {}, "haulers": {}, "garlands": [], "courts": [], "playground": false, "pieces": [], "views": [], "windows": "", "realm": "jungle", "gift": "", "powers": [], "film": "", "epilogue": {}, "duel": [],
+	"tides": [], "props": [], "silt": false, "hazards": [], "folk": [], "looms": {}, "rout": {}, "haulers": {}, "garlands": [], "courts": [], "playground": false, "player": "angada", "pieces": [], "views": [], "windows": "", "realm": "jungle", "gift": "", "powers": [], "film": "", "epilogue": {}, "duel": [],
 	"traps": [], "loose": [], "journey": [], "shape": [], "jots": [], "plants": [], "lines": [], "might": {}, "notebook": {}, "sky": {"time": "day", "weather": "clear", "changes": [], "own": {}},
 }
 const GROVES := [{"trees": [["k_mango", 0.3], ["k_banyan", 0.2], ["k_peepal", 0.2], ["island_tree", 0.3]]}]
@@ -27,7 +27,7 @@ const BOSS := {"file": "vikata", "at": [0, 0], "burnt": 17.0, "ring": 14.6, "wak
 	"calls": "He calls his warband", "calls_none": "He calls, and nobody comes", "returns": []}
 
 ## Rakshasas by the names people use, and what the code calls them.
-const RAKSHASAS := {"warrior": "grunt", "scout": "scout", "archer": "archer", "brute": "bruiser", "sorcerer": "spy", "ghoul": "ghoul", "sparrer": "sparrer"}
+const RAKSHASAS := {"warrior": "grunt", "scout": "scout", "archer": "archer", "brute": "bruiser", "sorcerer": "spy", "ghoul": "ghoul", "sparrer": "sparrer", "shield": "shield", "captain": "captain", "stalker": "stalker"}
 
 static var dir := "user://levels/" ## where the editor keeps levels
 
