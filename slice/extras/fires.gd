@@ -273,6 +273,13 @@ func _light(b: Dictionary, quiet := false) -> void:
 		b.flame.queue_free()
 	b.flame = SliceFx.fire(b.size)
 	b.n.add_child(b.flame)
+	if b.d.look == "beacon": # a tall, broad flame that is read as burning from 60 m away
+		var tall := SliceGlory.tail(2.2, 90, 1.0)
+		b.flame.add_child(tall)
+		b.flame.move_child(tall, 0)
+		var halo := SliceGlory.put(b.flame, SliceGlory.quad(7.0), SliceGlory._glow(Color(1.0, 0.42, 0.10, 0.55)))
+		halo.position.y = 1.2
+		b.flame.move_child(halo, 0)
 	b.flame.position.y = b.top
 	var lamp: Light3D = b.flame.get_child(b.flame.get_child_count() - 1) as Light3D
 	if lamp and b.d.look == "beacon": # seen over land and water
@@ -295,7 +302,7 @@ func _dark(b: Dictionary) -> void:
 		for c in f.get_children():
 			if c is GPUParticles3D:
 				c.emitting = false
-			elif c is Light3D:
+			else:
 				c.queue_free()
 		get_tree().create_timer(3.0).timeout.connect(f.queue_free)
 

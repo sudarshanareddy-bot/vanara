@@ -5,7 +5,7 @@ extends RefCounted
 var t
 var lv: SliceLevel
 var f: SliceExtra
-const GAP := 110 ## frames between two pictures
+const GAP := 200 ## frames between two pictures
 
 var _n := 0
 var _film := ""
@@ -39,6 +39,9 @@ func run(from, level: SliceLevel) -> void:
 
 
 func _want(what: String) -> bool:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("only="):
+			return what in a.substr(5).split(",")
 	return _film == "" or _film == what
 
 

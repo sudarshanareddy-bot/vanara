@@ -1,6 +1,6 @@
 extends SliceExtra
-## The open sea takes nobody anywhere: who goes in deeper than his chest is lifted by a wave and set down where he last
-## stood dry, unhurt, a second later. "deep": metres of water over the ground. "until": facts that end it.
+## The open sea takes nobody anywhere: who swims out farther than "far" metres from where he last stood dry is lifted by
+## a wave and set down there again, unhurt, within a second. "until": facts that end it.
 
 var _safe := Vector3.INF
 var _in := 0.0
@@ -8,7 +8,7 @@ var _hold := 0.0
 
 
 func first() -> Dictionary:
-	return {"deep": 1.5, "until": []}
+	return {"far": 7.0, "until": []}
 
 
 func tick(dt: float) -> void:
@@ -23,7 +23,8 @@ func tick(dt: float) -> void:
 			_safe = h.position
 	else:
 		_hold = 0.0
-	if deep < float(d.deep) or _safe == Vector3.INF:
+	var swims := m.state == "swim" or deep > 1.6
+	if not swims or _safe == Vector3.INF or Vector2(h.position.x - _safe.x, h.position.z - _safe.z).length() < float(d.far):
 		_in = 0.0
 		return
 	if _in == 0.0:
