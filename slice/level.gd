@@ -2605,10 +2605,10 @@ var _aim_tilt := INF
 func _calm_aim(dt: float, low: float) -> void:
 	var tilt := cam.rotation.x
 	var off := absf(tilt - _aim_tilt)
-	if not SliceViews.calm or arena.up() or _aim_tilt == INF or off > deg_to_rad(25.0): # set down somewhere else: at once
+	if not SliceViews.calm or _aim_tilt == INF or off > deg_to_rad(25.0): # set down somewhere else: at once
 		_aim_tilt = tilt
 		return
-	_aim_tilt = move_toward(_aim_tilt, tilt, maxf(deg_to_rad(lerpf(CALM_AIM, 200.0, low)), off * 3.5) * dt)
+	_aim_tilt = move_toward(_aim_tilt, tilt, maxf(deg_to_rad(lerpf(CALM_AIM * (1.5 if arena.up() else 1.0), 200.0, low)), off * 3.5) * dt)
 	cam.rotation.x = _aim_tilt
 
 
@@ -2625,27 +2625,42 @@ var _shot_pace := 1.6
 func frame_shot(from: Vector3, at: Vector3, fov := 40.0, follow := 1.0, pace := 1.6) -> void:
 	from = _free_eye(from, at)
 	var want := Transform3D(Basis(), from).looking_at(at)
-	_shot = want if _shot_k <= 0.0 else _shot.interpolate_with(want, clampf(follow, 0.0, 1.0))
+	_shot = want if _shot_k <= 0.0 or _eye_jump else _shot.interpolate_with(want, clampf(follow, 0.0, 1.0))
+	_eye_jump = false
 	_shot_fov = fov
 	_shot_new = 3
 	_shot_pace = pace
 
 
-## The nearest place for the camera from which nothing solid stands before `at`:
-## a little round, to whichever side it was free last, or closer.
+## The nearest place for the camera from which nothing solid stands before `at`: a little round. During one shot it keeps
+## the side it chose; only when something has stood in the way for a while does it look for another one, and cuts there.
 func _free_eye(from: Vector3, at: Vector3) -> Vector3:
 	var off := from - at
-	var side := off.cross(Vector3.UP).normalized() * 0.35
+	if _shot_k <= 0.0 and _shot_way == 0:
+		_eye_turn = INF
+	if _eye_turn != INF:
+		_eye_shut = 0 if _eye_free(at, off.rotated(Vector3.UP, _eye_turn)) else _eye_shut + 1
+		if _eye_shut < EYE_WAITS:
+			return at + off.rotated(Vector3.UP, _eye_turn)
+	_eye_shut = 0
 	for turn in [0.0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.4, -1.4]:
-		var to := off.rotated(Vector3.UP, turn * _eye_side)
-		if world.sees(at, at + to) and world.sees(at + side, at + to + side) and world.sees(at - side, at + to - side):
-			if turn != 0.0:
-				_eye_side = signf(turn) * _eye_side
-			return at + to
-	return from
+		if _eye_free(at, off.rotated(Vector3.UP, turn)):
+			_eye_jump = _eye_turn != INF and absf(turn - _eye_turn) > 0.4
+			_eye_turn = turn
+			return at + off.rotated(Vector3.UP, turn)
+	_eye_turn = 0.0 if _eye_turn == INF else _eye_turn
+	return at + off.rotated(Vector3.UP, _eye_turn)
 
 
-var _eye_side := 1.0
+func _eye_free(at: Vector3, to: Vector3) -> bool:
+	var side := to.cross(Vector3.UP).normalized() * 0.35
+	return world.sees(at, at + to) and world.sees(at + side, at + to + side) and world.sees(at - side, at + to - side)
+
+
+const EYE_WAITS := 40 ## frames
+var _eye_turn := INF ## radians the shot of this moment is turned from where it was asked for
+var _eye_shut := 0
+var _eye_jump := false
 
 
 ## The same, at once: a cut instead of a flight.
@@ -2664,9 +2679,15 @@ func _lean_shot(dt: float) -> void:
 	var was := _shot_k
 	var real := dt / maxf(Engine.time_scale, 0.1)
 	var pace := _shot_pace
+	var calm: bool = SliceViews.calm and not in_scene() and is_instance_valid(hud) and hud.has_method("fade_to")
+	if calm and pace < 50.0: # a short flight takes the time its turn asks for
+		pace = minf(pace, SliceViews.TURN * 1.3 / maxf(rad_to_deg(_shot.basis.z.angle_to(cam.global_basis.z)), 1.0))
 	_shot_k = move_toward(_shot_k, 1.0 if _shot_new > 0 else 0.0, real * pace)
 	_shot_dip -= real
-	if _shot_way == 0 and was <= 0.0 and _shot_new > 0 and SliceViews.calm and not in_scene() and is_instance_valid(hud) and hud.has_method("fade_to") and _shot.origin.distance_to(cam.global_position) > 18.0:
+	var apart := _shot.origin.distance_to(cam.global_position) > 18.0 or _shot.basis.z.angle_to(cam.global_basis.z) > deg_to_rad(40.0)
+	if _shot_way == 0 and _shot_new > 0 and calm and apart and (was <= 0.0 and _shot_pace > 3.0 or was >= 1.0):
+		_shot_way = 2 # a blow, a boss who rises: a cut, as in a film, not a swing round the two of them; and back through black
+	elif _shot_way == 0 and was <= 0.0 and _shot_new > 0 and calm and apart:
 		_shot_way = 1
 		_shot_dip = SliceViews.DIP
 		hud.fade_to(1.0, SliceViews.DIP)
@@ -2686,7 +2707,10 @@ func _lean_shot(dt: float) -> void:
 		if _shot_way == 3 and _shot_dip <= 0.0:
 			_shot_way = 0
 			_shot_k = 0.0
-			hud.fade_to(0.0, SliceViews.DIP * 1.6)
+			views.settle()
+			_aim_tilt = INF
+			if not in_scene():
+				hud.fade_to(0.0, SliceViews.DIP * 1.6)
 	if _shot_k <= 0.0:
 		if was > 0.0:
 			cam.fov = 40.0

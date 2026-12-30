@@ -626,6 +626,7 @@ func _strew() -> void:
 	for c in lv.plan.d.camps:
 		if c.has("at"):
 			spots.append([c.at[0], c.at[1], 6.0, "fight"])
+	var prayers: Array = lv.plan.d.tasks.filter(func(q): return q is Dictionary and q.get("type", "") == "gift" and q.get("area", []).size() > 1).map(func(q): return Vector2(q.area[0], q.area[1]))
 	var seen := []
 	for s in spots:
 		var c := Vector2(s[0], s[1])
@@ -645,6 +646,8 @@ func _strew() -> void:
 				var a := corner + rng.randf_range(-0.35, 0.35) + (0.0 if kind == "pot" else rng.randf() * TAU) # pots stand together
 				var r: float = s[2] * rng.randf_range(0.72, 1.05)
 				var p := Vector3(c.x + sin(a) * r, 0, c.y + cos(a) * r)
+				if kind in ["boulder", "log"] and prayers.any(func(q: Vector2): return q.distance_to(c + Vector2(sin(a), cos(a)) * r) < 10.0):
+					continue # a god is called here, and the camera stands low: nothing big before him
 				if _free(p, float(book[kind].r)):
 					var th := lay(kind, lv.ground([p.x, p.z]))
 					th.placed = true

@@ -15,6 +15,10 @@ var rows: Array = [] ## each frame: time, yaw, tilt, size of things on the scree
 var _was := Vector3.INF
 var _blacks: Array = [] ## when the picture closed in plain play, where, and why
 var _shut := false
+var _lost := 0 ## frames of play in which he is outside the picture,
+var _lost_at := ""
+var _hid := 0 ## and in which stone or a roof stands before him
+var _hid_at := ""
 var _time := 0.0
 var _put := 0.0 ## the robot was set down a moment ago: what the picture does then, no player sees
 
@@ -44,6 +48,17 @@ func _look() -> void:
 	if black and not _shut:
 		_blacks.append("%.1f s%s%s" % [_time, " after a talk" if lv.story._shut >= 0.0 or lv.story._k > 0.0 else " shot" if lv._shot_way > 0 else " area %d" % lv.views.list.find(lv.views.now), " (the robot was set down)" if _put > 0.0 else ""])
 	_shut = black
+	if not skip and lv._shot_k <= 0.0 and not lv.arena.up():
+		var see := lv.cam.global_transform.affine_inverse() * (at + Vector3.UP)
+		var tall := -see.z * tan(deg_to_rad(lv.cam.fov) * 0.5)
+		if see.z > 0.0 or absf(see.y) > tall or absf(see.x) > tall * 16.0 / 9.0:
+			_lost += 1
+			if _lost % 30 == 1:
+				_lost_at += " %.1f s %.0v," % [_time, at]
+		elif not lv.world.sees(at + Vector3.UP, lv.cam.global_position):
+			_hid += 1
+			if _hid % 30 == 1:
+				_hid_at += " %.1f s %.0v," % [_time, at]
 	var yaw := atan2(way.x, way.z) if Vector2(way.x, way.z).length() > 0.3 else INF
 	var far := maxf(lv.cam.global_position.distance_to(at), 0.5)
 	rows.append([_time, yaw, asin(clampf(-way.y, -1.0, 1.0)), -log(far * tan(deg_to_rad(lv.cam.fov) * 0.5)), lv.views.list.find(lv.views.now), skip, _why()])
@@ -75,6 +90,8 @@ func _report() -> void:
 	var snaps := 0
 	var cuts := 0
 	var great := 0
+	var whirls := 0
+	var last_cut := -INF
 	var all_three := 0
 	var played := 0.0
 	for i in range(1, rows.size()):
@@ -93,6 +110,11 @@ func _report() -> void:
 		if absf(turn) > 9.0 or absf(tilt) > 9.0: # a cut: nothing moves in it, so it harms nobody, but in plain play it has no business
 			if moment:
 				cuts += 1
+				if a[0] - last_cut < 0.5:
+					whirls += 1
+					if whirls % 20 == 1:
+						print("    whirl at %.1f s: turn %.0f tilt %.0f %s" % [a[0], turn, tilt, b[6]])
+				last_cut = a[0]
 			else:
 				snaps += 1
 			if not open.is_empty():
@@ -144,8 +166,12 @@ func _report() -> void:
 				if signf(m[2]) != signf(last_turn[2]):
 					back += 1
 			last_turn = m
-	print("  great moments (a boss, a shot of its own): %d cuts, %d fast moves; listed, not judged" % [cuts, great])
+	print("  great moments (a boss, a shot of its own): %d cuts, %d fast moves" % [cuts, great])
+	t._check(whirls == 0, "the picture never swings round or jumps twice within half a second, not even in a fight (%d frames)" % whirls)
+	t._check(moves.filter(func(m): return m[5] > 100.0 or m[6] > 100.0).is_empty(), "nor does it turn or tilt faster than 100 degrees a second in one")
 	print("  the picture closed to black %d times: %s" % [_blacks.size(), ", ".join(_blacks)])
+	print("  stone or a roof stood before him for %.1f s:%s" % [_hid / 60.0, _hid_at])
+	t._check(_lost < 15, "he never leaves the picture (%.1f s:%s)" % [_lost / 60.0, _lost_at])
 	t._check(snaps == 0, "the picture never jumps while he plays (%d jumps)" % snaps)
 	t._check(fast == 0, "it never turns faster than %d or tilts faster than %d degrees a second (%d moves do)" % [TURN_PEAK, TILT_PEAK, fast])
 	t._check(all_three == 0, "it never turns, tilts and comes nearer all at once at speed (%d frames)" % all_three)
