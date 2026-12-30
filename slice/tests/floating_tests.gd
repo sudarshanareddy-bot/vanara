@@ -22,6 +22,7 @@ var _solid := {} ## mesh id -> TriangleMesh
 var _things: Array[Dictionary] = [] ## {n, box, low, held}
 var _drawn: Array[Dictionary] = [] ## {n, tm, inv, box} for looking down on
 var _cells := {}
+var _big: Array[Dictionary] = [] ## the land, hills, the roof of a cave
 
 
 func run(tests: Node, lv: SliceLevel) -> void:
@@ -210,6 +211,7 @@ func _hold() -> void:
 		if maxf(b.size.x, b.size.z) > 60.0: # the land itself, hills, water
 			_things[i].held = true
 			_things[i].land = true
+			_big.append(_things[i])
 			continue
 		for c in _cells_of(b):
 			_cells.get_or_add(c, []).append(i)
@@ -277,6 +279,8 @@ func _clusters() -> Array[String]:
 			if _things[j].gap < low.gap:
 				low = _things[j]
 		if box.size.length() < 0.25 or low.gap < 0.0 or not _inside(low.at):
+			continue
+		if all.any(func(j): return _big.any(func(l): return (l.box as AABB).intersects(_things[j].box) and _strikes(_things[j], l))): # from the roof of a cave
 			continue
 		if not _under(low.at, 0.25, -0.02).is_empty(): # it rests on a slant the boxes do not know of
 			continue

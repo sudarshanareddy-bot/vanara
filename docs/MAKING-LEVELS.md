@@ -347,6 +347,13 @@ reads `level.plan.d.<key>`, and in `slice/editor/things.gd` a line in `TOOLS`, i
   compare: `godot --headless -- --slice-print to=/tmp/a.txt` before and after;
   the two files must be the same.
 
+## Nothing floats, nothing sinks
+Run `tools/check.sh floating:<level id>` (20 seconds) after every change to a level's things, and mend every line it prints:
+- `HANGS`: a piece touches neither the ground nor anything that does. `BURIED`: a whole thing lies under the earth. `FEET`: somebody's soles are not on the floor.
+- `NO FLOOR` (told, never a failure): he can stand there, but nothing fitting is drawn. Look at those inside your level, not at the far hills.
+- What is meant to hang (a god's light, a floating stone of a story) gets `set_meta("hangs", true)` on itself or on what holds it.
+- Feet: `SliceSoles` sets everybody's soles on what is drawn, from 0.35 m above to 1.1 m below the solid floor (`drawn.gd`). A solid block should still end where its picture ends; for the models in `slice/assets/build` run `godot --headless -s tools/fit_blocks.gd -- only=<kind>`.
+
 ## Bhakti, blessings and powers
 
 `slice/devotion/path.json` holds the good deeds, the seven levels and every power of the
