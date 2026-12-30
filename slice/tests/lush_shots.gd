@@ -19,6 +19,16 @@ const WIDE := {
 }
 
 
+## Lets three pictures be drawn, so that shade, fog and noise have settled, then stops the drawing again.
+func _drawn() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = false
+
+
 func _ready() -> void:
 	var tag := "now"
 	var size := Vector2i(1280, 720)
@@ -33,6 +43,7 @@ func _ready() -> void:
 			size = Vector2i(int(p[0]), int(p[1]))
 	DirAccess.make_dir_recursive_absolute("res://shots/lush")
 	get_window().size = size
+	RenderingServer.render_loop_enabled = false # nothing is drawn but the pictures themselves: needs --fixed-fps
 	var main := get_parent()
 	await main._begin()
 	main.hud.visible = false
@@ -71,9 +82,7 @@ func _ready() -> void:
 				for i in 75:
 					await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true
-				for i in 4:
-					await get_tree().process_frame
-				await RenderingServer.frame_post_draw
+				await _drawn()
 				get_viewport().get_texture().get_image().save_jpg("res://shots/lush/%s_live_%s.jpg" % [tag, q.replace(",", "x")], 0.92)
 				var there: Array = lv.demons.filter(func(d): return not d.dead and d.visible and d.position.distance_to(lv.hero.position) < 34.0)
 				print("live ", q, " distance %.1f" % lv.cam_dist, "  guards near ", there.size(), ", in the picture ", there.filter(func(d): return lv.in_picture(d.position)).size(),
@@ -107,9 +116,7 @@ func _ready() -> void:
 			lv.cam.look_at_from_position(Vector3(q[0], q[1], q[2]), Vector3(q[3], q[4], q[5]))
 		if k.begins_with("over"):
 			lv.cam.look_at_from_position(Vector3(q[0] - q[2] * 0.7, q[2], q[1] - q[2] * 0.7), Vector3(q[0] + 10, 0, q[1] + 10))
-		for i in 4:
-			await get_tree().process_frame
-		await RenderingServer.frame_post_draw
+		await _drawn()
 		get_viewport().get_texture().get_image().save_jpg("res://shots/lush/%s_%s.jpg" % [tag, k], 0.92)
 		print("shot ", k, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 			" draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
@@ -124,9 +131,7 @@ func _ready() -> void:
 		lv.hero.facing = 0.6
 		await get_tree().process_frame
 		lv.snap_camera()
-		for i in 4:
-			await get_tree().process_frame
-		await RenderingServer.frame_post_draw
+		await _drawn()
 		get_viewport().get_texture().get_image().save_jpg("res://shots/lush/%s_%s.jpg" % [tag, k], 0.92)
 		print("shot ", k, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 			" draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
@@ -139,9 +144,7 @@ func _ready() -> void:
 		lv.hero.visible = false
 		RenderingServer.global_shader_parameter_set("hero_chest", Vector3(0, -1000, 0))
 		lv.cam.look_at_from_position(WIDE[k][0], WIDE[k][1])
-		for i in 4:
-			await get_tree().process_frame
-		await RenderingServer.frame_post_draw
+		await _drawn()
 		get_viewport().get_texture().get_image().save_jpg("res://shots/lush/%s_%s.jpg" % [tag, k], 0.92)
 		print("shot ", k)
 	if "zoo" in only:

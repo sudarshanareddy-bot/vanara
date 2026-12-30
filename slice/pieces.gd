@@ -61,14 +61,14 @@ const FIRST := {
 	"fire": {"look": "campfire", "lit": false, "stay": -1.0},
 	"veil": {"wide": 5.0, "stay": -1.0},
 	"spring": {"stay": -1.0},
-	"basin": {"stay": -1.0, "pours": 1, "secs": 2.6, "thirsty": false}, ## pours: clouds it takes, secs: how long each rains into it. thirsty: rain alone is lost, only running water fills it
+	"basin": {"stay": -1.0, "pours": 1, "secs": 2.6, "thirsty": false, "look": "stone"}, ## look: "stone" (hewn) or "rock" (a bowl worn into the ledge). pours: clouds it takes, secs: how long each rains into it. thirsty: rain alone is lost, only running water fills it
 	"bed": {"to": [], "wide": 3.0, "stay": -1.0, "pace": 6.0, "thirsty": false}, ## pace: metres a second the water runs
 	"root": {"to": [], "high": 4.0, "stay": -1.0},
 	"smoke": {"wide": 6.0, "deep": 3.0, "stay": 25.0},
 	"gate": {"wide": 4.0, "stay": 0.0, "tall": 2.8, "when": []}, ## tall: from 6 on he cannot leap over it. when: facts that open it ("camp:bones")
 	"door": {"wide": 3.0, "stay": 0.0, "tall": 2.8, "when": []},
 	"lift": {"wide": 4.0, "deep": 4.0, "high": 8.0, "secs": 5.0, "stay": 0.0, "when": []}, ## a pillar that rises "high" metres with whoever stands on it. Nothing opens it: his weight does
-	"block": {"wide": 4.0, "deep": 4.0, "high": 1.0, "up": 0.0, "roof": false},
+	"block": {"wide": 4.0, "deep": 4.0, "high": 1.0, "up": 0.0, "roof": false, "stone": "sandstone"},
 	"boat": {"to": []},
 	"chest": {"holds": {"hardwood": 2, "rope": 2, "iron": 1}},
 	"sign": {"says": "The way"},
@@ -231,21 +231,17 @@ const BRONZE := Color(0.80, 0.52, 0.20)
 
 # ------------------------------------------------------------------ how each is made
 func _make_plate(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
-	_part(n, _rod(1.25, 0.12, 1.2, 8), _solid(ROCK.darkened(0.25)), Vector3(0, 0.03, 0))
-	p.node = _part(n, _rod(0.95, 0.2, 0.9, 8), _solid(BRONZE, 0.6, 0.45, 0.05), Vector3(0, 0.12, 0))
+	SliceOrnatePieces.put(n, "plate_rim", "sandstone", lv)
+	p.node = SliceOrnatePieces.put(n, "plate", "bronze", lv, Vector3(0, 0.12, 0), true)
 	p.low = 0.0
 
 
 func _make_lever(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
-	_part(n, _rod(0.55, 0.5, 0.42, 6), _solid(ROCK), Vector3(0, 0.22, 0))
+	SliceOrnatePieces.put(n, "lever_foot", "sandstone", lv)
 	var arm := Node3D.new()
 	arm.position.y = 0.45
 	n.add_child(arm)
-	_part(arm, _rod(0.07, 1.3), _solid(WOOD.lightened(0.12)), Vector3(0, 0.6, 0))
-	var knob := SphereMesh.new()
-	knob.radius = 0.15
-	knob.height = 0.3
-	_part(arm, knob, _solid(BRONZE, 0.8, 0.3, 0.1), Vector3(0, 1.28, 0))
+	SliceOrnatePieces.put(arm, "lever_arm", "bronze", lv)
 	arm.rotation.x = -0.6
 	p.arm = arm
 	p.pulled = false
@@ -254,16 +250,14 @@ func _make_lever(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
 
 func _make_mirror(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
 	n.rotation.y = 0.0
-	_part(n, _rod(0.42, 0.25, 0.34), _solid(ROCK), Vector3(0, 0.12, 0))
-	_part(n, _rod(0.07, 1.1), _solid(BRONZE.darkened(0.3), 0.7, 0.4), Vector3(0, 0.6, 0))
+	SliceOrnatePieces.put(n, "mirror_foot", "sandstone", lv)
+	SliceOrnatePieces.put(n, "mirror_stem", "bronze", lv)
 	var head := Node3D.new()
-	head.position.y = 1.45
+	head.position.y = 1.75
 	n.add_child(head)
-	_part(head, _rod(0.78, 0.08, 0.78, 28), _solid(BRONZE.darkened(0.25), 0.8, 0.35), Vector3(0, 0, -0.03), Vector3(PI / 2, 0, 0))
-	var face := _part(head, _rod(0.68, 0.05, 0.68, 28), _solid(Color(1.0, 0.86, 0.55), 1.0, 0.08, 0.12), Vector3(0, 0, 0.03), Vector3(PI / 2, 0, 0))
-	for i in 12: # rays round its rim
-		var a := TAU * i / 12.0
-		_part(head, _rod(0.06, 0.24, 0.0, 4), _solid(BRONZE, 0.8, 0.35), Vector3(sin(a), cos(a), 0) * 0.88, Vector3(0, 0, -a))
+	SliceOrnatePieces.put(head, "mirror_frame", "bronze", lv)
+	var face := _part(head, _rod(0.80, 0.05, 0.80, 36), _solid(Color(1.0, 0.86, 0.55), 1.0, 0.08, 0.12), Vector3(0, 0, 0.05), Vector3(PI / 2, 0, 0))
+	face.set_meta("dressed", true)
 	head.rotation.y = p.yaw
 	p.node = head
 	p.face = face.material_override
@@ -303,25 +297,23 @@ func _opened_by_somebody(id: String) -> bool:
 
 
 func _make_sunstone(p: Dictionary, pillar: Node3D, _d: Dictionary) -> void:
-	_part(pillar, _rod(0.55, 0.9, 0.42, 6), _solid(ROCK), Vector3(0, 0.45, 0))
+	SliceOrnatePieces.put(pillar, "sun_foot", "sandstone", lv)
+	SliceOrnatePieces.put(pillar, "sun_claws", "bronze", lv)
 	var gem := SphereMesh.new()
-	gem.radius = 0.42
-	gem.height = 1.1
-	gem.radial_segments = 6
-	gem.rings = 2
+	gem.radius = 0.40
+	gem.height = 1.0
+	gem.radial_segments = 8
+	gem.rings = 3
 	var glass := _solid(Color(0.24, 0.14, 0.08), 0.2, 0.15, 0.05)
 	var g := _part(pillar, gem, glass, Vector3(0, 1.5, 0))
+	g.set_meta("dressed", true)
 	var l := SliceGlory.shine(pillar, Vector3(0, 2.0, 0), Color(1.0, 0.75, 0.36), 0.0, 20.0, true)
 	p.merge({"gem": g, "mat": glass, "light": l, "lit": 0.0})
 
 
 func _make_pillar(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
-	_part(n, _rod(0.75, 0.4, 0.65, 8), _solid(ROCK), Vector3(0, 0.15, 0))
-	p.mat = _solid(BRONZE.darkened(0.15), 0.8, 0.35, 0.02)
-	_part(n, _rod(0.3, 3.0, 0.24, 10), p.mat, Vector3(0, 1.8, 0))
-	for y in [0.7, 1.8, 2.9]:
-		_part(n, _rod(0.4, 0.16, 0.4, 10), p.mat, Vector3(0, y, 0))
-	_part(n, _rod(0.34, 0.6, 0.02, 6), p.mat, Vector3(0, 3.6, 0))
+	SliceOrnatePieces.put(n, "bolt_foot", "sandstone", lv)
+	p.mat = SliceOrnatePieces.put(n, "bolt_pillar", "bronze", lv, Vector3.ZERO, true).material_override
 	p.charge = 0.0
 	_solid_box(p, Vector2(0.4, 0.4), -1.0, 3.3)
 
@@ -408,13 +400,16 @@ func _make_mill(p: Dictionary, tower: Node3D, _d: Dictionary) -> void:
 
 ## A stone bowl that Varuna's rain fills. When it runs over it fills or opens what it leads to.
 func _make_basin(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
-	_part(n, _rod(1.5, 0.75, 1.75, 12), _solid(ROCK), Vector3(0, 0.3, 0))
-	_part(n, _rod(1.5, 0.05, 1.5, 12), _solid(Color(0.30, 0.22, 0.15)), Vector3(0, 0.67, 0))
-	for i in 12:
-		var a := TAU * i / 12.0
-		_part(n, _box(0.95, 0.34, 0.3), _solid(ROCK.darkened(0.12 * (i % 2))), Vector3(cos(a) * 1.72, 0.76, sin(a) * 1.72), Vector3(0, PI / 2 - a, 0))
-	p.mat = SliceDownpour.water()
-	p.node = _part(n, _rod(1.55, 0.04, 1.55, 20), p.mat, Vector3(0, 0.68, 0))
+	if _d.look == "rock":
+		var bowl := SliceWater.bowl(3.5, SliceBoulders.material(lv.ground_mask), hash(p.id) % 1000)
+		n.add_child(bowl)
+		p.mat = bowl.mat
+		p.node = bowl.water
+	else:
+		p.mat = SliceWater.mat("pool.gdshader", "spring")
+		SliceOrnatePieces.put(n, "basin", "sandstone", lv)
+		p.node = _part(n, _rod(1.55, 0.04, 1.55, 24), p.mat, Vector3(0, 0.68, 0))
+		p.node.set_meta("dressed", true)
 	p.node.visible = false
 	p.merge({"full": 0.0, "goes": false, "wet": 0.0, "cap": 0.0})
 	if _d.stay >= 0.0: # cracked: the sooner it is empty, the more cracks, and each has a dark wet foot
@@ -431,11 +426,16 @@ func _make_bed(p: Dictionary, n: Node3D, d: Dictionary) -> void:
 	n.rotation.y = 0.0
 	var to := _far_end(p)
 	p.end = to
-	_part(n, _strip(p, to, d.wide, 0.06), _paint(SliceDownpour.DRY)).set_meta("dressed", true)
-	p.mat = SliceDownpour.water()
-	p.node = _part(n, _strip(p, to, d.wide * 0.86, 0.13), p.mat)
+	var from := lv.ground(p.d.at)
+	var floor_ := func(x: float, z: float) -> float: return lv.height_at(from.x + x, from.z + z) - from.y
+	p.bed = SliceWater.bed()
+	_part(n, SliceWater.stream(SliceWater.over_land(lv, from, from + to, 0.05), d.wide * 1.25, -0.03, 8, floor_), p.bed).set_meta("dressed", true)
+	p.mat = SliceWater.mat("stream.gdshader", "spring")
+	var pts := SliceWater.over_land(lv, from, from + to, 0.20)
+	p.node = _part(n, SliceWater.stream(pts, d.wide, 0.0, 8, floor_), p.mat)
 	p.node.set_meta("dressed", true)
-	p.mat.set_shader_parameter("long", maxf(to.length(), 1.0))
+	p.long = SliceWater.length(pts)
+	p.mat.set_shader_parameter("long", p.long)
 	p.merge({"full": 0.0, "goes": false, "wet": 0.0})
 
 
@@ -445,32 +445,6 @@ func _far_end(p: Dictionary) -> Vector3:
 	if to.size() < 2:
 		return Vector3(0, 0, 8)
 	return lv.ground(to) - lv.ground(p.d.at)
-
-
-## A band along the ground from the piece to `to`.
-func _strip(p: Dictionary, to: Vector3, wide: float, over: float) -> ArrayMesh:
-	var from := lv.ground(p.d.at)
-	var flat := Vector3(to.x, 0, to.z)
-	var side := flat.normalized().cross(Vector3.UP)
-	var n := maxi(2, int(flat.length() / 0.4))
-	var st := PackedVector3Array()
-	var uv := PackedVector2Array()
-	var ix := PackedInt32Array()
-	for i in n + 1:
-		var k := float(i) / n
-		for j in 7:
-			var s := (j / 6.0 - 0.5) * wide * (1.0 + 0.16 * sin(k * flat.length() * 0.9))
-			var q := flat * k + side * s
-			var y := lv.height_at(from.x + q.x, from.z + q.z)
-			var top := y
-			for near in [flat.normalized() * 0.6, flat.normalized() * -0.6, flat.normalized() * 1.0, flat.normalized() * -1.0, side * 0.5, side * -0.5]: # down a cliff it falls before the rock, not through it
-				top = maxf(top, lv.height_at(from.x + q.x + near.x, from.z + q.z + near.z))
-			st.append(Vector3(q.x, (top if top - y > 0.35 else y) - from.y + over, q.z))
-			uv.append(Vector2(j / 6.0, k * flat.length()))
-			if i < n and j < 6:
-				var v := i * 7 + j
-				ix.append_array([v, v + 1, v + 7, v + 1, v + 8, v + 7])
-	return SliceAim._mesh(st, uv, ix)
 
 
 ## A dry root. In the rain it grows from here to `to`, `high` metres up at that end: a way up, or across.
@@ -520,27 +494,18 @@ func _make_beast(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
 
 
 func _make_gate(p: Dictionary, frame: Node3D, d: Dictionary) -> void:
-	var gate := _posts(p, frame, d)
-	var wide: float = d.wide
-	for i in int(wide / 0.42) + 1:
-		_part(gate, _box(0.16, d.tall, 0.16), _solid(WOOD), Vector3(-wide * 0.5 + 0.1 + i * 0.42, d.tall * 0.5, 0))
-	for y in [0.6, d.tall - 0.7] if d.tall < 4.0 else [0.6, d.tall * 0.5, d.tall - 0.7]:
-		_part(gate, _box(wide, 0.18, 0.24), _solid(BRONZE.darkened(0.2), 0.7, 0.4), Vector3(0, y, 0))
+	SliceOrnatePieces.leaf(_posts(p, frame, d), d.wide, d.tall, lv)
 
 
 ## The same of one great stone.
 func _make_door(p: Dictionary, frame: Node3D, d: Dictionary) -> void:
-	var gate := _posts(p, frame, d)
-	_part(gate, _box(d.wide, d.tall + 0.1, 0.42), _solid(ROCK.darkened(0.12)), Vector3(0, d.tall * 0.5 + 0.05, 0))
-	for s in [-1.0, 1.0]:
-		_part(gate, _rod(0.5, 0.06, 0.5, 20), _solid(BRONZE.darkened(0.15), 0.7, 0.4), Vector3(0, 1.6, s * 0.22), Vector3(PI / 2, 0, 0))
+	SliceOrnatePieces.great_stone(_posts(p, frame, d), d.wide, d.tall, lv)
 
 
 func _posts(p: Dictionary, frame: Node3D, d: Dictionary) -> Node3D:
 	for s in [-1.0, 1.0]:
 		var x: float = s * (d.wide * 0.5 + 0.35)
-		_part(frame, _box(0.7, d.tall + 0.8, 0.8), _solid(ROCK), Vector3(x, d.tall * 0.5 + 0.2, 0))
-		_part(frame, _box(0.9, 0.25, 1.0), _solid(BRONZE, 0.7, 0.4), Vector3(x, d.tall + 0.65, 0))
+		SliceOrnatePieces.post(frame, d.tall, lv, Vector3(x, 0, 0))
 		_solid_box(p, Vector2(0.35, 0.4), -1.0, d.tall + 0.6, Vector3(x, 0, 0))
 	var gate := Node3D.new()
 	frame.add_child(gate)
@@ -570,8 +535,7 @@ func _make_lift(p: Dictionary, n: Node3D, d: Dictionary) -> void:
 	p.node = up
 	p.up = 0.0
 	p.top = p.at.y + 0.3
-	_part(up, _box(d.wide, d.high + 1.0, d.deep), _solid(ROCK), Vector3(0, 0.3 - (d.high + 1.0) * 0.5, 0))
-	_part(up, _box(d.wide + 0.3, 0.3, d.deep + 0.3), _solid(BRONZE, 0.7, 0.4), Vector3(0, 0.12, 0))
+	SliceOrnatePieces.lift(up, d, lv)
 	p.box = _solid_box(p, Vector2(d.wide, d.deep) * 0.5, -1.0, 0.3)
 
 
@@ -629,16 +593,8 @@ func recall(m: Dictionary) -> void:
 
 ## A block of cut stone to stand on, on the ground or hanging above it.
 func _make_block(p: Dictionary, n: Node3D, d: Dictionary) -> void:
-	var stone := StandardMaterial3D.new()
-	stone.albedo_texture = lv._tex("mossy_rock/mossy_rock_diff_1k.jpg")
-	stone.albedo_color = Color(0.92, 0.86, 0.76)
-	stone.uv1_triplanar = true
-	stone.uv1_world_triplanar = true
-	stone.uv1_scale = Vector3.ONE * 0.4
-	stone.roughness = 0.95
 	var low: float = d.up - (0.6 if d.up <= 0.0 else 0.0) # one on the ground goes a little into it
-	p.parts = [_part(n, _box(d.wide, d.up + d.high - low, d.deep), stone, Vector3(0, (d.up + d.high + low) * 0.5, 0)),
-		_part(n, _box(d.wide + 0.14, 0.14, d.deep + 0.14), _solid(ROCK.darkened(0.22), 0.0, 1.0), Vector3(0, d.up + d.high - 0.06, 0))]
+	p.parts = [SliceOrnatePieces.block(n, d, low, lv)]
 	p.box = _solid_box(p, Vector2(d.wide, d.deep) * 0.5, low, d.up + d.high)
 
 
@@ -965,7 +921,7 @@ func _tick_plate(p: Dictionary, dt: float) -> void:
 	_hold(p, by, dt)
 	p.low = move_toward(p.low, 1.0 if p.on else 0.0, dt * 5.0)
 	p.node.position.y = 0.12 - 0.09 * p.low
-	p.node.material_override.emission_energy_multiplier = 0.05 + 1.2 * p.low
+	p.node.material_override.set_shader_parameter("glow", Vector3(1.0, 0.52, 0.14) * 0.7 * p.low)
 
 
 func _tick_lever(p: Dictionary, dt: float) -> void:
@@ -1073,13 +1029,15 @@ func _fill(p: Dictionary, dt: float, secs: float) -> void:
 func _tick_basin(p: Dictionary, dt: float) -> void:
 	_fill(p, dt, p.d.secs * maxf(p.d.pours, 1.0))
 	var left: float = clampf(p.held / p.d.stay, 0.0, 1.0) if p.d.stay > 0.0 and not p.goes and p.full >= 0.97 else 1.0
-	p.node.position.y = 0.66 + 0.24 * p.full * (0.25 + 0.75 * left) # one sees it leak
-	p.mat.set_shader_parameter("full", 1.0)
+	var k: float = p.full * (0.25 + 0.75 * left) # one sees it leak
+	p.node.position.y = lerpf(0.16, 0.645, k) if p.d.look == "rock" else lerpf(0.32, 0.88, k)
+	p.mat.set_shader_parameter("stir", 1.0 if p.goes else 0.0)
 
 
 func _tick_bed(p: Dictionary, dt: float) -> void:
 	_fill(p, dt, maxf(p.end.length() / maxf(p.d.pace, 0.5), 1.0))
 	p.mat.set_shader_parameter("full", p.full)
+	p.bed.set_shader_parameter("wet", p.full * (p.long + 1.0) if p.full > 0.0 else -1.0)
 
 
 func _tick_root(p: Dictionary, dt: float) -> void:
@@ -1130,8 +1088,7 @@ func _tick_sunstone(stone: Dictionary, dt: float) -> void:
 func _tick_pillar(p: Dictionary, dt: float) -> void:
 	p.charge = maxf(0.0, p.charge - dt)
 	p.on = p.charge > 0.0
-	p.mat.emission = Color(0.55, 0.75, 1.0) if p.on else BRONZE
-	p.mat.emission_energy_multiplier = 0.02 + (1.6 + 0.7 * sin(lv.elapsed * 31.0) * sin(lv.elapsed * 7.0)) * clampf(p.charge, 0.0, 1.0)
+	p.mat.set_shader_parameter("glow", Vector3(0.55, 0.75, 1.0) * (1.6 + 0.7 * sin(lv.elapsed * 31.0) * sin(lv.elapsed * 7.0)) * clampf(p.charge, 0.0, 1.0))
 
 
 func _tick_fire(p: Dictionary, dt: float) -> void:
