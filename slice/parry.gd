@@ -207,9 +207,7 @@ func _clash(d: SliceDemon) -> void:
 	lv.slow_motion(0.42 if clean else 0.2, 0.35 if clean else 0.55)
 	if lv.shake_enabled: # no lv.kick(): that shakes the pad as well, and the parry has a feel of its own
 		lv._kick += Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)).normalized() * (0.34 if clean else 0.2)
-	var keys := SliceKeys.new()
-	if keys.has_method("feel"): # from the controller's branch
-		keys.call("feel", "parry")
+	SliceKeys.feel("parry")
 	if clean:
 		lv.close_up(0.55) # the eye leans in
 	lv.audio.play_at("hit0", at, 2.0, 1.9) # stands in until there is a sound of its own

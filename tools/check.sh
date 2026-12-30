@@ -3,11 +3,11 @@
 # that passes; for one that fails, its FAIL and SCRIPT ERROR lines.
 #   tools/check.sh fight boss walk:mango_groves
 # A word is a part of slice/tests/slice_tests.gd; ":<level id>" names the level.
-# The whole output of each stays in /tmp/checks/<word>.log.
+# The whole output of each stays in /tmp/checks_m/<word>.log.
 # JOBS=2 runs fewer at once, LIMIT=600 allows more seconds, EXTRA="..." adds options.
 cd "$(dirname "$0")/.." || exit 2
 [ $# -gt 0 ] || { sed -n '2,8p' "$0"; exit 2; }
-export LOGS=/tmp/checks EXTRA LIMIT="${LIMIT:-300}"
+export LOGS=/tmp/checks_m EXTRA LIMIT="${LIMIT:-300}"
 mkdir -p "$LOGS"
 one() {
 	log="$LOGS/$1.log"; part="${1%%:*}"; level=
