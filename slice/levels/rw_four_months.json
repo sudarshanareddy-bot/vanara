@@ -1156,7 +1156,11 @@
 		{"id": "high", "name": "High Ground", "at": [65, 65], "wake": [63.0, 65.2]},
 		{"id": "ridge", "name": "The Ridge", "at": [131, 115], "wake": [129.0, 115.2]}
 	],
-	"buildings": [["balance_gate", 62, 58, 0.78, 1.3], ["hill_shrine", 37, 25, 0.6, 0.7], ["pillared_hall", 154.5, -19.5, 90, 1, {"bays": [2, 1], "high": 4.0}]],
+	"buildings": [
+		["balance_gate_worn", 62, 58, 0.78, 1.3],
+		["hill_shrine", 37, 25, 0.6, 0.7],
+		["pillared_hall", 154.5, -19.5, 90, 1, {"bays": [2, 1], "high": 4.0}]
+	],
 	"animals": [
 		{"kind": "blackbuck", "at": [117.8, 137.5]},
 		{"kind": "blackbuck", "at": [145.5, 147.5]},

@@ -68,7 +68,7 @@ d["extras"].append({"do": "fort_ground", "id": "palace_roof", "bank": 1.0, "floo
                     "rails": [[px + 8.6, pz - 8.6, px + 8.6, pz + 8.6, 16], [px - 10.6, pz - 8.6, px + 8.6, pz - 8.6, 16], [px - 10.6, pz + 8.6, px + 8.6, pz + 8.6, 16]]})
 d["limits"] = [{"at": [89, 85], "half": [32, 14], "yaw": 45, "off": ["double", "trees"], "why": "The storm presses you down here", "when": ["extra:children"], "until": ["done:across"]}]
 d["keeps"] = [{"id": "island1", "at": [80.4, 76.4]}, {"id": "island2", "at": [96, 92]}, {"id": "ridge", "at": [124, 120]}, {"id": "gift", "at": [150, 142]}]
-d["buildings"] = [["balance_gate", 62, 58, 0.78, 1.3], ["hill_shrine", 37, 25, 0.6, 0.7], ["pillared_hall", px - 5.5, pz + 0.5, 90, 1, {"bays": [2, 1], "high": 4.0}]]
+d["buildings"] = [["balance_gate_worn", 62, 58, 0.78, 1.3], ["hill_shrine", 37, 25, 0.6, 0.7], ["pillared_hall", px - 5.5, pz + 0.5, 90, 1, {"bays": [2, 1], "high": 4.0}]]
 d["ponds"] = [[120, 118, 3.4, 0.35], [126, 123, 3.6, 0.35], [125, 114, 3.0, 0.35], [119, 124.5, 2.6, 0.3]]
 for i, (x, z) in enumerate(((0, 0), (62, 58), (124, 120))):
     L.lamp(("road", "high", "ridge")[i], ("The Rain Road", "High Ground", "The Ridge")[i], (0, 5, 8)[i], (-3, 3, 7)[i], (3, 7, -5)[i])

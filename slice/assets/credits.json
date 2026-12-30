@@ -359,7 +359,7 @@
       "commercial_ok": true
     },
     {
-      "path": "slice/assets/build/: mandapa, mandapa_ruin, hill_shrine, lamp_tower, well, balance_gate, steps, tank, court_wall, court_wall_broken, cave, lanka_wall, lanka_gate, lanka_tower, lanka_hall",
+      "path": "slice/assets/build/: mandapa, mandapa_ruin, hill_shrine, lamp_tower, well, balance_gate, balance_gate_worn, steps, tank, court_wall, court_wall_broken, cave, lanka_wall, lanka_gate, lanka_tower, lanka_hall",
       "use": "temple halls, shrine, gate, steps, tank, walls and cave of Kishkindha; walls, gate, palace and hall of Lanka",
       "source": "made for Vanara by tools/make_temple_pieces.py",
       "licence": "own work",
