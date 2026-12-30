@@ -14,8 +14,9 @@ L.mount(HILL, 13, 8.5, flat=7, step=5)
 L.climb((10, 200, 0.3, 4), (19, 203, 2.2, 2.6), (24, 207, 5.5, 2.6), HILL + (8.4, 7), trail=1.4, bank=2)
 L.extra("twin_grows", "silent", ends=["!camp:none"])
 L.lamp("palace", "The Palace Steps", 0, 5, 3)
-L.lamp("field", "The Field", 4, -4, 3)
-L.lamp("river", "The River Steps", 6, 6, -4)
+L.lamp("field", "The Field", 4, 5, -3)
+L.lamp("river", "The River Steps", 6, 6.3, 2.4)
+L.view("behind", HILL, (7, 7), yaw=-38, shows=15, tilt=13, high=2.8)  # over the field to the river and the isle
 L.view("behind", (-24, 214), (34, 26), yaw=-48, shows=17, tilt=9, high=2.6, when=["done:sandalwood"])
 L.view("behind", (STEPS[0], STEPS[1] + 6), (8, 8.5), yaw=-14, shows=13, tilt=16, high=2.4, when=["done:fire"])
 L.d["allies"] = [{"who": "chapala", "when": ["done:morning"], "until": ["done:sandalwood"]}]
@@ -24,10 +25,10 @@ L.step("scene", "morning", "The Morning", 0, "Go to your mother", plays=["mornin
 
 # ------------------------------------------------ three places
 L.extra("flower_place", "yard", (11.5, 41), kind="marigold", thing="post", opens=["flowers"], lines=[
-    ["Angada", "I was six. He used to make me stand here while he tried to push me over. He never let me win.", 6.5],
+    ["Angada", "I was small. He used to make me stand here while he tried to push me over. He never let me win.", 6.5],
     ["Angada", "He broke this post on the day I was born. My mother says he was so happy that he had to hit something.", 6.8],
     ["Chapala", "He gave me my first spear here. Everybody else told me to go home and help my mother.", 6.0]])
-L.extra("flower_place", "roof", (0, 168), up="floor", kind="jasmine", opens=["flowers"], lines=[
+L.extra("flower_place", "roof", (2.6, 164.5), up="floor", kind="jasmine", opens=["flowers"], lines=[
     ["Angada", "We used to race from here to the river. I never beat him.", 4.6],
     ["Angada", "I always thought there'd be another time.", 4.0]])
 L.extra("flower_place", "hill", (HILL[0] + 2, HILL[1] + 1), kind="mango", opens=["flowers"], lines=[

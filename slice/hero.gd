@@ -547,6 +547,7 @@ func _buttons(move: Vector3, dt: float) -> void:
 	var aims: bool = level.gifts.aiming() # the mouse belongs to a god's power now
 	if Input.is_action_just_pressed("s_parry"):
 		parry.press()
+	aims = aims or level.solemn() # nobody lifts his mace on the day of a pyre
 	if not aims and (Input.is_action_just_pressed("s_attack") or (Input.is_action_pressed("s_attack") and mover.grounded() and not attacking())):
 		start_attack()
 	if not aims and Input.is_action_just_pressed("s_heavy"):

@@ -72,11 +72,11 @@ func lay_king(quiet := false) -> void:
 
 ## Half as wide and as high as he is, x metres from his middle; his head lies towards +x.
 static func _half(x: float) -> Vector2:
-	const AT := [[-1.06, 0.07, 0.10], [-1.0, 0.13, 0.17], [-0.9, 0.14, 0.13], [-0.55, 0.17, 0.12], [-0.42, 0.185, 0.135], [0.0, 0.225, 0.15], [0.12, 0.235, 0.155], [0.42, 0.29, 0.19], [0.62, 0.32, 0.18], [0.72, 0.24, 0.13],
-		[0.79, 0.13, 0.12], [0.88, 0.135, 0.15], [0.97, 0.13, 0.155], [1.05, 0.09, 0.11], [1.09, 0.02, 0.03]]
+	const AT := [[-1.10, 0.02, 0.03], [-1.08, 0.09, 0.09], [-1.04, 0.125, 0.135], [-0.98, 0.14, 0.155], [-0.88, 0.145, 0.13], [-0.55, 0.17, 0.125], [-0.42, 0.185, 0.135], [0.0, 0.225, 0.15],
+		[0.12, 0.235, 0.155], [0.42, 0.29, 0.18], [0.62, 0.30, 0.17], [0.72, 0.20, 0.135], [0.79, 0.155, 0.125], [0.86, 0.155, 0.135], [0.94, 0.16, 0.142], [1.02, 0.152, 0.135], [1.08, 0.125, 0.112], [1.12, 0.085, 0.075], [1.14, 0.02, 0.03]]
 	for i in AT.size() - 1:
 		if x <= AT[i + 1][0]:
-			var k := smoothstep(AT[i][0], AT[i + 1][0], x)
+			var k := inverse_lerp(AT[i][0], AT[i + 1][0], maxf(x, AT[0][0]))
 			return Vector2(lerpf(AT[i][1], AT[i + 1][1], k), lerpf(AT[i][2], AT[i + 1][2], k))
 	return Vector2(0.02, 0.03)
 
@@ -100,10 +100,10 @@ func _flower(at: Vector3, r: float, c: Color, ball: bool) -> void:
 func _shroud() -> MeshInstance3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const LONG := 110
+	const LONG := 130
 	const ROUND := 26
 	var at := func(i: int, j: int) -> Vector3:
-		var x := lerpf(-1.06, 1.09, i / float(LONG))
+		var x := lerpf(-1.10, 1.14, i / float(LONG))
 		var h := _half(x)
 		var a := TAU * j / ROUND
 		var fold := 1.0 + 0.030 * sin(x * 34.0 + 1.6 * sin(a * 2.0) + a) + 0.018 * sin(x * 71.0 - a * 3.0)
@@ -112,7 +112,7 @@ func _shroud() -> MeshInstance3D:
 		return Vector3(x, maxf(0.0, h.y + h.y * sin(a) * fold), h.x * cos(a) * fold * (1.12 if sin(a) < -0.3 else 1.0))
 	for i in LONG:
 		for j in ROUND:
-			var x := lerpf(-1.06, 1.09, (i + 0.5) / LONG)
+			var x := lerpf(-1.10, 1.14, (i + 0.5) / LONG)
 			var gold := absf(x + 0.72) < 0.03 or absf(x + 0.1) < 0.03 or absf(x - 0.72) < 0.03 or absf(sin(TAU * (j + 0.5) / ROUND) - 0.05) < 0.13
 			for q: Array in [[i, j], [i, j + 1], [i + 1, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]]:
 				st.set_color(GOLD if gold else WHITE)

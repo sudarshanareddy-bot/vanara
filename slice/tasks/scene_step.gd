@@ -51,6 +51,8 @@ func _begin() -> void:
 	if what.at == null:
 		what.at = [d.area[0], d.area[1]]
 	_scene.play(lv, what)
+	if lv.allies: # whoever goes home now does so while the picture is elsewhere
+		lv.allies._roll()
 
 
 func reset() -> void:

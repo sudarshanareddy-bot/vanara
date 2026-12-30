@@ -113,6 +113,7 @@ void fragment() {
 	if (paved > 0.5 || court > 0.0) {
 		// hewn slabs, laid in rows, each a little different; the big ones of the bridge are rough
 		tiled = paved > 1.5 ? 1.0 - smoothstep(-0.35, 0.35, (wp.z - landfall) * 0.35 + (m - 0.5) * 5.0 + (texture(mask, wp.xz * 0.12).r - 0.5) * 2.0) : paved > 0.5 ? smoothstep(0.35, 0.6, path) : 0.0;
+		if (paved < 1.5) tiled *= 1.0 - smoothstep(0.25, 0.7, beach); // sand lies over the last slabs
 		tiled = max(tiled, court);
 		if (paved > 1.5 && tiled < 1.0) { // wind-blown, in low ripples, darker where it lies thin on the stone
 			float ripple = sin(wp.z * 5.2 + texture(mask, wp.xz * 0.06).r * 22.0);

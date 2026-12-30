@@ -50,6 +50,7 @@ func snap(name_: String) -> void:
 		await RenderingServer.frame_post_draw
 	t.get_viewport().get_texture().get_image().save_jpg("res://shots/streets/%s_%02d_%s.jpg" % [lv.plan.id, _n, name_], 0.88)
 	_n += 1
+	await t.get_tree().process_frame # a key pressed right after a drawing would be lost
 	t.get_viewport().disable_3d = true # drawn only for a picture: without a graphics card a second a frame
 	_busy = false
 

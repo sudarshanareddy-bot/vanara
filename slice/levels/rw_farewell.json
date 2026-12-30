@@ -172,8 +172,8 @@
 	],
 	"lamps": [
 		{"id": "palace", "name": "The Palace Steps", "at": [5, 5], "wake": [3.0, 5.2]},
-		{"id": "field", "name": "The Field", "at": [9, 195], "wake": [11.0, 195.2]},
-		{"id": "river", "name": "The River Steps", "at": [-11, 214], "wake": [-13.0, 214.2]}
+		{"id": "field", "name": "The Field", "at": [18, 189], "wake": [16.0, 189.2]},
+		{"id": "river", "name": "The River Steps", "at": [-10.7, 220.4], "wake": [-12.7, 220.6]}
 	],
 	"buildings": [
 		["ghat", -17, 224.2, 3.141592653589793, 1.0, {"long": 14, "steps": 11, "y": -4.6}],
@@ -277,6 +277,18 @@
 	"views": [
 		{
 			"look": "behind",
+			"at": [31, 211],
+			"half": [7, 7],
+			"yaw": -38,
+			"line": false,
+			"cut": false,
+			"tilt": 13,
+			"high": 2.8,
+			"follow": true,
+			"shows": 15
+		},
+		{
+			"look": "behind",
 			"at": [-24, 214],
 			"half": [34, 26],
 			"yaw": -48,
@@ -313,7 +325,7 @@
 			"thing": "post",
 			"opens": ["flowers"],
 			"lines": [
-				["Angada", "I was six. He used to make me stand here while he tried to push me over. He never let me win.", 6.5],
+				["Angada", "I was small. He used to make me stand here while he tried to push me over. He never let me win.", 6.5],
 				["Angada", "He broke this post on the day I was born. My mother says he was so happy that he had to hit something.", 6.8],
 				["Chapala", "He gave me my first spear here. Everybody else told me to go home and help my mother.", 6.0]
 			]
@@ -321,7 +333,7 @@
 		{
 			"do": "flower_place",
 			"id": "roof",
-			"at": [0, 168],
+			"at": [2.6, 164.5],
 			"up": "floor",
 			"kind": "jasmine",
 			"opens": ["flowers"],

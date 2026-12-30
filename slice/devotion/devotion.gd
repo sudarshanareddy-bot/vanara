@@ -629,7 +629,7 @@ func tick(dt: float) -> void:
 	_still = _still + real if _calm and lv.stage == "roam" and spared.is_empty() else 0.0
 	if _calm and value("rest") > 0.0 and not h.dead and lv.stage == "roam":
 		h.hp = minf(h.max_hp, h.hp + value("rest") * dt)
-	if not _news.is_empty() and _still > 1.0 and not h.dead and h.gather.is_empty() and lv.story.talk.is_empty() and lv.hud.story_box.modulate.a < 0.05:
+	if not _news.is_empty() and _still > 1.0 and not lv.solemn() and not h.dead and h.gather.is_empty() and lv.story.talk.is_empty() and lv.hud.story_box.modulate.a < 0.05:
 		_tell(_news.pop_front())
 
 

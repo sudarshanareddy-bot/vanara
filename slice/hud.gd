@@ -734,10 +734,12 @@ func _draw_board() -> void:
 	_draw_bhakti(h, Vector2(88, s.y - 88))
 	_draw_health(h, Vector2(184, s.y - 78))
 	_draw_salves(h, Vector2(172, s.y - 40))
-	_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
+	if not level.solemn(): # his weapons are laid aside
+		_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
 	_draw_mark()
 	_draw_task(s)
-	_draw_gift(Vector2(maxf(616.0, 184.0 + _petals_of(h) * 34.0 + 34.0), s.y - 66)) # beside the last petal, however many
+	if level.limits == null or level.limits.alpha < 0.4: # the strip of his moves lies there for a while
+		_draw_gift(Vector2(maxf(616.0, 184.0 + _petals_of(h) * 34.0 + 34.0), s.y - 66)) # beside the last petal, however many
 	_draw_feed(s)
 	_draw_band()
 
@@ -972,7 +974,7 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 		SliceUi.draw_glyph(board, "s_wheel", Vector2(x + (14 if SliceKeys.pad else 4), at.y + 30), 17, 0.8)
 		var heavy: String = {"spear": "Throw", "sling": "Far shot", "bow": "Full draw", "tree": "Crush"}.get(h.weapon, "Heavy")
 		var y := at.y - 92.0
-		for t: String in ["[s_heavy]  " + heavy, "[s_attack]  " + ("Shoot" if h.weapon in SliceMoves.SHOOTS else "Strike")]:
+		for t: String in [] if level.solemn() else ["[s_heavy]  " + heavy, "[s_attack]  " + ("Shoot" if h.weapon in SliceMoves.SHOOTS else "Strike")]:
 			var w := SliceUi.line_width(t, font_body, 21)
 			SliceUi.draw_line(board, Vector2(board.size.x - 32 - w, y), t, font_body, 21, SliceUi.IVORY, 7)
 			y -= 38.0
