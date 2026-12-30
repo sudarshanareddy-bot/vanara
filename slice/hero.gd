@@ -467,7 +467,7 @@ func tick(dt: float) -> void:
 		if gather.is_empty() and (move.length() > 0.4 or attacking() or dodge_t > 0.0):
 			PolyStance.rise(skel)
 		move = Vector3.ZERO
-	var want: Vector3 = move * SPEED * float(me.speed) * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace()
+	var want: Vector3 = move * SPEED * float(me.speed) * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace() * stone_pace
 	if dodge_t > 0.0:
 		dodge_t -= dt
 		want = dodge_dir * (14.0 * maxf(dodge_t, 0.0) / 0.45 + 5.0)
@@ -1599,6 +1599,7 @@ func _sneak(dt: float) -> void:
 	_sink(dt)
 
 
+var stone_pace := 1.0 ## 1 as always; less while stone weighs on his legs (extras/stone_feet.gd)
 var _shade := 0.0
 static var _shade_mat: ShaderMaterial
 

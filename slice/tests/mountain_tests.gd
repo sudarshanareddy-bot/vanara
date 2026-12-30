@@ -32,6 +32,23 @@ static func run(t, lv: SliceLevel) -> void:
 ## The curse of The Forbidden Hill (extras/stone_feet.gd).
 static func _stone(t, lv: SliceLevel, x: SliceExtra) -> void:
 	lv.stand_at(lv.plan.start)
+	if "shot" in OS.get_cmdline_user_args(): # what it looks like, near its worst; run it with --disable-render-loop
+		for i in 300:
+			x.stone = 5.0
+			if not lv.story.talk.is_empty():
+				Input.action_press("s_interact")
+			await t._frames(1)
+			Input.action_release("s_interact")
+		var cam := Camera3D.new()
+		lv.add_child(cam)
+		cam.fov = 40.0
+		cam.global_position = lv.hero.position + Vector3(2.4, 1.6, 3.2)
+		cam.look_at(lv.hero.position + Vector3(0, 0.9, 0))
+		cam.current = true
+		for i in 4:
+			RenderingServer.force_draw()
+			await t._frames(1)
+		lv.get_viewport().get_texture().get_image().save_jpg("/tmp/stone.jpg", 0.92)
 	await t._frames(30)
 	t._check(x.stone > 0.2, "bare ground turns him to stone (%.1f s, %s on %s, scene %s, mode %s)" % [x.stone, lv.hero.mover.state, lv.hero.mover.floor_kind, lv.in_scene(), lv.mode])
 	x.stone = 2.0
