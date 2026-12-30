@@ -2,6 +2,7 @@
 Rings of black posts that feed each other (slice/extras/fed_posts.gd); solve() proves each ring before it is written."""
 from kit import *
 from itertools import combinations
+from scenes import scene
 
 WAY = [[0, 0, 0, 5], [-7, 30, 0, 9], [10, 70, 0, 12], [-8, 106, 0, 11], [4, 150, 0, 20], [2, 202, 0, 15]]
 RINGS = [
@@ -69,7 +70,9 @@ for r in RINGS:
 # a bough above every ring: from there one sees the threads
 look = [["k_banyan", -14, 38, 11], ["k_banyan", -4, 80, 12], ["k_banyan", 8, 98, 11], ["k_banyan", -17, 131, 13], ["k_banyan", 25, 131, 13]]
 grove = away(grove, [t[1:3] for t in look], 7) + look
-great = ["k_banyan", 2, 206, 30]
+TREE, ALTAR = [2, 200.5], [2, 195.2]
+# from the trunk: x, z, how thick. None between the eye (which looks from -x, -z) and the altar
+STEMS = [[7.4, 1.6, 0.34], [5.6, -6.6, 0.26], [10.4, -4.6, 0.30], [-6.8, 3.0, 0.32], [-11.6, -1.4, 0.24], [3.6, 6.4, 0.36], [-3.4, 6.8, 0.28], [9.2, -12.6, 0.24]]
 
 guards = lambda *g: [{"kind": k, "at": [x, z]} for k, x, z in g]
 d = {
@@ -78,20 +81,25 @@ d = {
     "source": "Valmiki's Ramayana, Yuddha Kanda 84 to 90", "seed": 1086, "mix": False, "realm": "cursed", "land_look": {"water": "none"},
     "gift": "vishvakarma", "grown": {"vishvakarma": 3}, "start": [0, -3], "land": {"middle": [2, 104], "half": [52, 128]},
     "sky": {"time": "dusk", "weather": "mist", "changes": [{"after": "r_altar", "time": "night", "weather": "mist"}]},
-    "trail": trail(WAY, half=2.6), "country": {"hills": 0.4}, "trees": grove + [great],
+    "trail": trail(WAY, half=2.6), "country": {"hills": 0.4}, "trees": away(grove, [TREE, [2, 191]], 15),
     "plants": [{"mix": "jungle", "all": True}],
     "extras": [{"do": "fed_posts", "at": r["posts"][0], "opens": ["r_" + r["id"]], **r} for r in RINGS]
-        + [{"do": "find", "id": "dish", "at": [-19, 118], "what": "bowl", "tip": "Look at the dish", "says": "Rice and flowers. Somebody wants him to come home.", "gives": {"petals": 1}}],
+        + [{"do": "find", "id": "dish", "at": [-19, 118], "what": "bowl", "tip": "Look at the dish", "says": "Rice and flowers. Somebody wants him to come home.", "gives": {"petals": 1}}]
+        + [{"do": "great_banyan", "id": "tree", "at": TREE, "altar": ALTAR, "stems": STEMS, "middle": [2, 191.5], "far": 16.5}],
     "pieces": [], "views": [],
-    "lamps": [{"id": "edge", "name": "The Edge of the Grove", "at": [4, 4], "wake": [2, 3]}, {"id": "roots", "name": "Among the Roots", "at": [3, 91], "wake": [1, 90]}, {"id": "last", "name": "Before the Altar", "at": [-4, 127], "wake": [-2, 126]}],
+    "lamps": [{"id": "edge", "name": "The Edge of the Grove", "at": [4, 4], "wake": [2, 3]}, {"id": "roots", "name": "Among the Roots", "at": [3, 91], "wake": [1, 90]}, {"id": "last", "name": "Before the Altar", "at": [-4, 127], "wake": [-2, 126]}, {"id": "banyan", "name": "Under the Banyan", "at": [-3.5, 172], "wake": [-1.5, 172]}],
     "tasks": [
         {"type": "solve", "id": "r_chain", "title": "The First Ring", "goal": "Put out the black posts", "area": [-5, 30, 12], "entry": [-2, 16], "main": True, "guards": guards(("warrior", -9, 31), ("shield", 0, 33))},
         {"type": "solve", "id": "r_circle", "title": "The Second Ring", "goal": "Break the circle", "area": [10, 70, 13], "entry": [4, 54], "after": "r_chain", "main": True, "guards": guards(("warrior", 7, 66), ("stalker", 14, 74), ("archer", 12, 84))},
         {"type": "solve", "id": "r_wheel", "title": "The Fire Wagon", "goal": "Put out the post that the wagon feeds", "area": [-7, 107, 12], "entry": [2, 92], "after": "r_circle", "main": True, "guards": guards(("scout", -4, 104), ("scout", -8, 112))},
         {"type": "solve", "id": "r_altar", "title": "The Last Ring", "goal": "Put out the last ring", "area": [4, 150, 20], "entry": [-1, 128], "after": "r_wheel", "main": True, "guards": guards(("captain", 0, 146), ("warrior", 9, 147), ("shield", 6, 156), ("sorcerer", -3, 160))},
+        scene("rite_uncle", at=[2, 190], turn=0, id="uncle", title="Uncle and Nephew", goal="Go to the altar", area=[2, 184, 4], entry=[1, 178], after="r_altar", main=True),
     ],
-    "boss": {"file": "indrajit2", "at": [2, 190], "ring": 14.0, "wake": 13, "burnt": 0, "lamp": "last", "goal": "Find Indrajit and drive him to the tree", "when": ["extra:altar"]},
+    "epilogue": {**scene("rite_arrow", at=[2, 190], turn=0), "after": 0.9},
+    "limits": [{"at": [2, 191], "half": [17, 17], "off": ["trees"], "why": "The great tree is his. It carries nobody else"}],
+    "folk": [],
+    "boss": {"file": "indrajit3", "at": [2, 191.5], "ring": 16.0, "wake": 16, "burnt": 0, "lamp": "banyan", "ground": "banyan", "goal": "Find Indrajit where the leaves move"},
 }
-story = {"about": d["name"], "cast": {}, "talks": []}
+story = {"about": d["name"], "cast": {"lakshmana": [{"when": ["!said:edge"], "at": [2.2, 0.4], "yaw": 0}, {"when": ["done:r_altar", "!done:uncle"], "at": [3.6, 178], "yaw": 0}], "vibhishana": [{"when": ["!said:edge"], "at": [-1.8, 0.8], "yaw": 0}, {"when": ["done:r_altar", "!done:uncle"], "at": [-0.6, 179], "yaw": 0}]}, "talks": []}
 if __name__ == "__main__":
     write(d, story)

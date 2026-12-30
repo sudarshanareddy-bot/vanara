@@ -846,6 +846,12 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 		await t.get_tree().process_frame
 		if watch and not ended[0] and is_instance_valid(s) and s._ending < 0.0:
 			watch.see()
+		if not ended[0] and is_instance_valid(s) and s._ending < 0.0 and what.shots[s._i].has("ask") and s._t > float(what.shots[s._i].secs): # every answer is heard once, in turn
+			for q in what.shots[s._i].ask.size():
+				if not what.shots[s._i].ask[q][1] in s.asked:
+					s.answer(q)
+					break
+			continue
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs

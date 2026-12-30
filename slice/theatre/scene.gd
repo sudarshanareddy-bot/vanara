@@ -26,8 +26,10 @@ extends Node3D
 ##                in the cast, holds: "mace" (any weapon of slice/poly/poly_arms.gd in the right hand; "armed": false puts it away), unarmed: true (his bow is not in his hand yet)
 ##                in_arms: id    he is carried across that one's two arms (clips Bear, Bear_Walk)      armed: true or false, he has his bow in the hand or puts it away
 ##                a clip with a way in (slice/anim/shared.gd) goes on by itself: Kneel_Down > Kneel
+##   ask          [[words, picture], ...]  the player chooses what Angada says; the film goes on at the picture with that "name". Its last one may say "back": the
+##                name of the picture that asks, and he may choose again. A picture with "ends": true is the last that is played.
 ##   heads        [ids] whose heads must be whole in the picture, instead of the one who speaks and the one it looks at
-##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
+##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and extra:<id>:<word> (an extra of the level does something, its cue()), shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
 
 signal over
 
@@ -568,7 +570,9 @@ func _face_light(s: Dictionary, from: Vector3, at: Vector3, cut: bool, dt: float
 
 
 func _next() -> void:
-	_i += 1
+	var was_: Dictionary = d.shots[_i] if _i >= 0 else {}
+	_i = d.shots.size() if was_.get("ends", false) else _named(_to) if _to != "" else _named(was_.back) if was_.has("back") else _i + 1
+	_to = ""
 	_t = 0.0
 	Engine.time_scale = 1.0
 	if _i >= d.shots.size():
@@ -605,12 +609,65 @@ func _next() -> void:
 		_mouth(s, s.says[1])
 	elif _i > 0 and (d.shots[_i - 1].has("says") or d.shots[_i - 1].get("cues", []).any(func(c): return c[1] == "says")):
 		lv.hud.say("", "", 0.0)
+	if s.has("ask"):
+		_open_ask(s.ask)
 	if s.has("sky"):
 		lv.weather.hold = [s.sky[0], s.sky[1], float(s.sky[2]) if s.sky.size() > 2 else 1.0]
 		if s.sky.size() < 3:
 			lv.weather.show_now(s.sky[0], s.sky[1])
 	Engine.time_scale = float(s.get("slow", 1.0))
 	_cam = [_where(s.from), _where(s.at)]
+
+
+# ------------------------------------------------------------------ the player chooses what Angada says
+var asked: Array = [] ## the pictures he has already been led to by his choice
+var _to := "" ## the picture that comes next
+var _pick := 0
+var _moved := false
+var _box: SliceTalkBox
+
+
+func _named(what: String) -> int:
+	for i in d.shots.size():
+		if d.shots[i].get("name", "") == what:
+			return i
+	push_error("no picture is called " + what)
+	return d.shots.size()
+
+
+func _open_ask(all: Array) -> void:
+	if _box == null:
+		_box = SliceTalkBox.new()
+		add_child(_box)
+	_pick = 0
+	while _pick < all.size() - 1 and all[_pick][1] in asked: # what he has not asked yet lies nearest
+		_pick += 1
+	_moved = true
+	_show_ask(all)
+
+
+func _show_ask(all: Array) -> void:
+	_box.choose(all.map(func(q): return q[0] if not q[1] in asked else q[0] + "  (asked)"), _pick, lv.hero.me.name)
+
+
+func _asks(all: Array) -> void:
+	var y := Input.get_axis("s_up", "s_down")
+	if absf(y) > 0.5 and not _moved:
+		_pick = posmod(_pick + (1 if y > 0.0 else -1), all.size())
+		_show_ask(all)
+		lv.audio.play("click", -16.0)
+	_moved = absf(y) > 0.5
+	if _t > 0.4 and ["s_interact", "s_jump", "ui_accept"].any(func(a): return Input.is_action_just_pressed(a)):
+		answer(_pick)
+
+
+func answer(n: int) -> void:
+	var q: Array = d.shots[_i].ask[n]
+	asked.append(q[1])
+	_to = q[1]
+	_box.close()
+	lv.audio.play("click", -12.0)
+	_next()
 
 
 func _told(id: String, w: Dictionary) -> void:
@@ -751,6 +808,8 @@ func _process(real: float) -> void:
 	_veil.color = Color(1.0, 0.96, 0.88, white) if white > 0.0 else Color(0, 0, 0, dark)
 	for i in 2:
 		_bars[i].modulate.a = move_toward(_bars[i].modulate.a, 1.0, dt * 2.0)
+	if s.has("ask"):
+		return _asks(s.ask)
 	var pressed := false
 	if _t > 0.4:
 		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
@@ -969,6 +1028,10 @@ func _effect(f: Array) -> void:
 		_:
 			if f[1].begins_with("god:"): # a god's gift comes, grows or goes home (gift_light.gd): [secs, "god:come", place, 1, "vayu"]
 				_god(f, at)
+			elif f[1].begins_with("extra:"):
+				for x in lv.extras:
+					if x.id == f[1].get_slice(":", 1):
+						x.cue(f[1].get_slice(":", 2), at, self)
 			elif f[1].begins_with("sound:"):
 				lv.audio.tone(f[1].get_slice(":", 1), f[2] if f.size() > 2 and not f[2] is Array else -4.0, f[3] if f.size() > 3 else 1.0)
 			else:

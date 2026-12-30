@@ -1,0 +1,2650 @@
+{
+ "format": 1,
+ "id": "rw_rite_1",
+ "name": "Indrajit's Last Rite",
+ "kicker": "CHAPTER TEN",
+ "chapter": 10,
+ "number": 85,
+ "intro": "Noon, on the field before Lanka. The fighting has stopped, and nobody knows why.",
+ "goal": "Go to Rama",
+ "source": "Valmiki's Ramayana, Yuddha Kanda 81 to 84",
+ "seed": 1085,
+ "mix": false,
+ "realm": "field",
+ "land_look": {
+  "water": "none"
+ },
+ "gift": "vishvakarma",
+ "grown": {
+  "vishvakarma": 3
+ },
+ "start": [
+  0,
+  -2
+ ],
+ "land": {
+  "middle": [
+   4,
+   80
+  ],
+  "half": [
+   50,
+   100
+  ]
+ },
+ "sky": {
+  "time": "day",
+  "weather": "clouds",
+  "changes": [
+   {
+    "after": "s_alive",
+    "time": "evening",
+    "weather": "clouds"
+   },
+   {
+    "after": "grovers",
+    "time": "evening",
+    "weather": "mist"
+   }
+  ]
+ },
+ "trail": [
+  [
+   0,
+   -4,
+   0,
+   16,
+   1.8
+  ],
+  [
+   0,
+   16,
+   0,
+   34,
+   1.8
+  ],
+  [
+   0,
+   32,
+   14,
+   38,
+   1.8
+  ],
+  [
+   14,
+   38,
+   27,
+   41,
+   1.8
+  ],
+  [
+   0,
+   34,
+   -9,
+   58,
+   1.8
+  ],
+  [
+   -9,
+   58,
+   -15,
+   78,
+   1.8
+  ],
+  [
+   -15,
+   78,
+   -4,
+   102,
+   1.8
+  ],
+  [
+   -4,
+   102,
+   8,
+   128,
+   1.8
+  ],
+  [
+   8,
+   128,
+   6,
+   152,
+   1.8
+  ],
+  [
+   6,
+   152,
+   6,
+   168,
+   1.8
+  ]
+ ],
+ "meadows": [
+  [
+   0,
+   20,
+   13
+  ],
+  [
+   26,
+   43,
+   10
+  ],
+  [
+   -15,
+   78,
+   13
+  ]
+ ],
+ "country": {
+  "hills": 1,
+  "places": [
+   {
+    "name": "Lanka",
+    "kind": "city",
+    "at": [
+     250,
+     250
+    ],
+    "r": 110,
+    "h": 70,
+    "note": "Ravana's city on the three-peaked hill",
+    "builds": [
+     [
+      "lanka_tower",
+      -22,
+      -34,
+      -0.8,
+      2.2
+     ],
+     [
+      "lanka_temple",
+      16,
+      -52,
+      -0.7,
+      2.0
+     ],
+     [
+      "palace_tower",
+      -50,
+      -10,
+      -0.9,
+      2.0
+     ],
+     [
+      "lanka_gate",
+      36,
+      -28,
+      -0.8,
+      1.8
+     ]
+    ],
+    "map": [
+     -0.4,
+     -0.5
+    ]
+   }
+  ]
+ },
+ "trees": [
+  [
+   "k_banyan",
+   4.7,
+   98.0,
+   9.0
+  ],
+  [
+   "k_peepal",
+   -11.4,
+   113.1,
+   11.0
+  ],
+  [
+   "k_peepal",
+   -3.4,
+   147.5,
+   13.0
+  ],
+  [
+   "k_banyan",
+   14.6,
+   155.3,
+   10.0
+  ],
+  [
+   "k_banyan",
+   -3.2,
+   162.3,
+   12.0
+  ],
+  [
+   "k_banyan",
+   19.7,
+   132.3,
+   10
+  ],
+  [
+   "k_banyan",
+   12.0,
+   139.9,
+   10
+  ],
+  [
+   "k_banyan",
+   1.2,
+   138.5,
+   10
+  ],
+  [
+   "k_banyan",
+   -4.4,
+   129.2,
+   10
+  ],
+  [
+   "k_banyan",
+   -0.7,
+   119.0,
+   10
+  ],
+  [
+   "k_banyan",
+   9.6,
+   115.6,
+   10
+  ],
+  [
+   "k_banyan",
+   18.7,
+   121.5,
+   10
+  ],
+  [
+   "k_banyan",
+   -5,
+   170,
+   14
+  ],
+  [
+   "k_banyan",
+   17,
+   171,
+   14
+  ],
+  [
+   "k_peepal",
+   -9,
+   160,
+   12
+  ],
+  [
+   "k_peepal",
+   20,
+   160,
+   12
+  ]
+ ],
+ "folk": [
+  {
+   "at": [
+    -4.6,
+    18.47
+   ],
+   "yaw": 118,
+   "look": "runner",
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -4.6,
+    18.47
+   ],
+   "yaw": 353,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -4.62,
+    21.79
+   ],
+   "yaw": 141,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -4.62,
+    21.79
+   ],
+   "yaw": 336,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -4.4,
+    25.07
+   ],
+   "yaw": 154,
+   "look": "soldier",
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -4.4,
+    25.07
+   ],
+   "yaw": 0,
+   "look": "soldier",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -4.81,
+    28.1
+   ],
+   "yaw": 158,
+   "look": "runner",
+   "clip": "Sit_Low",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -4.81,
+    28.1
+   ],
+   "yaw": 346,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -6.77,
+    19.81
+   ],
+   "yaw": 119,
+   "look": "soldier",
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -6.77,
+    19.81
+   ],
+   "yaw": 345,
+   "look": "soldier",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -7.01,
+    23.26
+   ],
+   "yaw": 136,
+   "look": "runner",
+   "clip": "Sit_Low",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -6.73,
+    26.65
+   ],
+   "yaw": 148,
+   "look": "soldier",
+   "clip": "Kneel",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -6.73,
+    26.65
+   ],
+   "yaw": 4,
+   "look": "soldier",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -6.95,
+    30.08
+   ],
+   "yaw": 154,
+   "look": "runner",
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -9.5,
+    18.67
+   ],
+   "yaw": 106,
+   "look": "soldier",
+   "clip": "Kneel",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -9.5,
+    18.67
+   ],
+   "yaw": 346,
+   "look": "soldier",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -9.01,
+    22.03
+   ],
+   "yaw": 124,
+   "look": "runner",
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -9.36,
+    25.19
+   ],
+   "yaw": 134,
+   "look": "runner",
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -9.36,
+    25.19
+   ],
+   "yaw": 350,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    -9.05,
+    28.37
+   ],
+   "yaw": 144,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    4.63,
+    18.78
+   ],
+   "yaw": 239,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    4.63,
+    18.78
+   ],
+   "yaw": 359,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    4.86,
+    21.76
+   ],
+   "yaw": 220,
+   "look": "soldier",
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    4.86,
+    21.76
+   ],
+   "yaw": 345,
+   "look": "soldier",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    4.51,
+    25.32
+   ],
+   "yaw": 206,
+   "look": "runner",
+   "clip": "Sit_Low",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    4.51,
+    25.32
+   ],
+   "yaw": 354,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    4.51,
+    28.57
+   ],
+   "yaw": 200,
+   "look": "soldier",
+   "clip": "Kneel",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    4.51,
+    28.57
+   ],
+   "yaw": 341,
+   "look": "soldier",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    6.64,
+    19.86
+   ],
+   "yaw": 240,
+   "look": "runner",
+   "clip": "Sit_Low",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    6.64,
+    19.86
+   ],
+   "yaw": 345,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    7.12,
+    23.42
+   ],
+   "yaw": 224,
+   "look": "soldier",
+   "clip": "Kneel",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    6.71,
+    26.72
+   ],
+   "yaw": 212,
+   "look": "runner",
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    6.71,
+    26.72
+   ],
+   "yaw": 350,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    6.66,
+    29.61
+   ],
+   "yaw": 206,
+   "look": "runner",
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    9.01,
+    18.63
+   ],
+   "yaw": 254,
+   "look": "runner",
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    9.01,
+    18.63
+   ],
+   "yaw": 348,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    9.41,
+    21.52
+   ],
+   "yaw": 240,
+   "look": "runner",
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    9.13,
+    24.9
+   ],
+   "yaw": 226,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    9.13,
+    24.9
+   ],
+   "yaw": 339,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "at": [
+    9.41,
+    28.33
+   ],
+   "yaw": 217,
+   "look": "soldier",
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "!done:s_alive"
+   ]
+  },
+  {
+   "who": "rama",
+   "look": "prince",
+   "at": [
+    0,
+    16
+   ],
+   "yaw": 0,
+   "clip": "Idle",
+   "when": [
+    "!entered:s_saw"
+   ]
+  },
+  {
+   "who": "lakshmana",
+   "look": "prince",
+   "at": [
+    -1.5,
+    15.7
+   ],
+   "yaw": 0,
+   "clip": "Idle",
+   "when": [
+    "!entered:s_saw"
+   ]
+  },
+  {
+   "who": "sugriva",
+   "look": "king",
+   "at": [
+    2.9,
+    15.5
+   ],
+   "yaw": 0,
+   "clip": "Idle",
+   "when": [
+    "!entered:s_saw"
+   ]
+  },
+  {
+   "who": "rama",
+   "look": "prince",
+   "at": [
+    0,
+    16
+   ],
+   "yaw": 0,
+   "clip": "Knees_Sunk",
+   "when": [
+    "done:s_saw",
+    "!entered:s_alive"
+   ]
+  },
+  {
+   "who": "lakshmana",
+   "look": "prince",
+   "at": [
+    -0.66,
+    16
+   ],
+   "yaw": 90,
+   "clip": "Kneel",
+   "when": [
+    "done:s_saw",
+    "!entered:s_alive"
+   ]
+  },
+  {
+   "who": "sugriva",
+   "look": "king",
+   "at": [
+    2.8,
+    14.2
+   ],
+   "yaw": 300,
+   "clip": "Bow_Head_Stay",
+   "when": [
+    "done:s_saw",
+    "!entered:s_alive"
+   ]
+  },
+  {
+   "who": "hanuman",
+   "look": "hanuman",
+   "at": [
+    27,
+    42
+   ],
+   "yaw": 0,
+   "clip": "Bench",
+   "when": [
+    "done:s_saw",
+    "!entered:s_ask"
+   ]
+  },
+  {
+   "who": "vibhishana",
+   "look": "prince",
+   "at": [
+    24.1,
+    47
+   ],
+   "yaw": 160,
+   "clip": "Idle",
+   "when": [
+    "done:s_saw",
+    "!entered:s_ask"
+   ],
+   "tint": "6a86a0"
+  },
+  {
+   "who": "rama",
+   "look": "prince",
+   "at": [
+    0.3,
+    16
+   ],
+   "yaw": 350,
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "who": "sugriva",
+   "look": "king",
+   "at": [
+    2.8,
+    15
+   ],
+   "yaw": 350,
+   "clip": "Idle",
+   "when": [
+    "done:s_alive"
+   ]
+  },
+  {
+   "who": "lakshmana",
+   "look": "prince",
+   "at": [
+    4.6,
+    163
+   ],
+   "yaw": 0,
+   "clip": "Idle",
+   "when": [
+    "done:grovers"
+   ]
+  },
+  {
+   "who": "vibhishana",
+   "look": "prince",
+   "at": [
+    7.6,
+    164
+   ],
+   "yaw": 350,
+   "clip": "Idle",
+   "when": [
+    "done:grovers"
+   ],
+   "tint": "6a86a0"
+  },
+  {
+   "at": [
+    25.9,
+    51.7
+   ],
+   "yaw": 20,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "!done:s_ask"
+   ]
+  },
+  {
+   "at": [
+    29.3,
+    48.3
+   ],
+   "yaw": 75,
+   "look": "soldier",
+   "clip": "Idle",
+   "when": [
+    "!done:s_ask"
+   ]
+  },
+  {
+   "at": [
+    22.3,
+    42.3
+   ],
+   "yaw": 200,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "!done:s_ask"
+   ]
+  },
+  {
+   "at": [
+    19.0,
+    48.7
+   ],
+   "yaw": 290,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "!done:s_ask"
+   ]
+  },
+  {
+   "at": [
+    22.3,
+    51.7
+   ],
+   "yaw": 340,
+   "look": "runner",
+   "clip": "Idle",
+   "when": [
+    "!done:s_ask"
+   ]
+  }
+ ],
+ "plants": [
+  {
+   "mix": "jungle",
+   "way": [
+    [
+     -4,
+     110
+    ],
+    [
+     8,
+     128
+    ],
+    [
+     6,
+     172
+    ]
+   ],
+   "wide": 34
+  }
+ ],
+ "litter": [
+  [
+   "arrows",
+   9.5,
+   11,
+   40
+  ],
+  [
+   "chariot",
+   -17,
+   47,
+   147
+  ],
+  [
+   "black_banner",
+   13,
+   24,
+   209
+  ],
+  [
+   "arrows",
+   -12,
+   60,
+   10
+  ],
+  [
+   "arrows",
+   -5,
+   84,
+   120
+  ],
+  [
+   "chariot",
+   -29,
+   88,
+   60
+  ],
+  [
+   "black_banner",
+   -22,
+   66,
+   20
+  ]
+ ],
+ "extras": [
+  {
+   "do": "stage_things",
+   "id": "seat",
+   "things": [
+    [
+     "seat_stone",
+     27,
+     41.88,
+     0,
+     1.0,
+     0.45,
+     0.35,
+     0.4
+    ]
+   ]
+  }
+ ],
+ "allies": [
+  {
+   "who": "hanuman",
+   "when": [
+    "done:s_alive"
+   ]
+  }
+ ],
+ "views": [
+  {
+   "at": [
+    0,
+    4
+   ],
+   "half": [
+    6,
+    10
+   ],
+   "yaw": 0,
+   "look": "behind",
+   "shows": 16
+  }
+ ],
+ "lamps": [
+  {
+   "id": "field",
+   "name": "The Silent Field",
+   "at": [
+    5,
+    2
+   ],
+   "wake": [
+    3,
+    2
+   ]
+  },
+  {
+   "id": "way",
+   "name": "The Way to the Grove",
+   "at": [
+    -13,
+    97
+   ],
+   "wake": [
+    -11,
+    97
+   ]
+  },
+  {
+   "id": "wood",
+   "name": "The Dark Wood",
+   "at": [
+    11,
+    157
+   ],
+   "wake": [
+    9,
+    157
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "scene",
+   "id": "s_saw",
+   "title": "What Hanuman Saw",
+   "goal": "Go to Rama",
+   "area": [
+    0,
+    14,
+    3.5
+   ],
+   "entry": [
+    0,
+    6
+   ],
+   "main": true,
+   "at": [
+    0,
+    16
+   ],
+   "turn": 0,
+   "cast": {
+    "rama": {
+     "look": "prince",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.2
+     ]
+    },
+    "lakshmana": {
+     "look": "prince",
+     "at": [
+      -1.5,
+      -0.3
+     ],
+     "face": [
+      0.0,
+      9.2
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      1.7,
+      0.3
+     ],
+     "face": [
+      0.0,
+      9.2
+     ]
+    },
+    "sugriva": {
+     "look": "king",
+     "at": [
+      2.9,
+      -0.5
+     ],
+     "face": [
+      0.0,
+      9.2
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      0.0,
+      9.2
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 7.0,
+     "from": [
+      -1.5,
+      2.1,
+      -3.4
+     ],
+     "to": [
+      -1.4,
+      2.0,
+      -3.0
+     ],
+     "at": [
+      0.3,
+      1.3,
+      5.5
+     ],
+     "fov": 40,
+     "do": {
+      "hanuman": {
+       "go": [
+        0.0,
+        0.0,
+        4.7
+       ],
+       "over": 6.6,
+       "steps": true,
+       "soft": [
+        0.0,
+        0.3
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        0.0,
+        -17.8
+       ]
+      }
+     }
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      -1.058,
+      1.97,
+      -0.475
+     ],
+     "to": [
+      -0.983,
+      1.97,
+      -0.309
+     ],
+     "at": [
+      0.0,
+      1.89,
+      1.9
+     ],
+     "fov": 34,
+     "do": {
+      "hanuman": {
+       "go": [
+        0.0,
+        0.0,
+        1.9
+       ],
+       "over": 4.59,
+       "steps": true,
+       "soft": [
+        0.0,
+        0.6
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        0.0,
+        -12.1
+       ]
+      },
+      "rama": {
+       "eyes": "hanuman"
+      }
+     }
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      -0.64,
+      2.04,
+      -1.1
+     ],
+     "to": [
+      -0.64,
+      2.04,
+      -1.023
+     ],
+     "at": [
+      0.328,
+      1.87,
+      1.811
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "Indrajit had her on his chariot. I was twenty steps away."
+     ],
+     "do": {
+      "hanuman": {
+       "face": "rama",
+       "clip": "Hear_1",
+       "eyes": [
+        0.5,
+        0.2,
+        0.9
+       ]
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      0.901,
+      1.97,
+      0.458
+     ],
+     "to": [
+      0.838,
+      1.97,
+      0.559
+     ],
+     "at": [
+      0.0,
+      1.89,
+      1.9
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "I called to him. I ran. He looked at me, and then he did it."
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Bow_Head"
+      }
+     }
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      0.848,
+      1.97,
+      0.543
+     ],
+     "to": [
+      0.789,
+      1.97,
+      0.638
+     ],
+     "at": [
+      0.0,
+      1.89,
+      1.9
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "Sita is dead."
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Bow_Head_Stay"
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      0.524,
+      2.0,
+      1.826
+     ],
+     "to": [
+      0.461,
+      2.0,
+      1.607
+     ],
+     "at": [
+      0.0,
+      1.92,
+      0.0
+     ],
+     "fov": 34,
+     "do": {
+      "rama": {
+       "clip": "Idle",
+       "eyes": "hanuman"
+      },
+      "lakshmana": {
+       "eyes": "rama"
+      }
+     }
+    },
+    {
+     "secs": 7.4,
+     "from": [
+      2.9,
+      1.25,
+      2.5
+     ],
+     "to": [
+      2.6,
+      1.2,
+      2.2
+     ],
+     "at": [
+      -0.35,
+      0.95,
+      0.0
+     ],
+     "fov": 36,
+     "do": {
+      "rama": {
+       "clip": "Knees_Down",
+       "eyes": null
+      },
+      "hanuman": {
+       "from": [
+        0.2,
+        0.0,
+        2.9
+       ],
+       "clip": "Bow_Head_Stay"
+      },
+      "angada": {
+       "from": [
+        1.4,
+        0.0,
+        -1.5
+       ],
+       "face": "rama"
+      },
+      "sugriva": {
+       "from": [
+        2.6,
+        0.0,
+        -2.2
+       ],
+       "face": "rama"
+      }
+     },
+     "cues": [
+      [
+       1.5,
+       "lakshmana",
+       {
+        "go": [
+         -0.66,
+         0.0,
+         0.0
+        ],
+        "over": 1.09,
+        "steps": true,
+        "soft": [
+         0.35,
+         0.45
+        ],
+        "clip": "Walk",
+        "then": "Idle",
+        "face": "rama"
+       }
+      ],
+      [
+       1.9,
+       "rama",
+       {
+        "clip": "Knees_Sink"
+       }
+      ],
+      [
+       2.7,
+       "lakshmana",
+       {
+        "clip": "Kneel_Down",
+        "hands": "shoulder:rama"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      -4.6,
+      2.5,
+      -4.0
+     ],
+     "to": [
+      -5.6,
+      4.0,
+      -5.2
+     ],
+     "at": [
+      0.6,
+      0.9,
+      3.0
+     ],
+     "till": [
+      0.6,
+      0.8,
+      5.0
+     ],
+     "fov": 46
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "id": "s_ask",
+   "title": "She Did Not Know You",
+   "goal": "Find Hanuman at the edge of the camp",
+   "area": [
+    25,
+    45.4,
+    3.2
+   ],
+   "entry": [
+    14,
+    38
+   ],
+   "after": "s_saw",
+   "main": true,
+   "at": [
+    27,
+    42
+   ],
+   "turn": 0,
+   "cast": {
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "clip": "Bench"
+    },
+    "stone": {
+     "look": "thing:seat_stone",
+     "at": [
+      0.0,
+      -0.12
+     ]
+    },
+    "vibhishana": {
+     "look": "prince",
+     "at": [
+      -2.9,
+      5.0
+     ],
+     "face": [
+      -2.0,
+      3.6
+     ],
+     "tint": "6a86a0"
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      -2.0,
+      3.6
+     ],
+     "face": [
+      -2.9,
+      5.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 8.6,
+     "from": [
+      -0.816,
+      2.01,
+      3.053
+     ],
+     "to": [
+      -0.858,
+      2.01,
+      3.118
+     ],
+     "at": [
+      -3.104,
+      1.82,
+      4.756
+     ],
+     "fov": 34,
+     "speaker": "vibhishana",
+     "says": [
+      "Vibhishana",
+      "It isn't true, Angada. My brother would let Lanka burn sooner than let anybody touch her."
+     ],
+     "do": {
+      "vibhishana": {
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      -2.906,
+      1.96,
+      6.304
+     ],
+     "to": [
+      -2.864,
+      1.96,
+      6.239
+     ],
+     "at": [
+      -2.307,
+      1.87,
+      3.516
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Hanuman saw it."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_2"
+      },
+      "vibhishana": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.8,
+     "from": [
+      -0.816,
+      2.01,
+      3.053
+     ],
+     "to": [
+      -0.858,
+      2.01,
+      3.118
+     ],
+     "at": [
+      -3.104,
+      1.82,
+      4.756
+     ],
+     "fov": 34,
+     "speaker": "vibhishana",
+     "says": [
+      "Vibhishana",
+      "He saw what my nephew wanted him to see."
+     ],
+     "do": {
+      "vibhishana": {
+       "clip": "Talk_2"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 6.6,
+     "from": [
+      2.4,
+      1.35,
+      3.0
+     ],
+     "to": [
+      2.2,
+      1.25,
+      2.6
+     ],
+     "at": [
+      -0.4,
+      1.0,
+      1.0
+     ],
+     "fov": 38,
+     "do": {
+      "angada": {
+       "go": [
+        0.0,
+        0.0,
+        1.25
+       ],
+       "over": 2.82,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        10.0,
+        -10.5
+       ]
+      },
+      "hanuman": {
+       "clip": "Bench"
+      },
+      "vibhishana": {
+       "eyes": "hanuman"
+      }
+     },
+     "cues": [
+      [
+       3.9,
+       "angada",
+       {
+        "face": "hanuman",
+        "clip": "Kneel_Down",
+        "eyes": "hanuman"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      -1.6,
+      1.542,
+      -1.1
+     ],
+     "to": [
+      -1.6,
+      1.542,
+      -1.023
+     ],
+     "at": [
+      0.291,
+      1.343,
+      1.023
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "clip": "Kneel",
+       "eyes": "hanuman"
+      }
+     },
+     "name": "ask",
+     "ask": [
+      [
+       "How did she look?",
+       "look"
+      ],
+      [
+       "What did he say?",
+       "said"
+      ],
+      [
+       "What did she do when she saw you?",
+       "did"
+      ]
+     ]
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      -0.88,
+      1.484,
+      2.35
+     ],
+     "to": [
+      -0.88,
+      1.484,
+      2.273
+     ],
+     "at": [
+      0.254,
+      1.402,
+      0.112
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "The way I remember her. Pale, and very thin."
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Bench_Talk"
+      }
+     },
+     "name": "look",
+     "back": "ask"
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      -0.88,
+      1.484,
+      2.35
+     ],
+     "to": [
+      -0.88,
+      1.484,
+      2.273
+     ],
+     "at": [
+      0.254,
+      1.402,
+      0.112
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "That she was the one we had all come for. Then he lifted his sword."
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Bench_Talk"
+      }
+     },
+     "name": "said",
+     "back": "ask"
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      -1.6,
+      1.542,
+      -1.1
+     ],
+     "to": [
+      -1.6,
+      1.542,
+      -1.023
+     ],
+     "at": [
+      0.291,
+      1.343,
+      1.023
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "What did she do when she saw you?"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Kneel"
+      },
+      "hanuman": {
+       "clip": "Bench"
+      }
+     },
+     "name": "did"
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      -0.88,
+      1.484,
+      2.35
+     ],
+     "to": [
+      -0.88,
+      1.484,
+      2.273
+     ],
+     "at": [
+      0.254,
+      1.402,
+      0.112
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "She screamed."
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Bench",
+       "eyes": [
+        0.6,
+        0.1,
+        1.2
+       ]
+      }
+     }
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      -1.6,
+      1.542,
+      -1.1
+     ],
+     "to": [
+      -1.6,
+      1.542,
+      -1.023
+     ],
+     "at": [
+      0.291,
+      1.343,
+      1.023
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Did she call you by your name?"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Kneel"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      0.701,
+      1.502,
+      1.438
+     ],
+     "to": [
+      0.603,
+      1.502,
+      1.237
+     ],
+     "at": [
+      0.0,
+      1.422,
+      0.0
+     ],
+     "fov": 34,
+     "do": {
+      "hanuman": {
+       "clip": "Bench",
+       "eyes": [
+        0.5,
+        0.0,
+        1.1
+       ]
+      }
+     },
+     "cues": [
+      [
+       2.6,
+       "hanuman",
+       {
+        "eyes": "angada"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      -0.88,
+      1.484,
+      2.35
+     ],
+     "to": [
+      -0.88,
+      1.484,
+      2.273
+     ],
+     "at": [
+      0.254,
+      1.402,
+      0.112
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "She looked at me, and she did not know me."
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Bench",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 6.6,
+     "from": [
+      -1.6,
+      1.542,
+      -1.1
+     ],
+     "to": [
+      -1.6,
+      1.542,
+      -1.023
+     ],
+     "at": [
+      0.291,
+      1.343,
+      1.023
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "You sat in a tree with her for a whole night. She gave you her jewel."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Kneel"
+      }
+     }
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      1.9,
+      0.95,
+      2.7
+     ],
+     "to": [
+      1.9,
+      0.95,
+      2.7
+     ],
+     "at": [
+      0.0,
+      1.25,
+      0.3
+     ],
+     "till": [
+      0.0,
+      1.55,
+      0.4
+     ],
+     "fov": 38,
+     "speaker": "hanuman",
+     "do": {
+      "hanuman": {
+       "clip": "Bench_Up",
+       "eyes": "angada"
+      }
+     },
+     "cues": [
+      [
+       1.8,
+       "angada",
+       {
+        "clip": "Kneel_Up"
+       }
+      ],
+      [
+       3.0,
+       "says",
+       "Hanuman",
+       "That was not Sita."
+      ]
+     ],
+     "ends": true
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "id": "s_alive",
+   "title": "She Is Alive",
+   "goal": "Bring Rama the news",
+   "area": [
+    0,
+    20,
+    6
+   ],
+   "entry": [
+    2,
+    30
+   ],
+   "after": "s_ask",
+   "main": true,
+   "at": [
+    0,
+    16
+   ],
+   "turn": 0,
+   "cast": {
+    "rama": {
+     "look": "prince",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "clip": "Knees_Sunk"
+    },
+    "lakshmana": {
+     "look": "prince",
+     "at": [
+      -0.66,
+      0.0
+     ],
+     "face": [
+      0.0,
+      0.0
+     ],
+     "clip": "Kneel"
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      0.3,
+      6.0
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "vibhishana": {
+     "look": "prince",
+     "at": [
+      1.9,
+      6.4
+     ],
+     "face": [
+      0.0,
+      0.0
+     ],
+     "tint": "6a86a0"
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      -1.4,
+      6.6
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.6,
+     "from": [
+      -2.6,
+      1.5,
+      -1.6
+     ],
+     "to": [
+      -2.4,
+      1.45,
+      -1.3
+     ],
+     "at": [
+      0.2,
+      1.0,
+      1.8
+     ],
+     "fov": 42,
+     "do": {
+      "hanuman": {
+       "go": [
+        0.15,
+        0.0,
+        1.5
+       ],
+       "over": 3.35,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": "rama"
+      },
+      "vibhishana": {
+       "go": [
+        1.9,
+        0.0,
+        2.2
+       ],
+       "over": 3.35,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": "rama"
+      },
+      "angada": {
+       "go": [
+        -1.6,
+        0.0,
+        2.3
+       ],
+       "over": 3.42,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": "rama"
+      }
+     },
+     "cues": [
+      [
+       3.6,
+       "hanuman",
+       {
+        "clip": "Knees_Down"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      -0.846,
+      1.173,
+      -1.021
+     ],
+     "to": [
+      -0.838,
+      1.173,
+      -0.944
+     ],
+     "at": [
+      0.422,
+      1.343,
+      1.375
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "My lord. She is alive. I let myself be deceived."
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Knees_Talk",
+       "eyes": "rama"
+      },
+      "vibhishana": {
+       "clip": "Idle"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      0.411,
+      1.109,
+      1.65
+     ],
+     "to": [
+      0.354,
+      1.109,
+      1.419
+     ],
+     "at": [
+      0.0,
+      1.029,
+      0.0
+     ],
+     "fov": 34,
+     "do": {
+      "rama": {
+       "eyes": [
+        0.3,
+        0.3,
+        1.2
+       ]
+      },
+      "hanuman": {
+       "clip": "Knees"
+      }
+     },
+     "cues": [
+      [
+       1.3,
+       "rama",
+       {
+        "eyes": "hanuman"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      0.181,
+      1.92,
+      1.391
+     ],
+     "to": [
+      0.301,
+      1.92,
+      1.448
+     ],
+     "at": [
+      1.9,
+      1.84,
+      2.2
+     ],
+     "fov": 34,
+     "speaker": "vibhishana",
+     "says": [
+      "Vibhishana",
+      "He wanted us to sit here and weep."
+     ],
+     "do": {
+      "vibhishana": {
+       "clip": "Talk_1",
+       "eyes": "rama"
+      }
+     }
+    },
+    {
+     "secs": 8.6,
+     "from": [
+      1.468,
+      1.92,
+      -0.059
+     ],
+     "to": [
+      1.499,
+      1.92,
+      0.099
+     ],
+     "at": [
+      1.9,
+      1.84,
+      2.2
+     ],
+     "fov": 34,
+     "speaker": "vibhishana",
+     "says": [
+      "Vibhishana",
+      "He's in the grove of Nikumbhila now, in front of his fire. If he finishes that sacrifice, nobody will be able to defeat him."
+     ],
+     "do": {
+      "vibhishana": {
+       "clip": "Point_Back"
+      }
+     },
+     "cues": [
+      [
+       4.4,
+       "vibhishana",
+       {
+        "clip": "Talk_2"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 7.0,
+     "from": [
+      2.7,
+      1.35,
+      2.7
+     ],
+     "to": [
+      2.5,
+      1.35,
+      2.5
+     ],
+     "at": [
+      -0.4,
+      1.25,
+      0.0
+     ],
+     "till": [
+      -0.4,
+      1.45,
+      0.0
+     ],
+     "fov": 38,
+     "do": {
+      "rama": {
+       "clip": "Knees_Up",
+       "eyes": null
+      },
+      "hanuman": {
+       "from": [
+        0.9,
+        0.0,
+        2.5
+       ],
+       "face": "rama",
+       "clip": "Idle"
+      },
+      "vibhishana": {
+       "from": [
+        2.6,
+        0.0,
+        3.4
+       ],
+       "face": "rama",
+       "clip": "Idle"
+      },
+      "angada": {
+       "from": [
+        -2.2,
+        0.0,
+        2.6
+       ],
+       "clip": "Idle"
+      },
+      "lakshmana": {
+       "eyes": "rama"
+      }
+     },
+     "cues": [
+      [
+       2.4,
+       "rama",
+       {
+        "face": "lakshmana",
+        "eyes": "lakshmana"
+       }
+      ],
+      [
+       3.3,
+       "rama",
+       {
+        "clip": "Lift"
+       }
+      ],
+      [
+       4.0,
+       "lakshmana",
+       {
+        "clip": "Kneel_Up"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      -2.1,
+      1.93,
+      -0.84
+     ],
+     "to": [
+      -2.023,
+      1.93,
+      -0.84
+     ],
+     "at": [
+      0.193,
+      1.9,
+      0.259
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "Go with them, Lakshmana. End it."
+     ],
+     "do": {
+      "rama": {
+       "from": [
+        0.3,
+        0.0,
+        0.0
+       ],
+       "face": "lakshmana",
+       "clip": "Idle",
+       "eyes": "lakshmana"
+      },
+      "lakshmana": {
+       "from": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "face": "rama",
+       "clip": "Idle",
+       "eyes": "rama"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "type": "fight",
+   "id": "riders",
+   "title": "The Rear Guard",
+   "goal": "Clear the way for Lakshmana",
+   "area": [
+    -15,
+    78,
+    12
+   ],
+   "entry": [
+    -8,
+    56
+   ],
+   "after": "s_alive",
+   "late": true,
+   "main": true,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      -18,
+      76
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      -13,
+      81
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      -21,
+      85
+     ]
+    },
+    {
+     "kind": "captain",
+     "at": [
+      -14,
+      87
+     ]
+    }
+   ]
+  },
+  {
+   "type": "fight",
+   "id": "grovers",
+   "title": "Under the First Trees",
+   "goal": "Clear the edge of the wood",
+   "area": [
+    8,
+    128,
+    14
+   ],
+   "entry": [
+    -4,
+    104
+   ],
+   "after": "riders",
+   "main": true,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      5,
+      123
+     ],
+     "lookout": false
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      13,
+      130
+     ],
+     "lookout": false
+    },
+    {
+     "kind": "scout",
+     "at": [
+      3,
+      133
+     ],
+     "lookout": true
+    },
+    {
+     "kind": "archer",
+     "at": [
+      10,
+      136
+     ],
+     "lookout": false
+    }
+   ]
+  },
+  {
+   "type": "reach",
+   "id": "edge",
+   "title": "Nikumbhila",
+   "goal": "Go to Lakshmana at the edge of the grove",
+   "area": [
+    6,
+    161,
+    3
+   ],
+   "entry": [
+    6,
+    154
+   ],
+   "after": "grovers",
+   "main": true
+  }
+ ],
+ "ending": {
+  "title": "NIKUMBHILA",
+  "quiet": true,
+  "page": "The Silent Field",
+  "text": ""
+ },
+ "story": "rw_rite_1"
+}
