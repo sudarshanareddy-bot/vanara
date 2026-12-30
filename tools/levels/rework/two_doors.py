@@ -87,6 +87,7 @@ L.climb((-19, 75, 1.8, 4), (0, 78, 3.0, 4), trail=2.2)
 L.step("solve", "galleries", "The Galleries of the Twins", 2, "Pass through both galleries and turn the wheel at their end", area=[G[0], G[1], 21], entry=[-19, 33], clear=[[G[0] + 3, G[1], 8]],
        intro="One above, one below. Neither gets through without the other.", done=("The second bar is free", "One opened the way, the other went. Then the other way round."))
 # ------------------------------------------------ the second: they change places
+L.extra("twin_cart", "cart", b(-1.5, -5.5), to=list(b(4.5, -5.5)), high=2.6)
 works("wheel", "bt1", b(-16, 4), secs=3.0)
 works("shrine", "bs1", b(8, 8), held=["bt1"])
 works("wheel", "bw1", b(8, 8.7), opens=["changing"])
@@ -96,10 +97,13 @@ works("wheel", "bt2", b(17, -5), secs=3.4)
 works("shrine", "bs3", b(12, -4), held=["bu"])
 works("wheel", "bw2", b(12, -3.3), opens=["changing"])
 L.step("solve", "changing", "The Court of Changing", 3, "Turn both great wheels in the second court", area=list(B) + [16], entry=list(b(-4, -9)), clear=[list(B) + [15]],
-       intro="Some doors do not stay open long enough for one who runs. Be there already.", done=("The third bar is free", "There, and back again, in one breath."))
+       intro="Some doors do not stay open long enough for one who runs. Be there already. And what is too heavy for one, two can push.", done=("The third bar is free", "There, and back again, in one breath."))
 # ------------------------------------------------ the third: one blow, struck by two
 works("gong", "g1", c(-9, 7), **{"with": "g2"}, opens=["moment"])
-works("gong", "g2", c(5, 7), **{"with": "g1"}, opens=["moment"])
+works("plate", "cp", c(-6, 4.4))
+works("stand", "cb", c(5.5, 7), wide=4.6, high=4.4)
+works("gong", "g2", c(5.5, 7.6), up=4.4, **{"with": "g1"}, opens=["moment"])
+L.d["pieces"].append({"kind": "lift", "id": "lift", "at": [r1(q) for q in c(1.6, 7)], "yaw": 45, "wide": 2.6, "deep": 2.6, "high": 4.1, "secs": 2.2, "stay": 1.0, "when": ["extra:cp"]})
 works("wheel", "ct", c(-14, -4), secs=3.0)
 works("gong", "g3", c(-10.6, -4), **{"with": "g4"}, opens=["moment"])
 works("shrine", "cs", c(11, -1), held=["ct"])

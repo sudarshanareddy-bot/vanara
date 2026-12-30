@@ -5,6 +5,7 @@ extends SliceExtra
 ##   {"kind": "shrine", "id", "at", "yaw": where its door looks, "held": [plates], "holds": "wheel" | "gong" | "nothing", "stay", "ledge": metres its wheel stands higher}
 ##   {"kind": "wheel", "id", "at", "yaw", "held": [plates or shrines whose door it is], "secs": how long it holds that door open; 0: turned once}
 ##   {"kind": "gong", "id", "at", "yaw", "with": id of the other one}
+##   {"kind": "stand", "id", "at", "yaw", "wide", "high"}: a carved base; what stands on it has "up"
 ##   {"kind": "door", "id", "at", "yaw", "bars": [ids of what frees each bar]}
 ## `on` is its part done; a plate is on while somebody stands on it.
 
@@ -37,13 +38,13 @@ func first() -> Dictionary:
 
 
 func keeps_clear(x: float, z: float) -> bool:
-	var r := {"plate": 2.6, "shrine": 4.6, "wheel": 2.4, "gong": 3.4, "door": 9.0}[d.kind] as float
+	var r := {"plate": 2.6, "shrine": 4.6, "wheel": 2.4, "gong": 3.4, "stand": 4.6, "door": 9.0}[d.kind] as float
 	return Vector2(x - d.at[0], z - d.at[1]).length() < r
 
 
 ## Their floor is level.
 func shape(w: SliceWorld) -> void:
-	var r := {"plate": 1.6, "shrine": 3.6, "wheel": 1.2, "gong": 2.2, "door": 5.0}[d.kind] as float
+	var r := {"plate": 1.6, "shrine": 3.6, "wheel": 1.2, "gong": 2.2, "stand": 3.4, "door": 5.0}[d.kind] as float
 	var row := w.wide + 1
 	var i0 := int(d.at[0]) - w.x0
 	var j0 := int(d.at[1]) - w.z0
@@ -340,6 +341,32 @@ func _tick_gong(dt: float) -> void:
 	_swing = maxf(_swing - dt * 0.4, 0.0)
 	_move.rotation.x = sin(lv.elapsed * 9.0) * 0.3 * _swing
 	_light.light_energy = 2.4 * _swing + (0.8 if on else 0.0)
+
+
+# ------------------------------------------------------------------ a carved base
+func _begin_stand() -> void:
+	var m := SliceMason.new()
+	var w: float = d.wide
+	var h: float = d.high
+	m.box("deep", Vector3(0, -0.6, 0), Vector3(w + 0.6, 1.1, w + 0.6))
+	m.box("stone", Vector3(0, 0.5, 0), Vector3(w - 0.3, h - 0.9, w - 0.3))
+	m.box("pale", Vector3(0, h - 0.42, 0), Vector3(w + 0.2, 0.2, w + 0.2))
+	m.box("stone", Vector3(0, h - 0.22, 0), Vector3(w, 0.22, w))
+	for side in 4:
+		var turn := Basis(Vector3.UP, side * PI / 2)
+		m.at = Transform3D(turn, turn * Vector3(0, 0.5, w * 0.5 - 0.14))
+		m.box("shade", Vector3.ZERO + Vector3(0, 0.3, 0), Vector3(1.5, h - 1.6, 0.04))
+		for x in [-1.0, 1.0]:
+			m.pillar(Vector3(x * (w * 0.5 - 0.35), 0, 0.05), h - 0.92, 0.16, "pale")
+		m.at = Transform3D(turn * Basis(Vector3.RIGHT, PI / 2), turn * Vector3(0, h * 0.5, w * 0.5 - 0.1))
+		m.lotus("gold", Vector3.ZERO, 0.62, 12, "bronze")
+	m.at = Transform3D()
+	m.put(self)
+	_solid(0, 0, w * 0.5, w * 0.5, -1.0, h)
+
+
+func _tick_stand(_dt: float) -> void:
+	pass
 
 
 # ------------------------------------------------------------------ the great door

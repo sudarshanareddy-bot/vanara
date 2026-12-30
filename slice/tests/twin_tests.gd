@@ -259,9 +259,20 @@ func _second() -> void:
 	await _turn("bw1")
 	t._check(_x("bw1").on, "he waits there, they change, the wheel is turned")
 	await t._frames(200)
+	var c := _x("cart")
+	await _go(c.handle(0), 0.5)
+	Input.action_press("s_interact")
+	await t._frames(60)
+	Input.action_release("s_interact")
+	t._check(c.gone == 0.0, "one alone does not move the cart")
+	await _send(c.handle(1))
+	Input.action_press("s_interact")
+	await t._frames(300)
+	Input.action_release("s_interact")
+	t._check(c.on, "two push it to its end (%.1f of %.1f m)" % [c.gone, c.long])
 	await _go(_x("bs2").out(Vector3(0, 0, 4.5)), 0.6)
 	await _send(_x("bs2").out(Vector3(0, 0, 3.4)))
-	await _put(_x("bt2").out(Vector3(0, 0, 1.3))) # up on the ledge: climbing is tested elsewhere
+	await _climb_ledge()
 	await _turn("bt2")
 	await _change()
 	await _go(_x("bs2").out(Vector3(0, 0, 1.0)), 0.6)
@@ -276,13 +287,33 @@ func _second() -> void:
 	t._check(lv.gifts.grown("ashvins") == 3, "the twin strikes when he strikes")
 
 
+## With the twin before the shrine he cannot push the cart as well: it is moved first.
+func _climb_ledge() -> void:
+	var c := _x("cart")
+	await _go(Vector3(c.position.x, 0, c.position.z) + c.way * (c.long + 0.0) + Vector3(-0.7, 0, -0.7) * 4.0, 0.6)
+	for i in 160: # onto the cart, and from it onto the ledge
+		var to: Vector3 = c.position + c.way * c.long if h.position.y < c.position.y + 2.3 else _x("bs3").out(Vector3(0, 0, 3.6))
+		if h.position.y > c.position.y + 4.5 and _flat(h.position, to) < 0.8:
+			break
+		_steer(to)
+		if h.mover.state == "ground" and h.position.y < c.position.y + 4.5 and _flat(h.position, to) < (3.6 if h.position.y < c.position.y + 2.3 else 99.0):
+			await _press("s_jump", 14)
+		await t._frames(2)
+	_stop()
+	t._check(h.position.y > c.position.y + 4.5, "over the cart up on the ledge (at %s)" % h.position)
+
+
 func _third() -> void:
 	await _go(_x("g1").out(Vector3(0, 0, 1.4)), 0.5)
 	await _press("s_attack")
 	await t._frames(60)
 	t._check(not _x("g1").on, "one gong alone is not enough")
-	await _send(_x("g2").out(Vector3(0, 0, 1.4))) if _flat(h.position, _x("g2").position) < 12.0 else await _via(_x("g2").out(Vector3(0, 0, 1.4)), _x("g1").out(Vector3(0, 0, 1.4)))
-	await _strike("g1")
+	await _go(lv.pieces.of("lift").at, 0.4)
+	await _send(_x("cp").position)
+	await t._frames(170)
+	t._check(h.position.y > _x("cb").position.y + 3.9, "the pillar carries him up while the twin stands on the plate")
+	await _line(_x("g2").out(Vector3(0, 0, 1.5)), 0.5)
+	await _strike("g2")
 	t._check(_x("g1").on and _x("g2").on, "both sound in the same moment")
 	await _via(_x("cs").out(Vector3(0, 0, 3.4)), _x("ct").out(Vector3(0, 0, 1.3)))
 	await _turn("ct")

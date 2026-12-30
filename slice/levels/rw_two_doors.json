@@ -127,7 +127,7 @@
 			"main": true,
 			"done": {"title": "The third bar is free", "lore": "There, and back again, in one breath."},
 			"clear": [[40, 88, 15]],
-			"intro": "Some doors do not stay open long enough for one who runs. Be there already."
+			"intro": "Some doors do not stay open long enough for one who runs. Be there already. And what is too heavy for one, two can push."
 		},
 		{
 			"type": "solve",
@@ -323,6 +323,7 @@
 		{"do": "twin_works", "id": "pu1", "at": [-19, 58.5], "kind": "plate", "yaw": 90, "up": 8.2},
 		{"do": "twin_works", "id": "pl2", "at": [-19, 61], "kind": "plate", "yaw": 90, "up": 4.2},
 		{"do": "twin_works", "id": "gw", "at": [-19, 67], "kind": "wheel", "yaw": 90, "up": 8.2, "opens": ["galleries"]},
+		{"do": "twin_cart", "id": "cart", "at": [37.2, 83.0], "to": [32.93, 87.29], "high": 2.6},
 		{"do": "twin_works", "id": "bt1", "at": [54.1, 79.5], "kind": "wheel", "yaw": 225, "secs": 3.0},
 		{"do": "twin_works", "id": "bs1", "at": [40.0, 99.3], "kind": "shrine", "yaw": 225, "held": ["bt1"]},
 		{"do": "twin_works", "id": "bw1", "at": [40.5, 99.8], "kind": "wheel", "yaw": 225, "opens": ["changing"]},
@@ -332,7 +333,9 @@
 		{"do": "twin_works", "id": "bs3", "at": [28.7, 93.7], "kind": "shrine", "yaw": 225, "held": ["bu"]},
 		{"do": "twin_works", "id": "bw2", "at": [29.2, 94.2], "kind": "wheel", "yaw": 225, "opens": ["changing"]},
 		{"do": "twin_works", "id": "g1", "at": [-26.7, 82.6], "kind": "gong", "yaw": 225, "with": "g2", "opens": ["moment"]},
-		{"do": "twin_works", "id": "g2", "at": [-36.6, 92.5], "kind": "gong", "yaw": 225, "with": "g1", "opens": ["moment"]},
+		{"do": "twin_works", "id": "cp", "at": [-30.6, 82.9], "kind": "plate", "yaw": 225},
+		{"do": "twin_works", "id": "cb", "at": [-36.9, 92.8], "kind": "stand", "yaw": 225, "wide": 4.6, "high": 4.4},
+		{"do": "twin_works", "id": "g2", "at": [-36.5, 93.3], "kind": "gong", "yaw": 225, "up": 4.4, "with": "g1", "opens": ["moment"]},
 		{"do": "twin_works", "id": "ct", "at": [-30.9, 71.3], "kind": "wheel", "yaw": 225, "secs": 3.0},
 		{"do": "twin_works", "id": "g3", "at": [-33.3, 73.7], "kind": "gong", "yaw": 225, "with": "g4", "opens": ["moment"]},
 		{"do": "twin_works", "id": "cs", "at": [-46.5, 91.1], "kind": "shrine", "yaw": 225, "held": ["ct"]},
@@ -359,6 +362,20 @@
 				},
 				{"when": ["done:changing"], "to": 3, "title": "One blow, struck by two", "says": "When you strike, he strikes. Wherever he is."}
 			]
+		}
+	],
+	"pieces": [
+		{
+			"kind": "lift",
+			"id": "lift",
+			"at": [-34.2, 90.1],
+			"yaw": 45,
+			"wide": 2.6,
+			"deep": 2.6,
+			"high": 4.1,
+			"secs": 2.2,
+			"stay": 1.0,
+			"when": ["extra:cp"]
 		}
 	],
 	"land": {"middle": [0, 74], "half": [74, 96]},
