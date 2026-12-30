@@ -817,7 +817,10 @@ func _dress() -> void:
 			else:
 				var t := _tree_for(pz, s, size, rng) if r < 0.09 else []
 				if not t.is_empty() and d > t[2] * 0.45 and _room_for_tree(px, pz, t[2]):
-					_grow(t[0], pos, t[1], yaw, t[2])
+					if _covers_the_way(px, pz, t[2] * 0.5): # its room stays taken, so that the rest of the jungle grows as before
+						_tree_spots.append(Vector3(px, pz, t[2]))
+					else:
+						_grow(t[0], pos, t[1], yaw, t[2])
 				elif r < 0.17:
 					# by the path they stay low: tall leaves there always mean a place to hide
 					_mm_add(_tall_plant(wet, rng), pos, 1.3 + size * 1.1 if d > DEEP else 0.7 + size * 0.45, yaw)
@@ -1146,6 +1149,21 @@ func _hides_somebody(x: float, z: float, crown := 1.0) -> bool:
 		var near := -(v.x + v.y) * 0.7071
 		if v.length() < 2.4 + crown or near > 0.0 and near < 5.5 + crown * 2.2 and absf(v.x - v.y) * 0.7071 < 1.6 + crown:
 			return true
+	return false
+
+
+## Reddy, 30 December: "too many trees on the way up and the monsters were tough to spot". The camera looks
+## from the south-west and from above: a wild tree up to 8 m on that side of a path, or of the ground of a
+## fight, stands in front of him. The far side stays as lush as it was. Trees a level's file names are not asked.
+func _covers_the_way(x: float, z: float, crown: float) -> bool:
+	for n in range(1, int(9.0 + crown * 0.5)):
+		if plan.trail_dist(Vector2(x + n * 0.7071, z + n * 0.7071)) < crown * 0.8:
+			return true
+	for m in missions:
+		if m.d.type == "fight" and m.d.get("area") is Array and m.d.area.size() >= 3:
+			var r := minf(float(m.d.area[2]), 9.0)
+			if Vector2(x - m.d.area[0] + 2.8, z - m.d.area[1] + 2.8).length() < r * 0.75 + 4.0:
+				return true
 	return false
 
 
