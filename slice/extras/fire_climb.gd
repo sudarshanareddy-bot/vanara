@@ -44,7 +44,8 @@ func begin() -> void:
 		m.mesh = c.mesh()
 		m.material_override = SliceOrnate.stone("granite", lv)
 		n.add_child(m)
-		lv.world.add_box(Vector2(q[0], q[1]), Vector2(0.6, 0.45), n.rotation.y, n.position.y - 0.4, n.position.y + 2.2)
+		lv.world.add_box(Vector2(q[0], q[1]), Vector2(0.95, 0.75), n.rotation.y, n.position.y - 0.9, n.position.y + 0.5)
+		lv.world.add_box(Vector2(q[0], q[1]), Vector2(0.55, 0.42), n.rotation.y, n.position.y, n.position.y + 2.2)
 		_spouts.append({"node": n, "at": n.position, "s": s, "used": false, "t": 0.0})
 
 
