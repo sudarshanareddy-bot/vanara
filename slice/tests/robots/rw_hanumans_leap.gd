@@ -240,6 +240,8 @@ func leap() -> void:
 		var part: String = x.part()
 		if not seen.has(part):
 			seen[part] = lv.elapsed - from
+		if part == "sea" and "evening" in OS.get_cmdline_user_args(): # only to look at the end of the flight
+			x._to_evening()
 		match part:
 			"press":
 				Input.action_press("s_jump") if x.charge < 1.0 else Input.action_release("s_jump")
@@ -265,4 +267,5 @@ func leap() -> void:
 		Input.action_release(a)
 	print("    the leap: %s, %.0f s" % [seen, lv.elapsed - from])
 	ok(x.on, "Hanuman comes over the sea")
+	await t._frames(270) # the closing words over the golden city
 	ok(grew == 3 and x._touched, "he greets Mainaka and grows before Surasa")

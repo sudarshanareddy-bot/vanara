@@ -23,7 +23,7 @@ func run(t: Node, level: SliceLevel) -> void:
 	var top := lv.ground([-14, 94.0])
 	var beach := Vector2(22, 17)
 	var stages := [["no stone lies", [], Vector2(10, 80)], ["only the first lies", ["first"], Vector2(-20, 60)], ["the third still lies over the upper cleft", ["first", "second"], Vector2(7, 33)]]
-	for s in stages:
+	for s in stages if not "home" in OS.get_cmdline_user_args() else []: # "home": only the hermit's path
 		_lie(way, s[1])
 		var seen := flood(top)
 		t._check(not near(seen, s[2]) and not near(seen, beach), "%s: with Sampati nobody comes past the next cleft (%d places)" % [s[0], seen.size()])
@@ -34,9 +34,11 @@ func run(t: Node, level: SliceLevel) -> void:
 	var ledge := Vector2(-14, 95)
 	var hut := lv.ground([10, 107])
 	_lie(home, [])
+	trace(flood(hut), ledge)
 	t._check(not near(flood(hut), ledge), "the hermit cannot be carried down without the stone")
 	_lie(home, ["fourth"])
 	t._check(near(flood(hut), ledge), "with the stone he can")
+	trace(flood(lv.ground([24.5, 113.5])), Vector2(10, 107))
 	t._check(not near(flood(lv.ground([24.5, 113.5])), Vector2(10, 107)), "and from the child's side the stone is missed then")
 	t._done()
 
@@ -55,13 +57,32 @@ func near(seen: Dictionary, p: Vector2) -> bool:
 	return false
 
 
+var came := {} ## how the last flood came to each place
+
+
+## The way of the last flood to this place: read it when a check fails.
+func trace(seen: Dictionary, p: Vector2) -> void:
+	for k: Vector2i in seen:
+		if (Vector2(k) * STEP).distance_to(p) < 1.6:
+			var line := ""
+			var i := 0
+			while came.has(k):
+				if i % 5 == 0:
+					line = "%.1f,%.1f,%.1f  " % [k.x * STEP, seen[k], k.y * STEP] + line
+				i += 1
+				k = came[k]
+			print("    came this way (x, height, z): ", line)
+			return
+
+
 func flood(from: Vector3) -> Dictionary:
 	var seen := {}
+	came = {}
 	var first := Vector2i(roundi(from.x / STEP), roundi(from.z / STEP))
 	seen[first] = from.y
 	var all := [first]
 	while not all.is_empty():
-		var c: Vector2i = all.pop_back()
+		var c: Vector2i = all.pop_front()
 		var a := Vector3(c.x * STEP, seen[c], c.y * STEP)
 		for q in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
 			var n: Vector2i = c + q
@@ -73,6 +94,7 @@ func flood(from: Vector3) -> Dictionary:
 			if lv.world.collide(b, 0.3).n != Vector3.ZERO:
 				continue
 			seen[n] = lv.world.floor_at(b, SliceWorld.STEP_UP, false).y
+			came[n] = c
 			all.append(n)
 	return seen
 

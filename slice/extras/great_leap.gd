@@ -88,7 +88,7 @@ func _go(to: int) -> void:
 
 
 func tick(dt: float) -> void:
-	if on or act == OVER:
+	if on and act != EVENING or act == OVER: # in the evening he flies on under the closing words
 		return
 	if act == WAIT:
 		if lv.story.holds(d.when) and (d.who == "" or lv.hero.me.who == d.who) and lv.hero.mover.grounded() and not lv.in_scene() and Vector2(lv.hero.position.x - d.at[0], lv.hero.position.z - d.at[1]).length() < 9.0:
@@ -144,7 +144,7 @@ func _start() -> void:
 	_layer.add_child(_veil)
 	_fresh = true
 	lv.hud.scene(true, true) # the picture is his; only the line with the buttons stays
-	lv.weather.hold = ["morning", "clear", 3.0]
+	lv.weather.hold = ["day", "clear", 1.0] # a high blue sky: the day of his leap
 	_lay_sky()
 	_go(PRESS)
 	say("press")
@@ -261,6 +261,8 @@ func _lay_sky() -> void:
 ## Most stand far to both sides or low over the water; one in five he can fly through.
 func _cloud_at(i: int, x: float) -> Vector3:
 	var side := 1.0 if i % 2 == 0 else -1.0
+	if act == EVENING:
+		return Vector3(x, randf_range(6.0, 60.0), side * (45.0 + (x - pos.x) * randf_range(0.36, 0.62)))
 	if i % 5 == 0:
 		return Vector3(x, randf_range(20.0, 46.0), randf_range(-14.0, 14.0))
 	return Vector3(x, randf_range(4.0, 64.0), side * randf_range(38.0, 150.0))
@@ -271,7 +273,7 @@ func _heaven(dt: float) -> void:
 	var dusk := 1.0 if act == EVENING else 0.0
 	_dusk = move_toward(_dusk, dusk, dt / 9.0)
 	var sun: Vector3 = (lv.get_node("Sun") as Node3D).global_basis.z
-	SliceSeaWonders.cloud_light(Color(1.0, 0.98, 0.94).lerp(Color(1.25, 0.82, 0.48), _dusk), Color(0.66, 0.77, 0.90).lerp(Color(0.62, 0.42, 0.52), _dusk), sun)
+	SliceSeaWonders.cloud_light(Color(1.0, 0.98, 0.94).lerp(Color(1.12, 0.84, 0.62), _dusk), Color(0.66, 0.77, 0.90).lerp(Color(0.62, 0.42, 0.52), _dusk), sun)
 	for i in _clouds.size():
 		var q: Dictionary = _clouds[i]
 		if q.p.x < pos.x - 60.0:
@@ -594,14 +596,20 @@ func _out_again(dt: float) -> void:
 		_surasa.queue_free()
 		_surasa = null
 		pos.y = maxf(pos.y, 12.0)
-		_go(EVENING)
-		lv.weather.hold = ["evening", "clear", 9.0]
-		_lay_winds(pos.x + 60.0, 4)
-		_lay_fish(pos.x + 100.0, 3)
-		_city = SliceSeaWonders.far_city()
-		add_child(_city)
-		_city.rotation.y = atan2(_ahead.x, _ahead.z) + PI
-		_city_x = pos.x + 1650.0
+		_to_evening()
+
+
+func _to_evening() -> void:
+	_go(EVENING)
+	lv.weather.hold = ["evening", "clear", 9.0]
+	_lay_winds(pos.x + 60.0, 4)
+	_lay_fish(pos.x + 100.0, 3)
+	_city = SliceSeaWonders.far_city()
+	add_child(_city)
+	_city.rotation.y = atan2(_ahead.x, _ahead.z) + PI
+	_city_x = pos.x + 1650.0
+	for i in _clouds.size(): # the way to the city lies open
+		_clouds[i].p = _cloud_at(i, pos.x + 30.0 + i * EVERY)
 
 
 # ------------------------------------------------------------------ in the evening
@@ -609,37 +617,21 @@ var _city_x := 0.0
 
 
 func _home_in(_dt: float) -> void:
+	_city_x = maxf(_city_x, pos.x + 430.0) # however fast the winds bore him, the city stays before him
 	_city.position = at(Vector3(_city_x, SliceCountry.WATER, 40.0))
 	if _t > 9.0 and not has_meta("saw"):
 		set_meta("saw", true)
 		say("evening")
 	if _t > 19.0:
-		_finish_it()
-
-
-func _finish_it() -> void:
-	_go(OVER)
-	lv.tip = ""
-	lv.world.flung = false
-	var h := lv.hero
-	lv.hud.fade_to(1.0, 0.8)
-	var w := create_tween()
-	w.tween_interval(0.9)
-	w.tween_callback(func() -> void:
-		for c in get_children():
-			c.queue_free()
-		_clouds.clear()
-		_birds.clear()
-		lv.views.air = 1.0
-		lv.hud.scene(false)
-		h.visible = true
-		h.mounted = false
-		h.input_enabled = true
-		h._end_attack()
-		lv.weather.hold = []
-		lv.stand_at(lv.ground(d.at))
-		finish()
-		lv.hud.fade_to(0.0, 1.2))
+		lv.world.flung = false
+		if not on:
+			lv.hud.scene(false) # the closing words may come, and nothing else
+			lv.hud.board.visible = false
+			lv.hud.coach.visible = false
+			finish()
+	if _t > 25.0 and act != OVER:
+		_go(OVER)
+		lv.hud.fade_to(1.0, 1.0)
 
 
 # ------------------------------------------------------------------ how it looks

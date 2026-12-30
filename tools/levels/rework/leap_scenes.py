@@ -300,7 +300,7 @@ def write(L, g):
     L.stand("laghu", LEDGE, -4.6, 2.0, face=(10, 108))
     L.d["hazards"] = [{"kind": "rocks", "when": ["done:remembers", "!done:off"], "area": [hx, hz, 13], "every": 3.4, "r": 1.6, "dmg": 9},
                       {"kind": "rocks", "when": ["done:off", "!done:farewell"], "area": [21, 136, 14], "every": 2.4, "r": 1.7, "dmg": 9}]
-    L.lamp("summit", "Below the Summit", TOP, 9.5, -9.5)
+    L.lamp("summit", "Below the Summit", TOP, 6.6, -7)
 
     # ---------------------------------------------------------------- the farewell on the summit
     SEATED.clear()

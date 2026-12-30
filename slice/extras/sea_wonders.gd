@@ -226,12 +226,21 @@ uniform vec3 lit : source_color = vec3(1.0, 0.98, 0.94);
 uniform vec3 shade : source_color = vec3(0.66, 0.76, 0.88);
 uniform vec3 sunward = vec3(0.3, 0.8, 0.2);
 varying vec3 n;
-void vertex() { n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
+varying vec3 wp;
+float hash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x) {
+	vec3 i = floor(x), f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+void vertex() { n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	float face = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 	float sun = clamp(dot(n, normalize(sunward)) * 0.55 + 0.5, 0.0, 1.0);
-	ALBEDO = mix(shade, lit, smoothstep(0.15, 0.85, sun));
-	ALPHA = smoothstep(0.02, 0.62, face) * 0.88 * smoothstep(3.0, 26.0, -VERTEX.z); // one flies into it as into mist
+	float puff = noise(wp * 0.22) * 0.55 + noise(wp * 0.55) * 0.3 + noise(wp * 1.3) * 0.15;
+	ALBEDO = mix(shade, lit, smoothstep(0.15, 0.85, sun + (puff - 0.5) * 0.7));
+	ALPHA = smoothstep(0.25, 0.95, face + (puff - 0.5) * 0.95) * 0.72 * smoothstep(8.0, 55.0, -VERTEX.z); // one flies into it as into mist
 }
 """
 const WINGS := """
@@ -259,6 +268,7 @@ static func cloud_light(lit: Color, shade: Color, sunward: Vector3) -> void:
 static func cloud(wide: float, seed_: int) -> Node3D:
 	if _cloudy == null:
 		_cloudy = shader(CLOUD)
+		_cloudy.render_priority = 2
 	var n := Node3D.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
@@ -321,7 +331,9 @@ static func wind(points: Array, r := 3.0) -> Node3D:
 			for side in 2:
 				st.set_uv(Vector2(k, side))
 				st.add_vertex(mid + out * (side * 2.0 - 1.0))
-		_mi(n, st.commit(), shader(WIND)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := shader(WIND)
+		mat.render_priority = 3 # after the sea, which paints over whatever is drawn before it
+		_mi(n, st.commit(), mat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return n
 
 
@@ -399,6 +411,15 @@ static func surasa() -> Node3D:
 	hood.name = "Hood"
 	_mi(n, _neck(), skin).name = "Neck"
 	var throat := _mi(n, _gullet(), flesh)
+	var dark := SphereMesh.new() # and behind it only darkness
+	dark.radius = 1.0
+	dark.height = 2.0
+	var night := StandardMaterial3D.new()
+	night.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	night.albedo_color = Color(0.09, 0.012, 0.016)
+	var deep := _mi(n, dark, night)
+	deep.position = Vector3(0, -0.4, -0.9)
+	deep.scale = Vector3(3.6, 2.7, 0.6)
 	throat.name = "Throat"
 	for m in n.find_children("*", "MeshInstance3D", true, false):
 		m.extra_cull_margin = 30.0
@@ -467,9 +488,10 @@ static func _hood() -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0)
 	var at := func(i: int, j: int) -> Array:
-		var k := i / 20.0 # from under the head up and over
+		var up := PI * i / 20.0
+		var k := 0.5 - 0.5 * cos(up) # from under the head up and over; round at the top, and lost in the neck below
 		var x := j / 16.0 * 2.0 - 1.0
-		var w := 17.0 * pow(sin(PI * clampf(k * 0.86 + 0.09, 0.0, 1.0)), 0.7)
+		var w := 17.0 * sin(up) * lerpf(0.86, 1.06, k)
 		var p := Vector3(x * w, -22.0 + k * 39.0, -4.0 - 3.0 * (1.0 - x * x) + 4.5 * x * x + 5.0 * k * k)
 		var ring := exp(-pow((Vector2(absf(x) - 0.5, (k - 0.62) * 2.1).length() - 0.24) * 16.0, 2.0))
 		return [p, Vector2(j / 16.0, k), Color(clampf(ring + smoothstep(0.86, 1.0, absf(x)) * 0.7, 0, 1), 0, 0)]
@@ -526,7 +548,7 @@ static func _tube(rows: Array, sides: int) -> ArrayMesh:
 ## A city of gold on its mountain, seen across the sea.
 static func far_city() -> Node3D:
 	var n := Node3D.new()
-	var hill := _mi(n, SliceRockwork.column(_oval(190, 90), [[62.0, 0.42], [48.0, 0.62], [30.0, 0.7], [16.0, 0.92], [-12.0, 1.05]], 12, 5.0), SliceRockwork.stuff(Color(0.24, 0.25, 0.22)))
+	var hill := _mi(n, SliceRockwork.column(_oval(190, 90), [[66.0, 0.34], [60.0, 0.50], [44.0, 0.58], [38.0, 0.72], [22.0, 0.78], [15.0, 0.98], [-12.0, 1.08]], 12, 9.0), SliceRockwork.stuff(Color(0.13, 0.22, 0.12)))
 	hill.name = "Hill"
 	var gold := StandardMaterial3D.new()
 	gold.albedo_color = Color(1.0, 0.68, 0.24)
@@ -537,11 +559,11 @@ static func far_city() -> Node3D:
 	gold.emission_energy_multiplier = 0.55
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
-	for i in 46:
+	for i in 70:
 		var a := rng.randf() * TAU
 		var far := sqrt(rng.randf())
-		var tall := lerpf(46.0, 13.0, far) * rng.randf_range(0.8, 1.2)
-		var wide := tall * 0.26
+		var tall := lerpf(92.0, 22.0, far) * rng.randf_range(0.8, 1.2)
+		var wide := tall * 0.17 + 3.0
 		var rings: Array = []
 		var y := tall
 		rings.append([tall * 1.16, 0.02])
@@ -551,5 +573,5 @@ static func far_city() -> Node3D:
 			rings.append([y * (1.0 - s * 0.19) - 0.02 * tall, k + 0.1])
 		rings.append([-6.0, 1.0])
 		var t := _mi(n, SliceRockwork.column(_oval(wide, wide * 0.8), rings, i, 0.0), gold)
-		t.position = Vector3(cos(a) * far * 92.0, lerpf(61.0, 45.0, smoothstep(0.55, 1.0, far)), sin(a) * far * 42.0)
+		t.position = Vector3(cos(a) * far * 92.0, lerpf(62.0, 42.0, smoothstep(0.55, 1.0, far)), sin(a) * far * 42.0)
 	return n

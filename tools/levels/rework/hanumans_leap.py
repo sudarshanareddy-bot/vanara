@@ -10,6 +10,7 @@ L = Level("hanumans_leap", 7, "Hanuman's Leap", [CAMP, CLIFF, WATER_, SURF, LEDG
           source="Valmiki's Ramayana, Kishkindha Kanda 53 to 67 and Sundara Kanda 1", intro="The month is over, and Sita is not found. Here the land ends.",
           goal="Go to the others by the sea")
 d = L.d
+L.no_life = [(-1.2, 160.7, 4)]  # the brink of a cliff: a peacock hung in the air there
 d["trail"] = []
 d["land"] = {"middle": [-6, 70], "half": [40, 118]}
 d["land_look"] = {"water": "sea", "level": -1.9, "bed": -7.0, "deep": [0.01, 0.055, 0.085], "shallow": [0.05, 0.2, 0.2], "side": "x", "sand": 0.35}
@@ -64,7 +65,9 @@ L.extra("clefts", "way_down", clefts=[cleft(C0, C1, c_mid, GAP, 9.5), cleft(B0, 
         slabs=[standing("first", C0, C1, c_mid, 16.4, 1),   # he comes from C1: it stands before the cleft
                standing("second", B0, B1, b_mid, 9.2, -1),  # he comes from B1: it stands behind the cleft
                {"id": "third", "kind": "slide", "at": list(on(A0, A1, high)), "yaw": heading(A1, A0), "long": SLAB, "wide": 2.8, "thick": 0.6, "level": 2.72, "way": round((high - low) * la, 2)}])
-L.extra("clefts", "hermitage", rim={"x": 30, "z": [96, 187], "fall": 0.55}, clefts=[cleft(U0, U1, ulow, GAP, 13), cleft(U0, U1, uhigh, GAP - 1.6, 15)],
+long_cleft = cleft(U0, U1, ulow, GAP, 13, 16.5)  # farther out than in: else one walks round its end over the shoulder of the cliff
+long_cleft["at"] = [round(long_cleft["at"][0] + 6 * (U1[1] - U0[1]) / lu, 2), round(long_cleft["at"][1] - 6 * (U1[0] - U0[0]) / lu, 2)]
+L.extra("clefts", "hermitage", rim={"x": 30, "z": [96, 187], "fall": 0.55}, clefts=[long_cleft, cleft(U0, U1, uhigh, GAP - 1.6, 15, 10.5)],
         slabs=[{"id": "fourth", "kind": "slide", "at": list(on(U0, U1, uhigh)), "yaw": heading(U1, U0), "long": SLAB, "wide": 2.8, "thick": 0.6, "level": 23.62, "way": round((uhigh - ulow) * lu, 2)}])
 STONES = [[40, 10, 2.2, 1.2], [46.5, 13.5, 2.0, 1.6], [53, 10, 1.9, 2.2], [59.5, 14, 1.8, 2.7], [66, 10.5, 1.8, 3.2], [72.5, 14.5, 2.4, 3.8]]
 d["stacks"] = [[58, -14, 3.2, 4], [82, 34, 5, 8], [70, 44, 3.4, 5], [96, -10, 4, 6], [52, 40, 2.6, 2.2]]
