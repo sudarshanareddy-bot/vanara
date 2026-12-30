@@ -20,12 +20,14 @@ extends RefCounted
 ##   Loll > Loll_Talk, Loll_Down > Loll_Sleep, Loll_Up > Loll_Sat    half lying on thing "couch", a cup in the right hand; he lies down; he wakes and sits up (stand 0.2 m high)
 ##   Cup_Take > Cup_Hold, Cup_Down     he bends to the sleeper, takes the cup, sets it on the floor
 ##   Palm > Palm_Stay   a flat hand held out into the rain     Clap_Once    two hands, one clap
+##   Doze > Doze_Wake > Doze_Sit, Doze_Up    the old bear sits against a rock, both hands on his staff, asleep; he looks up; he gets up by his staff
+##   Knot        a knot in a cord round his own left wrist
 ##   Tip_Back    a pack that is too heavy nearly pulls him over      Veena   sitting, with the instrument across the lap
 
 const WHO := {
 	"rama": ["Fasten", "Garland", "Shoulders", "Step_In", "Ring"], "sita": ["Garland", "Sit_Lay", "Sit_Eat"], "tara": ["Hand", "Uncover", "Veena"],
 	"sugriva": ["Unwrap", "Strap", "Tear", "Haul", "Scratch", "Measure", "Loll"], "shuka": ["Palm", "Bench_Palm", "Clap_Once"], "angada": ["Cup", "Kneel_Lay", "Palm", "Weigh", "Stroke", "Measure", "Scratch", "Haul", "Shake", "Open_Hand", "Mace_Up", "Unwrap", "Hand"],
-	"hanuman": ["Knees_Brow", "Haul"], "laghu": ["Tip_Back"], "laghu_lame": ["Tip_Back"], "lakshmana": ["Shoulders"],
+	"hanuman": ["Knees_Brow", "Haul"], "jambavan": ["Doze"], "laghu": ["Tip_Back", "Knot"], "laghu_lame": ["Tip_Back"], "lakshmana": ["Shoulders"],
 }
 
 
@@ -176,6 +178,17 @@ static func of(who: String, stand: Dictionary, all_do: Dictionary, how := {}) ->
 	c["Palm_Stay"] = SliceShared._loop(_o(rest, flat_), 5.0)
 	var claps := {"cr": [0, 4, 0], "look": [0, -4, 0], "rh": [-0.03, 0.04, 0.36], "lh": [0.03, 0.04, 0.36], "ra": [0.2, 0.9, 0.3, 1, 0, 0, 1], "la": [-0.2, 0.9, 0.3, -1, 0, 0, 1], "op": [0.9, 0.9], "free": [1.0], "re": [-1.0, -0.6, 0.0], "le": [1.0, -0.6, 0.0]}
 	c["Clap_Once"] = SliceShared._way(rest, 1.8, [[0.5, _o(claps, {"rh": [-0.24, 0.06, 0.32], "lh": [0.24, 0.06, 0.32]})], [0.65, claps], [0.9, claps]])
+	# ---- asleep over his staff
+	var doze := SliceShared._whole(rest, {"hip": [0.0, -0.78, 0.0], "hr": [0, -12, 0], "cr": [0, 20, 0], "look": [4, 42, 6], "lf": [0.20, 0.62, 16, 0.14, -60], "rf": [-0.24, 0.40, -18, 0, 0], "lk": [0.5, 1.0, 0.2], "rk": [-0.5, 1.0, 0.3],
+		"rh": [-0.24, 0.74, 0.42, 3.0], "rw": [0.02, 1.0, 0.0, 1.0], "lh": [-0.20, 0.60, 0.44, 3.0], "la": [-0.9, 0.1, 0.4, 0.2, 0.1, 1.0, 1], "op": [0.0, 0.2], "re": [-0.9, -0.5, 0.0], "le": [0.8, -0.6, 0.0]})
+	var wakes := _o(doze, {"look": [0, -14, 0], "cr": [0, 12, 0]})
+	c["Doze"] = {"loop": 6.4, "at": [[0.0, doze], [2.8, _o(doze, {"cr": [0, 16, 0], "look": [4, 38, 6]})]]}
+	c["Doze_Wake"] = {"then": "Doze_Sit", "at": [[0.0, doze], [0.9, _o(doze, {"look": [2, 20, 3]})], [1.8, wakes]]}
+	c["Doze_Sit"] = {"loop": 7.0, "at": [[0.0, wakes], [3.4, _o(wakes, {"look": [-4, -10, 3]})]]}
+	c["Doze_Up"] = {"then": "Idle", "at": [[0.0, wakes], [1.0, _o(wakes, {"hip": [0.0, -0.62, 0.10], "hr": [0, 22, 0], "cr": [0, 24, 0], "look": [0, 10, 0], "lf": [0.18, 0.22, 10, 0, 0], "rf": [-0.20, 0.26, -14, 0, 0], "rh": [-0.16, 1.05, 0.52, 3.0], "lh": [-0.12, 0.92, 0.54, 3.0]})],
+		[2.4, _o(wakes, {"hip": [0.0, -0.26, 0.06], "hr": [0, 20, 0], "cr": [0, 22, 0], "look": [0, 12, 0], "lf": [0.16, 0.18, 10, 0, 0], "rf": [-0.18, 0.06, -20, 0, 0], "rh": [-0.24, 1.20, 0.46, 3.0], "lh": [-0.20, 1.06, 0.48, 3.0]})], [3.8, rest]]}
+	var ties := {"cr": [0, 6, 0], "look": [4, 28, 0], "lh": [0.05, -0.20, 0.32], "la": [-0.8, 0.2, 0.6, 0.0, 1.0, 0.2, 1], "op": [0.25, 0.7], "le": [0.9, -0.6, -0.2], "rh": [0.00, -0.12, 0.34], "ra": [0.6, -0.5, 0.5, 0.2, -0.5, -0.8, 1], "re": [-0.9, -0.6, -0.2]}
+	c["Knot"] = {"loop": 2.6, "at": [[0.0, _o(rest, ties)], [0.7, _o(rest, _o(ties, {"rh": [-0.04, -0.07, 0.36]}))], [1.2, _o(rest, _o(ties, {"rh": [0.03, -0.13, 0.33]}))], [1.8, _o(rest, _o(ties, {"rh": [-0.06, -0.10, 0.36], "look": [4, 26, 3]}))]]}
 	# ---- a pack that is bigger than he is
 	var carry := {"rh": [-0.16, -0.12, 0.20], "lh": [0.16, -0.12, 0.20], "ra": [0.5, 0.3, 0.0, 0.0, 0.0, -1.0, 1], "la": [-0.5, 0.3, 0.0, 0.0, 0.0, -1.0, 1], "op": [0.1, 0.1], "re": [-1.0, -0.6, 0.0], "le": [1.0, -0.6, 0.0], "cr": [0, 12, 0], "hr": [0, 6, 0], "look": [0, -8, 0]}
 	c["Tip_Back"] = SliceShared._way(_o(rest, carry), 3.4, [[0.45, {"cr": [0, -10, 0], "hr": [0, -9, 0], "hip": [0.0, -0.09, -0.09], "look": [0, 12, 0], "rf": [-0.15, -0.22, -20, 0, 8]}], [0.9, {"cr": [3, -8, 3], "hr": [0, -6, 0], "hip": [0.02, -0.12, -0.11], "look": [0, 8, 0], "rf": [-0.15, -0.22, -20, 0, 0]}], [1.6, {"cr": [0, 18, 0], "hr": [0, 9, 0], "hip": [0.0, -0.07, 0.02], "rf": [-0.15, -0.22, -20, 0, 10]}]])

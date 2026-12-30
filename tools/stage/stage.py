@@ -120,6 +120,8 @@ class Stage:
             far = math.hypot(to[0] - self.p[i][0], to[1] - self.p[i][1])
             speed = w.pop("speed", 1.15)
             out.update({"go": r([to[0], 0, to[1]]), "over": round(w.pop("over", far / speed + 0.35), 2), "steps": True, "soft": w.pop("soft", [0.35, 0.45]), "clip": w.pop("clip", "Walk"), "then": w.pop("then", "Idle")})
+            if out["soft"][0] == 0: # he is walking already when the picture begins
+                w.setdefault("blend", 0)
             if "face" not in w: # the way he goes
                 w["face"] = (to[0] + (to[0] - self.p[i][0]) * 5, to[1] + (to[1] - self.p[i][1]) * 5)
             self.p[i] = to

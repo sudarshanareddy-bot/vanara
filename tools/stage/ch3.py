@@ -4,31 +4,31 @@ from stage import *
 CHEST = "DEF-spine.003"
 
 s = Stage("ch3_three_guests", "Chapter 3, 'Three guests', the beginning: a gallery at night, 9 m of flat floor from [0, -6] to [0, 3]; the kitchen door is at the left of the two, near [2.6, 0.5], where the cook stands. Then the player asks the three.", {
-    "chapala": (None, 0.45, -5.4, (0.45, 9)), "angada": (None, -0.45, -5.4, (-0.45, 9)), "cook": ("runner", 3.4, 1.4, (3.4, 9), {"who": "worker1"}), "pot": ("thing:clay_pot", 3.4, 2.05, {"size": 1.5})})
+    "chapala": (None, 0.45, -5.4, (0.45, 9)), "angada": (None, -0.45, -5.4, (-0.45, 9)), "cook": ("runner", 3.4, 1.4, (3.4, 9), {"who": "worker1"}), "pot": ("thing:clay_pot", 3.4, 2.05, {"size": 1.5, "at": [3.4, 0.55, 2.05]})})
 s.shot(6.4, raw([0.5, 1.75, 0.6], [0.0, 1.55, -3.6], to=[0.4, 1.75, 2.0], till=[0.0, 1.6, -0.9]), ("chapala", "Keep walking, and don't look at the kitchen. Somebody in there has been asking the maids which cave Rama sleeps in."),
        {"chapala": {"walk": (0.45, -0.6), "over": 5.6, "soft": [0, 0.5], "eyes": "angada"}, "angada": {"walk": (-0.45, -0.75), "over": 5.6, "soft": [0, 0.5]}})
 s.shot(2.6, over("chapala", "angada", 1), ("angada", "Who?"), {"angada": {"face": "chapala", "clip": "Talk_Ask"}, "chapala": {"face": "angada"}})
 s.shot(6.4, over("angada", "chapala", 1), ("chapala", "That's the trouble. Three people have come to us since the rain began. A cook, a singer and a potter. One of them isn't one of us."), {"chapala": {"clip": "Talk_2"}, "angada": {"clip": "Idle"}})
 s.shot(3.0, over("chapala", "angada", 1), ("angada", "How do you know?"), {"angada": {"clip": "Talk_1"}, "chapala": {"clip": "Idle"}})
 s.shot(6.0, over("angada", "chapala", 1), ("chapala", "Go in there and take a deep breath. After four months of rain, everybody in this palace smells of wet fur."), {"chapala": {"clip": "Talk_3"}, "angada": {"clip": "Idle"}})
-s.shot(4.6, raw([1.4, 1.7, 0.4], [3.4, 1.25, 1.8], to=[1.6, 1.68, 0.55]), None, {"cook": {"clip": "Give"}}, fx=[[0.3, "smoke", [3.4, 0.55, 2.05], 0.6], [1.6, "smoke", [3.4, 0.6, 2.05], 0.7]])
+s.shot(4.6, raw([1.5, 1.75, 3.0], [3.4, 1.15, 1.75], to=[1.65, 1.72, 2.9]), None, {"cook": {"clip": "Give"}}, fx=[[0.3, "smoke", [3.4, 1.1, 2.05], 0.6], [1.6, "smoke", [3.4, 1.1, 2.05], 0.7]])
 s.shot(5.8, two("angada", "chapala", 1, 2.6), ("chapala", "One of those three smells of nothing at all. I just can't tell which one, with all that soup."), {"chapala": {"clip": "Talk_1"}, "angada": {"eyes": "cook"}})
 s.save()
 
 s = Stage("ch3_potter_named", "Chapter 3, 'Three guests', when the player names the potter: his corner with the wheel. Flat 4 m; the stairs to the roofs go up at +x.", {
     "angada": (None, 0, 0, "potter"), "potter": ("runner", 0, 1.7, (4, 1.7), {"who": "worker2"}), "pot": ("thing:clay_pot", 0, 0, {"hidden": True})})
 s.shot(5.4, over("potter", "angada", 1), ("angada", "The north bridge has been gone for a month. How did you get here yesterday?"), {"angada": {"clip": "Talk_1"}, "pot": {"show": True, "in_hands": ["potter", "both", 0, -0.14, 0.05]}, "potter": {"clip": "Hold", "face": (4, 1.7)}})
-s.shot(3.6, on("potter", 20, 1.9), [(1.6, "potter", "I flew.")], {"potter": {"clip": "Hold", "face": "angada"}, "angada": {"clip": "Idle"}})
+s.shot(3.6, on("potter", 20, 2.3, up=-0.28), [(1.6, "potter", "I flew.")], {"potter": {"clip": "Hold", "face": "angada"}, "angada": {"clip": "Idle"}})
 s.shot(3.4, raw([-2.2, 1.6, -1.4], [0.5, 1.0, 0.9]), None, {"potter": {"clip": "Give_Out", "rate": 2.4}}, [(0.45, "pot", {"in_hands": None, "from": [0, 1.0, 1.15], "go": [0, 0.0, 0.42], "over": 0.35, "falls": True}), (0.8, "pot", {"show": False}), (0.85, "angada", {"clip": "Startle"}), (0.9, "potter", {"go": [6.0, 0, 2.4], "over": 1.9, "steps": True, "soft": [0.2, 0], "clip": "Jog_Fwd", "face": [30, 3]})],
        fov=46, fx=[[0.8, "stones", [0, 0.1, 0.42], 0.7], [0.8, "dust", [0, 0.1, 0.42], 0.8]])
 s.save()
 
 s = Stage("ch3_music_room", "Chapter 3, 'Tara's music room': a small dusty room, the instrument on its stand at [0, 0.62], Angada before it. Flat 3 m, a window behind it at +z.", {
     "angada": (None, 0, -1.6, (0, 9)), "covered": ("thing:veena_covered", 0, 0.62), "bare": ("thing:veena_bare", 0, 0.62, {"hidden": True}), "cloth": ("thing:veena_cloth", 0, 0, {"hidden": True})})
-s.shot(5.0, raw([1.7, 1.5, 1.7], [0, 1.25, -0.2], to=[1.5, 1.45, 1.55]), None, {"angada": {"walk": (0, 0.02), "speed": 0.7, "eyes": "covered"}})
-s.shot(5.0, raw([1.35, 1.75, 1.45], [0, 1.25, 0.25]), None, {"angada": {"clip": "Uncover", "face": (0, 9), "eyes": "bare"}}, [(1.35, "covered", {"show": False}), (1.35, "bare", {"show": True}), (1.35, "cloth", {"show": True, "in_hands": ["angada", "R", 0, 0, 0], "within": 0.01})])
+s.shot(5.0, raw([2.3, 1.55, 2.5], [0.1, 1.3, -0.1], to=[2.1, 1.5, 2.3]), None, {"angada": {"walk": (0, 0.02), "speed": 0.7, "eyes": "covered"}})
+s.shot(5.0, raw([1.9, 1.75, 2.0], [0.05, 1.3, 0.3]), None, {"angada": {"clip": "Uncover", "face": (0, 9), "eyes": "bare"}}, [(1.35, "covered", {"show": False}), (1.35, "bare", {"show": True}), (1.35, "cloth", {"show": True, "in_hands": ["angada", "R", 0, 0, 0], "within": 0.01})])
 s.shot(5.6, raw([0.75, 1.40, 1.30], [0.02, 0.95, 0.45], to=[0.70, 1.36, 1.22]), None, {"angada": {"clip": "Bow_Head", "eyes": None, "hands": {"L": {"at": [0.10, 0.99, 0.60], "skin": [0, 1, 0], "along": [-0.2, -0.3, 1], "pole": [1, -0.3, 0], "grab": 0.25}}}}, [(3.0, "angada", {"hands": {}})], fx=[[1.9, "sound:bell", -14.0, 0.75]])
-s.shot(6.0, raw([-1.5, 1.6, -1.5], [0.0, 1.15, 0.4], to=[-1.42, 1.58, -1.42]), None, {"angada": {"clip": "Uncover", "eyes": None}}, [(1.4, "covered", {"show": True}), (1.4, "bare", {"show": False}), (1.4, "cloth", {"show": False, "in_hands": None}), (2.0, "angada", {"clip": "Bow_Head", "blend": 0.8})])
+s.shot(6.0, raw([-2.5, 1.5, 0.0], [0.0, 1.28, 0.3], to=[-2.4, 1.48, 0.0]), None, {"angada": {"clip": "Uncover", "eyes": None}}, [(1.4, "covered", {"show": True}), (1.4, "bare", {"show": False}), (1.4, "cloth", {"show": False, "in_hands": None}), (2.0, "angada", {"clip": "Bow_Head", "blend": 0.8})])
 s.save()
 
 s = Stage("ch3_north_wall", "Chapter 3, 'Under the north wall', in the rain: flat 6 m, the wall at +z from z = 3.2, a stone to sit on at [0.9, 2.2] (0.42 m high, placed by this scene). Then the fight with Vikarala.", {
@@ -55,7 +55,7 @@ s.shot(5.2, raw([-1.7, 1.1, -0.8], [0.8, 1.4, 1.9], till=[0.8, 3.4, 2.4]), None,
 s.save()
 
 s = Stage("ch3_rain_stops", "Chapter 3, after the fight with Vikarala, on the same ground. The last drops, then none.", {"angada": (None, 0, 0, (0, 9))})
-s.shot(6.5, on("angada", 32, 2.3, up=-0.1), None, {"angada": {"clip": "Idle"}}, [(1.4, "angada", {"clip": "Palm"})])
+s.shot(6.5, on("angada", 32, 2.7, up=-0.34), None, {"angada": {"clip": "Idle"}}, [(1.4, "angada", {"clip": "Palm"})])
 s.shot(4.0, raw([-0.6, 1.3, -1.7], [0.1, 1.9, 1.0], till=[0.1, 2.5, 1.0]), None, {"angada": {"clip": "Palm_Stay", "eyes": [0, 14, 20]}}, fov=42)
 s.save()
 

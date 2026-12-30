@@ -53,6 +53,10 @@ static func make(kind: String) -> Node3D:
 		"veena_bare": _veena_rest(n, false)
 		"veena_cloth": _hanging(n)
 		"arrow_plain": _arrow(n)
+		"food_bundle": _body(n, [[Vector3(0, -0.02, 0), 0.10, 0.09], [Vector3(0, 0.03, 0), 0.155, 0.14], [Vector3(0, 0.10, 0), 0.14, 0.13], [Vector3(0, 0.155, 0), 0.045, 0.045], [Vector3(0, 0.19, 0), 0.085, 0.07], [Vector3(0, 0.23, 0), 0.03, 0.05]], 10, 0.10, 8, _mat(Color(0.86, 0.72, 0.42), 0.95))
+		"seat_rock": _slab(n, 0.46, 1.05, 0.42, 4)
+		"high_rock": _slab(n, 0.90, 1.5, 1.2, 6)
+		"cord": _turned_on_a_wheel(n, [[-0.012, 0.033], [-0.008, 0.040], [0.008, 0.040], [0.012, 0.033], [-0.012, 0.033]], _mat(Color(0.80, 0.22, 0.12), 0.9), 10)
 		"his_mace": _laid_mace(n)
 		"pack": _pack(n)
 	return n
@@ -469,3 +473,8 @@ static func _laid_mace(n: Node3D) -> void:
 	n.add_child(m)
 	m.rotation = Vector3(PI / 2, 0, 0)
 	m.position.y = 0.10
+
+
+## A rock with a flat top, so high; half its width and half its depth.
+static func _slab(n: Node3D, high: float, wide: float, deep: float, seed_: int) -> void:
+	_body(n, [[Vector3(0, -0.25, 0), wide * 1.12, deep * 1.18], [Vector3(0, high * 0.45, 0), wide * 1.10, deep * 1.12], [Vector3(0, high * 0.88, 0), wide * 1.04, deep * 1.02], [Vector3(0, high, 0), wide * 0.93, deep * 0.88]], 11, 0.07, seed_, _mat(Color(0.47, 0.44, 0.40), 0.95))
