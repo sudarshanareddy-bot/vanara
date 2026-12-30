@@ -1,0 +1,51 @@
+{
+ "about": "The River of Sails",
+ "cast": {},
+ "talks": [
+  {
+   "id": "grandmother",
+   "who": "boatwoman",
+   "when": [
+    "!said:grandmother"
+   ],
+   "near": 13,
+   "lines": [
+    [
+     "boatwoman",
+     "Are you the one they've sent? I asked for wind."
+    ],
+    [
+     "angada",
+     "I've brought some."
+    ],
+    [
+     "boatwoman",
+     "Have you now? Then get in, and mind the baby."
+    ],
+    [
+     "angada",
+     "Why don't you stay here, where it's safe? We only need people who can fight."
+    ],
+    [
+     "boatwoman",
+     "The king asked for all the tribes. We've got forty people who can't fight, and every one of them has a pair of eyes. You're looking for somebody, aren't you?"
+    ]
+   ]
+  },
+  {
+   "id": "landed",
+   "who": "boatwoman",
+   "when": [
+    "done:landing",
+    "!said:landed"
+   ],
+   "near": 16,
+   "lines": [
+    [
+     "boatwoman",
+     "There. That's what it feels like. Your father never got the knack of it, by the way. He once carried this boat over the rapids by himself. We were all still sitting in it."
+    ]
+   ]
+  }
+ ]
+}
