@@ -18,6 +18,9 @@ var col := PackedColorArray()
 var at := Transform3D.IDENTITY ## where what follows is put
 var gold := 0.0
 var paint := 0.0
+var perches: Array = [] ## [where his soles are, figure under it or "", cracked]
+var lamps: Array[Vector3] = [] ## places for small lamps
+var mouths: Array[Vector3] = [] ## where water comes out of a spout
 var solids: Array = [] ## [x, z, half x, half z, bottom, top], as SliceBuildings wants them
 
 
