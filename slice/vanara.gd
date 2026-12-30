@@ -45,6 +45,7 @@ var _stick: Node3D ## the walking stick in his hand
 var _prop: Node3D ## a flute, a drum
 var _prop_is := ""
 var _since := 0.0
+var bears: SliceVanara ## whom he carries in his arms
 var _laid: Node3D ## and the same on the ground beside him
 var _asked := "" ## what the game last asked him to play
 var wakeful := false ## one whose steps are felt even when nobody sees him
@@ -287,6 +288,40 @@ const COMMON := {"Walk": 1.4, "Walk_Formal": 1.4, "Jog_Fwd": 3.6, "Polearm_Run":
 const ARMED := {"Idle": "Arms_Idle", "Walk": "Arms_Walk", "Walk_Formal": "Arms_Walk", "Jog_Fwd": "Arms_Run"}
 
 
+## From his soles to the crown of his head, standing straight, in metres.
+func tall() -> float:
+	return model.scale.y * PolyDemon.MAN if PolyGame.on and model else 1.75
+
+
+## He takes somebody in his arms: that one lies across them wherever he goes ("Bear", "Bear_Walk" for himself), until put_down.
+func carry(who_: SliceVanara, clip := "Borne") -> void:
+	bears = who_
+	who_.play_clip(clip, 0.3)
+
+
+## Lays him down before his feet, still in the clip he was in; whoever calls this gives him the next one.
+func put_down() -> SliceVanara:
+	var o := bears
+	bears = null
+	return o
+
+
+## Both hands under him: one behind his back, one under his knees, his head at the left shoulder.
+func _bear() -> void:
+	if not is_instance_valid(bears):
+		bears = null
+		return
+	var hands := Vector3.ZERO
+	for s in ["L", "R"]:
+		hands += skel.global_transform * skel.get_bone_global_pose(skel.find_bone("DEF-hand." + s)).origin * 0.5
+	bears.global_rotation = Vector3(0, global_rotation.y - PI / 2, 0)
+	bears.facing = bears.rotation.y
+	var under := bears.skel.get_bone_global_pose(bears.skel.find_bone("DEF-spine.001")).origin * 0.5
+	for s in ["L", "R"]:
+		under += bears.skel.get_bone_global_pose(bears.skel.find_bone("DEF-shin." + s)).origin * 0.25
+	bears.global_position += hands + Vector3(0, 0.075, 0) - bears.skel.global_transform * under
+
+
 ## Gives him the clips of `whose` manners (slice/anim/manners.gd), or everybody's. True if there are any.
 func take_manner(whose: String) -> bool:
 	var common := AngadaLook.clips(skel)
@@ -428,6 +463,8 @@ func _process(dt: float) -> void:
 	_doze()
 	if dozing:
 		return
+	if bears:
+		_bear()
 	if manner != "" and anim.current_animation != "":
 		_with_prop(anim.get_animation(anim.current_animation).get_meta("prop", ""))
 	if _stick:

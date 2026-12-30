@@ -197,8 +197,8 @@ func _same_ground(moments: Array, loop: float) -> Array:
 
 # ------------------------------------------------------------------ one clip
 ## loop: seconds, for a clip that goes round; then the last moment is not repeated.
-## steps: a foot that stands elsewhere in the next moment is lifted on its way there, one after the other.
 ## ground: how deep the weapon may go into the ground.
+## steps_: a foot that stands elsewhere in the next moment is lifted on its way there, one after the other.
 func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := false) -> Animation:
 	var ch := _channels(_same_ground(moments, loop), loop)
 	var a := Animation.new()
@@ -245,30 +245,6 @@ func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := false) -> Anima
 		var root := g[sk.get_bone_parent(hips)]
 		a.position_track_insert_key(ht, t, root.affine_inverse() * g[hips].origin)
 	return a
-
-
-static func _step(v: Dictionary, moments: Array, t: float, loop: float) -> void:
-	var go := {}
-	for c in ["lf", "rf"]:
-		var had := moments.filter(func(m): return m[1].has(c))
-		for i in had.size() - (0 if loop > 0.0 else 1):
-			var from: float = had[i][0]
-			var to: float = had[i + 1][0] if i + 1 < had.size() else had[0][0] + loop
-			var a: Array = had[i][1][c]
-			var b: Array = had[(i + 1) % had.size()][1][c]
-			var far := Vector2(b[0] - a[0], b[1] - a[1]).length()
-			if t < from or t > to or to - from < 0.01 or far < 0.035 or a[3] > 0.02 or b[3] > 0.02 or a[4] > 60.0 or b[4] > 60.0:
-				continue
-			go[c] = [(t - from) / (to - from), a, b, far]
-	for c in go:
-		var u: float = go[c][0]
-		if go.size() > 1: # never both at once
-			u = clampf(u * 2.0 - (0.0 if c == "lf" else 1.0), 0.0, 1.0)
-		var w := smoothstep(0.0, 1.0, u)
-		for k in 5:
-			v[c][k] = lerpf(go[c][1][k], go[c][2][k], w)
-		v[c][3] += sin(PI * u) * minf(0.4 * go[c][3], 0.07)
-		v[c][4] += sin(PI * minf(u * 1.4, 1.0)) * 10.0
 
 
 # ------------------------------------------------------------------ out of his own body
@@ -370,6 +346,30 @@ func _mend(ch: Dictionary, length: float, steps: int, round_: bool, ground: floa
 				f[k] += so_far[s][k]
 		soft.append(f)
 	return soft
+
+
+static func _step(v: Dictionary, moments: Array, t: float, loop: float) -> void:
+	var go := {}
+	for c in ["lf", "rf"]:
+		var had := moments.filter(func(m): return m[1].has(c))
+		for i in had.size() - (0 if loop > 0.0 else 1):
+			var from: float = had[i][0]
+			var to: float = had[i + 1][0] if i + 1 < had.size() else had[0][0] + loop
+			var a: Array = had[i][1][c]
+			var b: Array = had[(i + 1) % had.size()][1][c]
+			var far := Vector2(b[0] - a[0], b[1] - a[1]).length()
+			if t < from or t > to or to - from < 0.01 or far < 0.035 or a[3] > 0.02 or b[3] > 0.02 or a[4] > 60.0 or b[4] > 60.0:
+				continue
+			go[c] = [(t - from) / (to - from), a, b, far]
+	for c in go:
+		var u: float = go[c][0]
+		if go.size() > 1: # never both at once
+			u = clampf(u * 2.0 - (0.0 if c == "lf" else 1.0), 0.0, 1.0)
+		var w := smoothstep(0.0, 1.0, u)
+		for k in 5:
+			v[c][k] = lerpf(go[c][1][k], go[c][2][k], w)
+		v[c][3] += sin(PI * u) * minf(0.4 * go[c][3], 0.07)
+		v[c][4] += sin(PI * minf(u * 1.4, 1.0)) * 10.0
 
 
 static func _v(a: Array) -> Vector3:
