@@ -111,6 +111,7 @@ func _ready() -> void:
 	if plan == null:
 		plan = SlicePlan.open("prologue")
 	checkpoint = plan.start
+	SliceManners.lame = SliceChapters.of(plan.id) >= 6 # Laghu was hurt at the end of chapter 5
 	if draft: # the level builder builds the land again and again: trees once made ready are kept
 		var kind := str(plan.realm)
 		if not _ready_trees.has(kind):

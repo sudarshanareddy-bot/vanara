@@ -392,6 +392,32 @@ func _cane() -> void:
 	_rod(p, w, Color(0.40, 0.25, 0.13), false, 6)
 
 
+## A bamboo flute, held across: its closed end is above the fist, at the mouth.
+func _flute() -> void:
+	var p := []
+	var w := []
+	for y in [-0.30, -0.295, -0.06, -0.05, 0.06, 0.07, 0.245, 0.255, 0.30]:
+		p.append(Vector3(0, y, 0))
+		w.append(0.0115 if y in [-0.295, -0.05, 0.06, 0.255] else 0.0100)
+	_rod(p, w, Color(0.80, 0.60, 0.30), false, 8)
+
+
+## A two-headed drum lying across the lap: red-brown wood, pale skins, a cord round either end.
+func _drum() -> void:
+	var p := []
+	var w := []
+	for q in [[-0.275, 0.085], [-0.27, 0.098], [-0.235, 0.105], [-0.08, 0.140], [0.0, 0.146], [0.08, 0.140], [0.235, 0.112], [0.27, 0.105], [0.275, 0.092]]:
+		p.append(Vector3(q[0], 0, 0))
+		w.append(q[1])
+	_rod(p, w, Color(0.45, 0.20, 0.11), false, 12)
+	for x in [-0.255, 0.255]:
+		var r := 0.108 if x < 0.0 else 0.115
+		_rod([Vector3(x - 0.012, 0, 0), Vector3(x + 0.012, 0, 0)], [r, r], Color(0.87, 0.70, 0.36), false, 12)
+	for x in [-0.279, 0.279]:
+		_rod([Vector3(x - 0.004, 0, 0), Vector3(x + 0.004, 0, 0)], [0.086, 0.086], Color(0.92, 0.86, 0.72), false, 12)
+		_rod([Vector3(x - 0.0055, 0, 0), Vector3(x + 0.0055, 0, 0)], [0.036, 0.036], Color(0.14, 0.10, 0.09), false, 10)
+
+
 ## The gardener's stick: held low, nearly all of it above the fist, to point and to threaten with.
 func _goad() -> void:
 	var p := []

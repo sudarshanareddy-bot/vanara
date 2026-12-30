@@ -116,18 +116,27 @@ static func of(who: String) -> Dictionary:
 	var stand: Dictionary = own.Idle.at[0][1]
 	var all_do := SliceShared.of(stand, {"staff": who == "jambavan"}.merged(temper, true))
 	if STICKS.has(who): # for some things he lays the stick down (slice/vanara.gd)
-		var bare := stand.duplicate()
-		var hangs := [0.31, -0.62, 0.08]
-		for c in ["rw", "lw", "free"]:
-			bare.erase(c)
-		bare.merge({"free": [1.0], "op": [0.5, 0.5]} , true)
-		bare["rh" if STICKS[who][0] == "R" else "lh"] = [-hangs[0] if STICKS[who][0] == "R" else hangs[0], hangs[1], hangs[2]]
+		var bare := _empty(who, stand)
 		var without := SliceShared.of(bare, temper)
 		for n in without:
 			if DOWN.any(func(d): return n.begins_with(d)):
 				without[n]["bare"] = true
 				all_do[n] = without[n]
-	return all_do.merged(own, true)
+	var feast := SliceFestive.of(who, stand if not STICKS.has(who) else _empty(who, stand), temper)
+	for n in feast:
+		if STICKS.has(who):
+			feast[n]["bare"] = true
+	return all_do.merged(feast, true).merged(own, true)
+
+
+## How he stands when his stick lies on the ground.
+static func _empty(who: String, stand: Dictionary) -> Dictionary:
+	var bare := stand.duplicate()
+	for c in ["rw", "lw", "free"]:
+		bare.erase(c)
+	var left: bool = STICKS[who][0] == "L"
+	bare.merge({"free": [1.0], "op": [0.5, 0.5], "lh" if left else "rh": [0.31 if left else -0.31, -0.62, 0.08]}, true)
+	return bare
 
 
 ## How he breathes and keeps his balance.

@@ -76,7 +76,10 @@ func begin(level_: SliceLevel, who_: String, at: Vector3) -> void:
 	level = level_
 	who = who_
 	k = KINDS[who]
+	if SliceManners.called(who, k.look) == "laghu_lame": # he keeps up, but in a fight he can't dart about
+		k = k.merged({"speed": 3.7}, true)
 	title = k.title
+	set_meta("who", who) # his own body and his own way of moving, not those of anybody with the same look
 	setup(k.look, Color(SliceStory.read("people").get(who, {}).get("tint", "ffffff")))
 	radius = 0.62 if PolyGame.on else 0.42 # broader bodies
 	position = at
