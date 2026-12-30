@@ -89,7 +89,7 @@ void fragment() {
 	cover *= mix(1.0, smoothstep(0.02, 0.35, torn), shred);
 	// air in it: none at the lip, first in the thick ropes and at the edges, then everywhere
 	float white = smoothstep(1.02 - 0.80 * smoothstep(0.0, 0.75, torn), 1.22 - 0.62 * torn, d + 0.30 * (1.0 - side) + 0.10 * fine);
-	white = max(white, smoothstep(0.15, 0.8, torn) * 0.72);
+	white = max(white, smoothstep(0.15, 0.8, torn) * mix(0.12, 0.85, smoothstep(0.40, 0.80, d)));
 	// it gathers and tears at once where the bed is rough: streaks begin before the edge
 	float hurry = smoothstep(2.2, -0.3, ahead);
 	white = max(white, hurry * smoothstep(0.66 - 0.22 * hurry - 0.2 * rim, 0.95 - 0.2 * rim, fine * 0.6 + big * 0.5));
@@ -98,9 +98,10 @@ void fragment() {
 	vec3 seen = textureLod(screen_tex, SCREEN_UV + bump * 0.05, 1.0).rgb * exp(-drinks * 0.35);
 	vec3 across = normalize(cross(vec3(0.0, 1.0, 0.0), NORMAL) + vec3(1e-4));
 	NORMAL = normalize((FRONT_FACING ? NORMAL : -NORMAL) + across * bump.x + vec3(0.0, bump.y, 0.0));
-	float hollow = smoothstep(0.34, 0.78, d); // between the ropes it is darker and bluer
-	vec3 foam = mix(vec3(0.29, 0.39, 0.43), vec3(0.76, 0.80, 0.80), hollow) * (0.86 + 0.22 * fine);
+	float hollow = smoothstep(0.42, 0.98, d); // between the ropes it is darker and bluer
+	vec3 foam = mix(vec3(0.13, 0.25, 0.28), vec3(0.56, 0.63, 0.65), hollow * (0.55 + 0.45 * smoothstep(0.30, 0.60, fine))) * (0.80 + 0.30 * fine);
 	vec3 glass = own(0.12);
+	glass += vec3(0.012, 0.055, 0.060) * torn; // blue-green where it is still whole
 	ALBEDO = mix(glass, foam, white);
 	EMISSION = seen * (1.0 - white) * vec3(0.72, 0.84, 0.82);
 	BACKLIGHT = vec3(0.16, 0.21, 0.21) * (1.0 - hollow * 0.6);

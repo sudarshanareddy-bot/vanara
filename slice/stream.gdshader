@@ -52,5 +52,7 @@ void fragment() {
 	BACKLIGHT = vec3(0.20, 0.27, 0.27) * steep; // the sun shines through a fall
 	ROUGHNESS = mix(0.07, 0.75, white);
 	SPECULAR = 0.5;
+	float begin = UV.y - 0.9 * fray; // it wells up from the ground with a ragged edge, never with a straight one
+	cover *= smoothstep(0.0, 0.5, begin);
 	ALPHA = cover;
 }
