@@ -14,6 +14,7 @@ const HOLDS := 7.0 ## seconds a gate stands before it sinks
 const WAITS := 3.5 ## seconds the platform stands still above and below
 
 var wheel: Node3D
+var held: Array = [] ## what rests on wood and rock, not on the ground (the check "shut" asks)
 var spin := 0.0 ## how fast it turns
 var up := 0.0 ## 0 to 1: how far it has wound
 var turned := false ## it has turned once: "extra:<id>"
@@ -220,7 +221,7 @@ func _build_lift() -> void:
 				beam(st, Vector3(x, deck - 0.17, way * (l + 0.1)), Vector3(x, deck - 0.17, way * end), 0.14, 0.15)
 				beam(st, Vector3(x, deck - 1.5, way * (end - 0.2)), Vector3(x, deck - 0.2, way * (l + 0.35)), 0.13, 0.13))
 		var mid := frame.to_global(Vector3(0, 0, way * (l + end) * 0.5 + way * 0.04))
-		lv.world.add_box(Vector2(mid.x, mid.z), Vector2(0.85, (end - l) * 0.5 - 0.02), deg_to_rad(q.yaw), at.y + deck - 0.22, at.y + deck)
+		held.append(lv.world.add_box(Vector2(mid.x, mid.z), Vector2(0.85, (end - l) * 0.5 - 0.02), deg_to_rad(q.yaw), at.y + deck - 0.22, at.y + deck))
 	_over = [frame.to_global(Vector3(-w + 0.1, head - at.y + 0.06, 0)), frame.to_global(Vector3(w - 0.1, head - at.y + 0.06, 0))]
 	for i in 5:
 		_rope()

@@ -14,6 +14,7 @@ Reddy: rain, vines as the way up and the puzzle stay, all else new.
 - Four dry faces, each a puzzle of where the water runs (`extras/living_wall.gd`, `vines.gd`, `terraces.gd`), then he leads the river home with a cloud that follows his hand (`extras/river_home.gd`, step 3 of Varuna in `powers.gd`). Green comes back wherever water is (`life.gd`), at the end the whole valley.
 - Shared: `extras/grows.gd` (any god's power grows inside a level), `extras/goes_up.gd` (somebody climbs before his eyes), `part=script` (plays any level by a list of orders), water is no longer black on machines without Vulkan.
 - My choices: all numbers; dead branches break until the river is home, so no trees as a way round; dry golden morning, green evening.
+- Finished 30 December: water wheel with a lift to a hidden shelf (fish pressed in stone; living fish once the river is home), a weir whose gate a second wheel lifts after roots have pulled a stone out of it, trunks that swim down the river; pools set into the rock. Scenes "A leader drinks last", "Stand still", "They drink" staged (`tools/levels/rework/falling_water_scenes.py`, movements in `slice/anim/water_stagings.gd`). A robot played it from start to end in one go; saved and opened again half way down the river.
 - Checks: `tools/check.sh plan:rw_falling_water shut:rw_falling_water floating:rw_falling_water`.
 ## Not in a build yet, 30 December: a richer world
 Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".

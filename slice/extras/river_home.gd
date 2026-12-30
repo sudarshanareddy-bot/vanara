@@ -22,6 +22,7 @@ var trail: Array = [] ## ids of the ways the water has taken; the head is on the
 var head := 0.0
 var _top := INF ## how high the land lies at the spring
 var _left := 10.0
+var _kept := 0.0 ## the farthest pool he has reached, in metres
 var _raided: Array = []
 var _due := 0.0
 var _life_at := 0.0
@@ -390,6 +391,10 @@ func tick(dt: float) -> void:
 					trail.pop_back()
 					head = ways[trail[-1]].long - 0.1
 				head = maxf(head, 0.0)
+	var safe := _pool_below()
+	if safe > _kept and lv.hero.mover.state == "ground" and not lv.hero.dead: # the water stays here now: from here he goes on if he falls
+		_kept = safe
+		lv.checkpoint = lv.hero.position
 	y = ways[trail[-1]]
 	for i in trail.size():
 		var one: Dictionary = ways[trail[i]]

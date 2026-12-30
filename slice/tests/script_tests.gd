@@ -6,6 +6,7 @@ extends RefCounted
 ##   wait secs       let the game run                       run x,y secs   hold the stick (right, up on the screen)
 ##   lead x,z x,z .. the walking rain (step 3 of Varuna) goes along these places, he behind it
 ##   padlead x,z ..  the same with the sticks of a controller
+##   save, goon      writes the journey; the next run (with "keep" after part=script) opens it again
 ##   jump            press jump (twice: double)             up secs        climb: hold up and jump now and then
 ##   until <gd>      wait until it is true ("until lv.played != null": a scene has begun)
 ##   shot name       a picture, shots/script/<tag>_<name>   say            where he is, and what the extras report()
@@ -42,7 +43,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	draws = DisplayServer.get_name() != "headless"
 	DirAccess.make_dir_recursive_absolute("res://shots/script")
 	RenderingServer.render_loop_enabled = false
-	await t.main._begin()
+	await t.main._begin("continue" if orders.begins_with("goon") else "start")
 	await t._frames(5)
 	h.max_hp = 9999.0
 	h.hp = 9999.0
@@ -134,6 +135,12 @@ func _do(o: String) -> void:
 				Input.action_release(a)
 			_hold(Vector2.ZERO)
 			await t._frames(3)
+		"save": # as the game does it; the next run, with the word "keep" and "goon" as its first order, goes on from here
+			lv.progress.going = true
+			lv.progress.save()
+			print("  saved: ", JSON.stringify(lv.progress.run().missions).left(900))
+		"goon":
+			pass # done in run()
 		"near": # near x,z,r: what is drawn there in many copies, by mesh and height
 			var c := _nums(rest)
 			var seen := {}
