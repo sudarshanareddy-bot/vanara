@@ -61,6 +61,8 @@ func _run() -> void:
 						first[s] = p
 					if up < 0.02:
 						slid = maxf(slid, Vector2(p.x - first[s].x, p.z - first[s].z).length())
+					else: # lifted: he sets it down elsewhere
+						first.erase(s)
 					var d := SliceTrunk.depth(v, trunk, s)
 					if d > inside:
 						inside = d

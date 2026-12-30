@@ -171,10 +171,34 @@ static func _channels(moments: Array, loop := 0.0) -> Dictionary:
 	return out
 
 
+## A hand that is counted from the shoulders in one moment and from the ground in another would swing wide between the two:
+## then all its moments are counted from the ground.
+func _same_ground(moments: Array, loop: float) -> Array:
+	var out := moments
+	for c in ["rh", "lh"]:
+		var ground := moments.filter(func(m): return m[1].has(c) and m[1][c].size() > 3 and m[1][c][3] > 2.5).size()
+		if ground == 0 or ground == moments.filter(func(m): return m[1].has(c)).size():
+			continue
+		var ch := _channels(moments, loop)
+		if out == moments:
+			out = moments.duplicate(true)
+		for m in out:
+			var h: Array = m[1].get(c, [])
+			if h.is_empty() or h.size() > 3 and h[3] > 2.5:
+				continue
+			var v := {}
+			for k in ch:
+				v[k] = ch[k].map(func(part): return _through(part, m[0]))
+			var c3 := sk.find_bone("DEF-spine.003")
+			var at := _hand_at(v[c], pose(v)[c3] * (_rest[c3].affine_inverse() * _mid), _turn(v.hr[0], v.hr[1], v.hr[2]) * _turn(v.cr[0], v.cr[1], v.cr[2]))
+			m[1][c] = [at.x - _mid.x, at.y, at.z - _mid.z, 3.0]
+	return out
+
+
 # ------------------------------------------------------------------ one clip
 ## loop: seconds, for a clip that goes round; then the last moment is not repeated.
 func make(moments: Array, loop := 0.0) -> Animation:
-	var ch := _channels(moments, loop)
+	var ch := _channels(_same_ground(moments, loop), loop)
 	var a := Animation.new()
 	a.length = loop if loop > 0.0 else moments[-1][0]
 	var tracks := {}

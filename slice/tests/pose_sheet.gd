@@ -65,6 +65,7 @@ func _pose(f: SliceVanara, clip: String, t: float) -> void:
 	if not f.anim.has_animation(clip):
 		return print("NO CLIP ", clip)
 	f.set_process(false)
+	f._with_prop(f.anim.get_animation(clip).get_meta("prop", ""))
 	f.anim.play(clip, 0.0, 0.0)
 	f.anim.seek(f.anim.get_animation(clip).length * 0.5 if t < 0.0 else t, true)
 
