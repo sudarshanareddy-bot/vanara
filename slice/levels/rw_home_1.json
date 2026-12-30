@@ -1,0 +1,1562 @@
+{
+ "id": "rw_home_1",
+ "name": "The Lamps of Ayodhya",
+ "kicker": "CHAPTER ELEVEN",
+ "intro": "Lanka, two mornings after the battle. There is one letter left to bring.",
+ "goal": "Find the house with the jackfruit tree",
+ "chapter": -1,
+ "seed": 23,
+ "realm": "lanka",
+ "source": "A side story",
+ "land": {
+  "middle": [
+   0,
+   24
+  ],
+  "half": [
+   34,
+   46
+  ]
+ },
+ "land_look": {
+  "dread": 0.0,
+  "air": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "thin": 0.5,
+  "life": true
+ },
+ "country": {
+  "hills": 0.3,
+  "places": []
+ },
+ "start": [
+  0,
+  -2
+ ],
+ "town": true,
+ "at_rest": true,
+ "trail": [
+  [
+   0,
+   -4,
+   0,
+   38,
+   3.1
+  ],
+  [
+   0,
+   38,
+   0.6,
+   41,
+   5.0
+  ]
+ ],
+ "trees": [
+  [
+   "k_mango",
+   -2.6999999999999997,
+   43.65,
+   7.5
+  ],
+  [
+   "k_palm",
+   8.4,
+   41.5,
+   8.0
+  ],
+  [
+   "k_palm",
+   -9.4,
+   41,
+   7.0
+  ],
+  [
+   "k_mango",
+   9.5,
+   47,
+   7.0
+  ]
+ ],
+ "sky": {
+  "time": "morning",
+  "weather": "clear",
+  "changes": []
+ },
+ "buildings": [
+  [
+   "town_house",
+   -6.6,
+   4,
+   -1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 3,
+    "floors": 2,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   -6.8,
+   11.6,
+   -1.5708,
+   1.0,
+   {
+    "stone": "red",
+    "seed": 7,
+    "floors": 1,
+    "wide": 6.0,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   -6.6,
+   27,
+   -1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 5,
+    "floors": 2,
+    "wide": 7.0,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   -7.0,
+   35,
+   -1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 10,
+    "floors": 1,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   6.8,
+   2,
+   1.5708,
+   1.0,
+   {
+    "stone": "red",
+    "seed": 4,
+    "floors": 1,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   6.6,
+   9.6,
+   1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 8,
+    "floors": 2,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   6.9,
+   17.4,
+   1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 1,
+    "floors": 1,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   6.6,
+   25,
+   1.5708,
+   1.0,
+   {
+    "stone": "red",
+    "seed": 11,
+    "floors": 2,
+    "wide": 7.0,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   7.0,
+   33.4,
+   1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 13,
+    "floors": 1,
+    "wide": 6.0,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   -5.4,
+   -6.4,
+   0.0,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 14,
+    "floors": 2,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   5.6,
+   -6.8,
+   0.0,
+   1.0,
+   {
+    "stone": "red",
+    "seed": 6,
+    "floors": 1,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   -16.5,
+   2,
+   -1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 40,
+    "floors": 2,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   16.5,
+   0,
+   1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 50,
+    "floors": 2,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   -16.5,
+   11,
+   -1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 49,
+    "floors": 2,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   16.5,
+   9,
+   1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 59,
+    "floors": 3,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   -16.5,
+   20,
+   -1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 58,
+    "floors": 2,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   16.5,
+   18,
+   1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 68,
+    "floors": 2,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   -16.5,
+   30,
+   -1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 68,
+    "floors": 2,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   16.5,
+   28,
+   1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 78,
+    "floors": 2,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   -16.5,
+   39,
+   -1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 77,
+    "floors": 2,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "town_house",
+   16.5,
+   37,
+   1.5708,
+   1.0,
+   {
+    "stone": "sandstone",
+    "seed": 87,
+    "floors": 3,
+    "wide": 6.6,
+    "deep": 5.6,
+    "high": 3.0
+   }
+  ],
+  [
+   "lanka_tower",
+   -24,
+   78,
+   0.3,
+   1.5
+  ],
+  [
+   "lanka_tower",
+   2,
+   92,
+   0.3,
+   1.9
+  ],
+  [
+   "lanka_tower",
+   27,
+   80,
+   0.3,
+   1.4
+  ],
+  [
+   "palace_front",
+   -12,
+   88,
+   0.0,
+   1.3,
+   {
+    "stone": "lanka"
+   }
+  ],
+  [
+   "palace_front",
+   24,
+   92,
+   0.0,
+   1.2,
+   {
+    "stone": "lanka"
+   }
+  ]
+ ],
+ "views": [
+  {
+   "look": "behind",
+   "at": [
+    0,
+    19
+   ],
+   "half": [
+    4.2,
+    25
+   ],
+   "yaw": 0,
+   "shows": 10,
+   "tilt": 6,
+   "high": 1.9,
+   "climb": true
+  }
+ ],
+ "extras": [
+  {
+   "do": "home_things",
+   "id": "things",
+   "at": [
+    0,
+    0
+   ],
+   "things": [
+    [
+     "small_house",
+     0.6,
+     45.5,
+     0,
+     1.0
+    ],
+    [
+     "fruits",
+     -2.6999999999999997,
+     43.65,
+     0,
+     1.0
+    ],
+    [
+     "heap",
+     -4.6,
+     17.4,
+     20,
+     1.3
+    ],
+    [
+     "heap",
+     -7.4,
+     20.6,
+     70,
+     1.6
+    ],
+    [
+     "heap",
+     3.5,
+     21.0,
+     100,
+     0.8
+    ],
+    [
+     "heap",
+     -10.2,
+     17.8,
+     10,
+     1.4
+    ],
+    [
+     "ladder",
+     3.15,
+     9.6,
+     90,
+     1.0
+    ],
+    [
+     "ladder",
+     -7.8,
+     31.0,
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "do": "quiet_hands",
+   "id": "hands",
+   "at": [
+    0,
+    0
+   ],
+   "deeds": [
+    {
+     "at": [
+      -3.0,
+      11.6
+     ],
+     "face": [
+      -3.6,
+      11.6
+     ],
+     "near": 1.7,
+     "tip": "Lift the beam out of the doorway",
+     "clips": [
+      "Haul",
+      "PickUp_Table"
+     ],
+     "secs": 3.4,
+     "thing": "beam",
+     "from": [
+      -3.45,
+      0.75,
+      11.6,
+      90,
+      0,
+      14
+     ],
+     "to": [
+      -3.3,
+      0.16,
+      14.6,
+      97,
+      0,
+      0
+     ],
+     "moves": [
+      0.7,
+      2.7
+     ],
+     "thanks": [
+      "r_courtier",
+      "Talk"
+     ]
+    },
+    {
+     "at": [
+      2.7,
+      17.4
+     ],
+     "face": [
+      3.6,
+      17.4
+     ],
+     "near": 1.7,
+     "tip": "Hold the shutter",
+     "clips": [
+      "Give_Out",
+      "Take_Out"
+     ],
+     "secs": 3.2,
+     "thing": "shutter",
+     "from": [
+      3.25,
+      0.05,
+      18.9,
+      90,
+      14,
+      0
+     ],
+     "to": [
+      3.86,
+      1.35,
+      19.0,
+      90,
+      0,
+      0
+     ],
+     "moves": [
+      0.5,
+      2.2
+     ],
+     "thanks": [
+      "trijata",
+      "Talk"
+     ]
+    }
+   ]
+  },
+  {
+   "do": "street_life",
+   "id": "life",
+   "at": [
+    0,
+    0
+   ],
+   "people": [
+    {
+     "who": "r_courtier",
+     "at": [
+      -2.7,
+      9.7
+     ],
+     "face": [
+      -3.4,
+      11.6
+     ],
+     "clip": "Idle"
+    },
+    {
+     "who": "trijata",
+     "at": [
+      2.9,
+      20.4
+     ],
+     "face": [
+      3.6,
+      19.0
+     ],
+     "clip": "Idle"
+    },
+    {
+     "who": "r_courtier",
+     "at": [
+      -2.4,
+      26.5
+     ],
+     "face": 0,
+     "clip": "Walk",
+     "way": [
+      [
+       -2.4,
+       29
+      ],
+      [
+       -2.0,
+       2
+      ]
+     ],
+     "pace": 0.9
+    },
+    {
+     "who": "trijata",
+     "at": [
+      1.9,
+      34.0
+     ],
+     "face": 0,
+     "clip": "Walk",
+     "way": [
+      [
+       1.9,
+       35
+      ],
+      [
+       2.2,
+       24
+      ]
+     ],
+     "pace": 0.8
+    },
+    {
+     "who": "r_courtier",
+     "at": [
+      -5.2,
+      19.2
+     ],
+     "face": [
+      -4.6,
+      17.4
+     ],
+     "clip": "Idle"
+    },
+    {
+     "who": "r_mother",
+     "at": [
+      3.0,
+      28.6
+     ],
+     "face": [
+      0,
+      26
+     ],
+     "clip": "Idle"
+    }
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "scene",
+   "id": "jackfruit",
+   "title": "The jackfruit",
+   "goal": "Find the house with the jackfruit tree",
+   "area": [
+    0.6,
+    40.95,
+    2.6
+   ],
+   "main": true,
+   "at": [
+    0.6,
+    43.35
+   ],
+   "turn": 0,
+   "cast": {
+    "r_mother": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      -9.0
+     ],
+     "clip": "Bench_Shell"
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.5,
+      -6.2
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "folded": {
+     "look": "thing:leaf_folded",
+     "hidden": true
+    },
+    "leaf": {
+     "look": "thing:leaf_letter",
+     "hidden": true
+    },
+    "fruit": {
+     "look": "thing:jackfruit",
+     "hidden": true
+    },
+    "beans": {
+     "look": "thing:bean_bowl",
+     "at": [
+      -0.62,
+      0.45,
+      0.45
+     ],
+     "face": [
+      0.62,
+      50.42
+     ],
+     "hidden": false
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.6,
+     "from": [
+      -2.5,
+      1.25,
+      -2.7
+     ],
+     "to": [
+      -2.2,
+      1.22,
+      -2.4
+     ],
+     "at": [
+      0.1,
+      0.95,
+      -0.7
+     ],
+     "fov": 40,
+     "do": {
+      "r_mother": {
+       "clip": "Bench_Shell"
+      },
+      "angada": {
+       "go": [
+        0.25,
+        0.0,
+        -1.25
+       ],
+       "over": 4.66,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": "r_mother"
+      },
+      "folded": {
+       "show": true,
+       "in_hands": [
+        "angada",
+        "R",
+        0,
+        0.03,
+        0.03
+       ]
+      }
+     }
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      1.309,
+      2.01,
+      -2.16
+     ],
+     "to": [
+      1.294,
+      2.01,
+      -2.084
+     ],
+     "at": [
+      -0.23,
+      0.999,
+      -0.158
+     ],
+     "fov": 34,
+     "do": {
+      "r_mother": {
+       "clip": "Bench_Shell"
+      },
+      "angada": {
+       "clip": "Give_Out"
+      }
+     },
+     "cues": [
+      [
+       1.5,
+       "r_mother",
+       {
+        "clip": "Bench",
+        "eyes": "folded"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 6.8,
+     "from": [
+      -0.732,
+      1.099,
+      -1.644
+     ],
+     "to": [
+      -0.681,
+      1.099,
+      -1.529
+     ],
+     "at": [
+      0.0,
+      1.019,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "r_mother",
+     "says": [
+      "Mother",
+      "I can't read. He knows that. The boy next door always reads them to me. You do it."
+     ],
+     "do": {
+      "r_mother": {
+       "clip": "Bench_Talk",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 4.8,
+     "from": [
+      0.628,
+      1.7,
+      1.247
+     ],
+     "to": [
+      0.643,
+      1.7,
+      1.172
+     ],
+     "at": [
+      -0.023,
+      1.87,
+      -1.193
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "\"Dear mother. The soup here is terrible.\""
+     ],
+     "do": {
+      "angada": {
+       "clip": "Hold",
+       "eyes": "leaf"
+      },
+      "folded": {
+       "show": false
+      },
+      "leaf": {
+       "show": true,
+       "in_hands": [
+        "angada",
+        "both",
+        0,
+        0.03,
+        0.03
+       ]
+      },
+      "r_mother": {
+       "clip": "Bench"
+      }
+     }
+    },
+    {
+     "secs": 3.2,
+     "from": [
+      -0.651,
+      1.099,
+      -1.462
+     ],
+     "to": [
+      -0.605,
+      1.099,
+      -1.359
+     ],
+     "at": [
+      0.0,
+      1.019,
+      0.0
+     ],
+     "fov": 34,
+     "do": {
+      "r_mother": {
+       "clip": "Bench",
+       "mood": 0.0,
+       "eyes": "leaf"
+      }
+     },
+     "cues": [
+      [
+       0.5,
+       "r_mother",
+       {
+        "clip": "Bench_Talk",
+        "rate": 1.3
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 8.6,
+     "from": [
+      0.981,
+      1.7,
+      1.522
+     ],
+     "to": [
+      0.998,
+      1.7,
+      1.433
+     ],
+     "at": [
+      -0.05,
+      1.87,
+      -1.153
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "\"They've sent me to the hill road, where it's quiet. Don't tell father that I've lost his knife. I'll be home when the jackfruit is ripe.\""
+     ],
+     "do": {
+      "r_mother": {
+       "clip": "Bench"
+      }
+     }
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      0.7,
+      0.95,
+      -1.0
+     ],
+     "to": [
+      0.55,
+      0.95,
+      -0.95
+     ],
+     "at": [
+      -3.2,
+      2.3,
+      0.2
+     ],
+     "fov": 42,
+     "do": {
+      "r_mother": {
+       "eyes": [
+        -3.2,
+        2.4,
+        0.2
+       ]
+      },
+      "leaf": {
+       "show": false
+      },
+      "folded": {
+       "show": true
+      },
+      "angada": {
+       "clip": "Idle",
+       "eyes": [
+        -3.2,
+        2.4,
+        0.2
+       ]
+      }
+     }
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      -0.691,
+      1.099,
+      -1.553
+     ],
+     "to": [
+      -0.643,
+      1.099,
+      -1.444
+     ],
+     "at": [
+      0.0,
+      1.019,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "r_mother",
+     "says": [
+      "Mother",
+      "When did he write that?"
+     ],
+     "do": {
+      "r_mother": {
+       "clip": "Bench_Talk",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      0.628,
+      1.7,
+      1.247
+     ],
+     "to": [
+      0.643,
+      1.7,
+      1.172
+     ],
+     "at": [
+      -0.023,
+      1.87,
+      -1.193
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "clip": "Idle",
+       "eyes": "r_mother"
+      },
+      "r_mother": {
+       "clip": "Bench"
+      }
+     }
+    },
+    {
+     "secs": 5.8,
+     "from": [
+      0.4,
+      1.15,
+      -3.0
+     ],
+     "to": [
+      0.4,
+      1.12,
+      -2.8
+     ],
+     "at": [
+      0.4,
+      0.85,
+      0.0
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "from": [
+        0.75,
+        0.0,
+        -0.9
+       ],
+       "go": [
+        0.95,
+        0.0,
+        -0.02
+       ],
+       "over": 1.48,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        1.95,
+        4.38
+       ],
+       "blend": 0
+      }
+     },
+     "cues": [
+      [
+       1.5,
+       "angada",
+       {
+        "face": [
+         0.95,
+         -9.0
+        ],
+        "turns": 2.5
+       }
+      ],
+      [
+       2.8,
+       "angada",
+       {
+        "clip": "Bench_Down"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 8.0,
+     "from": [
+      -0.55,
+      1.22,
+      -1.55
+     ],
+     "to": [
+      -0.47,
+      1.22,
+      -1.47
+     ],
+     "at": [
+      0.98,
+      1.22,
+      0.0
+     ],
+     "fov": 32,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Before the battle. He isn't coming. I found him afterwards. I closed his eyes."
+     ],
+     "do": {
+      "angada": {
+       "from": [
+        0.95,
+        0.0,
+        -0.02
+       ],
+       "face": [
+        -0.4,
+        -1.6
+       ],
+       "clip": "Bench_Talk",
+       "blend": 0,
+       "eyes": "r_mother"
+      },
+      "r_mother": {
+       "clip": "Bench",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 8.0,
+     "from": [
+      -0.95,
+      1.05,
+      -1.75
+     ],
+     "to": [
+      -0.85,
+      1.05,
+      -1.6
+     ],
+     "at": [
+      0.12,
+      0.88,
+      0.0
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "clip": "Bench"
+      },
+      "r_mother": {
+       "clip": "Bench_Shell",
+       "eyes": null
+      }
+     },
+     "cues": [
+      [
+       5.2,
+       "r_mother",
+       {
+        "clip": "Bench",
+        "blend": 1.2
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      -0.95,
+      1.05,
+      -1.75
+     ],
+     "to": [
+      -0.9,
+      1.05,
+      -1.68
+     ],
+     "at": [
+      0.12,
+      0.98,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "r_mother",
+     "says": [
+      "Mother",
+      "Were you on the other side?"
+     ],
+     "do": {
+      "r_mother": {
+       "clip": "Bench",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      -0.55,
+      1.22,
+      -1.55
+     ],
+     "to": [
+      -0.5,
+      1.22,
+      -1.5
+     ],
+     "at": [
+      0.98,
+      1.22,
+      0.0
+     ],
+     "fov": 32,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Yes."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Bench"
+      }
+     }
+    },
+    {
+     "secs": 4.8,
+     "from": [
+      1.9,
+      1.5,
+      -3.6
+     ],
+     "to": [
+      1.7,
+      1.5,
+      -3.5
+     ],
+     "at": [
+      -0.6,
+      1.0,
+      0.0
+     ],
+     "fov": 40,
+     "do": {
+      "r_mother": {
+       "clip": "Bench_Up",
+       "eyes": null
+      }
+     },
+     "cues": [
+      [
+       1.9,
+       "r_mother",
+       {
+        "go": [
+         -2.35,
+         0.0,
+         -0.35
+        ],
+        "over": 3.15,
+        "steps": true,
+        "soft": [
+         0.35,
+         0.45
+        ],
+        "clip": "Walk",
+        "then": "Idle",
+        "face": [
+         -3.3,
+         0.3
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 4.8,
+     "from": [
+      -0.9,
+      1.45,
+      -2.2
+     ],
+     "to": [
+      -1.0,
+      1.45,
+      -2.05
+     ],
+     "at": [
+      -2.9,
+      1.35,
+      0.1
+     ],
+     "fov": 36,
+     "do": {
+      "r_mother": {
+       "from": [
+        -2.72,
+        0.0,
+        -0.12
+       ],
+       "face": [
+        -3.3,
+        0.3
+       ],
+       "clip": "Take_Out",
+       "blend": 0
+      },
+      "angada": {
+       "from": [
+        -0.6,
+        0.0,
+        -0.95
+       ],
+       "face": "r_mother",
+       "clip": "Idle",
+       "blend": 0
+      }
+     },
+     "cues": [
+      [
+       1.8,
+       "fruit",
+       {
+        "show": true,
+        "in_hands": [
+         "r_mother",
+         "both",
+         0,
+         0.02,
+         0.1
+        ],
+        "within": 0.01
+       }
+      ],
+      [
+       2.2,
+       "r_mother",
+       {
+        "clip": "Take_Home"
+       }
+      ],
+      [
+       3.2,
+       "r_mother",
+       {
+        "face": "angada"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      -0.215,
+      1.735,
+      1.698
+     ],
+     "to": [
+      -0.274,
+      1.735,
+      1.56
+     ],
+     "at": [
+      -1.2,
+      1.525,
+      -0.6
+     ],
+     "fov": 34,
+     "speaker": "r_mother",
+     "do": {
+      "r_mother": {
+       "from": [
+        -1.55,
+        0.0,
+        -0.45
+       ],
+       "face": "angada",
+       "clip": "Give_Out",
+       "blend": 0
+      },
+      "angada": {
+       "from": [
+        -0.85,
+        0.0,
+        -0.75
+       ],
+       "face": "r_mother",
+       "blend": 0
+      }
+     },
+     "cues": [
+      [
+       1.2,
+       "says",
+       "Mother",
+       "Take it with you. Somebody has to eat them."
+      ],
+      [
+       3.6,
+       "angada",
+       {
+        "clip": "Take_Out"
+       }
+      ],
+      [
+       4.7,
+       "fruit",
+       {
+        "in_hands": [
+         "angada",
+         "both",
+         0,
+         0.02,
+         0.1
+        ]
+       }
+      ],
+      [
+       5.0,
+       "r_mother",
+       {
+        "clip": "Give_Back"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 5.2,
+     "from": [
+      1.6,
+      1.7,
+      -4.6
+     ],
+     "to": [
+      1.9,
+      1.85,
+      -5.4
+     ],
+     "at": [
+      -1.0,
+      1.15,
+      -0.2
+     ],
+     "fov": 40,
+     "do": {
+      "angada": {
+       "clip": "Take",
+       "eyes": "r_mother"
+      },
+      "r_mother": {
+       "clip": "Idle",
+       "eyes": "angada"
+      }
+     }
+    }
+   ],
+   "room": 9.0
+  }
+ ],
+ "format": 1
+}

@@ -5,7 +5,6 @@ extends Node3D
 ## picture. In a level's file ("epilogue", or a step of type "scene"):
 ##   at, turn, up the middle [x, z], which way its own +z points (degrees), metres of floor over the ground (a hall)
 ##   clears       how far from the middle the bears of extras/bears.gd are not seen while it plays (5 m)
-##   at, turn     the middle [x, z] and which way its own +z points (degrees)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
 ##                 rides: id of a chariot, bow: true, size, who: whose body he has, if not that of his own id}
 ##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "angada" is he himself
