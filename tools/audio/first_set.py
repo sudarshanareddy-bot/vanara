@@ -1,7 +1,7 @@
 """First listening set: python3 tools/audio/first_set.py <out folder> [names]. See instruments.py."""
 import sys, os
 from instruments import *
-OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
+OUT = sys.argv[1] if len(sys.argv) > 1 else "."; os.makedirs(OUT, exist_ok=True)
 J = lambda x=.006: rng.normal(0, x)
 def drone(m, end, gap=3.6, step=.9, base=SA, gain=1):
     c = 0.0

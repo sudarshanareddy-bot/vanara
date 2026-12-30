@@ -53,6 +53,39 @@ def veena(f, v=1.0, d=1.6, slide=0.0):
     amps = [abs(np.sin(np.pi * h * .19)) * h ** -.8 * (1 - .7 * np.exp(-u / (.008 * h))) * np.exp(-u * (1.0 + .22 * h)) for h in range(1, n + 1)]
     s = harmonics(phase(f * bend), amps) + .2 * band(rng.normal(0, 1, len(u)), 700, 3000) * np.exp(-u / .005)
     return v * s * np.clip(u / .001, 0, 1) * np.clip((d - u) / .1, 0, 1)
+def vina(notes, tail=2.2, base=SA, v=1.0, dark=0.0, shake=1.0):
+    """The leading veena. notes: (start s, length s, semitone, loudness). Loudness 0 = no new pluck: the finger pulls the
+    ringing string on to that note. The wide bridge makes the overtones bloom late and sink slowly (the buzz).
+    Sa and Pa are held still, the other long notes are shaken, as the tradition has it. Returns (sound, first start)."""
+    t0 = notes[0][0]; end = max(n[0] + n[1] for n in notes) - t0 + tail; out = np.zeros(int(SR * end) + 10); i = 0
+    while i < len(notes):
+        j = i + 1
+        while j < len(notes) and notes[j][3] == 0: j += 1
+        g = notes[i:j]; st = g[0][0] - t0; nxt = notes[j][0] - t0 if j < len(notes) else end
+        d = min(nxt - st + .05, end - st); u = T(d); k = np.full(len(u), float(g[0][2])) - .55 * np.exp(-u / .035)
+        for q, n in enumerate(g):
+            x = u - (n[0] - t0 - st)
+            if q: k += (n[2] - g[q - 1][2]) * (.5 - .5 * np.cos(np.pi * np.clip(x / min(.3, n[1] * .55), 0, 1)))
+            if n[1] > .7 and n[2] % 12 not in (0, 7):
+                k += shake * .38 * np.sin(2 * np.pi * 4.6 * x) * np.clip((x - .35) / .3, 0, 1) * np.clip((n[1] - x) / .2, 0, 1)
+            elif n[1] > .9: k += .06 * np.sin(2 * np.pi * 5 * x) * np.clip((x - .5) / .4, 0, 1)
+        f = base * 2 ** (k / 12); f0 = base * 2 ** (g[0][2] / 12); lv = g[0][3]; top = min(44, int(7000 / f0)); amps = []
+        hc = 3 + 20 * lv * np.exp(-u / (.9 + dark * .6))
+        for h in range(1, top + 1):
+            pluck = (.25 + abs(np.sin(np.pi * h * .12))) * h ** (-.95 + .2 * lv) * (.45 if h == 1 else 1)
+            buzz = .55 * h ** -.45 * np.exp(-(np.log(h / hc) / .55) ** 2) * (1 - np.exp(-u / .05))
+            wood = 1 + .9 / (1 + ((h * f0 - 230) / 70) ** 2) + .6 / (1 + ((h * f0 - 430) / 120) ** 2)
+            amps.append(wood * (pluck * np.exp(-u * (.55 + .11 * h)) + buzz * np.exp(-u * .75)) * (1 + .25 * np.sin(2 * np.pi * .7 * u + h)))
+        s = harmonics(phase(f), amps) + .7 * band(rng.normal(0, 1, len(u)), 900, 4200) * np.exp(-u / .006)
+        s = lv * s * np.clip(u / .0015, 0, 1) * np.clip((d - u) / .05, 0, 1); a = int(st * SR); out[a:a + len(s)] += s; i = j
+    return v * out, t0
+def side_strings(f=SA * 2, v=.5, d=3.5):
+    """The three drone strings at the side of the veena, brushed with the little finger."""
+    out = np.zeros(int(SR * (d + .2)))
+    for i, q in enumerate((1, 1.5, 2)):
+        x, _ = vina([(0, .5, 0, .5)], d - .5, f * q); a = int(.035 * i * SR); out[a:a + len(x)][:len(out) - a] += x[:len(out) - a]
+    return v * out
+
 _body = [(210, 90, 1.0), (450, 160, 1.1), (900, 400, .8), (2400, 1100, .45)]
 def bowed(f, d, a=.12, r=.25, v=1.0, players=5, bright=1.0):
     """A small bowed section, left and right."""
@@ -211,6 +244,25 @@ def na(v=1.0, open_=False, f=SA * 2):
     u = T(.8); w = [(1, 1.0, 4), (2, .55, 7), (3, .3, 10), (4, .15, 14), (5, .08, 18)] if open_ else [(1, .12, 12), (2, .8, 9), (3, .75, 11), (4, .3, 15), (5, .2, 20)]
     s = sum(a * np.exp(-u * k) * np.sin(2 * np.pi * f * q * u * (1 + .002 * q)) for q, a, k in w)
     return v * (s + .5 * band(rng.normal(0, 1, len(u)), 1500, 6000) * np.exp(-u / .005)) * np.clip(u / .0008, 0, 1) * np.clip((.8 - u) / .1, 0, 1)
+def tham(v=1.0):
+    """Low side of the mridangam: deeper and drier than the tabla's, no push of the palm."""
+    u = T(.8); c = 2 * np.pi * np.cumsum(68 * (1 + .3 * np.exp(-u / .02))) / SR
+    return v * (np.sin(c) * np.exp(-u * 6) + .3 * np.sin(1.6 * c) * np.exp(-u * 11) + .4 * band(rng.normal(0, 1, len(u)), 150, 900) * np.exp(-u / .012)) * np.clip(u / .001, 0, 1)
+def chapu(v=1.0, f=SA * 2):
+    """The mridangam's bright half-open slap."""
+    u = T(.5); s = sum(a * np.exp(-u * k) * np.sin(2 * np.pi * f * q * u) for q, a, k in [(1.5, .7, 9), (2.52, .7, 11), (3.55, .45, 14), (4.6, .25, 18)])
+    return v * (s + .6 * band(rng.normal(0, 1, len(u)), 1200, 5000) * np.exp(-u / .007)) * np.clip(u / .0008, 0, 1) * np.clip((.5 - u) / .1, 0, 1)
+def bols(m, bus, text, at, step, v=1.0):
+    """Plays drum syllables, one a step ('-' = rest, 'a+b' = two in one step). Capital first letter = accent.
+    Tabla: dha dhin ta tin ti ge ke. Mridangam: tham nam dhim chap."""
+    hands = {'dha': ((ge, .9), (na, .8)), 'dhin': ((ge, .8), ('o', .8)), 'ta': ((na, .85),), 'tin': (('o', .75),), 'ti': ((ka, .5),), 'ge': ((ge, .75),), 'ke': ((ka, .65),),
+             'tham': ((tham, 1.),), 'nam': ((na, .7),), 'dhim': (('o', .8),), 'chap': ((chapu, .7),)}
+    for i, tok in enumerate(text.split()):
+        for j, t in enumerate(parts := tok.split('+')):
+            if t == '-': continue
+            for f, g in hands[t.lower()]:
+                x = na(1, True) if f == 'o' else f(1.0)
+                m.add(bus, x, at + (i + j / len(parts)) * step + rng.normal(0, .003), v * g * (1.25 if t[0].isupper() else 1) * rng.uniform(.82, 1.05), .4 if f in (ge, tham) else .58)
 def ka(v=1.0):
     u = T(.12); return v * band(rng.normal(0, 1, len(u)), 500, 3200) * np.exp(-u / .014) * np.clip(u / .001, 0, 1)
 
