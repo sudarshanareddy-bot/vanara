@@ -43,6 +43,8 @@ func _ready() -> void:
 		f.setup(w if SliceVanara.LOOKS.has(w) else "runner")
 		f.near(true)
 		them.append(f)
+		if o.has("bow"): # "bow": the brothers with the royal bow in the left hand, for the clips that hold it (Arms_Idle, Guard, Bow_Touch)
+			SliceRakshasa.hold(f.skel, PolyArms.make("bow_royal"), "L", 1.0, true)
 		var arms: Dictionary = SliceAlly.KINDS.get(w, {})
 		if arms.get("holds", "") != "" or w == "jambavan":
 			f.set_meta("arm", {"hanuman": "gada", "jambavan": "sapling", "chapala": "spear", "laghu": "sling"}.get(w, ""))
