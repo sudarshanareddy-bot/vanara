@@ -190,6 +190,18 @@ def tough(b, dmg=1.2, hp=1.12, pause=0.72, opens=0.88):
 
 
 # whose body each has in flat planes (slice/poly/cast), and who is a woman
+# ---------------------------------------------------------------- chapter 1, The Forbidden Hill
+boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground.", 2300,
+     [stage(1.0, {"cut": 4, "trunk": 2}, "cut"),
+      stage(0.70, {"cut": 3, "trunk": 5, "trunks": 3}, "trunks", says="He sweeps the trees away. Five are left", calls=True),
+      stage(0.42, {"cut": 3, "trunk": 3}, "cut", says="One more tree, boy. Then you'll have to stand on the ground, and your father's curse will do the rest.", calls=True),
+      stage(0.20, {"three": 9}, "three", says="The water runs out over the ground, and the ground holds him")],
+     {"cut": swing((1.0, 170, 4.4, 17), (0.75, 170, 4.4, 15)), "three": swing((1.05, 170, 4.4, 16), (0.85, 170, 4.4, 14), (1.1, 360, 4.6, 18), far=40.0, tired=1.2),
+      "trunk": hurl("timber", 1, 16, 2.3), "trunks": hurl("timber", 2, 14, 2.3, every=8, open=2.4),
+      "fell": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.0, "stuck": 2.0, "strokes": 2, "every": 2.0},
+      "last": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.2, "stuck": 2.4, "strokes": 3}},
+     look={"body": "vikata", "right": "parashu", "left": "", "tall": 3.9, "tints": ["8a7a5c"]}, scale=1.1, script="feller", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
+     last="The ground... it should have taken you...", about="Side story: captain of the woodcutters on Rishyamuka.")
 POLY = {"asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True

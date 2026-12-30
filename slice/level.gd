@@ -2741,8 +2741,8 @@ func _tick_stage(dt: float) -> void:
 		"roam":
 			if not busy:
 				hud.objective(_goal())
-			if not plan.boss.is_empty() and not (own_trial and own_trial.beaten):
-				if Vector2(hp.x - plan.boss_at.x, hp.z - plan.boss_at.z).length() < plan.boss.wake and hero.mover.state != "swim" and (trial or _main_done()):
+			if not plan.boss.is_empty() and not (own_trial and own_trial.beaten) and not "boss" in camps_broken:
+				if Vector2(hp.x - plan.boss_at.x, hp.z - plan.boss_at.z).length() < plan.boss.wake and hero.mover.state != "swim" and (trial or (story.holds(plan.boss.when) if plan.boss.has("when") else _main_done())):
 					_start_boss()
 			elif _main_done() and missions.any(func(m): return m.d.main) and story.talk.is_empty():
 				_level_done()
@@ -2906,6 +2906,17 @@ func _on_boss_dead() -> void:
 		return playground.boss_fell()
 	if own_trial and not _main_done(): # the way goes on behind him
 		return own_trial.boss_fell()
+	if plan.boss.has("when") and not _main_done(): # a boss in the middle of a level: "camp:boss" is true from now on
+		camps_broken.append("boss")
+		stage = "roam"
+		arena.drop()
+		hud.boss_bar("", -1.0, false)
+		slow_motion(1.2, 0.25)
+		for d in demons:
+			if is_instance_valid(d) and not d.dead and d != boss and d.group == "boss":
+				d.die(Vector3.UP)
+		progress.want()
+		return
 	progress.won()
 	stage = "won"
 	arena.drop()
@@ -2943,7 +2954,7 @@ func _epilogue() -> void:
 
 ## Is this step the last thing to do here?
 func closes_with(m: SliceTask) -> bool:
-	return plan.boss.is_empty() and missions.all(func(q): return q == m or q.done or not q.d.main)
+	return (plan.boss.is_empty() or "boss" in camps_broken) and missions.all(func(q): return q == m or q.done or not q.d.main)
 
 
 ## The last task is done, in a level without a boss.
