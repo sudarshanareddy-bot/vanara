@@ -5,7 +5,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 ## After 0.54.0: dark nights, firelight and shadows (branch `claude/project-thread-l0tbwy`)
 Reddy, 30 Dec, playing First Feel 3: "the night needs to be much darker and there should be fire and shadows ray traced".
 - NIGHT is about four times darker (`skies.json`, "night"): moon 1.45 to 0.42, sky light 1.4 to 0.42, the haze nearly black, Angada's own glow 2.2 to 1.3. The moon on the edges of people (`weather.gd` EDGE) stays. Other hours are unchanged.
-- FIRE is the light of the night (`flicker_light.gd`): every flame shines half as bright again and 40% farther at night. The nearest fires to Angada throw soft shadows, and the light wanders with the flame so the shadows move; they fade in and out, never pop (`weather.gd` `_shade_fires`).
+- FIRE is the light of the night (`flicker_light.gd`): every flame turns orange-gold at night, shines more than twice as bright and 85% farther. The nearest fires to Angada throw soft shadows, and the light wanders with the flame so the shadows move; they fade in and out, never pop (`weather.gd` `_shade_fires`).
 - GRAPHICS (`level.gd` `apply_quality`): Low 1 fire with shadows, still; Medium 3, moving; High 5, finer, softer far from the foot.
 - RAY TRACING: Godot 4.8 has none ready for shadows or light (its own class list names it only in `RenderingDevice`, raw building blocks). My choice: ordinary real-time shadows, softened.
 - Check `sky`: night may be dark now ("dark but never black"); "lightless" is left out like the caves (it failed before).

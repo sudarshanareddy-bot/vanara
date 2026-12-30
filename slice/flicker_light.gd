@@ -16,17 +16,22 @@ var _t := 0.0
 var _seed := 0.0
 var _off := Vector3.ZERO
 var _grown := 1.0
+var _hue := Color.WHITE
+var _tint := -1.0
+const GOLD := Color(1.0, 0.60, 0.25) ## firelight in the dark: orange-gold, not red
 
 
 func _ready() -> void:
 	add_to_group("firelight") # whoever stands in it is seen at night
 	_seed = randf() * 100.0
 	light_energy = base_energy
+	_hue = light_color
 	by_day = shadow_enabled
 	shade = shadow_enabled
 	shadow_opacity = 1.0 if shade else 0.0
 	shadow_blur = 2.0
-	shadow_bias = 0.06
+	shadow_bias = 0.2
+	shadow_normal_bias = 2.0
 	distance_fade_enabled = true # a fire far behind the hills costs nothing
 	distance_fade_begin = 70.0
 	distance_fade_length = 15.0
@@ -35,12 +40,15 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	_t += dt
 	var f := sin(_t * 9.0 + _seed) * 0.08 + sin(_t * 23.0 + _seed * 2.0) * 0.06 + sin(_t * 3.1 + _seed) * 0.1
-	light_energy = base_energy * (0.88 + f) * (1.0 + 0.7 * deep) * (1.0 + 0.55 * night)
-	# it reaches farther in the dark; whoever set the range after us is not undone
-	var grow := 1.0 + 0.4 * night
+	light_energy = base_energy * (0.88 + f) * (1.0 + 0.7 * deep) * (1.0 + 1.3 * night)
+	# it reaches farther in the dark and falls off more slowly; whoever set the range after us is not undone
+	var grow := 1.0 + 0.85 * night
 	if absf(grow - _grown) > 0.01:
 		omni_range = omni_range / _grown * grow
 		_grown = grow
+	if absf(night - _tint) > 0.02:
+		_tint = night
+		light_color = _hue.lerp(GOLD, 0.7 * night) if _hue.r > _hue.b else _hue # cold lights (a sorcerer's) keep their colour
 	# shadows come and go softly, never with a jump
 	shadow_opacity = move_toward(shadow_opacity, 1.0 if shade else 0.0, dt * 1.6)
 	var on := shadow_opacity > 0.02
