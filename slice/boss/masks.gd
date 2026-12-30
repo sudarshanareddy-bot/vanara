@@ -9,16 +9,17 @@ extends Node3D
 ##   eye  how far the eyes are open     slant  how steeply brows and eyes rise
 ##   jaw  width of the jaw              long   length of the chin
 ##   nose length of the nose            brow   how far the brows stand out
+## In the order in which Angada was given the gifts that break them.
 const KINDS := [
+	["earth", "8a7a66", "4b4138", {"eye": 0.6, "slant": 0.04, "jaw": 1.22, "long": 0.92, "nose": 0.85, "brow": 1.7}],
+	["iron", "25262b", "7d2018", {"eye": 0.5, "slant": 0.18, "jaw": 1.02, "long": 1.05, "nose": 0.9, "brow": 1.5}],
 	["smoke", "6d7b84", "39434a", {"eye": 0.75, "slant": 0.02, "jaw": 0.78, "long": 1.12, "nose": 0.8, "brow": 0.6}],
+	["fire", "b8260f", "f08a1c", {"eye": 0.9, "slant": 0.24, "jaw": 0.88, "long": 1.0, "nose": 1.0, "brow": 1.2}],
 	["liar", "b8742c", "2f6d63", {"eye": 0.55, "slant": 0.2, "jaw": 0.84, "long": 1.05, "nose": 1.15, "brow": 0.8}],
 	["wood", "5d4630", "7d8a4a", {"eye": 0.8, "slant": 0.08, "jaw": 0.9, "long": 1.15, "nose": 0.95, "brow": 1.2}],
-	["bull", "7a2f1c", "d8c9a4", {"eye": 0.7, "slant": 0.12, "jaw": 0.98, "long": 1.1, "nose": 1.3, "brow": 1.35}],
-	["fire", "b8260f", "f08a1c", {"eye": 0.9, "slant": 0.24, "jaw": 0.88, "long": 1.0, "nose": 1.0, "brow": 1.2}],
-	["earth", "8a7a66", "4b4138", {"eye": 0.6, "slant": 0.04, "jaw": 1.22, "long": 0.92, "nose": 0.85, "brow": 1.7}],
 	["mountain", "3f5c78", "dfe6ea", {"eye": 0.65, "slant": 0.1, "jaw": 1.1, "long": 1.0, "nose": 1.1, "brow": 1.4}],
 	["serpent", "2f7a45", "c9b13e", {"eye": 0.7, "slant": 0.26, "jaw": 0.72, "long": 0.95, "nose": 0.6, "brow": 0.9}],
-	["iron", "25262b", "7d2018", {"eye": 0.5, "slant": 0.18, "jaw": 1.02, "long": 1.05, "nose": 0.9, "brow": 1.5}],
+	["bull", "7a2f1c", "d8c9a4", {"eye": 0.7, "slant": 0.12, "jaw": 0.98, "long": 1.1, "nose": 1.3, "brow": 1.35}],
 	["father", "c98f3a", "e8c46a", {"eye": 0.12, "slant": -0.02, "jaw": 0.96, "long": 1.0, "nose": 0.95, "brow": 0.7}],
 ]
 const GOLD := Color(0.72, 0.44, 0.10)
@@ -30,6 +31,7 @@ var _looks: Array[ShaderMaterial] = []
 var _faces: Array[MeshInstance3D] = []
 var _homes: Array[Transform3D] = []
 var _on := -1
+var alone := false ## only the one he wears, no fan and no ring behind it (the tenth)
 
 
 func _init() -> void:
@@ -70,6 +72,8 @@ func show_stage(n: int) -> void:
 		_looks[i].set_shader_parameter("dead", 1.0 if i < n else 0.0)
 		if i != n:
 			_faces[i].transform = _homes[i]
+	for c: Node3D in get_children():
+		c.visible = not alone or n < _faces.size() and c == _faces[n]
 	if n == _on or n >= _faces.size():
 		return
 	var first := _on < 0
@@ -201,7 +205,7 @@ static func _slab(st: SurfaceTool, line: Array, z: float, deep: float, col: Colo
 
 ## The face of mask i: two halves of flat planes, about two units high. In COLOR the
 ## paint; alpha 0 marks what glows when he wears it (the eyes).
-static func face(i := 8) -> ArrayMesh:
+static func face(i := 1) -> ArrayMesh:
 	if _made.has(i):
 		return _made[i]
 	var id: String = KINDS[i][0]
