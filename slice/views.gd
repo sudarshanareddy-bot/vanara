@@ -177,6 +177,8 @@ func ties() -> bool:
 func hold(dt: float) -> void:
 	if now.is_empty() or now.look != "stage" or lv.hero.mounted:
 		return
+	if not inside(now, lv.hero.mover.pos, WELL): # he was set down somewhere else while the picture still closes over the stage: it may not drag him back
+		return
 	var way := ahead_of(now)
 	var mid := Vector3(now.at[0], 0, now.at[1])
 	var h := lv.hero
