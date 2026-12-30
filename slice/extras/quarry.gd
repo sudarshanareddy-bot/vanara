@@ -44,8 +44,9 @@ func _heart() -> void:
 	_rock = MeshInstance3D.new()
 	_rock.mesh = mesh
 	_rock.material_override = SliceBoulders.material(lv.ground_mask)
-	_rock.scale = size / box.size
-	_rock.position = Vector3(0, -1.0, 0) - Vector3(box.get_center().x, box.position.y, box.get_center().z) * _rock.scale
+	_rock.basis = Basis(Vector3.RIGHT, PI) * Basis.from_scale(size / box.size) # its broad side below
+	var lies: AABB = Transform3D(_rock.basis, Vector3.ZERO) * box
+	_rock.position = Vector3(-lies.get_center().x, -1.0 - lies.position.y, -lies.get_center().z)
 	_rock.set_meta("dressed", true)
 	add_child(_rock)
 	_lump = lv.world.add_box(Vector2(position.x, position.z), Vector2(2.6, 2.4), 0.3, position.y - 1.0, position.y + 4.6)

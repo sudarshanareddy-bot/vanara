@@ -10,7 +10,7 @@ L = Level("smallest_builder", 8, "The Smallest Builder", [(0, -34, 6), (0, -6, 8
           goal="Help Nala build the bridge", gift="ocean", grown={"ocean": 1}, mix=False)
 L.d["trail"] = [t for t in L.d["trail"] if t[3] <= 52]
 L.d["land"] = {"middle": [0, 125], "half": [46, 185]}
-L.d["land_look"] = {"water": "sea", "side": "z", "back": 237}
+L.d["land_look"] = {"water": "sea", "side": "z", "back": 237, "sand_col": [0.66, 0.56, 0.40]}
 
 # ------------------------------------------------ the land: a quarry in the hill on the right, the way down to the beach
 L.mount((40, -10), 46, 22, to=(40, 16), flat=8, step=5.5, slick=True)
@@ -28,7 +28,8 @@ for x, z, r in ((11, -1, 7), (18, 4, 5), (0, 56, 12)):
 A = ["SSSSSSSSS", "1.1BBN21.", "...#BB.##", "SSSSSSSSS"]
 B = ["SSSSSSSSS", ".23B#B.R.", "..1##B11.", ".2.BBB#.#", "SSSSSSSSS"]
 C = ["SSSSSSSSS", "#.#BBB11.", "42.BBB#1.", "2..#BB13.", "SSSSSSSSS"]
-L.extra("shoals", "banks", list=[[0, 87, 25, 14.5, 1.0], [0, 121, 22, 9.5, 1.0], [0, 147, 17, 6.5, 0.9]])
+L.extra("shoals", "banks", list=[[0, 87, 25, 14.5, 1.0], [0, 121, 22, 9.5, 1.0], [0, 147, 17, 6.5, 0.9]],
+        free=[[0, 87, 7], [-6, 96, 4], [0, 79, 5], [3.4, 95, 4], [0, 121, 4.5], [0, 147, 5]])
 L.extra("ocean", "sea", floats=[{"id": "w1", "kind": "wreck", "at": [-30, 104], "yaw": 30, "size": [3.4, 2.8, 9.0]}, {"id": "sh1", "kind": "shell", "at": [27, 71], "yaw": 60}])
 GRIDS = [("first_days", (0, 64), A), ("torn", (0, 100), B), ("last_gap", (0, 128), C)]
 L.extra("stones", "first_days_x", GRIDS[0][1], map=A, when=["done:first_stone"], opens=["first_days"])
@@ -39,6 +40,9 @@ for id, (x, z), m in GRIDS:
     L.view("above", (x, z + d / 2), (17, d / 2 + 3.0), yaw=0, shows=36, tilt=56, cut=False, line=False, secs=1.4)
 L.extra("long_road", "road_x", **{"from": 150.5}, to=302, x=0, half=5.0, when=["said:rain"], opens=["road"],
         days=["The first day: fourteen leagues", "The second day: twenty leagues", "The third day: twenty-one leagues", "The fourth day: twenty-two leagues", "The fifth day: twenty-three leagues"])
+L.view("behind", (0, -27), (6, 11), yaw=0, shows=20, tilt=14, high=2.2)
+L.view("above", (12.5, 1.5), (8.5, 8.5), yaw=12, shows=25, tilt=38, cut=False, line=False, secs=1.2)
+L.view("behind", (0, 36), (7, 12), yaw=0, shows=20, tilt=14, high=2.2)
 L.view("behind", (0, 226), (9, 77), yaw=0, shows=17, tilt=13, high=1.6)
 
 # ------------------------------------------------ the quarry
@@ -166,11 +170,13 @@ L.step("solve", "road", "Five Days", REEF, "Run south, the bridge grows before y
 # ------------------------------------------------ the host at work
 TO_SEA = [(-5, -12), (-4.6, 6), (-5, 24), (-7.5, 40), (-9, 56)]
 L.extra("builders", "host",
-        stacks=[[-13, 55, 12, 6], [12.5, 57, -20, 5], [-8, -16, 40, 4], [6, 12, 70, 3], [-15, 93, 15, 6], [15.5, 80.5, -35, 4], [-12, 117.5, 20, 4], [9, 148.5, 10, 3]],
+        stacks=[[-13, 55, 12, 6], [12.5, 57, -20, 5], [-8, -16, 40, 4], [6, 12, 70, 3], [-21, 80, 15, 6], [15.5, 80.5, -35, 4], [-12, 117.5, 20, 4], [9, 148.5, 10, 3]],
+        face=[[14.5, -14, -84, 5, 4], [-15.5, 3, 95, 4, 3]], rubble=[[13, 0, 9, 260], [2, -8, 9, 120], [-8, -16, 5, 90], [14, 14, 4, 80], [-13, 56, 5, 70], [12, 58, 5, 60], [16, 82, 4, 40]],
+        awnings=[[-19, 87.5, 25, "a63a12"], [-14.5, 47, 130, "b5651d"], [-17, 121.5, 160, "8c2f1b"]],
         carriers=[{"way": [list(p) for p in TO_SEA], "n": 7}, {"way": [[5, 80], [5.5, 96]], "n": 3, "when": ["done:first_days", "!done:slow"]},
                   {"way": [[-1.6, 78], [3.4, 92], [3.4, 118]], "n": 5, "when": ["done:torn"]}],
         sledges=[{"way": [[-3.2, 2], [-3, 22], [-2.6, 40]], "n": 6, "when": ["!done:first_stone"]}])
-L.d["props"] = [["rope", -10.5, 58.5, 20, 1.0], ["rope", 9, 60, 100, 1.0], ["post", -14, 60.5, 0, 1.0], ["mortar", -8.6, -9.5, 0, 1.0], ["sack", -9.6, -10.6, 30, 1.0], ["timber", -17, 50, 75, 1.0], ["timber", 17.5, 52, 20, 1.0], ["sledge", 15, 49.5, 130, 1.0],
+L.d["props"] = [["rope", -10.5, 58.5, 20, 1.0], ["rope", 9, 60, 100, 1.0], ["post", -14, 60.5, 0, 1.0], ["mortar", -8.6, -9.5, 0, 1.0], ["sack", -9.6, -10.6, 30, 1.0], ["timber", -17, 50, 75, 1.0], ["timber", 17.5, 52, 20, 1.0], ["sledge", 8.5, 52.5, 130, 1.0],
                 ["campfire", -18, 84.5, 0, 1.0], ["jar", -19.4, 86.5, 0, 1.0], ["meal", -16.6, 85.6, 40, 1.0], ["rope", 8, 98, 60, 1.0], ["timber", 18, 93, 110, 1.0], ["boat", 20.5, 81, 30, 1.0], ["rope", -9, 114.5, 10, 1.0], ["jar", 8, 116, 0, 1.0]]
 PEOPLE_AT = [(-15.5, 52, 60, "Idle", []), (14.5, 60, 200, "Idle_1", []), (-20, 86, 120, "Sit", ["done:first_days"]), (-17.2, 82.6, 330, "Sit_Talk", ["done:first_days"]), (-6.5, -13, 20, "Idle", []), (17, 83, 250, "Sit", ["done:first_days", "!entered:raid"]), (-14.5, 120, 60, "Idle_1", ["done:torn"])]
 for n, (x, z, yaw, clip, when) in enumerate(PEOPLE_AT):

@@ -2,6 +2,8 @@ extends SliceExtra
 ## The host at work round a building place, only to be seen: carriers who go to and fro on a way with rocks on their shoulders,
 ## teams of six who pull a stone on a sledge, and stacks of hewn blocks (these are solid).
 ## "carriers": [{"way": [[x, z], ...], "n": 5, "when": [facts]}], "sledges": the same with "n" pullers, "stacks": [[x, z, turn, blocks], ...]
+## "face": [[x, z, turn, blocks wide, tiers], ...] a wall of the quarry, cut in steps, solid; turn: which way it looks.
+## "rubble": [[x, z, radius, how many], ...] chips and broken corners; "awnings": [[x, z, turn, colour], ...] cloth on four poles.
 ## Whoever comes too near the player waits until he has passed.
 
 const FAR := 55.0 ## from here on they are not drawn and do not walk
@@ -14,13 +16,20 @@ var _teams: Array = [] ## {men, sled, rope, way, long, at, when}
 
 
 func first() -> Dictionary:
-	return {"carriers": [], "sledges": [], "stacks": []}
+	return {"carriers": [], "sledges": [], "stacks": [], "face": [], "rubble": [], "awnings": []}
 
 
 func keeps_clear(x: float, z: float) -> bool:
 	var p := Vector2(x, z)
 	for q in d.stacks:
 		if p.distance_to(Vector2(q[0], q[1])) < 3.5:
+			return true
+	for q in d.face:
+		var l := (p - Vector2(q[0], q[1])).rotated(deg_to_rad(q[2]))
+		if absf(l.x) < q[3] * 1.5 + 1.0 and l.y < 2.5 and l.y > -2.0 * q[4] - 1.0:
+			return true
+	for q in d.awnings:
+		if p.distance_to(Vector2(q[0], q[1])) < 3.2:
 			return true
 	for q in d.carriers + d.sledges:
 		for i in range(1, q.way.size()):
@@ -41,13 +50,45 @@ func begin() -> void:
 		var turn := deg_to_rad(q[2])
 		var on_ := Basis(Vector3.UP, turn)
 		var spots := [Vector3(-1.05, 0, 0), Vector3(1.05, 0, 0.1), Vector3(0.05, 1.12, 0), Vector3(-0.2, 0, 1.9), Vector3(1.9, 0, 1.8), Vector3(-2.9, 0, -0.5)]
+		var top := -INF
 		for i in mini(int(q[3]), spots.size()):
 			var size := Vector3(rng.randf_range(1.75, 2.0), rng.randf_range(1.05, 1.2), rng.randf_range(1.4, 1.7))
 			var p: Vector3 = g + on_ * (spots[i] as Vector3)
-			p.y = lv.height_at(p.x, p.z) - 0.16 + size.y * 0.5 if spots[i].y == 0.0 else maxf(lv.height_at(p.x - 1, p.z), lv.height_at(p.x + 1, p.z)) + 1.0 + size.y * 0.5 - 0.12
+			p.y = lv.height_at(p.x, p.z) - 0.16 + size.y * 0.5 if spots[i].y == 0.0 else top + size.y * 0.5 - 0.05
+			if i < 2:
+				top = maxf(top, p.y + size.y * 0.5)
 			var b := on_ * Basis(Vector3.UP, rng.randf_range(-0.12, 0.12))
 			all.append(Transform3D(b * Basis.from_scale(size), p))
 			lv.world.add_box(Vector2(p.x, p.z), Vector2(size.x, size.z) * 0.48, b.get_euler().y, p.y - size.y * 0.5 - 0.3, p.y + size.y * 0.5)
+	for q in d.face: # each tier a step back, some blocks already taken out
+		var on_ := Basis(Vector3.UP, deg_to_rad(q[2]))
+		var g := lv.ground([q[0], q[1]])
+		for tier in int(q[4]):
+			var x: float = -q[3] * 1.5 + rng.randf_range(-0.6, 0.6)
+			var end: float = q[3] * 1.5 - tier * 0.8
+			while x < end:
+				var size := Vector3(rng.randf_range(2.3, 3.9), 2.2 + rng.randf_range(-0.12, 0.12), 3.4)
+				var back := tier * 1.7 + rng.randf_range(0.0, 0.7)
+				var p: Vector3 = g + on_ * Vector3(x + size.x * 0.5, 0, -back - 1.0)
+				p.y = g.y + tier * 2.1 + size.y * 0.5 - 0.25
+				x += size.x * 0.99
+				if tier == int(q[4]) - 1 and rng.randf() < 0.3:
+					continue
+				var deep := 1.2 if tier == 0 else 0.0
+				size.y += deep
+				p.y -= deep * 0.5
+				var b := on_ * Basis(Vector3.UP, rng.randf_range(-0.03, 0.03))
+				all.append(Transform3D(b * Basis.from_scale(size), p))
+				lv.world.add_box(Vector2(p.x, p.z), Vector2(size.x, size.z) * 0.49, b.get_euler().y, p.y - size.y * 0.5, p.y + size.y * 0.5)
+	for q in d.rubble:
+		for i in int(q[3]):
+			var a := rng.randf() * TAU
+			var r: float = q[2] * sqrt(rng.randf())
+			var x: float = q[0] + cos(a) * r
+			var z: float = q[1] + sin(a) * r
+			var k := rng.randf_range(0.10, 0.34) * (1.6 if i % 9 == 0 else 1.0)
+			all.append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.6, 0.6), a * 3.0, rng.randf_range(-0.6, 0.6))) * Basis.from_scale(Vector3(k * 1.4, k * 0.7, k)), Vector3(x, lv.height_at(x, z) + k * 0.12, z)))
+	_awnings()
 	if not all.is_empty():
 		var mm := SliceBoulders.many(SliceCauseway._block(), all, mat)
 		mm.set_meta("dressed", true)
@@ -60,6 +101,43 @@ func begin() -> void:
 	for q in d.sledges:
 		var way: Array = q.way.map(func(p): return Vector2(p[0], p[1]))
 		_teams.append({"men": [], "n": int(q.get("n", 6)), "way": way, "long": _length(way), "at": float(q.get("from", 0.0)), "when": q.get("when", []), "sled": null, "wait": 0.0, "mat": mat})
+
+
+## Shade for those who rest: a cloth that sags between four poles.
+func _awnings() -> void:
+	if d.awnings.is_empty():
+		return
+	var st := SliceSeaThings.new()
+	st.st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.line = -99.0
+	for q in d.awnings:
+		var on_ := Transform3D(Basis(Vector3.UP, deg_to_rad(q[2])), lv.ground([q[0], q[1]]))
+		var c := Color(q[3])
+		var tops := []
+		for k in [Vector3(-1.9, 2.15, -1.4), Vector3(1.9, 2.3, -1.4), Vector3(1.9, 1.8, 1.4), Vector3(-1.9, 1.7, 1.4)]:
+			var p: Vector3 = on_ * k
+			var foot := Vector3(p.x, lv.height_at(p.x, p.z) - 0.3, p.z)
+			st.pole(foot, p + Vector3(0, 0.12, 0), 0.055, 0.045, Color(0.42, 0.31, 0.20))
+			tops.append(p)
+			lv.world.add_box(Vector2(p.x, p.z), Vector2.ONE * 0.08, 0.0, foot.y, p.y)
+		var n := 6
+		var at := func(u: float, v: float) -> Vector3:
+			var p: Vector3 = (tops[0] as Vector3).lerp(tops[1], u).lerp((tops[3] as Vector3).lerp(tops[2], u), v)
+			return p - Vector3(0, 0.34 * sin(u * PI) * sin(v * PI) + 0.05 * sin(u * 9.0 + v * 5.0), 0)
+		for i in n:
+			for j in n:
+				var u := float(i) / n
+				var v := float(j) / n
+				var s := 1.0 / n
+				var col := c if (i / 1) % 2 == 0 else c.lightened(0.45)
+				for up: float in [1.0, -1.0]:
+					SliceStrand._tri(st.st, at.call(u, v) , at.call(u + s, v), at.call(u + s, v + s), col, Vector3.UP * up)
+					SliceStrand._tri(st.st, at.call(u, v), at.call(u + s, v + s), at.call(u, v + s), col, Vector3.UP * up)
+	var m := MeshInstance3D.new()
+	m.mesh = st.st.commit()
+	m.material_override = SliceStrand._skin(0.9)
+	m.set_meta("dressed", true)
+	add_child(m)
 
 
 func _length(way: Array) -> float:

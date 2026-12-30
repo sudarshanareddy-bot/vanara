@@ -292,6 +292,10 @@ func _do(m: SliceTask) -> void:
 		if m.d.type == "talk" and m.d.say != "":
 			lv.story.said.append(m.d.say)
 		m.done = true
+		for x in lv.extras:
+			if m.id in x.d.opens and not x.on:
+				x.solved()
+				x.on = true
 		return
 	if _rolling:
 		await _put(m._at(m.d.entry))
