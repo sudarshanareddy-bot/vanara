@@ -329,7 +329,7 @@ func tick(dt: float) -> void:
 				h.position = h.mover.pos
 			if _told <= 0.0:
 				_told = 8.0
-				lv.hud.say("angada", "Hold on. It's too deep to carry you through here.", 3.0)
+				lv.hud.say("Angada", "Hold on. It's too deep to carry you through here.", 3.0)
 		if Vector2(h.position.x - d.safe[0], h.position.z - d.safe[1]).length() < d.safe[2] and h.position.y > float(d.low):
 			lv.tip = "[s_interact]  Set the child down"
 	else:
@@ -344,7 +344,7 @@ func tick(dt: float) -> void:
 					SliceCountry.drag = to.normalized() * minf(7.0, to.length() * 2.0)
 					if _told <= 0.0:
 						_told = 14.0
-						lv.hud.say("angada", "The current is too strong. I'll never get across like this.", 3.0)
+						lv.hud.say("Angada", "The current is too strong. I'll never get across like this.", 3.0)
 	if not on and not kids.is_empty() and kids.all(func(k): return k.safe):
 		finish()
 

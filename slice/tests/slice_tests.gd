@@ -102,6 +102,7 @@ func _ready() -> void:
 	if "part=lightning" in only: # with level=test_lightning
 		await load("res://slice/tests/lightning_tests.gd").new().run(self, lv)
 		return
+		return
 	if "part=parts" in only or "part=shut" in only:
 		await main._begin()
 		if "part=shut" in only:

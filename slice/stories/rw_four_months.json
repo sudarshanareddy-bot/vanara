@@ -1,0 +1,30 @@
+{
+	"about": "Four Months of Rain",
+	"cast": {
+		"elder": [{"when": ["done:road", "!said:help"], "at": [29.5, 27.5], "yaw": 247}, {"when": ["done:children_done"], "at": [60.8, 59.0], "yaw": 260}]
+	},
+	"talks": [
+		{
+			"id": "help",
+			"who": "elder",
+			"when": ["done:road", "!said:help"],
+			"lines": [
+				["elder", "Is anybody there? Please! The river's in the houses!"],
+				["elder", "The children were in the far houses, and I can't get to them. I can't swim."],
+				["angada", "How many are there?"],
+				["elder", "Three. The little one won't answer when you call her. She's shy."]
+			],
+			"calls": "Is anybody there? Please!"
+		},
+		{
+			"id": "three",
+			"who": "elder",
+			"when": ["done:children_done", "!said:three"],
+			"lines": [
+				["elder", "One, two, three. That's all of them. That's all of them! Where were you going in this weather, sir?"],
+				["angada", "Up to the cave."],
+				["elder", "To Rama? Then you'll be in good hands. I met him on the hill last week, and he carried my wood for me."]
+			]
+		}
+	]
+}
