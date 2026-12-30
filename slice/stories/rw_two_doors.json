@@ -1,0 +1,46 @@
+{
+	"about": "The Hall of Two Doors",
+	"cast": {
+		"elder": [{"when": [], "at": [1.5, 4], "yaw": 201}],
+		"chapala": [{"when": ["done:door"], "at": [1.4, 122.5], "yaw": 192, "look_": "chapala"}],
+		"laghu": [{"when": ["done:door"], "at": [-1.2, 122.2], "yaw": 135}]
+	},
+	"talks": [
+		{
+			"id": "closed",
+			"who": "elder",
+			"when": ["!said:closed"],
+			"lines": [
+				["elder", "Angada, wait! Your two scouts went into the temple, and the great door shut behind them."],
+				["angada", "Then open it."],
+				[
+					"elder",
+					"I can't. Every door in there needs two people. It was built for the Ashvins, the twin gods. They never went anywhere without each other."
+				],
+				["angada", "Well, there's only me."],
+				["elder", "Go in anyway. They've helped people before, if they came for somebody else and not for themselves."],
+				["elder", "Is it true, what they're saying? That the king nearly killed his brother this morning?"],
+				["angada", "Sugriva came to our gate and wanted a fight. He got one."],
+				["elder", "They used to play in here when they were boys. Those two could open every door in the place."]
+			]
+		},
+		{
+			"id": "found",
+			"who": "laghu",
+			"when": ["done:door", "!said:found"],
+			"lines": [
+				["laghu", "Who was with you? We heard two people."],
+				["angada", "I think it was one of the gods. He looked just like me."],
+				["laghu", "What was it like?"],
+				["angada", "It was good. There was always somebody on the other side of the door."],
+				["chapala", "You've been quiet ever since you came down from that hill. What did you see up there?"],
+				["angada", "An archer. He put one arrow through seven trees."],
+				["chapala", "Does your father know?"],
+				["angada", "I told my mother that there's an archer."],
+				["chapala", "And the seven trees?"],
+				["angada", "I'll tell him tonight."]
+			]
+		}
+	],
+	"earned": [{"card": "chyavana", "when": ["done:waiting"]}]
+}

@@ -107,6 +107,7 @@ func _arm() -> void:
 				w.free()
 			w = PolyArms.make({"chapala": "spear", "hanuman": "gada", "jambavan": "sapling"}[who])
 	if w:
+		armed = true
 		SliceRakshasa.hold(skel, w, "R", 1.0 if PolyGame.on else k.tall / 1.8)
 		if not k.get("far", false):
 			_streak = SliceStreak.along(w)
@@ -300,9 +301,9 @@ func _walk(to: Vector3, pace: float, dt: float, low := false) -> void:
 	if low:
 		play_clip("Crouch_Fwd", 0.2, clampf(went / 1.9, 0.5, 2.2))
 	elif pace < 3.1:
-		play_clip("Walk", 0.2, clampf(went / 1.6, 0.4, 1.8))
+		play_clip("Walk", 0.2, clampf(went / (1.6 if manner == "" else 1.4 * model.scale.x), 0.4, 2.0))
 	else:
-		play_clip(k.run, 0.18, clampf(went / 4.3, 0.5, 1.5))
+		play_clip(k.run, 0.18, clampf(went / 4.3, 0.5, 1.5) if manner == "" else clampf(went / (3.6 * model.scale.x), 0.5, 2.6))
 	# held up by something: over it
 	_moved_t += dt
 	if _moved == Vector3.INF:
@@ -447,7 +448,7 @@ func _shoot_from_afar(to: Vector3, far: float, dt: float) -> void:
 
 
 func _line(id: String) -> Dictionary:
-	return SliceMoves.M[id]
+	return SliceMoves.M[id].merged(SliceManners.blow(manner, id), true)
 
 
 func _strike(id := "") -> void:

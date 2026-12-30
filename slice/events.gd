@@ -289,4 +289,10 @@ func _people() -> void:
 			for side in FOLDED:
 				SliceLimbs.on(n.skel).aim("hand." + side, n.global_transform * (FOLDED[side] as Vector3), 1.0)
 		elif n and not f.d.get("lies", false):
+			var help := SliceHelper.of(n, lv) if f.d.get("clip", "Idle").begins_with("Idle") and f.d.get("up", 0.0) == 0.0 else null
+			if help and help.tick(get_process_delta_time()):
+				continue
+			if help and n.action == "":
+				n.play_clip(f.d.get("clip", "Idle"), 0.3)
+				n.rotation.y = lerp_angle(n.rotation.y, deg_to_rad(f.d.get("yaw", 0.0)), clampf(get_process_delta_time() * 4.0, 0, 1))
 			n.eyes.at = p + Vector3(0, 1.5, 0) if n.position.distance_to(p) < 7.0 else Vector3.INF
