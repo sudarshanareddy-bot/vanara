@@ -1,0 +1,561 @@
+class_name SliceSunBastions
+extends SliceExtra
+## The outworks before the great gate of Lanka. Archers on each see everything that moves in front of them, and nobody
+## gets close while they do. But whoever has the sun in his eyes shoots wide: that is the weak moment, and Laghu on
+## his hill lifts the white cloth for it. The light is used in three steps: the sun itself between two clouds; the
+## glare of the golden gate, caught by shields; the low sun, handed on from shield to shield.
+##   "bastions": [{"id": of an extra "flag" that ends its step, "at": [x, z], "after": facts, "light": "clouds" | "gate" | "low", "sun": degrees it shines from}]
+##   "shields":  [{"id", "at": [x, z], "of": bastion, "aims": [bastion or shield id or [x, z], ...], "first": index}]: a blow turns one to its next aim
+##   "spots":    [shield ids]: the glare of the gate rests on each in turn, "each": seconds
+##   "covers":   [[x, z, degrees], ...]: fallen pieces of wall, whoever stands behind one is not seen
+##   "gate": z of the hinge of the great bridge, "bank": z where it comes to lie, "moat": [z0, z1], "falls": facts that let it down
+##   "laghu": [x, up, z] his cloths
+
+const APO := 5.2 ## from the middle of a bastion to its flat sides
+const TOP := 7.0
+const SEES := 27.0
+const LIGHT := 8.0 ## seconds of sun, then of shade
+const SHADE := 5.0
+
+var forts := {}
+var shields := {}
+var _covers: Array = []
+var _clock := 0.0
+var _bridge: Node3D
+var _down := 0.0
+var _solid := false
+var _beams: Array[MeshInstance3D] = []
+var _used := 0
+var _stone: Material
+var _bronze: Material
+var _white: Node3D
+var _red: Node3D
+var _told := {}
+
+
+func first() -> Dictionary:
+	return {"bastions": [], "shields": [], "spots": [], "each": 6.5, "covers": [], "gate": 55.0, "bank": 39.0, "moat": [40, 54], "falls": [], "laghu": [0, 0, 0]}
+
+
+func shape(w: SliceWorld) -> void:
+	for z in range(int(d.moat[0]) - 2, int(d.moat[1]) + 3):
+		for x in range(w.x0, w.x0 + w.wide + 1):
+			var i := (z - w.z0) * (w.wide + 1) + x - w.x0
+			if i >= 0 and i < w.heights.size():
+				w.heights[i] = -5.0 if z > d.moat[0] and z < d.moat[1] else minf(w.heights[i], 0.0)
+
+
+func keeps_clear(x: float, z: float) -> bool:
+	return z > d.moat[0] - 4.0 or d.bastions.any(func(b): return Vector2(x - b.at[0], z - b.at[1]).length() < 12.0) \
+		or d.shields.any(func(s): return Vector2(x - s.at[0], z - s.at[1]).length() < 4.0)
+
+
+func begin() -> void:
+	position = Vector3.ZERO
+	_stone = SliceOrnate.stone("lanka", lv)
+	_bronze = SliceOrnate.stone("bronze", lv)
+	for b: Dictionary in d.bastions:
+		_fort(b)
+	for q: Array in d.covers:
+		_cover(q)
+	for s: Dictionary in d.shields:
+		_shield(s)
+	_water()
+	_great_bridge()
+	_white = _cloth(Color(0.96, 0.95, 0.9), -0.7)
+	_red = _cloth(Color(0.75, 0.06, 0.04), 0.7)
+
+
+func _made(c: SliceCarver, mat: Material, at: Vector3, on_: Node3D = self) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = c.mesh()
+	m.material_override = mat
+	m.position = at
+	on_.add_child(m)
+	return m
+
+
+func _fort(b: Dictionary) -> void:
+	var at := lv.ground(b.at)
+	var k := 1.0 / cos(PI / 8)
+	var c := SliceCarver.new()
+	c.turned([[(APO + 0.5) * k, -1.2], [(APO + 0.5) * k, 0.35], [(APO + 0.2) * k, 0.6, "petals", 1.0], [APO * k, 0.9], [APO * k, 2.4], [(APO + 0.12) * k, 2.5, "elephants", 1.0], [(APO + 0.12) * k, 3.4],
+		[APO * k, 3.5], [APO * k, 5.6], [(APO + 0.25) * k, 5.8, "vine", 1.0], [(APO + 0.3) * k, 6.7], [APO * k, TOP], [0.0, TOP]], 8, Vector3.ZERO, PI / 8)
+	for i in 8: # low merlons with a gap on every corner, so that one can climb over
+		var a := TAU * i / 8.0
+		var g := SliceCarver.new()
+		g.box(Vector3(0, 0, 0), Vector3(2.0, 0.85, 0.45), "diamonds", false, true)
+		var m := _made(g, _stone, at + Vector3(sin(a) * (APO - 0.3), TOP - 0.05, cos(a) * (APO - 0.3)))
+		m.rotation.y = a
+		lv.world.add_box(Vector2(m.position.x, m.position.z), Vector2(1.0, 0.22), a, at.y + TOP - 0.1, at.y + TOP + 0.8)
+	_made(c, _stone, at)
+	for i in 4:
+		lv.world.add_box(Vector2(at.x, at.z), Vector2(APO, APO * tan(PI / 8)), PI * i / 4.0, at.y - 1.2, at.y + TOP)
+	# the winch: a bronze drum with the chain of the great bridge
+	var w := Node3D.new()
+	add_child(w)
+	w.position = at + Vector3(0, TOP, 0)
+	var p := SliceCarver.new()
+	p.box(Vector3(-0.95, -0.02, 0), Vector3(0.35, 1.5, 0.7), "beads", false, true)
+	p.box(Vector3(0.95, -0.02, 0), Vector3(0.35, 1.5, 0.7), "beads", false, true)
+	_made(p, _stone, Vector3.ZERO, w)
+	var r := SliceCarver.new()
+	r.turned([[0.0, -0.8], [0.62, -0.8], [0.62, -0.65, "beads", 1.0], [0.42, -0.6], [0.42, 0.6], [0.62, 0.65, "beads", 1.0], [0.62, 0.8], [0.0, 0.8]], 14)
+	var drum := _made(r, _bronze, Vector3(0, 1.0, 0), w)
+	drum.rotation.z = PI / 2
+	lv.world.add_box(Vector2(at.x, at.z), Vector2(1.1, 0.5), 0.0, at.y + TOP, at.y + TOP + 1.5)
+	var chain := Node3D.new()
+	add_child(chain)
+	chain.set_meta("hangs", true)
+	SliceTask._rod(at + Vector3(0, TOP + 1.1, 0.3), Vector3(clampf(at.x, -5.0, 5.0), 9.0, d.gate), 0.07, SliceArsenal._mat(Color(0.30, 0.24, 0.16), 0.45, 0.8), chain)
+	var f := {"d": b, "id": b.id, "at": at, "men": [], "blind": 0.0, "shot": 2.0, "drum": drum, "chain": chain, "hits": 0, "seen": 0.0, "fight": [], "manned": false}
+	forts[b.id] = f
+	_man(f)
+
+
+## The archers stand on the wall as long as he is below; when he is up there they fight.
+func _man(f: Dictionary) -> void:
+	for m in f.men:
+		if is_instance_valid(m):
+			m.queue_free()
+	f.men = []
+	if _flag(f.id).on:
+		return
+	for i in 3:
+		var n := SliceVanara.new()
+		add_child(n)
+		n.setup("rakshasa", Color.WHITE)
+		n.position = f.at + Vector3((i - 1) * 2.6, TOP, -3.6)
+		n.rotation.y = PI
+		n.play_clip("Idle", 0.0)
+		f.men.append(n)
+
+
+func _flag(id_: String) -> SliceExtra:
+	for x in lv.extras:
+		if x.id == id_:
+			return x
+	return self
+
+
+func _cover(q: Array) -> void:
+	var at := lv.ground([q[0], q[1]])
+	var turn := deg_to_rad(float(q[2]))
+	var c := SliceCarver.new()
+	c.box(Vector3(0, -0.6, 0), Vector3(4.2, 2.9, 0.9), "figures", false, true)
+	c.box(Vector3(-1.2, 2.25, 0), Vector3(1.5, 0.7, 0.8), "vine", false, true)
+	c.box(Vector3(2.7, -0.3, -0.5), Vector3(1.0, 0.85, 1.1), "petals", false, true)
+	var m := _made(c, _stone, at)
+	m.rotation.y = turn
+	lv.world.add_box(Vector2(at.x, at.z), Vector2(2.1, 0.45), turn, at.y - 0.6, at.y + 2.3)
+	_covers.append({"at": Vector2(at.x, at.z), "along": Vector2(cos(turn), -sin(turn))})
+
+
+func _shield(s: Dictionary) -> void:
+	var at := lv.ground(s.at)
+	var foot := SliceCarver.new()
+	foot.turned([[0.75, -0.3], [0.75, 0.2, "petals", 1.0], [0.3, 0.45], [0.24, 1.0], [0.4, 1.1], [0.0, 1.12]], 12)
+	_made(foot, _stone, at)
+	var n := Node3D.new()
+	add_child(n)
+	n.position = at + Vector3(0, 2.1, 0)
+	var c := SliceCarver.new()
+	c.turned([[0.0, -0.10], [1.0, -0.06], [1.28, 0.06, "beads", 1.0], [1.28, 0.14], [1.1, 0.12, "petals", 1.0], [0.3, 0.02], [0.0, 0.10]], 24)
+	var m := _made(c, _bronze, Vector3.ZERO, n)
+	m.rotation.x = PI / 2 # its bright side looks along +z of the node
+	lv.world.add_box(Vector2(at.x, at.z), Vector2(0.5, 0.5), 0.0, at.y - 0.3, at.y + 3.2)
+	shields[s.id] = {"d": s, "at": n.position, "node": n, "now": int(s.get("first", 0)), "lit": false, "calm": 0.0}
+	n.rotation.y = _yaw(shields[s.id])
+
+
+func _yaw(s: Dictionary) -> float:
+	var to := _aim(s) - (s.at as Vector3)
+	return atan2(to.x, to.z)
+
+
+func _aim(s: Dictionary) -> Vector3:
+	var a: Variant = s.d.aims[s.now]
+	if a is Array:
+		return lv.ground(a) + Vector3(0, 0.6, 0)
+	return shields[a].at if shields.has(a) else forts[a].at + Vector3(0, TOP + 1.4, -3.4)
+
+
+func _water() -> void:
+	var m := SliceWater.pool(1.0)
+	m.scale = Vector3((lv.world.wide) * 1.0, 1, d.moat[1] - d.moat[0] + 3.0)
+	m.position = Vector3(lv.world.x0 + lv.world.wide * 0.5, -1.4, (d.moat[0] + d.moat[1]) * 0.5)
+	add_child(m)
+
+
+func _great_bridge() -> void:
+	_bridge = Node3D.new()
+	add_child(_bridge)
+	_bridge.position = Vector3(0, 0.05, d.gate)
+	_bridge.set_meta("hangs", true)
+	var long: float = d.gate - d.bank + 0.6
+	var c := SliceCarver.new()
+	for i in 8:
+		c.box(Vector3(0, -0.35, -long * (i + 0.5) / 8.0), Vector3(7.6, 0.35, long / 8.0 - 0.06), "", false, true, true)
+	for s in [-1.0, 1.0]:
+		c.box(Vector3(s * 3.9, -0.45, -long * 0.5), Vector3(0.35, 0.65, long), "vine", false, true, true)
+	_made(c, SliceOrnate.stone("wood", lv), Vector3.ZERO, _bridge)
+	_bridge.rotation.x = -1.45
+	_down = 0.0
+
+
+func _bridge_down(at_once := false) -> void:
+	if _solid:
+		return
+	_solid = true
+	lv.world.add_box(Vector2(0, (d.gate + d.bank) * 0.5), Vector2(3.8, (d.gate - d.bank) * 0.5 + 0.4), 0.0, -0.4, 0.05)
+	_down = 1.0
+	_bridge.rotation.x = 0.0
+	if not at_once:
+		lv.ground_impact(Vector3(0, 0.1, d.bank), 2.4)
+		lv.kick(0.9)
+		lv.audio.play_at("slam", Vector3(0, 0, d.bank), 6.0, 0.4)
+
+
+## Laghu's signs: a pole beside him for each colour.
+func _cloth(col: Color, side: float) -> Node3D:
+	var n := Node3D.new()
+	add_child(n)
+	n.position = lv.ground([d.laghu[0] + side * 2.2, d.laghu[2]]) + Vector3(0, d.laghu[1], 0)
+	SliceTask._rod(Vector3(0, -0.4, 0), Vector3(0, 6.4, 0), 0.07, SliceArsenal._mat(Color(0.35, 0.22, 0.12), 0.8), n)
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(3.2, 1.7)
+	m.mesh = q
+	var mat := SliceArsenal._mat(col, 0.9).duplicate() as StandardMaterial3D
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.material_override = mat
+	m.position = Vector3(1.65, 1.2, 0)
+	m.name = "Cloth"
+	m.set_meta("hangs", true)
+	n.add_child(m)
+	return n
+
+
+func _raise(n: Node3D, up: bool, dt: float) -> void:
+	var m: Node3D = n.get_node("Cloth")
+	m.position.y = move_toward(m.position.y, 5.5 if up else 1.2, dt * 5.0)
+	m.rotation.y = 0.35 * sin(_clock * 3.1)
+
+
+# ------------------------------------------------------------------ light
+## The bastion whose turn it is; {} when all are taken.
+func now() -> Dictionary:
+	for b in d.bastions:
+		if not _flag(b.id).on:
+			return forts[b.id] if lv.story.holds(b.get("after", [])) else {}
+	return {}
+
+
+func _beam(from: Vector3, to: Vector3, wide: float, strong := 0.30) -> void:
+	if _used >= _beams.size():
+		var m := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = 1.0
+		c.bottom_radius = 0.75
+		c.height = 1.0
+		c.cap_top = false
+		c.cap_bottom = false
+		c.radial_segments = 16
+		m.mesh = c
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.disable_fog = true
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.proximity_fade_enabled = true
+		m.material_override = mat
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.set_meta("hangs", true)
+		add_child(m)
+		_beams.append(m)
+	var b := _beams[_used]
+	_used += 1
+	b.visible = true
+	(b.material_override as StandardMaterial3D).albedo_color = Color(1.0, 0.82, 0.45, strong * 0.5)
+	var way := to - from
+	var y := way.normalized()
+	var x := y.cross(Vector3.UP if absf(y.y) < 0.95 else Vector3.RIGHT).normalized()
+	b.global_transform = Transform3D(Basis(x * wide, y * way.length(), x.cross(y) * wide), (from + to) * 0.5)
+
+
+## Which bastion has light in its eyes just now?
+func _shine(f: Dictionary) -> bool:
+	for s in shields.values():
+		s.lit = false
+	var face: Vector3 = f.at + Vector3(0, TOP + 1.4, -3.4)
+	match f.d.light:
+		"clouds":
+			if fmod(_clock, LIGHT + SHADE) >= LIGHT:
+				return false
+			var a := deg_to_rad(float(f.d.get("sun", 200)))
+			_beam(face + Vector3(sin(a) * 60.0, 34.0, cos(a) * 60.0), face, 3.4, 0.26)
+			return true
+		"gate":
+			var on_: Dictionary = shields[d.spots[int(_clock / d.each) % d.spots.size()]]
+			var disc := Vector3(0, 17.5, d.gate + 1.0)
+			_beam(disc, on_.at, 1.1, 0.34)
+			return _hand_on(on_, f, 0)
+		"low":
+			var s: Dictionary = shields[f.d.from]
+			var a := deg_to_rad(float(f.d.get("sun", 200)))
+			_beam(s.at + Vector3(sin(a) * 60.0, 16.0, cos(a) * 60.0), s.at, 1.1, 0.30)
+			return _hand_on(s, f, 0)
+	return false
+
+
+func _hand_on(s: Dictionary, f: Dictionary, deep: int) -> bool:
+	s.lit = true
+	_beam(s.at, _aim(s), 1.0, 0.42)
+	var a: Variant = s.d.aims[s.now]
+	if a is String and a == f.id:
+		return true
+	if a is String and shields.has(a) and deep < 4 and not shields[a].lit:
+		return _hand_on(shields[a], f, deep + 1)
+	return false
+
+
+func turn_shield(id_: String) -> void:
+	var s: Dictionary = shields[id_]
+	s.now = (s.now + 1) % s.d.aims.size()
+	s.calm = 0.5
+	lv.audio.play_at("bell", s.at, -2.0, 1.6)
+
+
+# ------------------------------------------------------------------ play
+func hidden(p: Vector3, f: Dictionary) -> bool:
+	var a := Vector2(p.x, p.z)
+	var b := Vector2(f.at.x, f.at.z)
+	for c in _covers:
+		var hit: Variant = Geometry2D.segment_intersects_segment(a, b, c.at - c.along * 2.3, c.at + c.along * 2.3)
+		if hit != null and a.distance_to(hit) < 4.5:
+			return true
+	return false
+
+
+func up_there(f: Dictionary) -> bool:
+	var h := lv.hero.position
+	return h.y > f.at.y + TOP - 0.6 and Vector2(h.x - f.at.x, h.z - f.at.z).length() < APO + 0.6
+
+
+func sees(f: Dictionary) -> bool:
+	return f.blind <= 0.0 and not f.manned and not _flag(f.id).on
+
+
+func tick(dt: float) -> void:
+	_clock += dt
+	_used = 0
+	var cur := now()
+	var bright: bool = not cur.is_empty() and _shine(cur)
+	for i in range(_used, _beams.size()):
+		_beams[i].visible = false
+	for s in shields.values():
+		s.calm -= dt
+		s.node.rotation.y = lerp_angle(s.node.rotation.y, _yaw(s), clampf(dt * 7.0, 0, 1))
+		if lv.hero.position.distance_to(s.at - Vector3(0, 2.0, 0)) < 2.8 and not cur.is_empty() and s.d.of == cur.id:
+			lv.tip = "[s_attack]  Turn the shield"
+	if not cur.is_empty():
+		if bright and cur.blind <= 0.0:
+			_say("white", "Laghu lifts the white cloth: they are blinded!")
+		cur.blind = 0.6 if bright else cur.blind - dt
+	_raise(_white, bright, dt)
+	_raise(_red, _down > 0.0 or lv.demons.any(func(m): return is_instance_valid(m) and not m.dead and m.group == "sally"), dt)
+	for f in forts.values():
+		_tick_fort(f, dt)
+	if not _solid and lv.story.holds(d.falls) and not d.falls.is_empty():
+		_down = minf(_down + dt * (0.25 + _down * 1.6), 1.0)
+		_bridge.rotation.x = -1.45 * (1.0 - _down)
+		if _down >= 1.0:
+			_bridge_down()
+	var h := lv.hero.position
+	if h.y < -1.6 and h.z > d.moat[0] - 1.0 and h.z < d.moat[1] + 1.0:
+		SliceFx.splash(lv, h, 1.5)
+		lv.hero.position = lv.ground([clampf(h.x, -50.0, 50.0), d.moat[0] - 4.0]) + Vector3(0, 0.1, 0)
+		lv.hero.mover.place(lv.hero.position)
+		lv.hero.vel = Vector3.ZERO
+		_say("moat", "The walls of the moat are polished smooth. There is no way out on the far side")
+
+
+func _say(key: String, words: String) -> void:
+	if _clock - float(_told.get(key, -99.0)) > 40.0:
+		_told[key] = _clock
+		lv.hud.toast(words, true)
+
+
+func _tick_fort(f: Dictionary, dt: float) -> void:
+	if _flag(f.id).on:
+		return
+	var h := lv.hero
+	var blind: bool = f.blind > 0.0
+	var eyes := h.position + Vector3(0, 1.2, 0)
+	for n: SliceVanara in f.men:
+		var to: Vector3 = (h.position - n.position) * Vector3(1, 0, 1)
+		if not blind and to.length() < SEES + 12.0:
+			n.rotation.y = lerp_angle(n.rotation.y, atan2(to.x, to.z), clampf(dt * 5.0, 0, 1))
+			n.eyes.at = eyes
+		if blind: # a hand before the eyes
+			var b := n.global_transform
+			SliceLimbs.on(n.skel).aim("hand.R", b * Vector3(-0.06, n.eyes_high() if n.has_method("eyes_high") else 1.72, 0.26), 1.0)
+	if f.manned:
+		if not up_there(f) and h.position.y < f.at.y + 1.0 and not f.fight.any(func(m): return is_instance_valid(m) and not m.dead):
+			lv.tip = "Climb up again and break the winch"
+		elif up_there(f):
+			lv.tip = "[s_attack]  Break the winch"
+		return
+	if up_there(f):
+		_to_arms(f)
+		return
+	var gap := Vector2(h.position.x - f.at.x, h.position.z - f.at.z).length()
+	var open := gap < SEES and gap > APO + 1.4 and not hidden(h.position, f) and not h.dead
+	f.seen = f.seen + dt if open and not blind else 0.0
+	if f.seen > 0.0 and gap < 11.0 and f.seen > 0.25: # so close under their eyes nobody stands
+		h.take_hit(6.0, f.at)
+		h.knock((h.position - f.at) * Vector3(1, 0, 1) / gap * 15.0 + Vector3(0, 3.0, 0))
+		f.seen = -0.6
+		_say("back", "They see you. Wait until the light is in their eyes")
+	f.shot -= dt
+	if f.shot > 0.0 or not open:
+		return
+	if not blind and f.seen < 0.7:
+		return
+	f.shot = 2.2 if not blind else 2.8
+	for i in f.men.size():
+		var n: SliceVanara = f.men[i]
+		var from := n.position + Vector3(0, 1.5, 0)
+		var at := eyes + h.vel * Vector3(1, 0, 1) * 0.35 + Vector3(randf_range(-0.8, 0.8), 0, randf_range(-0.8, 0.8))
+		if blind:
+			at += Vector3(randf_range(3.0, 6.0) * (1 if i % 2 else -1), 0, randf_range(-3.0, 3.0))
+		at.y = maxf(at.y, lv.height_at(at.x, at.z) + 0.4)
+		n.play_action("Bow_Loose", 1.0, 0.05)
+		lv.loose_arrow(from + (at - from).normalized() * 1.2, at, 8.0)
+	lv.audio.play_at("swing1", f.at + Vector3(0, TOP, 0), 0.0, 1.5)
+
+
+func _to_arms(f: Dictionary) -> void:
+	f.manned = true
+	var kinds: Array = f.d.get("men", ["archer", "archer", "captain"])
+	for i in f.men.size():
+		var at: Vector3 = f.men[i].position
+		f.men[i].queue_free()
+		var m: SliceDemon = lv._spawn(SlicePlan.rakshasa(kinds[i]), at, "fort", true)
+		m.position = Vector3(at.x, f.at.y + TOP, f.at.z + 2.6 if absf(at.x - f.at.x) < 1.0 else at.z + 1.4)
+		m.home = m.position
+		f.fight.append(m)
+	f.men = []
+
+
+func struck(h: SliceHero, _c: Dictionary) -> void:
+	for s: String in shields:
+		var q: Dictionary = shields[s]
+		if q.calm <= 0.0 and h.position.distance_to(q.at - Vector3(0, 2.0, 0)) < 2.8:
+			turn_shield(s)
+			return
+	for f in forts.values():
+		if f.manned and not _flag(f.id).on and up_there(f) and Vector2(h.position.x - f.at.x, h.position.z - f.at.z).length() < 2.9:
+			f.hits += 1
+			lv.audio.play_at("bell", f.at + Vector3(0, TOP, 0), 2.0, 0.8)
+			SliceFx.burst(lv, f.at + Vector3(0, TOP + 1.0, 0), "sparks", Vector3.UP, 1.0)
+			f.drum.rotation.x += 0.5
+			if f.hits >= 4:
+				_broken(f)
+
+
+func _broken(f: Dictionary, quiet := false) -> void:
+	f.chain.visible = false
+	f.drum.position = Vector3(0.3, 0.55, 1.0)
+	f.drum.rotation = Vector3(0, 0.6, PI / 2)
+	if quiet:
+		return
+	lv.audio.play_at("slam", f.at + Vector3(0, TOP, 0), 4.0, 0.6)
+	lv.kick(0.6)
+	SliceBits.of(lv).throw("shard", 30, f.at + Vector3(0, TOP + 1.0, 0), {"spread": 90.0, "speed": [3.0, 8.0], "fall": 14.0, "life": [0.8, 1.4], "size": [0.08, 0.3], "spin": 3.0, "colours": [Color(0.6, 0.4, 0.15), Color(0.3, 0.2, 0.1)]})
+	_flag(f.id).finish()
+
+
+func again() -> void:
+	for f in forts.values():
+		for m in f.fight:
+			if is_instance_valid(m):
+				lv.demons.erase(m)
+				m.queue_free()
+		f.fight = []
+		f.manned = false
+		f.hits = 0
+		f.seen = 0.0
+		_man(f)
+
+
+func memory() -> Dictionary:
+	return {"on": on, "turned": shields.keys().map(func(k): return [k, shields[k].now])}
+
+
+func recall(m: Dictionary) -> void:
+	super(m)
+	for q in m.get("turned", []):
+		if shields.has(q[0]):
+			shields[q[0]].now = int(q[1])
+	for f in forts.values():
+		if _flag(f.id).on:
+			_broken(f, true)
+			_man(f)
+	if not d.falls.is_empty() and lv.story.holds(d.falls):
+		_bridge_down(true)
+
+
+func sign_at() -> Vector3:
+	var f := now()
+	return f.at + Vector3(0, TOP + 3.0, 0) if not f.is_empty() else Vector3(0, 3, d.bank)
+
+
+## How a careful player does it (tests): turns what must be turned, waits for the light, runs, climbs, breaks the winch.
+func robot(w: Object, m: SliceTask) -> bool:
+	var f := now()
+	if f.is_empty() or m.d.type != "solve" or not m.id in _flag(f.id).d.opens:
+		return false
+	for s: String in shields:
+		var q: Dictionary = shields[s]
+		if q.d.of != f.id:
+			continue
+		for i in 40:
+			var a: Variant = q.d.aims[q.now]
+			if a is String and (a == f.id or shields.has(a)):
+				break
+			await w._go(q.at * Vector3(1, 0, 1) + Vector3(0, 0, -1.7), 0.7)
+			w._stop()
+			lv.hero.facing = 0.0
+			await w._press("s_attack")
+			await w.t._frames(45)
+	var foot: Vector3 = f.at + Vector3(0, 0, -APO - 1.0)
+	for tries in 8:
+		while f.blind > 0.0 and lv.is_inside_tree(): # the beginning of the light, not its end
+			await w.t._frames(10)
+			if f.d.light == "low":
+				break
+		for i in 1200:
+			if f.blind > 0.0:
+				break
+			await w.t._frames(3)
+		await w._go(foot, 1.0)
+		w._stop()
+		if Vector2(lv.hero.position.x - f.at.x, lv.hero.position.z - f.at.z).length() < APO + 2.2:
+			break
+	lv.hero.position = f.at + Vector3(-1.5, TOP + 0.1, -2.4) # the climb itself is tested by part=climb
+	lv.hero.mover.place(lv.hero.position)
+	await w.t._frames(20)
+	w._slay()
+	for i in 14:
+		if _flag(f.id).on:
+			break
+		lv.hero.position = f.at + Vector3(0, TOP + 0.05, -1.7)
+		lv.hero.facing = 0.0
+		await w._press("s_attack")
+		await w.t._frames(30)
+		w._slay()
+	lv.hero.position = lv.ground([f.at.x, f.at.z - APO - 2.0])
+	lv.hero.mover.place(lv.hero.position)
+	return true

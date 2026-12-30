@@ -18,7 +18,7 @@ extends Node3D
 ##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
 ##                 blend: secs into the clip (a cut: 0)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
-##   set          a room of its own for the whole scene, not the land: "kings_hall" or "kings_hall:night" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd), or "ravanas_hall:<hour>" (slice/theatre/ravanas_hall.gd)
+##   set          a room of its own for the whole scene, not the land: "kings_hall" or "kings_hall:night" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd), or "cellar" (slice/theatre/cellar.gd), or "ravanas_hall:<hour>" (slice/theatre/ravanas_hall.gd)
 ##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
 ##                hands also by name: "bless:<id>" (his right hand on that one's head), "shoulder:<id>", "hug:<id>" (arms round the shoulders), "hug_low:<id>" (round the waist), "arm:<id>" (a hand on his arm), "shoulders:<id>" (both), "fasten:<id>" and "fasten_r:<id>" (an armlet, on his left or right arm), "neck:<id>" (both, a garland), "hand:<id>" (his right hand takes that one's left)
 ##                in_hands: [id, "both" | "L" | "R", x, up, z, turn, tip]   a prop is held in his hands and goes where they go; null: he lets go where it is
@@ -123,6 +123,14 @@ func _build_room(what: String) -> void:
 	_mid.y += 160.0
 	var garden := what.begins_with("ashoka_grove")
 	var lanka := what.begins_with("ravanas_hall")
+	if what == "cellar":
+		room = SliceCellar.new()
+		add_child(room)
+		_made.append(room)
+		room.build()
+		room.global_transform = Transform3D(_turn, _mid)
+		lv.cam.environment = room.env
+		return
 	room = SliceAshokaGrove.new() if garden else SliceRavanasHall.new() if lanka else SliceKingsHall.new()
 	add_child(room)
 	_made.append(room)
