@@ -48,6 +48,15 @@ var _mid := Vector3(0, 1.441, -0.03) ## between the shoulders
 var _ball := Vector3(0, 0.015, 0.13) ## the ball of the foot, from the place a foot is given
 var _ankle := Vector3(0, 0.089, -0.15) ## and the ankle, from the ball
 
+## What an arm can do, in degrees: how far an elbow folds, and how high it may stand over the shoulder while
+## the hand hangs below it. Who walks or runs carries his elbows low. Without this a pose with the fist near the
+## shoulder throws the elbow up beside the head, like a broken wing. Checked by tools/arms_check.gd.
+## "upright": over the shoulder as the world sees it, however far he leans (else as his chest sees it).
+const ARMS := {"fold": 142.0, "wing": 20.0, "upright": false}
+const ARMS_GOING := {"fold": 112.0, "wing": -22.0, "upright": true}
+const GOING := ["Bound_Run", "Jog_Fwd", "Walk", "Walk_Formal", "Sprint", "Crouch_Fwd", "Polearm_Run", "Wade", "Arms_Run", "Arms_Walk", "Side_L", "Side_R"]
+
+var arms := ARMS
 var trunk := {} ## the shape of his chest and belly (slice/anim/trunk.gd): then no empty hand goes into it
 
 var sk: Skeleton3D
@@ -245,6 +254,14 @@ func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := false) -> Anima
 		var root := g[sk.get_bone_parent(hips)]
 		a.position_track_insert_key(ht, t, root.affine_inverse() * g[hips].origin)
 	return a
+
+
+## The limits for the clip of this name; before make().
+## `cuffed`: whose forearm is in a stiff gold guard up to the elbow (Angada): folded further, it swallows the elbow.
+func limit(clip: String, cuffed := false) -> void:
+	arms = (ARMS_GOING if clip in GOING else ARMS).duplicate()
+	if cuffed:
+		arms.fold = minf(arms.fold, 104.0)
 
 
 static func _step(v: Dictionary, moments: Array, t: float, loop: float) -> void:
@@ -503,17 +520,22 @@ func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, sha
 	var l1 := _rest[ua].origin.distance_to(_rest[fa].origin)
 	var l2 := _rest[fa].origin.distance_to(_rest[ha].origin)
 	var reach := 0.085 # from the wrist to the middle of the fist
+	var least := sqrt(l1 * l1 + l2 * l2 + 2.0 * l1 * l2 * cos(deg_to_rad(arms.fold)))
+	var solve := func(w: Vector3) -> Array: # [elbow, wrist]
+		var way := w - a
+		if way.length() < least: # too near for the elbow: past the shoulder a hand goes below it
+			way += chest * Vector3(side * 0.05, -0.20, 0.04) * (1.0 - way.length() / least)
+		var d := clampf(way.length(), least, (l1 + l2) * 0.985)
+		var dir := way.normalized()
+		var along := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+		return [a + dir * along + _elbow(dir, elbow, chest, along, sqrt(maxf(l1 * l1 - along * along, 0.0)), d), a + dir * d]
 	var wrist := to - (to - a).normalized() * reach
 	var elb := a
 	var hand := Basis()
 	for turn in 3: # the fist hangs on the wrist, and the wrist on where the fist must be
-		var way := wrist - a
-		var d := clampf(way.length(), absf(l1 - l2) + 0.03, (l1 + l2) * 0.985)
-		var dir := way.normalized()
-		var out := (elbow - dir * elbow.dot(dir)).normalized()
-		var along := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
-		elb = a + dir * along + out * sqrt(maxf(l1 * l1 - along * along, 0.0))
-		wrist = a + dir * d
+		var so_far: Array = solve.call(wrist)
+		elb = so_far[0]
+		wrist = so_far[1]
 		var f := (wrist - elb).normalized()
 		var free := _hinge(f, (elb - a).normalized().cross(f), chest)
 		var free_hand := free * (_rest[fa].basis.orthonormalized().inverse() * _rest[ha].basis.orthonormalized())
@@ -530,6 +552,9 @@ func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, sha
 			var so := Basis(thumb.cross(tips), thumb, tips) * (_grip[s] as Basis)
 			hand = Basis(hand.get_rotation_quaternion().slerp(so.get_rotation_quaternion(), clampf(aim[6], 0.0, 1.0)))
 		wrist = to - hand * (_rest[ha].basis.orthonormalized().inverse() * (_palm(_rest[ha], s) - _rest[ha].origin))
+	var last: Array = solve.call(wrist)
+	elb = last[0]
+	wrist = last[1]
 	var u := (elb - a).normalized()
 	var f := (wrist - elb).normalized()
 	var x := u.cross(f)
@@ -545,6 +570,31 @@ func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, sha
 	g[ua] = Transform3D(ub, a)
 	g[fa] = Transform3D(fb, a + u * l1)
 	g[ha] = Transform3D(hand, a + u * l1 + f * l2)
+
+
+## From the line shoulder to wrist out to the elbow: as asked for, but turned down as far as it must be
+## so that the elbow does not stand over the shoulder. A hand that is raised takes its elbow with it.
+func _elbow(dir: Vector3, asked: Vector3, chest: Basis, along: float, off: float, d: float) -> Vector3:
+	var top_of: Vector3 = Vector3.UP if arms.upright else chest.y
+	var out := (asked - dir * asked.dot(dir)).normalized()
+	var down := dir * top_of.dot(dir) - top_of
+	var raised := smoothstep(-0.12, 0.16, dir.dot(top_of) * d)
+	var top := sin(deg_to_rad(lerpf(arms.wing, 90.0, raised))) * sqrt(along * along + off * off)
+	var high := func(o: Vector3) -> float: return (dir * along + o * off).dot(top_of)
+	if high.call(out) <= top or down.length() < 0.05:
+		return out * off
+	down = down.normalized()
+	var axis := dir
+	var way := out.signed_angle_to(down, axis)
+	var lo := 0.0
+	var hi := 1.0
+	for i in 12:
+		var m := (lo + hi) * 0.5
+		if high.call(out.rotated(axis, way * m)) > top:
+			lo = m
+		else:
+			hi = m
+	return out.rotated(axis, way * hi) * off
 
 
 ## A bone that points along `y` and folds round `x`.

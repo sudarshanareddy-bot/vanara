@@ -60,7 +60,8 @@ func _init() -> void:
 			var held_back := forge.weapon
 			if n in ["Bow_Ride", "Bow_Loose"]: # the sword is away while he shoots
 				forge.weapon = []
-			var a := forge.make(c.at, loop, 0.14 if n in ["Boss_Slam", "Boss_Stuck"] else 0.06 if n in ["Boss_Hew", "Overhead_Slam", "Boss_Spent", "Fixing_Kneeling"] else 0.0, not c.has("pace") and not "Blow" in n)
+			forge.limit(n, w == "angada")
+			var a := forge.make(c.at, loop, 0.14 if n in ["Boss_Slam", "Boss_Stuck"] else 0.06 if n in ["Boss_Hew", "Overhead_Slam", "Boss_Spent", "Fixing_Kneeling"] else 0.0, not foe and not c.has("pace") and not "Blow" in n)
 			forge.weapon = held_back
 			for t in a.get_track_count(): # the game makes the way of the hips longer for a taller body; ours is measured already
 				if a.track_get_type(t) == Animation.TYPE_POSITION_3D:
