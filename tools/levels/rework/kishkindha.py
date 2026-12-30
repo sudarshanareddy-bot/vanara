@@ -1,0 +1,39 @@
+"""Kishkindha in its gorge, the city gate with the crag above it, and the field outside: the same land for Brother Against
+Brother (evening, the brothers fight) and Farewell to Vali (the morning after). z runs from the palace down to the gate and out."""
+from base import *
+
+GATE = 160  # the city gate
+FIELD = (0, 200)  # where Vali falls: 16 m level round it, the gate behind it
+CRAG = (-19, 170)  # the brothers' rock
+ISLE = (-31, 226)  # the sandy isle with the pyre
+STEPS = (-17, 219)  # the top of the river steps
+
+
+def houses(L, side, zs, seed, skip=()):
+    """A row of town houses, their fronts on the street. side: -1 left, 1 right."""
+    for i, z in enumerate(zs):
+        if z in skip:
+            continue
+        floors = [2, 3, 2, 3, 2][(seed + i) % 5]
+        L.d["buildings"].append(["town_house", side * (11.4 + (seed + i) % 2 * 0.5), z, side * math.pi / 2, 1.0, {"wide": 8.4, "deep": 8.0, "floors": floors, "seed": 1 + (seed + i) % 5, "stone": ["pale", "sandstone", "sandstone", "pale", "red"][(seed + i) % 5]}])  # five houses, over and over: each is cut once
+        L.keep.append([side * 11.4, z, 7])
+
+
+def land(L):
+    L.d["land"] = {"middle": [0, 108], "half": [66, 142]}
+    # the gorge: walls left and right, the ridge that the gate stands in, the crag above it
+    L.mount((-45, -34), 27, 25, to=(-45, 168), flat=6, step=8)
+    L.mount((45, -34), 27, 27, to=(45, 168), flat=6, step=8)
+    L.mount((-30, 170), 17, 20, to=(-60, 170), flat=4, step=7)
+    L.mount((22, 170), 15, 19, to=(60, 170), flat=4, step=7)
+    L.mount(CRAG, 17, 31, flat=7.5, step=9)
+    L.mount((-30, -44), 26, 24, to=(30, -44), flat=8, step=8)
+    L.climb((0, -26, 7, 16), (0, 0, 6.5, 17), (0, 40, 5.4, 16), (0, 96, 2.8, 16), (0, 142, 0.8, 16), (0, 158, 0.4, 8), (0, 172, 0.3, 8), (0, 184, 0.3, 14), trail=5.4, bank=1.5)
+    # the field
+    L.climb((0, 184, 0.3, 18), FIELD + (0.3, 19), (0, 214, 0.2, 18), path=False, bank=5)
+    L.d["trail"] += [[0, 180, 0, 196, 2.6], [0, 200, 0, 200, 5], [0, 204, STEPS[0], STEPS[1] - 2, 2.2]]
+    L.keep += [[0, 200, 17]]
+    L.d["land_look"] = {"paved": 1.0, "grass": 0.8}
+    L.d["country"] = {"hills": 1, "places": kit.FAR[1]}
+    L.d["buildings"] += [["palace_front", 0, -21, math.pi, 1.0, {"wide": 30}], ["tower_front", 0, GATE + 4, 0, 1.0, {"wide": 15, "door": 6, "floors": 4, "gaps": False}]]
+    L.keep += [[0, -21, 18], [0, GATE + 4, 11]]

@@ -1,0 +1,39 @@
+{
+	"about": "Chapter 2, 'The gate hall', between gate_hall_1 and gate_hall_2: the player holds the button to tell his father everything. It never fills: Sugriva roars, Vali turns to the gate, and the moment is gone.",
+	"set": "kings_hall",
+	"at": [0, 0],
+	"turn": 0,
+	"cast": {
+		"vali": {"look": "king", "at": [0.35, -9.7], "face": [0.35, -30], "size": 1.07},
+		"garland": {"look": "thing:garland"},
+		"angada": {"look": "runner", "at": [-0.6, -6.6], "face": "vali"},
+		"tara": {"look": "queen", "at": [1.9, -6.0], "face": "vali"}
+	},
+	"shots": [
+		{
+			"secs": 60,
+			"from": [-1.75, 1.62, -11.0],
+			"to": [-1.55, 1.62, -10.2],
+			"at": [-0.35, 1.5, -6.9],
+			"fov": 32,
+			"heads": ["angada"],
+			"do": {
+				"garland": {"worn": ["vali", "DEF-spine.003", 0, 0.209, 0]},
+				"vali": {"clip": "Hall_Over", "blend": 0},
+				"angada": {"clip": "Hall_Wait", "blend": 0, "eyes": "vali"}
+			},
+			"waits": {
+				"hold": "Tell him everything",
+				"from": 1.2,
+				"breaks": 0.7,
+				"after": 3.2,
+				"fx": [[0, "sound:roar", -2.0, 0.62], [0, "quake", [0, 0, -9], 0.55], [0, "dust", [0.4, 6.0, -9.5], 1.0]],
+				"cues": [
+					[0.5, "vali", {"clip": "Idle", "blend": 0.5}],
+					[0.7, "angada", {"eyes": [0.35, 2.4, -13]}],
+					[1.7, "angada", {"clip": "Bow_Head_Stay", "blend": 0.9, "eyes": null}]
+				]
+			}
+		}
+	]
+}

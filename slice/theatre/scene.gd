@@ -25,6 +25,9 @@ extends Node3D
 ##                in the cast, holds: "mace" (any weapon of slice/poly/poly_arms.gd in the right hand; "armed": false puts it away), unarmed: true (his bow is not in his hand yet)
 ##                in_arms: id    he is carried across that one's two arms (clips Bear, Bear_Walk)      armed: true or false, he has his bow in the hand or puts it away
 ##                a clip with a way in (slice/anim/shared.gd) goes on by itself: Kneel_Down > Kneel
+##   waits        the player's own part; no other key goes on from there:
+##                {"hold": words, "breaks": 0..1, "fx": [...], "cues": [[secs after it broke, id, {...}]], "after": secs}  a button to hold that never fills: at `breaks` it is torn away
+##                {"walk": id, "way": [[x, z], ...], "pace": m/s, "clip": while he goes, "stands": while he does not, "says": words}  he goes only while the player walks, and there the picture ends
 ##   heads        [ids] whose heads must be whole in the picture, instead of the one who speaks and the one it looks at
 ##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
 
@@ -616,6 +619,86 @@ func _told(id: String, w: Dictionary) -> void:
 	_now[id].merge(w, true)
 
 
+## The player's own part of the story. True once it is over.
+var _part := {}
+var _ask: Control
+
+
+func _waits(w: Dictionary, dt: float) -> bool:
+	if _part.get("shot", -1) != _i:
+		_part = {"shot": _i, "k": 0.0, "broke": -1.0, "gone": 0.0, "cued": 0, "a": 0.0}
+		if _ask:
+			_ask.queue_free()
+		_ask = Control.new()
+		_ask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ask.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_layer.add_child(_ask)
+		_ask.draw.connect(_draw_ask.bind(w))
+	_ask.queue_redraw()
+	if w.has("hold"):
+		if _part.broke < 0.0:
+			_part.a = move_toward(_part.a, 1.0 if _t > float(w.get("from", 0.8)) else 0.0, dt * 1.6)
+			if _t > float(w.get("from", 0.8)):
+				_part.k = clampf(_part.k + dt * (0.36 if Input.is_action_pressed("s_interact") else -0.5), 0.0, 1.0)
+			if _part.k >= float(w.breaks):
+				_part.broke = 0.0
+				for f in w.get("fx", []):
+					_effect(f)
+			return false
+		_part.broke += dt
+		_part.a = move_toward(_part.a, 0.0, dt * 0.7)
+		var all: Array = w.get("cues", [])
+		while _part.cued < all.size() and _part.broke >= float(all[_part.cued][0]):
+			var c: Array = all[_part.cued]
+			_part.cued += 1
+			_told(c[1], c[2])
+			_now[c[1]].start = figs[c[1]].global_position
+			_now[c[1]].since = _t
+		return _part.broke > float(w.get("after", 3.0))
+	# he walks as far as the player walks, and stops when the player stops
+	var way: Array = w.way
+	var long := 0.0
+	for i in way.size() - 1:
+		long += Vector2(way[i][0], way[i][1]).distance_to(Vector2(way[i + 1][0], way[i + 1][1]))
+	var goes := _t > 0.8 and Input.get_vector("s_left", "s_right", "s_up", "s_down").length() > 0.3
+	_part.a = move_toward(_part.a, 0.0 if goes or _t < 1.6 else 1.0, dt * 1.5)
+	_part.speed = move_toward(_part.get("speed", 0.0), float(w.pace) if goes else 0.0, dt * float(w.pace) * 3.0)
+	_part.gone += _part.speed * dt
+	var left: float = _part.gone
+	var f: SliceActor = figs[w.walk]
+	for i in way.size() - 1:
+		var a := Vector2(way[i][0], way[i][1])
+		var b := Vector2(way[i + 1][0], way[i + 1][1])
+		if left <= a.distance_to(b) or i == way.size() - 2:
+			var p := a.lerp(b, clampf(left / a.distance_to(b), 0.0, 1.0))
+			_place(f, _where([p.x, 0.0, p.y]))
+			_look(f, [b.x + (b - a).x, b.y + (b - a).y], clampf(dt * 4.0, 0.0, 1.0))
+			break
+		left -= a.distance_to(b)
+	var n: Dictionary = _now[w.walk]
+	n.clip = w.get("clip", "Walk") if _part.speed > 0.08 else w.get("stands", "Idle")
+	n.rate = f.stride_rate(n.clip, _part.speed) if _part.speed > 0.08 and f is SliceVanara else 1.0
+	n.blend = 0.35
+	return _part.gone >= long
+
+
+func _draw_ask(w: Dictionary) -> void:
+	var a: float = _part.get("a", 0.0)
+	if a <= 0.0:
+		return
+	var font: Font = lv.hud.font_body
+	var words: String = "[s_interact]  " + w.hold if w.has("hold") else String(w.get("says", ""))
+	var s := _ask.size
+	var wide := SliceUi.line_width(words, font, 25)
+	var y := s.y * 0.79
+	_ask.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.8 * a), 25, Color(SliceUi.GOLD, 0.5 * a), 1), Rect2(s.x * 0.5 - wide * 0.5 - 28, y - 25, wide + 56, 50))
+	SliceUi.draw_line(_ask, Vector2((s.x - wide) * 0.5, y), words, font, 25, Color(SliceUi.IVORY, a))
+	if w.has("hold"):
+		var bar := Rect2(s.x * 0.5 - wide * 0.5, y + 32, wide, 4)
+		_ask.draw_rect(bar, Color(SliceUi.SHADE, 0.7 * a))
+		_ask.draw_rect(Rect2(bar.position, Vector2(wide * _part.k, 4)), Color(SliceUi.GOLD, a))
+
+
 ## Whoever has a face that moves speaks the words himself.
 func _mouth(s: Dictionary, words: String) -> void:
 	var f: Variant = figs.get(s.get("speaker", ""))
@@ -721,6 +804,10 @@ func _process(real: float) -> void:
 	_veil.color = Color(1.0, 0.96, 0.88, white) if white > 0.0 else Color(0, 0, 0, dark)
 	for i in 2:
 		_bars[i].modulate.a = move_toward(_bars[i].modulate.a, 1.0, dt * 2.0)
+	if s.has("waits"):
+		if _waits(s.waits, dt):
+			_next()
+		return
 	var pressed := false
 	if _t > 0.4:
 		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
@@ -1059,6 +1146,12 @@ func _curtain() -> void:
 
 func _close() -> void:
 	_i = d.shots.size() - 1
+	if d.get("goes_on", false): # another scene follows at once: no look at the play in between
+		on = false
+		_clear()
+		over.emit()
+		queue_free()
+		return
 	_ending = 0.0
 
 

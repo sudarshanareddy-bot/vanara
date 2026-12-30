@@ -5,6 +5,9 @@ extends SliceTask
 ## when one is, and rakshasas go for them unless he stands in the way.
 ## waves: [{"at": number of the path point, "guards": [[kind, x, z], ...]}].
 ## If they are struck down, both are back at the last path point reached.
+## stops: [{"at": number of the path point, "by": id of an extra}]: before that point the extra takes over, as long as its
+## leads(this step, dt) says true: whoever is led waits, rides or runs as that says (slice/extras/fallen_beam.gd).
+## child: true: she carries a small one on her arm.
 ## rides: he sits on Angada's shoulders and shoots at whatever comes near.
 
 var who: SliceVanara
@@ -24,7 +27,7 @@ var _twin := "" ## who he is in the story's cast, "" if he is not in it
 
 func first() -> Dictionary:
 	return {"goal": "Bring them home", "name": "Vanara", "look": "runner", "tint": "ffffff", "at": [0, 0], "path": [], "hp": 110.0, "pace": 2.7,
-		"waves": [], "begin": "", "asks": "", "danger": "Rakshasas! Help me!", "thanks": "", "waits": "Wait for me!", "rides": false}
+		"waves": [], "begin": "", "asks": "", "danger": "Rakshasas! Help me!", "thanks": "", "waits": "Wait for me!", "rides": false, "stops": [], "child": false}
 
 
 ## His name within a sentence: "Sampati", but "the old pilgrim".
@@ -52,12 +55,25 @@ func start() -> void:
 	add_child(who)
 	who.setup(d.look if SliceVanara.LOOKS.has(d.look) else "runner", Color(d.tint))
 	who.position = _at(d.at)
+	if d.child:
+		_arm_child()
 	_twin = lv.story.known_as(d.name) if lv.story else ""
 	who.visible = _twin == ""
 	ward = SliceWard.new().setup(d.hp, 0.45)
 	who.add_child(ward)
 	ward.struck.connect(_on_struck)
 	ward.fell.connect(_lost)
+
+
+func _arm_child() -> void:
+	var c := SliceVanara.new()
+	c.set_meta("who", "child")
+	who.add_child(c)
+	c.setup("runner", Color.WHITE)
+	c.scale = Vector3.ONE * 0.62
+	c.position = Vector3(0.20, 0.74, 0.17)
+	c.rotation.y = -1.9
+	c.play_clip("Sit", 0.0)
 
 
 ## Under way, with somebody to look after.
@@ -150,12 +166,17 @@ func tick(dt: float) -> bool:
 	if _far_t > 1.0 and _far_t - dt <= 1.0:
 		lv.hud.say(d.name, d.waits, 2.5, _voice())
 	var help := SliceHelper.of(who, lv, "", ward) if d.get("fights", true) and lv.elapsed > 0.0 else null
-	if help and help.tick(dt): # one who can fight does not hide behind him
+	var led := _led_by()
+	if led and led.has_method("holds_on") and led.holds_on(self, dt): # it has her in its hands, whatever comes
+		ward.mend(dt * 0.04)
+	elif help and help.tick(dt): # one who can fight does not hide behind him
 		pass
 	elif afraid:
 		_shelter(dt)
 	elif far > 14.0:
 		who.play_clip("Idle", 0.3)
+	elif led and led.leads(self, dt):
+		ward.mend(dt * 0.04)
 	else:
 		ward.mend(dt * 0.04)
 		_walk(dt)
@@ -241,6 +262,22 @@ func _arrow(g: SliceDemon) -> void:
 			g.take_hit(30.0, from, 1.2, "", 8.0)
 			SliceFx.burst(lv, to, "ichor", (to - from).normalized(), 0.7)
 		b.queue_free())
+
+
+## The extra that stands between her and the next point of her way, or null.
+func _led_by() -> SliceExtra:
+	for s in d.stops:
+		if int(s.at) == _leg:
+			for x in lv.extras:
+				if x.id == s.by:
+					return x
+	return null
+
+
+## Rakshasas who come because of something an extra did.
+func sends(line: Array) -> void:
+	_all.append_array(_send_wave(line, ward))
+	lv.hud.say(d.name, d.danger, 3.0, _voice())
 
 
 func set_out() -> void:

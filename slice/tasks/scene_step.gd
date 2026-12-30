@@ -3,11 +3,15 @@ extends SliceTask
 ## The step "scene": a great moment that the people of the story play
 ## themselves (slice/theatre/scene.gd). It begins when he comes near.
 
+## plays: names of files in slice/stories/scenes, one straight after the other, instead of cast and shots here. With "quiet"
+## in the level's ending the last of them closes the level in the dark.
+
 var _scene: SliceScene
+var _part := 0
 
 
 func first() -> Dictionary:
-	return {"cast": {}, "shots": [], "at": null, "turn": 0.0}
+	return {"cast": {}, "shots": [], "at": null, "turn": 0.0, "plays": []}
 
 
 func tick(_dt: float) -> bool:
@@ -19,17 +23,34 @@ func tick(_dt: float) -> bool:
 			return false
 		entered = true
 		lv.events._people() # whoever stood here waiting for it goes: he plays in it himself
-		_scene = SliceScene.new()
-		lv.add_child(_scene)
-		_scene.stays_dark = lv.plan.d.ending.get("quiet", false) and lv.plan.d.epilogue.is_empty() and lv.closes_with(self)
-		_scene.over.connect(func() -> void:
-			_scene = null
-			_finish())
-		var what := d.duplicate()
-		if what.at == null:
-			what.at = [d.area[0], d.area[1]]
-		_scene.play(lv, what)
+		_part = 0
+		_begin()
 	return true
+
+
+func _begin() -> void:
+	_scene = SliceScene.new()
+	lv.add_child(_scene)
+	var what := d.duplicate()
+	var last := true
+	if not d.plays.is_empty():
+		var of: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://slice/stories/scenes/%s.json" % d.plays[_part]))
+		what.merge({"cast": of.cast, "shots": of.shots}, true)
+		if of.has("set"):
+			what["set"] = of["set"]
+		last = _part == d.plays.size() - 1
+		what["goes_on"] = not last
+	_scene.stays_dark = last and lv.plan.d.ending.get("quiet", false) and lv.plan.d.epilogue.is_empty() and lv.closes_with(self)
+	_scene.over.connect(func() -> void:
+		_scene = null
+		if last:
+			_finish()
+		else:
+			_part += 1
+			_begin())
+	if what.at == null:
+		what.at = [d.area[0], d.area[1]]
+	_scene.play(lv, what)
 
 
 func reset() -> void:
