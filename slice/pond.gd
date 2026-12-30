@@ -3,49 +3,12 @@ extends Node3D
 ## Still water in the meadow, knee-deep: lotus on it, rushes round it, rings
 ## where Angada wades. The basin itself is dug in world.gd.
 
-const WATER := """
-shader_type spatial;
-render_mode cull_disabled;
-#include "res://slice/mood.gdshaderinc"
-uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
-varying vec3 wp;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-void fragment() {
-	float raw = texture(depth_tex, SCREEN_UV).r;
-	vec4 vp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
-	float deep = clamp((VERTEX.z - vp.z / vp.w) / 0.95, 0.0, 1.0);
-	vec3 n = mix(texture(ripple, wp.xz * 0.12 + TIME * vec2(0.010, 0.006)).rgb, texture(ripple, wp.xz * 0.27 - TIME * vec2(0.008, 0.013)).rgb, 0.5);
-	float sick = blight(wp.xz);
-	float rim = 1.0 - smoothstep(0.02, 0.13, deep);
-	vec3 c = mix(vec3(0.045, 0.085, 0.030), vec3(0.006, 0.030, 0.020), deep);
-	c = drained(c, sick * 0.8, vec3(0.9, 0.9, 1.0));
-	ALBEDO = c + vec3(0.16, 0.18, 0.14) * (rim * 0.35);
-	NORMAL_MAP = n;
-	NORMAL_MAP_DEPTH = 0.35;
-	ROUGHNESS = 0.1;
-	SPECULAR = 0.28;
-	ALPHA = mix(0.35, 0.93, smoothstep(0.0, 0.8, deep));
-}
-"""
-
 var lv: SliceLevel
 
 
 func build(level: SliceLevel) -> void:
 	lv = level
-	var sh := Shader.new()
-	sh.code = WATER
-	var mat := ShaderMaterial.new()
-	mat.shader = sh
-	var t := NoiseTexture2D.new()
-	t.noise = FastNoiseLite.new()
-	t.noise.frequency = 0.012
-	t.noise.fractal_octaves = 3
-	t.seamless = true
-	t.as_normal_map = true
-	t.bump_strength = 5.0
-	mat.set_shader_parameter("ripple", t)
+	var mat := SliceWater.mat("pool.gdshader", "pond")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
 	for i in lv.plan.ponds.size():
