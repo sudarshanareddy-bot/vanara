@@ -10,6 +10,6 @@ void fragment() {
 	float edge = smoothstep(0.55, 0.95, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
 	ALBEDO = vec3(1.0, 0.68, 0.42);
 	float struck = smoothstep(0.42, 0.66, amount);
-	ALBEDO = mix(ALBEDO, vec3(1.0, 0.88, 0.66), struck);
-	ALPHA = max(amount * mix(0.05, 0.9, edge), struck * mix(0.34, 0.55, edge));
+	ALBEDO = mix(ALBEDO, vec3(1.0, 0.82, 0.52), struck);
+	ALPHA = max(amount * mix(0.05, 0.9, edge), struck * mix(0.13, 0.75, edge));
 }

@@ -1940,14 +1940,18 @@ func out_of_net(at: Vector3) -> void:
 	play_action("Leap_Land", 1.2, 0.05)
 
 
+## Garuda's feather turns the poison away, and it is seen to.
+func feather() -> void:
+	SliceBits.of(level).throw("leaf", 12, position + Vector3(0, 1.0, 0), {"spread": 90.0, "speed": [0.8, 2.6], "round": 0.4, "high": 0.6, "fall": 1.2, "drag": 1.6, "life": [0.7, 1.4], "size": [0.12, 0.24], "spin": 0.7,
+		"colours": [Color(1.0, 0.74, 0.22), Color(0.86, 0.46, 0.12), Color(1.0, 0.9, 0.62)]})
+	_wisp(0.15)
+	level.audio.play_at("wind", position, -6.0, 1.5)
+
+
 ## A poisoned dart: slow, but a salve or the balm ends it.
 func sting(much: float) -> void:
 	if level.devotion.has("garuda"):
-		# Garuda's feather: it is seen to work
-		SliceBits.of(level).throw("leaf", 12, position + Vector3(0, 1.0, 0), {"spread": 90.0, "speed": [0.8, 2.6], "round": 0.4, "high": 0.6, "fall": 1.2, "drag": 1.6, "life": [0.7, 1.4], "size": [0.12, 0.24], "spin": 0.7,
-			"colours": [Color(1.0, 0.74, 0.22), Color(0.86, 0.46, 0.12), Color(1.0, 0.9, 0.62)]})
-		_wisp(0.15)
-		level.audio.play_at("wind", position, -6.0, 1.5)
+		feather()
 		return
 	if poison <= 0.0:
 		level.hud.toast("Poison! Banyan balm or a salve stops it  [s_heal]")

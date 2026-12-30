@@ -236,7 +236,7 @@ func _mark() -> void:
 		_band = what
 		_gold = gold
 		trail_colour = BANDS[what][0]
-		_ribbon.material_override = SliceGoldArc.paint(BANDS[what][1])
+		_ribbon.material_override = SliceGoldArc.paint(BANDS[what][1], trail_colour)
 	var a: Vector3
 	var b: Vector3
 	if trail_limb:

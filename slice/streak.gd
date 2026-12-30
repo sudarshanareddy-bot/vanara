@@ -8,7 +8,11 @@ extends MeshInstance3D
 const FADE := 0.18
 
 var on := false
-var colour := Color(1.0, 0.86, 0.66)
+var colour := Color(1.1, 0.86, 0.6):
+	set(c):
+		if c != colour:
+			colour = c
+			material_override = paint(c)
 var from := 0.0
 var to := 1.0
 var _of: Node3D
@@ -41,7 +45,7 @@ func _init() -> void:
 	top_level = true
 	cast_shadow = SHADOW_CASTING_SETTING_OFF
 	extra_cull_margin = 1000.0
-	material_override = paint()
+	material_override = paint(colour)
 
 
 ## Each boss his own colour, all of them hot or sick: never Angada's gold.
@@ -59,8 +63,8 @@ static func of_boss(plan: Dictionary) -> Color:
 
 
 ## What every streak is made of: slice/gold_arc.gd, with little light in its heart.
-static func paint() -> ShaderMaterial:
-	return SliceGoldArc.paint(0.45)
+static func paint(tint := DANGER) -> ShaderMaterial:
+	return SliceGoldArc.paint(0.25, tint)
 
 
 ## Wisps of air behind somebody who darts away: three thin lines for as long as they are `on`.

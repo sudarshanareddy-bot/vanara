@@ -151,6 +151,37 @@ func _mace() -> void:
 				await _wait(1.5)
 
 
+
+## The small ones: a dodge, a double jump, an arrow, the rally cry, Garuda's feather.
+func _extras() -> void:
+	await _spot()
+	await _wait(0.3)
+	var way := Vector3(1, 0, 0)
+	for d in [way, -way]:
+		print("frame %d: dodge" % n)
+		await _press("s_dodge", 2, d)
+		await _wait(0.9)
+	print("frame %d: jump" % n)
+	await _press("s_jump", 2)
+	await _wait(0.25)
+	await _press("s_jump", 2)
+	await _wait(1.0)
+	_foe(h.position + Vector3(4, 0, 4))
+	h.arrows = 9
+	h.equip("bow")
+	print("frame %d: arrow" % n)
+	await _press("s_attack", 2)
+	await _wait(1.2)
+	print("frame %d: rally" % n)
+	h.equip("gada")
+	lv.allies.rally()
+	SliceBlaze.at(lv, h.position, 2.0) # also when nobody is with him here
+	await _wait(0.7)
+	print("frame %d: feather" % n)
+	h.feather()
+	await _wait(0.9)
+
+
 ## One warrior strikes, Angada turns it aside and finishes him.
 func _parry() -> void:
 	await _spot()
