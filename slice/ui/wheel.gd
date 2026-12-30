@@ -28,7 +28,7 @@ func button() -> String:
 
 
 func pressed() -> bool:
-	return Input.is_action_just_pressed(button())
+	return Input.is_action_just_pressed(button()) and not hud.level.gifts.aiming()
 
 
 func items() -> Array:

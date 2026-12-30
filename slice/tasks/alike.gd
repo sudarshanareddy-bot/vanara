@@ -156,6 +156,11 @@ func _burst(f: Dictionary) -> void:
 		f.node.queue_free()
 
 
+## All of them: which one is real, he has to see for himself.
+func gift_spots(what: String) -> Array:
+	return _figs.map(func(f): return f.at) if what in ["surya", "indra"] else []
+
+
 func gifted(what: String, from: Vector3, dir: Vector3, reach: float) -> void:
 	if not what in ["surya", "indra"]:
 		return

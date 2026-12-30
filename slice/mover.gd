@@ -724,7 +724,7 @@ func _on_hoist(h: float) -> void:
 func _fly(h: float, stick: Vector3) -> void:
 	up = Vector3.UP
 	var low := maxf(world.height(pos.x, pos.z), SliceWorld.WATER) + 1.2
-	var rise := 7.5 if Input.is_action_pressed("s_jump") else -7.5 if Input.is_action_pressed("s_crouch") else 0.0
+	var rise := 7.5 if Input.is_action_pressed("s_jump") else -7.5 if Input.is_action_pressed("s_crouch") or Input.is_action_pressed("s_dodge") else 0.0
 	vel = vel.lerp(stick * 12.0 + Vector3(0, rise, 0), clampf(h * 3.0, 0, 1))
 	var to := pos + vel * h
 	var hit := world.collide(to, GIRTH)

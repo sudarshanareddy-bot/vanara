@@ -282,6 +282,8 @@ func ground(at: Array) -> Vector3:
 func aim_point() -> Vector3:
 	if using_pad or cam == null or not is_inside_tree():
 		var rs := Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down")
+		if gifts.pad and gifts.pad.pointing():
+			return gifts.pad.at()
 		if mark.on():
 			return mark.foe.global_position
 		if rs.length() > 0.3:
@@ -2684,8 +2686,12 @@ func snap_camera() -> void:
 	views.snap()
 
 
-func kick(amount: float) -> void:
-	SliceKeys.buzz(minf(amount * 1.4, 0.7), minf(amount * 1.8, 0.9), clampf(0.08 + amount * 0.35, 0.08, 0.35))
+## The picture shakes, and the hands feel it: `feel` is a pattern of SliceKeys.FEEL, "" for none.
+func kick(amount: float, feel := "quake") -> void:
+	if feel == "quake" and amount >= 0.1: # the many small tremors are for the eye only
+		SliceKeys.feel("quake", clampf(amount * 1.6, 0.25, 1.0))
+	elif feel != "" and feel != "quake":
+		SliceKeys.feel(feel)
 	if not shake_enabled:
 		return
 	_kick += Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)).normalized() * amount
@@ -3065,7 +3071,7 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		noise(h.global_position, SliceSenses.FIGHT)
 		var big: bool = c.dmg >= 28.0
 		hitstop(0.19 if killed and hard else 0.15 if hard else 0.11 if killed else 0.075)
-		kick(0.42 if big else 0.32 if hard else 0.14)
+		kick(0.42 if big else 0.32 if hard else 0.14, "finish" if killed and hard else "heavy" if big or hard else "light")
 		if hard:
 			_shock(h, c, center)
 	if slam and h.mover.grounded(): # the ground feels it, whoever is there

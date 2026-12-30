@@ -151,7 +151,7 @@ func tick(dt: float) -> bool:
 	if h.mover.state != "fly":
 		h.mover._go("fly")
 	SliceGifts.flap(_wings, lv.elapsed, 0.6)
-	lv.tip = "[s_jump]  Climb      [s_crouch]  Sink" + ("      [s_attack]  Strike" if not d.foe.is_empty() else "")
+	lv.tip = "[s_jump]  Climb      %s  Sink" % ("[s_dodge]" if SliceKeys.pad else "[s_crouch]") + ("      [s_attack]  Strike" if not d.foe.is_empty() else "")
 	_shoot(dt)
 	if d.foe.is_empty():
 		if h.position.distance_to(_rings[at].position + Vector3(0, -1.0, 0)) < 3.2:

@@ -74,12 +74,83 @@ func clear() -> void:
 
 # ------------------------------------------------------------------ the button and the mouse
 func aiming() -> bool:
-	return aim.on or _click
+	return aim.on or _click or pad.on or _after
+
+
+func span() -> float:
+	return 0.0 if now() == "garuda" or now() == "ashvins" and is_instance_valid(twin) else REACH.get(now(), 0.0)
+
+
+func _ready_to(_h: SliceHero) -> bool:
+	return not silent
+
+
+## Over a broken bridge there is no time to aim: the wind carries him.
+func _over_bridge(h: SliceHero) -> bool:
+	return now() == "vayu" and not silent and h.mover.state == "air" and lv.missions.any(func(m): return m is SliceSpan and m.above(h.position))
+
+
+func _show_aim() -> void:
+	choose_aim()
+
+
+func _hide_aim() -> void:
+	stop_aim()
+
+
+func _pad_buttons(h: SliceHero, dt: float) -> void:
+	if not pad.on and Input.is_action_just_pressed("s_gift") and _over_bridge(h):
+		super.use(h)
+		return
+	if pad.on and aim.on:
+		if now() == "vishvakarma":
+			var step := int(Input.is_action_just_pressed("s_pick_up")) - int(Input.is_action_just_pressed("s_pick_down"))
+			if step != 0:
+				height = clampi(height + step, 0, HEIGHTS.size() - 1)
+				lv.audio.play("click", -10.0)
+		elif now() == "agni": # held attack: his own weapon burns
+			if Input.is_action_just_pressed("s_attack"):
+				_press = 0.0
+			if _press >= 0.0:
+				if Input.is_action_pressed("s_attack"):
+					pad.move(dt / maxf(Engine.time_scale, 0.01))
+					_press += dt / maxf(Engine.time_scale, 0.01)
+					if _press > 0.35:
+						_click = true
+						_pad_stop()
+						_kindle(h)
+				else:
+					_pad_cast(h)
+				return
+	super._pad_buttons(h, dt)
+
+
+## Where it goes when he does not aim. A stone goes one step farther when one of his stands there already.
+func _quick_spot(h: SliceHero) -> Vector3:
+	var p := pad.best(now(), 8.0 if now() == "vishvakarma" else span())
+	var ahead := (p - h.position) * Vector3(1, 0, 1)
+	if p == SlicePadAim.NEVER:
+		ahead = h.forward() * (2.4 if now() == "vishvakarma" else 3.0 if now() == "ashvins" else minf(span() * 0.5, 5.0))
+		p = h.position + ahead
+	elif now() == "ashvins" and pad.what in ["foe", "marked"]: # beside him, not in him
+		p -= ahead.normalized() * minf(1.8, ahead.length() * 0.5)
+	if now() == "vishvakarma":
+		while ahead.length() < REACH.vishvakarma - SIDE and stones().any(func(m): return Vector2(h.position.x + ahead.x, h.position.z + ahead.z).distance_to(m.box.c) < SIDE * 0.95):
+			ahead += ahead.normalized() * 0.5
+			p = h.position + ahead
+	return p
 
 
 func buttons(h: SliceHero, dt: float) -> void:
 	if have.is_empty():
 		return
+	if SliceKeys.pad:
+		if aim.on and not pad.on: # he took up the pad while the mouse was aiming
+			stop_aim()
+		_pad_buttons(h, dt)
+		return
+	if pad.on:
+		_pad_stop()
 	if aim.on:
 		_aim_buttons(h, dt)
 		return
@@ -87,8 +158,8 @@ func buttons(h: SliceHero, dt: float) -> void:
 		return
 	if now() == "garuda" or now() == "ashvins" and is_instance_valid(twin):
 		use(h) # at once: up into the air, or change places
-	elif now() == "vayu" and not silent and h.mover.state == "air" and lv.missions.any(func(m): return m is SliceSpan and m.above(h.position)):
-		super.use(h) # over a broken bridge there is no time to aim: the wind carries him
+	elif _over_bridge(h):
+		super.use(h)
 	elif silent:
 		lv.hud.toast("The gods are silent")
 	else:
@@ -102,8 +173,6 @@ func choose_aim() -> void:
 	aim.colour(c)
 	_press = -1.0
 	lv.audio.play("click", -4.0)
-	if now() == "vishvakarma":
-		lv.tip = "Mouse wheel: how high"
 
 
 func stop_aim() -> void:
@@ -186,6 +255,7 @@ func _cast(h: SliceHero) -> void:
 		h.facing = atan2(aim.dir.x, aim.dir.z)
 		h.play_action("Spell_Simple_Shoot", 1.7, 0.08)
 	SliceGodFx.sign_of(h, id, col(id))
+	SliceKeys.feel(id if SliceKeys.FEEL.has(id) else "wave")
 	var prey := aim.prey.duplicate()
 	var loud: bool = call("_cast_" + id, h)
 	for d in prey: # a boss who has something of his own to say about it
@@ -233,6 +303,7 @@ func tick(dt: float) -> void:
 	_tick_star(h)
 	if aim.on:
 		if h.dead or lv.mode != "play" or lv.in_scene() or now() != aim.id:
+			_pad_stop()
 			stop_aim()
 			return
 		_plan(h)
@@ -402,7 +473,7 @@ func _plan_indra(h: SliceHero) -> void:
 	for d in _round(aim.spot, 2.4):
 		if d.position.distance_to(h.position) < REACH.indra + 1.0 and (near == null or d.position.distance_to(aim.spot) < near.position.distance_to(aim.spot)):
 			near = d
-	if near: # he need not point to the finger's breadth
+	if near and not pad.on: # with a mouse he need not point to the finger's breadth; a stick puts it exactly where he says
 		aim.spot = near.position
 	var who := _round(aim.spot, 2.2)
 	_links = []
@@ -595,6 +666,7 @@ func _kindle(h: SliceHero) -> void:
 	burns = 14.0
 	h.play_action("Spell_Simple_Shoot", 1.3, 0.08)
 	SliceGodFx.sign_of(h, "agni", col("agni"))
+	SliceKeys.feel("agni")
 	lv.audio.play_at("ward", h.position, 0.0, 0.7)
 	lv.audio.play_at("bolt", h.position, -4.0, 0.5)
 	if is_instance_valid(_fire_fx):
@@ -866,7 +938,7 @@ func _show_vishvakarma(_h: SliceHero) -> void:
 	_ghost.rotation.y = atan2(aim.dir.x, aim.dir.z)
 	_ghost.scale = _ghost.scale.lerp(Vector3(1, high, 1), 0.35)
 	(_ghost.get_child(0) as MeshInstance3D).material_override.set_shader_parameter("col", col() if aim.ok else Color(0.5, 0.5, 0.52))
-	lv.tip = "Click: take it back" if not _take_back.is_empty() else "Mouse wheel: %s   (%d of %d stones)" % [["low", "middle", "high"][height], mini(stones().size(), STONES), STONES]
+	lv.tip = ("[s_attack]  Take it back" if not SliceKeys.pad else "Let go of [s_gift]:  take it back") if not _take_back.is_empty() else "%s  %s   (%d of %d stones)" % ["[wheel]" if not SliceKeys.pad else "[s_pick_up] [s_pick_down]", ["Low", "Middle", "High"][height], mini(stones().size(), STONES), STONES]
 
 
 func _hide_ghost() -> void:

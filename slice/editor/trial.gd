@@ -160,7 +160,7 @@ func choose(i: int) -> void:
 		return
 	lv.gifts.at = lv.gifts.have.find(id)
 	lv.audio.play("click", -6.0)
-	lv.hud.toast(SliceGifts.title(id) + ".  " + SlicePlayground.DOES[id])
+	lv.hud.toast(SliceGifts.title(id) + ".  " + SlicePlayground.does(id))
 
 
 func _process(_dt: float) -> void:
@@ -206,4 +206,4 @@ func _draw_row() -> void:
 		_row.draw_circle(at, 21.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
 		_row.draw_texture_rect(lv.hud._god_sign(id), Rect2(at - Vector2(15, 15), Vector2(30, 30)), false, Color(c.lightened(0.25), 1.0 if on else 0.6))
 		_row.draw_arc(at, 21.0, 0, TAU, 40, c if on else Color(SliceUi.IVORY, 0.25), 4.0 if on else 1.5, true)
-		SliceUi.draw_line(_row, at + Vector2(28, 0), str(i + 1) + ("   [s_gift]  Aim, then click" if on else ""), f, 18, SliceUi.IVORY if on else Color(SliceUi.IVORY, 0.75), 5)
+		SliceUi.draw_line(_row, at + Vector2(28, 0), ("" if SliceKeys.pad else str(i + 1)) + ("   [s_gift]  " + ("Hold: aim" if SliceKeys.pad else "Aim, then click") if on else ""), f, 18, SliceUi.IVORY if on else Color(SliceUi.IVORY, 0.75), 5)

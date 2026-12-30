@@ -26,6 +26,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _powers()
 	await _crouched()
 	await _bags()
+	await _leaks()
 	await _pages()
 	_shiver()
 
@@ -79,7 +80,7 @@ func _calm(secs := 1.6) -> void:
 
 
 func _layout() -> void:
-	var want := {"s_attack": "RB", "s_heavy": "RT", "s_dodge": "B", "s_jump": "A", "s_interact": "Y", "s_heal": "X", "s_crouch": "L3", "s_power": "D-pad up", "s_gift": "D-pad right", "s_shield": "D-pad left", "s_ally": "D-pad down", "s_hang": "LT", "s_wheel": "LB", "s_bag": "R3", "s_map": "View", "s_pause": "Menu", "s_call": "crouched, D-pad down", "s_trap": "crouched, D-pad left"}
+	var want := {"s_attack": "RB", "s_heavy": "RT", "s_dodge": "B", "s_jump": "A", "s_interact": "Y", "s_heal": "X", "s_crouch": "L3", "s_power": "D-pad up", "s_gift": "LT", "s_shield": "D-pad left", "s_ally": "D-pad down", "s_hang": "L3", "s_lock": "R3", "s_wheel": "D-pad right", "s_bag": "View", "s_map": "View", "s_pause": "Menu", "s_call": "crouched, D-pad down", "s_trap": "crouched, D-pad left"}
 	SliceKeys.style = "xbox"
 	for a in want:
 		t._check(SliceKeys.words(a, true) == want[a], "%s is on %s (%s)" % [SliceKeys.title(a), want[a], SliceKeys.words(a, true)])
@@ -120,14 +121,14 @@ func _striking() -> void:
 	await _lean(JOY_AXIS_TRIGGER_RIGHT, 0.0)
 	await _calm(2.4)
 	var was := h.weapon
-	await _button(JOY_BUTTON_LEFT_SHOULDER)
+	await _button(R)
 	await t._frames(4)
-	t._check(h.weapon != was, "a tap of LB takes the next weapon (%s, %s)" % [was, h.weapon])
-	await _hold(JOY_BUTTON_LEFT_SHOULDER, true)
+	t._check(h.weapon != was, "a tap of D-pad right takes the next weapon (%s, %s)" % [was, h.weapon])
+	await _hold(R, true)
 	await t._frames(16)
-	t._check(main.hud.wheel.open, "LB held opens the wheel")
+	t._check(main.hud.wheel.open, "D-pad right held opens the wheel")
 	await _lean(JOY_AXIS_LEFT_Y, -1.0)
-	await _hold(JOY_BUTTON_LEFT_SHOULDER, false)
+	await _hold(R, false)
 	await _calm(0.3)
 	t._check(not main.hud.wheel.open and h.weapon == SliceMoves.ORDER[0], "the stick chooses in it (%s)" % h.weapon)
 	h.equip("gada")
@@ -141,8 +142,10 @@ func _aiming() -> void:
 	var a := _dummy(h.position + way * 6.0)
 	var b := _dummy(h.position + way * 6.0 + way.cross(Vector3.UP) * 5.0)
 	await t._frames(4)
-	await _lean(JOY_AXIS_TRIGGER_LEFT, 1.0)
-	t._check(lv.mark.foe == a, "LT with no bough near marks the foe he faces")
+	await _button(JOY_BUTTON_RIGHT_STICK)
+	t._check(lv.mark.foe == a, "R3 marks the foe he faces")
+	await t._frames(40)
+	t._check(lv.mark.foe == a, "and he stays marked with no button held")
 	var to := ((b.position - a.position) * Vector3(1, 0, 1)).normalized()
 	var stick := Vector2(to.dot(Vector3(-1, 0, 1).normalized()), -to.dot(Vector3(1, 0, 1).normalized()))
 	await _lean(JOY_AXIS_RIGHT_X, stick.x)
@@ -153,9 +156,9 @@ func _aiming() -> void:
 	await _lean(JOY_AXIS_RIGHT_Y, 0.0)
 	await _button(JOY_BUTTON_RIGHT_SHOULDER)
 	t._check(h.aim.angle_to((b.position - h.position) * Vector3(1, 0, 1)) < 0.2, "and blows go to the one he marked")
-	await _lean(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	await _button(JOY_BUTTON_RIGHT_STICK)
 	await t._frames(4)
-	t._check(not lv.mark.on(), "letting go lets go of him")
+	t._check(not lv.mark.on(), "R3 again lets go of him")
 	lv.demons.clear()
 	a.queue_free()
 	b.queue_free()
@@ -181,8 +184,9 @@ func _powers() -> void:
 	lv.gifts.have = ["vayu"]
 	lv.gifts.wait.clear()
 	await _calm(0.6)
-	await _button(R)
-	t._check(lv.gifts.wait.get("vayu", 0.0) > 0.0, "D-pad right uses the gift of a god")
+	await _lean(JOY_AXIS_TRIGGER_LEFT, 1.0)
+	await _lean(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	t._check(lv.gifts.wait.get("vayu", 0.0) > 0.0, "a tap of LT uses the gift of a god")
 	lv.gifts.have = []
 	await _calm()
 
@@ -217,8 +221,13 @@ func _bags() -> void:
 	await t._frames(20)
 	t._check(main.hud.cures.open or lv.bag.cures().size() < 2, "X held opens the choice")
 	await _hold(JOY_BUTTON_X, false)
-	for q in [[JOY_BUTTON_RIGHT_STICK, "satchel"], [JOY_BUTTON_BACK, "map"], [JOY_BUTTON_START, "pause"]]:
-		await _button(q[0])
+	for q in [[JOY_BUTTON_BACK, "satchel"], [JOY_BUTTON_BACK, "map"], [JOY_BUTTON_START, "pause"]]:
+		if q[1] == "satchel":
+			await _hold(q[0], true)
+			await t._frames(24)
+			await _hold(q[0], false)
+		else:
+			await _button(q[0])
 		await t._frames(6)
 		t._check(main.paused and main.menu.page == q[1], "%s opens the %s (%s)" % [SliceKeys.button_words("b:%d" % q[0]), q[1], main.menu.page])
 		await _button(JOY_BUTTON_B)
@@ -280,10 +289,64 @@ func _pages() -> void:
 	_alone()
 
 
+## Resume with A must not make him jump; a stick or a tree changes what L3 does; a knock against the desk is no mouse.
+func _leaks() -> void:
+	await _calm()
+	await _button(JOY_BUTTON_START)
+	await t._frames(8)
+	var high := h.position.y
+	await _button(JOY_BUTTON_A)
+	await t._frames(12)
+	t._check(not main.paused and h.mover.state == "ground" and h.position.y - high < 0.2, "Resume with A goes on without a jump")
+	await _calm(0.4)
+	var m := InputEventMouseMotion.new()
+	m.relative = Vector2(9, 4)
+	Input.parse_input_event(m)
+	await t._frames(3)
+	t._check(SliceKeys.pad, "a small knock of the mouse does not take the pad away")
+	for i in 12:
+		var e := InputEventMouseMotion.new()
+		e.relative = Vector2(9, 4)
+		Input.parse_input_event(e)
+		await t._frames(1)
+	t._check(not SliceKeys.pad, "a real movement gives him the mouse")
+	await _button(JOY_BUTTON_X)
+	t._check(SliceKeys.pad, "and a button the pad again")
+	await _hold(JOY_BUTTON_A, true)
+	await _hold(JOY_BUTTON_A, false)
+	await _button(JOY_BUTTON_LEFT_STICK)
+	t._check(not h.crouching, "L3 in the air does not crouch")
+	await _calm()
+
+
 func _shiver() -> void:
-	SliceKeys.vibrates = false
-	SliceKeys.buzz(1, 1, 0.1) # nothing connected here: only that it does no harm
-	SliceKeys.vibrates = true
-	SliceKeys.buzz(1, 1, 0.1)
+	var was := SliceKeys.strength
+	SliceKeys.pad = true
 	SliceKeys.still()
-	t._check(main.settings.has("vibration"), "the shiver has its own switch")
+	SliceKeys._worn = 0.0
+	SliceKeys.felt.clear()
+	SliceKeys.strength = 0.0
+	SliceKeys.feel("parry")
+	t._check(SliceKeys.felt.is_empty(), "with vibration off nothing is felt")
+	SliceKeys.strength = 0.75
+	SliceKeys.feel("light")
+	SliceKeys.feel("parry")
+	SliceKeys.feel("light")
+	t._check(SliceKeys.felt == ["light", "parry"], "a parry breaks off a light blow, never the other way (%s)" % [SliceKeys.felt])
+	SliceKeys.still()
+	SliceKeys._weight = 0
+	SliceKeys.felt.clear()
+	for i in 60:
+		SliceKeys._beat_end = 0
+		SliceKeys._beats.clear()
+		SliceKeys.feel("light")
+	t._check(SliceKeys.felt.size() < 25, "many blows at once do not become a hum (%d of 60)" % SliceKeys.felt.size())
+	for q in SliceKeys.FEEL:
+		var secs := 0.0
+		for b in SliceKeys.FEEL[q].slice(1):
+			secs += b[2]
+		if secs > 0.45:
+			t._check(false, "%s is short (%.2f s)" % [q, secs])
+	SliceKeys.still()
+	SliceKeys.strength = was
+	t._check(main.settings.has("vibration"), "the shiver has its own setting")
