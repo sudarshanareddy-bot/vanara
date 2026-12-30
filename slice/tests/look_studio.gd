@@ -1,0 +1,222 @@
+extends Node3D
+## A small made-up place to judge water, stone and buildings in seconds, without building a level.
+##   godot --rendering-driver vulkan --fixed-fps 30 res://slice/tests/look_studio.tscn -- show=water [shots=play,low] [size=960x540]
+## Saved as shots/studio/<show>_<shot>.jpg. A man-sized post stands in every picture.
+
+const EYES := { # eye, target
+	"water": {"play": [Vector3(-5, 9.5, 14.0), Vector3(0, 0.6, 5.5)], "fall": [Vector3(-3.5, 3.0, 11.0), Vector3(0, 4.0, 0)], "low": [Vector3(-6, 2.0, 21.0), Vector3(2, 1.5, 4)], "bowls": [Vector3(-13, 6.5, 13.0), Vector3(-9, 0.5, 6.5)]},
+	"hall": {"play": [Vector3(-9, 11, -13), Vector3(0, 2.5, 0)], "near": [Vector3(-3.5, 2.2, -9), Vector3(-1, 3.2, -4)], "wall": [Vector3(9.5, 3.4, -8.5), Vector3(12, 2.0, -2)], "side": [Vector3(0, 4.5, -21), Vector3(2, 3.6, 0)]},
+	"pieces": {"play": [Vector3(0, 9, -13), Vector3(0, 0.8, 1)], "near": [Vector3(-6.5, 3.2, -8), Vector3(-4, 1.2, -1.5)], "right": [Vector3(5.0, 3.5, -9), Vector3(6, 1.3, 0)], "blocks": [Vector3(4, 6, 1), Vector3(-1, 1.5, 11)]},
+}
+var rock: ShaderMaterial
+var noise := FastNoiseLite.new()
+
+
+func _ready() -> void:
+	RenderingServer.render_loop_enabled = false # needs --fixed-fps
+	var show := "water"
+	var shots := PackedStringArray()
+	var size := Vector2i(960, 540)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("show="):
+			show = a.substr(5)
+		if a.begins_with("shots="):
+			shots = a.substr(6).split(",")
+		if a.begins_with("size="):
+			size = Vector2i(int(a.substr(5).split("x")[0]), int(a.substr(5).split("x")[1]))
+	get_window().size = size
+	DirAccess.make_dir_recursive_absolute("res://shots/studio")
+	_sky()
+	rock = ShaderMaterial.new()
+	rock.shader = load("res://slice/granite.gdshader")
+	SliceBoulders.dress(rock)
+	var t := NoiseTexture2D.new()
+	t.noise = FastNoiseLite.new()
+	t.noise.frequency = 0.02
+	t.noise.fractal_octaves = 4
+	t.seamless = true
+	t.generate_mipmaps = true
+	rock.set_shader_parameter("mask", t)
+	await t.changed
+	for i in 5:
+		RenderingServer.global_shader_parameter_add("blight_%d" % i, RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, 0, 0, -9))
+	RenderingServer.global_shader_parameter_add("weather", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, 0, 1, 0))
+	RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
+	RenderingServer.global_shader_parameter_set("weather", Vector4(1.0 if "rain" in OS.get_cmdline_user_args() else 0.0, 1.0 if "rain" in OS.get_cmdline_user_args() else 0.0, 1, 0))
+	call("_" + show)
+	var cam := Camera3D.new()
+	cam.fov = 45
+	add_child(cam)
+	cam.make_current()
+	var eyes: Dictionary = EYES.get(show, {})
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("eye="):
+			var f := a.substr(4).split_floats(",")
+			eyes = {"eye": [Vector3(f[0], f[1], f[2]), Vector3(f[3], f[4], f[5])]}
+			shots = []
+	for k in eyes:
+		if not shots.is_empty() and not k in shots:
+			continue
+		cam.look_at_from_position(eyes[k][0], eyes[k][1])
+		for i in 2:
+			await get_tree().process_frame
+		RenderingServer.render_loop_enabled = true
+		for i in 3:
+			await RenderingServer.frame_post_draw
+		RenderingServer.render_loop_enabled = false
+		get_viewport().get_texture().get_image().save_jpg("res://shots/studio/%s_%s.jpg" % [show, k], 0.92)
+		print("shot ", k, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	get_tree().quit()
+
+
+func _sky() -> void:
+	var env := Environment.new()
+	env.sky = Sky.new()
+	env.sky.sky_material = PanoramaSkyMaterial.new()
+	env.sky.sky_material.panorama = load("res://slice/assets/env/sky/kloofendal_48d_partly_cloudy_puresky_2k.hdr")
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.75
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 0.95
+	env.glow_enabled = true
+	env.glow_intensity = 0.6
+	env.glow_hdr_threshold = 1.2
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.08
+	env.adjustment_saturation = 1.14
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.light_color = Color(1.0, 0.9, 0.76)
+	sun.light_energy = 2.1
+	sun.rotation_degrees = Vector3(-50, 35 if "show=water" in OS.get_cmdline_user_args() else 215, 0)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 60.0
+	add_child(sun)
+
+
+## Land from a function of x and z.
+func _land(high: Callable, half: float, m: Material) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(0)
+	var n := int(half / 0.25)
+	for j in range(-n, n + 1):
+		for i in range(-n, n + 1):
+			st.add_vertex(Vector3(i * 0.25, high.call(i * 0.25, j * 0.25), j * 0.25))
+	var w := 2 * n + 1
+	for j in 2 * n:
+		for i in 2 * n:
+			var k := j * w + i
+			for q in [k, k + 1, k + w, k + 1, k + w + 1, k + w]:
+				st.add_index(q)
+	st.generate_normals()
+	SliceWater._show(self, st.commit(), m).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+func _man(at: Vector3) -> void:
+	var c := CapsuleMesh.new()
+	c.radius = 0.28
+	c.height = 1.8
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.6, 0.12, 0.05)
+	SliceWater._show(self, c, m, at + Vector3(0, 0.9, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+func _height(x: float, z: float) -> float:
+	var y := 9.0 * smoothstep(1.4, -1.0, z + 1.4 * noise.get_noise_2d(x * 9.0, 3.0)) # the cliff
+	y += 0.7 * noise.get_noise_2d(x * 14.0, z * 14.0) * smoothstep(0.0, 3.0, z + 4.0) + 1.2 * noise.get_noise_3d(x * 7.0, y * 12.0, z * 7.0)
+	var bed := absf(x + 1.2 * sin(z * 0.35) - 0.4)
+	y -= 0.9 * smoothstep(2.6, 0.9, bed) * smoothstep(0.5, 2.0, z)
+	y -= 2.4 * smoothstep(9.0, 17.0, z + 1.5 * noise.get_noise_2d(x * 5.0, 9.0))
+	return y
+
+
+func _water() -> void:
+	_land(_height, 24.0, rock)
+	var river := PlaneMesh.new()
+	river.size = Vector2(60, 60)
+	SliceWater._show(self, river, SliceWater.mat("river.gdshader", "river"), Vector3(0, -0.95, 32))
+	var f := SliceWater.fall(Vector3(0, 8.9, 1.0), Vector3(0, 0, 1), 9.3, 3.2)
+	add_child(f)
+	var pts := PackedVector3Array()
+	for i in 40:
+		var z := 1.8 + i * 0.3
+		var x := 0.4 - 1.2 * sin(z * 0.35)
+		pts.append(Vector3(x, minf(_height(x, z) + 0.42, INF if i == 0 else pts[i - 1].y - 0.005), z))
+	var m := SliceWater.mat("stream.gdshader", "spring")
+	m.set_shader_parameter("long", SliceWater.length(pts))
+	SliceWater._show(self, SliceWater.stream(pts, 3.4, 0.0), m)
+	for q in [[Vector3(-7, 0, 5), 4.0, 1.0], [Vector3(-11.5, 0, 8), 3.2, 0.45]]:
+		var b := SliceWater.bowl(q[1], rock, int(q[1] * 10))
+		b.position = q[0] + Vector3(0, _height(q[0].x, q[0].z), 0)
+		b.level = q[2]
+		add_child(b)
+	_man(Vector3(3.5, _height(3.5, 6), 6))
+	_man(Vector3(-9, _height(-9, 5), 5))
+
+
+func _hall() -> void:
+	_land(func(x: float, z: float) -> float: return 0.1 * noise.get_noise_2d(x * 9.0, z * 9.0), 24.0, rock)
+	_ornate("pillared_hall", Vector3.ZERO, {"bays": [3, 2]})
+	_ornate("carved_wall", Vector3(12, 0, -2), {"long": 8.0})
+	_ornate("carved_wall", Vector3(12, 0, 6), {"stone": "lanka", "long": 8.0})
+	_ornate("carved_wall", Vector3(20, 0, -2), {"stone": "red", "long": 6.0})
+	_man(Vector3(-3.6, 0, -6))
+	_man(Vector3(10, 0, -4.2))
+
+
+func _ornate(kind: String, at: Vector3, more := {}) -> void:
+	var t0 := Time.get_ticks_msec()
+	var c := SliceOrnate.cut(kind, more)
+	var n := SliceWater._show(self, c.mesh(), SliceOrnate.stone(more.get("stone", SliceOrnate.KINDS[kind].stone)), at)
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	print("cut ", kind, " triangles ", c.pos.size() / 3, " in ", Time.get_ticks_msec() - t0, " ms")
+
+
+func _pieces() -> void:
+	_land(func(x: float, z: float) -> float: return 0.05 * noise.get_noise_2d(x * 9.0, z * 9.0), 24.0, rock)
+	var n := func(x: float, z: float) -> Node3D:
+		var q := Node3D.new()
+		q.position = Vector3(x, 0, z)
+		add_child(q)
+		return q
+	var P := SliceOrnatePieces
+	var a: Node3D = n.call(-9, 0)
+	P.put(a, "plate_rim", "sandstone", null)
+	P.put(a, "plate", "bronze", null, Vector3(0, 0.12, 0))
+	a = n.call(-6, 0)
+	P.put(a, "lever_foot", "sandstone", null)
+	P.put(a, "lever_arm", "bronze", null, Vector3(0, 0.45, 0)).rotation.x = -0.6
+	a = n.call(-3.4, 0)
+	P.put(a, "mirror_foot", "sandstone", null)
+	P.put(a, "mirror_stem", "bronze", null)
+	P.put(a, "mirror_frame", "bronze", null, Vector3(0, 1.75, 0)).rotation.y = PI + 0.4
+	a = n.call(-0.6, 0)
+	P.put(a, "sun_foot", "sandstone", null)
+	P.put(a, "sun_claws", "bronze", null)
+	a = n.call(1.8, 0)
+	P.put(a, "bolt_foot", "sandstone", null)
+	P.put(a, "bolt_pillar", "bronze", null)
+	a = n.call(5.2, 0)
+	P.put(a, "basin", "sandstone", null)
+	var w := CylinderMesh.new()
+	w.top_radius = 1.55
+	w.bottom_radius = 1.55
+	w.height = 0.01
+	SliceWater._show(a, w, SliceWater.mat("pool.gdshader", "spring"), Vector3(0, 0.84, 0))
+	for q in [[10.0, 0], [10.0, 6]]:
+		a = n.call(q[0], q[1])
+		for s in [-1.0, 1.0]:
+			P.put(a, "gate_post", "sandstone", null, Vector3(s * 2.35, 0, 0))
+		if q[1] == 0:
+			P.leaf(a, 4.0, null)
+		else:
+			P.great_stone(a, 4.0, null)
+	for q in [[-8, 10, 4.0, 4.0, 1.0, 0.0], [-2, 11, 5.0, 4.0, 3.2, 0.0], [4, 12, 3.0, 3.0, 0.4, 2.2], [-9, 17, 14.0, 2.0, 5.0, 0.0]]:
+		P.block(n.call(q[0], q[1]), {"wide": q[2], "deep": q[3], "high": q[4], "up": q[5]}, q[5] - (0.6 if q[5] == 0.0 else 0.0), null)
+	_man(Vector3(3.4, 0, -1.5))
+	_man(Vector3(-5, 0, 9))

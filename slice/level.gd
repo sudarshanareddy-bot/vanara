@@ -1988,80 +1988,7 @@ func _build_water() -> void:
 			if plan.d.land.has("grows"):
 				add_child(SliceCauseway.End.new(self, plan.d.land.grows))
 		return
-	var sh := Shader.new()
-	sh.code = """
-shader_type spatial;
-render_mode cull_disabled;
-uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
-uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
-global uniform vec4 weather;
-global uniform vec3 hero_chest;
-uniform float under_him = 0.0; // how deep the water is where he swims, metres
-uniform vec3 deep_col = vec3(0.008, 0.036, 0.030);
-uniform vec3 shallow_col = vec3(0.045, 0.10, 0.055);
-uniform float silt = 0.0; // a river in flood: brown, and nobody sees the bottom
-varying vec3 wp;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-void fragment() {
-	vec2 flow = vec2(0.05, 0.16) * TIME * (1.0 + 1.6 * silt);
-	vec3 n1 = texture(ripple, wp.xz * 0.07 - flow * 0.35).rgb;
-	vec3 n2 = texture(ripple, wp.xz * 0.17 - flow * 0.8).rgb;
-	float raw = texture(depth_tex, SCREEN_UV).r;
-	vec4 vp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
-	float deep = clamp((VERTEX.z - vp.z / vp.w) / 5.0, 0.0, 1.0);
-	float f = texture(foam, wp.xz * 0.11 - flow * 0.6).r;
-	// long thin streaks where the current runs, froth only along the rocks
-	float streak = texture(foam, vec2(wp.x * 0.21, wp.z * 0.035) - flow * vec2(0.4, 0.5)).r;
-	// a swimmer is no shore: round him the water keeps the colour of its true depth
-	float known = max(deep, clamp(under_him / 4.2, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.8, distance(wp.xz, hero_chest.xz))));
-	float shore = 1.0 - smoothstep(0.0, 0.35, known);
-	float white = smoothstep(0.6, 0.95, f * 0.7 + shore * 0.55) * 0.55 + smoothstep(0.66, 0.9, streak) * smoothstep(0.45, 0.75, f) * 0.12;
-	white *= 1.0 - 0.8 * silt;
-	float eddies = mix(1.0, 0.82 + 0.42 * smoothstep(0.3, 0.75, streak) + 0.4 * (f - 0.5), silt);
-	NORMAL_MAP = mix(n1, n2, 0.5);
-	ALBEDO = mix(mix(shallow_col, deep_col, known) * eddies, mix(vec3(0.42, 0.50, 0.46), vec3(0.5, 0.36, 0.22), silt), white);
-	NORMAL_MAP_DEPTH = 0.55;
-	ROUGHNESS = 0.16 + white * 0.5;
-	SPECULAR = 0.35;
-	if (silt > 0.5) {
-		// a torrent is known by its threads of froth, its dark troughs and the scum it pushes up the banks
-		float metres = deep * 5.0;
-		vec2 run = vec2(wp.x * 0.13, wp.z * 0.045) - flow * vec2(0.2, 0.6);
-		vec2 bend = (n1.xy - 0.5) * 0.10;
-		float a = texture(foam, run + bend).r;
-		float b = texture(foam, run * 2.6 - bend * 1.4 + 0.37).r;
-		float threads = smoothstep(0.972, 0.998, 1.0 - abs(a - 0.5)) * smoothstep(0.50, 0.68, b);
-		float lap = 0.05 + 0.03 * sin(TIME * 1.3 + wp.x * 0.7 + wp.z * 0.5) + (f - 0.5) * 0.16;
-		float scum = (1.0 - smoothstep(lap, lap + 0.07, metres)) * smoothstep(0.30, 0.55, b);
-		float froth = clamp(threads * 0.55 + scum * 0.42, 0.0, 0.7);
-		float swell = smoothstep(0.30, 0.70, a * 0.7 + b * 0.3);
-		// the bright gaps of the clouds, broken by the waves
-		vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wp);
-		vec2 up = (wp.xz * 0.35 - to_eye.xz / max(to_eye.y, 0.2) * 0.9 + (n1.xy + n2.xy - 1.0) * 2.6) * 0.10;
-		float gap = smoothstep(0.45, 0.68, texture(foam, up).r);
-		ALBEDO = mix(mix(deep_col * 0.7, shallow_col * 0.95, swell), mix(vec3(0.40, 0.33, 0.24), vec3(0.23, 0.165, 0.10), scum), froth); // where it stands a hand deep over the grass it is mud, not marble
-		EMISSION = vec3(0.13, 0.125, 0.11) * gap * gap * (0.16 + 0.84 * pow(1.0 - to_eye.y, 1.6)) * (1.0 - froth) * smoothstep(0.05, 0.5, metres) * (1.0 - 0.85 * weather.w);
-		NORMAL_MAP_DEPTH = 0.9;
-		ROUGHNESS = mix(0.12, 0.7, froth);
-		SPECULAR = 0.5;
-	}
-	ALPHA = mix(mix(0.55, 0.84 * smoothstep(0.0, 0.035, deep), silt), 0.97, deep);
-}
-"""
-	var m := ShaderMaterial.new()
-	m.shader = sh
-	for pair in [["ripple", true], ["foam", false]]:
-		var t := NoiseTexture2D.new()
-		t.noise = FastNoiseLite.new()
-		t.noise.frequency = 0.012
-		t.noise.fractal_octaves = 4
-		t.seamless = true
-		t.as_normal_map = pair[1]
-		t.bump_strength = 6.0
-		m.set_shader_parameter(pair[0], t)
-	m.set_shader_parameter("deep_col", Vector3(0.05, 0.027, 0.012) if plan.d.silt else SliceRealm.vec(plan.realm.deep))
-	m.set_shader_parameter("shallow_col", Vector3(0.078, 0.044, 0.02) if plan.d.silt else SliceRealm.vec(plan.realm.shallow))
+	var m := SliceWater.mat("river.gdshader", "flood" if plan.d.silt else "river")
 	m.set_shader_parameter("silt", 1.0 if plan.d.silt else 0.0)
 	var mi := MeshInstance3D.new()
 	mi.name = "Water"
@@ -2548,7 +2475,6 @@ var _pitch_want := 0.0
 
 
 func _tick_camera(dt: float) -> void:
-	water_mat.set_shader_parameter("under_him", maxf(0.0, SliceWorld.WATER - height_at(hero.position.x, hero.position.z)))
 	var focus := hero.global_position + arena.lean() # a boss is kept in the picture
 	# rises quickly when a cliff comes between them, settles back slowly
 	if _turn % 2 == 0 or _pitch_want == 0.0:
