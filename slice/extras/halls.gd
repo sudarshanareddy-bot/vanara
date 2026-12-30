@@ -6,9 +6,11 @@ extends SliceExtra
 ##   pits:  [x, z, half x, half z (0: round), turn, height of its bottom]
 
 const FACE := 2.4 ## a wall on the camera's side: so high at once,
-const LEAN := 1.8 ## and then so much more on each square metre away from it
+const LEAN := 2.4 ## and then so much more on each square metre away from it
 var _safe := Vector3.INF
 var _falling := -1.0
+var _free := false ## this time it costs him nothing
+var _lost := 0.0 ## seconds he has been outside every floor
 var fell := 0 ## how often he fell (the tests count)
 
 
@@ -86,6 +88,10 @@ func rock_holds(_p: Vector3) -> int:
 	return 0 if d.climb else -1
 
 
+func lets(p: Vector3) -> bool:
+	return floor_near(Vector2(p.x, p.z)).x < 2.2
+
+
 func in_pit(p: Vector3) -> bool:
 	return d.pits.any(func(q): return off(q, Vector2(p.x, p.z)) < 0.3 and p.y < floor_near(Vector2(p.x, p.z)).y - 3.0)
 
@@ -99,12 +105,20 @@ func tick(dt: float) -> void:
 			_falling = -1.0
 			m.place(_safe)
 			h.position = _safe
-			h.hp = maxf(h.hp - float(d.costs), 1.0)
+			h.hp = maxf(h.hp - (0.0 if _free else float(d.costs)), 1.0)
+			_free = false
 			lv.snap_camera()
 			lv.hud.fade_to(0.0, 0.35)
 		return
 	if m.state == "ground" and m.floor_kind == "land" and _firm(h.position):
 		_safe = h.position
+	if m.state != "air":
+		_lost = 0.0 if lets(h.position) else _lost + dt
+	if _lost > 0.35 and _safe != Vector3.INF: # up there is no way for him: back to where he stood
+		_lost = 0.0
+		_falling = 0.0
+		_free = true
+		lv.hud.fade_to(1.0, 0.3)
 	if in_pit(h.position) and _safe != Vector3.INF:
 		_falling = 0.0
 		fell += 1

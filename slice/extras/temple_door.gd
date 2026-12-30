@@ -25,7 +25,7 @@ func begin() -> void:
 		return lv.world.add_box(Vector2(c.x, c.z), half, yaw, position.y - 1.0, position.y + y1)
 	for s in [-1.0, 1.0]:
 		add.call(s * (w * 0.5 + 0.55), Vector2(0.55, 0.6), t + 1.6)
-	_boxes = [add.call(0.0, Vector2(w * 0.5, 0.35), t)]
+	_boxes = [add.call(0.0, Vector2(w * 0.5, 0.35), t + 1.6)] # nobody leaps over the lintel
 	if d.falls:
 		_slab = Node3D.new()
 		add_child(_slab)
@@ -72,11 +72,11 @@ func _show() -> void:
 	var k := smoothstep(0.0, 1.0, _k)
 	if _slab:
 		_slab.position.y = -(float(d.tall) + 0.3) * k
-		_boxes[0].y1 = position.y + float(d.tall) * (1.0 - k) - 0.6 * k
+		_boxes[0].y1 = position.y + (float(d.tall) + 1.6) * (1.0 - k) - 0.6 * k
 	else:
 		for l in _leaves:
 			l[0].rotation.y = l[1] * 1.45 * k
-		_boxes[0].y1 = position.y + (float(d.tall) if k < 0.6 else -0.6)
+		_boxes[0].y1 = position.y + (float(d.tall) + 1.6 if k < 0.6 else -0.6)
 
 
 func recall(m: Dictionary) -> void:
@@ -84,3 +84,7 @@ func recall(m: Dictionary) -> void:
 	if on and not d.falls:
 		_k = 1.0
 		_show()
+
+
+func stands_open() -> void:
+	_boxes[0].y1 = _boxes[0].y0

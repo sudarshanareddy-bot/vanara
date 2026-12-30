@@ -115,12 +115,18 @@ func last() -> float:
 
 func tick(dt: float) -> void:
 	waits = ""
+	var lead := along(lv.hero.position)
 	var want := along(lv.hero.position) - LEAD if moving() else 0.0
 	for i in folk.size():
 		var f: Dictionary = folk[i]
 		var here: Vector3 = spot(f.s)
 		var goal := minf(want - i * APART, folk[i - 1].s - APART * 0.85 if i > 0 else INF)
 		var pace: float = LIGHT if _lit(here) else DARK
+		for b in _bars: # he stands on the lotuses or beyond them: they all come over, past him if need be
+			if b.has("row") and lead > b.from + 0.8 and lead < b.to + 14.0 and f.s > b.from - 14.0 and f.s < b.to + 1.0 + (folk.size() - i) * APART:
+				goal = maxf(goal, minf(b.to + 1.0 + (folk.size() - i) * APART, folk[i - 1].s - APART * 0.85 if i > 0 else INF))
+			elif b.has("flag") and lead > b.from - 1.0 and f.s > b.from - 16.0 and f.s < b.from + 0.6 + (folk.size() - i) * APART: # and nobody stays behind in a doorway
+				goal = maxf(goal, minf(b.from + 0.6 + (folk.size() - i) * APART, folk[i - 1].s - APART * 0.85 if i > 0 else INF))
 		if goal - f.s > 9.0 and pace == LIGHT:
 			pace *= 1.35
 		pace = minf(pace, LAME) if f.who == "laghu" else pace
@@ -141,7 +147,7 @@ func tick(dt: float) -> void:
 					var next := row.filter(func(l): return Vector2(on.x - l.position.x, on.z - l.position.z).length() < 1.7)
 					if not next.is_empty() and not next.any(func(l): return l.bears()):
 						goal = f.s
-			elif b.has("stop") and not lv.story.holds(["extra:" + b.stop]) and not (b.has("through") and lv.story.holds(["extra:" + b.through])):
+			elif b.has("stop") and f.s < b.from + 0.5 and not lv.story.holds(["extra:" + b.stop]) and not (b.has("through") and lv.story.holds(["extra:" + b.through])):
 				goal = minf(goal, b.from - i * APART * 0.8)
 				if i == 0 and f.s > b.from - 0.4:
 					waits = "stop"
@@ -173,6 +179,11 @@ func _stand(dt := 0.0) -> void:
 		var narrow: bool = _bars.any(func(b): return b.has("row") and f.s > b.from - 1.0 and f.s < b.to + 1.0)
 		if not narrow:
 			p += side
+		var by := (p - lv.hero.position) * Vector3(1, 0, 1)
+		var past := on.normalized().cross(Vector3.UP)
+		if by.length() < 1.3 and absf(p.y - lv.hero.position.y) < 2.0: # round him, not through him
+			var away: float = past.dot(by)
+			p += past * ((1.0 if away >= 0.0 else -1.0) * sqrt(1.69 - by.length_squared()) * 0.8)
 		p.y = lv.world.floor_at(Vector3(p.x, p.y + 1.2, p.z), 0.0, false).y
 		fig.global_position = Vector3(p.x, lerpf(fig.global_position.y, p.y, 0.4) if dt > 0.0 else p.y, p.z)
 		if f.v > 0.3:

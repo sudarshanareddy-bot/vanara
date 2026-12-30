@@ -30,6 +30,16 @@ func keeps_clear(_x: float, _z: float) -> bool:
 	return false
 
 
+## For the search robot (tests/shut_tests.gd): put what this opens to its open state, for good.
+func stands_open() -> void:
+	pass
+
+
+## May he stay here? If not, the extra itself must bring him back at once (halls.gd: the tops of the rock).
+func lets(_p: Vector3) -> bool:
+	return true
+
+
 ## Can he climb here? 1: yes, whatever else says no (a vine on dead rock). -1: no, it breaks off in his hand. 0: as always.
 func rock_holds(_p: Vector3) -> int:
 	return 0

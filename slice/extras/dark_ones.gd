@@ -212,3 +212,10 @@ func again() -> void:
 	for b in beasts:
 		b.at = b.home
 		b.s = 0.0
+
+
+func stands_open() -> void: # the one on the wall, where it helps him
+	for b in beasts:
+		if b.kind == "wall":
+			b.box.y0 = b.home.y
+			b.box.y1 = b.home.y + 3.4

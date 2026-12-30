@@ -178,3 +178,9 @@ func recall(m: Dictionary) -> void:
 	super.recall(m)
 	if m.get("has", false):
 		give()
+
+
+func stands_open() -> void:
+	for l in lotuses:
+		l.box.y1 = l._top + 0.04
+		l.box.y0 = l._top - 0.4
