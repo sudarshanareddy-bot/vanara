@@ -1,0 +1,746 @@
+{
+	"about": "Written by tools/levels/rework/last_1.py; change it there.",
+	"format": 1,
+	"id": "rw_last_1",
+	"name": "Rama and Ravana",
+	"kicker": "CHAPTER TEN",
+	"intro": "Tomorrow Rama goes to the last gate of Lanka.",
+	"number": 187,
+	"chapter": 10,
+	"source": "Valmiki's Ramayana, Yuddha Kanda 98, and a side story",
+	"goal": "Take the last gate",
+	"seed": 287,
+	"realm": "field",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 2.5],
+		[-4.2, -1.6, -4.3, 0.7, 2.3],
+		[0.7, 4.5, 2.2, 3.9, 1.6],
+		[3.2, -0.5, 2.2, -2.4, 2.2],
+		[0, 0, 7, 22, 4.2],
+		[7, 22, 3, 44, 4.2],
+		[3, 44, 3, 44, 3.0],
+		[0.6, 46.7, 1.0, 48.7, 2.0],
+		[6.9, 40.3, 5.6, 39.2, 1.6],
+		[1.1, 41.8, -0.2, 42.5, 1.5],
+		[3, 44, -3, 60, 4.2],
+		[-3, 60, 0, 82, 4.2],
+		[0, 82, 0, 82, 3.1],
+		[5.2, 85.7, 5.8, 84.5, 1.5],
+		[1.6, 75.1, 0.0, 74.2, 1.8],
+		[-4.1, 79.8, -5.2, 81.1, 1.6],
+		[0, 82, 0, 82, 13.0]
+	],
+	"sky": {
+		"time": "night",
+		"weather": "clear",
+		"changes": [
+			{"after": "promise", "time": "morning", "weather": "clouds"},
+			{"after": "stood", "time": "evening", "weather": "clouds"},
+			{"after": "arm", "time": "dusk", "weather": "clear"}
+		]
+	},
+	"tasks": [
+		{
+			"type": "scene",
+			"id": "promise",
+			"title": "No Promise",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Sit down by the fire",
+			"area": [0, 0, 6],
+			"entry": [0, 0],
+			"main": true,
+			"cast": {
+				"fire": {"look": "thing:campfire", "at": [0.0, 0.0]},
+				"log": {"look": "thing:seat_log", "at": [0.0, -1.75], "face": [0.0, 0.0]},
+				"chapala": {"look": "chapala", "at": [0.62, -1.75], "face": [0.2, 2.0], "clip": "Bench"},
+				"angada": {"look": "runner", "at": [-0.72, -1.75], "face": [-0.2, 2.0], "clip": "Bench"},
+				"laghu_lame": {"look": "chapala", "at": [-2.25, 0.5], "face": [-2.25, 4.0], "fallen": 1, "bed": 0.03},
+				"over": {"look": "thing:blanket_over", "at": [-2.25, 0.75], "face": [-2.25, 4.0]},
+				"pack": {"look": "thing:pack", "at": [-2.25, -0.52], "face": [-4.0, -0.5]}
+			},
+			"shots": [
+				{
+					"secs": 6.0,
+					"from": [-3.6, 0.75, 1.9],
+					"to": [-3.2, 0.85, 1.75],
+					"at": [-0.5, 0.75, -1.0],
+					"fov": 40,
+					"do": {"chapala": {"eyes": "laghu_lame"}, "angada": {"eyes": [0, 0.3, 0]}}
+				},
+				{
+					"secs": 4.2,
+					"from": [1.408, 1.244, -0.244],
+					"to": [1.353, 1.244, -0.349],
+					"at": [0.62, 1.164, -1.75],
+					"fov": 34,
+					"speaker": "chapala",
+					"says": ["Chapala", "He's to stay on his hill tomorrow."],
+					"do": {"chapala": {"clip": "Bench_Talk", "eyes": "laghu_lame"}}
+				},
+				{
+					"secs": 2.8,
+					"from": [-1.397, 1.502, -0.082],
+					"to": [-1.35, 1.502, -0.199],
+					"at": [-0.72, 1.422, -1.75],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "Yes."],
+					"do": {"chapala": {"clip": "Bench"}, "angada": {"eyes": "laghu_lame"}}
+				},
+				{
+					"secs": 4.4,
+					"from": [1.362, 1.244, -0.332],
+					"to": [1.31, 1.244, -0.431],
+					"at": [0.62, 1.164, -1.75],
+					"fov": 34,
+					"speaker": "chapala",
+					"says": ["Chapala", "You promised me something once."],
+					"do": {"chapala": {"clip": "Bench_Talk", "eyes": "angada"}}
+				},
+				{
+					"secs": 5.6,
+					"from": [-1.36, 1.502, -0.175],
+					"to": [-1.315, 1.502, -0.285],
+					"at": [-0.72, 1.422, -1.75],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I know. I won't promise you anything tomorrow."],
+					"do": {"chapala": {"clip": "Bench"}, "angada": {"clip": "Bench_Talk", "eyes": "chapala"}}
+				},
+				{
+					"secs": 4.0,
+					"from": [0.0, 1.35, -4.6],
+					"to": [0.0, 1.32, -4.3],
+					"at": [0.0, 0.9, 0.0],
+					"fov": 34,
+					"do": {"angada": {"clip": "Bench", "eyes": [0, 0.3, 0]}, "chapala": {"eyes": [0, 0.3, 0]}}
+				},
+				{
+					"secs": 3.4,
+					"from": [-3.3, 0.7, 1.3],
+					"to": [-3.15, 0.68, 1.2],
+					"at": [-2.25, 0.25, 0.0],
+					"fov": 34,
+					"do": {"chapala": {"from": [0.12, 0.0, -1.75], "clip": "Bench"}},
+					"heads": []
+				},
+				{
+					"secs": 5.4,
+					"from": [0.0, 1.35, -4.6],
+					"to": [0.0, 1.32, -4.3],
+					"at": [0.0, 0.9, 0.0],
+					"fov": 34,
+					"speaker": "chapala",
+					"do": {"chapala": {"clip": "Bench_Talk"}},
+					"cues": [[1.4, "says", "Chapala", "Good. Then just come back. You as well."]],
+					"heads": []
+				}
+			],
+			"turn": 0,
+			"at": [0, 0],
+			"clear": []
+		},
+		{
+			"type": "fight",
+			"id": "steps",
+			"title": "The Broken Causeway",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Clear the causeway",
+			"area": [3, 44, 9],
+			"entry": [3, 44],
+			"after": "promise",
+			"main": true,
+			"guards": [
+				{"kind": "warrior", "at": [5.7, 48.7]},
+				{"kind": "shield", "at": [7.7, 41.3]},
+				{"kind": "archer", "at": [0.3, 39.3]},
+				{"kind": "warrior", "at": [-1.7, 46.7]}
+			],
+			"clear": [[3, 44, 10]]
+		},
+		{
+			"type": "fight",
+			"id": "gate_fight",
+			"title": "The Last Gate",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Win the last gate",
+			"area": [0, 82, 14],
+			"entry": [0, 82],
+			"after": "steps",
+			"main": true,
+			"late": true,
+			"guards": [
+				{"kind": "shield", "at": [-3, 86]},
+				{"kind": "shield", "at": [3, 86]},
+				{"kind": "captain", "at": [0, 90]},
+				{"kind": "warrior", "at": [-7, 88]},
+				{"kind": "warrior", "at": [7, 88]},
+				{"kind": "archer", "at": [-9, 93]},
+				{"kind": "archer", "at": [9, 93]},
+				{"kind": "sorcerer", "at": [0, 94]},
+				{"kind": "scout", "at": [-10, 84]},
+				{"kind": "scout", "at": [10, 84]},
+				{"kind": "warrior", "at": [-5, 92]},
+				{"kind": "warrior", "at": [5, 92]}
+			],
+			"clear": [[0, 82, 15]]
+		},
+		{
+			"type": "scene",
+			"id": "stood",
+			"title": "I Stood",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Go on",
+			"area": [0, 81, 16],
+			"entry": [0, 81],
+			"after": "gate_fight",
+			"main": true,
+			"cast": {
+				"angada": {"look": "runner", "at": [0.0, 0.0], "face": [0.0, 9.0], "holds": "mace", "clip": "Sword_Idle"},
+				"one": {"look": "rakshasa", "at": [-0.9, 2.3], "face": [0.0, 0.0], "clip": "Sword_Idle"},
+				"two": {"look": "rakshasa", "at": [1.2, 2.6], "face": [0.0, 0.0], "clip": "Sword_Idle"},
+				"laghu_lame": {"look": "chapala", "at": [9.0, -9.0], "face": [0.0, 0.0]},
+				"mahaparshva": {"look": "general", "at": [0.0, -5.4], "face": [0.0, 0.0], "who": "r_mahaparshva", "holds": "parashu", "hidden": true}
+			},
+			"shots": [
+				{
+					"secs": 3.6,
+					"from": [1.9, 1.5, 4.6],
+					"to": [1.6, 1.5, 4.2],
+					"at": [0.0, 1.5, 0.0],
+					"till": [0.0, 1.7, -2.0],
+					"fov": 44,
+					"do": {"angada": {"act": "Sword_Regular_A"}},
+					"cues": [[1.2, "one", {"act": "Hit_Chest"}]]
+				},
+				{
+					"secs": 4.2,
+					"from": [-3.2, 0.7, -0.4],
+					"to": [-3.0, 0.6, -0.8],
+					"at": [0.0, 1.4, -5.0],
+					"till": [0.0, 2.6, -5.4],
+					"fov": 52,
+					"do": {"mahaparshva": {"show": true, "from": [0, -3.9, -5.4], "go": [0, 0, -5.4], "over": 2.6, "clip": "Idle"}},
+					"fx": [
+						[0.1, "quake", [0, 0, -5.4], 1.0],
+						[0.15, "dust", [0, 0.2, -5.4], 2.0],
+						[0.9, "dust", [0.8, 0.2, -5.0], 1.6],
+						[1.7, "dust", [-0.8, 0.2, -5.2], 1.6]
+					]
+				},
+				{
+					"secs": 3.6,
+					"from": [8.212, 1.23, -6.946],
+					"to": [8.267, 1.23, -7.09],
+					"at": [9.0, 1.15, -9.0],
+					"fov": 36,
+					"speaker": "laghu_lame",
+					"says": ["Laghu", "Angada! Behind you!"],
+					"do": {"laghu_lame": {"clip": "Talk_Loud", "eyes": "angada"}}
+				},
+				{
+					"secs": 3.0,
+					"from": [1.2, 1.7, 1.9],
+					"to": [1.0, 1.7, 1.8],
+					"at": [-0.1, 1.6, -0.3],
+					"fov": 46,
+					"do": {"angada": {"act": "Sword_Regular_B"}, "mahaparshva": {"from": [0.0, 0.0, -4.6]}}
+				},
+				{
+					"secs": 4.2,
+					"from": [5.0, 0.9, -7.6],
+					"to": [1.6, 0.9, -5.2],
+					"at": [6.4, 0.9, -6.4],
+					"till": [2.4, 0.9, -3.2],
+					"fov": 44,
+					"do": {
+						"laghu_lame": {
+							"from": [7.4, 0.0, -7.4],
+							"go": [0.55, 0.0, -2.1],
+							"over": 3.96,
+							"steps": true,
+							"soft": [0, 0.3],
+							"clip": "Jog_Fwd",
+							"then": "Idle",
+							"face": [-33.7, 24.4]
+						}
+					}
+				},
+				{
+					"secs": 3.6,
+					"from": [0.9, 1.05, -0.4],
+					"to": [0.7, 0.95, -0.55],
+					"at": [0.1, 1.9, -4.6],
+					"till": [0.1, 2.3, -4.6],
+					"fov": 50,
+					"do": {
+						"laghu_lame": {"from": [0.1, 0.0, -1.6], "face": "mahaparshva", "eyes": "mahaparshva", "clip": "Sword_Idle"},
+						"mahaparshva": {"from": [0.0, 0.0, -4.4], "pose": ["Boss_Hew", 0.0, 0.55]}
+					},
+					"heads": []
+				},
+				{
+					"secs": 3.0,
+					"from": [-0.245, 1.11, -2.801],
+					"to": [-0.221, 1.11, -2.717],
+					"at": [0.1, 1.15, -1.6],
+					"fov": 32,
+					"do": {"laghu_lame": {"mood": 0.4}}
+				},
+				{
+					"secs": 1.1,
+					"from": [1.4, 1.5, 2.2],
+					"to": [1.4, 1.5, 2.2],
+					"at": [0.0, 1.6, -0.2],
+					"fov": 40,
+					"do": {"mahaparshva": {"pose": ["Boss_Hew", 0.55, 0.95]}},
+					"cues": [[0.85, "angada", {"act": "Hit_Head"}]],
+					"fx": [[0.8, "flash", [0, 0, 0], 1.0], [0.82, "quake", [0, 0, -1.6], 1.6], [0.84, "dust", [0, 0.3, -1.2], 3.0]]
+				},
+				{
+					"secs": 6.4,
+					"from": [1.7, 0.35, 1.7],
+					"to": [1.55, 0.38, 1.55],
+					"at": [0.1, 0.75, -1.7],
+					"fov": 44,
+					"do": {
+						"angada": {"from": [-0.9, 0.0, 1.3], "face": "laghu_lame", "clip": "Knees_Sunk", "eyes": "laghu_lame"},
+						"mahaparshva": {"from": [0.0, 0.0, -5.0], "pose": [], "clip": "Idle"},
+						"one": {"show": false},
+						"two": {"show": false}
+					},
+					"cues": [[3.4, "laghu_lame", {"clip": "Knees_Sink"}]],
+					"heads": [],
+					"fx": [[0.02, "dust", [0.6, 0.2, -1.4], 1.6], [0.05, "dust", [-0.7, 0.2, -1.8], 1.4]]
+				},
+				{
+					"secs": 2.6,
+					"from": [-0.151, 1.97, -0.226],
+					"to": [-0.204, 1.97, -0.119],
+					"at": [-0.9, 1.89, 1.3],
+					"fov": 34,
+					"do": {
+						"angada": {"from": [-0.9, 0.0, 1.3], "face": "mahaparshva", "clip": "Idle", "eyes": "mahaparshva", "mood": 1.0},
+						"laghu_lame": {"clip": "Knees_Sunk", "blend": 0}
+					}
+				}
+			],
+			"turn": 0,
+			"at": [0, 81],
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "arm",
+			"title": "Did You See That",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Go to Laghu",
+			"area": [0, 81, 16],
+			"entry": [0, 81],
+			"after": "boss",
+			"main": true,
+			"cast": {
+				"angada": {"look": "runner", "at": [0.0, -0.42], "face": [0.0, 9.0], "clip": "Knees_Sunk"},
+				"laghu_lame": {"look": "chapala", "at": [0.0, 0.0], "face": [0.0, 9.0], "clip": "Wounded"},
+				"cord": {"look": "thing:cord", "hidden": true}
+			},
+			"shots": [
+				{
+					"secs": 5.0,
+					"from": [2.6, 1.0, 3.0],
+					"to": [2.2, 0.9, 2.5],
+					"at": [0.0, 0.6, -0.1],
+					"fov": 36,
+					"do": {"cord": {"show": true, "in_hands": ["laghu_lame", "L"]}, "angada": {"hands": "shoulder:laghu_lame", "eyes": "laghu_lame"}}
+				},
+				{
+					"secs": 4.6,
+					"from": [0.95, 0.75, 1.35],
+					"to": [0.88, 0.74, 1.25],
+					"at": [0.0, 0.66, -0.1],
+					"fov": 34,
+					"speaker": "laghu_lame",
+					"do": {"laghu_lame": {"clip": "Wounded_Talk", "eyes": "angada"}},
+					"cues": [[0.9, "says", "Laghu", "I stood. Did you see that?"]]
+				},
+				{
+					"secs": 3.0,
+					"from": [-0.75, 0.95, 1.25],
+					"to": [-0.7, 0.94, 1.18],
+					"at": [0.0, 0.9, -0.3],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I saw it."],
+					"do": {"laghu_lame": {"clip": "Wounded"}}
+				},
+				{
+					"secs": 3.4,
+					"from": [0.9, 0.75, 1.3],
+					"to": [0.9, 0.75, 1.3],
+					"at": [0.0, 0.66, -0.1],
+					"fov": 34,
+					"speaker": "laghu_lame",
+					"says": ["Laghu", "He didn't move me."],
+					"do": {"laghu_lame": {"clip": "Wounded_Talk"}}
+				},
+				{
+					"secs": 4.4,
+					"from": [-0.75, 0.95, 1.25],
+					"to": [-0.66, 0.93, 1.12],
+					"at": [0.0, 0.9, -0.3],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "No. Nobody could have."],
+					"do": {"laghu_lame": {"clip": "Wounded"}}
+				},
+				{
+					"secs": 4.6,
+					"from": [0.85, 0.72, 1.2],
+					"to": [0.8, 0.7, 1.12],
+					"at": [0.0, 0.6, 0.0],
+					"fov": 34,
+					"do": {"laghu_lame": {"clip": "Wounded_Talk"}},
+					"cues": [[1.5, "laghu_lame", {"clip": "Wounded_Gone"}], [2.4, "cord", {"in_hands": null}]]
+				},
+				{
+					"secs": 6.0,
+					"from": [1.5, 0.8, 2.4],
+					"to": [3.2, 2.4, 5.4],
+					"at": [0.0, 0.6, -0.1],
+					"fov": 38,
+					"do": {"laghu_lame": {"clip": "Wounded_Gone"}, "angada": {"clip": "Knees_Low"}}
+				}
+			],
+			"turn": 0,
+			"at": [0, 81],
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "walk",
+			"title": "The Long Way Back",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Carry him home",
+			"area": [-1, 13.5, 4],
+			"entry": [-1, 13.5],
+			"after": "arm",
+			"main": true,
+			"clear": [[0, 0, 9]]
+		}
+	],
+	"lamps": [
+		{"id": "camp", "name": "The Last Camp", "at": [-5.5, 3.5], "wake": [-3.5, 3.7]},
+		{"id": "gate", "name": "Before the Last Gate", "at": [9.5, 41], "wake": [7.5, 41.2]},
+		{"id": "won", "name": "The Last Gate", "at": [9.5, 78], "wake": [7.5, 78.2]}
+	],
+	"buildings": [
+		["lanka_gate", 0, 104, 3.14, 1.0],
+		["lanka_wall", -13.6, 104, 3.14, 1.0],
+		["lanka_wall", 13.6, 104, 3.14, 1.0],
+		["lanka_wall", 23.4, 104, 3.14, 1.0],
+		["lanka_wall", -23.4, 104, 3.14, 1.0],
+		["hero_stone", 14.9, 23.4, -1.75, 1.1],
+		["split_gate", 20.9, 37.5, -1.22, 1.0]
+	],
+	"hills": [[27, 58, 13, 6.5]],
+	"rises": [[7, 22, 15, 1.0, 0.45], [3, 44, 17, 2.2, 0.5], [0, 82, 42, 3.4, 0.68]],
+	"camps": [],
+	"places": [{"id": "start", "name": "The start", "what": "Tomorrow Rama goes to the last gate of Lanka."}],
+	"views": [
+		{
+			"look": "behind",
+			"at": [0.0, 76.0],
+			"half": [9.0, 8.5],
+			"yaw": 180.0,
+			"line": false,
+			"cut": false,
+			"tilt": 18,
+			"high": 2,
+			"follow": true,
+			"shows": 16,
+			"when": ["done:arm", "!done:walk"]
+		},
+		{
+			"look": "behind",
+			"at": [-1.5, 65.0],
+			"half": [9.0, 7.720153254455275],
+			"yaw": -163.3,
+			"line": false,
+			"cut": false,
+			"tilt": 18,
+			"high": 2,
+			"follow": true,
+			"shows": 16,
+			"when": ["done:arm", "!done:walk"]
+		},
+		{
+			"look": "behind",
+			"at": [0.0, 52.0],
+			"half": [9.0, 11.04400374531753],
+			"yaw": 159.4,
+			"line": false,
+			"cut": false,
+			"tilt": 18,
+			"high": 2,
+			"follow": true,
+			"shows": 16,
+			"when": ["done:arm", "!done:walk"]
+		},
+		{
+			"look": "behind",
+			"at": [5.0, 33.0],
+			"half": [9.0, 13.680339887498949],
+			"yaw": 169.7,
+			"line": false,
+			"cut": false,
+			"tilt": 18,
+			"high": 2,
+			"follow": true,
+			"shows": 16,
+			"when": ["done:arm", "!done:walk"]
+		},
+		{
+			"look": "behind",
+			"at": [4.5, 17.0],
+			"half": [9.0, 8.090169943749475],
+			"yaw": -153.4,
+			"line": false,
+			"cut": false,
+			"tilt": 18,
+			"high": 2,
+			"follow": true,
+			"shows": 16,
+			"when": ["done:arm", "!done:walk"]
+		}
+	],
+	"extras": [
+		{"do": "signal_hill", "id": "hill", "at": [27, 58], "fight": "gate_fight", "few": 6, "gone": ["done:gate_fight"]},
+		{
+			"do": "carry_home",
+			"id": "home",
+			"at": [0, 81],
+			"when": ["done:arm"],
+			"to": [-1, 13.5, 3.5],
+			"pace": 1.3,
+			"by": [
+				["runner", "c0a070", 3.5, 67.1, "club"],
+				["chapala", "", -5.5, 66.2, "spear"],
+				["runner", "b8a0c8", 1.5, 60.5, "gada"],
+				["runner", "f0d890", -5.9, 55.9, ""],
+				["chapala", "", 3.9, 53.5, "spear"],
+				["runner", "a0b090", -1.9, 45.2, "club"],
+				["runner", "c0a070", 7.8, 41.1, "gada"],
+				["chapala", "", 0.9, 32.2, "spear"],
+				["runner", "b8a0c8", 10.5, 26.4, ""],
+				["runner", "f0d890", 2.4, 22.2, "club"],
+				["runner", "a0b090", 8.3, 15.1, "spear"],
+				["chapala", "", -0.9, 15.5, ""]
+			],
+			"opens": ["walk"]
+		}
+	],
+	"mix": false,
+	"boss": {
+		"file": "mahaparshva",
+		"at": [0, 82],
+		"ring": 14.0,
+		"burnt": 15.0,
+		"lamp": "won",
+		"goal": "Defeat Mahaparshva",
+		"when": ["done:stood"],
+		"hush": true,
+		"own": {"hp": 2100, "intro": "", "last": ""}
+	},
+	"limits": [{"off": ["jump", "double", "dash", "climb", "trees", "power"], "why": "Laghu is in your arms", "when": ["done:arm"], "until": ["done:walk"]}],
+	"epilogue": {
+		"at": [-1, 5],
+		"turn": 0,
+		"cast": {
+			"chapala": {"look": "chapala", "at": [0.0, -2.6], "face": [0.0, 9.0]},
+			"angada": {"look": "runner", "at": [0.0, 7.0], "face": [0.0, 0.0], "clip": "Bear"},
+			"laghu_lame": {"look": "chapala", "at": [0.0, 7.0], "face": [0.0, 0.0], "clip": "Borne"},
+			"bed": {"look": "thing:blankets", "at": [1.3, -0.9]},
+			"cord": {"look": "thing:cord", "hidden": true},
+			"still": {"look": "chapala", "who": "laghu_lame", "at": [0.0, -0.35], "face": [6.0, -0.35], "fallen": 1, "bed": 0.03, "hidden": true}
+		},
+		"shots": [
+			{
+				"secs": 6.4,
+				"from": [1.5, 1.6, -4.4],
+				"to": [1.3, 1.6, -4.0],
+				"at": [0.0, 1.35, 3.0],
+				"fov": 40,
+				"do": {
+					"angada": {
+						"go": [0.0, 0.0, 1.9],
+						"over": 6.02,
+						"steps": true,
+						"soft": [0, 0.6],
+						"clip": "Bear_Walk",
+						"then": "Bear",
+						"face": [0.0, -23.6],
+						"bears": "laghu_lame"
+					},
+					"chapala": {"eyes": "laghu_lame"},
+					"bed": {"show": false}
+				}
+			},
+			{
+				"secs": 4.0,
+				"from": [0.496, 1.63, -0.87],
+				"to": [0.461, 1.63, -0.991],
+				"at": [0.0, 1.55, -2.6],
+				"fov": 34,
+				"do": {"chapala": {"mood": 0.6}}
+			},
+			{
+				"secs": 4.6,
+				"from": [2.6, 1.7, 1.9],
+				"to": [2.45, 1.65, 1.75],
+				"at": [0.0, 0.9, -0.7],
+				"fov": 36,
+				"speaker": "chapala",
+				"do": {
+					"angada": {"from": [0.0, 0.0, 0.75], "face": [0.0, -9.0], "bears": null, "clip": "Knees_Sunk", "blend": 0, "eyes": "still"},
+					"laghu_lame": {"show": false},
+					"still": {"show": true},
+					"chapala": {"from": [0.0, 0.0, -1.75], "clip": "Idle", "eyes": "still"}
+				},
+				"cues": [[1.3, "says", "Chapala", "He was supposed to stay on the hill."]],
+				"heads": []
+			},
+			{
+				"secs": 7.0,
+				"from": [-0.745, 1.444, -0.778],
+				"to": [-0.693, 1.444, -0.671],
+				"at": [0.0, 1.363, 0.75],
+				"fov": 32,
+				"speaker": "angada",
+				"says": ["Angada", "He saw somebody behind me. He came down to warn me, and I didn't hear him."],
+				"do": {"angada": {"clip": "Knees_Talk", "eyes": "chapala"}}
+			},
+			{
+				"secs": 3.0,
+				"from": [-0.581, 1.63, -0.153],
+				"to": [-0.541, 1.63, -0.264],
+				"at": [0.0, 1.55, -1.75],
+				"fov": 34,
+				"do": {"angada": {"clip": "Knees_Sunk"}, "chapala": {"eyes": "angada"}}
+			},
+			{
+				"secs": 7.4,
+				"from": [-0.581, 1.444, -0.687],
+				"to": [-0.54, 1.444, -0.587],
+				"at": [0.0, 1.363, 0.75],
+				"fov": 32,
+				"speaker": "angada",
+				"do": {"angada": {"clip": "Knees_Talk", "eyes": "still"}},
+				"cues": [[1.2, "says", "Angada", "He stood in front of me. He couldn't jump aside. Because of his leg."]]
+			},
+			{
+				"secs": 4.6,
+				"from": [-0.464, 1.63, -0.323],
+				"to": [-0.431, 1.63, -0.423],
+				"at": [0.0, 1.55, -1.75],
+				"fov": 34,
+				"do": {"angada": {"clip": "Knees_Sunk", "eyes": "still"}, "chapala": {"eyes": "angada", "mood": 0.8}}
+			},
+			{
+				"secs": 7.0,
+				"from": [1.5, 1.15, 0.35],
+				"to": [1.3, 1.05, 0.2],
+				"at": [0.0, 0.6, -0.85],
+				"fov": 36,
+				"do": {
+					"chapala": {"from": [0.0, 0.0, -1.05], "clip": "Knees_Down", "eyes": "still"},
+					"cord": {"show": true, "in_hands": ["chapala", "both"]}
+				},
+				"cues": [[1.6, "chapala", {"clip": "Knees_Hold"}], [5.0, "chapala", {"clip": "Knees_Heart"}]],
+				"heads": []
+			},
+			{
+				"secs": 4.0,
+				"from": [-1.7, 1.0, -0.2],
+				"to": [-1.6, 0.98, -0.2],
+				"at": [0.0, 0.75, -0.6],
+				"fov": 38,
+				"do": {"chapala": {"clip": "Knees_Heart_Stay", "blend": 0}, "angada": {"clip": "Knees_Low"}},
+				"heads": []
+			},
+			{
+				"secs": 6.6,
+				"from": [-0.66, 1.133, 1.85],
+				"to": [-0.66, 1.133, 1.773],
+				"at": [0.317, 1.095, -0.959],
+				"fov": 36,
+				"speaker": "chapala",
+				"says": ["Chapala", "Go. Bring it to an end. And then come back here and sit down with me."],
+				"do": {"chapala": {"clip": "Knees_Talk", "eyes": "angada"}, "angada": {"clip": "Knees_Sunk", "eyes": "chapala"}}
+			},
+			{
+				"secs": 5.6,
+				"from": [2.8, 1.5, -3.6],
+				"to": [3.8, 2.6, -5.2],
+				"at": [0.0, 0.8, 0.4],
+				"fov": 42,
+				"do": {"chapala": {"clip": "Knees_Hold"}, "angada": {"clip": "Knees_Up"}},
+				"cues": [[1.7, "angada", {"face": [0.0, 20.0], "go": [0, 0, 5.4], "over": 3.8, "steps": true, "clip": "Walk", "then": "Idle"}]],
+				"heads": []
+			}
+		]
+	},
+	"ending": {"title": "BRING IT TO AN END", "text": "", "page": "Bring It to an End", "kicker": "Rama and Ravana", "says": "", "quiet": true},
+	"meadows": [[0, 0, 9], [3, 44, 9], [0, 82, 14]],
+	"land": {"middle": [2.0, 41.0], "half": [34, 65.0]},
+	"litter": [
+		["arrows", -6.5, 40.6, 70],
+		["arrows", 8.6, 28.8, 73],
+		["chariot", 11.6, -7.8, 1],
+		["black_banner", 10.7, 6.7, 274],
+		["arrows", 2.8, 84.4, 229],
+		["wreck", -10.2, 50.7, 274],
+		["fire", 5.9, 59.4, 352],
+		["banner", 11.8, 94.7, 184],
+		["arrows", 2.7, 56.1, 240],
+		["arrows", 13.3, 86.2, 135],
+		["chariot", -4.7, 34.7, 57],
+		["black_banner", -3.2, 22.9, 13],
+		["arrows", -1.9, -13.5, 123],
+		["wreck", -4.4, -7.4, 270],
+		["fire", -10.4, -7.5, 196],
+		["banner", -6.7, 70.0, 267],
+		["arrows", 6.9, 46.5, 265],
+		["arrows", 3.7, 25.1, 307],
+		["chariot", 11.7, 20.0, 222],
+		["black_banner", 11.7, 73.3, 100],
+		["arrows", 15.4, 49.1, 54],
+		["wreck", 17.7, 84.1, 253],
+		["fire", 19.2, 75.5, 108],
+		["banner", -11.6, 42.5, 300],
+		["arrows", 1.2, 40.2, 193]
+	],
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["lanka_tower", -22, -34, -0.8, 2.2],
+					["lanka_temple", 16, -52, -0.7, 2.0],
+					["palace_tower", -50, -10, -0.9, 2.0],
+					["palace_tower", -4, -20, -0.8, 1.7],
+					["lanka_gate", 36, -28, -0.8, 1.8],
+					["lanka_tower", -44, -44, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "rw_last_1"
+}

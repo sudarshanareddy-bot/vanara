@@ -58,6 +58,7 @@ var heal_left := 0.0
 var invuln := 0.0
 var power_cd := 0.0
 var input_enabled := true
+var laden := false ## both arms are full (extras/carry_home.gd): he walks, and does nothing else
 var flying := false ## wings carry him: tasks/flight.gd reads the buttons
 var mounted := false ## somebody else moves him: standing firm, climbing a giant
 var mace_head: MeshInstance3D
@@ -519,6 +520,8 @@ func tick(dt: float) -> void:
 
 
 func _buttons(move: Vector3, dt: float) -> void:
+	if laden:
+		return
 	SliceKeys.low = crouching
 	SliceKeys.idle["s_trap"] = level.bag.traps().is_empty()
 	SliceKeys.aloft = mover.state in ["hang", "limb", "air"] or mover.grounded() and mover.floor_kind in ["limb", "perch"]

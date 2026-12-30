@@ -6,7 +6,7 @@ extends RefCounted
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
 ##   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
-##   grass_blade   dish (food)   blankets   cup   pack (on a back)
+##   blanket_over (it lies over one who sleeps, his head at +z)   cord (Laghu's, a knot for every day)   grass_blade   dish (food)   blankets   cup   pack (on a back)
 ## In a scene's cast: {"look": "thing:garland"}.
 
 const GOLD := Color(0.95, 0.66, 0.20)
@@ -38,6 +38,8 @@ static func make(kind: String) -> Node3D:
 		"lid": SliceArsenal._lathe(n, [[0.20, 0.0], [0.205, 0.02], [0.17, 0.09], [0.08, 0.13], [0.02, 0.14], [0.03, 0.17], [0.0, 0.19]], _mat(GOLD, 0.35, 0.8), 18)
 		"campfire": _campfire(n)
 		"seat_log": _seat_log(n)
+		"blanket_over": _blanket_over(n)
+		"cord": _cord(n)
 		"flowers": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02, MARIGOLD)
 		"flowers_wide": _garland(n, false, [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], 0.185, -0.19, 0.055, MARIGOLD)
 		"flowers_held": _garland(n, true, [], 0.0, 0.0, 0.0, MARIGOLD)
@@ -489,3 +491,58 @@ static func _pack(n: Node3D) -> void:
 	_rod(n, Vector3(-0.32, 0.30, -0.18), Vector3(0.32, 0.30, -0.18), 0.075, 0.075, _mat(Color(0.55, 0.16, 0.12), 0.95), 9)
 	_turned_on_a_wheel(n, [[-0.45, 0.02], [-0.44, 0.09], [-0.36, 0.11], [-0.33, 0.10]], _mat(Color(0.25, 0.22, 0.20), 0.4, 0.7), 10)
 	n.get_child(-1).position = Vector3(0.16, 0, -0.34)
+
+
+## Over somebody small who lies on his back: from his feet (-z) to his chest (+z), in soft folds, its hem on the ground.
+static func _blanket_over(n: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var at := func(i: int, k: int) -> Vector3:
+		var u := (i - 4) / 4.0
+		var v := (k - 5) / 5.0
+		var hem := maxf(absf(u), absf(v))
+		var y := 0.0 if hem > 0.99 else 0.27 * (1.0 - pow(absf(u), 2.6)) * (0.82 + 0.18 * v) + 0.018 * sin(i * 2.3 + k * 1.7)
+		return Vector3(u * (0.44 + 0.03 * sin(k * 1.9)), maxf(y, 0.012), v * 0.52)
+	for i in 8:
+		for k in 10:
+			var a: Vector3 = at.call(i, k)
+			var b: Vector3 = at.call(i + 1, k)
+			var c: Vector3 = at.call(i, k + 1)
+			var e: Vector3 = at.call(i + 1, k + 1)
+			for v in [a, b, c, b, e, c]:
+				st.add_vertex(v)
+	st.generate_normals()
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	var mat := _two(Color(0.42, 0.16, 0.10))
+	m.material_override = mat
+	n.add_child(m)
+
+
+## A short cord of undyed wool with knots in it, as it hangs from a hand.
+static func _cord(n: Node3D) -> void:
+	var m := _two(Color(0.80, 0.66, 0.42))
+	for i in 9:
+		var y := -i * 0.034
+		var x := 0.012 * sin(i * 1.3)
+		var s := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = 0.006
+		c.bottom_radius = 0.006
+		c.height = 0.036
+		c.radial_segments = 6
+		s.mesh = c
+		s.material_override = m
+		s.position = Vector3(x, y, 0)
+		n.add_child(s)
+		var k := MeshInstance3D.new()
+		var b := SphereMesh.new()
+		b.radius = 0.0125
+		b.height = 0.022
+		b.radial_segments = 6
+		b.rings = 3
+		k.mesh = b
+		k.material_override = m
+		k.position = Vector3(x, y - 0.017, 0)
+		n.add_child(k)
