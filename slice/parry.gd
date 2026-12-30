@@ -41,7 +41,7 @@ func tick(dt: float) -> void:
 	var up := Input.is_action_pressed("s_parry") and h.input_enabled
 	if _next != "" and (t > SliceDifficulty.of("parry") or t > 0.15 and not up and _threat() == null):
 		return _go_on() # nothing comes: his blow is not held back
-	if t < SliceDifficulty.of("parry") or up:
+	if t < SliceDifficulty.of("parry") or up or t < 1.2 and _inbound():
 		if h.action == "Gada_Guard" and h.anim.current_animation_position > 0.28: # he stands behind his weapon
 			h.anim.speed_scale = 0.0
 			h.action_left = 1.0
@@ -133,6 +133,55 @@ func bite() -> float:
 	return BITE
 
 
+## An arrow or a stone is at him. True: he strikes it back, to `bolt.dir`.
+func returns(bolt: Dictionary) -> bool:
+	if t < 0.0 or bolt.fx != "dust":
+		return false
+	var at: Vector3 = bolt.node.global_position
+	var back := -(bolt.dir as Vector3)
+	var best := 40.0
+	for d in h.level.demons: # whoever stands there, best of all the one who shot
+		if not is_instance_valid(d) or d.dead or not d.visible or d.look.has("friend"):
+			continue
+		var to: Vector3 = d.global_position + Vector3(0, d.tall() * 0.55, 0) - at
+		var off := rad_to_deg((-(bolt.dir as Vector3)).angle_to(to))
+		if off < best:
+			best = off
+			back = to.normalized()
+	bolt.dir = back
+	bolt.speed *= 1.35
+	bolt.drop = 0.0
+	bolt.life = 2.0
+	bolt.back = true
+	bolt.node.look_at(at + back, Vector3.UP if absf(back.y) < 0.95 else Vector3.RIGHT, true)
+	h.aim = (back * Vector3(1, 0, 1)).normalized()
+	h.facing = atan2(h.aim.x, h.aim.z)
+	h.anim.speed_scale = 1.0
+	h.play_action("Gada_Parry", 1.2, 0.0)
+	count += 1
+	counter = COUNTER
+	t = -1.0
+	_beat = BEAT
+	SliceBits.of(h.level).star(at, 0.5, Color(2.8, 1.5, 0.35), 0.07)
+	SliceFx.burst(h.level, at, "sparks", back, 1.2)
+	h.level.hitstop(0.07)
+	h.level.audio.play_at("hit0", at, 0.0, 2.1)
+	_feel()
+	return true
+
+
+## Something is flying at him: his guard stays up for it.
+func _inbound() -> bool:
+	return h.level.bolts.any(func(q): return q.fx == "dust" and not q.has("back") and is_instance_valid(q.node) \
+		and q.node.global_position.distance_to(h.global_position) < 14.0 and (h.global_position - q.node.global_position).dot(q.dir) > 0.0)
+
+
+func _feel() -> void:
+	var keys := SliceKeys.new()
+	if keys.has_method("feel"): # from the controller's branch
+		keys.call("feel", "parry")
+
+
 ## His weapon is up: what is left of a blow that was not parried.
 func softens() -> float:
 	return SliceDifficulty.of("block") if t >= 0.0 else 1.0
@@ -174,7 +223,7 @@ func _threat() -> SliceDemon:
 	var best: SliceDemon = null
 	var least := INF
 	for d in h.level.demons:
-		if not is_instance_valid(d) or d.dead or d.state != "windup" or d.position.distance_to(h.position) > 5.0:
+		if not is_instance_valid(d) or d.dead or d.state != "windup" or d.position.distance_to(h.position) - d.radius > 5.0:
 			continue
 		var left: float = d._windup() - d.st_t
 		if left < least:
@@ -207,9 +256,7 @@ func _clash(d: SliceDemon) -> void:
 	lv.slow_motion(0.42 if clean else 0.2, 0.35 if clean else 0.55)
 	if lv.shake_enabled: # no lv.kick(): that shakes the pad as well, and the parry has a feel of its own
 		lv._kick += Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)).normalized() * (0.34 if clean else 0.2)
-	var keys := SliceKeys.new()
-	if keys.has_method("feel"): # from the controller's branch
-		keys.call("feel", "parry")
+	_feel()
 	if clean:
 		lv.close_up(0.55) # the eye leans in
 	lv.audio.play_at("hit0", at, 2.0, 1.9) # stands in until there is a sound of its own

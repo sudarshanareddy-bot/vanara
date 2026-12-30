@@ -3980,12 +3980,21 @@ func _tick_bolts(dt: float) -> void:
 			bolts.erase(bd)
 			continue
 		var hit := false
-		if not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
+		if bd.has("back"): # struck back by a parry: it is Angada's now
+			for d in demons:
+				if is_instance_valid(d) and not d.dead and d.visible and not d.look.has("friend") and b.global_position.distance_to(d.global_position + Vector3(0, d.tall() * 0.55, 0)) < 0.7 + d.radius:
+					spark(b.global_position, 1.0)
+					d.take_hit(bd.dmg * 3.0 / SliceDifficulty.of("endure"), hero.global_position, 1.6, "down", 8.0)
+					hit = true
+					break
+		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 1.3 and hero.parry.returns(bd):
+			continue
+		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
 			hit = hero.take_hit(bd.dmg, b.global_position, bd.fx == "violet")
 			if hit or hero.invuln > 0.0:
 				hit = true
 		var gp := b.global_position
-		hit = hit or allies.stops(gp, bd.dmg)
+		hit = hit or not bd.has("back") and allies.stops(gp, bd.dmg)
 		var stops: bool = bd.life < 2.9 and world.solid(gp)
 		if not hit and stops and bd.fx == "dust": # it stays where it went in, and quivers
 			_stick(b, bd.dir)
