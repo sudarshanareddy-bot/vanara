@@ -376,7 +376,7 @@ func roused() -> bool:
 
 
 func at_once() -> int:
-	return d.at_once if roused() else 2
+	return d.at_once if roused() else 0
 
 
 func shout() -> float:

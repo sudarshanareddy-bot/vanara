@@ -461,7 +461,7 @@ func _dodge_out() -> void:
 
 ## Every kind of rakshasa comes for him in his own way, and lands his blow.
 func _kinds() -> void:
-	for k in ["grunt", "scout", "bruiser", "archer", "spy"]:
+	for k in ["grunt", "scout", "bruiser", "archer", "spy", "captain", "stalker"]:
 		await _stand()
 		var d := _foe(Vector3(0, 0, 11), 500.0)
 		d.queue_free()
