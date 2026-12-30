@@ -61,6 +61,11 @@ const AIR_FOLD := 42.0
 const GOING := ["Bound_Run", "Jog_Fwd", "Walk", "Walk_Formal", "Sprint", "Crouch_Fwd", "Polearm_Run", "Wade", "Arms_Run", "Arms_Walk", "Side_L", "Side_R"]
 
 var arms := ARMS
+## What back, neck and wrists can do, in degrees. Without it a blow that winds itself up turns the chest right round over
+## the hips, and a fist whose shaft points along the forearm breaks at the wrist. Empty: no limits. For whom: "joints" in
+## the LIFE of his file (slice/anim/people); a person needs to be looked at again when he gets it. Checked by tools/joints_check.gd.
+const JOINTS := {"back": 44.0, "neck": 78.0, "wrist": 62.0, "twist": 95.0}
+var joints := {}
 var trunk := {} ## the shape of his chest and belly (slice/anim/trunk.gd): then no empty hand goes into it
 
 var sk: Skeleton3D
@@ -407,9 +412,13 @@ func pose(v: Dictionary) -> Array[Transform3D]:
 	g.resize(sk.get_bone_count())
 	g[0] = _rest[0]
 	var hr := _turn(v.hr[0], v.hr[1], v.hr[2])
-	var cr := _turn(v.cr[0], v.cr[1], v.cr[2])
+	var back: float = v.cr[0] if joints.is_empty() else _soft(v.cr[0], joints.back)
+	var cr := _turn(back, v.cr[1], v.cr[2])
 	var chest := hr * cr
-	var look := _turn(v.look[0], v.look[1], v.look[2])
+	var gaze: float = v.look[0]
+	if not joints.is_empty(): # the head stays behind when the chest goes farther round than a neck does
+		gaze = v.hr[0] + back + _soft(gaze - v.hr[0] - back, joints.neck)
+	var look := _turn(gaze, v.look[1], v.look[2])
 	var part := {
 		"DEF-hips": hr,
 		"DEF-spine.001": hr * Basis(Quaternion.IDENTITY.slerp(cr.get_rotation_quaternion(), 0.30)),
@@ -449,6 +458,8 @@ func pose(v: Dictionary) -> Array[Transform3D]:
 	_arm(g, set_turn, "R", rh, rw, 1.0 - clampf(v.free[0], 0.0, 1.0), re, chest, v.ra)
 	var right := g[sk.find_bone("DEF-hand.R")]
 	var fist_at := _palm(right, "R")
+	if not joints.is_empty() and v.free[0] <= 0.0: # where his wrist lets the shaft point
+		rw = (right.basis.orthonormalized() * (_grip.R as Basis).inverse()).y.normalized()
 	_arm(g, set_turn, "L", lh.lerp(fist_at + rw * float(v.on[1]), on), lw if v.lw[4] > 0.0 else rw, maxf(on, clampf(v.lw[4], 0.0, 1.0)), le, chest, v.la, on)
 	for s in ["R", "L"]:
 		_leg(g, set_turn, s, v["rf" if s == "R" else "lf"], _v(v["rk" if s == "R" else "lk"]), clampf(v["rt" if s == "R" else "lt"][0], 0.0, 1.0))
@@ -537,7 +548,7 @@ func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, sha
 	var wrist := to - (to - a).normalized() * reach
 	var elb := a
 	var hand := Basis()
-	for turn in 3: # the fist hangs on the wrist, and the wrist on where the fist must be
+	for turn in 3 if joints.is_empty() else 7: # the fist hangs on the wrist, and the wrist on where the fist must be
 		var so_far: Array = solve.call(wrist)
 		elb = so_far[0]
 		wrist = so_far[1]
@@ -556,6 +567,8 @@ func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, sha
 			var thumb := tips.cross(palm) if s == "R" else palm.cross(tips)
 			var so := Basis(thumb.cross(tips), thumb, tips) * (_grip[s] as Basis)
 			hand = Basis(hand.get_rotation_quaternion().slerp(so.get_rotation_quaternion(), clampf(aim[6], 0.0, 1.0)))
+		if not joints.is_empty():
+			hand = _wrist(free_hand, hand, f)
 		wrist = to - hand * (_rest[ha].basis.orthonormalized().inverse() * (_palm(_rest[ha], s) - _rest[ha].origin))
 	var last: Array = solve.call(wrist)
 	elb = last[0]
@@ -567,6 +580,9 @@ func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, sha
 		x = -elbow.cross(u)
 	var ub := _hinge(u, x, chest)
 	var fb := _hinge(f, x, chest)
+	if not joints.is_empty(): # the last step moved the forearm a little
+		var hangs := fb * (_rest[fa].basis.orthonormalized().inverse() * _rest[ha].basis.orthonormalized())
+		hand = _wrist(hangs, Basis(hangs.get_rotation_quaternion().slerp(hand.get_rotation_quaternion(), maxf(holds, clampf(aim[6], 0.0, 1.0)))), f)
 	# the forearm takes half the turn of the wrist, as bones do
 	var rel := (fb.inverse() * hand).get_rotation_quaternion() * (_rest[fa].basis.orthonormalized().inverse() * _rest[ha].basis.orthonormalized()).get_rotation_quaternion().inverse()
 	var tw := 2.0 * atan2(rel.y, rel.w)
@@ -575,6 +591,25 @@ func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, sha
 	g[ua] = Transform3D(ub, a)
 	g[fa] = Transform3D(fb, a + u * l1)
 	g[ha] = Transform3D(hand, a + u * l1 + f * l2)
+
+
+## As it is while it is small, and never more than `most`.
+static func _soft(x: float, most: float) -> float:
+	var free := most * 0.6
+	return x if absf(x) <= free else signf(x) * (free + (most - free) * (1.0 - exp(-(absf(x) - free) / (most - free))))
+
+
+## The hand as near to `hand` as its wrist lets it: `hangs` is how it hangs from the forearm by itself, `f` the way of the forearm.
+func _wrist(hangs: Basis, hand: Basis, f: Vector3) -> Basis:
+	var q := (hand.orthonormalized() * hangs.orthonormalized().inverse()).get_rotation_quaternion()
+	var tw := wrapf(2.0 * atan2(Vector3(q.x, q.y, q.z).dot(f), q.w), -PI, PI)
+	var bend := q * Quaternion(f, tw).inverse()
+	if bend.w < 0.0:
+		bend = -bend
+	var much := 2.0 * acos(clampf(bend.w, -1.0, 1.0))
+	if much > 0.001:
+		bend = Quaternion(bend.get_axis(), deg_to_rad(_soft(rad_to_deg(much), joints.wrist)))
+	return Basis(bend * Quaternion(f, deg_to_rad(_soft(rad_to_deg(tw), joints.twist)))) * hangs.orthonormalized()
 
 
 ## From the line shoulder to wrist out to the elbow: as asked for, but turned down as far as it must be
