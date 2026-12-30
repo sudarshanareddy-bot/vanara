@@ -111,17 +111,17 @@ func _begin_plate() -> void:
 	_light = _lamp(Vector3(0, 0.7, 0), 0.0, 3.4)
 
 
-func stands_on(p: Vector3) -> bool:
+func on_plate(p: Vector3) -> bool:
 	return Vector2(p.x - position.x, p.z - position.z).length() < 1.25 and absf(p.y - position.y) < 0.9
 
 
 func pressed() -> bool:
-	return stands_on(lv.hero.position) or is_instance_valid(lv.gifts.twin) and stands_on(lv.gifts.twin.position)
+	return on_plate(lv.hero.position) or is_instance_valid(lv.gifts.twin) and on_plate(lv.gifts.twin.position)
 
 
 func _tick_plate(dt: float) -> void:
 	var by_ := pressed()
-	if is_instance_valid(lv.gifts.twin) and stands_on(lv.gifts.twin.position) and lv.gifts.get("_twin_goal") == Vector3.INF: # he has come to where he was sent
+	if is_instance_valid(lv.gifts.twin) and on_plate(lv.gifts.twin.position) and lv.gifts.get("_twin_goal") == Vector3.INF: # he has come to where he was sent
 		lv.gifts.set("_twin_t", maxf(float(lv.gifts.get("_twin_t")), 9.0)) # he does not grow tired of waiting
 		lv.gifts.set("_twin_foe", null) # and lets nobody draw him away
 		if Vector2(lv.gifts.twin.position.x - position.x, lv.gifts.twin.position.z - position.z).length() > 0.4:
