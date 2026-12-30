@@ -134,7 +134,7 @@ if __name__ == "__main__":
     to = sys.argv[1] if len(sys.argv) > 1 else here
     with open(os.path.join(to, "my_the_falling_water.json"), "w") as f:
         json.dump(level, f, indent="\t", ensure_ascii=False)
-    story = dict(level, chapter=5, number=195, source="Side story: the dry forest is in Valmiki (Kishkindha Kanda 48), the waterfall is our invention")
+    story = dict(level, chapter=5, number=195, source="Side story: the dry forest is in Valmiki's Ramayana (Kishkindha Kanda 48), the waterfall is our invention")
     del story["about"]
     with open(os.path.join(here, "..", "..", "slice", "levels", "c2_195_falling_water.json"), "w") as f: # the same level in its chapter
         json.dump(story, f, indent=1, ensure_ascii=False)

@@ -225,7 +225,7 @@ Look at a place under any sky: `-- --slice-sky skies=night/clear,day/rain at=x,z
 Seasons: the prologue is in spring, before Vali's fall, so its rain is a mango
 shower, the short thunder rain of the last weeks before the harvest. The monsoon
 proper comes after Vali's fall, when Rama waits out the rains on Prasravana hill
-(Valmiki, Kishkindha Kanda 27 and 28). A level set then may rain from first to last.
+(Valmiki's Ramayana, Kishkindha Kanda 27 and 28). A level set then may rain from first to last.
 
 ### Companions (`allies`)
 
