@@ -12,7 +12,7 @@ OFF = ["done:feller"]
 trees = tree_road(LOW[1:4])
 fell = [["k_mango", 27, 56, 8.5], ["k_peepal", 35, 53, 10], ["k_mango", 43, 58, 8.5], ["k_mango", 30, 66, 8], ["k_peepal", 39, 68, 10], ["k_mango", 24, 63, 8]]
 trees = away(away(trees, [f[1:3] for f in fell], 7), [(34, 62)], 9)
-trees += tree_road(MID[:3])
+trees += away(tree_road(MID[:3]), [(84, 131), (74, 131), (94, 131), (84, 122), (76, 122), (92, 122)], 9)
 burn = []
 for i, (x, z, dx, dz, w) in enumerate(along(MID[2:], 8.0)):
     s = 2.6 if i % 2 else -2.6
@@ -45,18 +45,21 @@ d = {
         {"do": "grove", "id": "camp_trees", "trees": fell, "axes": ["cutters"]},
         {"do": "pilgrim_steps", "id": "camp_steps", "way": [[39.5, 71.5], [46.5, 82.8], [53.5, 92.5]]},
         {"do": "bones", "id": "bones", "from": [55, 94], "to": [70, 112], "skull": [66, 97]},
+        {"do": "stepwell", "id": "well", "at": [84, 131], "opens": ["water"]},
         {"do": "grove", "id": "pass_trees", "trees": burn},
         {"do": "grove", "id": "court_trees", "trees": court, "axes": ["feller"], "blows": 2},
     ],
     "pieces": [{"kind": "gate", "id": "stockade", "at": [46.5, 82.8], "yaw": 34, "wide": 9, "tall": 7, "when": ["done:cutters"], "keeps": [53, 92]}],
-    "views": [{"at": [1, 6], "half": [7, 9], "yaw": 20, "look": "behind", "shows": 16}],
+    "views": [{"at": [1, 6], "half": [7, 9], "yaw": 20, "look": "behind", "shows": 16},
+        {"at": [84, 131], "half": [15, 3], "yaw": 0, "look": "stage", "shows": 30, "tall": 20, "cut": True, "ends": 6}],
     "lamps": [{"id": "foot", "name": "The Border Stone", "at": [3, -2], "wake": [1, -3]}],
     "tasks": [
         {"type": "fight", "id": "cutters", "title": "The Woodcutters", "goal": "Drive the woodcutters out", "area": [35, 61, 15], "main": True, "guards": [
             {"kind": "warrior", "at": [26, 50]}, {"kind": "brute", "at": [36, 57]}, {"kind": "brute", "at": [31, 63]},
             {"kind": "warrior", "at": [39, 62]}, {"kind": "warrior", "at": [28, 60]}]},
         {"type": "reach", "id": "crossing", "title": "The Bones", "goal": "Cross the gorge", "area": [73, 117, 5], "after": "cutters", "main": True},
-        {"type": "reach", "id": "pass", "title": "The Pass", "goal": "Up the pass", "area": [48, 194, 6], "after": "crossing", "main": True},
+        {"type": "solve", "id": "water", "title": "The Stepwell", "goal": "Bring the pot of water up from the well", "area": [84, 129, 9], "entry": [84, 126], "after": "crossing", "main": True},
+        {"type": "reach", "id": "pass", "title": "The Pass", "goal": "Up the pass", "area": [48, 194, 6], "after": "water", "main": True},
         {"type": "reach", "id": "peak", "title": "The Peak", "goal": "Go to the peak", "area": [32, 258, 5], "after": "pass", "main": True},
     ],
 }
