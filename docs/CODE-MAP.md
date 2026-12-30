@@ -231,6 +231,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `altar.gd` 6: An altar stained long ago.
 - `ashoka_grove.gd` 2: Sita's ashoka grove on the land of a level (slice/theatre/ashoka_grove.gd; its first lines tell the places).
 - `bones.gd` 9: The skeleton of the buffalo demon Dundubhi, lying across a gorge as Vali's throw left it.
+- `fed_posts.gd` 15: Indrajit's rite: black posts that burn, and from post to post a thread of smoke that feeds the next one.
 - `find.gd` 4: Something worth finding off the road.
 - `fire_climb.gd` 8: A fire that climbs behind him.
 - `fires.gd` 24: Agni's fire as it grows through chapter 7.
@@ -392,6 +393,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `poly_cast.gd` 4: The people of the story in flat planes, side by side in evening light.
 - `poly_shots.gd` 16: The polygonal skin beside the game as it is: the same places, the same moment.
 - `pose_sheet.gd` 3: One picture of many moments of somebody's clips, each from the front and from the side: the quickest look at ...
+- `posts_tests.gd` 4: Indrajit's rings (extra fed_posts): wrong ways light up again, the thought-out way ends each ring.
 - `rak_row.gd` 8: The rakshasas in flat planes, side by side in evening light, with the weapons they carry.
 - `rakshasa_studio.gd` 5: Plain studio pictures of the rakshasas, to judge them without the jungle.
 - `ranks_tests.gd` 6: Checks for the special rakshasas and the growth through the game (slice/ranks.gd): part=ranks.

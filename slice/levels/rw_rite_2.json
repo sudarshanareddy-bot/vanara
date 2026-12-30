@@ -1,0 +1,640 @@
+{
+ "format": 1,
+ "id": "rw_rite_2",
+ "name": "Indrajit's Last Rite",
+ "kicker": "CHAPTER TEN",
+ "chapter": 10,
+ "number": 86,
+ "intro": "The grove of Nikumbhila. In front of his fire Indrajit speaks the last words of a sacrifice.",
+ "goal": "Reach Indrajit before the rite is done",
+ "source": "Valmiki's Ramayana, Yuddha Kanda 84 to 90",
+ "seed": 1086,
+ "mix": false,
+ "realm": "cursed",
+ "land_look": {
+  "water": "none"
+ },
+ "gift": "vishvakarma",
+ "grown": {
+  "vishvakarma": 3
+ },
+ "start": [
+  0,
+  -3
+ ],
+ "land": {
+  "middle": [
+   2,
+   104
+  ],
+  "half": [
+   52,
+   128
+  ]
+ },
+ "sky": {
+  "time": "evening",
+  "weather": "mist",
+  "changes": [
+   {
+    "after": "r_altar",
+    "time": "dusk",
+    "weather": "mist"
+   }
+  ]
+ },
+ "trail": [
+  [
+   0,
+   0,
+   -7,
+   30,
+   2.6
+  ],
+  [
+   -7,
+   30,
+   10,
+   70,
+   2.6
+  ],
+  [
+   10,
+   70,
+   -8,
+   106,
+   2.6
+  ],
+  [
+   -8,
+   106,
+   4,
+   150,
+   2.6
+  ],
+  [
+   4,
+   150,
+   2,
+   202,
+   2.6
+  ]
+ ],
+ "country": {
+  "hills": 0.4
+ },
+ "trees": [
+  [
+   "k_banyan",
+   5.1,
+   1.2,
+   10.0
+  ],
+  [
+   "k_peepal",
+   -8.4,
+   7.3,
+   12.0
+  ],
+  [
+   "k_banyan",
+   3.4,
+   19.3,
+   14.0
+  ],
+  [
+   "k_banyan",
+   -11.1,
+   47.2,
+   10.0
+  ],
+  [
+   "k_banyan",
+   12.3,
+   47.0,
+   12.0
+  ],
+  [
+   "k_peepal",
+   -5.3,
+   64.2,
+   14.0
+  ],
+  [
+   "k_banyan",
+   20.6,
+   63.0,
+   11.0
+  ],
+  [
+   "k_peepal",
+   13.9,
+   89.5,
+   10.0
+  ],
+  [
+   "k_banyan",
+   -11.8,
+   86.8,
+   12.0
+  ],
+  [
+   "k_peepal",
+   -19.0,
+   111.6,
+   11.0
+  ],
+  [
+   "k_banyan",
+   8.5,
+   113.4,
+   13.0
+  ],
+  [
+   "k_peepal",
+   16.8,
+   129.8,
+   12.0
+  ],
+  [
+   "k_peepal",
+   -16.3,
+   160.1,
+   13.0
+  ],
+  [
+   "k_banyan",
+   22.2,
+   170.6,
+   10.0
+  ],
+  [
+   "k_banyan",
+   -15.2,
+   178.2,
+   12.0
+  ],
+  [
+   "k_peepal",
+   19.7,
+   188.5,
+   14.0
+  ],
+  [
+   "k_banyan",
+   -14.1,
+   196.2,
+   11.0
+  ],
+  [
+   "k_banyan",
+   -14,
+   38,
+   11
+  ],
+  [
+   "k_banyan",
+   -4,
+   80,
+   12
+  ],
+  [
+   "k_banyan",
+   8,
+   98,
+   11
+  ],
+  [
+   "k_banyan",
+   -17,
+   131,
+   13
+  ],
+  [
+   "k_banyan",
+   25,
+   131,
+   13
+  ],
+  [
+   "k_banyan",
+   2,
+   206,
+   30
+  ]
+ ],
+ "plants": [
+  {
+   "mix": "jungle",
+   "all": true
+  }
+ ],
+ "extras": [
+  {
+   "do": "fed_posts",
+   "at": [
+    -15,
+    26
+   ],
+   "opens": [
+    "r_chain"
+   ],
+   "id": "chain",
+   "posts": [
+    [
+     -15,
+     26
+    ],
+    [
+     -5,
+     36
+    ],
+    [
+     5,
+     27
+    ]
+   ],
+   "feeds": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "do": "fed_posts",
+   "at": [
+    10,
+    61
+   ],
+   "opens": [
+    "r_circle"
+   ],
+   "id": "circle",
+   "posts": [
+    [
+     10,
+     61
+    ],
+    [
+     19,
+     70
+    ],
+    [
+     10,
+     79
+    ],
+    [
+     1,
+     70
+    ]
+   ],
+   "feeds": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     0
+    ]
+   ]
+  },
+  {
+   "do": "fed_posts",
+   "at": [
+    -11,
+    106
+   ],
+   "opens": [
+    "r_wheel"
+   ],
+   "id": "wheel",
+   "posts": [
+    [
+     -11,
+     106
+    ]
+   ],
+   "feeds": [],
+   "wagon": {
+    "mid": [
+     -6,
+     108
+    ],
+    "half": [
+     10,
+     8.5
+    ],
+    "from": 0.5
+   }
+  },
+  {
+   "do": "fed_posts",
+   "at": [
+    4,
+    150
+   ],
+   "opens": [
+    "r_altar"
+   ],
+   "id": "altar",
+   "posts": [
+    [
+     4,
+     150
+    ],
+    [
+     -8,
+     155.5
+    ],
+    [
+     -8,
+     144.5
+    ],
+    [
+     16,
+     144.5
+    ],
+    [
+     16,
+     155.5
+    ]
+   ],
+   "feeds": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "wagon": {
+    "mid": [
+     4,
+     150
+    ],
+    "half": [
+     18.5,
+     14
+    ],
+    "from": 0.27,
+    "pace": 3.0
+   }
+  },
+  {
+   "do": "find",
+   "id": "dish",
+   "at": [
+    -19,
+    118
+   ],
+   "what": "bowl",
+   "tip": "Look at the dish",
+   "says": "Rice and flowers. Somebody wants him to come home.",
+   "gives": {
+    "petals": 1
+   }
+  }
+ ],
+ "pieces": [],
+ "views": [],
+ "lamps": [
+  {
+   "id": "edge",
+   "name": "The Edge of the Grove",
+   "at": [
+    4,
+    4
+   ],
+   "wake": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "roots",
+   "name": "Among the Roots",
+   "at": [
+    3,
+    91
+   ],
+   "wake": [
+    1,
+    90
+   ]
+  },
+  {
+   "id": "last",
+   "name": "Before the Altar",
+   "at": [
+    -4,
+    127
+   ],
+   "wake": [
+    -2,
+    126
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "solve",
+   "id": "r_chain",
+   "title": "The First Ring",
+   "goal": "Put out the black posts",
+   "area": [
+    -5,
+    30,
+    12
+   ],
+   "entry": [
+    -2,
+    16
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      -9,
+      31
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      0,
+      33
+     ]
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "r_circle",
+   "title": "The Second Ring",
+   "goal": "Break the circle",
+   "area": [
+    10,
+    70,
+    13
+   ],
+   "entry": [
+    4,
+    54
+   ],
+   "after": "r_chain",
+   "main": true,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      7,
+      66
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      14,
+      74
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      12,
+      84
+     ]
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "r_wheel",
+   "title": "The Fire Wagon",
+   "goal": "Put out the post that the wagon feeds",
+   "area": [
+    -7,
+    107,
+    12
+   ],
+   "entry": [
+    2,
+    92
+   ],
+   "after": "r_circle",
+   "main": true,
+   "guards": [
+    {
+     "kind": "scout",
+     "at": [
+      -4,
+      104
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -8,
+      112
+     ]
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "r_altar",
+   "title": "The Last Ring",
+   "goal": "Put out the last ring",
+   "area": [
+    4,
+    150,
+    20
+   ],
+   "entry": [
+    -1,
+    128
+   ],
+   "after": "r_wheel",
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      0,
+      146
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      9,
+      147
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      6,
+      156
+     ]
+    },
+    {
+     "kind": "sorcerer",
+     "at": [
+      -3,
+      160
+     ]
+    }
+   ]
+  }
+ ],
+ "boss": {
+  "file": "indrajit2",
+  "at": [
+   2,
+   190
+  ],
+  "ring": 14.0,
+  "wake": 13,
+  "burnt": 0,
+  "lamp": "last",
+  "goal": "Find Indrajit and drive him to the tree",
+  "when": [
+   "extra:altar"
+  ]
+ },
+ "story": "rw_rite_2"
+}

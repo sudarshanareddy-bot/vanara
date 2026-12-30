@@ -121,6 +121,10 @@ func _ready() -> void:
 		await main._begin()
 		await load("res://slice/tests/stone_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=posts" in only:
+		await main._begin()
+		await load("res://slice/tests/posts_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return

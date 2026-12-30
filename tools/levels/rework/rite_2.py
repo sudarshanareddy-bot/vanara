@@ -1,0 +1,97 @@
+"""Indrajit's Last Rite, second part: Nikumbhila. Writes slice/levels/rw_rite_2.json and its story.
+Rings of black posts that feed each other (slice/extras/fed_posts.gd); solve() proves each ring before it is written."""
+from kit import *
+from itertools import combinations
+
+WAY = [[0, 0, 0, 5], [-7, 30, 0, 9], [10, 70, 0, 12], [-8, 106, 0, 11], [4, 150, 0, 20], [2, 202, 0, 15]]
+RINGS = [
+    {"id": "chain", "posts": [[-15, 26], [-5, 36], [5, 27]], "feeds": [[0, 1], [1, 2]]},
+    {"id": "circle", "posts": [[10, 61], [19, 70], [10, 79], [1, 70]], "feeds": [[0, 1], [1, 2], [2, 3], [3, 0]]},
+    {"id": "wheel", "posts": [[-11, 106]], "feeds": [], "wagon": {"mid": [-6, 108], "half": [10, 8.5], "from": 0.5}},
+    {"id": "altar", "posts": [[4, 150], [-8, 155.5], [-8, 144.5], [16, 144.5], [16, 155.5]], "feeds": [[0, 1], [1, 2], [2, 0], [0, 3], [3, 4], [4, 0]],
+     "wagon": {"mid": [4, 150], "half": [18.5, 14], "from": 0.27, "pace": 3.0}},
+]
+REACH, WALL, EDGE = 6.5, 5.7, 1.1
+
+
+def cuts(r):
+    """Every set of threads that one wall can cut, wherever it clicks."""
+    out = set()
+    P = r["posts"]
+    for a, b in r["feeds"]:
+        ax, az = P[a]; dx, dz = P[b][0] - ax, P[b][1] - az; n = math.hypot(dx, dz)
+        k = 2.4
+        while k <= n - 2.4:
+            mx, mz, ux, uz = ax + dx * k / n, az + dz * k / n, dx / n, dz / n
+            got = []
+            for i, (c, e) in enumerate(r["feeds"]):
+                p = [(q[0] - mx) * ux + (q[1] - mz) * uz for q in (P[c], P[e])]
+                s = [(q[1] - mz) * ux - (q[0] - mx) * uz for q in (P[c], P[e])]
+                if p[0] * p[1] < 0 and abs(s[0] + (s[1] - s[0]) * p[0] / (p[0] - p[1])) < WALL / 2 - EDGE:
+                    got.append(i)
+            out.add(frozenset(got)); k += 0.2
+    return out
+
+
+def dark(r, cut):
+    """Can all posts be put out for good with these threads cut?"""
+    lit = set(range(len(r["posts"])))
+    while True:
+        free = [i for i in lit if not any(b == i and a in lit and n not in cut for n, (a, b) in enumerate(r["feeds"]))]
+        if not free:
+            return not lit
+        lit -= set(free)
+
+
+def solve(r):
+    """The fewest walls that a ring needs (two is all that five stones give), and how much of the wagon's round is out of reach."""
+    c = cuts(r) | {frozenset()}
+    walls = next(n for n in range(4) if any(dark(r, set().union(*q)) for q in combinations(c, n)) or n == 3) if r["feeds"] else 0
+    w = r.get("wagon")
+    safe = None
+    if w:
+        pts = [(w["mid"][0] + math.cos(i / 200 * math.tau) * w["half"][0], w["mid"][1] + math.sin(i / 200 * math.tau) * w["half"][1]) for i in range(200)]
+        safe = sum(min(math.dist(p, q) for q in r["posts"]) > REACH for p in pts) / 200
+    return walls, safe
+
+
+want = {"chain": (0, None), "circle": 1, "wheel": 0, "altar": 2}
+for r in RINGS:
+    n, safe = solve(r)
+    print(r["id"], "walls:", n, "" if safe is None else "wagon out of reach on %d %% of its round" % (safe * 100))
+    assert n == (want[r["id"]][0] if isinstance(want[r["id"]], tuple) else want[r["id"]]) and (safe is None or 0.15 < safe < 0.8)
+
+grove = away(tree_road([WAY[0], *WAY[1:]], step=9.0, kinds=("k_banyan", "k_peepal", "k_banyan"), out=1.05, most=26, tall=(10, 14)), [p for r in RINGS for p in r["posts"]], 6.5)
+for r in RINGS:
+    if "wagon" in r:
+        w = r["wagon"]
+        grove = [t for t in grove if abs(math.hypot((t[1] - w["mid"][0]) / w["half"][0], (t[2] - w["mid"][1]) / w["half"][1]) - 1) > 0.3]
+# a bough above every ring: from there one sees the threads
+look = [["k_banyan", -14, 38, 11], ["k_banyan", -4, 80, 12], ["k_banyan", 8, 98, 11], ["k_banyan", -17, 131, 13], ["k_banyan", 25, 131, 13]]
+grove = away(grove, [t[1:3] for t in look], 7) + look
+great = ["k_banyan", 2, 206, 30]
+
+guards = lambda *g: [{"kind": k, "at": [x, z]} for k, x, z in g]
+d = {
+    "format": 1, "id": "rw_rite_2", "name": "Indrajit's Last Rite", "kicker": "CHAPTER TEN", "chapter": 10, "number": 86,
+    "intro": "The grove of Nikumbhila. In front of his fire Indrajit speaks the last words of a sacrifice.", "goal": "Reach Indrajit before the rite is done",
+    "source": "Valmiki's Ramayana, Yuddha Kanda 84 to 90", "seed": 1086, "mix": False, "realm": "cursed", "land_look": {"water": "none"},
+    "gift": "vishvakarma", "grown": {"vishvakarma": 3}, "start": [0, -3], "land": {"middle": [2, 104], "half": [52, 128]},
+    "sky": {"time": "evening", "weather": "mist", "changes": [{"after": "r_altar", "time": "dusk", "weather": "mist"}]},
+    "trail": trail(WAY, half=2.6), "country": {"hills": 0.4}, "trees": grove + [great],
+    "plants": [{"mix": "jungle", "all": True}],
+    "extras": [{"do": "fed_posts", "at": r["posts"][0], "opens": ["r_" + r["id"]], **r} for r in RINGS]
+        + [{"do": "find", "id": "dish", "at": [-19, 118], "what": "bowl", "tip": "Look at the dish", "says": "Rice and flowers. Somebody wants him to come home.", "gives": {"petals": 1}}],
+    "pieces": [], "views": [],
+    "lamps": [{"id": "edge", "name": "The Edge of the Grove", "at": [4, 4], "wake": [2, 3]}, {"id": "roots", "name": "Among the Roots", "at": [3, 91], "wake": [1, 90]}, {"id": "last", "name": "Before the Altar", "at": [-4, 127], "wake": [-2, 126]}],
+    "tasks": [
+        {"type": "solve", "id": "r_chain", "title": "The First Ring", "goal": "Put out the black posts", "area": [-5, 30, 12], "entry": [-2, 16], "main": True, "guards": guards(("warrior", -9, 31), ("shield", 0, 33))},
+        {"type": "solve", "id": "r_circle", "title": "The Second Ring", "goal": "Break the circle", "area": [10, 70, 13], "entry": [4, 54], "after": "r_chain", "main": True, "guards": guards(("warrior", 7, 66), ("stalker", 14, 74), ("archer", 12, 84))},
+        {"type": "solve", "id": "r_wheel", "title": "The Fire Wagon", "goal": "Put out the post that the wagon feeds", "area": [-7, 107, 12], "entry": [2, 92], "after": "r_circle", "main": True, "guards": guards(("scout", -4, 104), ("scout", -8, 112))},
+        {"type": "solve", "id": "r_altar", "title": "The Last Ring", "goal": "Put out the last ring", "area": [4, 150, 20], "entry": [-1, 128], "after": "r_wheel", "main": True, "guards": guards(("captain", 0, 146), ("warrior", 9, 147), ("shield", 6, 156), ("sorcerer", -3, 160))},
+    ],
+    "boss": {"file": "indrajit2", "at": [2, 190], "ring": 14.0, "wake": 13, "burnt": 0, "lamp": "last", "goal": "Find Indrajit and drive him to the tree", "when": ["extra:altar"]},
+}
+story = {"about": d["name"], "cast": {}, "talks": []}
+if __name__ == "__main__":
+    write(d, story)
