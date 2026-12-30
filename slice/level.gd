@@ -1359,6 +1359,12 @@ func _crown_of(kind: String, e: Dictionary) -> Dictionary:
 		var back := (e.off as Transform3D).affine_inverse()
 		var leaves: Array = e.parts.filter(func(p): return p[0].surface_get_material(0).resource_name.ends_with("leaves")).map(func(p): return [p[0], back * p[1]])
 		_crowns[kind] = SliceWorld.measure_crown(leaves, _wood(kind))
+		if not _crowns[kind].is_empty():
+			var trunk: Array = e.parts.filter(func(p): return not p[0].surface_get_material(0).resource_name.ends_with("leaves") and not p[0].surface_get_material(0).resource_name.ends_with("branches"))
+			if not trunk.is_empty():
+				_crowns[kind].merge(SliceRoost.make(kind, _wood(kind), _crowns[kind], float(e.h) / 9.0, trunk[0][0].surface_get_material(0)), true)
+	if _crowns[kind].has("mesh") and not e.has("seat"):
+		e.seat = [_crowns[kind].mesh, e.off]
 	return _crowns[kind]
 
 
@@ -1686,7 +1692,7 @@ func _mm_build() -> void:
 				var list: Array = cells[k]
 				if tree and not draft: # farther off, a picture of it stands in its place
 					add_child(SliceFar.pictures(list.map(func(xf): return {"kind": "k_mango" if name == "k_neem" else name, "at": xf.origin, "tall": xf.basis.y.length() * e.h}), SliceFar.NEAR))
-				for part in e.parts:
+				for part in e.parts + ([e.seat] if e.has("seat") else []):
 					var mm := MultiMesh.new()
 					mm.transform_format = MultiMesh.TRANSFORM_3D
 					mm.mesh = _see_through(part[0], name, _limbs(e.parts)) if tree or name in TALL or name.begins_with("k_") or name in LITTLE else part[0]

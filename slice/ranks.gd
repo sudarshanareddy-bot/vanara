@@ -71,7 +71,7 @@ static func strengthen(d: SliceDemon) -> void:
 	var t := tier(d.level)
 	d.max_hp *= lerpf(1.6, 2.0, t)
 	d.hp = d.max_hp
-	d.dmg *= lerpf(1.2, 1.5, t)
+	d.dmg *= lerpf(1.1, 1.45, t)
 
 
 ## How fast he is ready again.
