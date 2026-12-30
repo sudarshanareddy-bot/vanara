@@ -18,10 +18,17 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var lv: SliceLevel = main.level
 	var only := OS.get_cmdline_user_args()
+	if "watch" in only: # which parts of the level take too long in script
+		load("res://slice/tests/speed_watch.gd").on(lv)
 	if "part=fight" in only:
 		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/fight_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=speed" in only: # with level=<id>
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/speed_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=arms" in only:
 		await main._begin()
