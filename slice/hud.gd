@@ -221,7 +221,7 @@ func _build_death() -> void:
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	death_box.add_child(band)
 	death_box.move_child(band, 1)
-	var a := SliceUi.label(box, "Angada falls", font_title, 88, SliceUi.IVORY, 8)
+	var a := SliceUi.label(box, "%s falls" % level.hero.me.name, font_title, 88, SliceUi.IVORY, 8)
 	var line := Control.new()
 	line.custom_minimum_size = Vector2(0, 34)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -939,6 +939,8 @@ func _draw_feed(s: Vector2) -> void:
 
 
 func _draw_weapon(h: SliceHero, at: Vector2) -> void:
+	if not h.me.fights:
+		return
 	var ready_ := Color(SliceUi.GOLD, 0.9 if h.attacking() else 0.55)
 	board.draw_circle(at, 64.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
 	board.draw_arc(at, 64.0, 0, TAU, 64, ready_, 2.0, true)
@@ -955,9 +957,9 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 		_centre(board, str(count), c, 22, SliceUi.IVORY if count > 0 else Color("ff7a63"))
 	# the others, one press away
 	var x := at.x - 114.0
-	var small: float = 1.0 if SliceMoves.ORDER.size() <= 4 else 0.74 # with many weapons the row draws together
-	for i in range(SliceMoves.ORDER.size() - 1, -1, -1):
-		var w: String = SliceMoves.ORDER[i]
+	var small: float = 1.0 if h.weapons().size() <= 4 else 0.74 # with many weapons the row draws together
+	for i in range(h.weapons().size() - 1, -1, -1):
+		var w: String = h.weapons()[i]
 		if w == h.weapon:
 			continue
 		var c := Vector2(x, at.y + 30)

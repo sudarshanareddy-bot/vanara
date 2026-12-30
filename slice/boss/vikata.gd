@@ -51,8 +51,8 @@ static func smoke_trail() -> GPUParticles3D:
 	pm.scale_min = 0.6
 	pm.scale_max = 1.3
 	pm.scale_curve = SliceFx.curve_tex([Vector2(0, 0.4), Vector2(1, 1.5)])
-	pm.color_ramp = SliceFx.ramp([Color(0.05, 0.05, 0.055, 0), Color(0.07, 0.068, 0.07, 0.55), Color(0.2, 0.2, 0.2, 0)], [0, 0.25, 1])
-	var p := SliceFx.particles(46, 1.3, 1.5, SliceFx.billboard_mat(SliceFx.smoke_tex(), false), pm)
+	pm.color_ramp = SliceFx.ramp([Color(0.05, 0.05, 0.055, 0), Color(0.08, 0.07, 0.10, 0.34), Color(0.42, 0.34, 0.52, 0)], [0, 0.25, 1])
+	var p := SliceFx.particles(30, 1.1, 1.25, SliceFx.billboard_mat(SliceFx.smoke_tex(), false), pm)
 	p.local_coords = false
 	p.position.y = 1.8
 	return p

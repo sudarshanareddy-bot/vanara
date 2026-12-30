@@ -24,6 +24,7 @@ extends Node
 ##   --slice-story   save pictures of talks, films and leaves of lore
 ##   --slice-mood   film the land sickening near rakshasas, and healing
 ##   --slice-sky   save pictures of every hour and weather
+##   --slice-look   pictures of any level from any place (tests/look_shots.gd)
 ##   --slice-map   draw the level from above as a plan
 ##   --slice-print   write down where everything stands, to compare versions
 ##   --slice-stealth   film sneaking and the Eight Watchers
@@ -206,6 +207,9 @@ func _ready() -> void:
 		return
 	if "--slice-autoplay" in args:
 		add_child(load("res://slice/tests/autoplay.gd").new())
+		return
+	if "--slice-look" in args:
+		add_child(load("res://slice/tests/look_shots.gd").new())
 		return
 	if "--slice-shots" in args:
 		add_child(load("res://slice/tests/slice_shots.gd").new())
