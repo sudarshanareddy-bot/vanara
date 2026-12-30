@@ -198,8 +198,9 @@ func _same_ground(moments: Array, loop: float) -> Array:
 # ------------------------------------------------------------------ one clip
 ## loop: seconds, for a clip that goes round; then the last moment is not repeated.
 ## ground: how deep the weapon may go into the ground.
-## steps_: a foot that stands elsewhere in the next moment is lifted on its way there, one after the other.
-func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := false) -> Animation:
+## steps_: a foot that stands elsewhere in the next moment is lifted on its way there, one after the other,
+## if it has at least so many seconds for it (in a blow he drives himself forward over the ground); -1: never.
+func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := -1.0) -> Animation:
 	var ch := _channels(_same_ground(moments, loop), loop)
 	var a := Animation.new()
 	a.length = loop if loop > 0.0 else moments[-1][0]
@@ -229,8 +230,8 @@ func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := false) -> Anima
 			for part in ch[c]:
 				q.append(_through(part, t))
 			v[c] = q
-		if steps_:
-			_step(v, moments, t, loop)
+		if steps_ >= 0.0:
+			_step(v, moments, t, loop, steps_)
 		_live(v, t)
 		_fix = mended[s] if not mended.is_empty() else {}
 		var g := pose(v)
@@ -261,7 +262,9 @@ func _rings_of(g: Array[Transform3D]) -> void:
 		q.now = g[sk.find_bone(q.bone)] * (q.rest as Transform3D)
 		q.inv = (q.now as Transform3D).affine_inverse()
 		clear._rings.append(q)
-	clear._see_row(sk)
+	if clear._m.has("row"): # Ravana's heads
+		clear._wall = g[sk.find_bone("DEF-head")] * (clear._m.row.rest as Transform3D)
+		clear._wall_inv = clear._wall.affine_inverse()
 
 
 func _lies_in(fist: Vector3, y: Vector3, ground: float) -> float:
@@ -349,17 +352,21 @@ func _mend(ch: Dictionary, length: float, steps: int, round_: bool, ground: floa
 	return soft
 
 
-static func _step(v: Dictionary, moments: Array, t: float, loop: float) -> void:
+static func _step(v: Dictionary, moments: Array, t: float, loop: float, least := 0.0) -> void:
 	var go := {}
 	for c in ["lf", "rf"]:
 		var had := moments.filter(func(m): return m[1].has(c))
 		for i in had.size() - (0 if loop > 0.0 else 1):
 			var from: float = had[i][0]
 			var to: float = had[i + 1][0] if i + 1 < had.size() else had[0][0] + loop
-			var a: Array = had[i][1][c]
+			var a: Array = had[i][1][c] + REST[c].slice(had[i][1][c].size())
 			var b: Array = had[(i + 1) % had.size()][1][c]
+			b = b + REST[c].slice(b.size())
 			var far := Vector2(b[0] - a[0], b[1] - a[1]).length()
-			if t < from or t > to or to - from < 0.01 or far < 0.035 or a[3] > 0.02 or b[3] > 0.02 or a[4] > 60.0 or b[4] > 60.0:
+			if t < from or t > to or to - from < maxf(0.01, least) or far < 0.035 or a[3] > 0.02 or b[3] > 0.02 or a[4] > 60.0 or b[4] > 60.0:
+				continue
+			var other: String = "rf" if c == "lf" else "lf"
+			if least > 0.0 and moments.any(func(m): return m[0] >= from - 0.01 and m[0] <= to + 0.01 and m[1].has(other) and m[1][other].size() > 3 and m[1][other][3] > 0.02): # he stands on this one
 				continue
 			go[c] = [(t - from) / (to - from), a, b, far]
 	for c in go:
