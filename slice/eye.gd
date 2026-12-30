@@ -106,6 +106,6 @@ func peek(dt: float) -> Vector3:
 			want = ((foe.position - lv.hero.position) * Vector3(1, 0, 1) * 0.3).limit_length(PEEK)
 		else:
 			_rest = rs.length() < 0.3
-			want = (lv.views.right() * rs.x - lv.views.ahead() * rs.y * SliceKeys.aim_up) * PEEK
+			want = (lv.views.right() * (0.0 if lv.gaze.takes() else rs.x) - lv.views.ahead() * rs.y * SliceKeys.aim_up) * PEEK # left and right turn the picture (gaze.gd)
 	_peek = _peek.lerp(want, clampf(real * 5.0, 0.0, 1.0))
 	return _peek if _peek.length() > 0.02 else Vector3.ZERO

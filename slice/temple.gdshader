@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://slice/mood.gdshaderinc"
+#include "res://slice/veil_window.gdshaderinc"
 // Carved temple stone with its own painted texture, darkened by rain and mossy
 // where water sits. Always solid, like the ruins.
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -27,6 +28,7 @@ void vertex() {
 void fragment() {
 	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (1.0 - smoothstep(0.7, 1.8, length(wp - CAMERA_POSITION_WORLD)) > grain) discard; // against the lens
+	if (veil_open(wp, FRAGCOORD.xy)) discard; // and nothing built hides him (veil.gd)
 	vec3 n = normalize(wn);
 	vec3 c = texture(albedo_tex, UV).rgb;
 	float daub = 0.72 + 0.75 * dot(c, vec3(0.33));

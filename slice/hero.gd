@@ -403,7 +403,7 @@ func tick(dt: float) -> void:
 	_sneak(dt)
 	var holds: int = level.rock_holds(mover.pos)
 	mover.slick = holds < 0
-	mover.tied = holds < 0 or holds == 0 and level.views.ties()
+	mover.tied = holds < 0 or holds == 0 and (level.views.ties() or mover.no_climb)
 	mover.slipped = maxf(0.0, mover.slipped - dt)
 	if mover.slipped > 0.0 and randf() < dt * 30.0:
 		SliceBits.of(level).throw("shard", 3, mover.pos + Vector3(0, 1.4, 0) + mover.face * 0.4, {"spread": 60.0, "speed": [0.5, 2.0], "round": 0.6, "fall": 13.0, "life": [0.5, 0.9], "size": [0.05, 0.16], "colours": [Color(0.42, 0.38, 0.34), Color(0.30, 0.27, 0.25)]})

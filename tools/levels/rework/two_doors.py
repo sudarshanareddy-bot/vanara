@@ -26,7 +26,9 @@ L.d["land_look"] = {"paved": 1.0, "grass": 0.75}
 
 # ------------------------------------------------ cameras
 # One direction for the whole valley, the usual one: road and courts differ only in height. The road's strip reaches the courts, so the picture goes straight from one to the other.
-L.view("behind", (2, 58), (17, 56), yaw=45, lies=0, shows=20, tilt=15)
+# Beside the galleries the strip is narrower: their own picture begins at the foot of their steps.
+for mid, half in (((2, 23.5), (17, 21.5)), ((-3.5, 67.5), (11.5, 22.5)), ((2, 102), (17, 12))):
+    L.view("behind", mid, half, yaw=45, lies=0, shows=20, tilt=15)
 for m in (A, B, C):
     L.view("above", m, (21, 14.5), yaw=45, tilt=57, shows=41, cut=False, line=False, secs=1.4)
 
@@ -65,27 +67,30 @@ works("wheel", "aw2", a(13, 3.7), opens=["waiting"])
 L.step("solve", "waiting", "The Court of Waiting", 2, "Turn both wheels in the first court", area=list(A) + [16], entry=list(a(-6, -8)), clear=[list(A) + [15]],
        intro="Send the twin where somebody has to stay.", done=("The first bar is free", "He does not grow tired of waiting."))
 # ------------------------------------------------ the two galleries: one above, one below, hand over hand
-G = (-19, 54)  # its middle; one comes in at z 34 and out at z 74
+# They stand on the east side of the road and their open front looks west, at the road and at the usual camera: who
+# comes up the road sees both floors, the steps and the way in, and the picture turns only 45 degrees (Reddy, 30 Dec:
+# from behind, the back wall hid him and nobody found the stair).
+G = (12, 67.5)  # its middle; one comes in at z 47.5 and out at z 87.5, before the gate of the second court
+FOOT = (6.6, 50.5)  # the foot of the broad steps
 
 
 def place(u): return (G[0], G[1] - 20 + u)
 
 
-L.extra("twin_gallery", "gallery", G, yaw=90, gates=[
+L.extra("twin_gallery", "gallery", G, yaw=-90, flip=True, base=2.8, gates=[
     {"u": 21, "storey": 1, "held": ["pl1", "gw"], "vein": [[10, 4.35, 10, 7.0], [10, 7.0, 21, 7.0], [21, 7.0, 21, 11.5]]},
     {"u": 21, "storey": 0, "held": ["pu1", "gw"], "vein": [[24.5, 8.3, 24.5, 11.0], [24.5, 11.0, 21.6, 11.0], [21.6, 11.0, 21.6, 4.4]]},
     {"u": 29.5, "storey": 1, "held": ["pl2", "gw"], "vein": [[27, 4.35, 27, 7.0], [27, 7.0, 29.5, 7.0], [29.5, 7.0, 29.5, 11.5]]},
-    {"u": 36, "storey": 1, "held": ["gw"], "vein": [[33, 9.8, 36, 9.8]]}])
-works("plate", "pl1", place(10), yaw=90, up=4.2)
-works("plate", "pu1", place(24.5), yaw=90, up=8.2)
-works("plate", "pl2", place(27), yaw=90, up=4.2)
-works("wheel", "gw", place(33), yaw=90, up=8.2, opens=["galleries"])
-L.view("stage", G, (21, 3), yaw=-90, shows=26, tall=14, high=2.0, off=["climb"], why="The carved stone is polished smooth")
-L.d["limits"] = [{"at": list(G), "half": [21, 6], "yaw": 90, "off": ["climb"], "why": "The carved stone is polished smooth"}]
+    {"u": 36, "storey": 1, "held": ["gw"], "back": False, "vein": [[33, 9.8, 36, 9.8]]}])
+works("plate", "pl1", place(10), yaw=-90, up=4.2)
+works("plate", "pu1", place(24.5), yaw=-90, up=8.2)
+works("plate", "pl2", place(27), yaw=-90, up=4.2)
+works("wheel", "gw", place(33), yaw=-90, up=8.2, opens=["galleries"])
+L.view("stage", G, (21, 3), yaw=90, ends=7, between=[4.0, 40], shows=26, tall=14, high=2.0, off=["climb"], why="The carved stone is polished smooth")
+L.d["limits"] = [{"at": list(G), "half": [22, 9], "yaw": 90, "off": ["climb", "ledges"], "why": "The carved stone is polished smooth"}]
 L.d["keeps"] = [{"id": "galleries", "at": [r1(q) for q in place(33)]}]
-L.climb((0, 34, 1.2, 4), (-19, 33, 1.6, 4), trail=2.2)
-L.climb((-19, 75, 1.8, 4), (0, 78, 3.0, 4), trail=2.2)
-L.step("solve", "galleries", "The Galleries of the Twins", 2, "Pass through both galleries and turn the wheel at their end", area=[G[0], G[1], 21], entry=[-19, 33], clear=[[G[0] + 3, G[1], 8]],
+L.d["trail"] += [[0, 44, FOOT[0] - 1, FOOT[1] - 1.5, 2.6], [FOOT[0] - 1, FOOT[1] - 1.5, FOOT[0] + 4, FOOT[1] - 4.5, 2.6], [G[0], 88.5, 14, 88, 2.2]]  # paving from the road to the steps, and from the way out to the next gate
+L.step("solve", "galleries", "The Galleries of the Twins", 2, "Pass through both galleries and turn the wheel at their end", area=[G[0], G[1], 21], entry=list(FOOT), lead=True, clear=[[G[0] - 3, G[1], 8], [FOOT[0], FOOT[1], 7]],
        intro="One above, one below. Neither gets through without the other.", done=("The second bar is free", "One opened the way, the other went. Then the other way round."))
 # ------------------------------------------------ the second: they change places
 L.extra("twin_cart", "cart", b(-1.5, -5.5), to=list(b(4.5, -5.5)), high=2.6)
@@ -115,7 +120,7 @@ L.step("solve", "moment", "The Court of One Moment", 3, "Let the gongs sound tog
 def ring(m): s = screen(m); q = [s(-19.2, -14.5), s(19.2, -14.5), s(19.2, 15.3), s(-19.2, 15.3)]; return [list(q[i]) + list(q[(i + 1) % 4]) for i in range(4)]
 
 
-L.extra("twin_bars", "barsG", (-15.6, 33.2), runs=[[-22.6, 31.6, -15.6, 31.6], [-22.6, 31.6, -22.6, 34.2], [-15.6, 31.6, -15.6, 41.2], [-15.6, 41.2, -17.4, 41.2]], when=["done:waiting"], why="This gate stays shut until the first court is solved.")
+L.extra("twin_bars", "barsG", (5.4, 50.5), runs=[[10.5, 54.6, 5.4, 54.6], [5.4, 54.6, 5.4, 45.9], [5.4, 45.9, 16.0, 45.9], [16.0, 45.9, 16.0, 47.6]], when=["done:waiting"], why="This gate stays shut until the first court is solved.")
 L.extra("twin_bars", "barsB", b(14.5, -14.5), runs=ring(B), when=["done:galleries"], why="This gate stays shut until the galleries are passed.")
 L.extra("twin_bars", "barsC", c(-15.3, 15.3), runs=ring(C), when=["done:changing"], why="This gate stays shut until the second court is solved.")
 L.d["keeps"] += [{"id": "changing", "at": list(B)}, {"id": "moment", "at": list(C)}]

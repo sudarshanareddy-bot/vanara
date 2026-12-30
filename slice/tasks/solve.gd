@@ -1,7 +1,9 @@
 class_name SliceSolve
 extends SliceTask
 ## The task "solve": it is done when the puzzle pieces (or camps) that open it have done their part (pieces.gd).
-## needs: "all" of them, or "one".
+## needs: "all" of them, or "one". "lead": true: until he has been at "entry", the screen points there and not at the pieces.
+
+var _led := false
 
 
 func first() -> Dictionary:
@@ -12,6 +14,11 @@ func first() -> Dictionary:
 func goals() -> Array:
 	if done or waits():
 		return []
+	if d.get("lead", false) and not _led: # first the way in (the foot of a stair), then what is to be done inside
+		var door := _at(d.entry)
+		if door.distance_to(lv.hero.position) > 3.5 and not entered:
+			return [door]
+		_led = true
 	var left: Array = lv.pieces.missing(id) if lv.pieces else []
 	return left if not left.is_empty() else [_at(d.entry)]
 

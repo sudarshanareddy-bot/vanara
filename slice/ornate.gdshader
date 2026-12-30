@@ -3,6 +3,7 @@ shader_type spatial;
 // (tools/look/carve_sheet.py). Meshes: slice/carver.gd. UV: place on the carved sheet. UV2.x: 1 = a wall of laid blocks.
 // COLOR: red shade in corners, green gold leaf, blue painted plaster (red ochre), alpha 0..1 where a hole of a lattice may be cut.
 #include "res://slice/mood.gdshaderinc"
+#include "res://slice/veil_window.gdshaderinc"
 uniform sampler2D carved_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D carved_h : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D wall_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -33,6 +34,7 @@ vec3 bump(sampler2D t, vec2 uv) { return texture(t, uv).xyz * 2.0 - 1.0; }
 void fragment() {
 	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (1.0 - smoothstep(0.7, 1.8, length(wp - CAMERA_POSITION_WORLD)) > grain) discard; // against the lens
+	if (veil_open(wp, FRAGCOORD.xy)) discard; // and nothing built hides him (veil.gd)
 	vec3 n = normalize(wn);
 	vec3 t = normalize(wt - n * dot(wt, n));
 	vec3 b = cross(t, n); // downwards on the sheet
