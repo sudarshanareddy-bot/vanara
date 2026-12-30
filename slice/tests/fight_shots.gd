@@ -171,11 +171,13 @@ func _extras() -> void:
 	h.equip("bow")
 	print("frame %d: arrow" % n)
 	await _press("s_attack", 2)
-	await _wait(1.2)
+	await _wait(0.5)
+	lv.hero_shot(h.position + Vector3(0, 1.4, 0), h.position + Vector3(6, 1.0, 6), SliceMoves.M.b2.merged({"charge": 1.0}))
+	await _wait(0.8)
 	print("frame %d: rally" % n)
 	h.equip("gada")
 	lv.allies.rally()
-	SliceBlaze.at(lv, h.position, 2.0) # also when nobody is with him here
+	SliceBlaze.at(lv, h.position, 2.4, false) # also when nobody is with him here
 	await _wait(0.7)
 	print("frame %d: feather" % n)
 	h.feather()
@@ -216,6 +218,91 @@ func _kinds() -> void:
 			else:
 				await _frame(Vector3.ZERO)
 		print("%s: parried %d, hp %d, he %s" % [a[0], h.parry.count, h.hp, d.state if is_instance_valid(d) else "gone"])
+
+
+## A camp under the trees: the lookout's beam, and Angada above them.
+func _watch() -> void:
+	await _spot()
+	var best: SliceWorld.Perch = null
+	for p: SliceWorld.Perch in lv.world.perches:
+		var high := p.top.y - p.foot.y
+		if high > 3.5 and high < 8.0 and p.gives() and p.foot.length() < 60.0 and (best == null or p.foot.length() < best.foot.length()):
+			best = p
+	h.mover.pos = best.top
+	h.mover.floor_kind = "perch"
+	h.mover.perch = best
+	h.position = best.top
+	for i in 3:
+		var q := best.foot + Vector3(-3.0 + i * 3.5, 0, 6.5 + i % 2)
+		q.y = lv.height_at(q.x, q.z)
+		var d := lv._spawn("grunt", q, "film", false)
+		d.home = q
+		d.stand_guard()
+		if i == 1:
+			lv.treewatch.lookout(d)
+			d.st_t = 4.0
+	for i in 24 * 6:
+		await _frame(Vector3.ZERO)
+
+
+## The special ones, each met with its own answer (slice/ranks.gd). who=shield,captain,stalker,ward
+func _ranks() -> void:
+	SliceDemon.doubles = 0.0
+	lv.set_meta("tier", 0.5)
+	var who := ["shield", "captain", "stalker", "ward"]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("who="):
+			who = Array(a.substr(4).split(","))
+	for k in who:
+		folder = "rank_" + k
+		DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
+		await _spot()
+		n = 0
+		seed(5)
+		h.max_hp = 500.0
+		h.hp = 500.0
+		h.parry = SliceParry.new(h)
+		h.facing = 0.0
+		print("%s from frame %d" % [k, n])
+		var from := {"shield": Vector3(0.3, 0, 7), "captain": Vector3(0.3, 0, 8), "stalker": Vector3(0.6, 0, 9), "ward": Vector3(0.4, 0, 8)}
+		var d := lv._spawn("grunt" if k == "ward" else k, from[k], "film", false)
+		var more: Array[SliceDemon] = [d]
+		if k == "captain":
+			more.append(lv._spawn("grunt", Vector3(-3, 0, 9), "film", false))
+			more.append(lv._spawn("grunt", Vector3(3.4, 0, 9.5), "film", false))
+		elif k == "ward":
+			more.append(lv._spawn("spy", Vector3(-1.5, 0, 13), "film", false))
+		for m in more:
+			m.visible = true
+			m.state = "chase"
+			m.cd = 0.4 if m == d else 2.0
+		var pressed := -20
+		for i in int(24 * {"shield": 6.5, "captain": 9.0, "stalker": 4.5, "ward": 7.0}[k]):
+			var near: SliceDemon = null
+			var due := false
+			for m in lv.demons:
+				if is_instance_valid(m) and not m.dead:
+					due = due or m.state == "windup" and m.parries() and m._windup() - m.st_t < 0.13 and m.position.distance_to(h.position) < 3.5
+					if near == null or m.position.distance_to(h.position) < near.position.distance_to(h.position):
+						near = m
+			if near == null:
+				await _frame(Vector3.ZERO)
+				continue
+			var to := ((near.position - h.position) * Vector3(1, 0, 1)).normalized()
+			var by := near.position.distance_to(h.position)
+			if k == "stalker" and near.pouncing and near.st_t < 0.1:
+				await _press("s_dodge", 1, to.cross(Vector3.UP))
+			elif due and pressed < i - 12 and k != "shield":
+				pressed = i
+				await _press("s_parry", 1)
+			elif k == "shield" and i % 26 == 25 and by < 3.4:
+				await _press("s_attack" if i < 70 else "s_heavy", 1, to)
+			elif k != "shield" and i % 12 == 0 and by < 2.8 and near.state in ["opened", "recover", "dazed"]:
+				await _press("s_attack", 1, to)
+			elif k == "ward" and i % 12 == 0 and by < 2.8 and i < 110:
+				await _press("s_attack", 1, to)
+			else:
+				await _frame(Vector3.ZERO)
 
 
 ## Four of them, and he goes from one to the next without a pause.
@@ -577,7 +664,10 @@ func _foes() -> void:
 		if not a.begins_with("foe="):
 			continue
 		for k in a.substr(4).split(","):
+			folder = "foe_" + k # each kind has his own folder, so that several can be filmed at once
+			DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
 			await _spot(Vector3(0, 0, 3.0))
+			n = 0
 			h.max_hp = 4000.0
 			h.hp = 4000.0
 			var far := k in ["archer", "spy"]

@@ -170,7 +170,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var want_b := minf(minf(l, r), 0.0) * 0.8 - 0.3 * speed * (1.0 - lies)
 	if _hook_w > 0.0: # head down the cloth falls the other way
 		want_f = lerpf(want_f, 2.1 + _lag_at.y, _hook_w)
-		want_b = lerpf(want_b, -0.5, _hook_w)
+		want_b = lerpf(want_b, -2.2 + _lag_at.y, _hook_w)
 	var left := minf(_todo, 0.5)
 	_todo = 0.0
 	while left > 0.0:
@@ -328,9 +328,11 @@ static func back_mount(sk: Skeleton3D) -> Node3D:
 	var spine := sk.get_bone_global_rest(sk.find_bone("DEF-spine.003"))
 	var hold := Node3D.new()
 	att.add_child(hold)
-	var up := Vector3(0.62, 0.78, 0.0).normalized()
-	var at := Vector3(-0.30, spine.origin.y - 0.38, spine.origin.z - 0.30)
-	hold.transform = spine.affine_inverse() * Transform3D(Basis(up.cross(Vector3.BACK).normalized(), up, Vector3.BACK).orthonormalized(), at)
+	# the shaft lies against the small of his back, the head just clears the shoulder blade
+	var up := Vector3(0.60, 0.78, -0.17).normalized()
+	var at := Vector3(-0.28, spine.origin.y - 0.44, spine.origin.z - 0.13)
+	var side := up.cross(Vector3.BACK).normalized()
+	hold.transform = spine.affine_inverse() * Transform3D(Basis(side, up, side.cross(up)), at)
 	return hold
 
 

@@ -10,6 +10,7 @@ func _ready() -> void:
 			o[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	DirAccess.make_dir_recursive_absolute("res://shots/look")
 	get_window().size = Vector2i(int(o.size.get_slice("x", 0)), int(o.size.get_slice("x", 1)))
+	RenderingServer.render_loop_enabled = false
 	var main := get_parent()
 	main._begin()
 	main.film.process_mode = Node.PROCESS_MODE_DISABLED
@@ -24,7 +25,10 @@ func _ready() -> void:
 		for cam in o.cam.split(","):
 			if cam == "usual":
 				lv.cam.make_current()
+			RenderingServer.render_loop_enabled = false # only the last pictures are drawn: many times quicker without a card
 			for i in int(o.wait):
+				if i == int(o.wait) - 4:
+					RenderingServer.render_loop_enabled = true
 				lv.hero.mover.put(at) if lv.hero.mover.has_method("put") else lv.hero.set("position", at)
 				if cam != "usual":
 					var yaw := deg_to_rad(float(o.turn))
@@ -35,7 +39,7 @@ func _ready() -> void:
 						own.look_at_from_position(at - to * float(o.back) + Vector3(0, float(o.back) * 0.55, 0), at)
 					own.make_current()
 				await get_tree().process_frame
-			main.hud.visible = false
+			main.hud.visible = o.get("hud", "") != ""
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("res://shots/look/%02d_%s.jpg" % [n, cam], 0.88)
 			n += 1
