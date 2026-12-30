@@ -4,7 +4,6 @@ extends SliceExtra
 ## twin holds it, because Angada has to go in front.
 ##   {"do": "fallen_beam", "id", "at": [x, z] the middle of the gate, "yaw": where the lane goes on, "wide": 8.0, "says": her words}
 
-const DOWN := 0.25 ## how far it hangs down to the left, in radians
 const THICK := 0.62
 
 var yaw := 0.0
@@ -116,7 +115,7 @@ func tick(dt: float) -> void:
 	var h := lv.hero
 	_said = maxf(_said - dt, 0.0)
 	var twin := lv.gifts.twin
-	var his := twin_holds() and lv.gifts.get("_twin_goal") == Vector3.INF
+	var his: bool = twin_holds() and lv.gifts.get("_twin_goal") == Vector3.INF
 	var mine := false
 	if his:
 		lv.gifts.set("_twin_t", maxf(float(lv.gifts.get("_twin_t")), 9.0))
@@ -129,7 +128,7 @@ func tick(dt: float) -> void:
 			h.vel = Vector3.ZERO
 			_hold(h, dt)
 			h.mover.place(h.position)
-	var up := his or mine or under
+	var up: bool = his or mine or under
 	if up and not _was:
 		lv.audio.play_at("slam", handle(), -6.0, 0.5)
 		SliceFx.burst(lv, handle() + Vector3(0, 0.4, 0), "dust", Vector3.UP, 0.7)
@@ -140,7 +139,7 @@ func tick(dt: float) -> void:
 		lv.audio.play_at("slam", position, 0.0, 0.6)
 		lv.kick(0.25)
 		SliceFx.burst(lv, position + Vector3(0, 0.3, 0), "dust", Vector3.UP, 1.4)
-	_beam.rotation.z = DOWN * (1.0 - smoothstep(0.0, 1.0, k))
+	_beam.rotation.z = asin(2.05 / float(d.wide)) * (1.0 - smoothstep(0.0, 1.0, k))
 	if (k > 0.55) != (_box.y0 > position.y + 1.0): # beneath it there is room now, or none
 		_box.y0 = position.y + (2.0 if k > 0.55 else -0.2)
 		_box.y1 = position.y + (3.0 if k > 0.55 else 1.3)
@@ -148,7 +147,7 @@ func tick(dt: float) -> void:
 	_light.light_energy = 0.0 if on else 1.1 + 0.4 * sin(lv.elapsed * 3.0)
 
 
-func _hold(who: SliceVanara, dt: float) -> void:
+func _hold(who: SliceActor, dt: float) -> void:
 	var to := handle()
 	who.position = Vector3(move_toward(who.position.x, to.x, dt * 2.5), who.position.y, move_toward(who.position.z, to.z, dt * 2.5))
 	who.facing = lerp_angle(who.facing, yaw, clampf(dt * 8.0, 0.0, 1.0))

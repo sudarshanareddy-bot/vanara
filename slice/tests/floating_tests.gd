@@ -386,7 +386,7 @@ func _floors() -> Array[String]:
 func _feet() -> Array[String]:
 	var r: Array[String] = []
 	for a: Node in _lv.find_children("*", "Node3D", true, false):
-		if not a is SliceActor or not a.is_visible_in_tree() or a.has_meta("hangs"):
+		if not a is SliceActor or not a.is_visible_in_tree() or a.has_meta("hangs") or a.get_parent().has_meta("hangs"):
 			continue
 		var sk: Skeleton3D = a.get("skel")
 		if sk == null or sk.find_bone("DEF-toe.L") < 0:

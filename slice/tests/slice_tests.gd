@@ -133,6 +133,10 @@ func _ready() -> void:
 		await main._begin()
 		await load("res://slice/tests/twin_tests.gd").new().run(self, main.level)
 		return _done()
+	if "part=streets" in only:
+		await main._begin()
+		await load("res://slice/tests/streets_tests.gd").new().run(self, main.level)
+		return _done()
 	if "part=pieces" in only:
 		await load("res://slice/tests/pieces_tests.gd").new().run(self, lv)
 		return

@@ -7,6 +7,7 @@ extends SliceTask
 ## If they are struck down, both are back at the last path point reached.
 ## stops: [{"at": number of the path point, "by": id of an extra}]: before that point the extra takes over, as long as its
 ## leads(this step, dt) says true: whoever is led waits, rides or runs as that says (slice/extras/fallen_beam.gd).
+## answer: what Angada says as they set out.
 ## child: true: she carries a small one on her arm.
 ## rides: he sits on Angada's shoulders and shoots at whatever comes near.
 
@@ -27,7 +28,7 @@ var _twin := "" ## who he is in the story's cast, "" if he is not in it
 
 func first() -> Dictionary:
 	return {"goal": "Bring them home", "name": "Vanara", "look": "runner", "tint": "ffffff", "at": [0, 0], "path": [], "hp": 110.0, "pace": 2.7,
-		"waves": [], "begin": "", "asks": "", "danger": "Rakshasas! Help me!", "thanks": "", "waits": "Wait for me!", "rides": false, "stops": [], "child": false}
+		"waves": [], "begin": "", "asks": "", "danger": "Rakshasas! Help me!", "thanks": "", "waits": "Wait for me!", "rides": false, "stops": [], "child": false, "answer": ""}
 
 
 ## His name within a sentence: "Sampati", but "the old pilgrim".
@@ -282,6 +283,8 @@ func sends(line: Array) -> void:
 
 func set_out() -> void:
 	_going = true
+	if d.answer != "":
+		lv.hud.say("Angada", d.answer, 5.0, lv.hero)
 	lv.audio.play("click", -6.0)
 
 

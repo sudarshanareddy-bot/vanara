@@ -5,7 +5,7 @@ extends Node3D
 ## picture. In a level's file ("epilogue", or a step of type "scene"):
 ##   at, turn     the middle [x, z] and which way its own +z points (degrees)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
-##                 rides: id of a chariot, bow: true, size}
+##                 twin: true (Angada's double of gold), rides: id of a chariot, bow: true, size}
 ##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "angada" is he himself
 ##   shots        one after another: {secs, from, to, at, till, fov, says [who, words], do {id: ...}, fx [...], sky, slow, dark, cut}
 ##                places: [x, up, z] from the middle, or [id, x, up, z] in somebody's own directions
@@ -117,6 +117,7 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 
 ## High above the land, with its own light: of the level only the people are left.
 func _build_room() -> void:
+	set_meta("hangs", true)
 	_mid.y += 160.0
 	room = SliceKingsHall.new()
 	add_child(room)
@@ -173,8 +174,13 @@ func _enter(id: String, c: Dictionary) -> void:
 			if SliceCharacters.of(who).is_empty() and PolyGame.of_crowd(look, c.get("tint", ""), figs.size()) != "":
 				who = PolyGame.of_crowd(look, c.get("tint", ""), figs.size())
 			fig.set_meta("who", who)
+		if c.get("twin", false): # the Ashvins, in Angada's own shape
+			fig.set_meta("who", "angada")
 		fig.setup(look, Color(c.get("tint", "ffffff")))
 		fig.near(true)
+		if c.get("twin", false):
+			for m in fig.meshes:
+				(m as MeshInstance3D).material_overlay = lv.gifts._gilt()
 		fig.scale = Vector3.ONE * size
 		if room: # here everything he does is written down
 			fig._now_and_then = INF
