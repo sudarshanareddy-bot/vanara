@@ -1,0 +1,42 @@
+extends Node
+## Pictures of any level from the play camera, from low behind him, or from far above.
+##   godot --rendering-driver vulkan -- --slice-look level=<id> at=x,z;x,z [cam=usual,low,far] [size=960x540] [turn=45] [back=90]
+## Saved as shots/look/<n>_<cam>.jpg
+
+func _ready() -> void:
+	var o := {"at": "0,0", "cam": "usual", "size": "960x540", "turn": "45", "back": "90", "wait": "40"}
+	for a in OS.get_cmdline_user_args():
+		if "=" in a:
+			o[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	DirAccess.make_dir_recursive_absolute("res://shots/look")
+	get_window().size = Vector2i(int(o.size.get_slice("x", 0)), int(o.size.get_slice("x", 1)))
+	var main := get_parent()
+	main._begin()
+	main.film.process_mode = Node.PROCESS_MODE_DISABLED
+	var lv: SliceLevel = main.level
+	var own := Camera3D.new()
+	own.fov = 45.0
+	own.far = 900.0
+	add_child(own)
+	var n := 0
+	for spot in o.at.split(";"):
+		var at := lv.ground([float(spot.get_slice(",", 0)), float(spot.get_slice(",", 1))])
+		for cam in o.cam.split(","):
+			if cam == "usual":
+				lv.cam.make_current()
+			for i in int(o.wait):
+				lv.hero.mover.put(at) if lv.hero.mover.has_method("put") else lv.hero.set("position", at)
+				if cam != "usual":
+					var yaw := deg_to_rad(float(o.turn))
+					var to := Vector3(sin(yaw), 0, cos(yaw))
+					if cam == "low":
+						own.look_at_from_position(at - to * 7.0 + Vector3(0, 3.2, 0), at + to * 8.0 + Vector3(0, 2.6, 0))
+					else:
+						own.look_at_from_position(at - to * float(o.back) + Vector3(0, float(o.back) * 0.55, 0), at)
+					own.make_current()
+				await get_tree().process_frame
+			main.hud.visible = false
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg("res://shots/look/%02d_%s.jpg" % [n, cam], 0.88)
+			n += 1
+	get_tree().quit()
