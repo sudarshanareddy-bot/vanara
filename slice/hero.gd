@@ -1368,7 +1368,7 @@ func _near_things() -> void:
 	elif level.world.country.in_thorns(position):
 		level.tip = "Thorns as thick as a wall. The forest lets nobody through here"
 	elif not _silent_prey().is_empty():
-		level.tip = ("[s_interact]  Drop on him" if mover.perch and _silent_prey().d.heavy() else "[s_interact]  Silent takedown") + ("" if level.witnesses(_silent_prey().d).is_empty() else "   (another guard is looking!)")
+		level.tip = ("[s_interact]  Drop on him" if mover.perch and _big(_silent_prey().d) else "[s_interact]  Silent takedown") + ("" if level.witnesses(_silent_prey().d).is_empty() else "   (another guard is looking!)")
 	elif hidden() and level.someone_to_call():
 		level.tip = "[s_call]  Call like a koel to draw one closer"
 	elif level.devotion.offer(self) != "":
@@ -1723,7 +1723,7 @@ func _silent_prey() -> Dictionary:
 	var best := {}
 	var least := INF
 	for d in level.demons:
-		if not is_instance_valid(d) or d.dead or not d.unaware() or d.heavy() and not mover.perch or d.group == "boss":
+		if not is_instance_valid(d) or d.dead or not d.unaware() or _big(d) and not mover.perch or d.group == "boss":
 			continue
 		var to: Vector3 = d.position - from
 		var flat := Vector2(to.x, to.z).length()
@@ -1737,6 +1737,11 @@ func _silent_prey() -> Dictionary:
 		var far: float = from.distance_to(neck) - SliceMover.HANDS
 		best = {"d": d, "drop": mover.state != "hang" or far > SliceMover.ROPE_MAX or far < 0.05 or to.y > -2.6}
 	return best
+
+
+## Somebody one blow from above does not fell.
+func _big(d: SliceDemon) -> bool:
+	return d.heavy() or d.kind == "captain"
 
 
 const DROP_FAR := 6.0 ## metres to the side he can come down on somebody from a seat in a tree
@@ -1794,7 +1799,7 @@ func _tick_takedown(dt: float) -> void:
 			play_action("Drop_End", 1.0, 0.03)
 			action_left = 0.62
 			land_lock = 0.3
-			if d.heavy(): # too big to be felled at one blow: he reels, and everybody has heard it
+			if _big(d): # too big to be felled at one blow: he reels, and everybody has heard it
 				d.take_hit(minf(d.max_hp * 0.3, 90.0), position, 2.2, "down", 60.0)
 				if not d.dead:
 					d.daze(2.4, true)
@@ -1806,7 +1811,13 @@ func _tick_takedown(dt: float) -> void:
 			if k.get("home"):
 				mover.way_home(k.home)
 			k.t = 0.0
-		elif k.step == 1 and k.t > 0.34:
+		elif k.step == 1 and Input.is_action_just_pressed("s_jump"):
+			k.up = true # pressed while the blow is still landing: he goes as soon as it has
+		if k.step == 1 and k.get("up", false) and k.t > 0.16 and mover.grounded():
+			takedown = {}
+			jump(level.views.way(_stick()))
+			return
+		if k.step == 1 and k.t > 0.34:
 			takedown = {}
 		if k.t > 2.5:
 			takedown = {}

@@ -277,7 +277,7 @@ func way() -> Vector3:
 func _draw_ribbon() -> void:
 	_mesh.clear_surfaces()
 	var n := _points.size()
-	if n < 2:
+	if n < 2 or not is_inside_tree(): # his body was changed for another
 		return
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var much: float = 1.0 if trail_limb else CLEAR.get(held, 1.0)
