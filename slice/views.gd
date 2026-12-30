@@ -53,7 +53,7 @@ func setup(level: SliceLevel) -> void:
 
 ## The areas of a level, with what each leaves out. A stage gets the numbers of its kind.
 static func all_of(plan: SlicePlan) -> Array:
-	return plan.d.views.map(func(v): return SlicePlan.filled(SlicePlan.filled(v, LOOKS[v.look]) if v.get("look", "") in ["stage", "wall"] else v, FIRST))
+	return plan.d.views.map(func(v): return SlicePlan.filled(SlicePlan.filled(v, LOOKS[v.look]) if v.get("look", "") in ["stage", "wall", "behind"] else v, FIRST))
 
 
 ## Does this place lie between a stage and its camera? Nothing tall grows there.

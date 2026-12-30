@@ -167,7 +167,10 @@ func _logs() -> void:
 		if bears.all_at() >= 5:
 			break
 		await blow(Vector3(6, 0, 50))
-		await wait(7.0)
+		await wait(1.2)
+		if "trace" in OS.get_cmdline_user_args():
+			print("    TRACE turn %.2f left %.2f k %.2f load %d hero %s wait %s bears %s" % [extra("wheel_b").turn, extra("wheel_b")._left, b.k, b.load, h.position, lv.gifts.wait, bears.walkers.map(func(q): return [q.leg, q.on, q.v.position.round()])])
+		await wait(5.8)
 	t._check(await until(func(): return bears.all_at() >= 5, 50.0), "a few more, and all are over (%s)" % [bears.walkers.map(func(q): return q.leg)])
 	lv.stand_at(Vector3(3, 0, 76))
 	await wait(0.5)

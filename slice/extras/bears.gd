@@ -98,7 +98,7 @@ func danger() -> bool:
 
 func tick(dt: float) -> void:
 	if not lv.story._cast.has("jambavan"): # he can be spoken to like everybody in the story
-		lv.story._cast["jambavan"] = {"fig": walkers[0].v, "spot": 0, "called": false, "at": walkers[0].v.position}
+		lv.story._cast["jambavan"] = {"fig": walkers[0].v, "spot": -1, "called": false, "at": walkers[0].v.position}
 	lv.story._cast["jambavan"].at = walkers[0].v.position
 	_talks(dt)
 	for w in walkers:
@@ -235,6 +235,8 @@ func _to(v: SliceVanara, p: Vector3, dt: float, close: float, over := false) -> 
 			if q.v != v and q.on == "" and away.length() < 1.1 and away.length() > 0.01:
 				next += away.normalized() * (1.1 - away.length()) * minf(dt * 4.0, 1.0)
 	var y: float = lv.world.floor_at(Vector3(next.x, v.position.y + 0.9, next.z), 0.6, true).y
+	if over and y < v.position.y - 1.0 and "trace" in OS.get_cmdline_user_args():
+		print("    SINKS ", v.position, " floor ", y, " deck ", lv.extras.filter(func(x): return "load" in x).map(func(x): return [x.k, x.load, x._box.y1]))
 	v.position = Vector3(next.x, lerpf(v.position.y, y, clampf(dt * 12.0, 0.0, 1.0)), next.z)
 	v.facing = lerp_angle(v.facing, atan2(to.x, to.z), clampf(dt * 5.0, 0.0, 1.0))
 	v.rotation.y = v.facing

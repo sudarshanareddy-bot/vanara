@@ -19,7 +19,7 @@ var steady := 0.0 ## 0 no wind, 1 all of it
 var dir := Vector3.FORWARD
 var from := Vector3.ZERO
 var whirls: Array[Dictionary] = [] ## {at, t, own, node, k}
-var held := false ## a check may hold the button for him
+var kept := false ## a check may hold the button for him
 var _hold := 0.0
 var _pulse := {} ## the last gust: {from, dir, far, t}
 var _lifted := false ## it carries one leap further, it does not make him fly
@@ -131,14 +131,14 @@ func tick(dt: float) -> void:
 
 func _down() -> bool:
 	var g := lv.gifts
-	return held or (g._after or g is SlicePowers and (g as SlicePowers)._click) and (Input.is_action_pressed("s_attack") or Input.is_action_pressed("s_heavy"))
+	return kept or (g._after or g is SlicePowers and (g as SlicePowers)._click) and (Input.is_action_pressed("s_attack") or Input.is_action_pressed("s_heavy"))
 
 
 func _tick_hold(h: SliceHero, dt: float) -> void:
 	var real := dt / maxf(Engine.time_scale, 0.01)
 	var may: bool = lv.gifts.now() == "vayu" and lv.gifts.grown("vayu") >= 2 and not h.dead and not lv.gifts.silent and lv.mode == "play"
 	# only a wind that has just been let go blows on: the button alone does nothing
-	if may and _down() and (_hold > 0.0 or not _pulse.is_empty() or held):
+	if may and _down() and (_hold > 0.0 or not _pulse.is_empty() or kept):
 		_hold += real
 	elif _hold > 0.0:
 		_stop(may)

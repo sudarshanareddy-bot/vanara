@@ -5,6 +5,7 @@ from kit import *
 LOW = [[0, 0, 1, 10], [9, 20, 2, 7], [22, 44, 4, 16], [35, 58, 7, 7], [51, 81, 7, 7.5], [59, 93, 10, 12]]
 ROAD = [[59, 93, 10, 12], [60, 106, 12, 7], [61, 132, 12, 8], [68, 142, 16, 11], [80, 149, 18, 10.5], [103, 158, 18, 10], [113, 174, 23, 11], [113, 188, 27, 8],
         [113, 214, 27, 8], [106, 228, 33, 7], [98, 246, 40, 16]]
+POST = [[118, 187, 27.5, 2.5], [122, 180, 31, 2.2], [127, 176, 35, 2.2], [131, 183, 40, 4]] # a small stair to the forgotten guard
 BRIDGE, TIP, WHEEL, SLING = [43, 69.5], [60.5, 119], [91.5, 153.5], [113, 201]
 
 
@@ -34,7 +35,7 @@ for i in range(16):
     x, z = r(q * math.cos(a) - 2), r(q * math.sin(a) * 0.8 - 1)
     folk.append({"at": [x, z], "yaw": round(math.degrees(math.atan2(-2 - x, 1 - z))) % 360, "look": look, "tint": tint, "clip": ["Idle", "Idle_Talking", "Sitting_Idle"][i % 3]})
 
-path = [[59, 93], [60, 106], edge(TIP, D1, -7.2), edge(TIP, D1, 7.2), [68, 142], edge(WHEEL, D2, -7.2), edge(WHEEL, D2, 7.2), [113, 174], edge(SLING, D3, -7.2), edge(SLING, D3, 7.2), [106, 228], [98, 243]]
+path = [[59, 93], [60, 106], edge(TIP, D1, -8.2), edge(TIP, D1, 8.2), [68, 142], edge(WHEEL, D2, -8.2), edge(WHEEL, D2, 8.2), [113, 174], edge(SLING, D3, -8.2), edge(SLING, D3, 8.2), [106, 228], [98, 243]]
 S = lambda who, *words: [[who, w, max(2.6, 1.2 + len(w) * 0.058)] for w in words]
 J, A = (lambda *w: S("jambavan", *w)), (lambda *w: S("angada", *w))
 
@@ -46,40 +47,45 @@ d = {
     "land": {"middle": [58, 122], "half": [86, 150]},
     "sky": {"time": "morning", "weather": "clear", "changes": [{"after": "bridge_c", "time": "evening", "weather": "clear"}, {"after": "summit", "time": "night", "weather": "clear"}]},
     "trail": trail(LOW, half=2.0) + trail(ROAD, half=2.2),
-    "mounts": [
+    "mounts": [{**m, "slick": True, "until": ["said:old_bear"]} for m in (
         {"at": [22, 44], "to": [51, 81], "wide": 34, "high": 7, "flat": 13, "step": 6},
         {"at": [61, 100], "to": [61, 132], "wide": 40, "high": 12, "flat": 14, "step": 6.5},
         {"at": [72, 144], "to": [104, 158], "wide": 44, "high": 18, "flat": 14, "step": 6.5},
         {"at": [113, 178], "to": [113, 214], "wide": 46, "high": 27, "flat": 14, "step": 7},
         {"at": [98, 246], "wide": 58, "high": 40, "flat": 17, "step": 8},
+        # the cliffs left and right of the cut bridge: the only way on is over the gap
+        {"at": [21, 92], "to": [-58, 146], "wide": 13, "high": 38, "flat": 5, "step": 0, "rough": 0.6},
+        {"at": [71, 57], "to": [178, -18], "wide": 13, "high": 34, "flat": 5, "step": 0, "rough": 0.6},
         # the walls of the pass, with a ledge on each side from which stones come down
         {"at": [131, 164], "to": [131, 190], "wide": 15, "high": 42, "flat": 5, "step": 7, "rough": 1.3},
         {"at": [92, 176], "to": [94, 196], "wide": 15, "high": 36, "flat": 5, "step": 7, "rough": 1.3},
         {"at": [78, 100], "to": [84, 128], "wide": 16, "high": 26, "flat": 4, "step": 7, "rough": 1.3},
-    ],
-    "climbs": [{"way": LOW, "bank": 2.5}, {"way": ROAD, "bank": 2.5}],
+    )],
+    "climbs": [{"way": LOW, "bank": 2.5}, {"way": ROAD, "bank": 2.5}, {"way": POST, "bank": 1.5}],
+    "keeps": [{"id": "bears", "at": [59, 93]}],
     "trees": trees,
     "gift": "", "grown": {"vayu": 1},
     "extras": [
         {"do": "wind", "id": "wind"},
         {"do": "chasm", "id": "cuts", "cuts": [
-            {**across(BRIDGE, D0, 34), "wide": 12.5, "floor": -3, "end": -4}, {**across(TIP, D1, 34), "wide": 11, "floor": 1, "end": 0},
-            {**across(WHEEL, D2, 36), "wide": 11, "floor": 5, "end": 4}, {**across(SLING, D3, 38), "wide": 11, "floor": 13, "end": 11}]},
+            {**across(BRIDGE, D0, 34), "wide": 10.2, "floor": -8, "end": -9, "back": True}, {**across(TIP, D1, 34), "wide": 11, "floor": -3, "end": -4, "back": True},
+            {**across(WHEEL, D2, 36), "wide": 11, "floor": 1, "end": 0, "back": True}, {**across(SLING, D3, 38), "wide": 11, "floor": 8, "end": 6, "back": True}]},
         {"do": "grove", "id": "snare_trees", "trees": snare, "axes": ["snarers"]},
         {"do": "wind_speaks", "id": "vayu", "at": [22, 44], "r": 9, "when": ["done:cages"], "gives": True, "step": 1, "opens": ["wind_given"], "lines":
             S("vayu", "They bring me the news every morning. I have missed them.") + A("Who's there?")
             + S("vayu", "You have known me since you took your first breath. You know my son, too. The quiet one, who carries your uncle's messages.") + A("Hanuman.")
             + S("vayu", "He opens cages as well. He never says so. Hold out your hand. No, not like that. Open.") + [["hand", "", 0]]
             + S("vayu", "You cannot hold it. It only does something when you let it go.")},
-        {"do": "windfall", "id": "log_a", "how": "tip", "at": edge(TIP, D1, -6.4), "to": edge(TIP, D1, 6.2), "thick": 0.8, "opens": ["bridge_a"]},
+        {"do": "windfall", "id": "log_a", "how": "tip", "at": edge(TIP, D1, -7.0), "to": edge(TIP, D1, 7.1), "thick": 0.8, "opens": ["bridge_a"]},
         {"do": "wind_wheel", "id": "wheel_b", "at": [80.2, 154.6], "yaw": 200, "rope": []},
-        {"do": "drawbridge", "id": "deck_b", "at": edge(WHEEL, D2, -6.2), "to": edge(WHEEL, D2, 6.2), "by": "wheel_b"},
-        {"do": "wind_wheel", "id": "wheel_c", "at": [119.5, 190.5], "yaw": 205},
-        {"do": "windfall", "id": "log_c", "how": "sling", "at": edge(SLING, D3, -6.2), "to": edge(SLING, D3, 6.2), "by": "wheel_c", "thick": 0.8, "opens": ["bridge_c"]},
+        {"do": "drawbridge", "id": "deck_b", "at": edge(WHEEL, D2, -7.1), "to": edge(WHEEL, D2, 7.1), "by": "wheel_b"},
+        {"do": "wind_wheel", "id": "wheel_c", "at": [118.5, 191.5], "yaw": 205},
+        {"do": "windfall", "id": "log_c", "how": "sling", "at": edge(SLING, D3, -7.1), "to": edge(SLING, D3, 7.1), "by": "wheel_c", "thick": 0.8, "opens": ["bridge_c"]},
         {"do": "pilgrim_steps", "id": "steps_a", "way": [[60.5, 122.5], [61, 132], [67, 141]]},
         {"do": "pilgrim_steps", "id": "steps_b", "way": [[105, 161], [113, 174], [113, 186]]},
         {"do": "pilgrim_steps", "id": "steps_c", "way": [[112, 216], [106, 228], [99, 243]]},
-        {"do": "bears", "id": "bears", "at": path[0], "many": 7, "path": path, "gaps": {"2": "log_a", "5": "deck_b", "8": "log_c"}, "sets_out": ["said:old_bear"], "holds": {"7": "walls"}, "opens": ["summit"],
+        {"do": "pilgrim_steps", "id": "steps_d", "way": [q[:2] for q in POST], "wide": 2.0},
+        {"do": "bears", "id": "bears", "at": path[0], "many": 7, "path": path, "gaps": {"2": "log_a", "5": "deck_b", "8": "log_c"}, "sets_out": ["said:old_bear"], "holds": {"7": "done:walls"}, "opens": ["summit"],
          "says": {
              "3": J("Do you know which of the tribes snores the loudest?") + A("No.") + J("We do. Put us at the far end of the camp. If you put us in the middle, nobody will follow you by the third day.")
              + A("They're not following me. They're following the king.") + J("Is that so? Then why are you the one who's carrying logs?"),
@@ -106,10 +112,10 @@ d = {
         {"type": "marks", "id": "cages", "title": "The Cages", "goal": "Open the cages", "area": [22, 44, 13], "main": True, "after": "snarers", "what": "cage", "inside": ["myna", 3], "by": "blow", "blows": 1,
          "marks": [[17, 44], [23, 49], [28, 45], [24, 38], [18, 39]]},
         {"type": "solve", "id": "wind_given", "title": "Vayu", "goal": "Step into the wind", "area": [22, 44, 9], "entry": [22, 44], "main": True, "after": "cages"},
-        {"type": "talk", "id": "t_bear", "title": "The Old Bear", "goal": "Look for the bears beyond the cut bridge", "area": [59, 93, 9], "main": True, "after": "wind_given", "say": "old_bear", "clear": [[43, 69.5, 13], [60, 111, 9], [82, 152, 11], [113, 193, 10], [98, 246, 15], [59, 93, 11]]},
+        {"type": "talk", "id": "t_bear", "title": "The Old Bear", "goal": "Look for the bears beyond the cut bridge", "area": [59, 93, 9], "main": True, "after": "wind_given", "say": "old_bear", "clear": [[43, 69.5, 13], [60, 111, 9], [82, 152, 11], [113, 193, 10], [98, 246, 15], [59, 93, 11], [33, 57, 10]]},
         {"type": "solve", "id": "bridge_a", "title": "The Leaning Pine", "goal": "Find a way across that carries bears", "area": [60, 110, 9], "entry": [60, 108], "main": True, "after": "t_bear"},
         {"type": "fight", "id": "walls", "title": "The Walls of the Pass", "goal": "Protect the bears in the pass", "area": [113, 172, 13], "entry": [104, 160], "main": True, "after": "bridge_a", "late": True, "guards": [
-            {"kind": "archer", "at": [125, 178]}, {"kind": "archer", "at": [99, 184]}, {"kind": "warrior", "at": [116, 180]}, {"kind": "warrior", "at": [109, 181]}, {"kind": "brute", "at": [113, 184]}, {"kind": "scout", "at": [118, 173]}, {"kind": "sparrer", "at": [111, 177]}]},
+            {"kind": "archer", "at": [122, 180]}, {"kind": "archer", "at": [99, 184]}, {"kind": "warrior", "at": [116, 180]}, {"kind": "warrior", "at": [109, 181]}, {"kind": "brute", "at": [113, 184]}, {"kind": "scout", "at": [118, 173]}, {"kind": "sparrer", "at": [111, 177]}]},
         {"type": "solve", "id": "bridge_c", "title": "The Hanging Trunk", "goal": "Bring the bears over the last gap", "area": [113, 190, 9], "entry": [113, 188], "main": True, "after": "walls"},
         {"type": "solve", "id": "summit", "title": "The Beacon", "goal": "Lead the bears to the top", "area": [98, 244, 14], "entry": [104, 230], "main": True, "after": "bridge_c"},
         {"type": "marks", "id": "beacon", "title": "The Beacon", "goal": "Light the beacon", "area": [98, 248, 12], "main": True, "after": "summit", "what": "campfire", "hold": 1.4, "verb": "Light the beacon", "marks": [[99, 252]], "stays_as": ["-"]},
