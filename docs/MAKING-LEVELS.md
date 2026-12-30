@@ -357,6 +357,23 @@ Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant
 - In a level he walks through: `"extras": [{"do": "ashoka_grove", "id": "grove", "at": [x, z], "turn": 0, "lamps": 1, "room": 37}]` in realm `garden`; 72 m square, real trees to sit in, walls and gate. `lv.extras` ... `.grove.lit = 0..1` dims the lamps.
 - Where things are (`PLACES` in `slice/theatre/ashoka_grove.gd`): Sita's seat `[1.5, 0, -1.9]`, the bark to lean on `[0.55, 0, -1.25]`, whoever speaks with her `[0, 0, -5]`, gate `[0, 0, -31]`, lotus tank `[14, 0, 3]`, pavilion `[0, 0, 23]`. Everything within 6 m of the tree is free. Good cameras: from `[-3, 1.5, -6]` to Sita; the first sight of the place from `[2, 2.6, -19]` to `[0, 3.2, 0]`.
 
+### A calm camera (Reddy, 30 Dec: "the camera movement was pretty nauseating ... breaks perspective too often")
+
+A picture that turns often, fast or by itself makes people sick, and then they stop playing. What is known (Xbox Accessibility Guideline 117 and the comfort options of It Takes Two and Split Fiction): the player must be able to switch shake and automatic camera moves down; a turn nobody asked for is the worst kind; slow and eased is bearable, a short cut through black is better than a fast sweep; the horizon stays level; turning, tilting and zooming together is worse than any one of them.
+
+Rules for every level. `tools/check.sh camera:<level id>` plays the level with the robot, lists every move of the picture and fails where a rule is broken; `python3 tools/camera_plan.py` lists the directions of all levels without starting the game.
+
+1. One direction for a whole level, the usual one (`"yaw": 45`), wherever possible. An area that looks another way needs a reason one can name (a wall he climbs, a gallery seen from the side), and there are at most three turns in a level and one in two minutes.
+2. Areas beside each other look the same way. A road that runs north is still seen in the usual direction: `"yaw": 45, "lies": 0` (the area lies north to south, the camera looks as always). Let the areas touch, so the picture goes straight from one into the next.
+3. Eight seconds of quiet between two turns, and never straight back. `views.gd` holds a change for 4 s (`SURE`).
+4. No snapping. The game paces every flight by its size (`SliceViews.span`: 28 degrees a second of turn, 20 of tilt, eased at both ends), so `"secs"` can only make it slower. The check allows 50 degrees a second of turn and 40 of tilt at the fastest.
+5. A turn of more than 100 degrees, a shot of something far away (the great door when a bar falls) and the way back from a talk that looked the other way are not flown with "Calm camera" on: the picture closes for a fifth of a second and opens on the new one.
+6. Never a turn, a tilt and a zoom all at once at speed.
+7. An ordinary blow never shakes or zooms the picture (`level.kick` below 0.2 only shakes the pad).
+8. The stick keeps its meaning until he lets go of it (`views.gd _keys`; `tools/check.sh views`).
+
+"Calm camera" (settings, Comfort; on unless the player turns it off; `SliceViews.calm`) adds: no shake at all, no leaning in for a finisher, flights a quarter slower, the usual camera tilts at most 32 degrees a second for a cliff, talks and lookouts give the picture back slowly. A boss's entrance and last blow have cameras of their own; the check lists them and does not judge them.
+
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the
 usual values: `FIRST` in `slice/pieces.gd`.
@@ -366,7 +383,7 @@ usual values: `FIRST` in `slice/pieces.gd`.
 - The Ocean: bay (`at` the middle of its shore, `yaw` from the sea to the land, `far`, `wide`, `low` how deep the water sinks, `secs`) and beast (`size`, `rings`, `blows`; on the sea floor inside a bay; on when the wave has freed it). How: `slice/bay.gd`; an example: `tools/builder_levels/sea_beasts.py`.
 - Only looks or ground: mirror (`yaw`: where the light leaves, `step`), veil, smoke, block (`wide deep high up`: also hanging; `roof` true: not drawn while he is under it), boat (`to`), sign, dark, cave.
 - Chest: `holds` {material: how many}. `gift` of the level: a god's name, and in the trial he has only that power ("" = all nine).
-- `views`: `{"look": "side", "at", "half": [across, deep], "yaw": where the camera looks, "shows", "tilt", "high", "line", "follow", "cut", "secs", "when": facts}`; `slice/views.gd`.
+- `views`: `{"look": "side", "at", "half": [across, deep], "yaw": where the camera looks, "shows", "tilt", "high", "line", "follow", "cut", "secs", "when": facts, "lies": degrees the area itself is turned when the camera looks another way}`; `slice/views.gd`.
   side = 2D, still, he keeps to the line through `at`; above = like a map; behind = low, moves along. `cut`: all before the area is cut away, like a room cut open.
 - In code: `lv.pieces.of(id)`, `.is_on(id)`, `.asked(id)`; `lv.views.right()` and `.ahead()` say what the keys mean. Check: `tools/check.sh pieces`.
 

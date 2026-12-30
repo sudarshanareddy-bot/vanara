@@ -238,14 +238,15 @@
 		{
 			"look": "behind",
 			"at": [0, 58],
-			"half": [7.5, 56],
-			"yaw": 0,
+			"half": [15, 56],
+			"yaw": 45,
 			"line": false,
 			"cut": false,
 			"tilt": 15,
 			"high": 2,
 			"follow": true,
-			"shows": 20
+			"shows": 20,
+			"lies": 0
 		},
 		{
 			"look": "above",
