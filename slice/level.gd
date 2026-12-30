@@ -3431,19 +3431,12 @@ func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
 	var node := _flier(c.shot, _hero_flier.bind(c.shot))
 	var speed: float = 25.0 + 8.0 * c.charge if c.shot == "spear" else 40.0 + 10.0 * c.charge if c.shot == "arrow" else (27.0 + 9.0 * c.charge) * c.get("far", 1.0)
 	if c.shot == "arrow": # a streak behind it, or the eye would lose it
-		var streak := MeshInstance3D.new()
-		var long := PrismMesh.new()
-		long.size = Vector3(0.09, 1.5 + 1.4 * c.charge, 0.02)
-		streak.mesh = long
-		streak.material_override = SliceFx.billboard_mat(SliceFx.soft_dot(), true)
-		(streak.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-		(streak.material_override as StandardMaterial3D).albedo_texture = null
-		(streak.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
-		(streak.material_override as StandardMaterial3D).albedo_color = Color(1, 0.85, 0.5, 0.45 + 0.35 * c.charge)
-		streak.rotation.x = PI / 2 # flat to the sky, its tail behind
-		streak.position.z = long.size.y * 0.5
-		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var streak := SliceStreak.tail(1.6 + 1.5 * c.charge, 0.05 + 0.02 * c.charge, Color(1.5, 1.1, 0.5, 0.75))
 		node.add_child(streak)
+	elif c.shot != "spear" and not node.has_node("Tail"):
+		var tail := SliceStreak.tail(1.1, 0.07, Color(1.0, 0.9, 0.7, 0.55))
+		tail.name = "Tail"
+		node.add_child(tail)
 	add_child(node)
 	node.global_position = from
 	var drop := 9.0 if c.shot != "arrow" else 5.0

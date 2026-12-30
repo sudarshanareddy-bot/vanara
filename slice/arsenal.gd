@@ -19,12 +19,17 @@ var glow: StandardMaterial3D ## the gada's gold, which shines with Bhakti
 var trail_on := false
 var trail_glow := 1.0 ## how great the blow is: the gada's band grows with it
 var trail_limb := false ## the streak follows his foot, not the weapon
-var trail_colour := Color(1.5, 0.92, 0.3)
+var trail_colour := GOLD
+const GOLD := Color(1.45, 0.68, 0.08)
+## the colour of each weapon's band and how much light is in its heart
+const BANDS := {"gada": [GOLD, 1.0], "spear": [Color(1.15, 0.95, 0.62), 0.6], "tree": [Color(0.45, 0.85, 0.16), 0.3], "club": [Color(1.2, 0.58, 0.18), 0.5],
+	"hammer": [Color(0.92, 0.66, 0.42), 0.25], "sling": [Color(1.0, 0.9, 0.7), 0.3], "limb": [Color(1.0, 0.88, 0.7), 0.4], "fists": [Color(1.0, 0.88, 0.7), 0.4]}
 const CLEAR := {"gada": 1.0, "tree": 0.9, "club": 0.9, "hammer": 1.0, "spear": 0.9, "sling": 0.22, "bow": 0.0, "fists": 0.4} ## how much of the streak is seen
 const FADE := 0.13 ## seconds a streak lasts
 var whirl := 0.0 ## how fast the sling turns, 0..1
 var _spin := 0.0
 var _points: Array = [] ## [base, tip, age, shoulder, how far the tip has come]
+var _band := "" ## whose band is being drawn
 var _gold := false ## the band being drawn is the gada's
 var _way := Vector3.FORWARD ## which way the weapon last flew
 var _ribbon: MeshInstance3D
@@ -65,7 +70,7 @@ func setup(skel: Skeleton3D) -> void:
 	_ribbon.top_level = true
 	_ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ribbon.extra_cull_margin = 1000.0
-	_ribbon.material_override = SliceStreak.paint()
+	_ribbon.material_override = SliceGoldArc.paint()
 	add_child(_ribbon)
 	draw("gada")
 	sk.skeleton_updated.connect(_sample)
@@ -224,11 +229,14 @@ func _sample() -> void:
 
 
 func _mark() -> void:
-	var gold := held == "gada" and not trail_limb
-	if gold != _gold:
+	var what := "limb" if trail_limb else held
+	var gold := what == "gada"
+	if what != _band and BANDS.has(what):
 		_points.clear()
+		_band = what
 		_gold = gold
-		_ribbon.material_override = SliceGoldArc.paint() if gold else SliceStreak.paint()
+		trail_colour = BANDS[what][0]
+		_ribbon.material_override = SliceGoldArc.paint(BANDS[what][1])
 	var a: Vector3
 	var b: Vector3
 	if trail_limb:
@@ -309,7 +317,7 @@ static func _towards(across: Vector3, along: Vector3, at: Vector3, eye: Vector3,
 	if turned.length() < 0.00001:
 		return across
 	turned = turned.normalized() * across.length() * 0.75
-	if turned.dot(last) < 0.0 # never over to the other side: that would be a kink:
+	if turned.dot(last) < 0.0: # never over to the other side: that would be a kink
 		turned = -turned
 	return across.lerp(turned, 1.0 - shows / 0.35)
 

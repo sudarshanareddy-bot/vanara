@@ -79,6 +79,8 @@ var _last_facing := 0.0
 var mover: SliceMover
 var parry := SliceParry.new(self) ## turns a blow aside (parry.gd)
 const MACES := ["gada", "club", "hammer"] ## a leaping strike with these has poses of its own
+var _wisps: Array[SliceStreak] = []
+var _wisp_t := 0.0
 var _dive_streak := 0.0 ## how long the streak of a leaping strike still hangs in the air once he is down
 var land_lock := 0.0 ## a heavy landing roots him for a moment
 var shadow: MeshInstance3D ## shows where he will come down
@@ -314,6 +316,11 @@ func tick(dt: float) -> void:
 		if _dive_streak <= 0.0 and not attacking():
 			arsenal_trail(false)
 	call_cd = maxf(0.0, call_cd - dt)
+	if _wisp_t > 0.0:
+		_wisp_t -= dt
+		if _wisp_t <= 0.0:
+			for w in _wisps:
+				w.on = false
 	if poison > 0.0:
 		var sip := minf(poison, 3.0 * dt)
 		poison -= sip
@@ -618,6 +625,7 @@ func _show(what: String, v: float) -> void:
 			_flip(1.0)
 			level.audio.play_at("swing2", global_position, -8.0, 1.25)
 			SliceFx.burst(level, mover.pos + Vector3(0, 0.3, 0), "gold", Vector3.DOWN, 0.5)
+			_wisp(0.22)
 		"grab", "bound":
 			stop_action()
 			_end_attack()
@@ -1101,6 +1109,8 @@ func _step_attack(h: float) -> void:
 	if arsenal:
 		arsenal.trail_glow = mv.get("glow", 1.0) + charge * 0.3
 		arsenal_trail(ct > mv.hit - (0.13 if not mv.has("spin") else 0.2) and ct < mv.hit + 0.14, mv.get("limb", false))
+		if arsenal.trail_on and arsenal.way() != Vector3.ZERO:
+			_shed()
 		arsenal.whirl = 1.0 if weapon == "sling" and ct < mv.hit and move_id != "f_round" else 0.0
 	if mv.has("spin"):
 		var sp: Array = mv.spin
@@ -1153,6 +1163,18 @@ func _aim_on() -> void:
 		aim = ((target.position - position) * Vector3(1, 0, 1)).normalized()
 	if mover.state != "hang":
 		facing = lerp_angle(facing, atan2(aim.x, aim.z), 0.2)
+
+
+## What falls out of the band: gold when his devotion is great, leaves from the palm, dust from the hammer.
+func _shed() -> void:
+	var b := SliceBits.of(level)
+	var at := arsenal.tip()
+	if weapon == "gada" and bhakti >= max_bhakti * 0.75 and not mv.get("limb", false):
+		b.throw("glow", 1, at, {"dir": arsenal.way(), "spread": 40.0, "speed": [1.0, 4.0], "fall": 2.0, "drag": 2.5, "life": [0.25, 0.6], "size": [0.02, 0.045], "colours": [Color(2.6, 1.7, 0.5), Color(2.0, 1.0, 0.2)]})
+	elif weapon == "tree" and randf() < 0.5:
+		b.throw("leaf", 1, at, {"dir": arsenal.way(), "spread": 40.0, "speed": [1.0, 4.0], "fall": 2.5, "drag": 2.0, "life": [0.6, 1.2], "size": [0.12, 0.24], "colours": [Color(0.30, 0.47, 0.12), Color(0.46, 0.52, 0.16)]})
+	elif weapon == "hammer" and randf() < 0.4:
+		b.throw("puff", 1, at, {"dir": arsenal.way(), "spread": 40.0, "speed": [0.4, 1.4], "fall": -0.2, "drag": 3.0, "life": [0.3, 0.6], "size": [0.12, 0.24], "colours": [Color(0.55, 0.45, 0.34)]})
 
 
 func _land_blow() -> void:
@@ -1748,7 +1770,17 @@ func dodge(dir: Vector3) -> void:
 	dodge_cd = 0.75 if level.bag.swift <= 0.0 else 0.5
 	invuln = 0.48
 	SliceFx.burst(level, global_position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.6)
+	_wisp(0.3)
 	level.audio.play_at("swing1", global_position, -8.0, 0.7)
+
+
+## Wisps of air behind him for a moment.
+func _wisp(secs: float) -> void:
+	if _wisps.is_empty():
+		_wisps = SliceStreak.wisps(self)
+	_wisp_t = secs
+	for w in _wisps:
+		w.on = true
 
 
 func bhakti_wave() -> void:
@@ -1911,7 +1943,12 @@ func out_of_net(at: Vector3) -> void:
 ## A poisoned dart: slow, but a salve or the balm ends it.
 func sting(much: float) -> void:
 	if level.devotion.has("garuda"):
-		return # Garuda's feather
+		# Garuda's feather: it is seen to work
+		SliceBits.of(level).throw("leaf", 12, position + Vector3(0, 1.0, 0), {"spread": 90.0, "speed": [0.8, 2.6], "round": 0.4, "high": 0.6, "fall": 1.2, "drag": 1.6, "life": [0.7, 1.4], "size": [0.12, 0.24], "spin": 0.7,
+			"colours": [Color(1.0, 0.74, 0.22), Color(0.86, 0.46, 0.12), Color(1.0, 0.9, 0.62)]})
+		_wisp(0.15)
+		level.audio.play_at("wind", position, -6.0, 1.5)
+		return
 	if poison <= 0.0:
 		level.hud.toast("Poison! Banyan balm or a salve stops it  [s_heal]")
 	poison = minf(poison + much, 30.0)
