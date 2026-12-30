@@ -8,5 +8,5 @@
 {"secs": 3.8, "from": [3.011, 1.43, 1.609], "to": [2.958, 1.43, 1.665], "at": [0.666, 1.6, 2.246], "fov": 34, "speaker": "sita", "says": ["Sita", "And you were in the tree."], "do": {"laghu_lame": {"face": "sita"}, "sita": {"clip": "Talk_1"}, "hanuman": {"clip": "Knees_Up"}}},
 {"secs": 4.8, "from": [0.756, 1.74, 4.014], "to": [0.809, 1.74, 3.958], "at": [1.241, 1.13, 1.632], "fov": 34, "speaker": "laghu_lame", "says": ["Laghu", "Yes. I didn't do anything. I just told somebody."], "do": {"laghu_lame": {"clip": "Talk_1"}, "sita": {"clip": "Idle"}}},
 {"secs": 4.4, "from": [3.011, 1.43, 1.609], "to": [2.958, 1.43, 1.665], "at": [0.666, 1.6, 2.246], "fov": 34, "speaker": "sita", "says": ["Sita", "That was how it began. All this."], "do": {"sita": {"clip": "Talk_2"}, "laghu_lame": {"clip": "Idle"}}},
-{"secs": 5.0, "from": [0.832, 1.23, 3.263], "to": [0.878, 1.23, 3.154], "at": [1.5, 1.15, 1.7], "fov": 34, "do": {"laghu_lame": {"clip": "Look_Up"}}}
+{"secs": 5.0, "from": [-0.2, 1.25, 1.55], "to": [-0.2, 1.25, 1.55], "at": [1.5, 1.05, 1.7], "fov": 34, "do": {"laghu_lame": {"clip": "Look_Up"}}}
 ]}

@@ -44,7 +44,7 @@ s.shot(4.2, on("hanuman", -40, 2.0), None, {"sita": {"at": (0.75, 2.5), "face": 
 s.shot(3.8, over("laghu_lame", "sita", 1), ("sita", "And you were in the tree."), {"laghu_lame": {"face": "sita"}, "sita": {"clip": "Talk_1"}, "hanuman": {"clip": "Knees_Up"}})
 s.shot(4.8, over("sita", "laghu_lame", -1), ("laghu_lame", "Yes. I didn't do anything. I just told somebody."), {"laghu_lame": {"clip": "Talk_1"}, "sita": {"clip": "Idle"}})
 s.shot(4.4, over("laghu_lame", "sita", 1), ("sita", "That was how it began. All this."), {"sita": {"clip": "Talk_2"}, "laghu_lame": {"clip": "Idle"}})
-s.shot(5.0, on("laghu_lame", 20, 1.7), None, {"laghu_lame": {"clip": "Look_Up"}})
+s.shot(5.0, raw([-0.2, 1.25, 1.55], [1.5, 1.05, 1.7]), None, {"laghu_lame": {"clip": "Look_Up"}})
 s.save()
 
 cast = {"rama": (None, 0, 0, "bharata"), "bharata": ("prince", 0, -9.0, "rama", {"who": BHARATA}), "left": ("thing:sandal_l", 0, 0, {"hidden": True}), "right": ("thing:sandal_r", 0, 0, {"hidden": True}),

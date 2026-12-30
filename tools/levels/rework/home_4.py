@@ -120,7 +120,7 @@ things += [["flag", s * 5.6, z, 0 if s > 0 else 180, 1.0] for z in (-45, -53, -6
 garlands = []
 for z in (-24, -15.6, -7.2, 3.6, 12, 20.4, 28.8): # from balcony to balcony
     garlands.append([-5.2, 6.9, z + 1, 5.2, 6.9, z + 1])
-garlands += [[-3.15, 5.0, -36.9, 3.15, 5.0, -36.9]]
+garlands += [[-2.13, 4.5, -34.7, 2.13, 4.5, -34.7]]  # let into the walls of the way through
 
 
 # a tower of lamps in the middle of the square, and lamps where the houses have none of their own
