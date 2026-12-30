@@ -71,6 +71,9 @@ func build(root: Control, at := "") -> void:
 func _row(r: Dictionary) -> SliceRow:
 	var row := Row.new()
 	row.kind = "good"
+	r.name = SliceDevotion.plain(r.name)
+	r.tell = SliceDevotion.plain(r.get("tell", ""))
+	r.lore = SliceDevotion.lore_of(r.get("lore", ""))
 	row.value = r
 	row.words = r.name
 	row.custom_minimum_size.y = 50.0
@@ -132,7 +135,7 @@ func _draw_strip() -> void:
 		SliceUi.draw_icon(_strip, "diya", c, 52.0, Color.WHITE if on else Color(0.5, 0.6, 0.58, 0.42))
 	var line: String
 	if dv.d.level < levels.size():
-		line = "Devotion %d. %d more to %s" % [dv.d.points, int(levels[dv.d.level].need) - dv.d.points, levels[dv.d.level].name]
+		line = "Devotion %d. %d more to %s" % [dv.d.points, int(levels[dv.d.level].need) - dv.d.points, SliceDevotion.plain(levels[dv.d.level].name)]
 	else:
 		line = "Devotion %d. All seven lamps burn" % dv.d.points
 	var w := SliceUi.line_width(line, SliceUi.body_font(), 21)

@@ -32,7 +32,7 @@ static func says(code: String) -> String:
 	var out: Array[String] = []
 	for a in SliceKeys.ACTIONS:
 		if SliceKeys.bound(a[0], true) == code and a[1] != "":
-			out.append(SAY.get(a[0], a[1]))
+			out.append(SliceDevotion.plain(SAY.get(a[0], a[1])))
 	var late := func(s: String) -> bool: return s.begins_with("Crouched") or s.begins_with("On a tree") or s.begins_with("Hold:")
 	out.sort_custom(func(a: String, b: String) -> bool: return not late.call(a) and late.call(b))
 	return "\n".join(out)

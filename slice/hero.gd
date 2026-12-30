@@ -442,11 +442,13 @@ func tick(dt: float) -> void:
 		else:
 			move = Vector3.ZERO
 	elif not gather.is_empty():
-		if gather.has("stone"):
+		if gather.has("om"):
+			level.devotion.calm.seated(self, dt)
+		elif gather.has("stone"):
 			level.devotion.chant(self, dt)
 		else:
 			level.grove.work(self, dt)
-		if input_enabled and Input.is_action_just_pressed("s_dodge"):
+		if input_enabled and Input.is_action_just_pressed("s_dodge") and not gather.is_empty():
 			dodge(move if move.length() > 0.1 else forward())
 		move = Vector3.ZERO
 	elif level.traps.setting():
@@ -1998,6 +2000,7 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 	push.y = 0
 	if push.length() > 0.01 and not firm:
 		mover.shove(push.normalized() * 0.4)
+	level.devotion.calm.broken() # a blow ends his meditation
 	level.audio.play("hurt", -3.0)
 	level.hud.hurt()
 	SliceFx.burst(level, global_position + Vector3(0, 1.1, 0), "ichor", (push.normalized() + Vector3.UP * 0.4), 0.5)

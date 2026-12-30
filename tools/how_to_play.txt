@@ -39,7 +39,11 @@ ALSO IN THE GAME
 SAVING. The game saves by itself: at every lamp you light, when a camp breaks
 or a scout goes free, when you pause and when you close it. Light the small
 diya shrines beside the trail with E: they heal you, fill your salves, and are
-where you wake after a fall. A lit one lets you rest again. New versions of the
+where you wake after a fall. A lit one lets you rest again: he sits down
+before it, and health and focus fill.
+MEDITATION. Hold the medicine button (F / X) in a quiet moment: Angada sits
+down, the lotus fills and his health returns. With enemies near he can only
+turn the focus he has into health, and a blow ends it. New versions of the
 game go on with the same journey.
 
 CONTROLS (keyboard + mouse, or a controller). The game teaches them as you
@@ -73,7 +77,8 @@ page; each remembers your own changes.
   Bird call ........ V / crouched, D-pad down   lures one guard to where you hide
   Bhakti Wave ...... Q / D-pad up   (costs four petals of the lotus)
   Rama Nama shield . R / D-pad left   (from Bhakti 2; costs three petals)
-  Medicine ......... F / X   hold it to choose which one
+  Medicine ......... F / X   hold it: Angada sits down and meditates
+                             hold it and point: choose which medicine
   Satchel .......... B / hold View   make weapons and medicine
   Lift and throw ... E lifts a stone, log, pot or body, left click / RB
                      throws it, E again sets it down without a sound
@@ -143,7 +148,7 @@ THINGS TO TRY
     goes through a row of enemies). They go on your weapon wheel at once and are
     yours for good. Four more things make your weapons better.
   * MEDICINE: a mango is a quick bite, banyan balm heals slowly while you
-    fight, coconut water gives you quick feet. Hold F to choose.
+    fight, coconut water gives you quick feet. Hold F and point to choose.
   * Shoot or kick coconuts down onto a rakshasa's head. Leap onto a
     bamboo and off again: it flings you.
   * THE FIRST LAMP OF HARVEST: Levels, Chapter 1. A short level:

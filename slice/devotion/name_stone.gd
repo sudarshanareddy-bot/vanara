@@ -43,6 +43,7 @@ func setup(level: SliceLevel, line: Dictionary) -> void:
 	letters.modulate = Color(0.78, 0.07, 0.03)
 	letters.position = Vector3(0, 0.26, 0.232)
 	slab.add_child(letters)
+	letters.visible = SliceDevotion.rama_known # before he knows Rama it is an old bare stone with a garland
 	light = OmniLight3D.new()
 	light.light_color = Color(1.0, 0.72, 0.32)
 	light.light_energy = 0.0
@@ -84,6 +85,9 @@ static func word(size: int, pixel: float) -> Label3D:
 
 ## The name rises from his lips.
 func say(at: Vector3, n: int) -> void:
+	if not SliceDevotion.rama_known: # he sits in silence: only the light grows
+		create_tween().tween_property(light, "light_energy", 0.4 * n, 0.3)
+		return
 	var l := word(120, 0.0042 + 0.0008 * n)
 	lv.add_child(l)
 	var side: Vector3 = lv.cam.global_basis.x * [0.0, -0.75, 0.75][n % 3]

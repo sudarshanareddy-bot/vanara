@@ -124,6 +124,7 @@ func tick(dt: float) -> void:
 	for i in _names.size():
 		var w := _turn + TAU * i / _names.size()
 		var l := _names[i]
+		l.visible = SliceDevotion.rama_known # before that only the still light
 		l.position = Vector3(cos(w), 0, sin(w)) * WIDE * lerpf(0.3, 1.0, _k) + Vector3(0, 0.95 + 0.16 * sin(w * 2.0 + _turn), 0)
 		l.modulate = Color(1.0, 0.4 + 0.15 * _flash, 0.02, a) # saffron: anything brighter turns white on pale ground
 		l.outline_modulate = Color(0.24, 0.04, 0.0, 0.9 * a)

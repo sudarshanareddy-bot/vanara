@@ -2,6 +2,16 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not yet in a build: meditation with the Om (branch `claude/project-thread-m5bau5`)
+Reddy: focus builds by meditation and heals him; "just an animated icon over his head", torso size, its light on the surroundings.
+- ONE PIECE for every level: `devotion/meditation.gd` (`lv.devotion.calm`). Hold the medicine button (`s_heal`): he sits cross-legged. Quiet: lotus +10 and health +12 a second. Enemies near: only the focus he has becomes health (1.25 focus for 1 health), from 5 focus up; a blow ends it; whole again, he gets up by himself. Numbers at the top of the file.
+- THE OM: `devotion/om_sign.gd`, drawn by `tools/make_om.py` from the Om of the game's font Eczar as carved gold. Faces the camera always (never mirrored), never on the ground, brighter as the lotus fills, with a warm light on him and the land.
+- BUTTON: a short press is medicine as before. Held 0.55 s without pointing: meditation. Held and pointed (stick or mouse): the medicine wheel as before (`ui/wheel.gd` holds(), long_hold()). My choice: he need not keep holding; stick, jump, dodge, a blow or the button again ends it.
+- LAMPS (`lamp.gd`): resting at a diya seats him before it; health and focus fill in about three seconds, the journey is saved, the Om sound is heard as wired before. The first lighting still heals at once.
+- RAMA IS NOT YET HIS GOD before chapter 8: `SliceDevotion.rama_known`, `plain()`, `lore_of()`. Before it: no name on the standing stones ("Sit in silence"), no letters in the shield ("Shield of stillness"), no name under "fallen", and the lore lines about praying his name are hidden.
+- After the coordinator's look: bolder strokes; the light is a sixth by day and full at night and in caves (sky value "night"); the camera comes nearer and lower while he sits (`level.om_view`); his weapon lies farther from his knee (`arsenal.gd` lay_down). The model has no eyelids: his head is lowered. The Bhakti step "The Name" reads "Stillness" before chapter 8; lore notes that name Rama open from chapter 2.
+- Checks: `tools/check.sh bhakti save fight`. Films: `--slice-bhakti scene=om,omnight quick`.
+
 ## 0.54.0 "First Feel 3", 30 December: everything from Reddy's second play
 - RUN: the hand-made run `Bound_Run` is out again, Angada runs with `Jog_Fwd` as in v0.51 (`hero.gd`). JUMP: arms nearly straight in the air (`forge.gd` AIR, AIR_FOLD).
 - **The remade characters of 30 December are in**: 69 bodies (clean jewellery that follows one bone, folded shoulder cloths, firm elbows, the bear in Jambavan's style) and both new bows, whose string now runs 17.5 cm behind the grip. Rama, Lakshmana and Rama as king keep the bodies of First Feel 3. Bharata, Trijata, the old rakshasa mother and a human child have bodies and cards (joined from 8t5gml). Everybody's movements were made again.
