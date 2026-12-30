@@ -5,7 +5,7 @@ extends Node3D
 ## water broad lotus leaves open, which bear him (leaf()).
 ## It only shows. Whom the mud holds stands in gifts.gd, what fills or grows in pieces.gd.
 
-const HIGH := 6.2 ## of the cloud over the ground
+const HIGH := 4.9 ## of the cloud over the ground
 const RAINS := 3.6 ## seconds
 const GREEN := 14 ## so many green places at once
 
@@ -164,19 +164,6 @@ static func burst(lv: SliceLevel, at: Vector3, r: float, mud: float) -> SliceDow
 
 var lv: SliceLevel
 var _r := 4.0
-var _t := 0.0
-var _puff := 0.0
-var _rain: ShaderMaterial
-
-
-## A cloud that rains until end() is called, and goes where it is told (step 3 of Varuna, powers.gd). It soaks nothing by itself.
-static func wander(level: SliceLevel, at: Vector3, r: float) -> SliceDownpour:
-	var n := SliceDownpour.new()
-	level.add_child(n)
-	n.global_position = at
-	n._walks = true
-	n._start(level, r, 0.0)
-	return n
 
 
 ## Mud and green where the wandering cloud has been.
@@ -192,35 +179,10 @@ static func soak(level: SliceLevel, at: Vector3, r: float, mud: float) -> void:
 	tw.tween_callback(ground.queue_free)
 
 
-func end() -> void:
-	_walks = false
-	_t = RAINS
-
-
-var _walks := false
-
-
 func _start(level: SliceLevel, r: float, mud: float) -> void:
 	lv = level
 	_r = r
-	_rain = mat(FALL)
-	_rain.set_shader_parameter("r", r)
-	_rain.set_shader_parameter("high", HIGH)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = QuadMesh.new()
-	mm.instance_count = 420
-	for i in 420:
-		mm.set_instance_transform(i, Transform3D())
-		mm.set_instance_custom_data(i, Color(randf(), randf(), randf(), randf()))
-	var fall := MultiMeshInstance3D.new()
-	fall.multimesh = mm
-	fall.material_override = _rain
-	fall.custom_aabb = AABB(Vector3(-r, -1, -r), Vector3(r * 2, HIGH + 2, r * 2))
-	add_child(fall)
-	if _walks:
-		return
+	SliceWonder.cloud(lv, at_(), r, HIGH).secs = RAINS
 	var m := mat(MUD)
 	m.set_shader_parameter("r", r)
 	var ground := SliceGlory.put(lv, _drape(lv, at_(), r + 1.0), m)
@@ -232,6 +194,7 @@ func _start(level: SliceLevel, r: float, mud: float) -> void:
 	tw.tween_callback(ground.queue_free)
 	get_tree().create_timer(RAINS).timeout.connect(func() -> void: m.set_shader_parameter("rain", 0.0))
 	_green()
+	get_tree().create_timer(RAINS + 0.8, false).timeout.connect(queue_free)
 
 
 func at_() -> Vector3:
@@ -258,20 +221,6 @@ static func _drape(lv: SliceLevel, at: Vector3, r: float) -> ArrayMesh:
 			if ys.max() - ys.min() < r / n * 2.4: # mud lies on the land, it does not hang down a cliff
 				ix.append_array([k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1])
 	return SliceAim._mesh(st, uv, ix)
-
-
-func _process(dt: float) -> void:
-	_t += dt
-	if _walks:
-		_t = minf(_t, RAINS - 1.0)
-	_rain.set_shader_parameter("much", smoothstep(0.1, 0.5, _t) * smoothstep(RAINS + 0.5, RAINS - 0.4, _t))
-	_puff -= dt
-	if _puff <= 0.0 and _t < RAINS: # the cloud: dark below, and thin enough to see through from above
-		_puff = 0.11
-		SliceBits.of(lv).throw("puff", 5, global_position + Vector3(0, HIGH, 0), {"spread": 180.0, "speed": [0.1, 0.5], "round": _r * 0.85, "high": 0.7, "fall": 0.0, "drag": 0.6, "life": [0.9, 1.5], "size": [0.5, 1.15], "colours": [Color(0.42, 0.50, 0.58), Color(0.60, 0.68, 0.74), Color(0.30, 0.37, 0.46)]})
-		SliceBits.of(lv).throw("drop", 7, global_position + Vector3(0, 0.15, 0), {"spread": 40.0, "speed": [0.8, 2.4], "round": _r * 0.9, "fall": 9.0, "life": [0.2, 0.45], "size": [0.015, 0.04], "colours": [Color(0.75, 0.88, 1.0)]})
-	if _t > RAINS + 0.8:
-		queue_free()
 
 
 ## Grass, ferns and flowers that come up in the rain, and stay.

@@ -121,7 +121,7 @@ func tick_common(dt: float) -> void:
 		if action_left <= 0.0 and not dead:
 			action = ""
 	if _flash > 0.0:
-		_flash = maxf(0.0, _flash - dt * 9.0)
+		_flash = maxf(0.0, _flash - dt * 7.0)
 		flash_mat.set_shader_parameter("amount", _flash)
 		if _flash <= 0.0:
 			_lit(false)
