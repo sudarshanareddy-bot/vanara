@@ -435,24 +435,6 @@
    8.0
   ],
   [
-   "k_peepal",
-   73.1,
-   123.6,
-   9.25
-  ],
-  [
-   "k_mango",
-   86.2,
-   123.1,
-   10.5
-  ],
-  [
-   "k_banyan",
-   78.7,
-   134.2,
-   8.625
-  ],
-  [
    "k_mango",
    88.2,
    143.1,
@@ -544,6 +526,17 @@
    "skull": [
     66,
     97
+   ]
+  },
+  {
+   "do": "stepwell",
+   "id": "well",
+   "at": [
+    84,
+    131
+   ],
+   "opens": [
+    "water"
    ]
   },
   {
@@ -698,6 +691,22 @@
    "yaw": 20,
    "look": "behind",
    "shows": 16
+  },
+  {
+   "at": [
+    84,
+    131
+   ],
+   "half": [
+    15,
+    3
+   ],
+   "yaw": 0,
+   "look": "stage",
+   "shows": 30,
+   "tall": 20,
+   "cut": true,
+   "ends": 6
   }
  ],
  "lamps": [
@@ -778,6 +787,23 @@
    "main": true
   },
   {
+   "type": "solve",
+   "id": "water",
+   "title": "The Stepwell",
+   "goal": "Bring the pot of water up from the well",
+   "area": [
+    84,
+    129,
+    9
+   ],
+   "entry": [
+    84,
+    126
+   ],
+   "after": "crossing",
+   "main": true
+  },
+  {
    "type": "reach",
    "id": "pass",
    "title": "The Pass",
@@ -787,7 +813,7 @@
     194,
     6
    ],
-   "after": "crossing",
+   "after": "water",
    "main": true
   },
   {

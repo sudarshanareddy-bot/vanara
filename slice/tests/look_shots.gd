@@ -42,7 +42,7 @@ func _ready() -> void:
 						own.look_at_from_position(at - to * float(o.back) + Vector3(0, float(o.back) * 0.55, 0), at)
 					own.make_current()
 				await get_tree().process_frame
-			main.hud.visible = false
+			main.hud.visible = o.get("hud", "") != ""
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("res://shots/look%s/%02d_%s.jpg" % [o.to, n, cam], 0.88)
 			n += 1
