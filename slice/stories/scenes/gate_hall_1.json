@@ -1,0 +1,39 @@
+{
+	"about": "Chapter 2, 'The gate hall', up to 'Is he any good?'. Plays in a room of its own, the king's hall. Then the player's button; then gate_hall_2.",
+	"set": "kings_hall", "at": [0, 0], "turn": 0,
+	"cast": {
+		"vali": {"look": "king", "at": [0, 7.2], "face": [0, -20], "size": 1.07},
+		"garland": {"look": "thing:garland"},
+		"angada": {"look": "runner", "at": [0, -9], "face": [0, 10]},
+		"tara": {"look": "queen", "at": [1.35, -4.2], "face": [0, 10]}
+	},
+	"shots": [
+		{"secs": 3.6, "from": [2.3, 1.5, 7.9], "to": [2.1, 1.5, 7.6], "at": [-0.3, 1.2, 1.0], "fov": 40,
+			"do": {"garland": {"worn": ["vali", "DEF-neck", 0, -0.02, 0]}, "vali": {"from": [0, 0, 5.4], "face": [0, 0, -20]}, "angada": {"from": [0, 0, -7.6], "face": [0, 0, 10], "go": [0, 0, 4.32], "over": 3.2, "steps": true, "soft": [0, 0.5], "clip": "Jog_Fwd", "then": "Idle"}},
+			"fx": [[0.2, "quake", [0, 0, 0], 0.2]]},
+		{"secs": 6.4, "from": [2.5, 1.05, 4.9], "to": [2.35, 1.1, 4.85], "at": [0.0, 1.05, 4.85], "fov": 42, "speaker": "vali",
+			"do": {"angada": {"from": [0, 0, 4.30], "face": "vali", "clip": "Feet_Down", "blend": 0, "steps": false}, "vali": {"eyes": null}},
+			"cues": [[2.7, "angada", {"clip": "Feet_Up"}], [3.4, "vali", {"clip": "Bless_Out", "hands": "bless:angada"}], [4.2, "says", "Vali", "Live long, my son."]]},
+		{"secs": 4.8, "from": [-1.9, 1.45, -3.5], "to": [-1.75, 1.45, -3.2], "at": [0.2, 1.4, 1.2], "fov": 40, "speaker": "angada",
+			"do": {"vali": {"from": [0.15, 0, 4.6], "face": [0.1, 0, -20], "go": [0.1, 0, 0.75], "over": 2.7, "steps": true, "soft": [0, 0.5], "clip": "Walk", "then": "Idle", "hands": {}, "blend": 0}, "angada": {"from": [-1.0, 0, 3.6], "face": [0, 0, -0.65], "go": [0.05, 0, -0.65], "over": 1.7, "wait": 0.3, "steps": true, "soft": [0.2, 0.3], "clip": "Jog_Fwd", "turns": 7, "blend": 0}, "tara": {"from": [2.6, 0, -5.5], "face": "vali"}},
+			"cues": [[2.0, "angada", {"face": "vali", "clip": "Hall_Stop", "turns": 11, "blend": 0.25}], [2.5, "says", "Angada", "Father, wait. Please don't go out there tonight."]]},
+		{"secs": 5.4, "from": [2.05, 1.45, -2.4], "to": [1.9, 1.45, -2.2], "at": [-0.1, 1.62, 0.7], "fov": 34, "speaker": "vali", "says": ["Vali", "Your uncle is standing at my gate, shouting for a fight in front of the whole city."],
+			"do": {"vali": {"face": "angada", "clip": "Hall_Gate", "blend": 0, "steps": false}, "angada": {"clip": "Hall_Wait", "blend": 0, "steps": false}}},
+		{"secs": 3.4, "from": [4.0, 1.3, -0.3], "to": [3.8, 1.3, -0.2], "at": [0, 1.45, 0.15], "fov": 40, "speaker": "vali", "says": ["Vali", "What do you want me to do, hide from him?"],
+			"do": {"vali": {"clip": "Hall_Hide", "blend": 0}}},
+		{"secs": 6.8, "from": [-1.55, 1.5, 1.2], "to": [-1.5, 1.5, 0.3], "at": [0.75, 1.45, -4.2], "fov": 38, "speaker": "tara",
+			"do": {"vali": {"from": [0.35, 0, 0.7], "face": [0.35, 0, -20], "go": [0.35, 0, -2.9], "over": 2.8, "steps": true, "soft": [0.2, 0.5], "clip": "Walk", "then": "Idle", "blend": 0}, "angada": {"from": [-0.95, 0, -0.2], "face": "tara", "clip": "Idle"}, "tara": {"from": [0.85, 0, -4.35], "face": "vali", "eyes": "vali"}},
+			"cues": [[1.8, "says", "Tara", "You beat him this morning. He could barely walk."], [1.9, "tara", {"clip": "Talk_1"}], [4.6, "says", "Tara", "Why would he come back the same day?"], [4.6, "tara", {"clip": "Talk_Ask", "blend": 0.4}]]},
+		{"secs": 7.0, "from": [-0.2, 1.5, -9.0], "to": [-0.2, 1.5, -10.6], "at": [0.1, 1.5, -5.0], "fov": 36, "ease": false, "speaker": "tara", "says": ["Tara", "He isn't alone this time. He's made friends with Rama, the prince of Ayodhya."],
+			"do": {"vali": {"from": [-0.45, 0, -3.6], "face": [-0.45, 0, -30], "go": [-0.45, 0, -7.4], "over": 7.0, "steps": true, "soft": [0.3, 0.6], "clip": "Walk", "then": "Idle", "blend": 0}, "tara": {"from": [0.55, 0, -3.75], "face": [0.55, 0, -30], "go": [0.55, 0, -7.5], "over": 7.0, "steps": true, "soft": [0.3, 0.6], "clip": "Walk", "then": "Idle", "blend": 0, "eyes": "vali"}, "angada": {"from": [-1.7, 0, -2.6], "face": "vali", "clip": "Hall_Wait"}},
+			"cues": [[4.9, "says", "Tara", "Angada has seen him."]]},
+		{"secs": 6.4, "from": [1.4, 1.45, -9.9], "to": [1.3, 1.45, -9.7], "at": [-0.35, 1.6, -7.3], "fov": 34, "speaker": "vali", "says": ["Vali", "They say that Rama has never done a wrong thing in his life. He has no quarrel with me."],
+			"do": {"vali": {"from": [-0.45, 0, -7.4], "face": "tara", "clip": "Hall_Stubborn", "blend": 0, "steps": false}, "tara": {"from": [0.75, 0, -7.6], "face": "vali", "clip": "Idle", "blend": 0, "steps": false}, "angada": {"from": [-1.75, 0, -6.6]}}},
+		{"secs": 6.2, "from": [1.75, 1.5, -4.1], "to": [1.6, 1.5, -4.4], "at": [-0.35, 1.5, -8.0], "fov": 36, "speaker": "angada",
+			"do": {"vali": {"from": [-0.35, 0, -6.55], "face": "angada", "clip": "Hall_Hand", "blend": 0, "hands": "shoulder:angada"}, "angada": {"from": [-0.55, 0, -7.5], "face": "vali", "clip": "Hall_Son", "blend": 0}, "tara": {"from": [1.9, 0, -7.6]}},
+			"cues": [[1.3, "vali", {"hands": {}, "face": [0.1, 0, -30], "turns": 3, "clip": "Walk", "go": [0.35, 0, -9.7], "over": 2.4, "steps": true, "soft": [0.3, 0.4], "then": "Idle"}], [2.4, "angada", {"face": [0.35, 0, -12], "clip": "Hall_Archer", "blend": 0.4, "turns": 4}], [3.4, "says", "Angada", "He's an archer, Father. I've seen him shoot."]]},
+		{"secs": 3.8, "from": [2.6, 1.5, -11.6], "to": [2.45, 1.5, -11.5], "at": [0.0, 1.62, -9.0], "fov": 36, "speaker": "vali",
+			"do": {"vali": {"from": [0.35, 0, -9.7], "face": [0.35, 0, -30], "clip": "Hall_Over", "blend": 0, "steps": false}, "tara": {"from": [2.8, 0, -6.2], "face": "vali"}, "angada": {"from": [-0.6, 0, -6.6]}},
+			"cues": [[1.5, "says", "Vali", "Is he any good?"]]}
+	]
+}

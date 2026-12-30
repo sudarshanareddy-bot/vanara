@@ -6,7 +6,7 @@ extends Node3D
 ##   at, turn     the middle [x, z] and which way its own +z points (degrees)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
 ##                 rides: id of a chariot, bow: true, size}
-##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "arrow", "lamp", "armlet"; "angada" is he himself
+##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "angada" is he himself
 ##   shots        one after another: {secs, from, to, at, till, fov, says [who, words], do {id: ...}, fx [...], sky, slow, dark, cut}
 ##                places: [x, up, z] from the middle, or [id, x, up, z] in somebody's own directions
 ##                from, to: where the camera stands and moves; at, till: what it looks at
@@ -19,6 +19,12 @@ extends Node3D
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
 ##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd)
 ##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
+##                hands also by name: "bless:<id>" (his right hand on that one's head), "shoulder:<id>", "hug:<id>" (arms round the shoulders), "hug_low:<id>" (round the waist), "arm:<id>" (a hand on his arm)
+##                in_hands: [id, "both" | "L" | "R", x, up, z, turn]   a prop is held in his hands and goes where they go; null: he lets go where it is
+##                worn: [id, bone, x, up, z, turn, tip]   a thing that sits on somebody (a garland, an arrow); null: no more
+##                in the cast, holds: "mace" (any weapon of slice/poly/poly_arms.gd in the right hand; "armed": false puts it away), unarmed: true (his bow is not in his hand yet)
+##                in_arms: id    he is carried across that one's two arms (clips Bear, Bear_Walk)      armed: true or false, he has his bow in the hand or puts it away
+##                a clip with a way in (slice/anim/shared.gd) goes on by itself: Kneel_Down > Kneel
 ##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
 
 signal over
@@ -97,6 +103,8 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	_curtain()
 	if lv.events:
 		lv.events.settle()
+	if not d.cast.values().any(func(c): return c.get("look", "") == "angada"): # his double plays him, or he is not there at all
+		_hide(lv.hero)
 	for id in d.cast:
 		_enter(id, d.cast[id])
 	lv.hud.scene(true)
@@ -115,8 +123,6 @@ func _build_room() -> void:
 	_far = lv.cam.far
 	lv.cam.far = 150.0 # the land below is not drawn
 	_hide(lv.get_node_or_null("Sun"))
-	if not d.cast.values().any(func(c): return c.get("look", "") == "angada"):
-		_hide(lv.hero)
 
 
 func _hide(n: Variant) -> void:
@@ -135,6 +141,8 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig = SliceChariot.new(look.get_slice(":", 1))
 	elif look.begins_with("prop:"):
 		fig = SliceProps.make(look.get_slice(":", 1), c.get("glow", false))
+	elif look.begins_with("thing:"):
+		fig = SliceStageThings.make(look.get_slice(":", 1))
 	elif look == "arrow":
 		fig = _arrow()
 	elif look == "lamp":
@@ -170,7 +178,14 @@ func _enter(id: String, c: Dictionary) -> void:
 			if not fig.anim.has_animation("Bow_Draw"):
 				SliceRakshasa._bow_clips(fig.anim.get_animation_library(""), fig.skel)
 			fig.skel.set_meta("player", fig.anim)
-			SliceRakshasa.give(fig.skel, "bow", "L", float(c.get("bow_size", 1.0)))
+			var bow_ := SliceRakshasa.give(fig.skel, "bow", "L", float(c.get("bow_size", 1.0)))
+			fig.set_meta("bow", bow_)
+			fig.armed = not c.get("unarmed", false)
+			bow_.visible = fig.armed
+		if c.has("holds"):
+			var w_ := PolyArms.make(String(c.holds))
+			SliceRakshasa.hold(fig.skel, w_, "R", 1.0)
+			fig.set_meta("bow", w_)
 		if c.get("crown", false) and not fig.has_meta("poly"): # those bodies wear their own
 			var att := BoneAttachment3D.new()
 			att.bone_name = "DEF-head"
@@ -178,7 +193,7 @@ func _enter(id: String, c: Dictionary) -> void:
 			var n := SliceRakshasa.crown()
 			n.basis = fig.skel.get_bone_global_rest(fig.skel.find_bone("DEF-head")).basis.orthonormalized().inverse()
 			att.add_child(n)
-	elif look.begins_with("prop:") or look in ["lamp", "armlet"]:
+	elif look.begins_with("prop:") or look.begins_with("thing:") or look in ["lamp", "armlet"]:
 		fig.scale = Vector3.ONE * float(c.get("size", 1.0))
 	figs[id] = fig
 	_now[id] = {"clip": c.get("clip", "Idle"), "fallen": float(c.get("fallen", 0.0))}
@@ -375,6 +390,38 @@ func _kneels(f: SliceActor, k: float) -> void:
 	l.aim("hand.L", o + b * Vector3(0.13, thigh + 0.2, thigh * 0.72), 0.9, b * Vector3(1.0, 0.0, -0.3))
 
 
+## Hands that meet somebody else, by name. In the directions of him who reaches out.
+func _grips(kind: String, who: String) -> Dictionary:
+	match kind:
+		"bless": return {"R": {"at": [who, "DEF-head", 0.0, 0.20, 0.0], "skin": [0, 1, -0.15], "along": [0.1, -0.1, 1], "pole": [-1, -0.2, 0], "grab": 0.25}}
+		"shoulder": return {"R": {"at": [who, "DEF-upper_arm.L", 0.0, 0.09, 0.02], "skin": [0, 1, 0], "along": [0.1, 0, 1], "pole": [-0.6, -1, 0], "grab": 0.35}}
+		"arm": return {"R": {"at": [who, "DEF-upper_arm.L", 0.06, -0.14, 0.0], "skin": [-0.9, 0.1, -0.3], "along": [0.1, 0.1, 1], "pole": [-0.6, -1, 0], "grab": 0.6}}
+		"hug": return {"R": {"at": [who, "DEF-spine.003", -0.07, -0.04, -0.17], "skin": [0, 0.1, 1], "along": [1, 0.35, 0], "pole": [-1, -0.6, 0], "grab": 0.25}, "L": {"at": [who, "DEF-spine.003", 0.05, 0.13, -0.16], "skin": [0, 0.2, 1], "along": [-1, 0.1, 0], "pole": [1, 0.2, 0], "grab": 0.25}}
+		"hug_low": return {"R": {"at": [who, "DEF-spine.001", -0.06, 0.02, -0.17], "skin": [0, 0, 1], "along": [1, 0.15, 0], "pole": [-1, -0.3, 0], "grab": 0.25}, "L": {"at": [who, "DEF-spine.001", 0.06, 0.08, -0.17], "skin": [0, 0, 1], "along": [-1, 0.15, 0], "pole": [1, -0.3, 0], "grab": 0.25}}
+	return {}
+
+
+## What lies in somebody's hands. It comes there within a moment, from the ground or from another's hands.
+func _carried(f: Node3D, n: Dictionary, dt: float) -> void:
+	var h: Array = n.in_hands
+	var who: SliceActor = figs[h[0]]
+	var up := who.global_basis.y.length()
+	var palms := []
+	for s in ["L", "R"]:
+		if h[1] in [s, "both"]: # from the wrist to the middle of the palm
+			var a := _bone(h[0], "DEF-hand." + s)
+			var k := _bone(h[0], "DEF-f_middle.01." + s)
+			palms.append(a.lerp(k, 0.85))
+	var at: Vector3 = palms[0] if palms.size() == 1 else (palms[0] + palms[1]) * 0.5
+	var b := Basis(Vector3.UP, who.global_rotation.y)
+	if h.size() > 4:
+		at += b * Vector3(h[2], h[3], h[4]) * up
+	var to := Transform3D((b * Basis(Vector3.UP, deg_to_rad(float(h[5]) if h.size() > 5 else 0.0))).scaled(f.scale), at)
+	n.came[1] += dt
+	var k_ := smoothstep(0.0, float(n.get("within", 0.35)), n.came[1])
+	f.global_transform = to if k_ >= 1.0 else Transform3D(to.basis, (n.came[0] as Transform3D).origin.lerp(to.origin, k_))
+
+
 ## Where a joint is once every hand and foot has been put in its place.
 func _bone(id: String, bone: String) -> Vector3:
 	var sk: Skeleton3D = figs[id].skel
@@ -512,6 +559,9 @@ func _next() -> void:
 		if n.has("on"):
 			_now[id].on = n.on
 			_now[id].size = n.get("size", 1.0)
+		for k_ in ["in_hands", "in_arms", "worn", "came", "within"]:
+			if n.has(k_):
+				_now[id][k_] = n[k_]
 	for id in s.get("do", {}):
 		var w: Dictionary = s.do[id]
 		var f: Node3D = figs[id]
@@ -543,6 +593,12 @@ func _next() -> void:
 
 
 func _told(id: String, w: Dictionary) -> void:
+	if w.has("armed"):
+		figs[id].armed = w.armed and d.cast[id].get("bow", false)
+		if figs[id].has_meta("bow"):
+			figs[id].get_meta("bow").visible = w.armed
+	if w.has("in_hands") or w.has("in_arms"):
+		_now[id].came = [figs[id].global_transform, 0.0]
 	if w.has("clip"):
 		_now[id].pose = []
 		_now[id].erase("blend")
@@ -724,6 +780,10 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 					clip = n.then
 					rate = 1.0
 			f.play_clip(clip, float(n.get("blend", 0.3)), rate)
+			var a_: Animation = f.anim.get_animation(f.anim.current_animation) if f.anim.current_animation != "" else null
+			if a_ and a_.has_meta("then") and f.anim.current_animation_position >= a_.length - 0.02 and String(f.anim.current_animation).trim_prefix("Arms_") == clip:
+				n.clip = String(a_.get_meta("then"))
+				n.blend = 0.35
 		var l := SliceLimbs.on(f.skel)
 		if n.get("kneel", 0) > 0:
 			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * 1.4)
@@ -732,6 +792,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			l.sink = move_toward(l.sink, float(n.get("sink", 0.0)), dt * 0.8)
 		l.bend = move_toward(l.bend, float(n.get("bend", 0.0)), dt * 0.8)
 		l.look_up = move_toward(l.look_up, float(n.get("raise", 0.0)), dt)
+		if n.get("hands") is String:
+			n.hands = _grips(String(n.hands).get_slice(":", 0), String(n.hands).get_slice(":", 1))
 		for side in n.get("hands", {}):
 			if n.hands[side] is Dictionary: # he takes hold of something
 				var o: Dictionary = n.hands[side]
@@ -764,6 +826,25 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		var b := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("DEF-hand.L")).origin
 		if r.distance_to(b) > 0.1:
 			f.global_transform = Transform3D(Basis.looking_at(r - b, Vector3.UP), r)
+	if n.get("in_hands") != null and n.has("in_hands"):
+		_carried(f, n, dt)
+	if n.get("in_arms") != null and n.has("in_arms"):
+		var c_: Node3D = figs[n.in_arms]
+		var up_ := c_.global_basis.y.length()
+		var b_ := Basis(Vector3.UP, c_.global_rotation.y)
+		var mid_ := (_bone(n.in_arms, "DEF-hand.L") + _bone(n.in_arms, "DEF-hand.R")) * 0.5
+		var long: float = f.skel.get_bone_global_rest(f.skel.find_bone("DEF-hips")).origin.y * f.skel.global_basis.y.length()
+		# on his back, his head at the bearer's left elbow
+		f.global_transform = Transform3D((b_ * Basis(Vector3.UP, -PI / 2) * Basis(Vector3.RIGHT, -PI / 2)).scaled(f.scale), mid_ + b_ * Vector3(-long - 0.12 * up_, 0.10 * up_, -0.04 * up_))
+	if n.get("worn") != null and n.has("worn"): # it moves with this bone, turned as he is: [id, bone, x, up, z, turn, tip]
+		var w_: Array = n.worn
+		var sk_: Skeleton3D = figs[w_[0]].skel
+		var i_ := sk_.find_bone(w_[1])
+		_bone(w_[0], w_[1]) # so that it is there
+		var at_ := sk_.get_node("At_" + String(w_[1]).validate_node_name()) as BoneAttachment3D
+		var b_ := (at_.global_basis.orthonormalized() * sk_.get_bone_global_rest(i_).basis.orthonormalized().inverse()).orthonormalized()
+		var up_ := sk_.global_basis.y.length()
+		f.global_transform = Transform3D((b_ * Basis.from_euler(Vector3(deg_to_rad(float(w_[6]) if w_.size() > 6 else 0.0), deg_to_rad(float(w_[5]) if w_.size() > 5 else 0.0), 0))).scaled(Vector3.ONE * float(d.cast[id].get("size", 1.0))), at_.global_position + b_ * Vector3(w_[2], w_[3], w_[4]) * up_)
 	if n.has("on"): # worn: so far down the upper arm, 0 the shoulder, 1 the elbow
 		var o: Array = n.on
 		var top := _bone(o[0], "DEF-upper_arm." + o[1])

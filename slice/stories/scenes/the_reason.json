@@ -1,0 +1,43 @@
+{
+	"about": "Chapter 2, Brother Against Brother, 'The reason'. Flat ground, 16 x 16 m. The rock Vali leans on is brought by the scene and stands at the middle; the city gate is at -x. Goes straight on into garland_1.",
+	"at": [0, 0], "turn": 0,
+	"cast": {
+		"rock": {"look": "thing:leaning_rock", "at": [0, 0]},
+		"vali": {"look": "king", "at": [0, 0], "face": [0, 20], "size": 1.07, "clip": "Wounded"},
+		"garland": {"look": "thing:garland"},
+		"shaft": {"look": "thing:shaft"},
+		"rama": {"look": "prince", "at": [1.3, 3.2], "face": [-10, 3.2], "bow": true},
+		"lakshmana": {"look": "prince", "at": [2.6, 1.7], "face": [-10, 3.0], "bow": true},
+		"sugriva": {"look": "king", "at": [-2.3, 0.9], "face": "vali", "clip": "Bow_Head_Stay"},
+		"angada": {"look": "runner", "at": [-9, 3.6], "face": [10, 3.2], "holds": "mace"}
+	},
+	"shots": [
+		{"secs": 3.0, "from": [4.3, 1.75, 4.7], "to": [4.0, 1.75, 4.5], "at": [-2.2, 1.25, 2.5], "fov": 42,
+			"do": {"garland": {"worn": ["vali", "DEF-neck", 0, -0.02, 0]}, "shaft": {"worn": ["vali", "DEF-spine.003", -0.07, 0.02, 0.17, -12, -14]},
+				"angada": {"from": [-10.5, 0, 3.5], "face": [10, 0, 3.2], "go": [-0.1, 0, 3.2], "over": 2.4, "steps": true, "soft": [0, 0.25], "clip": "Charge", "then": "Charge_Held"},
+				"rama": {"eyes": "angada"}, "lakshmana": {"eyes": "angada"}},
+			"cues": [[1.0, "lakshmana", {"clip": "Guard", "blend": 0.1}], [2.35, "angada", {"clip": "Charge_Stop", "blend": 0.12}]]},
+		{"secs": 3.6, "from": [0.45, 1.5, 7.4], "to": [0.5, 1.5, 6.9], "at": [0.75, 1.45, 3.0], "fov": 38, "speaker": "vali",
+			"do": {"angada": {"from": [-0.1, 0, 3.2], "face": "rama", "clip": "Charge_Held", "blend": 0}, "rama": {"clip": "Stay", "blend": 0.3}, "lakshmana": {"clip": "Guard_Stay", "blend": 0}},
+			"cues": [[0.7, "says", "Vali", "Angada, stop. Put that down."], [2.0, "lakshmana", {"clip": "Guard_Down"}], [2.5, "angada", {"face": "vali", "turns": 2.5}]]},
+		{"secs": 3.6, "from": [2.35, 1.95, 3.75], "to": [2.2, 1.9, 3.7], "at": [-0.35, 1.4, 3.05], "fov": 34,
+			"do": {"angada": {"face": [2, 0, 1.6], "clip": "Charge_Lower", "blend": 0}, "rama": {"clip": "Idle"}, "lakshmana": {"clip": "Idle"}}},
+		{"secs": 5.6, "from": [1.25, 0.95, 2.7], "to": [1.1, 0.95, 2.45], "at": [0.0, 0.78, 0.0], "fov": 34, "speaker": "vali", "says": ["Vali", "You shot me from behind a tree, while I was fighting somebody else."],
+			"do": {"vali": {"clip": "Wounded_Talk", "blend": 0.3, "eyes": "rama"}, "rama": {"from": [1.0, 0, 3.3], "face": "vali"}, "angada": {"from": [-1.2, 0, 2.9], "face": "vali", "clip": "Mace_Low", "blend": 0, "eyes": "vali"}, "lakshmana": {"face": "vali"}}},
+		{"secs": 4.0, "from": [-1.0, 1.05, -0.35], "to": [-0.9, 1.05, -0.3], "at": [0.85, 1.35, 3.3], "fov": 36, "speaker": "vali", "says": ["Vali", "What did I ever do to you?"],
+			"do": {"vali": {"clip": "Wounded_Talk", "blend": 0.3}, "rama": {"clip": "Hear_2", "eyes": "vali"}}},
+		{"secs": 6.8, "from": [-0.05, 1.4, 1.1], "to": [0.05, 1.42, 1.25], "at": [1.0, 1.62, 3.3], "fov": 34, "speaker": "rama", "says": ["Rama", "To me, nothing. But you drove out your brother, and you took his wife while he was still alive."],
+			"do": {"rama": {"clip": "Talk_1", "blend": 0.3}, "vali": {"clip": "Wounded"}}},
+		{"secs": 5.2, "from": [3.7, 1.7, 5.0], "to": [3.5, 1.65, 4.8], "at": [-0.35, 1.0, 1.4], "fov": 38, "speaker": "rama", "says": ["Rama", "By the law of my family, a man dies for that."],
+			"do": {"rama": {"clip": "Talk_Loud", "blend": 0.3}, "lakshmana": {"from": [2.9, 0, 1.6]}}},
+		{"secs": 6.6, "from": [-1.35, 0.95, 2.3], "to": [-1.2, 0.95, 2.15], "at": [0.02, 0.80, 0.0], "fov": 34, "speaker": "vali", "says": ["Vali", "You're looking for your own wife, aren't you? You should have come to me. I'd have brought her home in a day."],
+			"do": {"vali": {"clip": "Wounded_Talk", "blend": 0.3}, "angada": {"from": [-2.0, 0, 2.7]}}},
+		{"secs": 4.6, "from": [0.0, 1.45, 1.35], "to": [0.1, 1.45, 1.5], "at": [1.0, 1.62, 3.3], "fov": 30, "speaker": "rama", "says": ["Rama", "I know. But I had already given your brother my word."],
+			"do": {"rama": {"clip": "Talk_3", "blend": 0.3}, "vali": {"clip": "Wounded"}}},
+		{"secs": 4.4, "from": [0.75, 0.95, 0.75], "to": [0.7, 0.95, 0.85], "at": [-1.15, 1.35, 2.75], "fov": 36, "speaker": "angada", "says": ["Angada", "Why are you even talking to him? He's killed you!"],
+			"do": {"angada": {"from": [-1.1, 0, 2.7], "face": "vali", "clip": "Talk_Loud", "blend": 0.3, "armed": false}}},
+		{"secs": 6.4, "from": [1.7, 1.05, 2.0], "to": [1.6, 1.0, 1.85], "at": [-0.55, 0.92, 0.2], "fov": 38, "speaker": "vali", "says": ["Vali", "Because he's right about my brother. I knew it was wrong when I did it."],
+			"do": {"vali": {"clip": "Wounded_Talk", "blend": 0.3, "eyes": "sugriva"}, "sugriva": {"clip": "Hear_2", "eyes": null}, "angada": {"clip": "Idle"}},
+			"cues": [[3.4, "sugriva", {"clip": "Bow_Head"}]]}
+	]
+}
