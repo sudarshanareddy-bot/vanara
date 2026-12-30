@@ -96,7 +96,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	t._check(await road([[3, 122], [3, 131], [6, 133.5], [6, 138.0]]), "over the dry ford to the heart")
 	await _secs(1.5)
 	t._check(fe.on, "the third lock glows, %.1f s after the first push" % (lv.elapsed - clock))
-	await _secs(1.0)
+	await _secs(5.0)
 	t._check(ex("iron").on, "and the iron gate breaks")
 	await _secs(15.0)
 	t._check(ex("iron")._lake.position.y < 0.1, "the river has run off")

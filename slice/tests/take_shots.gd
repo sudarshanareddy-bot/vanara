@@ -125,9 +125,9 @@ func _one(w: PackedStringArray) -> void:
 					await _shot("%02d" % i, 3)
 				while is_instance_valid(sc) and sc._i == i:
 					if what.shots[i].has("asks") and sc._t > 1.0:
-						Input.action_press("s_interact")
+						Input.action_press(what.shots[i].asks[0])
 						await get_tree().process_frame
-						Input.action_release("s_interact")
+						Input.action_release(what.shots[i].asks[0])
 					await get_tree().process_frame
 		"shot":
 			await _shot(w[1] if w.size() > 1 else "")

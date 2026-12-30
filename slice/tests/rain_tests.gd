@@ -63,6 +63,11 @@ func run(from: Node, level: SliceLevel) -> void:
 	await t._frames(20)
 	for e in lv.demons:
 		e.set_physics_process(false)
+	for m in lv.missions: # the two scenes before he sets out
+		if m.id in ["grass", "blankets"]:
+			m.reset()
+			m._finish()
+	await _secs(0.5)
 	var v = ex("children")
 	print("heights: ", [[14, 10], [26, 26], [40, 34], [62, 58], [80.4, 76.4], [30, 76], [60, 100], [98, 53], [124, 120], [150, 142]].map(func(p): return snappedf(lv.height_at(p[0], p[1]), 0.1)))
 	print("roofs: ", v.kids.map(func(k): return k.roof), " water ", SliceCountry.WATER)
@@ -99,6 +104,14 @@ func run(from: Node, level: SliceLevel) -> void:
 		if open_:
 			await go(way[-1][0], way[-1][1], 6.0)
 			t._check(await road(way, true), "and carries it back")
+			if lv.loose.held == null: # somebody or something has hit him on the way: he takes it up again, as a player would
+				var c := lv.loose.place_of(k.thing)
+				print("    he has lost the child at ", c)
+				await road([[45, 62.5], [c.x, c.z]] if c.x < 45 else [[c.x, c.z]])
+				await tap("s_interact")
+				await _secs(1.0)
+				t._check(lv.loose.held == k.thing, "he takes it up again")
+				await road(way.filter(func(p): return Vector2(p[0], p[1]).distance_to(Vector2(56, 54)) < Vector2(c.x, c.z).distance_to(Vector2(56, 54))), true)
 		else:
 			var a := Vector2(k.d.raft[0], k.d.raft[1])
 			await _secs(4.0)
