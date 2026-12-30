@@ -3093,6 +3093,8 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 			_shock(h, c, center)
 	if slam and h.mover.grounded(): # the ground feels it, whoever is there
 		SliceFx.crack(self, center, clampf(float(c.range) * 0.75, 1.6, 3.6))
+		if h.weapon in ["gada", "club", "hammer"]:
+			SliceBlaze.at(self, Vector3(center.x, h.global_position.y, center.z), clampf(float(c.range) * 0.32, 0.9, 1.6))
 		SliceFx.burst(self, center + Vector3(0, 0.1, 0), "dust", Vector3.UP, 1.1)
 		if not any:
 			kick(0.2)
@@ -3129,6 +3131,10 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	var away := (d.global_position - from) * Vector3(1, 0, 1)
 	var heavy: bool = c.dmg >= 22.0
 	spark(at, 1.5 if heavy or crit else 0.9)
+	var fly: Vector3 = h.arsenal.way() if h.arsenal and not c.get("gift", false) and c.get("shape", "") != "shot" else Vector3.ZERO
+	if fly != Vector3.ZERO: # they go on the way the weapon went
+		SliceBits.of(self).throw("glow", 16 if heavy else 9, at, {"dir": (fly + away.normalized() * 0.5 + Vector3.UP * 0.15).normalized(), "spread": 24.0, "speed": [7.0, 17.0], "fall": 9.0, "drag": 3.5,
+			"life": [0.14, 0.34], "size": [0.03, 0.065], "long": 2.2, "floor": SliceFx.ground_under(self, at), "colours": [Color(3.0, 2.3, 1.1), Color(2.4, 1.2, 0.25)]})
 	SliceFx.burst(self, at, "dust" if d.look.has("friend") else "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 1.4 if heavy else 1.0)
 	damage_number(d.global_position + Vector3(0, d.tall() * 0.86, 0), maxf(before - d.hp, 1.0), crit)
 	audio.play_at("hit%d" % (randi() % 3), d.global_position, 1.0 if crit or heavy else -2.0, 0.8 if heavy else 1.0)
@@ -3423,19 +3429,12 @@ func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
 	var node := _flier(c.shot, _hero_flier.bind(c.shot))
 	var speed: float = 25.0 + 8.0 * c.charge if c.shot == "spear" else 40.0 + 10.0 * c.charge if c.shot == "arrow" else (27.0 + 9.0 * c.charge) * c.get("far", 1.0)
 	if c.shot == "arrow": # a streak behind it, or the eye would lose it
-		var streak := MeshInstance3D.new()
-		var long := PrismMesh.new()
-		long.size = Vector3(0.09, 1.5 + 1.4 * c.charge, 0.02)
-		streak.mesh = long
-		streak.material_override = SliceFx.billboard_mat(SliceFx.soft_dot(), true)
-		(streak.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-		(streak.material_override as StandardMaterial3D).albedo_texture = null
-		(streak.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
-		(streak.material_override as StandardMaterial3D).albedo_color = Color(1, 0.85, 0.5, 0.45 + 0.35 * c.charge)
-		streak.rotation.x = PI / 2 # flat to the sky, its tail behind
-		streak.position.z = long.size.y * 0.5
-		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var streak := SliceStreak.tail(1.6 + 1.5 * c.charge, 0.05 + 0.02 * c.charge, Color(1.5, 1.1, 0.5, 0.75))
 		node.add_child(streak)
+	elif c.shot != "spear" and not node.has_node("Tail"):
+		var tail := SliceStreak.tail(1.1, 0.07, Color(1.0, 0.9, 0.7, 0.55))
+		tail.name = "Tail"
+		node.add_child(tail)
 	add_child(node)
 	node.global_position = from
 	var drop := 9.0 if c.shot != "arrow" else 5.0

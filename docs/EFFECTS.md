@@ -1,0 +1,32 @@
+# Effects: what is there and how to call it
+
+Style (agreed 30 December): a pale heart, the full colour round it, a dark rim of the same colour, torn as it goes.
+No smooth hoops, no white blots, no signs hanging in the air. Gold is Angada, red is danger, each boss his own colour
+(`SliceStreak.BOSSES`). An effect never hides Angada or a warning, stays where it belongs and is gone cleanly.
+
+## The gods' powers, step by step: `SliceWonder` (slice/gifts/wonder.gd)
+They only show. What a power does stays in the level's extra. `lv` is the level, places are world positions.
+What stays returns a node: move it, and call `end()` to let it go out. A callback at the end runs when it arrives.
+
+| God | Step 1 | Step 2 | Step 3 |
+|---|---|---|---|
+| Ashvins | `twin_comes(lv, at, goes=false)` | `change_places(lv, a, b)` | `same_moment(lv, a, b)` |
+| Indra | `bolt(lv, at, strength=1)` | `run(lv, [points], there)` along bronze or a channel; `live_water(lv, at, r, secs)` | `held_bolt(lv, on, where)` in the mace: `where` a place on the node or a Callable, e.g. `func(): return h.arsenal.hot_end()` |
+| Vayu | `gust(lv, at, dir, far, arc=90)` | `lift(lv, at, high)` | `whirlwind(lv, at, r=2, high=6.5)` |
+| Varuna | `cloud(lv, at, r=3.5, high=4.9, heavy=1)`; `.secs` = it rains out by itself | move that node | `cloud(..., r=9, high=12, heavy=1.6)` over the mountain |
+| Surya | `SliceGlory.sun(lv, at, size, energy, far)`; `daybreak(lv, at, r)` where light lands | `SliceGlory.ray(lv, [points], secs)` from mirror to mirror | `truth(lv, at, r)`: light runs outward at 9 m a second; `untrue(lv, at, wide, high)` where something false comes apart |
+| Agni | `fuse(lv, [points], speed=5, burns=1.6, there)`; `fireburst(lv, at, r)` | `call_fire(lv, from, hand, there)`, then `held_fire(lv, on, where, size)` | `fire_ring(lv, at, r=4, secs=6)`; it carries a light with shadows |
+| Saagara | `splash(lv, at, size)`; the wave is in powers.gd | the tide is in powers.gd and bay.gd | `pillar(lv, at, r, high)`: `rise(y)`, `crown()` is the top; `drips(lv, at, wide, low)` under a stone that floats |
+| Garuda | `warm_air(lv, at, r, high)` | `wing_beat(lv, at)` | `swoop(lv, from, to)`; `feathers(lv, at, many)` |
+| Vishvakarma | `stone_rises(lv, at, wide, deep, yaw)` and the stone itself, `stone_block(lv, high, wide, deep)` with `set_glow(n, 1 to 0)` | the same, `stone_falls(lv, at, wide, high)` when it goes | the same with other sizes |
+
+## Building new ones
+- Brush strokes in the air or on the ground: `SliceFlow` (line, coil, lay). Many strokes are one draw call.
+- Pieces: `SliceBits.of(node).throw(kind, n, at, {...})`. Soft kinds: `puff` (dust, smoke), `billow` (fire that ends as
+  smoke), `flame` (a tongue); the colour of the last two is that of the fire. Hard ones: shard, leaf, drop, glow.
+- Light or shadow that runs over the land: `SliceGround.spread(lv, at, r, colour, runs, stays)`.
+- Lightning from a to b: `SliceBolt.strike`. A fire that stays: `SliceFx.fire`. All of them are prepared in slice/warm.gd.
+
+## Looking at them
+`xvfb-run godot --rendering-driver vulkan --resolution 480x270 --fixed-fps 24 -- --blocky old-world --slice-tests level=test_fx part=fx one=vayu,whirl step=3 night`
+lays twelve pictures on one sheet in /tmp/fx. A name is a function `_do_<name>` in slice/tests/fx_film.gd.

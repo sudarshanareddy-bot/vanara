@@ -1,0 +1,231 @@
+extends RefCounted
+## Films effects on a small yard and lays the pictures on one sheet: part=fx level=test_fx one=vayu,indra [step=3] [night] [every=2] [many=12] [from=0] [near] [out=/tmp/fx]
+## Run it with a screen and --fixed-fps 24. A name is a function _do_<name> here. The camera is the game's own; "near" goes to a third of the way.
+
+var t: Node
+var lv: SliceLevel
+var h: SliceHero
+var far_ := 1.0
+var words := OS.get_cmdline_user_args()
+
+
+func arg(k: String, or_: String) -> String:
+	for w in words:
+		if w.begins_with(k + "="):
+			return w.trim_prefix(k + "=")
+	return or_
+
+
+func run(test: Node, level: SliceLevel) -> void:
+	t = test
+	lv = level
+	h = lv.hero
+	seed(4)
+	Engine.time_scale = 1.0
+	if lv.playground:
+		lv.playground.visible = false
+	lv.hud.visible = false
+	lv.apply_quality(int(arg("grade", "1")))
+	t.get_viewport().scaling_3d_scale = 1.0
+	if "night" in words:
+		lv.weather.now["night"] = 1.0
+	var step := int(arg("step", "1"))
+	for k in SlicePlayground.ORDER:
+		lv.gifts._grown[k] = step
+	var out := arg("out", "/tmp/fx")
+	DirAccess.make_dir_recursive_absolute(out)
+	var many := int(arg("many", "12"))
+	var every := int(arg("every", "2"))
+	for one in arg("one", "vayu").split(","):
+		await clear(Vector2(0, 14))
+		await call("_do_" + one)
+		var eye := Camera3D.new()
+		eye.fov = lv.cam.fov
+		eye.attributes = lv.cam.attributes
+		eye.environment = lv.cam.environment
+		lv.add_child(eye)
+		eye.global_transform = lv.cam.global_transform
+		if "near" in words:
+			eye.global_position = lv.cam.global_position.lerp(h.position + Vector3(0, 1.2, 0), 0.5)
+		eye.make_current()
+		await t._frames(int(arg("from", "0")))
+		var sheet: Image = null
+		for i in many:
+			t.get_viewport().disable_3d = true # what nobody sees is not drawn
+			await t._frames(every - 1)
+			t.get_viewport().disable_3d = false
+			await t._frames(1)
+			h.hp = h.max_hp
+			await RenderingServer.frame_post_draw
+			var pic := t.get_viewport().get_texture().get_image()
+			if sheet == null:
+				sheet = Image.create(pic.get_width() * 3, pic.get_height() * ceili(many / 3.0), false, pic.get_format())
+			sheet.blit_rect(pic, Rect2i(Vector2i.ZERO, pic.get_size()), Vector2i(i % 3 * pic.get_width(), i / 3 * pic.get_height()))
+		sheet.save_png("%s/%s%d.png" % [out, one, step])
+		lv.cam.make_current()
+		eye.queue_free()
+		print("%s filmed at %.1f s" % [one, Time.get_ticks_msec() / 1000.0])
+	t._check(true, "filmed")
+
+
+## He stands at p, alone.
+func clear(p: Vector2) -> void:
+	lv.gifts.clear()
+	lv.loose.clear()
+	for d in lv.demons.duplicate():
+		if is_instance_valid(d):
+			d.queue_free()
+	lv.demons.clear()
+	for n in lv.get_children():
+		if n is SliceWonderStay or n is SliceWaterPillar or n is SliceRainCloud or n is SliceDownpour:
+			n.free()
+	await stand(p)
+
+
+func stand(p: Vector2, face := Vector2(0, 1)) -> void:
+	h.mover.place(lv.ground([p.x, p.y]) + Vector3(0, 0.05, 0))
+	h.position = h.mover.pos
+	h.facing = atan2(face.x, face.y)
+	lv.snap_camera()
+	await t._frames(6)
+
+
+func foe(kind: String, x: float, z: float) -> SliceDemon:
+	var d := lv._spawn(kind, lv.ground([x, z]), "film", false)
+	d.visible = true
+	d.state = "chase"
+	d.max_hp = 400.0
+	d.hp = 400.0
+	d.cd = 999.0
+	return d
+
+
+func power(id: String, at: Vector2) -> void:
+	lv.gifts.at = SlicePlayground.ORDER.find(id)
+	(lv.gifts as SlicePowers).aim.fixed = lv.ground([at.x, at.y])
+	lv.gifts.wait.clear()
+	(lv.gifts as SlicePowers).use(h)
+
+
+func _band() -> void:
+	foe("grunt", -1.5, 20)
+	foe("grunt", 1.6, 19)
+	foe("bruiser", 2.6, 20.5)
+	await t._frames(4)
+
+
+func _do_none() -> void:
+	await _band()
+
+
+func _do_vayu() -> void:
+	await _band()
+	power("vayu", Vector2(0, 21))
+
+
+func _do_indra() -> void:
+	await _band()
+	power("indra", Vector2(0.5, 18))
+
+
+func _do_agni() -> void:
+	await _band()
+	power("agni", Vector2(0.5, 18))
+
+
+func _do_surya() -> void:
+	await _band()
+	power("surya", Vector2(0.5, 18))
+
+
+func _do_varuna() -> void:
+	await _band()
+	power("varuna", Vector2(0.5, 18))
+
+
+func _do_vishvakarma() -> void:
+	await _band()
+	power("vishvakarma", Vector2(-1.5, 17))
+
+
+func _do_ashvins() -> void:
+	await _band()
+	power("ashvins", Vector2(1, 17))
+
+
+func _do_garuda() -> void:
+	await _band()
+	power("garuda", Vector2(0.5, 18))
+
+
+func _do_ocean() -> void:
+	await stand(Vector2(-36, 15), Vector2(-1, 0))
+	foe("grunt", -41, 16)
+	foe("grunt", -42, 13)
+	foe("bruiser", -40, 19)
+	await t._frames(4)
+	power("ocean", Vector2(-41, 16))
+
+
+func _do_lift() -> void:
+	await _band()
+	SliceWonder.lift(lv, h.position, 6.0)
+
+
+func _do_whirl() -> void:
+	await _band()
+	SliceWonder.whirlwind(lv, lv.ground([1.5, 17.5]), 2.0, 6.0)
+
+
+func _do_run() -> void:
+	SliceWonder.run(lv, [lv.ground([-5, 14]) + Vector3(0, 0.2, 0), lv.ground([-2, 17]) + Vector3(0, 0.2, 0), lv.ground([4, 16]) + Vector3(0, 0.2, 0)], func() -> void: SliceWonder.bolt(lv, lv.ground([4, 16])))
+
+
+func _do_held() -> void:
+	SliceWonder.held_bolt(lv, h, func() -> Vector3: return h.arsenal.hot_end())
+
+
+func _do_truth() -> void:
+	SliceWonder.truth(lv, h.position, 7.0)
+
+
+func _do_fuse() -> void:
+	SliceWonder.fuse(lv, [lv.ground([-5, 13]) + Vector3(0, 0.1, 0), lv.ground([-1, 18]) + Vector3(0, 0.1, 0), lv.ground([5, 16]) + Vector3(0, 0.1, 0)], 7.0)
+
+
+func _do_call() -> void:
+	SliceWonder.call_fire(lv, lv.ground([4, 18]) + Vector3(0, 0.5, 0), func() -> Vector3: return h.position + Vector3(0.3, 1.5, 0.3), func() -> void: SliceWonder.held_fire(lv, h, Vector3(0.3, 1.5, 0.3)))
+
+
+func _do_ring() -> void:
+	await _band()
+	SliceWonder.fire_ring(lv, h.position, 3.2)
+
+
+func _do_splash() -> void:
+	SliceWonder.splash(lv, lv.ground([2, 16]) + Vector3(0, 0.1, 0), 1.6)
+
+
+func _do_pillar() -> void:
+	SliceWonder.pillar(lv, lv.ground([2, 16]), 1.4, 3.4)
+
+
+func _do_beat() -> void:
+	SliceWonder.wing_beat(lv, h.position + Vector3(0, 1.6, 0))
+
+
+func _do_swoop() -> void:
+	SliceWonder.swoop(lv, h.position + Vector3(-4, 6, -1), lv.ground([1.5, 16]))
+
+
+func _do_warm() -> void:
+	SliceWonder.warm_air(lv, lv.ground([1, 16]), 2.2, 10.0)
+
+
+func _do_twin() -> void:
+	SliceWonder.twin_comes(lv, lv.ground([2, 15]))
+
+
+func _do_same() -> void:
+	foe("grunt", 4, 17)
+	SliceWonder.same_moment(lv, h.position, lv.ground([4, 17]))
