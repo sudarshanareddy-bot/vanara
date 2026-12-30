@@ -280,9 +280,10 @@ In the file: `"grown": {"vayu": 2}`; in code `lv.gifts.grown("vayu")` tells the 
 The builder and the game read the same file: from one short plan in JSON the game makes the land, roads, water, jungle, camps and steps by itself. So write no code for them.
 1. A recipe of 60 to 150 lines, `tools/levels/rework/<name>.py` (`from kit import *`: tree_road, ring, trail, away, write), makes `slice/levels/rw_<name>.json`. Worked example: forbidden_hill.py.
 2. What the plan gives for nothing: `mounts`, `climbs`, `shape` (ground), `lines` (roads and rivers along points), `ponds`, `plants` (one stroke `{"mix": "jungle|light|river|mango|open|clear", "all": true}` or along a `way`), `buildings`, tasks with `guards`, `pieces`, `views`, `lamps`, `sky`, `animals`. Every key and example values: `slice/plan.gd` FIRST; what the builder puts there: `slice/editor/things.gd` add().
-3. `tools/try.sh <name>` runs recipe and checks in one step and prints a few lines; with `"at=x,z;x,z"` also a sheet of pictures. Look at one sheet per round, not at single pictures.
+3. `tools/try.sh <name>` runs recipe and checks in one step and (plan: can it be reached; shut: no way round; floating: nothing hangs or is buried) prints a few lines; with `"at=x,z;x,z"` also a sheet of pictures. Look at one sheet per round, not at single pictures.
 4. Hand-made on top, and only these: the great buildings, the main puzzle, the boss, the scenes (extras and their files). Do not build with plain "block" pieces what a visitor sees.
-5. No two levels alike: other land, other light, another first picture. Do not copy a neighbour's recipe and move numbers. Do not redo what is already good.
+5. Enemies: read docs/ENEMIES.md first. A fight thought out by hand: `"mix": false`. No health or damage numbers for growth.
+6. No two levels alike: other land, other light, another first picture. Do not copy a neighbour's recipe and move numbers. Do not redo what is already good.
 
 ### Treetops in the play (Reddy, 30 December: "use that tree hopping mechanic smartly")
 Trees are a road and a way of fighting that only a vanara has. Only where it suits the place, each time with another twist.
@@ -307,6 +308,10 @@ Reddy: "Make sure player can't circumvent the levels using Angada's movement or 
 - Every limit needs a reason one can see in the place: wet smooth stone, no trees, a low roof, a load in his arms. Take as little as possible, never two reasons at once, and solve it with the land first. A dash is never taken in a fight.
 - Say with `"keeps": [{"id": "dam", "at": [x, z]}]` which places nobody may reach before the puzzle is solved. `tools/check.sh shut:<level id>` tries run, jump, double jump, dash, climbing, treetops and the power of the level (its rough reach; a raised stone and a double jump make 7.5 m) and prints the way round. A level is finished only when it finds none.
 - In code: `lv.limits.has("double")`, `lv.limits.off_at(place)`. slice/limits.gd.
+
+### A boss in the middle of a level, ledges on a wall
+- `"boss": {..., "when": [facts]}`: he comes once these are true and Angada is near, and the level goes on when he falls; from then on `"camp:boss"` is true and a step may say `"after": "boss"`. His own moves: docs/BOSSES.md.
+- Extra `gate_tower`: a temple front climbed from ledge to ledge in the side view (`ledges` `[u, floor, half width, "" | "cracked" | "head"]`, `throws`). Extra `fire_climb`: a fire that climbs behind him. An extra with `steps()` (places to stand) is climbed by the search robot too.
 
 ### The side view (`"look": "stage"`, use this one, never "side")
 `{"look": "stage", "at": [x, z], "half": [length / 2, 3], "yaw": the way the camera looks, "shows": 20, "tall": 8}`. He and all who fight there stand on one line. One comes in and out only at its two ends; crossing it does not turn the picture. The picture goes along with him. Nothing tall grows between it and the camera. No free climbing.
@@ -407,6 +412,13 @@ reads `level.plan.d.<key>`, and in `slice/editor/things.gd` a line in `TOOLS`, i
   while it is planted moves every tree after it. After touching `level.gd`,
   compare: `godot --headless -- --slice-print to=/tmp/a.txt` before and after;
   the two files must be the same.
+
+## Nothing floats, nothing sinks
+Run `tools/check.sh floating:<level id>` (20 seconds) after every change to a level's things, and mend every line it prints:
+- `HANGS`: a piece touches neither the ground nor anything that does. `BURIED`: a whole thing lies under the earth. `FEET`: somebody's soles are not on the floor.
+- `NO FLOOR` (told, never a failure): he can stand there, but nothing fitting is drawn. Look at those inside your level, not at the far hills.
+- What is meant to hang (a god's light, a floating stone of a story) gets `set_meta("hangs", true)` on itself or on what holds it.
+- Feet: `SliceSoles` sets everybody's soles on what is drawn, from 0.35 m above to 1.1 m below the solid floor (`drawn.gd`). A solid block should still end where its picture ends; for the models in `slice/assets/build` run `godot --headless -s tools/fit_blocks.gd -- only=<kind>`.
 
 ## Bhakti, blessings and powers
 

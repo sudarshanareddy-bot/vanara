@@ -221,7 +221,7 @@ func _build_death() -> void:
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	death_box.add_child(band)
 	death_box.move_child(band, 1)
-	var a := SliceUi.label(box, "Angada falls", font_title, 88, SliceUi.IVORY, 8)
+	var a := SliceUi.label(box, "%s falls" % level.hero.me.name, font_title, 88, SliceUi.IVORY, 8)
 	var line := Control.new()
 	line.custom_minimum_size = Vector2(0, 34)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -283,6 +283,7 @@ func _words_top() -> float:
 
 func _seat_words() -> void:
 	if say_box:
+		_over = false
 		say_box.grow_vertical = Control.GROW_DIRECTION_BEGIN if _in_scene else Control.GROW_DIRECTION_END
 		_say_who.add_theme_font_size_override("font_size", 22 if _in_scene else 20)
 		_say_what.add_theme_font_size_override("font_size", 26 if _in_scene else 24)
@@ -291,6 +292,42 @@ func _seat_words() -> void:
 		else:
 			SliceUi.pin(say_box, Control.PRESET_CENTER_TOP, Vector2(-330, _words_top()), Vector2(660, 0))
 		say_box.queue_redraw()
+
+
+const WORDS := 470.0 ## how wide words over a head may be
+var _over := false ## the words stand over the head of whoever speaks, not at the top
+var _over_at := Vector2.ZERO
+
+
+## Words go to whoever says them: they stand over his head while he is in the picture, and go
+## with him. False: he is not to be seen, or a boss is there, and they stand at the top.
+func _words_over(real: float) -> bool:
+	var yes := _say_t > 0.0 and boss_fill < 0.0 and is_instance_valid(_say_by) and _say_by.is_visible_in_tree()
+	var s := Vector2.ZERO
+	var all := draw_layer.size
+	if yes:
+		var tall: float = _say_by.tall() if _say_by.has_method("tall") else 1.9 * _say_by.scale.y
+		var head := _say_by.global_position + Vector3(0, tall + 0.35, 0)
+		s = _on_screen(head)
+		yes = not level.cam.is_position_behind(head) and Rect2(Vector2(40, 60), all - Vector2(80, 200)).has_point(s)
+	if not yes:
+		if _over and _say_t > 0.0 or _over and say_box.modulate.a <= 0.0: # he has gone out of the picture
+			_over = false
+			_seat_words()
+		return _over
+	if not _over:
+		SliceUi.pin(say_box, Control.PRESET_TOP_LEFT, Vector2.ZERO, Vector2(WORDS, 0))
+	var high := say_box.get_combined_minimum_size().y
+	var to := Vector2(clampf(s.x - WORDS * 0.5, 24.0, all.x - WORDS - 24.0), maxf(s.y - high - 44.0, 24.0))
+	if to.y < 400.0: # the small map and the goals are there
+		to.x = minf(to.x, all.x - 440.0 - WORDS)
+	if _toast.modulate.a > 0.05:
+		to.y = maxf(to.y, 166.0)
+	_over_at = _over_at.lerp(to, 1.0 - exp(-real * 14.0)) if _over else to
+	_over = true
+	say_box.position = _over_at.round()
+	say_box.size = Vector2(WORDS, high)
+	return true
 
 
 # ------------------------------------------------------------------ what the level says
@@ -665,7 +702,7 @@ func _process(dt: float) -> void:
 	if say_box:
 		_say_t = maxf(0.0, _say_t - real)
 		say_box.modulate.a = clampf(_say_t * 1.5, 0.0, 1.0)
-		if not _in_scene: # below a note, if there is one
+		if not _in_scene and not _words_over(real): # below a note, if there is one
 			say_box.offset_top = move_toward(say_box.offset_top, 166.0 if _toast.modulate.a > 0.05 else _words_top(), real * 400.0)
 	# nothing but the title while a boss makes his entrance
 	var bare: float = 0.0 if level.arena and level.arena.intro_on() else 1.0
@@ -902,6 +939,8 @@ func _draw_feed(s: Vector2) -> void:
 
 
 func _draw_weapon(h: SliceHero, at: Vector2) -> void:
+	if not h.me.fights:
+		return
 	var ready_ := Color(SliceUi.GOLD, 0.9 if h.attacking() else 0.55)
 	board.draw_circle(at, 64.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
 	board.draw_arc(at, 64.0, 0, TAU, 64, ready_, 2.0, true)
@@ -918,9 +957,9 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 		_centre(board, str(count), c, 22, SliceUi.IVORY if count > 0 else Color("ff7a63"))
 	# the others, one press away
 	var x := at.x - 114.0
-	var small: float = 1.0 if SliceMoves.ORDER.size() <= 4 else 0.74 # with many weapons the row draws together
-	for i in range(SliceMoves.ORDER.size() - 1, -1, -1):
-		var w: String = SliceMoves.ORDER[i]
+	var small: float = 1.0 if h.weapons().size() <= 4 else 0.74 # with many weapons the row draws together
+	for i in range(h.weapons().size() - 1, -1, -1):
+		var w: String = h.weapons()[i]
 		if w == h.weapon:
 			continue
 		var c := Vector2(x, at.y + 30)

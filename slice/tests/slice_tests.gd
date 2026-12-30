@@ -23,6 +23,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/fight_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=played" in only:
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/played_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=allies" in only:
 		await main._begin()
 		await _frames(5)
@@ -101,6 +106,9 @@ func _ready() -> void:
 	if "part=beasts" in only:
 		await load("res://slice/tests/beasts_tests.gd").new().run(self, lv)
 		return
+	if "part=helpers" in only:
+		await load("res://slice/tests/helper_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return
@@ -122,6 +130,10 @@ func _ready() -> void:
 	if "part=golden" in only: # chapter 6, the small sun: level=test_small_sun and the levels rw_c2_25 to rw_c2_27
 		await load("res://slice/tests/golden_tests.gd").new().run(self, lv)
 		return
+	if "part=twin" in only:
+		await main._begin()
+		await load("res://slice/tests/twin_tests.gd").new().run(self, main.level)
+		return _done()
 	if "part=pieces" in only:
 		await load("res://slice/tests/pieces_tests.gd").new().run(self, lv)
 		return
@@ -201,6 +213,11 @@ func _ready() -> void:
 		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/winding_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=floating" in only: # with level=<id>: does anything hang in the air or lie buried?
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/floating_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=soak" in only: # with level=<id>: a monkey at the buttons, and is anything where nothing can be?
 		await main._begin()

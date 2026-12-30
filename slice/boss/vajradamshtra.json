@@ -3,7 +3,7 @@
  "script": "arts",
  "name": "Vajradamshtra, Diamond Tusk",
  "intro": "He wore a dead woman's face, and cursed a holy man for sport. His teeth are diamonds, and his laughter is like falling stones.",
- "hp": 3800,
+ "hp": 3400,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -210,7 +210,7 @@
   "crown"
  ],
  "guard": {
-  "share": 0.12,
+  "share": 0.2,
   "by": [
    "dive",
    "stone"

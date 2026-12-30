@@ -103,7 +103,7 @@ write({
     "id": "rw_c2_25_cave", "name": "The Lightless Cave",
     "intro": "They are dying of thirst again. A bird flew out of the hill this morning, and its wings were wet.",
     "goal": "Find water in the dark", "source": "Valmiki's Ramayana, Kishkindha Kanda 50; Surya's gift and the wall of hands are ours",
-    "seed": 125, "realm": "cave", "start": p(-64, 16),
+    "seed": 125, "mix": False, "realm": "cave", "start": p(-64, 16),
     "land": land([(-94, -29), (54, -29), (54, 31), (-72, 31)], 12),
     "trail": [[*p(-60, 17), *p(-46, 20), 3], [*p(-46, 20), *p(-18, 20), 5], [*p(-18, 20), *p(30, 13), 5], [*p(30, 13), *p(44, 11), 6], [*p(44, 11), *p(52, 1), 3], [*p(52, 1), *p(38, -14), 3], [*p(38, -14), *p(12, -14), 7], [*p(12, -14), *p(-30, -18), 6], [*p(-30, -18), *p(-50, -18), 3], [*p(-50, -18), *p(-80, -18), 8], [*p(-80, -18), *p(-93, -18), 3]],
     "sky": {"time": "before_dawn", "weather": "clear", "changes": [{"after": "sun_up", "time": "sunrise"}, {"after": "s_over1", "time": "lightless"}, {"after": "inside", "time": "lightless"}]},

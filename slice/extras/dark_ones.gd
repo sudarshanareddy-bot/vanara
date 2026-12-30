@@ -80,8 +80,11 @@ func _turn(b: SliceDemon, yes: bool) -> void:
 
 ## A guard of the pack: awake in the dark, stone in the light.
 func _packs(dt: float) -> void:
-	for x: SliceDemon in lv.demons:
-		if not is_instance_valid(x) or x.dead or not x.kind in d.kinds or x.group == "boss":
+	for one in lv.demons:
+		if not is_instance_valid(one):
+			continue
+		var x: SliceDemon = one
+		if x.dead or not x.kind in d.kinds or x.group == "boss":
 			continue
 		var there := light_on(x.position)
 		if there and not _pack.has(x) and not x.state in ["dormant", "emerge", "launched", "leap"]:

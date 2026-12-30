@@ -30,6 +30,8 @@ func begin() -> void:
 func bites() -> bool:
 	if not d.until.is_empty() and lv.story.holds(d.until):
 		return false
+	if lv.extras.any(func(x): return x.has_method("carries") and x.carries(lv.hero.position)): # washed ground
+		return false
 	var m: SliceMover = lv.hero.mover
 	return m.state == "ground" and m.floor_kind == "land" or m.state in ["wall", "cliff"] and m.floor_kind == "land"
 

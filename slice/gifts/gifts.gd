@@ -88,6 +88,8 @@ func lend(id: String) -> void:
 
 
 func now() -> String:
+	if lv.hero and not lv.hero.me.gifts:
+		return ""
 	return have[at] if at < have.size() else ""
 
 
@@ -148,7 +150,7 @@ func aiming() -> bool:
 # ------------------------------------------------------------------ with a gamepad
 const TAP := 0.2 ## a press shorter than this is a quick one
 ## How far each power of this file reaches when it is aimed at a place. Those not named need no aiming.
-const SPAN := {"surya": 17.0, "indra": 14.0, "vayu": 9.0, "varuna": 9.0, "vishvakarma": 8.0, "ocean": 9.0, "kubera": 9.0}
+const SPAN := {"surya": 17.0, "indra": 14.0, "vayu": 9.0, "varuna": 9.0, "vishvakarma": 8.0, "ocean": 9.0}
 
 
 ## How far the power he holds now can be aimed, or 0 when it works at once.
@@ -278,7 +280,6 @@ func _tick_sight() -> void:
 	match now():
 		"surya": _sight.area("fan", h.position, {"far": far, "arc": 26.0}, _sight.dir)
 		"vayu": _sight.area("fan", h.position, {"far": far, "arc": 90.0}, _sight.dir)
-		"kubera": _sight.area("lane", h.position, {"far": far, "wide": 2.0}, _sight.dir)
 		"indra": _sight.area("ring", _sight.spot, {"far": 3.0})
 		"varuna": _sight.area("ring", _sight.spot, {"far": RAIN_R})
 		"ocean": _sight.area("ring", _sight.spot, {"far": SEA_R})
@@ -887,21 +888,6 @@ static func flap(w: Node3D, t: float, much := 0.35) -> void:
 	if is_instance_valid(w):
 		for side in [["L", 1.0], ["R", -1.0]]:
 			(w.get_node(side[0]) as Node3D).rotation.z = side[1] * (sin(t * 5.0) * much - 0.12)
-
-
-func _use_kubera(h: SliceHero, dir: Vector3) -> float:
-	h.dodge_t = 0.0
-	h.dodge(dir)
-	h.dodge_t = 0.7
-	h.invuln = maxf(h.invuln, 0.8)
-	lv.bag.swift = maxf(lv.bag.swift, 5.0)
-	_streak(h.position + Vector3(0, 0.9, 0), h.position + dir * 9.0 + Vector3(0, 0.9, 0), 1.3, col("kubera"), 0.6)
-	for i in 7: # and gold rains where he has gone
-		SliceBits.of(lv).throw("shard", 9, h.position + dir * i * 1.35 + Vector3(0, 1.0, 0), {"spread": 40.0, "speed": [2.0, 5.5], "round": 0.5, "fall": 13.0, "drag": 0.3, "life": [0.9, 1.6], "size": [0.09, 0.16], "spin": 3.0, "delay": 0.05 * i, "floor": h.position.y + 0.03, "colours": [Color(1.7, 1.2, 0.3), Color(1.3, 0.8, 0.16)]})
-	for d in _before(h, dir, 9.0, 50.0):
-		_blow(d, 24.0, h.position, 1.2, "daze", 26.0)
-	lv.audio.play_at("bell", h.position, 0.0, 0.8)
-	return 9.0
 
 
 # ------------------------------------------------------------------ states of a foe

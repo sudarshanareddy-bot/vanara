@@ -15,6 +15,7 @@ var _all: Array = []
 var _sent: Array = []
 var _fear_t := 0.0
 var _far_t := 0.0
+var _hides := false ## on his way to a place behind Angada
 var _bow_t := 1.0
 var _hurt_t := 0.0 ## seconds for which he counts as under attack
 var _cry_t := 0.0 ## until he calls out again
@@ -148,8 +149,11 @@ func tick(dt: float) -> bool:
 	_far_t = _far_t + dt if far > 14.0 else 0.0
 	if _far_t > 1.0 and _far_t - dt <= 1.0:
 		lv.hud.say(d.name, d.waits, 2.5, _voice())
-	if afraid:
-		who.play_clip("Crouch_Idle", 0.25)
+	var help := SliceHelper.of(who, lv, "", ward) if d.get("fights", true) and lv.elapsed > 0.0 else null
+	if help and help.tick(dt): # one who can fight does not hide behind him
+		pass
+	elif afraid:
+		_shelter(dt)
 	elif far > 14.0:
 		who.play_clip("Idle", 0.3)
 	else:
@@ -162,6 +166,30 @@ func tick(dt: float) -> bool:
 		return false
 	lv.hud.objective(d.goal)
 	return true
+
+
+## One who cannot fight gets behind Angada, and keeps low there.
+func _shelter(dt: float) -> void:
+	var h := lv.hero
+	var foe: SliceDemon = null
+	for g in lv.demons:
+		if is_instance_valid(g) and not g.dead and not g.unaware() and (foe == null or g.position.distance_to(who.position) < foe.position.distance_to(who.position)):
+			foe = g
+	var to := Vector3.ZERO
+	if foe and h.mover.grounded() and h.position.distance_to(who.position) < 9.0:
+		to = (h.position + ((h.position - foe.position) * Vector3(1, 0, 1)).normalized() * 2.4 - who.position) * Vector3(1, 0, 1)
+	_hides = to.length() > (0.6 if _hides else 2.2) # not a step for every step of his
+	if not _hides:
+		who.play_clip("Crouch_Idle", 0.25)
+		return
+	var p: Vector3 = lv.world.walk(who.position, who.position + to.normalized() * minf(3.4 * dt, to.length()), 0.35).p
+	if p.distance_to(who.position) < 0.3 * dt:
+		who.play_clip("Crouch_Idle", 0.25)
+		return
+	who.position = Vector3(p.x, lv.world.floor_at(p + Vector3(0, 0.6, 0), 0.0, false).y, p.z)
+	who.facing = lerp_angle(who.facing, atan2(to.x, to.z), clampf(dt * 8.0, 0, 1))
+	who.rotation.y = who.facing
+	who.play_clip("Jog_Fwd", 0.2, 3.4 / who.stride)
 
 
 ## On his shoulders: the way is Angada's to run, the bow is the other's.
