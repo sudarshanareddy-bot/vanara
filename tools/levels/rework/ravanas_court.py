@@ -91,7 +91,7 @@ six = {"g%d" % i: folk("rakshasa", -2.6 if i % 2 else 2.6, 1.5 - 2.4 * (i // 2),
 walkers = {"g%d" % i: {"from": [-2.6 if i % 2 else 2.6, 0, 1.5 - 2.4 * (i // 2)], "go": [-2.6 if i % 2 else 2.6, 0, 7.5 - 2.4 * (i // 2)], "over": 5.0, "steps": True, "clip": "Walk_Formal", "soft": [0.2, 0], "face": [0, 60]} for i in range(6)}
 on = lambda dz: {k: {**v, "from": [v["from"][0], 0, v["from"][2] + dz], "go": [v["go"][0], 0, v["go"][2] + dz]} for k, v in walkers.items()}
 scene("inside", "A Roof Seen from Inside", (0, 8), {**six, "captain": folk("general", 0.0, 4.0, [0, 0]), "angada": {"at": [0, 0], "face": [0, 30]},
-      "baker": folk("rakshasa", -4.9, 9.0, [0, 6]), "mother": folk("lady", 4.7, 13.0, [0, 9], tint="8a6f86"), "child": folk("runner", 4.2, 12.2, [0, 9], size=0.6, tint="8a6f86")}, [
+      "baker": folk("rakshasa", -4.9, 9.0, [0, 6]), "mother": folk("r_mother", 4.7, 13.0, [0, 9]), "child": folk("child_human", 4.2, 12.2, [0, 9])}, [
     sh([-3.6, 2.6, -5.2], [0.2, 1.4, 3.5], "Captain: Where's your army?", fov=50, speaker="captain"),
     sh([1.2, 1.6, 3.4], [-0.1, 1.45, 0], "Angada: Outside. I only came to talk."),
     sh([0.8, 1.5, 11.0], [-0.6, 1.5, 3.0], None, to=[0.8, 1.5, 12.4], secs=4.6, fov=46, do={**walkers, "captain": {"from": [0, 0, 4.0], "face": [0, 40], "go": [0, 0, 10.0], "over": 5.0, "steps": True, "clip": "Walk_Formal", "soft": [0.2, 0]},
@@ -180,7 +180,7 @@ L.d["folk"] += [{"at": [hx + 4.4, hz + 7.0], "yaw": 215, "look": "ravana", "who"
 L.step("solve", "lay", "The Garland", 0, "It is yours, if you want it. The steps of the throne are before you", area=[hx, hz + 5, 14], entry=[hx, hz + 2], clear=[])
 onstep = {"garland": {"look": "thing:garland_held", "at": [0, 0.29, 9.65]}}
 scene("everything", "Everything", HALL, {"angada": {"at": [0, 7.6], "face": [1.9, 7.6]}, **men, **onstep, "ravana": {"look": "ravana", "at": [1.9, 7.6], "face": "angada"}}, [
-    sh([-1.7, 1.2, 9.6], [0.4, 1.2, 7.8], "Angada: He gave his away when he was dying. He gave it to my uncle.", fov=42),
+    sh([-2.3, 1.5, 9.9], [0.7, 1.65, 7.7], "Angada: He gave his away when he was dying. He gave it to my uncle.", fov=48),
     sh([-0.6, 1.7, 6.2], [1.9, 2.0, 7.6], "Ravana: Then he was weak at the end.", fov=36),
     sh([2.6, 1.6, 6.3], [0, 1.45, 7.6], "Angada: No. It was the hardest thing I ever saw him do.", fov=34),
     sh([-3.6, 2.4, -4.4], [0.3, 1.8, 5.0], "Angada: My father once asked me about the archer outside our gate. I said: he's good. That was all I said.", to=[-3.0, 2.2, -3.6], fov=46,
@@ -204,7 +204,7 @@ L.step("foot", "foot", "The Foot", 0, "Do not strike. Let nobody move you", area
 scene("bends", "The King Bends Down", HALL, {"angada": {"at": [0, 3.0], "face": [0, 20]}, **men, "ravana": {"look": "ravana", "at": [0, 8.2], "face": "angada"}}, [
     sh([-3.2, 1.0, 2.0], [0, 1.3, 4.6], None, to=[-2.8, 0.9, 2.4], fov=46, secs=5.0, do={"ravana": {"from": [0, 0, 8.2], "go": [0, 0, 4.35], "over": 3.6, "steps": True, "clip": "Walk_Formal", "then": "Idle"}, "angada": {"clip": "Idle_FoldArms"}}),
     sh([-2.0, 0.55, 3.7], [0.1, 0.75, 3.9], None, to=[-1.8, 0.5, 3.7], fov=42, secs=3.8, do={"ravana": {"kneel": 1, "bend": 0.75, "hands": {"L": ["angada", 0.12, 0.2, 0.34], "R": ["angada", -0.12, 0.2, 0.34]}}}, cues=[[2.6, "angada", {"go": [0, 0, 2.35], "over": 0.7, "steps": True, "clip": "Walk", "then": "Idle"}], [2.9, "ravana", {"hands": {}}]]),
-    sh([1.5, 1.2, 5.0], [0.0, 1.35, 2.5], "Angada: Not my feet. Go and touch Rama's. He'd lift you up.", fov=36, do={"ravana": {"kneel": 1, "bend": 0.5}, "angada": {"from": [0, 0, 2.35], "clip": "Idle", "eyes": "ravana"}}),
+    sh([2.5, 1.3, 3.1], [-0.2, 1.4, 2.4], "Angada: Not my feet. Go and touch Rama's. He'd lift you up.", fov=36, do={"ravana": {"kneel": 1, "bend": 0.5}, "angada": {"from": [0, 0, 2.35], "clip": "Idle", "eyes": "ravana"}}),
     sh([-3.8, 1.6, -0.6], [0.1, 1.5, 4.4], None, to=[-3.6, 1.6, -0.4], fov=44, secs=4.6, do={"ravana": {"kneel": 0, "bend": 0, "eyes": None}}),
     sh([-1.5, 1.7, 2.0], [0.1, 2.0, 4.4], "Ravana: Seize him!", fov=36, secs=2.6, do={"ravana": {"eyes": "angada", "clip": "Idle_Talking"}}),
 ], "Stand still", r=16)
@@ -243,8 +243,8 @@ scene("cry", "Remember That", (0, 122), {"angada": {"at": [0, 0], "face": [0, -2
     sh([3.5, 18.6, 8.5], [-1.0, 13.0, -6.0], None, to=[4.2, 19.4, 9.5], fov=54, secs=4.0, do={"angada": {"from": [0, 13.2, 0], "clip": "Idle"}}, fx=[[0.4, "sound:bell", 4.0, 0.55], [1.6, "sound:bell", 4.0, 0.55], [2.8, "sound:bell", 4.0, 0.55]]),
 ], "Go to the edge of the roof", r=9)
 bell = lambda id, n, title, goal, at, **k: (extra(L, "alarm_bell", id, at=list(at), opens=["ring_" + id[-1]], **k), n and L.step("solve", "ring_" + id[-1], title, 0, goal, area=[at[0], at[1], 8], entry=list(at), clear=[]))
-bell("bell_a", 1, "The First Bell", "Three bells call the garrison out on your people. Silence the first", (43.4, 164.6), foot=15.0, lands=15.0, high=4.6, span=2.6, yaw=0, peg=[39.0, 160.4], when=["done:cry"])
-bell("bell_b", 1, "The Second Bell", "Along the palace wall to the second bell", (44.4, 230.4), foot=20.4, lands=20.4, high=4.6, span=2.6, yaw=0, peg=[50.6, 225.6], when=["done:cry"])
+bell("bell_a", 1, "The First Bell", "Three bells call the garrison out on your people. Silence the first", (43.4, 164.6), foot=15.05, lands=15.05, high=4.6, span=2.6, yaw=0, peg=[39.0, 160.4], when=["done:cry"])
+bell("bell_b", 1, "The Second Bell", "Along the palace wall to the second bell", (44.4, 230.4), foot=20.45, lands=20.45, high=4.6, span=2.6, yaw=0, peg=[50.6, 225.6], when=["done:cry"])
 L.d["views"] += [{"look": "behind", "at": [22, 143], "half": [24, 34], "yaw": 40, "tilt": 14, "high": 2.8, "shows": 20, "line": False, "cut": False, "follow": True, "when": ["done:seize"]},
                  {"look": "stage", "at": [48.3, 196], "half": [24, 3], "yaw": 90, "shows": 21, "tall": 40, "why": "The wall is polished marble"},
                  {"look": "behind", "at": [54, 232], "half": [16, 13], "yaw": 60, "tilt": 14, "high": 2.8, "shows": 20, "line": False, "cut": False, "follow": True}]

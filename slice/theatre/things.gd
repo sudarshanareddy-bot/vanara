@@ -272,6 +272,7 @@ static func _watch_tree(n: Node3D) -> void:
 
 ## The plate that Sugriva carries to Angada every evening.
 static func _plate(n: Node3D, covered: bool) -> void:
+	n.set_meta("hangs", true) # always in somebody's hands or beside him
 	SliceArsenal._lathe(n, [[0.0, 0.0], [0.17, 0.0], [0.235, 0.03], [0.24, 0.045], [0.17, 0.02], [0.0, 0.015]], _mat(GOLD, 0.35, 0.8), 20)
 	if covered:
 		var lid := make("lid")

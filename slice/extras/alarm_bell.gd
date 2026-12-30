@@ -19,6 +19,7 @@ func first() -> Dictionary:
 
 
 func begin() -> void:
+	position = Vector3.ZERO # everything here is measured from the middle of the land
 	var at := Vector3(d.at[0], d.foot, d.at[1])
 	var turn := deg_to_rad(float(d.yaw))
 	var span: float = d.span

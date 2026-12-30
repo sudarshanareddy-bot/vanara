@@ -47,6 +47,7 @@ func keeps_clear(x: float, z: float) -> bool:
 
 
 func begin() -> void:
+	position = Vector3.ZERO # everything here is measured from the middle of the land
 	for r: Dictionary in d.roofs:
 		tops[r.get("id", "r%d" % tops.size())] = Vector3(r.at[0], r.top, r.at[1])
 		match r.get("kind", "house"):
