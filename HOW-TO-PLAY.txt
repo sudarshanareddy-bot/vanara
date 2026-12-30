@@ -27,6 +27,11 @@ SATCHEL                 B                       Hold Back
 MAP                     M                       Back
 LIST OF MOVES           H                       -
 PAUSE, SETTINGS         Esc                     Start
+FEEDBACK NOTE           F8                      -
+                        Stops the game: say Good, Bad, Broken or Idea, with a picture.
+PICTURE AT ONCE         F9                      -
+                        Saves a picture and the place without stopping the game.
+                        Both go into the folder "feedback" beside the game.
 
 TREES
   Run at a tree and jump. One jump and he is up; trunks are not climbed.

@@ -7,6 +7,8 @@ Joined on `claude/project-thread-olkydo` from First Feel 3 (957788ab), each with
 - the remade bodies, 69 people and both bows (`mrpd9g` a241c90); Rama, Lakshmana and Rama as king keep First Feel 3's bodies.
 - soft, moving leaves (`13pbbw` 8bb8f8ae); meditation with the Om (`m5bau5` 25bec32); The Hall of Two Doors made clear (`7c2t4a` cba6b2e); dark nights with firelight and shadows (`l0tbwy` cae605b).
 - HOW-TO-PLAY.txt: meditation and a short "New in First Feel 4".
+- F9 (Reddy, 30 Dec: "make some other key the shortcut for screenshot"): `notes.gd` `snap()` keeps a note with picture and place but no words at once; the game does not stop. F8 as before. Check: `ui`.
+- From the PC film: High graphics draws fire shadows as Medium does; the twin's hint says what the button does at that moment (`gifts.gd` `does()`); its word gives way to the strip of moves; no hint while the talk camera flies back; a lesson told twice stays away (`coach.gd`).
 
 ## In 0.55.0: meditation with the Om (branch `claude/project-thread-m5bau5`)
 Reddy: focus builds by meditation and heals him; "just an animated icon over his head", torso size, its light on the surroundings.

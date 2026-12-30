@@ -16,6 +16,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	SliceCoach.learned.clear()
 	SliceKeys.reset()
 	_words()
+	await _picture_key()
 	await _title_and_play()
 	await _pause_pages()
 	await _pad()
@@ -439,3 +440,22 @@ func _old_news() -> void:
 	hud._again = []
 	hud._notes = was[0]
 	hud._note_now = was[1]
+
+
+## F9: a picture note at once. The game does not stop and nothing reaches Angada.
+func _picture_key() -> void:
+	var before := SliceNotes.count()
+	var hp := h.hp
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_F9
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await t._frames(8)
+	var id: String = main.notes.last_snap
+	var path := SliceNotes.folder().path_join(id + ".json")
+	t._check(id != "" and FileAccess.file_exists(path) and SliceNotes.count() == before + 1, "F9 keeps a note at once (%s)" % id)
+	t._check(not main.notes.open and not t.get_tree().paused and h.hp == hp, "and the game goes on")
+	if id != "":
+		var note: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		t._check(note.get("words", "x") == "" and note.get("level", "") == lv.plan.id, "it holds the place and no words")
+		DirAccess.remove_absolute(path)

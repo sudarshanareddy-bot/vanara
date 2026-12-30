@@ -29,6 +29,8 @@ var _told: Label
 var _was_paused := false
 var _slowest := 0.0 ## the longest frame of the last few seconds
 var _slow_t := 0.0
+var _snapping := false
+var last_snap := "" ## id of the last picture note (F9)
 
 
 ## Where the notes lie: beside the game, or in the player's own folder if that
@@ -104,6 +106,10 @@ func _input(ev: InputEvent) -> void:
 			shut()
 		else:
 			begin()
+	elif ev.keycode == KEY_F9: # a picture at once, the game goes on
+		get_viewport().set_input_as_handled()
+		if not open and not _snapping:
+			snap()
 	elif open and ev.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		shut()
@@ -142,6 +148,40 @@ func shut() -> void:
 	open = false
 	get_tree().paused = _was_paused
 	main._pointer()
+
+
+## F9: the picture and the facts of this moment as a note without words, kept at once. Nothing stops, in a fight, a
+## scene or a menu; "Picture saved" comes after the picture is taken, so it is not in it.
+func snap() -> void:
+	_snapping = true
+	var now := facts()
+	var img: Image = null
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		img = get_viewport().get_texture().get_image()
+		if img.get_width() > 1600:
+			img.resize(1600, int(1600.0 * img.get_height() / img.get_width()), Image.INTERPOLATE_LANCZOS)
+	var dir := folder()
+	DirAccess.make_dir_recursive_absolute(dir)
+	var id := "note_" + Time.get_datetime_string_from_system().replace("-", "").replace(":", "").replace("T", "_")
+	var stem := id
+	var n := 1
+	while FileAccess.file_exists(dir.path_join(id + ".json")):
+		n += 1
+		id = "%s_%d" % [stem, n]
+	var note := {"id": id, "player": player(), "verdict": "", "area": "", "words": ""}
+	note.merge(now)
+	note.picture = id + ".jpg" if img else ""
+	var f := FileAccess.open(dir.path_join(id + ".json"), FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(note, "\t", false))
+		f.close()
+		if img:
+			img.save_jpg(dir.path_join(id + ".jpg"), 0.85)
+	if main.hud:
+		main.hud.toast("Picture saved" if f else "The picture could not be saved", true)
+	_snapping = false
+	last_snap = id if f else ""
 
 
 ## What the game knows about this moment.
