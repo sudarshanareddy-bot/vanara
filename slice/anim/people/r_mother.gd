@@ -1,9 +1,8 @@
 extends RefCounted
 ## The old rakshasa mother of chapter 11: her back is bent, her hands are never empty, and she
 ## does not look up when somebody comes to the gate, because it is never him.
-## Until she has a body of her own she wears the vanara mother's.
 
-const BODY := "mother"
+const BODY := "r_mother"
 const LIFE := {"breath": 3.8, "deep": 1.1, "sway": 7.0, "wide": 0.009}
 
 
