@@ -3,11 +3,13 @@ extends SliceExtra
 ## Roofs of a city that are a way of their own, high above the streets. Whoever falls is back on the last roof.
 ##   "roofs":   [{"id", "at": [x, z], "half": [x, z], "top": metres, "low": metres where its walls begin (0), "kind": "house" | "ledge" | "dish", "sinks": metres}]
 ##              ledge: a carved shelf on a wall. dish: a bronze lamp on a pillar; it sinks under his weight and rises when he has gone
-##   "zone":    [x0, z0, x1, z1, y]: inside it and lower than y nobody walks; "but": [[x0, z0, x1, z1], ...] is left out
+##   "zone":    [x0, z0, x1, z1, y]: inside it and lower than y nobody walks; "but": [[x0, z0, x1, z1], ...] is left out; "zone_until": facts that end it
 ##   "windows": [[x, y, z, toward x, toward z], ...]: archers behind shutters. A shutter opens, light falls out, then the arrow comes
 ##   "guards":  [[kind, x, z], ...] on the roof "guards_top" metres high, there once "guards_when" is true
 ##   "wakes":   [[facts, [x, z, y]], ...]: where he wakes after a fall; the last whose facts are true
 ##   "flat":    [[x0, z0, x1, z1], ...]: the ground of the city is level there
+##   "ways":    {step: [roof ids]}: for the robot
+##   "lights":  [[x, y, z, range], ...]: a few lamps that give light; the small ones on every carved building burn by themselves
 ##   "peak":    {"at": [x, z], "top": y, "flag": id of an extra "flag"}: the golden top of the palace; a blow breaks it off
 const FLOOR := 4.0
 
@@ -26,7 +28,7 @@ var _sent := false
 
 
 func first() -> Dictionary:
-	return {"roofs": [], "zone": [], "but": [], "windows": [], "peak": {}, "guards": [], "guards_top": 0.0, "guards_when": [], "wakes": [], "flat": [], "stone": "lanka"}
+	return {"roofs": [], "zone": [], "but": [], "zone_until": [], "windows": [], "ways": {}, "lights": [], "peak": {}, "guards": [], "guards_top": 0.0, "guards_when": [], "wakes": [], "flat": [], "stone": "lanka"}
 
 
 func shape(w: SliceWorld) -> void:
@@ -55,6 +57,81 @@ func begin() -> void:
 		_window(q)
 	if not d.peak.is_empty():
 		_make_peak()
+	_lamps()
+
+
+## The lamps of the city: a small flame on every parapet, balcony and window sill.
+func _lamps() -> void:
+	var at: Array[Transform3D] = []
+	for p: Array in lv.plan.d.buildings:
+		if p[0] in ["town_house", "palace_front"]:
+			var more: Dictionary = (p[5] as Dictionary).duplicate() if p.size() > 5 else {}
+			var b := Transform3D(Basis(Vector3.UP, p[3]).scaled(Vector3.ONE * float(p[4])), Vector3(p[1], lv.height_at(p[1], p[2]), p[2]))
+			var all: Array = SliceOrnate.cut(p[0], more).lamps
+			for i in range(0, all.size(), 2):
+				at.append(Transform3D(Basis(), b * (all[i] as Vector3)))
+	for r: Dictionary in d.roofs:
+		if r.get("kind", "house") == "house":
+			var n := int((r.half[0] + r.half[1]) / 1.6)
+			for i in n:
+				for s in [-1.0, 1.0]:
+					var k := (i + 0.5) / n * 2.0 - 1.0
+					at.append(Transform3D(Basis(), Vector3(r.at[0] + k * r.half[0], r.top + 0.02, r.at[1] + s * (r.half[1] + 0.1))))
+					at.append(Transform3D(Basis(), Vector3(r.at[0] + s * (r.half[0] + 0.1), r.top + 0.02, r.at[1] + k * r.half[1])))
+	for q in [["flame", 0.05, 0.2, 0.12], ["bowl", 0.1, 0.09, 0.03]]:
+		var m := MultiMesh.new()
+		m.transform_format = MultiMesh.TRANSFORM_3D
+		var s := SphereMesh.new()
+		s.radius = q[1]
+		s.height = q[2]
+		s.radial_segments = 6
+		s.rings = 3
+		m.mesh = s
+		m.instance_count = at.size()
+		for i in at.size():
+			m.set_instance_transform(i, at[i].translated(Vector3(0, q[3], 0)))
+		var n := MultiMeshInstance3D.new()
+		n.multimesh = m
+		n.material_override = SlicePalace._flame() if q[0] == "flame" else SliceArsenal._mat(Color(0.5, 0.24, 0.1), 0.8)
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.set_meta("hangs", true)
+		add_child(n)
+	for q: Array in d.lights:
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.62, 0.3)
+		l.light_energy = 3.2
+		l.omni_range = q[3]
+		l.omni_attenuation = 1.1
+		l.position = Vector3(q[0], q[1], q[2])
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 55.0
+		add_child(l)
+
+
+## Which roof is under this place? "" if none.
+func roof_at(p: Vector3) -> String:
+	for r: Dictionary in d.roofs:
+		var half: Array = r.get("half", [1.5, 1.5])
+		if absf(p.x - r.at[0]) < half[0] + 0.3 and absf(p.z - r.at[1]) < half[1] + 0.3 and absf(p.y - r.top) < 0.3 + float(r.get("sinks", 0.0)):
+			return r.get("id", "")
+	return ""
+
+
+func robot(w: Object, m: SliceTask) -> bool:
+	if not d.ways.has(m.id):
+		return false
+	await load("res://slice/tests/roofs_robot.gd").new().path(w, self, d.ways[m.id])
+	if m.id == "peak":
+		for i in 10:
+			if broken:
+				break
+			await w._press("s_attack")
+			await w.t._frames(25)
+	for x in lv.extras:
+		if x is SliceAlarmBell and m.id in x.d.get("opens", []):
+			return await x.robot(w, m)
+	await w.t._frames(10)
+	return m.d.type != "scene" and m.d.type != "fight"
 
 
 func _put(c: SliceCarver, on_: Node3D, what := "") -> MeshInstance3D:
@@ -235,7 +312,7 @@ func _in(q: Array, p: Vector3) -> bool:
 ## Is he on the way over the roofs?
 func aloft(p_: Variant) -> bool:
 	var p: Vector3 = p_ if p_ is Vector3 else Vector3(p_[0], 0, p_[1]) # the checks ask with a place of the plan
-	return not d.zone.is_empty() and _in(d.zone, p) and not d.but.any(func(q): return _in(q, p))
+	return not d.zone.is_empty() and not (lv.story != null and not d.zone_until.is_empty() and lv.story.holds(d.zone_until)) and _in(d.zone, p) and not d.but.any(func(q): return _in(q, p))
 
 
 func tick(dt: float) -> void:
@@ -274,7 +351,7 @@ func tick(dt: float) -> void:
 	if not _sent and not d.guards.is_empty() and lv.story.holds(d.guards_when):
 		_sent = true
 		for q: Array in d.guards:
-			var m: SliceDemon = lv._spawn(q[0], Vector3(q[1], 0, q[2]), "roof", false)
+			var m: SliceDemon = lv._spawn(SlicePlan.rakshasa(q[0]), Vector3(q[1], 0, q[2]), "roof", false)
 			m.position = Vector3(q[1], d.guards_top, q[2])
 			m.home = m.position
 			_men.append(m)

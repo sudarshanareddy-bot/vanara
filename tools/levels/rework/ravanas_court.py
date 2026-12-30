@@ -12,7 +12,7 @@ L.d["land"] = {"middle": [36, 100], "half": [90, 200]}
 L.d["scatter_hills"] = False
 L.d["country"] = {"hills": 0.3, "places": []}
 L.d["town"] = True
-L.d["land_look"] = {"paved": 2.0, "grass": 0.0, "slab": [0.80, 0.74, 0.66]}
+L.d["land_look"] = {"paved": 1.0, "slab": [0.80, 0.74, 0.66]}
 L.d["mounts"] = [{"at": [0, -64], "wide": 34, "high": 12, "flat": 13, "step": 0, "rough": 0.5}]
 L.d["climbs"] = [{"way": [[0, -52, 12, 3], [0, -44, 9, 3], [0, -34, 4, 3.4], [0, -24, 0, 4]], "bank": 2.5}]
 L.d["start"] = [0, -64]
@@ -114,6 +114,7 @@ GATES = [("g1", 28.4, "captain1", "First captain", [
     "With pleasure. You can start again from there.")]
 right = {"g1": "No. He'd like all of them to live, and all of you. That's why I'm here.", "g2": "Badly, for a long time. May I go through now?", "g3": "I kneel to my elders, because I love them. I've only come here with a message."}
 L.d["pieces"] = []
+L.d["trail"] += [[0, 0, 0, 100, 17], [0, 118, 20, 150, 26], [40, 150, 45, 235, 26], [70, 235, 100, 232, 24]]
 gates = []
 for n, (g, z, who, name, lines, scolds) in enumerate(GATES):
     flag(L, g, ["way" + g[1]], at=(0, z), up=2.4)
@@ -220,8 +221,10 @@ roofs += [{"id": "cw", "at": [70, CZ], "half": [1, 15], "top": 7.4}, {"id": "cn"
           {"id": "ce1", "at": [100, CZ - 9.2], "half": [1.2, 5.8], "top": 9.0}, {"id": "ce2", "at": [100, CZ + 9.2], "half": [1.2, 5.8], "top": 9.0}]
 L.d["pieces"].append({"kind": "gate", "id": "outer", "at": [100, CZ], "yaw": 90, "wide": 6.8, "tall": 7, "when": ["done:court", "extra:bell_c"]})
 flag(L, "peak_flag", ["peak"], at=(0, 131), up=15.5)
-extra(L, "roofs", "roofs", roofs=roofs, flat=[[-32, -10, 32, 116], [-34, 112, 122, 264]], zone=[-40, 113.5, 106, 262, 11.0], but=[[69, 216, 106, 248]],
+extra(L, "roofs", "roofs", roofs=roofs, flat=[[-32, -10, 32, 116], [-34, 112, 122, 264]], zone=[-40, 113.5, 106, 262, 11.0], but=[[69, 216, 106, 248]], zone_until=["done:court", "extra:bell_c"],
       windows=[[49.9, 18.0, 178.4, -1, 0], [49.9, 20.0, 192.6, -1, 0], [49.9, 22.6, 200.2, -1, 0], [49.9, 24.0, 207.6, -1, 0]],
+      ways={"peak": ["terrace"], "ring_a": ["d1", "d2", "d3", "a"], "ring_b": ["l1", "l2", "l3", "l4", "l5", "l6", "l7", "b"], "tower": ["up", "c"]},
+      lights=[[s * 3.8, 4.2, z, 11] for z, s in ((10, 1), (22, -1), (36, 1), (49, -1), (63, 1), (77, -1), (92, 1))] + [[0, 5, 103, 16], [0, 17, 125, 18], [43, 18, 160, 14], [47, 24, 229, 15], [62, 28, 240, 12], [85, 7, 226, 18], [92, 5, 240, 14], [44, 21, 182, 14], [44, 24, 203, 14]],
       peak={"at": [0, 132], "top": 13.2, "flag": "peak_flag"},
       guards=[["scout", 46, 159], ["warrior", 42, 166]], guards_top=15.0, guards_when=["done:cry"],
       wakes=[[["done:seize"], [0, 120, 13.2]], [["extra:bell_a"], [43, 162, 15.0]], [["extra:bell_b"], [47, 228, 20.4]]])

@@ -140,10 +140,16 @@ func recall(m: Dictionary) -> void:
 func robot(w: Object, m: SliceTask) -> bool:
 	if m.d.type != "solve" or not m.id in d.get("opens", []):
 		return false
-	if d.foot > 3.0: # over the roofs: how the leaps are done is tested by roofs_robot
-		await load("res://slice/tests/roofs_robot.gd").new().play(w, self)
-	else:
-		await w._go(_peg, 1.6)
+	for i in 200: # on a roof the way is open and level
+		if lv.hero.position.distance_to(_peg) < 1.7:
+			break
+		if d.foot > 3.0:
+			w._steer(_peg)
+			w._slay()
+			await w.t._frames(3)
+		else:
+			await w._go(_peg, 1.6)
+	w._stop()
 	for i in 12:
 		if on:
 			break
