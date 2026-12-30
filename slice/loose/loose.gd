@@ -507,6 +507,20 @@ func tick(dt: float) -> void:
 					_rest(th, th.home)
 	_watch_bodies()
 	_tick_fires(dt)
+	_in_plants()
+
+
+## What rolls, lands or lies presses the plants under it; what burns scorches them (slice/brush.gd).
+func _in_plants() -> void:
+	for th: Thing in all:
+		if th.state == "rolls" and th.node:
+			var r := maxf(float(th.d.get("r", 0.3)), 0.25)
+			lv.brush.touch(th.node.global_position, th.vel, r, 1.0)
+			lv.brush.press(th.node.global_position, r, 0.85)
+		elif th.state == "lies" and th.kind == "body" and is_instance_valid(th.who):
+			lv.brush.press(th.who.global_position, 0.6, 1.0, 0.5)
+	for f in fires:
+		lv.brush.scorch(f.at, f.r)
 
 
 const WEIGHT := {"stone": 0.5, "pot": 0.35, "firepot": 0.35, "log": 2.2, "boulder": 6.0}
@@ -758,6 +772,8 @@ func _strike(th: Thing, d: SliceDemon, at: Vector3, share := 1.0) -> void:
 
 func _land(th: Thing, at: Vector3, struck: bool) -> void:
 	var wide: float = th.d.get("wide", 0.0)
+	lv.brush.press(at, maxf(float(th.d.get("r", 0.3)) + 0.15, 0.4), 1.0, 1.0)
+	lv.brush.touch(at, th.vel, maxf(float(th.d.get("r", 0.3)) + 0.3, 0.5), 1.0)
 	if wide > 0.0 and th.vel.length() > 3.0:
 		for d in _touching(th, at + Vector3(0, 0.4, 0), wide):
 			_strike(th, d, at + Vector3(0, 0.5, 0), 0.6)

@@ -2,6 +2,19 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## After 0.54.0: plants that answer (branch `claude/project-thread-muyp7r`, on 13pbbw 8bb8f8ae)
+Reddy, 30 Dec: "same treatment for vegetation and also its interactions with the physics with the objects in the game", and: the bending once caused the "fish lens".
+- THE RULE, kept: a plant moves only when something really touches it, the way that thing moves, and each plant in its own time. Nothing is pushed away round anybody, nothing travels with him, the ground and the picture are never bent. Checked on film (walking, stopping, turning in the grass of The Forbidden Hill, play camera and long lens): no disc, no ring.
+- GRASS: broader, softer blades (`meadow.gd`), and it moves in the same gusts as the trees (`grass.gdshader` uses `gust_at`), each clump a little late.
+- BUSHES, FERNS, low plants: lit as one round soft thing, dark at the heart (`foliage.gdshader`, the `bows` part). TALL plants (banana, monstera, shrubs) now give a little at a touch too (`stiff`).
+- WHO TOUCHES (`level.gd _tick_brush`): Angada, rakshasas, companions, animals. A landing from a height treads the grass flat under his feet only.
+- BLOWS (`level.gd _blow_in_plants`): a swing sweeps the plants along with the stroke, a blow on the ground presses them flat, a line blow parts them; a few leaves fly where there is green.
+- WHAT LASTS (`brush.gd press`, `scorch`; second small map, half-metre squares, 15 m round him): under a thrown or rolling stone, a fallen rakshasa, a felled tree, plants lie flat and pale, then rise in 14 s; where fire burnt they are black and shrunk for some 40 s. Rain weighs grass and leaves down. Vayu's wind bent them already.
+- LOW graphics: every plant asks one square of the map instead of five (`brush.plain`).
+- Film it: `--slice-plants level=<id> at=x,z scene=walk,blow,stone,gust,fire [close]` (`slice/tests/plant_shots.gd`).
+- My choices: grass height unchanged, so enemies and warnings on the ground stay as easy to see as before; no ring in the grass at a landing.
+- Not done: creepers and reeds have no shapes of their own in the game yet (they are drawn as other low plants); palms move as trees. Speed on Reddy's PC not measured.
+
 ## 0.54.0 "First Feel 3", 30 December: everything from Reddy's second play
 - RUN: the hand-made run `Bound_Run` is out again, Angada runs with `Jog_Fwd` as in v0.51 (`hero.gd`). JUMP: arms nearly straight in the air (`forge.gd` AIR, AIR_FOLD).
 - THE FORBIDDEN HILL: reworked, and nothing throws him back (`stone_feet.gd`; check `thrown:<level id>`). While somebody speaks the curse waits, and the strip of moves is hidden (`limits.gd`).
