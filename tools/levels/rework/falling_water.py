@@ -39,7 +39,7 @@ level = {
         {"do": "grows", "id": "gift", "steps": [
             {"when": ["extra:a"], "to": 2, "title": "The roots wake", "says": "Where your rain runs over stone, old roots turn green and grow."},
             {"when": ["done:top"], "to": 3, "title": "The rain follows you", "says": "Hold the button. The cloud goes where you point."}]},
-        {"do": "river_home", "id": "river", "then": "fall", "opens": ["home"], "pools": [0, 34, 92],
+        {"do": "river_home", "id": "river", "then": "fall", "opens": ["home"], "pools": [0, 34, 92, 129],
          "ways": [
              {"id": "spring", "way": [[4, 238], [-6, 226], [-9, 214], [0, 204], [6, 198]]},
              {"id": "s1", "after": "spring", "way": [[6, 198], [18, 190], [21, 178], [13, 168], [2, 162], [-4, 156]]},
