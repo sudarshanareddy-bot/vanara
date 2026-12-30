@@ -688,6 +688,14 @@ func _boss() -> void:
 		if b is SliceGiant:
 			await _climb(b)
 			continue
+		if b.has_method("has_gone") and b.has_gone() and b.tree: # Indrajit in hiding: only the trunk can show him
+			await _go(b.tree.position, 4.0)
+			_steer(b.tree.position)
+			await t._frames(3)
+			_stop()
+			await _press("s_attack")
+			await t._frames(30)
+			continue
 		_steer(b.position)
 		if lv.elapsed > limit - 200.0 and b.position.distance_to(h.position) < 3.0 and not b.state in ["turn", "held", "dead"]:
 			if b.has_method("break_guard") and not b.guard.is_empty() and b.broken <= 0.0:
@@ -765,8 +773,8 @@ func scene(from: Node, level: SliceLevel) -> void:
 			what = lv._mission(take).answer()
 		for m in lv.missions: # what comes before it has been done, and its rakshasas are gone
 			m.done = true # itself too, or the level plays it a second time over this one
+			m.entered = true
 			if m.id == take:
-				m.entered = true
 				break
 	else:
 		for m in lv.missions: # the end of the level: everything is done
@@ -778,6 +786,7 @@ func scene(from: Node, level: SliceLevel) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("file="):
 			files = Array(a.substr(5).split(","))
+	lv.events._folk = lv.events._folk.filter(func(f: Dictionary) -> bool: return not ("done:" + take) in f.d.get("when", [])) # those who stand there only after it
 	lv.events._people()
 	lv.stage = "won" # and nothing follows
 	for g in lv.demons:

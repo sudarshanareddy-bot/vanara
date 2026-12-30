@@ -68,13 +68,18 @@ for r in RINGS:
         w = r["wagon"]
         grove = [t for t in grove if abs(math.hypot((t[1] - w["mid"][0]) / w["half"][0], (t[2] - w["mid"][1]) / w["half"][1]) - 1) > 0.3]
 # a bough above every ring: from there one sees the threads
-look = [["k_banyan", -14, 38, 11], ["k_banyan", -4, 80, 12], ["k_banyan", 8, 98, 11], ["k_banyan", -17, 131, 13], ["k_banyan", 25, 131, 13]]
+look = [["k_banyan", -14, 38, 11], ["k_banyan", -4, 80, 12], ["k_banyan", 8, 98, 11], ["k_banyan", -20, 143, 13], ["k_banyan", 25, 131, 13]]
 grove = away(grove, [t[1:3] for t in look], 7) + look
+# the eye stands about 7 m back towards -x and -z: no crown there, or its boughs lie across the picture
+seen = [p for r in RINGS for p in r["posts"]] + [[r["wagon"]["mid"][0] + r["wagon"]["half"][0] * math.cos(a), r["wagon"]["mid"][1] + r["wagon"]["half"][1] * math.sin(a)] for r in RINGS if "wagon" in r for a in (0, 1, 2, 3, 4, 5)]
+print("in the way of the eye:", [t for t in grove if any(math.dist(t[1:3], (p[0] - 6, p[1] - 6)) < 6.5 for p in seen)])
+grove = [t for t in grove if not any(math.dist(t[1:3], (p[0] - 6, p[1] - 6)) < 6.5 for p in seen) and math.dist(t[1:3], (-19, 111.6)) > 1]
 TREE, ALTAR = [2, 200.5], [2, 195.2]
 # from the trunk: x, z, how thick. None between the eye (which looks from -x, -z) and the altar
 STEMS = [[7.4, 1.6, 0.34], [5.6, -6.6, 0.26], [10.4, -4.6, 0.30], [-6.8, 3.0, 0.32], [-11.6, -1.4, 0.24], [3.6, 6.4, 0.36], [-3.4, 6.8, 0.28], [9.2, -12.6, 0.24]]
 
-guards = lambda *g: [{"kind": k, "at": [x, z]} for k, x, z in g]
+# "up": he carries a torch and watches the boughs, from which one could look at the threads in peace
+guards = lambda *g: [{"kind": k, "at": [x, z], "lookout": bool(up)} for k, x, z, *up in g]
 d = {
     "format": 1, "id": "rw_rite_2", "name": "Indrajit's Last Rite", "kicker": "CHAPTER TEN", "chapter": 10, "number": 86,
     "intro": "The grove of Nikumbhila. In front of his fire Indrajit speaks the last words of a sacrifice.", "goal": "Reach Indrajit before the rite is done",
@@ -82,7 +87,7 @@ d = {
     "gift": "vishvakarma", "grown": {"vishvakarma": 3}, "start": [0, -3], "land": {"middle": [2, 104], "half": [52, 128]},
     "sky": {"time": "dusk", "weather": "mist", "changes": [{"after": "r_altar", "time": "night", "weather": "mist"}]},
     "trail": trail(WAY, half=2.6), "country": {"hills": 0.4}, "trees": away(grove, [TREE, [2, 191]], 15),
-    "plants": [{"mix": "jungle", "all": True}],
+    "plants": [{"mix": "jungle", "all": True}, {"mix": "open", "way": [[-21, 98], [-16, 93], [-5, 90]], "wide": 6.5, "thick": 40}, {"mix": "open", "way": [[-14, 137], [-1, 133], [12, 137]], "wide": 5.5, "thick": 40}], # nothing tall between the eye and the fire wagon, nor the last ring
     "extras": [{"do": "fed_posts", "at": r["posts"][0], "opens": ["r_" + r["id"]], **r} for r in RINGS]
         + [{"do": "find", "id": "dish", "at": [-19, 118], "what": "bowl", "tip": "Look at the dish", "says": "Rice and flowers. Somebody wants him to come home.", "gives": {"petals": 1}}]
         + [{"do": "great_banyan", "id": "tree", "at": TREE, "altar": ALTAR, "stems": STEMS, "middle": [2, 191.5], "far": 16.5}],
@@ -90,9 +95,9 @@ d = {
     "lamps": [{"id": "edge", "name": "The Edge of the Grove", "at": [4, 4], "wake": [2, 3]}, {"id": "roots", "name": "Among the Roots", "at": [3, 91], "wake": [1, 90]}, {"id": "last", "name": "Before the Altar", "at": [-4, 127], "wake": [-2, 126]}, {"id": "banyan", "name": "Under the Banyan", "at": [-3.5, 172], "wake": [-1.5, 172]}],
     "tasks": [
         {"type": "solve", "id": "r_chain", "title": "The First Ring", "goal": "Put out the black posts", "area": [-5, 30, 12], "entry": [-2, 16], "main": True, "guards": guards(("warrior", -9, 31), ("shield", 0, 33))},
-        {"type": "solve", "id": "r_circle", "title": "The Second Ring", "goal": "Break the circle", "area": [10, 70, 13], "entry": [4, 54], "after": "r_chain", "main": True, "guards": guards(("warrior", 7, 66), ("stalker", 14, 74), ("archer", 12, 84))},
+        {"type": "solve", "id": "r_circle", "title": "The Second Ring", "goal": "Break the circle", "area": [10, 70, 13], "entry": [4, 54], "after": "r_chain", "main": True, "guards": guards(("warrior", 7, 66), ("stalker", 14, 74), ("archer", 3, 77, "up"))},
         {"type": "solve", "id": "r_wheel", "title": "The Fire Wagon", "goal": "Put out the post that the wagon feeds", "area": [-7, 107, 12], "entry": [2, 92], "after": "r_circle", "main": True, "guards": guards(("scout", -4, 104), ("scout", -8, 112))},
-        {"type": "solve", "id": "r_altar", "title": "The Last Ring", "goal": "Put out the last ring", "area": [4, 150, 20], "entry": [-1, 128], "after": "r_wheel", "main": True, "guards": guards(("captain", 0, 146), ("warrior", 9, 147), ("shield", 6, 156), ("sorcerer", -3, 160))},
+        {"type": "solve", "id": "r_altar", "title": "The Last Ring", "goal": "Put out the last ring", "area": [4, 150, 20], "entry": [-1, 128], "after": "r_wheel", "main": True, "guards": guards(("captain", 0, 146), ("scout", -10, 138, "up"), ("shield", 6, 156), ("sorcerer", -3, 160))},
         scene("rite_uncle", at=[2, 190], turn=0, id="uncle", title="Uncle and Nephew", goal="Go to the altar", area=[2, 184, 4], entry=[1, 178], after="r_altar", main=True),
     ],
     "epilogue": {**scene("rite_arrow", at=[2, 190], turn=0), "after": 0.9},

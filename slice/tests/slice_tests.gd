@@ -125,6 +125,10 @@ func _ready() -> void:
 		await main._begin()
 		await load("res://slice/tests/leaves_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=rings_live" in only: # with level=rw_rite_2: the same rings in real time, rakshasas on
+		await main._begin()
+		await load("res://slice/tests/rings_live.gd").new().run(self, lv)
+		return _done()
 	if "part=posts" in only:
 		await main._begin()
 		await load("res://slice/tests/posts_tests.gd").new().run(self, lv)

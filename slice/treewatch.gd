@@ -107,18 +107,24 @@ func _sweep(d: SliceDemon, dt: float) -> void:
 	mat.set_shader_parameter("tint", Color(1.0, 0.86, 0.55).lerp(Color(1.0, 0.25, 0.08), smoothstep(0.1, 0.8, d.aware)))
 	beam.visible = k > 0.01
 	beam.global_transform = Transform3D(Basis(Vector3.UP, d.facing) * Basis(Vector3.RIGHT, -deg_to_rad(28.0)), d.eye())
+	var cam := lv.get_viewport().get_camera_3d()
+	if cam: # with the eye in the beam it would lie over the whole picture
+		var c: Vector3 = beam.global_transform.affine_inverse() * cam.global_position
+		var wide := maxf(c.z, 0.0) * tan(deg_to_rad(ARC * 0.5)) + 0.12
+		mat.set_shader_parameter("clear", smoothstep(1.2, 2.4, Vector2(c.x, c.y / 0.75).length() / wide))
 
 
 const BEAM := """
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float show = 0.0;
+uniform float clear = 1.0;
 varying float along;
 void vertex() { along = UV.y; }
 void fragment() {
 	float side = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 3.5);
-	ALBEDO = tint.rgb * side * pow(1.0 - along, 1.8) * smoothstep(0.0, 0.08, along) * smoothstep(5.0, 13.0, -VERTEX.z) * 0.2 * show;
+	ALBEDO = tint.rgb * side * pow(1.0 - along, 1.8) * smoothstep(0.0, 0.08, along) * smoothstep(5.0, 13.0, -VERTEX.z) * 0.2 * show * clear;
 }
 """
 static var _shader: Shader
