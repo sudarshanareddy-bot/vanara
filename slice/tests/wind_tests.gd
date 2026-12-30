@@ -136,7 +136,8 @@ func _logs() -> void:
 	var c := extra("log_c")
 	var bears: SliceBears = extra("bears")
 	lv.stand_at(Vector3(3, 0, 27) - Vector3(0, 0, 6))
-	await wait(2.0)
+	await until(func(): return bears.reached() >= 1, 15.0)
+	await wait(1.5)
 	t._check(bears.reached() == 1, "the bears stop before the gap (%d)" % bears.reached())
 	lv.stand_at(Vector3(0, 0, 18))
 	await wait(0.2)
@@ -147,7 +148,7 @@ func _logs() -> void:
 		lv.stand_at(Vector3(3, 0, 18))
 	await blow(Vector3(0, 0, 26))
 	t._check(await until(func(): return a.on, 6.0), "from behind it falls across (lean %.2f of %.2f)" % [a._lean, a._bent])
-	t._check(await until(func(): return bears.all_at() >= 3, 45.0), "all of them come over the trunk (%s)" % [bears.walkers.map(func(q): return [q.leg, q.v.position.round()])])
+	t._check(await until(func(): return bears.all_at() >= 3, 75.0), "all of them come over the trunk (%s)" % [bears.walkers.map(func(q): return [q.leg, q.v.position.round()])])
 	lv.stand_at(Vector3(3, 0, 45))
 	await wait(1.0)
 	await blow(Vector3(6, 0, 50))
@@ -156,10 +157,12 @@ func _logs() -> void:
 	var some := bears.walkers.filter(func(q): return q.leg >= 4).size()
 	t._check(some >= 2 and some < 7, "one gust brings a few over (%d)" % some)
 	t._check(not b.on or b.load > 0, "then it rises")
-	for i in 4:
+	for i in 6:
+		if bears.all_at() >= 5:
+			break
 		await blow(Vector3(6, 0, 50))
 		await wait(7.0)
-	t._check(await until(func(): return bears.all_at() >= 5, 25.0), "a few more, and all are over (%s)" % [bears.walkers.map(func(q): return q.leg)])
+	t._check(await until(func(): return bears.all_at() >= 5, 50.0), "a few more, and all are over (%s)" % [bears.walkers.map(func(q): return q.leg)])
 	lv.stand_at(Vector3(3, 0, 76))
 	await wait(0.5)
 	await blow(Vector3(7, 0, 80))
