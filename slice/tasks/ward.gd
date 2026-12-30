@@ -12,6 +12,7 @@ var max_hp := 100.0
 var radius := 0.6
 var down := false
 var last_hit := -99.0 ## seconds, for the bar at its foot (hud.gd)
+var spared := false ## a child: nobody strikes at him, and no arrow finds him
 var tells := true ## whoever goes for this knows where Angada is, too
 
 

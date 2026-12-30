@@ -84,6 +84,20 @@ A clip there with a common name ("Idle", "Walk") takes that one's place for him 
 2. `godot --headless -s res://tools/forge_manners.gd -- <name>` makes the clips on his own body. **Again after his model changes.**
 3. Look: `slice/tests/cast_film.tscn` (its first lines say how; `old` shows the common clips). A talk in a real level: `--slice-story scene=heard`.
 
+4. Check: `godot --headless -s res://tools/pose_check.gd -- <name>` finds feet in the ground or in the air, feet that slide and hands inside the body (`all`: sitting and kneeling too).
+   One picture of many moments: `slice/tests/pose_sheet.tscn`. A companion in a level: `--slice-allies scene=follow,fight who=<name> near` (`lame` for Laghu's limp).
+
+**What is already made.** Look here before making a movement:
+- `slice/anim/gestures.gd`: about 30 gestures (give, shrug, ask, count, chin, hips, Wave, Cheer ...); `SliceGestures.fill` gives a person those that suit him.
+- `slice/anim/shared.gd`: everybody can do these (point, kneel, hug, sit, bench, hold out and take, wounded, carry).
+- `slice/anim/festive.gd`: lamps, clapping, dancing, flute, drum, table, rail, a child that looks up, tugs, listens. `WHO` there says who has which. Flute and drum appear by themselves (`"prop"`).
+- **People of a crowd** need no file: `SliceManners.SETS` gives each card one of young, young_2, woman, woman_2, guard, elder (_2 is the mirror image); children have `child`.
+- **Sticks** (`SliceManners.STICKS`): Laghu's and the elder's cane, Dadhimukha's goad. For what needs both hands (`DOWN`, all of festive.gd) the stick lies on the ground meanwhile.
+- **Laghu's limp**: from chapter 6 on by itself (`slice/level.gd`). In the scene where he is hurt: `SliceManners.hurt(laghu)`, and he limps from then on.
+
+Heights and distances in a clip are those of a man of 1.8 m; the clip shrinks with the body.
+Empty hands are kept out of chest and belly by themselves (`slice/anim/trunk.gd` measures each body).
+
 Hands belong above the chest in a talk: the text covers everything below.
 
 **A face that moves.** A model may bring the shapes `blink`, `open` and `brows` (0 to 1). `slice/characters/book.gd`
@@ -98,6 +112,14 @@ scene, `mood` in a scene draws his brows. Nothing has to be set up; a model with
 - `hands` with `at: ["vali", "DEF-forearm.L", x, up, z]`, `skin`, `along`, `pole`: a hand on somebody's arm or shoulder.
 - See it: `-- --blocky old-world --slice-tests part=scene level=c1_08_duel take=words file=res://slice/stories/scenes/kings_hall.json each=3` (stills in `shots/scene`, 2 minutes); with `movie` and godot's `--write-movie <file.avi>` a film (14 minutes).
 
+- **Hands on somebody**, by name: `"hands": "bless:angada"` (his right hand on that head), `shoulder:`, `arm:`, `hug:` (round the shoulders), `hug_low:` (round the waist). `{}` lets go. Two who hug stand 0.6 m apart, clip `Hug` for both.
+- **Things** (`thing:<name>`, `slice/theatre/things.gd`): `in_hands: ["rama", "both", x, up, z]` carries it, `worn: ["vali", "DEF-spine.003", x, up, z, turn, tip]` puts it on a body, `in_arms` carries a person. A cue may hand it on or `show` it.
+- Sizes of cloth and garlands follow the body: measure the new chest when a model changes (`garland` is Vali's, `garland_slim` Sugriva's).
+- `heads: [ids]`: whose heads must be whole in the picture. `eyes`: a person, a place, or null; it follows a seated head too.
+- An arrow or anything that flies past its aim needs a `face` far beyond it, or it turns round at the end.
+- Try scenes on a bare floor, several in one run, nothing drawn between two pictures: `part=scene level=c1_08_duel take=words file=garland_1,garland_2 each=2 bare`; `shot=8 last=10` only those, `drawn` when sparks and dust matter.
+- **Chapters 1 and 2**, in order: boy_in_the_tree, boys_are_back, golden_bundle, the_arrow, gate_hall_1, gate_hall_2, the_reason, garland_1, garland_2, the_goodbye, morning, four_months. Each file's `about` says what ground it needs.
+
 What works without a moving face: people from behind or in profile, over a shoulder, dark against a bright door; one big movement
 to a line; a silence with the eyes on the floor; somebody who walks on while the other speaks. What does not: a long look at a
-closed mouth, hands close to the chest (they go into the armour), two people nearer than 0.95 m, somebody small behind somebody big.
+closed mouth, hands close to the chest (they go into the armour), two people nearer than 0.95 m who do not hold each other, somebody small behind somebody big.

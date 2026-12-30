@@ -229,6 +229,8 @@ proper comes after Vali's fall, when Rama waits out the rains on Prasravana hill
 
 ### Companions (`allies`)
 
+Laghu is a child of about ten (`"child": true` in `slice/allies/ally.gd`): in a fight he stays behind Angada, watches, warns and now and then uses his sling; no enemy and no arrow goes for him. Never plan a fight that needs him.
+
 `{"who": "chapala", "when": ["said:meet"]}` joins as soon as the story has got
 that far (the same facts as in a story file; several lines for one companion:
 whichever comes first). With `"at": [x,z]` and `"yaw"` they stand there and wait
