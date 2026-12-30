@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 30 Dec, late: the Galleries of the Twins are easy to enter (Reddy: the wall hid him, the stair was hard to find)
+- The galleries stand on the east side of the road at (12, 67.5), front to the west: seen whole from the road, the picture turns 45 degrees instead of 135 (no cut to black). Broad steps with three lamps at the south end, paving from the road, marker at their foot. Way out before the gate of the second court.
+- New: slice/veil.gd (a window in whatever is built between camera and him, all levels), slice/gaze.gd (right stick or middle mouse button turns the picture 30 degrees; setting in Comfort).
+- Game faults mended: `limits` "climb" was never enforced; a tower's foot could be climbed where climbing is tied; a robot found both by getting onto the roof.
+- Robots: twin court=by (passing by), court=turn (the player's turn), court=film.
+- Open: the bare back wall beside the stair in the side view; nobody has tried the turn with a real pad or mouse; the old flood check `shut:` still reports galleries and now "changing" (it sees one storey; the real-hero robots court=by and court=b pass).
+
 ## 0.55.0 "First Feel 4", 30 December: the joined build after Reddy's third play
 Joined on `claude/project-thread-olkydo` from First Feel 3 (957788ab), each with its own entry below or in its branch's notes:
 - the remade bodies, 69 people and both bows (`mrpd9g` a241c90); Rama, Lakshmana and Rama as king keep First Feel 3's bodies.
