@@ -131,6 +131,7 @@ static func _tube(st: SurfaceTool, line: Array, thick: Array, sides: int, rough:
 	for i in rows.size() - 1:
 		for s in sides:
 			for q in [rows[i][s], rows[i + 1][s], rows[i + 1][s + 1], rows[i][s], rows[i + 1][s + 1], rows[i][s + 1]]:
+				st.set_color(Color.WHITE)
 				st.set_normal(q[1])
 				st.set_uv(q[2])
 				st.set_tangent(Plane(Vector3.UP, 1.0))

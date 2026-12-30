@@ -38,17 +38,39 @@ func shape(w: SliceWorld) -> void:
 			var p := Vector2(w.x0 + i, w.z0 + j)
 			var off := Vector2(maxf(maxf(q[0] - p.x, p.x - q[2]), 0.0), maxf(maxf(q[1] - p.y, p.y - q[3]), 0.0)).length()
 			var k := j * (w.wide + 1) + i
-			var y := lerpf(float(d.bed) + _noise.get_noise_2d(p.x, p.y) * 0.8, w.heights[k], smoothstep(0.0, 10.0, off))
-			for s: Dictionary in d.ways:
+			w.heights[k] = lerpf(float(d.bed) + _noise.get_noise_2d(p.x, p.y) * 0.8, w.heights[k], smoothstep(0.0, 10.0, off))
+	var tall := {} # the dry land: the highest of the ways that reach there
+	for s: Dictionary in d.ways:
+		var bank: float = s.get("bank", 4.0)
+		var far: float = float(s.half) + bank + 2.0
+		var box := Rect2(Vector2(s.way[0][0], s.way[0][1]), Vector2.ZERO)
+		for c in s.way:
+			box = box.expand(Vector2(c[0], c[1]))
+		box = box.grow(far)
+		for j in range(maxi(floori(box.position.y) - w.z0, 0), mini(ceili(box.end.y) - w.z0, w.deep) + 1):
+			for i in range(maxi(floori(box.position.x) - w.x0, 0), mini(ceili(box.end.x) - w.x0, w.wide) + 1):
+				var p := Vector2(w.x0 + i, w.z0 + j)
 				var n := _near(s.way, p)
-				var bank: float = s.get("bank", 4.0)
+				if n.x > far:
+					continue
+				var k := j * (w.wide + 1) + i
+				var base: float = w.heights[k]
 				var out: float = n.x - float(s.half) + _noise.get_noise_2d(p.x * 1.7, p.y * 1.7) * float(s.get("rough", 0.8))
 				if out < bank:
-					var t := 1.0 - smoothstep(0.0, bank, out)
-					y = maxf(y, lerpf(y, n.y, t))
-					if out <= 0.0:
-						y = n.y + _noise.get_noise_2d(p.x * 2.0, p.y * 2.0) * 0.10
-			w.heights[k] = y
+					var y: float = n.y + _noise.get_noise_2d(p.x * 2.0, p.y * 2.0) * 0.10
+					if out > 0.0:
+						y = lerpf(minf(base, n.y), n.y, 1.0 - smoothstep(0.0, bank, out))
+					tall[k] = maxf(tall.get(k, -99.0), y)
+	for k in tall:
+		w.heights[k] = maxf(w.heights[k], tall[k])
+	for s: Dictionary in d.ways: # a ramp is cut into what stands there, so that nobody is stopped by a step in it
+		if s.get("ramp", false):
+			for j in range(0, w.deep + 1):
+				for i in range(0, w.wide + 1):
+					var n := _near(s.way, Vector2(w.x0 + i, w.z0 + j))
+					if n.x < float(s.half) + 3.0:
+						var k := j * (w.wide + 1) + i
+						w.heights[k] = lerpf(w.heights[k], n.y, 1.0 - smoothstep(float(s.half) - 0.8, float(s.half) + 3.0, n.x))
 
 
 ## Metres from a line of [x, z, height], and the height of the line there.
@@ -64,7 +86,7 @@ static func _near(way: Array, p: Vector2) -> Vector2:
 
 
 func keeps_clear(x: float, z: float) -> bool:
-	return d.homes.any(func(h): return Vector2(x - h.at[0], z - h.at[1]).length() < 7.0) or d.ways.any(func(s): return s.get("bare", false) and _near(s.way, Vector2(x, z)).x < float(s.half) + 0.6)
+	return d.homes.any(func(h): return Vector2(x - h.at[0], z - h.at[1]).length() < 7.0) or d.ways.any(func(s): return (s.get("bare", false) or s.get("ramp", false)) and _near(s.way, Vector2(x, z)).x < float(s.half) + 0.6)
 
 
 # ------------------------------------------------------------------ building
@@ -244,6 +266,11 @@ func _tick_raft(k: Dictionary, dt: float) -> void:
 	elif not aboard and not k.safe and k.k > 0.0 and lv.loose.held != k.thing:
 		pace = -4.0
 	var was: Vector2 = k.box.c
+	if pace > 0.0: # it runs aground where the land comes up to it
+		var front := a.lerp(b, k.k) + (b - a).normalized() * 1.9
+		if lv.height_at(front.x, front.y) > SliceCountry.WATER - 0.12:
+			pace = 0.0
+			k.ashore = true
 	k.k = clampf(k.k + pace * dt / a.distance_to(b), 0.0, 1.0)
 	var at := a.lerp(b, k.k)
 	var in_from := (a - b).normalized().rotated(1.1) * 14.0 * (1.0 - smoothstep(0.0, 1.0, k.come)) # it drifts in with the flood
@@ -263,7 +290,7 @@ func _tick_raft(k: Dictionary, dt: float) -> void:
 	if d.has("puller"):
 		hold = lv.ground(d.puller) + Vector3(0, 1.0, 0)
 	var tie := Vector3(at.x, y + 0.1, at.y) + Vector3(b.x - a.x, 0, b.y - a.y).normalized() * 1.7
-	k.rope.visible = k.come >= 1.0 and k.k < 0.99 and not k.safe
+	k.rope.visible = k.come >= 1.0 and k.k < 0.99 and not k.get("ashore", false) and not k.safe
 	if k.rope.visible:
 		k.rope.position = (hold + tie) * 0.5
 		k.rope.scale = Vector3(1, hold.distance_to(tie), 1)

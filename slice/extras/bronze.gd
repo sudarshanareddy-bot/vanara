@@ -111,6 +111,8 @@ static func _quad(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Ve
 	for k in ([0, 2, 1, 0, 3, 2] if turn else [0, 1, 2, 0, 2, 3]):
 		st.set_normal(n)
 		st.set_color(c)
+		st.set_uv(Vector2.ZERO)
+		st.set_tangent(Plane(Vector3.UP, 1.0))
 		st.add_vertex([p0, p1, p2, p3][k])
 
 
