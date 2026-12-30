@@ -35,6 +35,7 @@ var pad: SlicePadAim ## the spot he moves with the right stick, and what a quick
 var _pad_t := -1.0 ## how long the button has been held without aiming yet
 var _after := false ## the attack button that sent it is still down: it must not strike too
 var _sight: SliceAim ## shows that spot, for the powers of this file (powers.gd has its own)
+var _age := 0.0 ## seconds this level has run: what a save brings back is not shown
 var _grown := {} ## name -> step it has reached in this level
 var silent := false ## the gods do not answer
 
@@ -104,8 +105,17 @@ func grown(id: String) -> int:
 
 
 ## It grows within a level. Whoever calls this calls it again when a save is read (an extra's recall).
-func grow(id: String, step: int) -> void:
+func grow(id: String, step: int, seen := true) -> void:
+	if step > grown(id) and seen and _age > 1.0:
+		SliceGiftLight.grow(lv, id)
 	_grown[id] = maxi(step, grown(id))
+
+
+## It goes home to its god, and leaves its line in the mace. to: where he is (gift_light.gd).
+func go_home(id: String, to := Vector3.INF) -> void:
+	SliceGiftLight.home(lv, id, lv.hero.global_position + Vector3(0, 1.3, 0), to)
+	have.erase(id)
+	at = 0
 
 
 func ready_share() -> float:
@@ -944,6 +954,7 @@ func share(d: SliceDemon, c: Dictionary) -> float:
 
 # ------------------------------------------------------------------ every frame
 func tick(dt: float) -> void:
+	_age += dt
 	var real := dt / maxf(Engine.time_scale, 0.01)
 	_tick_sight()
 	if _after and not Input.is_action_pressed("s_attack") and not Input.is_action_pressed("s_heavy"):

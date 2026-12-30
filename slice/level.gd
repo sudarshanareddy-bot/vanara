@@ -280,7 +280,7 @@ func _ready() -> void:
 			(gifts as SlicePowers).spots = pieces
 	for x in extras:
 		add_child(x)
-		x.position = ground(x.d.at)
+		x.position = ground(x.d.at) if x.d.at != [0, 0] else Vector3.ZERO # without a place of its own it counts in the land's metres
 		x.begin()
 	SliceRehearsal.of(self)
 
@@ -654,153 +654,9 @@ func _crag_at(hs: PackedFloat32Array, row: int, gi: int, gj: int, u: float, v: f
 
 
 func _ground_material() -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = """
-shader_type spatial;
-#include "res://slice/mood.gdshaderinc"
-uniform sampler2D ga : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D gn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D pa : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D pn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D ba : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D bn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D mask : repeat_enable, filter_linear_mipmap;
-#include "res://slice/granite.gdshaderinc"
-uniform float bare = 0.0; // 1 under the earth: naked rock
-uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07); // the same greens as grass.gdshader
-uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
-uniform vec3 earth_tint = vec3(1.0);
-uniform vec3 sand_col : source_color = vec3(0.62, 0.5, 0.33);
-uniform float paved = 0.0; // 1: the paths are laid with slabs, 2: everything is
-uniform vec3 slab : source_color = vec3(0.5, 0.45, 0.37);
-uniform float sand = -99.0; // ground lower than this is beach
-uniform float tide = -9999.0; // how high the sea stands: the sand is wet as far as the waves run
-uniform float landfall = 9999.0; // south of this the bridge has reached the land: red sand
-uniform vec4 courts[4]; // squares laid with slabs, whatever the rest is: middle x, z, half x, z
-uniform int court_count = 0;
-varying vec3 wp;
-varying vec3 wn;
-varying vec3 pc;
-varying float sick;
-varying float laid; // a road of stone
-varying float dug; // the walls of a pit are earth
-varying float crag; // split granite: rock whichever way its faces look
-void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rgb; crag = 1.0 - COLOR.a; dug = UV.x; laid = UV.y; sick = blight(wp.xz); }
-void fragment() {
-	vec2 uv = wp.xz * 0.22;
-	float m = texture(mask, wp.xz * 0.03).r;
-	// lush grass outside, red laterite earth on the trail with grass creeping in
-	float regrown = pc.y * (1.0 - smoothstep(0.1, 0.7, sick)); // a camp that is no more
-	float path = smoothstep(0.3, 0.7, pc.x * (1.0 - regrown * 0.8) - pc.z * 0.62 * (1.0 - pc.y) - smoothstep(0.42, 0.72, texture(mask, wp.zx * 0.052 + 0.3).r) * 0.75 * (1.0 - 0.85 * pc.x * pc.x) * (1.0 - pc.y) + (m - 0.5) * 0.9 + (texture(mask, wp.xz * 0.21).r - 0.5) * 0.5);
-	// fine speckle turns to static at this height, so the photos only shade a painted colour
-	float g_lum = dot(texture(ga, uv, 1.2).rgb, vec3(0.33));
-	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum)) * mix(1.0, g_lum * 2.6, bare);
-	vec3 pt = texture(pa, uv * 0.6, 1.0).rgb;
-	vec3 earth = mix(vec3(dot(pt, vec3(0.33))) * vec3(1.35, 0.72, 0.42), pt, 0.45) * mix(0.62, 0.95, smoothstep(0.3, 0.7, texture(mask, wp.xz * 0.075).r));
-	earth *= earth_tint;
-	vec3 a = mix(green, earth, path);
-	float beach = smoothstep(sand + 0.7, sand - 0.5, wp.y + (m - 0.5) * 1.6);
-	if (beach > 0.0) a = mix(a, sand_col * mix(0.8, 1.05, texture(mask, wp.xz * 0.3).r) * mix(0.62, 1.0, smoothstep(-2.1, -1.2, wp.y)), beach);
-	vec3 n = mix(texture(gn, uv).rgb, texture(pn, uv * 0.8).rgb, path);
-	if (beach > 0.0) { // the wind has drawn ripples in it, here clear, there trodden away
-		float bend = texture(mask, wp.xz * 0.035).r * 26.0 + texture(mask, wp.xz * 0.16).r * 5.0;
-		float wave_at = wp.x * 6.5 + wp.z * 3.6 + bend;
-		float seen = beach * smoothstep(0.40, 0.62, texture(mask, wp.xz * 0.045 + 0.7).r) * smoothstep(-1.2, -0.5, wp.y);
-		a *= 1.0 + 0.10 * seen * sin(wave_at);
-		n = mix(n, vec3(0.5 + 0.11 * cos(wave_at), 0.5 + 0.06 * cos(wave_at), 0.99), seen * 0.8);
-	}
-	float tiled = 0.0;
-	float court = 0.0;
-	for (int i = 0; i < court_count; i++) {
-		vec2 in_it = courts[i].zw - abs(wp.xz - courts[i].xy) + (m - 0.5) * 1.6;
-		court = max(court, smoothstep(-0.2, 0.25, min(in_it.x, in_it.y)));
-	}
-	court = max(court, smoothstep(0.42, 0.58, laid + (m - 0.5) * 0.35));
-	if (paved > 0.5 || court > 0.0) {
-		// hewn slabs, laid in rows, each a little different; the big ones of the bridge are rough
-		tiled = paved > 1.5 ? 1.0 - smoothstep(-0.35, 0.35, (wp.z - landfall) * 0.35 + (m - 0.5) * 5.0 + (texture(mask, wp.xz * 0.12).r - 0.5) * 2.0) : paved > 0.5 ? smoothstep(0.35, 0.6, path) : 0.0;
-		tiled = max(tiled, court);
-		if (paved > 1.5 && tiled < 1.0) { // wind-blown, in low ripples, darker where it lies thin on the stone
-			float ripple = sin(wp.z * 5.2 + texture(mask, wp.xz * 0.06).r * 22.0);
-			a = vec3(0.33, 0.125, 0.065) * mix(0.72, 1.12, smoothstep(0.25, 0.75, texture(mask, wp.xz * 0.09).r)) * (0.94 + 0.07 * ripple) * mix(0.6, 1.0, smoothstep(0.7, 0.0, tiled));
-			n = vec3(0.5, 0.5 + 0.07 * cos(wp.z * 5.2 + texture(mask, wp.xz * 0.06).r * 22.0), 0.99);
-		}
-		vec2 size = paved > 1.5 ? vec2(2.7, 1.9) : vec2(1.5, 1.5);
-		vec2 q = wp.xz / size + (texture(mask, wp.xz * 0.11).rg - 0.5) * (paved > 1.5 ? 0.11 : 0.05);
-		q.x += 0.5 * mod(floor(q.y), 2.0);
-		vec2 id = floor(q);
-		vec2 f = fract(q);
-		float edge = min(min(f.x, 1.0 - f.x) * size.x, min(f.y, 1.0 - f.y) * size.y);
-		float one = fract(sin(dot(id, vec2(12.99, 78.23))) * 43758.5);
-		float joint = smoothstep(0.02, 0.09, edge);
-		float grain = dot(texture(stone_a, wp.xz * 0.35 + one * 3.1).rgb, vec3(0.33));
-		vec3 stone = slab * mix(0.72, 1.18, one) * mix(0.6, 1.45, grain) * mix(vec3(1.0), vec3(1.04, 0.98, 0.9), step(0.6, one));
-		stone = mix(slab * 0.16, stone * mix(0.75, 1.0, smoothstep(0.05, 0.3, edge)), joint);
-		a = mix(a, stone, tiled);
-		vec2 tilt = (vec2(fract(one * 7.0), fract(one * 13.0)) - 0.5) * 0.12;
-		n = mix(n, vec3(0.5 + tilt, 0.98), tiled * 0.8);
-	}
-	// scorched earth only in the rakshasa clearings
-	float burn = smoothstep(0.2, 0.7, pc.y * smoothstep(0.0, 0.6, sick) + (m - 0.5) * 0.6);
-	a = drained(a, sick * mix(0.65, 0.4, path), vec3(0.98, 0.90, 0.74));
-	// pale, even ash: the dark rakshasas must stand out on it, in the shade of a tree too
-	a = mix(a, mix(vec3(0.150, 0.128, 0.108) * mix(0.7, 1.25, m), texture(ba, uv * 0.7).rgb, 0.45), burn);
-	n = mix(n, texture(bn, uv * 0.7).rgb, burn);
-	// rock wherever it is steep, painted on from the side the face looks to
-	float slope = max(smoothstep(0.2, 0.42, 1.0 - wn.y + (m - 0.5) * 0.25), smoothstep(0.35, 0.65, crag + (m - 0.5) * 0.4));
-	if (dug > 0.01) { // red earth, darker the deeper, with a root or a stone in it
-		slope *= 1.0 - dug;
-		float side = dug * smoothstep(0.93, 0.72, wn.y);
-		vec2 wall = abs(wn.x) > abs(wn.z) ? wp.zy : wp.xy;
-		a = mix(a, earth_tint * vec3(0.20, 0.105, 0.055) * mix(0.55, 1.35, texture(mask, wall * 0.35).r) * mix(0.8, 1.15, dot(texture(pa, wall * 0.4).rgb, vec3(0.6))), side);
-		n = mix(n, texture(pn, wall * 0.4).rgb, side);
-	}
-	float moss = 0.0;
-	if (slope > 0.01) {
-		vec3 face = normalize(wn);
-		vec3 rock = drained(granite(wp, face, mask, moss), sick * 0.5, vec3(0.98, 0.95, 0.92));
-		// earth and roots gather in the seams at its foot and shoulder
-		rock *= mix(0.55, 1.0, smoothstep(0.15, 0.7, slope));
-		a = mix(a, rock, slope);
-		n = mix(n, granite_bumps(wp, face), slope);
-	}
-	// rain: the earth darkens, then water stands in the hollows of the trail
-	float rough = 0.92;
-	vec3 sky_in = vec3(0.0);
-	if (weather.y > 0.01) {
-		float hollow = texture(mask, wp.xz * 0.085 + 0.13).r + (texture(mask, wp.xz * 0.4).r - 0.5) * 0.12;
-		// on laid stone the water is a thin clear skin in broad shallow sheets, with the slabs seen through it
-		hollow = mix(hollow, texture(mask, wp.xz * 0.075 + 0.13).r + (texture(mask, wp.xz * 0.19).r - 0.5) * 0.20, tiled);
-		float lies = smoothstep(0.75, 1.0, path) * smoothstep(0.975, 0.995, wn.y) * smoothstep(0.35, 0.95, weather.y) * (1.0 - 0.8 * burn);
-		float pool = smoothstep(0.585 - 0.055 * tiled, 0.66 - 0.01 * tiled, hollow) * lies;
-		a = soaked(a, weather.y * mix(0.45, 1.1, path));
-		a *= 1.0 - mix(0.45, 0.22, tiled) * smoothstep(0.0, 0.3, pool);
-		if (pool > 0.02) {
-			// what stands above it is seen in it, shivering, and slides as the eye moves: bright gaps in the clouds, dark leaves
-			vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wp);
-			vec2 shiver = (texture(mask, wp.xz * 0.9 + TIME * vec2(0.11, 0.07)).rg - 0.5) * 0.10 * weather.x;
-			vec2 up = (wp.xz * 0.35 - to_eye.xz / max(to_eye.y, 0.2) * 0.9 + shiver * 3.0) * 0.13;
-			float gap = smoothstep(0.40, 0.66, texture(mask, up).r + (texture(mask, up * 3.7).r - 0.5) * 0.3);
-			float glaze = 0.35 + 0.65 * pow(1.0 - to_eye.y, 2.0);
-			sky_in = mix(mix(vec3(0.010, 0.018, 0.014), vec3(0.10, 0.135, 0.145), tiled), mix(vec3(0.30, 0.35, 0.36), vec3(0.34, 0.40, 0.42), tiled), gap) * glaze * pool * (1.0 + 1.1 * tiled) * (1.0 - 0.85 * weather.w);
-			a = mix(a, vec3(0.035, 0.022, 0.014), pool * pool * mix(0.85, 0.12, tiled)); // brown rainwater
-		}
-		n = mix(n, vec3(0.5, 0.5, 1.0), pool * 0.97);
-		rough = mix(mix(0.92, 0.62, weather.y * max(path, slope)), 0.07, pool);
-		SPECULAR = mix(mix(0.5, 0.1, weather.y), 0.5, pool); // against a low sun wet earth gleams, it does not turn to snow
-	}
-	float washed = smoothstep(tide + 0.62, tide + 0.28, wp.y + (m - 0.5) * 0.25) * (1.0 - tiled);
-	a *= 1.0 - 0.42 * washed;
-	rough = mix(rough, 0.38, washed);
-	n = mix(n, vec3(0.5, 0.5, 1.0), washed * 0.6);
-	ALBEDO = a;
-	EMISSION = (a * 0.8 + vec3(0.05, 0.07, 0.012)) * wave(wp.xz) * 0.5 + sky_in; // the land breathes in, it is not painted
-	NORMAL_MAP = n;
-	ROUGHNESS = rough;
-}
-"""
 	var mat := ShaderMaterial.new()
-	mat.shader = sh
+	mat.shader = load("res://slice/ground.gdshader")
+	mat.set_shader_parameter("litter", _tex("leaves_forest_ground/leaves_forest_ground_diff_1k.jpg"))
 	var bare: bool = plan.realm.id == "cave" # nothing has ever grown there
 	mat.set_shader_parameter("bare", 1.0 if bare else 0.0)
 	mat.set_shader_parameter("ga", _tex(SliceBuildings.ROCK if bare else "leafy_grass/leafy_grass_diff_1k.jpg"))
@@ -2759,8 +2615,8 @@ func _tick_stage(dt: float) -> void:
 		"roam":
 			if not busy:
 				hud.objective(_goal())
-			if not plan.boss.is_empty() and not (own_trial and own_trial.beaten):
-				if Vector2(hp.x - plan.boss_at.x, hp.z - plan.boss_at.z).length() < plan.boss.wake and hero.mover.state != "swim" and (trial or _main_done()):
+			if not plan.boss.is_empty() and not (own_trial and own_trial.beaten) and not "boss" in camps_broken:
+				if Vector2(hp.x - plan.boss_at.x, hp.z - plan.boss_at.z).length() < plan.boss.wake and hero.mover.state != "swim" and (trial or (story.holds(plan.boss.when) if plan.boss.has("when") else _main_done())):
 					_start_boss()
 			elif _main_done() and missions.any(func(m): return m.d.main) and story.talk.is_empty():
 				_level_done()
@@ -2933,6 +2789,17 @@ func _on_boss_dead() -> void:
 		return playground.boss_fell()
 	if own_trial and not _main_done(): # the way goes on behind him
 		return own_trial.boss_fell()
+	if plan.boss.has("when") and not _main_done(): # a boss in the middle of a level: "camp:boss" is true from now on
+		camps_broken.append("boss")
+		stage = "roam"
+		arena.drop()
+		hud.boss_bar("", -1.0, false)
+		slow_motion(1.2, 0.25)
+		for d in demons:
+			if is_instance_valid(d) and not d.dead and d != boss and d.group == "boss":
+				d.die(Vector3.UP)
+		progress.want()
+		return
 	progress.won()
 	stage = "won"
 	arena.drop()
@@ -2970,7 +2837,7 @@ func _epilogue() -> void:
 
 ## Is this step the last thing to do here?
 func closes_with(m: SliceTask) -> bool:
-	return plan.boss.is_empty() and missions.all(func(q): return q == m or q.done or not q.d.main)
+	return (plan.boss.is_empty() or "boss" in camps_broken) and missions.all(func(q): return q == m or q.done or not q.d.main)
 
 
 ## The last task is done, in a level without a boss.
@@ -3762,27 +3629,12 @@ func ground_impact(pos: Vector3, power: float) -> void:
 func bhakti_wave(pos: Vector3) -> void:
 	audio.play("conch", -2.0, 0.0)
 	SliceFx.burst(self, pos + Vector3(0, 0.6, 0), "gold", Vector3.UP, 1.5)
-	var ring := MeshInstance3D.new()
-	var q := PlaneMesh.new()
-	q.size = Vector2(2, 2)
-	ring.mesh = q
-	var mat := SliceFx.ring_mat(Color(1.0, 0.7, 0.25))
-	ring.material_override = mat
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(ring)
-	ring.global_position = pos + Vector3(0, 0.15, 0)
-	var flash := OmniLight3D.new()
-	flash.light_color = Color(1.0, 0.75, 0.4)
-	flash.light_energy = 8.0
-	flash.omni_range = 14.0
-	add_child(flash)
-	flash.global_position = pos + Vector3(0, 2, 0)
-	var tw := create_tween()
-	tw.tween_property(ring, "scale", Vector3(7.5, 1, 7.5), 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw.parallel().tween_method(func(v): mat.set_shader_parameter("alpha", v), 1.0, 0.0, 0.6)
-	tw.parallel().tween_property(flash, "light_energy", 0.0, 0.7)
-	tw.tween_callback(ring.queue_free)
-	tw.tween_callback(flash.queue_free)
+	SliceGround.spread(self, pos, 7.5, Color(1.5, 1.0, 0.38), 0.5, 0.6, 0.12, true)
+	SliceWonder.light(self, pos + Vector3(0, 2, 0), Color(1.0, 0.75, 0.4), 8.0, 14.0, 0.8, 0.04)
+	var s := SliceFlow.new()
+	for i in 7: # and it rises round him
+		s.coil(1.7, 0.1, 0.9, 2.4, 0.7, TAU * i / 7.0, 0.06, 0.04 * i)
+	s.lay(self, pos, SliceWonder.SUN, 0.9, {"tail": 0.55, "dark": 0.55})
 	if devotion.has("rally"):
 		allies.rally()
 	var any := false
@@ -3905,37 +3757,12 @@ func _tick_orbs(_dt: float) -> void:
 
 
 func spawn_bolt(from: Vector3, to: Vector3, dmg: float) -> void:
-	var b := bolt_look((to - from).normalized())
+	var b := SliceHexBolt.new()
+	b.lv = self
 	add_child(b)
 	b.global_position = from
 	bolts.append({"node": b, "dir": (to - from).normalized(), "life": 3.0, "dmg": dmg, "speed": 9.0, "drop": 0.0, "fx": "violet"})
 
-
-static func bolt_look(way: Vector3) -> Node3D:
-	var b := Node3D.new()
-	var m := life_flame() # a tongue of cold violet fire, its point trailing behind
-	var mat: StandardMaterial3D = m.material_override
-	mat.vertex_color_use_as_albedo = false
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.1, 0.62, 1.5)
-	m.quaternion = Quaternion(Vector3.UP, -way)
-	m.scale = Vector3(1.3, 1.9, 1.3)
-	b.add_child(m)
-	var l := OmniLight3D.new()
-	l.light_color = Color(0.6, 0.25, 1.0)
-	l.light_energy = 2.5
-	l.omni_range = 4.0
-	b.add_child(l)
-	var pm := ParticleProcessMaterial.new()
-	pm.spread = 180
-	pm.initial_velocity_min = 0.1
-	pm.initial_velocity_max = 0.5
-	pm.gravity = Vector3.ZERO
-	pm.color_ramp = SliceFx.ramp([Color(0.7, 0.3, 1, 0.8), Color(0.2, 0.05, 0.3, 0)], [0, 1])
-	var trail := SliceFx.particles(30, 0.5, 0.4, SliceFx.billboard_mat(SliceFx.smoke_tex(), true), pm)
-	trail.local_coords = false
-	b.add_child(trail)
-	return b
 
 
 ## A rock hurled in an arc at someone up a tree.
@@ -4043,7 +3870,10 @@ func _tick_bolts(dt: float) -> void:
 			bolts.erase(bd)
 			continue
 		if hit or bd.life <= 0.0 or stops:
-			SliceFx.burst(self, gp, bd.fx, Vector3.UP, 0.6)
+			if b is SliceHexBolt:
+				SliceHexBolt.breaks(self, gp, b.tint)
+			else:
+				SliceFx.burst(self, gp, bd.fx, Vector3.UP, 0.6)
 			b.queue_free()
 			bolts.erase(bd)
 

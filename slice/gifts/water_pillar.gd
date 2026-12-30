@@ -26,24 +26,24 @@ void vertex() {
 	flat_ = VERTEX.xz;
 }
 void fragment() {
-	float a = texture(noise, vec2(q.x + q.y * 0.10 - TIME * 0.10, q.y * 0.16 - TIME * 0.62)).r;
-	float b = texture(noise, vec2(q.x * 2.0 - q.y * 0.08, q.y * 0.34 - TIME * 0.95 + 0.4)).r;
+	float a = texture(noise, vec2(q.x * 3.0 + q.y * 0.22 - TIME * 0.12, q.y * 0.10 - TIME * 0.40)).r;
+	float b = texture(noise, vec2(q.x * 7.0 + q.y * 0.40 - TIME * 0.2, q.y * 0.20 - TIME * 0.62 + 0.4)).r;
 	if (lid > 0.5) { // seen from above it wells up and runs outward
 		float rr = length(flat_) / r;
 		a = texture(noise, flat_ * 0.16 * (1.0 - 0.25 * rr) + TIME * 0.05).r;
 		b = texture(noise, flat_.yx * 0.30 - TIME * 0.11).r;
 	}
-	float foam = smoothstep(0.60, 0.74, a * 0.6 + b * 0.45);
+	float foam = smoothstep(0.60, 0.80, a * 0.55 + b * 0.55) * 0.8;
 	foam = max(foam, smoothstep(0.9, 0.2, q.y * 1.6 + (a - 0.5) * 1.6));
 	foam = max(foam, smoothstep(0.55, 0.1, high / r - q.y + (b - 0.5) * 1.2) * (1.0 - lid));
 	foam = max(foam, lid * smoothstep(0.75, 1.0, length(flat_) / r + (b - 0.5) * 0.6) * 0.8);
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
-	ALBEDO = mix(vec3(0.008, 0.11, 0.14), vec3(0.04, 0.30, 0.33), a);
-	ALBEDO = mix(ALBEDO, vec3(0.34, 0.42, 0.43), foam);
-	EMISSION = ALBEDO * (0.10 + 0.22 * rim);
+	ALBEDO = mix(vec3(0.004, 0.035, 0.055), vec3(0.02, 0.15, 0.18), smoothstep(0.3, 0.7, a));
+	ALBEDO = mix(ALBEDO, vec3(0.26, 0.33, 0.35), foam);
+	EMISSION = ALBEDO * (0.04 + 0.5 * rim);
 	ROUGHNESS = mix(0.06, 0.55, foam);
 	SPECULAR = 0.7;
-	ALPHA = mix(0.80, 0.97, max(foam, rim));
+	ALPHA = mix(0.88, 0.97, max(foam, rim));
 }
 """
 

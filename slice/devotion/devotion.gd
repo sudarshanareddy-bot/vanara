@@ -12,7 +12,7 @@ extends Node3D
 ## but never below the last step he reached.
 
 const FILE := "res://slice/devotion/path.json"
-const SHAPE := {"points": 0, "level": 0, "deeds": [], "powers": [], "broken": 0}
+const SHAPE := {"points": 0, "level": 0, "deeds": [], "powers": [], "broken": 0, "found": {}}
 const FAR := 2.7 ## how near he must stand to let somebody go
 const WEAK := 0.5 ## a guard with less health than this may give up
 const KNEELS := 14.0 ## seconds; then he slips away by himself
@@ -133,7 +133,17 @@ func _sum_up() -> void:
 
 ## How much of this blessing he has: 0 when none.
 func value(what: String) -> float:
-	return _gives.get(what, 0.0)
+	return _gives.get(what, 0.0) + float(d.get("found", {}).get(what, 0.0))
+
+
+## Something found off the road stays with him: {"petals": 1} (extras/find.gd).
+func keep(gives: Dictionary) -> void:
+	if lv.plan.mine or not lv.progress.keeps:
+		return
+	for k in gives:
+		d.found[k] = float(d.found.get(k, 0.0)) + float(gives[k])
+	bless()
+	lv.progress.want()
 
 
 func bless() -> void:
