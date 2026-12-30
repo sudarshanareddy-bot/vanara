@@ -104,6 +104,10 @@ func _ready() -> void:
 		await MountainTests.run(self, lv)
 		_done()
 		return
+	if "part=twin" in only:
+		await main._begin()
+		await load("res://slice/tests/twin_tests.gd").new().run(self, main.level)
+		return _done()
 	if "part=pieces" in only:
 		await load("res://slice/tests/pieces_tests.gd").new().run(self, lv)
 		return

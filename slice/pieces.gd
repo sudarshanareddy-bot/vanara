@@ -155,7 +155,11 @@ func asked(id: String, needs := "all") -> bool:
 
 ## Where the pieces stand that this still waits for.
 func missing(id: String) -> Array:
-	return _from.get(id, []).filter(func(q): return _named.has(q) and not _named[q].on).map(func(q): return _named[q].at)
+	var out: Array = _from.get(id, []).filter(func(q): return _named.has(q) and not _named[q].on).map(func(q): return _named[q].at)
+	for x in lv.extras: # and mechanics of this level alone
+		if x.id in _from.get(id, []) and not x.on:
+			out.append(x.sign_at())
+	return out
 
 
 ## Does something open this? Then nobody else can.

@@ -1,14 +1,17 @@
 extends Node
 ## Pictures of any level from the play camera, from low behind him, or from far above.
+## to=<name>: into a folder of its own.
 ##   godot --rendering-driver vulkan -- --slice-look level=<id> at=x,z;x,z [cam=usual,low,far] [size=960x540] [turn=45] [back=90]
 ## Saved as shots/look/<n>_<cam>.jpg
 
 func _ready() -> void:
-	var o := {"at": "0,0", "cam": "usual", "size": "960x540", "turn": "45", "back": "90", "wait": "40"}
+	var o := {"at": "0,0", "cam": "usual", "size": "960x540", "turn": "45", "back": "90", "wait": "40", "to": ""}
 	for a in OS.get_cmdline_user_args():
 		if "=" in a:
 			o[a.get_slice("=", 0)] = a.get_slice("=", 1)
-	DirAccess.make_dir_recursive_absolute("res://shots/look")
+	if o.to != "":
+		o.to = "/" + o.to
+	DirAccess.make_dir_recursive_absolute("res://shots/look" + o.get("to", ""))
 	get_window().size = Vector2i(int(o.size.get_slice("x", 0)), int(o.size.get_slice("x", 1)))
 	var main := get_parent()
 	main._begin()
@@ -37,6 +40,6 @@ func _ready() -> void:
 				await get_tree().process_frame
 			main.hud.visible = false
 			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_jpg("res://shots/look/%02d_%s.jpg" % [n, cam], 0.88)
+			get_viewport().get_texture().get_image().save_jpg("res://shots/look%s/%02d_%s.jpg" % [o.to, n, cam], 0.88)
 			n += 1
 	get_tree().quit()

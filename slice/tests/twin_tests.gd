@@ -1,0 +1,166 @@
+extends "res://slice/tests/walk_tests.gd"
+## The Hall of Two Doors, solved with the real power and the real buttons (part=twin level=rw_two_doors), and what must
+## not work: running instead of the twin, a gong alone, a wheel from outside.
+
+
+func _x(id: String) -> SliceExtra:
+	for x in lv.extras:
+		if x.id == id:
+			return x
+	return null
+
+
+func _m(id: String) -> SliceTask:
+	return lv._mission(id)
+
+
+## The twin is sent to p from where he stands.
+func _send(p: Vector3) -> void:
+	if is_instance_valid(lv.gifts.twin):
+		lv.gifts._drop_twin()
+	lv.gifts.wait.clear()
+	(lv.gifts as SlicePowers).aim.id = "ashvins"
+	lv.gifts.aim.on = false
+	var to := p - h.position
+	t._check(to.length() <= SlicePowers.REACH.ashvins + 0.6, "the place he is sent to lies within reach (%.1f m)" % to.length())
+	lv.gifts.aim.ok = true
+	lv.gifts.aim.dir = to.normalized()
+	lv.gifts.aim.spot = p
+	lv.gifts._cast(h)
+	for i in 60:
+		await t._frames(3)
+		if _flat(lv.gifts.twin.position, p) < 0.6:
+			break
+
+
+func _change() -> void:
+	lv.gifts.wait.clear()
+	await _press("s_gift", 2)
+	await t._frames(4)
+
+
+func _turn(id: String) -> void:
+	var x := _x(id)
+	await _go(x.out(Vector3(0, 0, 1.3)), 0.5)
+	await _press("s_interact")
+	await t._frames(3)
+
+
+func run(from: Node, level: SliceLevel) -> void:
+	t = from
+	lv = level
+	h = lv.hero
+	h.max_hp = 99999.0
+	h.hp = 99999.0
+	lv.using_pad = false
+	for id in ["t_closed", "watch", "altar"]:
+		await _do(_m(id))
+	t._check("ashvins" in lv.gifts.have, "the altar lends him the twin")
+	# --- the first court
+	await _go(_x("a1").position, 0.5)
+	t._check(_x("a1").on, "the plate gives way beneath him")
+	await t._frames(60)
+	t._check(_x("as1").on, "and the bars sink")
+	await _go(_x("a1").position + Vector3(2.4, 0, 0), 0.6)
+	await t._frames(90)
+	t._check(not _x("as1").on, "they rise again when he leaves it")
+	await _send(_x("a1").position)
+	await t._frames(50)
+	t._check(_x("as1").on, "the twin holds the plate")
+	await _change()
+	t._check(not is_instance_valid(lv.gifts.twin), "at his first step he comes back when he is called again")
+	await _send(_x("a1").position)
+	await t._frames(50)
+	await _turn("aw1")
+	t._check(_x("aw1").on, "the first wheel is turned")
+	await _go(_x("a2").position, 0.5)
+	await t._frames(50)
+	await _send(_x("a3").position)
+	t._check(_x("a3").on, "from the plate he sends him into the shrine, onto the plate there")
+	await _turn("aw2")
+	t._check(_x("aw2").on and _m("waiting").done, "the second wheel is turned: the first court is done")
+	await t._frames(30)
+	t._check(lv.gifts.grown("ashvins") == 2, "the twin has learned to change places")
+	# --- the second court: running is too slow
+	await _go(_x("bt1").out(Vector3(0, 0, 1.3)), 0.5)
+	await _press("s_interact")
+	var began := lv.elapsed
+	for i in 400:
+		if h.position.distance_to(_x("bs1").out(Vector3(0, 0, 1.0))) < 1.0 or lv.elapsed - began > 6.0:
+			break
+		_steer(_x("bs1").out(Vector3(0, 0, 3.4 if h.position.distance_to(_x("bs1").position) > 4.2 else 1.0)))
+		await t._frames(2)
+	_stop()
+	t._check(h.position.distance_to(_x("bs1").position) > 2.0, "whoever only runs stands before closed bars (%.1f s)" % (lv.elapsed - began))
+	await t._frames(60)
+	await _go(_x("bs1").out(Vector3(0, 0, 4.5)), 0.6)
+	await _send(_x("bs1").out(Vector3(0, 0, 3.4)))
+	await _turn("bt1")
+	await _change()
+	await _go(_x("bs1").out(Vector3(0, 0, 1.0)), 0.6)
+	await _turn("bw1")
+	t._check(_x("bw1").on, "he waits there, they change, the wheel is turned")
+	await t._frames(200)
+	await _go(_x("bs2").out(Vector3(0, 0, 4.5)), 0.6)
+	await _send(_x("bs2").out(Vector3(0, 0, 3.4)))
+	await _put(_x("bt2").out(Vector3(0, 0, 1.3))) # up on the ledge: climbing is tested elsewhere
+	await _turn("bt2")
+	await _change()
+	await _go(_x("bs2").out(Vector3(0, 0, 1.0)), 0.6)
+	await _turn("bu")
+	t._check(_x("bs3").on or _x("bu").on, "the wheel inside opens the shrine on the ledge")
+	await _change()
+	t._check(h.position.y > _x("bs2").position.y + 2.0, "and he is up there again in one breath")
+	await _go(_x("bs3").out(Vector3(0, 0, 1.0)), 0.6)
+	await _turn("bw2")
+	t._check(_m("changing").done, "the second court is done")
+	await t._frames(30)
+	t._check(lv.gifts.grown("ashvins") == 3, "the twin strikes when he strikes")
+	# --- the third
+	await _go(_x("g1").out(Vector3(0, 0, 1.4)), 0.5)
+	await _press("s_attack")
+	await t._frames(60)
+	t._check(not _x("g1").on, "one gong alone is not enough")
+	await _send(_x("g2").out(Vector3(0, 0, 1.4))) if _flat(h.position, _x("g2").position) < 12.0 else await _via(_x("g2").out(Vector3(0, 0, 1.4)), _x("g1").out(Vector3(0, 0, 1.4)))
+	await _strike("g1")
+	t._check(_x("g1").on and _x("g2").on, "both sound in the same moment")
+	await _via(_x("cs").out(Vector3(0, 0, 3.4)), _x("ct").out(Vector3(0, 0, 1.3)))
+	await _turn("ct")
+	await _change()
+	await _go(_x("cs").out(Vector3(0, 0, 1.3)), 0.5)
+	await _strike("g4")
+	t._check(_x("g3").on and _x("g4").on and _m("moment").done, "hold, change, strike: the third court is done")
+	# --- the door
+	await _do(_m("guards"))
+	await _go(_x("great").out(Vector3(-1.75, 0, 2.2)), 0.5)
+	Input.action_press("s_interact")
+	await t._frames(150)
+	Input.action_release("s_interact")
+	t._check(not _x("great").on, "one alone does not move the door")
+	await _send(_x("great").out(Vector3(1.75, 0, 1.4)))
+	Input.action_press("s_interact")
+	await t._frames(200)
+	Input.action_release("s_interact")
+	t._check(_m("door").done, "two open it")
+	await _do(_m("t_found"))
+	t._check(_m("t_found").done, "Laghu and Chapala are found")
+	for i in 600:
+		if lv.stage == "won":
+			break
+		await t._frames(2)
+	t._check(lv.stage == "won", "the level ends")
+	print("    set down %d times" % _carried)
+
+
+## He leaves the twin at p and goes to q.
+func _via(p: Vector3, q: Vector3) -> void:
+	await _go(p + (q - p).normalized() * 3.0, 0.8)
+	await _send(p)
+	await _go(q, 0.6)
+
+
+func _strike(gong: String) -> void:
+	var g := _x(gong).position
+	h.facing = atan2(g.x - h.position.x, g.z - h.position.z)
+	await _press("s_attack")
+	await t._frames(50)

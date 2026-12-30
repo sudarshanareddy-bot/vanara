@@ -1,0 +1,106 @@
+"""The Hall of Two Doors: a valley closed by a cliff, a great door with three bars, three courts cut into the rock."""
+from base import *
+
+L = Level("two_doors", 2, "The Hall of Two Doors", [(0, 0, 6), (0, 24, 7), (0, 46, 0), (0, 80, 0), (0, 112, 11), (0, 124, 0)], number=7, realm="hills", sky=("morning", "clear"),
+          source="Side story: this house of the Ashvins is our invention", intro="Chapala and Laghu went into the house of the twin gods. The door fell shut behind them.",
+          goal="Free Chapala and Laghu", grown={"ashvins": 1})
+L.d["land"] = {"middle": [0, 74], "half": [74, 96]}
+A, B, C = (38, 40), (40, 88), (-38, 84)
+a, b, c = screen(A), screen(B), screen(C)
+Y225 = 225  # a door that looks at the camera
+
+# ------------------------------------------------ the land: two ridges, and the cliff that joins them
+L.mount((60, 4), 40, 26, to=(62, 122), flat=8)
+L.mount((-60, 4), 38, 22, to=(-62, 122), flat=8)
+L.mount((-30, 154), 34, 38, to=(30, 154), flat=12, step=7)
+L.climb((0, -14, 0, 9), (0, 24, 0.8, 9), (0, 46, 1.6, 6), (0, 80, 3.0, 6), (0, 106, 4.6, 12), (0, 126, 5.0, 11))
+L.climb((0, 40, 1.4, 4), (20, 40, 1.6, 4), A + (1.8, 17), trail=2.2)
+L.climb((0, 88, 3.4, 4), (20, 88, 3.6, 4), B + (3.8, 18), trail=2.2)
+L.climb((0, 84, 3.2, 4), (-20, 84, 4.0, 4), C + (4.4, 17), trail=2.2)
+ledge = b(14, -5)
+L.climb(ledge + (8.6, 6.2), bank=1.2, path=False)
+for x, z, r in (A + (13,), B + (13,), C + (13,)):
+    L.d["trail"].append([x, z, x, z, r])
+    L.keep.append([x, z, 20])
+L.d["land_look"] = {"paved": 1.0, "grass": 0.75}
+
+# ------------------------------------------------ cameras
+L.view("behind", (0, 58), (7.5, 56), yaw=0, shows=20, tilt=15)
+for m in (A, B, C):
+    L.view("above", m, (21, 14.5), yaw=45, tilt=57, shows=41, cut=False, secs=1.4)
+
+# ------------------------------------------------ the keeper, the altar
+L.lamp("steps", "The Steps of the Twins", 0, 4, 1)
+L.lamp("court", "The Door of Two", 4, -8, -4)
+L.says("closed", "elder", 0, """
+elder: Angada, wait! Your two scouts went into the temple, and the great door shut behind them.
+angada: Then open it.
+elder: I can't. Every door in there needs two people. It was built for the Ashvins, the twin gods. They never went anywhere without each other.
+angada: Well, there's only me.
+elder: Go in anyway. They've helped people before, if they came for somebody else and not for themselves.
+elder: Is it true, what they're saying? That the king nearly killed his brother this morning?
+angada: Sugriva came to our gate and wanted a fight. He got one.
+elder: They used to play in here when they were boys. Those two could open every door in the place.
+""", goal="Speak with the old keeper", dx=1.5, dz=4)
+L.fight("watch", "Those Who Shut the Door", 1, "warrior scout scout", "Defeat the rakshasas before the altar")
+L.step("gift", "altar", "The Altar of the Twins", 1, "Pray to the Ashvins", gives="ashvins", area=L.at(1, 0, 3) + [4])
+
+# ------------------------------------------------ the first court: he stands and holds
+def works(kind, id, at, **k): L.extra("twin_works", id, at, kind=kind, yaw=k.pop("yaw", Y225), **k)
+
+
+works("plate", "a1", a(-14, -2))
+works("shrine", "as1", a(-9, 5), held=["a1"])
+works("wheel", "aw1", a(-9, 5.7), opens=["waiting"])
+works("plate", "a2", a(0, -5))
+works("shrine", "as2", a(3, 4), held=["a2"])
+works("plate", "a3", a(3, 4))
+works("shrine", "as3", a(13, 3), held=["a3"])
+works("wheel", "aw2", a(13, 3.7), opens=["waiting"])
+L.step("solve", "waiting", "The Court of Waiting", 2, "Turn both wheels in the first court", area=list(A) + [16], entry=list(a(-6, -8)), clear=[list(A) + [15]],
+       intro="Send the twin where somebody has to stay.", done=("The first bar is free", "He does not grow tired of waiting."))
+# ------------------------------------------------ the second: they change places
+works("wheel", "bt1", b(-16, 4), secs=3.0)
+works("shrine", "bs1", b(8, 8), held=["bt1"])
+works("wheel", "bw1", b(8, 8.7), opens=["changing"])
+works("shrine", "bs2", b(-9, -4), held=["bt2", "bu"])
+works("wheel", "bu", b(-9, -3.3), secs=3.4)
+works("wheel", "bt2", b(17, -5), secs=3.4)
+works("shrine", "bs3", b(12, -4), held=["bu"])
+works("wheel", "bw2", b(12, -3.3), opens=["changing"])
+L.step("solve", "changing", "The Court of Changing", 3, "Turn both great wheels in the second court", area=list(B) + [16], entry=list(b(-4, -9)), clear=[list(B) + [15]],
+       intro="Some doors do not stay open long enough for one who runs. Be there already.", done=("The second bar is free", "There, and back again, in one breath."))
+# ------------------------------------------------ the third: one blow, struck by two
+works("gong", "g1", c(-9, 7), **{"with": "g2"}, opens=["moment"])
+works("gong", "g2", c(5, 7), **{"with": "g1"}, opens=["moment"])
+works("wheel", "ct", c(-14, -4), secs=3.0)
+works("gong", "g3", c(-10.6, -4), **{"with": "g4"}, opens=["moment"])
+works("shrine", "cs", c(11, -1), held=["ct"])
+works("gong", "g4", c(11, -0.2), **{"with": "g3"}, opens=["moment"])
+L.step("solve", "moment", "The Court of One Moment", 3, "Let the gongs sound together", area=list(C) + [16], entry=list(c(0, -9)), clear=[list(C) + [15]],
+       intro="Now he strikes when you strike.", done=("The third bar is free", "Two strokes, and only one sound."))
+# ------------------------------------------------ the great door
+works("door", "great", (0, 129), yaw=180, bars=["waiting", "changing", "moment"], opens=["door"])
+L.fight("guards", "They Come Out of the Rocks", 4, "brute archer warrior archer brute", "Defeat the guards of the door", late=True, intro="They go for whoever is nearer. Let that be him, and come from behind.")
+L.step("solve", "door", "The Great Door", 4, "Open the great door together", area=[0, 125, 7], entry=[0, 118], intro="Two halves. One for each of you.")
+L.way.append((0, 121, 0))
+L.stand("chapala", 6, 1.4, 1.5, face=(0, 116), look_="chapala")
+L.says("found", "laghu", 6, """
+laghu: Who was with you? We heard two people.
+angada: I think it was one of the gods. He looked just like me.
+laghu: What was it like?
+angada: It was good. There was always somebody on the other side of the door.
+chapala: You've been quiet ever since you came down from that hill. What did you see up there?
+angada: An archer. He put one arrow through seven trees.
+chapala: Does your father know?
+angada: I told my mother that there's an archer.
+chapala: And the seven trees?
+angada: I'll tell him tonight.
+""", goal="Speak with Laghu", dx=-1.2, dz=1.2)
+L.extra("twin_grows", "grows", steps=[
+    {"when": ["done:waiting"], "to": 2, "title": "Change places", "says": "Call him once more while he is there, and you stand where he stood."},
+    {"when": ["done:changing"], "to": 3, "title": "One blow, struck by two", "says": "When you strike, he strikes. Wherever he is."}])
+L.card("chyavana", "The Old Man Made Young", "Later tradition", "Rigveda 1.116 and Mahabharata, Vana Parva", "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same.", "kishkindha", [0.5, 0.5, 0.6], when=["done:waiting"])
+L.d["buildings"] += [["lamp_tower", -9, 14, 0, 1.0], ["lamp_tower", 9, 14, 0, 1.0], ["lion_seated", -5.5, 32, 3.14, 1.0], ["lion_seated", 5.5, 32, 3.14, 1.0], ["pillar_yali", -7, 100, 0, 1.0], ["pillar_yali", 7, 100, 0, 1.0], ["mandapa", -14, 24, 1.57, 0.9]]
+L.ending("The Door Made for Two", "It opens as lightly as a leaf, when two people push.")
+L.done()
