@@ -15,7 +15,6 @@ var folder := ""
 var kind := ""
 var probe := false ## "probe": draw nothing, measure how deep his body is in the wood
 var _poses: Array[Transform3D] = []
-var _rate := 24.0 ## pictures a second: rate=30 together with --fixed-fps 30
 var _body: Array = [] ## [bone, point in bone space, name]
 var _worst := {} ## state -> [depth, bone, frame]
 var _sums := {}
@@ -43,8 +42,6 @@ func _ready() -> void:
 			fps = int(a.substr(4))
 		if a.begins_with("every="):
 			step = int(a.substr(6))
-		if a.begins_with("rate="):
-			_rate = float(a.substr(5))
 		if a == "probe":
 			probe = true
 	for a in OS.get_cmdline_user_args():
