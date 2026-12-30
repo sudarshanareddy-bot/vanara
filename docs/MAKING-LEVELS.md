@@ -308,6 +308,10 @@ Trees are a road and a way of fighting that only a vanara has. Only where it sui
 - `lift`: a pillar that rises (`wide deep high secs stay when`) with whoever stands on it; opened like a gate, or by his weight if nothing opens it.
 - Pieces with an `id` are kept in the save: levers, mirrors, water, gates.
 
+### Raised stones (`"grown": {"vishvakarma": 1..3}`, `"stone_heights": [0.5, 1.0, 1.5]`)
+1: one stone, a new one takes the old away. 2: five. 3: the blow's button held while aiming makes a wall (5.7 x 2.6 m, across the way he points), which costs two of the five. The stone that goes for the next one shimmers while he aims. Without `grown`: four stones, no wall.
+An extra can rule a place: `stone_level(p)` (over a gap: the height a stone's foot counts from, so that it stands level with the road), `stone_spot(p, wall)` (it clicks into its place, or `"no"`: why not), `stands_on(stone)` (somebody stands on it, so it stays). `lv.gifts.stone_between(a, b)`: what stands between two points. Arrows stop at stones, enemies do not see through them. Example: slice/extras/stone_gap.gd; check: `tools/check.sh stone:test_stone`.
+
 ### Which moves he has here (`limits`): no puzzle can be passed by (Reddy, 30 December)
 Reddy: "Make sure player can't circumvent the levels using Angada's movement or treehopping or climbing or dashing." In open country everything is free. In a puzzle, a gate's throat or a side view the place takes what would spoil it.
 - `"limits": [{"at": [x, z], "wide": 14 (or "half": [across, deep], "yaw"; or no place: the whole level), "off": ["double", "dash", "climb", "trees", "power"], "why": "The rock is wet and smooth here", "when": [facts], "until": [facts]}]`. A camera area can carry `"off"` and `"why"` itself; it always takes climbing unless it says `"climb": true`.
@@ -403,7 +407,7 @@ bring their own `guards`, `trees`, `rocks`, `hides`, `clear`, `fires`, `stakes`.
 | `type` | He must | Its own keys |
 |---|---|---|
 | `reach` | get there | `up`: metres above the ground |
-| `fight` | drive the guards out | `guards`, `late` true: they appear only once the step before is done (use it when a quiet talk stands on the same ground) |
+| `fight` | drive the guards out | `guards`, `more` `[[how few are left, [[kind,x,z],...], what is told], ...]`: others who come then (place them at a gate or behind a rise), `late` true: they appear only once the step before is done (use it when a quiet talk stands on the same ground) |
 | `marks` | touch every mark | `marks` `[x,z,height]`, `what` garland, mango, scared, sleepers, dolphin (caught in a net in shallow water) or a prop; the full list is at the top of `slice/tasks/marks.gd`; `secs` (0: no hurry) |
 | `chase` | bring the runner down | `kind`, `at`, `path`, `pace`, `blows`, `ambush` `[path point, kind, x,z]`, `says` |
 | `escort` | bring somebody home | `name`, `look`, `at`, `path`, `hp`, `waves` `{at: path point, guards: [[kind,x,z]]}`, `asks`, `thanks` |
@@ -522,3 +526,6 @@ A closing film tells its moment FIRST and ONCE. No talk, done text, lore card,
 end card or painted page of the same level may give it away or tell it again:
 end the play just before it, and hand the lore card over with
 `when=["stage:won"]`.
+
+### Things that feed each other (extra `fed_posts`, chapter 10)
+Posts, threads of smoke (`feeds`), a rolling fire wagon (`wagon`): a struck post stays dark only if nothing feeds it. A raised wall (step 3) clicks across a thread and cuts it, any stone holds the wagon. Example: tools/levels/rework/rite_2.py, whose `solve()` proves how many walls each ring needs. Check: `tools/check.sh posts:rw_rite_2`.

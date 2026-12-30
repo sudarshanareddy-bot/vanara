@@ -117,6 +117,18 @@ func _ready() -> void:
 	if "part=helpers" in only:
 		await load("res://slice/tests/helper_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=stone" in only:
+		await main._begin()
+		await load("res://slice/tests/stone_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=carry" in only:
+		await main._begin()
+		await load("res://slice/tests/carry_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=posts" in only:
+		await main._begin()
+		await load("res://slice/tests/posts_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return

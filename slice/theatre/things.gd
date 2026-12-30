@@ -4,8 +4,9 @@ extends RefCounted
 ##   golden_bundle (Sita's scarf with the knot tied)   plate (Sugriva's, covered; plate_open: rice on it; lid)   campfire   seat_log
 ##   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
+##   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
-##   grass_blade   dish (food)   plate (covered)   blankets   cup   pack (on a back)
+##   blanket_over (it lies over one who sleeps, his head at +z)   cord (Laghu's, a knot for every day)   grass_blade   dish (food)   blankets   cup   pack (on a back)
 ## In a scene's cast: {"look": "thing:garland"}.
 
 const GOLD := Color(0.95, 0.66, 0.20)
@@ -17,6 +18,8 @@ static var _mats := {}
 
 static func make(kind: String) -> Node3D:
 	var n := Node3D.new()
+	if SliceFieldThings.make(kind, n):
+		return n
 	match kind:
 		"golden_bundle": _bundle(n)
 		"golden_cloth": _cloth(n)
@@ -35,6 +38,12 @@ static func make(kind: String) -> Node3D:
 		"lid": SliceArsenal._lathe(n, [[0.20, 0.0], [0.205, 0.02], [0.17, 0.09], [0.08, 0.13], [0.02, 0.14], [0.03, 0.17], [0.0, 0.19]], _mat(GOLD, 0.35, 0.8), 18)
 		"campfire": _campfire(n)
 		"seat_log": _seat_log(n)
+		"oil_jug": _oil_jug(n)
+		"splinter": _splinter(n)
+		"plate": _plate(n, true)
+		"plate_open": _plate(n, false)
+		"blanket_over": _blanket_over(n)
+		"cord": _cord(n)
 		"flowers": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02, MARIGOLD)
 		"flowers_wide": _garland(n, false, [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], 0.185, -0.19, 0.055, MARIGOLD)
 		"flowers_held": _garland(n, true, [], 0.0, 0.0, 0.0, MARIGOLD)
@@ -50,7 +59,6 @@ static func make(kind: String) -> Node3D:
 		"veena": _veena(n)
 		"grass_blade": _facets(n, PackedVector3Array([Vector3(-0.10, 0.004, -0.004), Vector3(0.0, 0.012, 0.006), Vector3(0.0, 0.012, -0.006), Vector3(0.0, 0.012, -0.006), Vector3(0.0, 0.012, 0.006), Vector3(0.15, 0.004, 0.0)]), _two(Color(0.36, 0.62, 0.14)))
 		"dish": _dish(n, true)
-		"plate": _dish(n, false)
 		"blankets": _blankets(n)
 		"cup": _cup(n)
 		"couch": _couch(n)
@@ -62,7 +70,6 @@ static func make(kind: String) -> Node3D:
 		"food_bundle": _body(n, [[Vector3(0, -0.02, 0), 0.10, 0.09], [Vector3(0, 0.03, 0), 0.155, 0.14], [Vector3(0, 0.10, 0), 0.14, 0.13], [Vector3(0, 0.155, 0), 0.045, 0.045], [Vector3(0, 0.19, 0), 0.085, 0.07], [Vector3(0, 0.23, 0), 0.03, 0.05]], 10, 0.10, 8, _mat(Color(0.86, 0.72, 0.42), 0.95))
 		"seat_rock": _slab(n, 0.46, 1.05, 0.42, 4)
 		"high_rock": _slab(n, 0.90, 1.5, 1.2, 6)
-		"cord": _turned_on_a_wheel(n, [[-0.012, 0.033], [-0.008, 0.040], [0.008, 0.040], [0.012, 0.033], [-0.012, 0.033]], _mat(Color(0.80, 0.22, 0.12), 0.9), 10)
 		"his_mace": _laid_mace(n)
 		"pack": _pack(n)
 	return n
@@ -312,6 +319,43 @@ static func _watch_tree(n: Node3D) -> void:
 		_body(n, [[o + Vector3(0, -w * 0.45, 0), w * 0.5, w * 0.5], [o, w, w], [o + Vector3(0, w * 0.5, 0), w * 0.75, w * 0.75], [o + Vector3(0, w * 0.8, 0), w * 0.2, w * 0.2]], 7, 0.18, i, _mat(Color(0.24, 0.42, 0.13).lightened(rng.randf() * 0.12), 0.9))
 
 
+static func _oil_jug(n: Node3D) -> void:
+	var clay := StandardMaterial3D.new()
+	clay.albedo_color = Color(0.40, 0.19, 0.105)
+	clay.roughness = 0.7
+	var body := MeshInstance3D.new()
+	body.mesh = load("res://slice/extras/fires.gd").turned([[0.0, -0.075], [0.04, -0.075], [0.078, -0.03], [0.082, 0.01], [0.055, 0.055], [0.026, 0.075], [0.026, 0.105], [0.042, 0.125], [0.034, 0.122], [0.0, 0.09]], 18)
+	body.material_override = clay
+	n.add_child(body)
+	var spout := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.010
+	c.bottom_radius = 0.020
+	c.height = 0.10
+	c.radial_segments = 10
+	spout.mesh = c
+	spout.material_override = clay
+	spout.position = Vector3(0, 0.055, -0.092)
+	spout.rotation.x = -0.75
+	n.add_child(spout)
+
+
+static func _splinter(n: Node3D) -> void:
+	var stick := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.008
+	c.bottom_radius = 0.013
+	c.height = 0.42
+	c.radial_segments = 6
+	stick.mesh = c
+	stick.material_override = SliceArsenal._mat(Color(0.32, 0.20, 0.10), 0.9)
+	stick.position.y = 0.17
+	n.add_child(stick)
+	var f := SliceFx.fire(0.10, true)
+	f.position.y = 0.40
+	n.add_child(f)
+
+
 ## The plate that Sugriva carries to Angada every evening.
 static func _plate(n: Node3D, covered: bool) -> void:
 	n.set_meta("hangs", true) # always in somebody's hands or beside him
@@ -464,6 +508,59 @@ static func _pack(n: Node3D) -> void:
 	n.get_child(-1).position = Vector3(0.16, 0, -0.34)
 
 
+## Over somebody small who lies on his back: from his feet (-z) to his chest (+z), in soft folds, its hem on the ground.
+static func _blanket_over(n: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var at := func(i: int, k: int) -> Vector3:
+		var u := (i - 4) / 4.0
+		var v := (k - 5) / 5.0
+		var hem := maxf(absf(u), absf(v))
+		var y := 0.0 if hem > 0.99 else 0.27 * (1.0 - pow(absf(u), 2.6)) * (0.82 + 0.18 * v) + 0.018 * sin(i * 2.3 + k * 1.7)
+		return Vector3(u * (0.44 + 0.03 * sin(k * 1.9)), maxf(y, 0.012), v * 0.52)
+	for i in 8:
+		for k in 10:
+			var a: Vector3 = at.call(i, k)
+			var b: Vector3 = at.call(i + 1, k)
+			var c: Vector3 = at.call(i, k + 1)
+			var e: Vector3 = at.call(i + 1, k + 1)
+			for v in [a, b, c, b, e, c]:
+				st.add_vertex(v)
+	st.generate_normals()
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	var mat := _two(Color(0.42, 0.16, 0.10))
+	m.material_override = mat
+	n.add_child(m)
+
+
+## A short cord of undyed wool with knots in it, as it hangs from a hand.
+static func _cord(n: Node3D) -> void:
+	var m := _two(Color(0.80, 0.66, 0.42))
+	for i in 9:
+		var y := -i * 0.034
+		var x := 0.012 * sin(i * 1.3)
+		var s := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = 0.006
+		c.bottom_radius = 0.006
+		c.height = 0.036
+		c.radial_segments = 6
+		s.mesh = c
+		s.material_override = m
+		s.position = Vector3(x, y, 0)
+		n.add_child(s)
+		var k := MeshInstance3D.new()
+		var b := SphereMesh.new()
+		b.radius = 0.0125
+		b.height = 0.022
+		b.radial_segments = 6
+		b.rings = 3
+		k.mesh = b
+		k.material_override = m
+		k.position = Vector3(x, y - 0.017, 0)
+		n.add_child(k)
 ## Cushions to lie on, 0.2 m high; the bolsters at +x, he who lies there looks to +z.
 static func _couch(n: Node3D) -> void:
 	var red := _mat(Color(0.50, 0.11, 0.10), 0.95)

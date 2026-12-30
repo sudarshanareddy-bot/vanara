@@ -505,6 +505,8 @@ func own_held(h: SliceHero) -> void:
 
 # ------------------------------------------------------------------ every frame
 func tick(dt: float) -> void:
+	if Engine.get_process_frames() % 20 == 0 and lv.gifts is SlicePowers and lv.gifts.ways.get("agni") != self and _far() < lv.gifts.ways.agni._far():
+		lv.gifts.ways["agni"] = self # several fire places in one level: the nearest answers him
 	for l in lines.values():
 		_run(l, dt)
 	for b in bowls.values():
@@ -607,6 +609,68 @@ func _run(l: Dictionary, dt: float) -> void:
 
 func again() -> void:
 	_drop()
+
+
+## How far he is from the nearest rope or bowl of this place.
+func _far() -> float:
+	var p := lv.hero.position
+	var best := INF
+	for l in lines.values():
+		best = minf(best, l.pts[0].distance_squared_to(p))
+	for b in bowls.values():
+		best = minf(best, b.n.position.distance_squared_to(p))
+	return best
+
+
+# ------------------------------------------------------------------ the test robot (tests/walk_tests.gd)
+func robot(w: Object, m: SliceTask) -> bool:
+	if not m.id in d.opens:
+		return false
+	var h := lv.hero
+	var fire := func(p: Vector3) -> void:
+		lv.gifts.aim.fixed = p
+		lv.gifts.use(h)
+		lv.gifts.aim.fixed = Vector3.INF
+		await w.t._frames(50)
+	for turn in 3:
+		if on:
+			break
+		for l in lines.values(): # dry first
+			for b in bowls.values():
+				if l.wet and l.id in b.d.dries:
+					await w._go(b.n.position + Vector3(-3.5, 0, 0), 1.5)
+					if not b.burns:
+						await fire.call(top(b))
+					while l.wet and b.burns:
+						await w.t._frames(5)
+		var order := lines.values().filter(func(l): return l.d.to in d.all)
+		order.sort_custom(func(a, b): return a.long > b.long)
+		var gone := 0.0
+		for i in order.size():
+			var l: Dictionary = order[i]
+			await w._go(l.pts[0] + Vector3(-1.5, 0, 0), 2.5)
+			if i > 0: # not too soon: the shorter one would burn out first
+				while gone + l.long / PACE < order[0].long / PACE and order[0].live_hi:
+					gone += 5.0 / 60.0
+					await w.t._frames(5)
+			await fire.call(l.pts[0])
+			gone += 50.0 / 60.0
+		if step() >= 2: # where no rope leads, a fire is carried
+			for id_ in d.all:
+				if lines.values().any(func(l): return l.d.to == id_):
+					continue
+				for b in bowls.values():
+					if b.burns and not b.id in d.all and held.is_empty():
+						await fire.call(top(b))
+						await w.t._frames(60)
+				await fire.call(top(bowls[id_]))
+		for i in 260:
+			if on:
+				break
+			await w.t._frames(5)
+	w.t._check(on, "%s: the fires burn together" % m.id)
+	await w.t._frames(10)
+	return true
 
 
 func memory() -> Dictionary:

@@ -150,21 +150,28 @@ boss("vikarala", "Vikarala, the Breaker of Gates", "Ravana sends one who has nev
      look={"body": "brute", "right": "club", "left": "", "tall": 4.2, "radius": 1.1, "tints": ["7c5a52"]}, scale=1.5, script="arts", mire=4.6, last="The south... will bury you... son of Vali.",
      about="Ours, a side story, not from Valmiki's Ramayana.")
 G = lambda gift, says, hint, share=0.12: {"share": share, "by": [gift] if isinstance(gift, str) else gift, "secs": 9, "says": says, "hint": hint}
-boss("tenfaced", "The Ten-Faced Guard", "Ravana's last guard. It has one body and ten faces, and every face is a power that he stole. Above the field, the gods are watching.", 5200,
-     [stage(1.0, {"smoke": 5, "cut": 4}, "smoke", says="", lends="vayu", guard=G(["vayu"], "The wind has taken his smoke! Strike!", "The first face is smoke. Vayu lends you the wind")),
-      stage(0.9, {"ghosts": 6, "cut": 4, "still": 3}, "ghosts", says="The second face: the liar", lends="surya", guard=G(["surya"], "The Sun has found the true one! Strike!", "The second face is a lie. Surya lends you his light")),
-      stage(0.8, {"trees": 6, "cut": 4}, "trees", says="The third face: the dead forest", lends="agni", guard=G(["agni", "fire"], "He burns! Strike!", "The third face is dead wood. Agni lends you his fire")),
-      stage(0.7, {"rush": 6, "cut": 4}, "rush", says="The fourth face: the charging bull", lends="ashvins", guard=G(["ashvins"], "He cannot face you both! Strike!", "The fourth face sees one enemy only. The Ashvins stand beside you")),
-      stage(0.6, {"lanes": 5, "cut": 4}, "lanes", says="The fifth face: the burning city", lends="varuna", guard=G(["varuna", "wet"], "The fire is dead! Strike!", "The fifth face is fire. Varuna lends you the rain")),
-      stage(0.5, {"hew": 6, "quake": 3, "cut3": 4}, "quake", says="The sixth face: the breaker of the earth", lends="vishvakarma", guard=G(["vishvakarma"], "The earth obeys you! Strike!", "The sixth face breaks the earth. Vishvakarma lends you his hand: raise the stone beneath him")),
-      stage(0.4, {"rocks": 6, "cut3": 3}, "rocks", says="The seventh face: the thrower of mountains", lends="ocean", guard=G(["ocean"], "Saagara holds him fast! Strike!", "The seventh face throws mountains. Let Saagara, the ocean, bear them, as it bore the bridge")),
-      stage(0.3, {"arrows": 4, "veil": 4, "hunt": 3, "cut": 3}, "arrows", says="The eighth face: the lord of serpents", lends="garuda", guard=dict(G(["garuda"], "The serpents flee from you! Strike!", "The eighth face is a nest of serpents. Garuda lends you his wings"), secs=14)),
-      stage(0.2, {"cut3": 5, "grow": 5, "lanes": 3}, "cut3", quick=1.12, says="The ninth face: black iron", lends="indra", guard=G(["indra"], "The thunderbolt has struck him! Strike!", "The ninth face is iron. Call upon Indra, your grandfather")),
-      stage(0.1, {"face": 5}, "", quick=0.9, pause=(1.4, 2.0), says="The tenth face is your father's", bare=True, silent=True, guard=dict(G(["fist"], "Forgive me, Father.", "No god can help you here. Lay down your weapon, and strike with your bare hand", 0.02), secs=999))],
-     {"cut": swing((0.9, 160, 4.4, 18), (0.65, 160, 4.4, 16)), "cut3": swing((0.8, 160, 4.4, 16), (0.6, 160, 4.4, 15), (0.9, 360, 4.6, 19), tired=1.3), 
-      "smoke": step(15, 2, "", 6), "ghosts": copies(4, "Five masks. One shadow", every=12), "trees": uproot(1, 16), "hew": hew(22), "veil": unseen(14, 3), "grow": spikes(17), "still": stance(16), "rush": rush(1.05, 21, every=4), "lanes": lanes(5, 15, 1.4, 1.75, spread=0.44, every=5),
-      "quake": quake(3, 13, every=5), "rocks": hurl("stone", 4, 15, 2.6, every=5), "arrows": volley("arrow", 12, 11, 1.4, each=0.2, every=6, open=2.0), "hunt": step(13, 3, "", 9), "face": swing((1.3, 120, 4.0, 12))},
-     look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.8, "tints": ["9a6058"]}, scale=1.05, script="arts", grove=5, adorn=["masks"], last="The face breaks in two. There was no one behind it.", end="hollow", strain=200)
+HV = ["heavy"]  # the slower way with every face: seven blows of both hands
+
+
+def face(own, says, hint, secs=7.0, by=()): return {"by": [own, *by, *HV], "says": says, "hint": hint, "secs": secs, "share": 0.12, "times": 7, "wants": own if own not in OWN else OWN[own]}
+
+
+OWN = {"behind": "ashvins", "pool": "indra", "stone": "vishvakarma"}
+boss("tenfaced", "The Ten-Faced Guard", "Ravana's last guard. It has one body and ten faces, and every face is a power that he stole.", 4000,
+     [stage(1.0, {"cut": 5, "thrust": 3}, "cut", says="", lends="ashvins", turns=2.6, shield=True, guard=face("behind", "He cannot face you both! Strike!", "The first face turns its shield to whoever strikes. Somebody must stand behind it")),
+      stage(0.9, {"cut3": 5, "thrust": 3}, "", says="The second face: bronze", lends="indra", guard=face("pool", "The water carries the lightning into him! Strike!", "The second face is bronze. Lead him into the water, and call the lightning")),
+      stage(0.8, {"smoke": 6, "cut": 3}, "smoke", says="The third face: smoke", lends="vayu", flood=True, guard=face("vayu", "The wind has taken his smoke! Strike!", "The third face is smoke. Let the wind have it")),
+      stage(0.7, {"lanes": 5, "cut": 4}, "lanes", says="The fourth face: the burning forest", lends="varuna", burns=True, guard=face("varuna", "The fire is out, and the mud holds him! Strike!", "The fourth face walks in flames. Let it rain on him", by=["wet"])),
+      stage(0.6, {"ghosts": 6, "cut": 4, "thrust": 2}, "ghosts", says="The fifth face: the liar", lends="surya", guard=face("surya", "The Sun has found the true one! Strike!", "The fifth face is a lie. Only one of them throws a shadow in the sunlight")),
+      stage(0.5, {"spikes": 5, "cut": 4}, "spikes", says="The sixth face: thorns", lends="agni", thorns=5, guard=face("agni", "The thorns burn! Strike!", "The sixth face is thorns, and they hurt whoever strikes them. Thorns burn", by=["fire"])),
+      stage(0.4, {"quake": 5, "rocks": 4, "cut": 3}, "quake", says="The seventh face: the mountain", lends="ocean", heavy=0.13, guard=face("ocean", "The sea lifts him off his feet! Strike!", "The seventh face is so heavy that nothing moves it. Let the sea carry it, as it carried the bridge")),
+      stage(0.3, {"snakes": 6, "cut": 3}, "snakes", says="The eighth face: the serpents", lends="garuda", guard=face("garuda", "The serpents flee from your wings! Strike!", "Serpents fear one bird only. Call his wings", secs=9.0)),
+      stage(0.2, {"rush": 7, "cut3": 2}, "rush", says="The ninth face: the chariot", lends="vishvakarma", guard=face("stone", "He has run into the stone! Strike!", "The ninth face runs like a chariot. Raise a stone in its way")),
+      stage(0.1, {"cut": 1}, "", hush=True, silent=True, father=True, wears={"poly": "vali", "right": "", "left": ""}, guard={})],
+     {"cut": swing((0.95, 150, 4.4, 16), (0.7, 150, 4.4, 14), tired=1.0), "cut3": swing((0.85, 150, 4.4, 15), (0.65, 150, 4.4, 14), (0.95, 360, 4.6, 17), tired=1.3), "thrust": thrusts((1.0, 6.5, 16), tired=1.1),
+      "smoke": step(14, 2, "", 6), "ghosts": copies(8, "Nine of him. Only one throws a shadow", last=12, every=14), "spikes": spikes(15, 6, every=6), "rush": rush(1.05, 19, every=3),
+      "lanes": lanes(4, 14, 1.4, 1.6, spread=0.5, every=5), "quake": quake(2, 12, every=6), "rocks": hurl("stone", 2, 14, 2.4, every=6), "snakes": hurl("serpent", 4, 11, 1.7, near=2.5, every=4, open=2.0)},
+     look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.8, "tints": ["9a6058"]}, scale=1.05, script="ten", pools=[[-6.5, 4.5, 3.2], [6.8, -4.0, 3.0]], grove=5, adorn=["masks"], end="hollow", strain=200)
 # ---------------------------------------------------------------- chapter 6
 boss("shuka", "Shuka of the Borrowed Forms", "He has no king now, and no home, and the curse is tearing him apart. He would rather die than remember.", 3000,
      [stage(1.0, {"cut": 4, "smoke": 5, "rain": 2}, "smoke", says=""), stage(0.75, {"seize": 5, "rain": 4, "cut": 3}, "seize", says="He takes the shape of the Shadow Seizer", tint="4f8f94", wears={"poly": "r_seizer", "right": ""}),

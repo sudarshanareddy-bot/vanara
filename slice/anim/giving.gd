@@ -21,12 +21,14 @@ extends RefCounted
 ##   Cup_Take > Cup_Hold, Cup_Down     he bends to the sleeper, takes the cup, sets it on the floor
 ##   Palm > Palm_Stay   a flat hand held out into the rain     Clap_Once    two hands, one clap
 ##   Doze > Doze_Wake > Doze_Sit, Doze_Up    the old bear sits against a rock, both hands on his staff, asleep; he looks up; he gets up by his staff
+##   Spear_Draw > Spear_Hold > (Spear_Break) > Spear_Apart    on his knees he draws a spear out of what lies before him, holds it across, breaks it
+##   Mask_Take > Mask_Off > Mask_Hold    both hands take a mask from the face of one as tall as he; he holds it before him      Kneel_Set   he kneels already and lays it down
 ##   Knot        a knot in a cord round his own left wrist
 ##   Tip_Back    a pack that is too heavy nearly pulls him over      Veena   sitting, with the instrument across the lap
 
 const WHO := {
-	"rama": ["Fasten", "Garland", "Shoulders", "Step_In", "Ring"], "sita": ["Garland", "Sit_Lay", "Sit_Eat"], "tara": ["Hand", "Uncover", "Veena"],
-	"sugriva": ["Unwrap", "Strap", "Tear", "Haul", "Scratch", "Measure", "Loll"], "shuka": ["Palm", "Bench_Palm", "Clap_Once"], "angada": ["Cup", "Kneel_Lay", "Palm", "Weigh", "Stroke", "Measure", "Scratch", "Haul", "Shake", "Open_Hand", "Mace_Up", "Unwrap", "Hand"],
+	"rama": ["Spear", "Fasten", "Garland", "Shoulders", "Step_In", "Ring"], "sita": ["Garland", "Sit_Lay", "Sit_Eat"], "tara": ["Hand", "Uncover", "Veena"],
+	"sugriva": ["Unwrap", "Strap", "Tear", "Haul", "Scratch", "Measure", "Loll"], "shuka": ["Palm", "Bench_Palm", "Clap_Once"], "angada": ["Mask", "Kneel_Set", "Cup", "Kneel_Lay", "Palm", "Weigh", "Stroke", "Measure", "Scratch", "Haul", "Shake", "Open_Hand", "Mace_Up", "Unwrap", "Hand"],
 	"hanuman": ["Knees_Brow", "Haul"], "jambavan": ["Doze"], "laghu": ["Tip_Back", "Knot"], "laghu_lame": ["Tip_Back"], "lakshmana": ["Shoulders"],
 }
 
@@ -126,6 +128,31 @@ static func of(who: String, stand: Dictionary, all_do: Dictionary, how := {}) ->
 		var brow := _o(on, {"cr": [0, 9, 0], "look": [0, 24, 0], "rh": [-0.045, 0.035, 0.27], "lh": [0.045, 0.035, 0.27], "ra": [0.35, 0.9, 0.0, 0.2, 0.0, -1.0, 1], "la": [-0.35, 0.9, 0.0, -0.2, 0.0, -1.0, 1], "op": [0.65, 0.65], "re": [-1.0, -0.8, 0.0], "le": [1.0, -0.8, 0.0]})
 		c["Knees_Brow"] = {"then": "Knees_Brow_Stay", "at": [[0.0, on], [1.6 * s, brow]]}
 		c["Knees_Brow_Stay"] = SliceShared._loop(brow, 6.0)
+	if all_do.has("Knees_Hold"):
+		# ---- the spear: his right hand over the left on the shaft, his back does the work
+		var up_: Dictionary = SliceShared._o(all_do["Knees_Hold"].at[0][1], {"free": [0.0], "op": [0.0, 0.0], "on": [1.0, -0.26]})
+		var grips := _o(up_, {"cr": [0, 12, 0], "hr": [0, 8, 0], "look": [0, 24, 0], "rh": [-0.02, -0.10, 0.46], "rw": [0.0, 1.0, 0.04], "re": [-1.0, -0.3, 0.0], "le": [1.0, -0.3, 0.0]})
+		var out_ := _o(up_, {"cr": [0, -4, 0], "hr": [0, 0, 0], "look": [0, 14, 0], "rh": [-0.04, 0.08, 0.44], "rw": [0.0, 1.0, 0.04], "re": [-1.0, 0.0, 0.0], "le": [1.0, 0.0, 0.0]})
+		var across := _o(up_, {"cr": [0, 6, 0], "look": [0, 20, 0], "rh": [-0.24, -0.16, 0.40], "rw": [1.0, 0.0, 0.0], "on": [1.0, 0.48], "re": [-0.9, -0.5, 0.0], "le": [0.9, -0.5, 0.0]})
+		var apart := _o(up_, {"cr": [0, 10, 0], "hr": [0, 4, 0], "look": [0, 24, 0], "rh": [-0.32, -0.26, 0.34], "rw": [0.75, -0.6, 0.2], "on": [0.0, 0.0], "lh": [0.32, -0.26, 0.34], "lw": [0.75, 0.6, -0.2, 1.0, 1.0], "re": [-1.0, 0.2, 0.0], "le": [1.0, 0.2, 0.0]})
+		c["Spear_Grip"] = SliceShared._loop(grips, 5.0)
+		c["Spear_Draw"] = {"then": "Spear_Hold", "at": [[0.0, grips], [0.7, _o(grips, {"cr": [0, 15, 0], "rh": [-0.02, -0.12, 0.46]})], [2.0, _o(out_, {"rh": [-0.03, 0.0, 0.45]})], [2.6, out_], [3.8, across]]}
+		c["Spear_Hold"] = SliceShared._loop(across, 5.0)
+		c["Spear_Break"] = {"then": "Spear_Apart", "at": [[0.0, across], [0.5, _o(across, {"rh": [-0.24, -0.06, 0.38], "cr": [0, 0, 0]})], [0.72, apart], [1.6, apart]]}
+		c["Spear_Apart"] = SliceShared._loop(apart, 5.0)
+	# ---- a mask is taken from somebody's face
+	var on_it := {"cr": [0, 0, 0], "look": [0, 0, 0], "rh": [-0.17, 0.17, 0.52], "lh": [0.17, 0.17, 0.52], "ra": [0.1, 0.4, 1.0, 0.95, 0.0, 0.0, 1], "la": [-0.1, 0.4, 1.0, -0.95, 0.0, 0.0, 1], "op": [0.4, 0.4], "re": [-0.9, -0.7, -0.1], "le": [0.9, -0.7, -0.1]}
+	var keeps := _o(on_it, {"cr": [0, 7, 0], "look": [0, 26, 0], "rh": [-0.17, -0.22, 0.38], "lh": [0.17, -0.22, 0.38], "ra": [0.1, 0.1, 1.0, 0.9, 0.3, 0.0, 1], "la": [-0.1, 0.1, 1.0, -0.9, 0.3, 0.0, 1]})
+	c["Mask_Take"] = {"then": "Mask_On", "at": [[0.0, rest], [1.1, _o(rest, _o(on_it, {"rh": [-0.24, 0.02, 0.40], "lh": [0.24, 0.02, 0.40]}))], [2.0, _o(rest, on_it)]]}
+	c["Mask_On"] = SliceShared._loop(_o(rest, on_it), 5.0)
+	c["Mask_Off"] = {"then": "Mask_Hold", "at": [[0.0, _o(rest, on_it)], [0.8, _o(rest, _o(on_it, {"rh": [-0.17, 0.20, 0.44], "lh": [0.17, 0.20, 0.44]}))], [2.6, _o(rest, keeps)]]}
+	c["Mask_Hold"] = SliceShared._loop(_o(rest, keeps), 6.0)
+	if all_do.has("Kneel"):
+		var down: Dictionary = all_do["Kneel"].at[0][1]
+		var has_ := _o(down, _o(keeps, {"rh": [-0.16, -0.28, 0.36], "lh": [0.16, -0.28, 0.36]}))
+		var sets := _o(has_, {"hr": [0, 24, 0], "cr": [0, 24, 0], "look": [0, 30, 0], "rh": [-0.16, -0.34, 0.50], "lh": [0.16, -0.34, 0.50]})
+		c["Kneel_Keep"] = SliceShared._loop(has_, 5.0)
+		c["Kneel_Set"] = {"then": "Kneel", "at": [[0.0, has_], [1.6, sets], [2.2, _o(sets, {"op": [0.8, 0.8]})], [3.6, down]]}
 	# ---- what the gods ask of him
 	var fist := {"cr": [6, 1, 0], "look": [0, 9, 0], "rh": [-0.20, -0.16, 0.47], "ra": [0.05, 0.15, 1.0, 0.1, -1.0, 0.0, 1], "op": [0.0, rest.op[1]], "re": [-0.8, -0.8, -0.2]}
 	var open := _o(fist, {"rh": [-0.22, -0.13, 0.48], "ra": [-0.1, 0.1, 1.0, 0.1, 1.0, 0.0, 1], "op": [1.0, rest.op[1]], "look": [0, 4, 0]})

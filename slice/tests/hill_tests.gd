@@ -1,7 +1,7 @@
 class_name HillTests
 extends RefCounted
 ## part=hill level=rw_forbidden_hill: the burning pass, the gate tower, the altar and the Tree-Feller, as a player meets
-## them. EXTRA=only=fire|tower|altar|feller takes one of them.
+## them. EXTRA=only=curse|fire|tower|altar|feller takes one of them.
 
 var t
 var lv: SliceLevel
@@ -15,7 +15,7 @@ static func run(tests, level: SliceLevel) -> void:
 	me.h = level.hero
 	me.h.max_hp = 9999.0
 	me.h.hp = 9999.0
-	var only := "fire tower altar feller"
+	var only := "curse fire tower altar feller"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("only="):
 			only = a.substr(5)
@@ -23,7 +23,7 @@ static func run(tests, level: SliceLevel) -> void:
 		if d.group != "pass" or not "fire" in only:
 			d.queue_free()
 			level.demons.erase(d)
-	for q in ["fire", "tower", "altar", "feller"]:
+	for q in ["curse", "fire", "tower", "altar", "feller"]:
 		if q in only:
 			await me.call("_" + q)
 
@@ -153,6 +153,22 @@ func _altar() -> void:
 func _sit(tree: Dictionary) -> void:
 	h.mover.place(tree.perch.top)
 	h.mover._sit(tree.perch)
+
+
+func _curse() -> void:
+	var c := _x("curse")
+	_sit(_x("camp_trees").trees[0])
+	await t._frames(10)
+	_put(lv.ground([33, 70]) + Vector3(0, 0.1, 0))
+	await t._frames(60)
+	t._check(c.stone > 0.5 and h.mover.heavy == 0.0, "stone begins to creep (%.1f s)" % c.stone)
+	await _until(4.0, func(): return h.mover.heavy > 0.3)
+	t._check(c._seen > 0.8 and h.mover.heavy > 0.3, "it shows on him (%.1f m) and he is slow" % c._seen)
+	h.parry.met.emit(null, true)
+	await t._frames(3)
+	t._check(c.stone < 0.2 and h.mover.heavy == 0.0, "a clean parry shakes it off")
+	await _until(8.0, func(): return h.mover.pos.distance_to(lv.ground([33, 70])) > 3.0)
+	t._check(h.mover.pos.distance_to(lv.ground([33, 70])) > 3.0, "wholly stone, he wakes where he was last safe")
 
 
 func _feller() -> void:

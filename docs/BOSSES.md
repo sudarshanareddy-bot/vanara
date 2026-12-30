@@ -8,6 +8,7 @@ Rule: each boss asks ONE question that no other boss asks, and a power chapter's
 | Choosing moves, swings, parry, openings, stages, falls | `slice/boss/boss.gd` |
 | Volley, hurl, quake, lanes, copies, pull, summon, guard, looks | `slice/boss/lord.gd` (heading lists them) |
 | Moves with a question: uproot, seize, ride, gallop, stance, spikes, unseen, hew, yields | `slice/boss/arts.gd` (heading lists them), `script="arts"` |
+| The Ten-Faced Guard: shield, pools, smoke, flames, thorns, weight, and the tenth face that no blow ends | `slice/boss/ten.gd` (heading lists what a stage may say); a guard's `wants` tells the robot which gift helps; a stage with `hush` begins without a roar |
 | Giants that are climbed | `slice/boss/giant.gd` (Kumbhakarna), `beast.gd` (Makara) |
 | Marks on the ground | `slice/boss/mark.gd`: `_mark("ring" / "fan" / "lane", at, yaw, {"far", "arc", "wide"})` |
 
@@ -34,3 +35,4 @@ Rule: each boss asks ONE question that no other boss asks, and a power chapter's
 
 ## Checking
 `tools/check.sh arts boss` (one art: `EXTRA=only=pits tools/check.sh arts`). Fairness: `--slice-boss scene=fair level=<id> skill=usual seeds=1-3 every=9999 quick` headless. Film: `--slice-boss level=<id> scene=moves only=<move> quick every=2`.
+The Ten-Faced Guard: `EXTRA="--blocky old-world only=ten" tools/check.sh arts`; film `--slice-boss level=rw_last_2 scene=ten_faces only=4,10 every=12 size=480x270 quick [close]`, pictures in shots/moves/face_<n>.

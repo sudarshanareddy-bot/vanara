@@ -58,6 +58,7 @@ var heal_left := 0.0
 var invuln := 0.0
 var power_cd := 0.0
 var input_enabled := true
+var laden := false ## both arms are full (extras/carry_home.gd): he walks, and does nothing else
 var flying := false ## wings carry him: tasks/flight.gd reads the buttons
 var mounted := false ## somebody else moves him: standing firm, climbing a giant
 var mace_head: MeshInstance3D
@@ -467,7 +468,7 @@ func tick(dt: float) -> void:
 		if gather.is_empty() and (move.length() > 0.4 or attacking() or dodge_t > 0.0):
 			PolyStance.rise(skel)
 		move = Vector3.ZERO
-	var want: Vector3 = move * SPEED * float(me.speed) * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace()
+	var want: Vector3 = move * SPEED * (1.0 - mover.heavy) * float(me.speed) * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace()
 	if dodge_t > 0.0:
 		dodge_t -= dt
 		want = dodge_dir * (14.0 * maxf(dodge_t, 0.0) / 0.45 + 5.0)
@@ -519,6 +520,8 @@ func tick(dt: float) -> void:
 
 
 func _buttons(move: Vector3, dt: float) -> void:
+	if laden:
+		return
 	SliceKeys.low = crouching
 	SliceKeys.idle["s_trap"] = level.bag.traps().is_empty()
 	SliceKeys.aloft = mover.state in ["hang", "limb", "air"] or mover.grounded() and mover.floor_kind in ["limb", "perch"]

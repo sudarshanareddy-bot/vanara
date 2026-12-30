@@ -566,6 +566,8 @@ func struck(h: SliceHero, c: Dictionary) -> void:
 		var to := best.position - twin.position
 		(twin as SliceVanara).facing = atan2(to.x, to.z)
 		_blow(best, float(c.dmg) * 0.7, twin.position, float(c.power), "", float(c.get("poise", 5.0)))
+		if twin == null or not is_instance_valid(best): # his blow has ended what the twin was lent for
+			return
 		if absf(angle_difference(atan2(h.position.x - best.position.x, h.position.z - best.position.z), atan2(-to.x, -to.z))) > 2.0:
 			_blow(best, float(c.dmg) * 0.5, twin.position, 1.0) # from both sides at once
 
@@ -732,6 +734,7 @@ func _use_vishvakarma(h: SliceHero, dir: Vector3) -> float:
 func _unmake(m: Dictionary) -> void:
 	_made.erase(m)
 	lv.world.boxes.erase(m.box)
+	lv.world.raised.erase(m.box)
 	if is_instance_valid(m.node):
 		SliceFx.burst(lv, m.node.position, "water" if m.leaf else "dust", Vector3.UP, 0.6)
 		m.node.queue_free()
