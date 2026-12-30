@@ -48,7 +48,7 @@ func _look() -> void:
 	if black and not _shut:
 		_blacks.append("%.1f s%s%s" % [_time, " after a talk" if lv.story._shut >= 0.0 or lv.story._k > 0.0 else " shot" if lv._shot_way > 0 else " area %d" % lv.views.list.find(lv.views.now), " (the robot was set down)" if _put > 0.0 else ""])
 	_shut = black
-	if not skip and lv._shot_k <= 0.0 and not lv.arena.up():
+	if not skip and lv._shot_k <= 0.0 and lv.story._k < 0.5 and not lv.arena.up():
 		var see := lv.cam.global_transform.affine_inverse() * (at + Vector3.UP)
 		var tall := -see.z * tan(deg_to_rad(lv.cam.fov) * 0.5)
 		if see.z > 0.0 or absf(see.y) > tall or absf(see.x) > tall * 16.0 / 9.0:

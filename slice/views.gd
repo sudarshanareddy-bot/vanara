@@ -395,20 +395,25 @@ func lean(cam: Camera3D, dt: float) -> void:
 	cam.global_transform = _stand(_between(usual, _orb, k))
 	cam.global_position += lv._kick * k * 0.5
 	cam.fov = lerpf(40.0, FOV, k)
-	_keep(cam)
+	var most := KEEP # on the way out of a court or onto the road he comes to the middle again soon: he must see where he runs
+	if now.is_empty():
+		most = lerpf(0.15, KEEP, k)
+	elif now.follow and _fly < 1.0:
+		most = lerpf(KEEP, 0.15, smoothstep(0.0, 1.0, _fly))
+	_keep(cam, most)
 	cam.near = lerpf(0.5, _near, smoothstep(0.8, 1.0, _k)) # both ways: a cut-away wall must not flash back
 	RenderingServer.global_shader_parameter_set("hero_room", 1.9)
 
 
 ## The picture never leaves him behind, whether it flies or an area still holds it: it slides along with him, without turning, so that he stays
 ## inside its middle part.
-func _keep(cam: Camera3D) -> void:
+func _keep(cam: Camera3D, most := KEEP) -> void:
 	var p := cam.global_transform.affine_inverse() * (lv.hero.global_position + Vector3.UP)
 	if p.z > -1.0:
 		return
 	var tall := -p.z * tan(deg_to_rad(cam.fov) * 0.5)
 	var wide := tall * 16.0 / 9.0
-	cam.global_position += cam.global_basis.x * (p.x - clampf(p.x, -wide * KEEP, wide * KEEP)) + cam.global_basis.y * (p.y - clampf(p.y, -tall * KEEP, tall * KEEP))
+	cam.global_position += cam.global_basis.x * (p.x - clampf(p.x, -wide * most, wide * most)) + cam.global_basis.y * (p.y - clampf(p.y, -tall * most * 0.8, tall * most))
 	cam.global_position.y = maxf(cam.global_position.y, lv.height_at(cam.global_position.x, cam.global_position.z) + 1.5)
 
 
