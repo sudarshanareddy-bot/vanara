@@ -2,6 +2,17 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: trees, camera areas, his movement
+Reddy: jump straight onto a tree and from perch to perch like Monkey King; no flicker at a camera border; no climbing while the camera is switched; trees must not look goofy; animations need care.
+- TREES (`world.gd` Perch, `mover.gd` "vault", `canopy.gd`): one jump at a tree puts him on its top, the next jump on the marked tree (12 m). Climbing up trunks is gone; cliffs and ruins stay climbable. [Hang] hangs him by the tail under the crown and brings him back up, an attack dives, a dodge drops him.
+- The marker is a pale, see-through lotus. The crown bends under his weight, its leaves stay whole under him; none fill the screen when he swings back up.
+- CAMERA AREAS (`views.gd`): the border has a width, so standing on it changes nothing; the camera flies as one movement; keys keep their meaning until let go. Inside an area he climbs no walls; ledges and perches still work.
+- MOVEMENT (`anim/blows.gd`): new run with the mace, sling and bow, a stop with weight, a somersault for the second jump, he leans into bends.
+- "Valmiki's Ramayana" wherever the epic is meant.
+- My choices: distances (5 m from the ground, 12 m between trees), [Hang] for the tail.
+- Checks: `tools/check.sh moves1 moves2 views`. Films: `--slice-moves scene=perch|ways -- --blocky old-world`.
+- Fail the same way before this round, not mended: checks ui (10 lines), tasks, scene, beasts, doors; the robot cannot finish c1_12_spy, blocky_kishkindha, c2_27, c2_195 (its own check passes), c3_37 and c5_86, nor c5_85 without the polygon people.
+
 ## Not in a build yet, 30 December: the parry, and difficulty
 Reddy: a parry with the satisfaction of Sekiro's but easy to time, chained attacks, and a difficulty setting.
 - PARRY (`slice/parry.gd`): Z or the side mouse button, LB on the controller. A rakshasa's weapon flashes white; any press from the flash until the blow lands turns it aside. Pressed close to the blow it is a clean one: he sinks on one knee and can be finished at once with [Interact]. After any parry the next light blow hits 1.7 times as hard and carries the combo on; the heavy one throws him into the air.
