@@ -142,6 +142,8 @@ func _quick_spot(h: SliceHero) -> Vector3:
 
 
 func buttons(h: SliceHero, dt: float) -> void:
+	if lv.extras.any(func(x: SliceExtra) -> bool: return x.own_power(h, dt)):
+		return
 	if have.is_empty():
 		return
 	if SliceKeys.pad:

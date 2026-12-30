@@ -50,6 +50,24 @@ func struck(_h: SliceHero, _c: Dictionary) -> void:
 	pass
 
 
+## Is the button for the god's power this extra's own just now? Then it answers the press here and says true.
+func own_power(_h: SliceHero, _dt: float) -> bool:
+	return false
+
+
+## Is the rock he stands before too smooth to climb? Only ledges and perches hold him then (mover.tied).
+func slick(_p: Vector3) -> bool:
+	return false
+
+
+## The other mechanic of this level with that file name, or null.
+func other(what: String) -> SliceExtra:
+	for x: SliceExtra in lv.extras:
+		if x.d.do == what:
+			return x
+	return null
+
+
 ## He fell and woke at a lamp: what is done stays done, the rest starts anew.
 func again() -> void:
 	pass

@@ -338,7 +338,7 @@ func tick(dt: float) -> void:
 		level.tip = ""
 		return
 	_sneak(dt)
-	mover.tied = not level.views.now.is_empty()
+	mover.tied = not level.views.now.is_empty() or level.extras.any(func(x: SliceExtra) -> bool: return x.slick(position))
 	var screen := _stick()
 	# camera looks along +X+Z diagonal (yaw 45 degrees)
 	var move: Vector3 = level.views.way(screen)

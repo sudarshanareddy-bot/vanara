@@ -104,6 +104,9 @@ func _ready() -> void:
 		await MountainTests.run(self, lv)
 		_done()
 		return
+	if "part=golden" in only: # chapter 6, the small sun: level=test_small_sun and the levels rw_c2_25 to rw_c2_27
+		await load("res://slice/tests/golden_tests.gd").new().run(self, lv)
+		return
 	if "part=pieces" in only:
 		await load("res://slice/tests/pieces_tests.gd").new().run(self, lv)
 		return
