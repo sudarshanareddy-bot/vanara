@@ -141,8 +141,8 @@ s.save()
 N9 = lambda i: ((i - 4.5) * 2.7, 12.0 + 0.10 * (i - 4.5) ** 2)
 s = Stage("ch10_nine_fathers", "Chapter 10, 'Nine fathers'. The field behind Rama's chariot, flat for 16 m towards +z, from where the guards come.", {
     "angada": (None, 0, 0, (0, 30), {"holds": "mace"}), "lines": ("thing:nine_lines", -0.10, 0.12, (-0.10, 40), {"hidden": True}),
-    **{"g%d" % i: ("general", N9(i)[0], 24.0, (N9(i)[0], 0), {"who": "r_ten", "mask": i, "size": 1.35, "holds": "khadga"}) for i in range(10)},
-    "one": ("general", 0, 11.0, (0, 0), {"who": "r_ten", "mask": -1, "size": 1.6, "holds": "khadga", "hidden": True})})
+    **{"g%d" % i: ("general", N9(i)[0], 24.0, (N9(i)[0], 0), {"who": "r_ten", "mask": i, "size": 0.86, "holds": "khadga"}) for i in range(10)},
+    "one": ("general", 0, 11.0, (0, 0), {"who": "r_ten", "mask": -1, "holds": "khadga", "hidden": True})})
 for i in range(10):
     s.h["g%d" % i] = 3.0
 haze = lambda ts: [[t, "dust", [x, 0.6, z], 3.0] for t, x, z in ts]

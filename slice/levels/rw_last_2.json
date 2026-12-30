@@ -536,26 +536,17 @@
 			"cast": {
 				"angada": {"look": "runner", "at": [0.0, 0.0], "face": [0.0, 30.0], "holds": "mace"},
 				"lines": {"look": "thing:nine_lines", "at": [-0.1, 0.12], "face": [-0.1, 40.0], "hidden": true},
-				"g0": {"look": "general", "at": [-12.15, 24.0], "face": [-12.15, 0.0], "who": "r_ten", "mask": 0, "size": 1.35, "holds": "khadga"},
-				"g1": {"look": "general", "at": [-9.45, 24.0], "face": [-9.45, 0.0], "who": "r_ten", "mask": 1, "size": 1.35, "holds": "khadga"},
-				"g2": {"look": "general", "at": [-6.75, 24.0], "face": [-6.75, 0.0], "who": "r_ten", "mask": 2, "size": 1.35, "holds": "khadga"},
-				"g3": {"look": "general", "at": [-4.05, 24.0], "face": [-4.05, 0.0], "who": "r_ten", "mask": 3, "size": 1.35, "holds": "khadga"},
-				"g4": {"look": "general", "at": [-1.35, 24.0], "face": [-1.35, 0.0], "who": "r_ten", "mask": 4, "size": 1.35, "holds": "khadga"},
-				"g5": {"look": "general", "at": [1.35, 24.0], "face": [1.35, 0.0], "who": "r_ten", "mask": 5, "size": 1.35, "holds": "khadga"},
-				"g6": {"look": "general", "at": [4.05, 24.0], "face": [4.05, 0.0], "who": "r_ten", "mask": 6, "size": 1.35, "holds": "khadga"},
-				"g7": {"look": "general", "at": [6.75, 24.0], "face": [6.75, 0.0], "who": "r_ten", "mask": 7, "size": 1.35, "holds": "khadga"},
-				"g8": {"look": "general", "at": [9.45, 24.0], "face": [9.45, 0.0], "who": "r_ten", "mask": 8, "size": 1.35, "holds": "khadga"},
-				"g9": {"look": "general", "at": [12.15, 24.0], "face": [12.15, 0.0], "who": "r_ten", "mask": 9, "size": 1.35, "holds": "khadga"},
-				"one": {
-					"look": "general",
-					"at": [0.0, 11.0],
-					"face": [0.0, 0.0],
-					"who": "r_ten",
-					"mask": -1,
-					"size": 1.6,
-					"holds": "khadga",
-					"hidden": true
-				}
+				"g0": {"look": "general", "at": [-12.15, 24.0], "face": [-12.15, 0.0], "who": "r_ten", "mask": 0, "size": 0.86, "holds": "khadga"},
+				"g1": {"look": "general", "at": [-9.45, 24.0], "face": [-9.45, 0.0], "who": "r_ten", "mask": 1, "size": 0.86, "holds": "khadga"},
+				"g2": {"look": "general", "at": [-6.75, 24.0], "face": [-6.75, 0.0], "who": "r_ten", "mask": 2, "size": 0.86, "holds": "khadga"},
+				"g3": {"look": "general", "at": [-4.05, 24.0], "face": [-4.05, 0.0], "who": "r_ten", "mask": 3, "size": 0.86, "holds": "khadga"},
+				"g4": {"look": "general", "at": [-1.35, 24.0], "face": [-1.35, 0.0], "who": "r_ten", "mask": 4, "size": 0.86, "holds": "khadga"},
+				"g5": {"look": "general", "at": [1.35, 24.0], "face": [1.35, 0.0], "who": "r_ten", "mask": 5, "size": 0.86, "holds": "khadga"},
+				"g6": {"look": "general", "at": [4.05, 24.0], "face": [4.05, 0.0], "who": "r_ten", "mask": 6, "size": 0.86, "holds": "khadga"},
+				"g7": {"look": "general", "at": [6.75, 24.0], "face": [6.75, 0.0], "who": "r_ten", "mask": 7, "size": 0.86, "holds": "khadga"},
+				"g8": {"look": "general", "at": [9.45, 24.0], "face": [9.45, 0.0], "who": "r_ten", "mask": 8, "size": 0.86, "holds": "khadga"},
+				"g9": {"look": "general", "at": [12.15, 24.0], "face": [12.15, 0.0], "who": "r_ten", "mask": 9, "size": 0.86, "holds": "khadga"},
+				"one": {"look": "general", "at": [0.0, 11.0], "face": [0.0, 0.0], "who": "r_ten", "mask": -1, "holds": "khadga", "hidden": true}
 			},
 			"shots": [
 				{
