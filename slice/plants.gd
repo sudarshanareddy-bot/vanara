@@ -122,7 +122,7 @@ func _may_grow(x: float, z: float) -> bool:
 	for f in _free:
 		if absf(f.x - x) < f.z and absf(f.y - z) < f.z and Vector2(f.x - x, f.y - z).length() < f.z:
 			return false
-	return not lv.missions.any(func(m): return m.keeps_clear(x, z))
+	return not lv.missions.any(func(m): return m.keeps_clear(x, z)) and not lv.extras.any(func(q): return q.keeps_clear(x, z))
 
 
 ## Lets it all grow. Each square has a luck of its own, so that painting in one place changes nothing in another.

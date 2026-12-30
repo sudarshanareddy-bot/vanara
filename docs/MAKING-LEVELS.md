@@ -262,6 +262,20 @@ key beside `kind`. Good traps: show one openly before you hide one; leave a way
 round; put one where guards walk, so that a player who looks can use it; give him
 stones nearby. Never one where he wakes, or in the middle of a talk.
 
+### Mountains (`mounts`, `climbs`)
+`mounts`: `{"at": [x, z], "to": [x, z] (a ridge; leave out for a single peak), "wide": metres from the middle to the foot, "high": up to about 60, "flat": radius of the top, "step": height of one terrace (0 = a smooth slope), "rough"}`.
+`climbs`: ways cut into it, `{"way": [[x, z, height, half width], ...], "bank": 2.5}`. On a climb the ground has exactly the height written there, counted from the plain. Beside it the mountain is what it is: a cliff above him, a drop below.
+- Draw the same way as `trail` too, so that the path is seen and nothing grows on it. Keep it flatter than 0.9 m up per metre; about 0.4 feels good.
+- He can climb any face he can reach. A step of 5 to 7 m is a cliff for rakshasas and a shortcut for him. If a shortcut must not exist, it needs a reason in the level (see "Gates").
+- The usual camera looks towards +x +z. A way that climbs in that direction shows the mountain; one that leads back down hides him behind the rock, and the camera then rises steeply. Let long ways lead up the picture.
+- From the usual camera nobody sees a mountain. Give the first sight of it a camera area with `"look": "behind"`.
+- Check: `tools/check.sh mountain:<level id>` (heights, slope, a way for rakshasas to the top). Pictures: `godot --rendering-driver vulkan -- --slice-look level=<id> "at=0,0;20,44" cam=usual,low,far` saves to shots/look. Example: slice/levels/test_mountain.json.
+
+### Mechanics of one level (`extras`)
+What only one level needs goes into its own file `slice/extras/<name>.gd`, which begins with `extends SliceExtra`; nobody edits level.gd for it. The level names it: `"extras": [{"do": "<name>", "id": "...", "at": [x, z], "opens": ["gate_1"], ...}]`, and all its lines are in `d`.
+Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant()` and `keeps_clear(x, z)` (before the jungle grows), `begin()` (build), `tick(dt)`, `gifted(what, from, dir, reach)` (a god's power was used), `struck(hero, move)`, `again()` (he woke at a lamp), `memory()` and `recall()` (the save).
+`finish()` says its part is done: what it `opens` hears of it (gates, doors, a step `solve` with that id), and `"extra:<id>"` is a fact for any `when`. Examples: slice/extras/stone_feet.gd.
+
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the
 usual values: `FIRST` in `slice/pieces.gd`.

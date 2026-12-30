@@ -153,6 +153,8 @@ func _init(of: SlicePlan) -> void:
 	SliceShape.lay(self)
 	SliceLines.lay(self)
 	SliceShape.soften(self)
+	for x in plan.extras:
+		x.shape(self)
 	for f in feet:
 		_level_off(f)
 	for p in plan.ponds:

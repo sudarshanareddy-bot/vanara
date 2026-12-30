@@ -15,6 +15,21 @@ func first() -> Dictionary:
 	return {}
 
 
+## Before the land is finished: change w.heights here (index: (z - w.z0) * (w.wide + 1) + x - w.x0). lv has nothing yet.
+func shape(_w: SliceWorld) -> void:
+	pass
+
+
+## Before the jungle is scattered, so that it grows round this: lv._grow for trees, as in tasks/task.gd plant().
+func plant() -> void:
+	pass
+
+
+## Open ground: only grass and low plants grow here.
+func keeps_clear(_x: float, _z: float) -> bool:
+	return false
+
+
 ## Everything is there, Angada too. Build it here; lv.world.add_box, add_limb and add_perch make it solid.
 func begin() -> void:
 	pass
@@ -25,9 +40,35 @@ func tick(_dt: float) -> void:
 	pass
 
 
-## He was set back to a lamp or the level goes on from a save: what is done stays done, the rest starts anew.
+## One of the gods' powers was used: its name, from where, which way, how far it reaches (as for steps, task.gd).
+func gifted(_what: String, _from: Vector3, _dir: Vector3, _reach: float) -> void:
+	pass
+
+
+## A blow of his has landed: c is the move (moveset.gd), as for steps.
+func struck(_h: SliceHero, _c: Dictionary) -> void:
+	pass
+
+
+## He fell and woke at a lamp: what is done stays done, the rest starts anew.
 func again() -> void:
 	pass
+
+
+## What is written into the save, and what comes back from it.
+func memory() -> Dictionary:
+	return {"on": on}
+
+
+func recall(m: Dictionary) -> void:
+	on = m.get("on", false)
+
+
+## Its part is done: gates and "solve" steps that it "opens" hear of it, and "extra:<id>" is true in any "when".
+func finish() -> void:
+	if not on:
+		on = true
+		lv.progress.want()
 
 
 ## Where the sign over the goal hovers while something still waits for this.
@@ -35,13 +76,12 @@ func sign_at() -> Vector3:
 	return global_position
 
 
-static func make(level: SliceLevel, q: Dictionary) -> SliceExtra:
+static func make(q: Dictionary) -> SliceExtra:
 	var path := "res://slice/extras/%s.gd" % q.get("do", "")
 	if not ResourceLoader.exists(path):
 		push_error("No extra called '%s' in slice/extras" % q.get("do", ""))
 		return null
 	var x: SliceExtra = load(path).new()
-	x.lv = level
 	x.d = SlicePlan.filled(q, SlicePlan.filled(x.first(), {"id": "", "at": [0, 0], "opens": []}))
 	x.id = x.d.id
 	x.name = "Extra_%s_%s" % [q.do, x.id]

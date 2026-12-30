@@ -109,6 +109,9 @@ func go_on() -> void:
 	for m in lv.missions:
 		if r.missions.get(m.id) is Dictionary:
 			m.recall(r.missions[m.id])
+	for x in lv.extras:
+		if x.id != "" and r.missions.get("extra:" + x.id) is Dictionary:
+			x.recall(r.missions["extra:" + x.id])
 	lv.traps.recall(r.traps)
 	lv.story.begin(r.story)
 	for g in lv.plan.camps:
@@ -197,6 +200,9 @@ func save(show := false) -> void:
 	r.missions = {}
 	for m in lv.missions:
 		r.missions[m.id] = m.memory()
+	for x in lv.extras:
+		if x.id != "":
+			r.missions["extra:" + x.id] = x.memory()
 	r.traps = lv.traps.memory()
 	r.weapon = h.weapon if h.weapon in SliceMoves.ORDER else "gada"
 	r.bhakti = h.bhakti

@@ -48,6 +48,7 @@ var boss := {} ## empty when nobody waits at the end
 var boss_at := Vector3.ZERO
 var ring := 0.0
 var groves: Array = [] ## {below, trees: [[kind, chance summed up]]}
+var extras: Array = [] ## the mechanics only this level has (extra.gd), once level.gd has made them
 var realm := {} ## what kind of land it is (realm.gd)
 var trouble := "" ## why it could not be read, in plain words
 
