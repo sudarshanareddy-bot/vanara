@@ -341,7 +341,7 @@ func _tenth(dt: float) -> void:
 			level.hud.prompt("Go to him")
 			_stops_short(dt)
 			if _fists >= 2 and _fist_t < 0.0 and h.position.distance_to(position) < 2.9:
-				_gone()
+				_goes_out()
 
 
 func _next_part(p: String) -> void:
@@ -372,19 +372,19 @@ func _lay_down() -> void:
 
 
 ## A blow falls on gold, and there is one more of him. Four at the most.
-func _more() -> void:
+func _one_more() -> void:
 	_struck_gold += 1
 	level.audio.play_at("bell", position, 2.0, 0.8 + 0.1 * (_struck_gold % 3))
 	SliceBits.of(level).star(position + forward() * 0.8 + Vector3(0, tall() * 0.5, 0), 1.0, Color(2.8, 2.0, 0.7), 0.16)
 	if _twins.size() < 3 and _part_ == "waits" and (_struck_gold == 1 or _struck_gold % 3 == 0):
 		var n := _twins.size()
-		var side := forward().cross(Vector3.UP) * [1.0, -1.0, 2.0][n] * tall() * 0.62
+		var side: Vector3 = forward().cross(Vector3.UP) * [1.0, -1.0, 2.0][n] * tall() * 0.62
 		var v := SliceVanara.new()
 		level.add_child(v)
 		v.set_meta("who", "vali")
 		v.setup("king")
 		v.scale = Vector3.ONE * tall() / 2.2
-		var p := position + side
+		var p: Vector3 = position + side
 		v.position = Vector3(p.x, level.height_at(p.x, p.z), p.z)
 		v.facing = facing
 		v.rotation.y = facing
@@ -419,7 +419,7 @@ func _stops_short(dt: float) -> void:
 
 
 ## What follows is a scene of its own (ch10_the_tenth_face): he lifts off the mask.
-func _gone() -> void:
+func _goes_out() -> void:
 	_next_part("gone")
 	_free_hands()
 	_vanish_for_good(0.0)
@@ -437,7 +437,7 @@ func _free_hands() -> void:
 func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 5.0) -> void:
 	if not dead and _stage().get("father", false):
 		if state != "turn":
-			_more()
+			_one_more()
 		return
 	super(amount, from, power, effect, wear)
 
