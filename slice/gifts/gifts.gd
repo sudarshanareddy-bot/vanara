@@ -732,6 +732,7 @@ func _use_vishvakarma(h: SliceHero, dir: Vector3) -> float:
 func _unmake(m: Dictionary) -> void:
 	_made.erase(m)
 	lv.world.boxes.erase(m.box)
+	lv.world.raised.erase(m.box)
 	if is_instance_valid(m.node):
 		SliceFx.burst(lv, m.node.position, "water" if m.leaf else "dust", Vector3.UP, 0.6)
 		m.node.queue_free()

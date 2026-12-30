@@ -11,7 +11,7 @@ extends SliceGifts
 
 const REACH := {"surya": 17.0, "indra": 15.0, "vayu": 10.0, "agni": 16.0, "ashvins": 12.0, "varuna": 12.0, "vishvakarma": 11.0, "ocean": 16.0}
 const HEIGHTS := [1.2, 2.4, 3.6] ## of a raised stone, in metres
-const STONES := 4
+const STONES := 4 ## where the level does not say how far he has grown
 const SUN_R := 4.5
 const FIRE_R := 2.8
 const WIND_ARC := 80.0
@@ -113,8 +113,19 @@ func _pad_buttons(h: SliceHero, dt: float) -> void:
 		if now() == "vishvakarma":
 			var step := int(Input.is_action_just_pressed("s_pick_up")) - int(Input.is_action_just_pressed("s_pick_down"))
 			if step != 0:
-				height = clampi(height + step, 0, HEIGHTS.size() - 1)
+				height = clampi(height + step, 0, stone_heights().size() - 1)
 				lv.audio.play("click", -10.0)
+			if can_wall(): # held attack: a wall grows out of the one stone; let go, and it stands
+				if Input.is_action_just_pressed("s_attack"):
+					_press = 0.0
+				if _press >= 0.0:
+					if Input.is_action_pressed("s_attack"):
+						pad.move(dt / maxf(Engine.time_scale, 0.01))
+						_hold_wall(dt)
+					else:
+						_press = -1.0
+						_pad_cast(h)
+					return
 		elif now() == "agni": # held attack: his own weapon burns
 			if Input.is_action_just_pressed("s_attack"):
 				_press = 0.0
@@ -195,7 +206,7 @@ func _aim_buttons(h: SliceHero, dt: float) -> void:
 		return stop_aim()
 	if now() == "vishvakarma":
 		if Input.is_action_just_pressed("s_prev"):
-			height = mini(height + 1, HEIGHTS.size() - 1)
+			height = mini(height + 1, stone_heights().size() - 1)
 			lv.audio.play("click", -10.0)
 		elif Input.is_action_just_pressed("s_next"):
 			height = maxi(height - 1, 0)
@@ -213,6 +224,15 @@ func _aim_buttons(h: SliceHero, dt: float) -> void:
 					stop_aim()
 					_kindle(h)
 		return
+	if now() == "vishvakarma" and can_wall(): # a click sets a stone, a held click a wall
+		if Input.is_action_just_pressed("s_attack"):
+			_press = 0.0
+		elif _press >= 0.0:
+			if Input.is_action_pressed("s_attack"):
+				_hold_wall(dt)
+			else:
+				_let_go(h)
+		return
 	if Input.is_action_just_pressed("s_attack"):
 		_let_go(h)
 
@@ -224,6 +244,7 @@ func _let_go(h: SliceHero) -> void:
 	if not aim.ok:
 		lv.audio.play("click", -16.0)
 		lv.hud.toast(why)
+		walling = false
 		return
 	_cast(h)
 	stop_aim()
@@ -901,32 +922,113 @@ func _cast_varuna(_h: SliceHero) -> bool:
 
 
 # ------------------------------------------------------------------ Vishvakarma: stone
+# He grows in three steps where the level's file says "grown": {"vishvakarma": n}. 1: one stone, and a new one takes the
+# old one away. 2: five. 3: the button held makes a wall, which counts as two of the five. Elsewhere: STONES, no wall.
+# "stone_heights" in the level's file: three other heights. A place can have its own rules for stones: stone_level(),
+# stone_spot() and stands_on() in extra.gd.
 const SIDE := 1.9
+const WALL := Vector3(5.7, 2.6, 1.1) ## of the third step: across his way, up, along it
+const WALL_COST := 2
+
+var walling := false ## the button is held: the next one is a wall
+var _take_back := {}
+var _going: Array = [] ## the stones that fall if he raises this one now: they shimmer while he aims
+
 
 func stones() -> Array:
 	return _made.filter(func(m): return not m.leaf)
 
 
+func stone_count() -> int:
+	return STONES if not lv.plan.d.grown.has("vishvakarma") else 1 if grown("vishvakarma") == 1 else 5
+
+
+func can_wall() -> bool:
+	return lv.plan.d.grown.has("vishvakarma") and grown("vishvakarma") >= 3
+
+
+func stone_heights() -> Array:
+	return lv.plan.d.stone_heights if lv.plan.d.stone_heights.size() == 3 else HEIGHTS
+
+
+## What the stones cost that stand, without those already falling.
+func stones_used() -> int:
+	return stones().reduce(func(n, m): return n + (0 if m.has("doom") else int(m.cost)), 0)
+
+
+## Somebody of the level stands on it: it stays.
+func stone_held(m: Dictionary) -> bool:
+	return lv.extras.any(func(x): return x.stands_on(m))
+
+
+## A stone or wall of his between two points? Then arrows, lances and threads of magic stop there.
+func stone_between(a: Vector3, b: Vector3) -> Dictionary:
+	for m in stones():
+		if m.box.crosses(a, b):
+			return m
+	return {}
+
+
+func _hold_wall(dt: float) -> void:
+	_press += dt / maxf(Engine.time_scale, 0.01)
+	if _press > 0.22 and not walling:
+		walling = true
+		lv.audio.play("click", -6.0, 0.7)
+		SliceKeys.feel("vishvakarma" if SliceKeys.FEEL.has("vishvakarma") else "wave")
+
+
 func _plan_vishvakarma(h: SliceHero) -> void:
 	aim.point(REACH.vishvakarma, 0.0)
 	var p := aim.spot
-	for m in stones(): # pointing at one of his own: a click takes it away
-		if Vector2(p.x, p.z).distance_to(m.box.c) < SIDE * 0.62:
-			aim.spot = Vector3(m.box.c.x, m.box.y1, m.box.c.y)
-			_take_back = m
-			return
 	_take_back = {}
+	_going = []
+	if not walling:
+		for m in stones(): # pointing at one of his own: a click takes it away
+			var q: Vector2 = m.box.local(p).abs()
+			if not m.has("doom") and q.x < m.box.h.x * 1.1 and q.y < m.box.h.y * 1.1:
+				aim.spot = Vector3(m.box.c.x, m.box.y1, m.box.c.y)
+				_take_back = m
+				if stone_held(m):
+					aim.ok = false
+					why = "Somebody is standing on it"
+				return
+	_yaw = atan2(aim.dir.x, aim.dir.z)
+	var own := {}
+	for x in lv.extras: # a place where stones fit in only one way: a broken road
+		own = x.stone_spot(p, walling)
+		if not own.is_empty():
+			break
 	var land := lv.height_at(p.x, p.z)
-	var on := aim.on_top(p).y
-	aim.spot.y = maxf(land, SliceCountry.WATER)
-	if on > aim.spot.y + 0.8:
-		aim.ok = false
-		why = "Something stands there"
-	elif absf(aim.spot.y - h.position.y) > 7.0:
+	if own.is_empty():
+		var on := aim.on_top(p).y
+		aim.spot.y = maxf(land, SliceCountry.WATER)
+		if on > aim.spot.y + 0.8:
+			aim.ok = false
+			why = "Something stands there"
+	else:
+		aim.spot = own.at
+		_yaw = own.yaw
+		if own.get("no", "") != "":
+			aim.ok = false
+			why = own.no
+	if aim.ok and absf(aim.spot.y - h.position.y) > 7.0:
 		aim.ok = false
 		why = "Too far up or down"
+	var spare := stone_count() - stones_used() - (WALL_COST if walling else 1)
+	for m in stones(): # the oldest make room
+		if spare >= 0:
+			break
+		if m.has("doom"):
+			continue
+		if stone_held(m):
+			if aim.ok:
+				aim.ok = false
+				why = "Somebody is still standing on your first stone"
+			break
+		_going.append(m)
+		spare += int(m.cost)
 
-var _take_back := {}
+var _yaw := 0.0 ## the way the next one looks
 
 
 func _show_vishvakarma(_h: SliceHero) -> void:
@@ -935,15 +1037,25 @@ func _show_vishvakarma(_h: SliceHero) -> void:
 		_ghost = _block(1.0, true)
 		lv.add_child(_ghost)
 	_ghost.visible = _take_back.is_empty()
-	var high: float = HEIGHTS[height]
+	var high: float = WALL.y if walling else stone_heights()[height]
 	_ghost.global_position = aim.spot
-	_ghost.rotation.y = atan2(aim.dir.x, aim.dir.z)
-	_ghost.scale = _ghost.scale.lerp(Vector3(1, high, 1), 0.35)
+	_ghost.rotation.y = _yaw
+	_ghost.scale = _ghost.scale.lerp(Vector3(WALL.x / SIDE, high, WALL.z / SIDE) if walling else Vector3(1, maxf(high, 0.06), 1), 0.35)
 	(_ghost.get_child(0) as MeshInstance3D).material_override.set_shader_parameter("col", col() if aim.ok else Color(0.5, 0.5, 0.52))
-	lv.tip = ("[s_attack]  Take it back" if not SliceKeys.pad else "Let go of [s_gift]:  take it back") if not _take_back.is_empty() else "%s  %s   (%d of %d stones)" % ["[wheel]" if not SliceKeys.pad else "[s_pick_up] [s_pick_down]", ["Low", "Middle", "High"][height], mini(stones().size(), STONES), STONES]
+	var click := "[s_attack]" if not SliceKeys.pad else "Let go of [s_gift]:"
+	if not _take_back.is_empty():
+		lv.tip = click + "  Take it back"
+	elif stone_count() == 1:
+		lv.tip = "%s  %s" % ["[wheel]" if not SliceKeys.pad else "[s_pick_up] [s_pick_down]", ["Low", "Middle", "High"][height]]
+	else:
+		lv.tip = "%s  %s   (%d of %d stones)" % ["[wheel]" if not SliceKeys.pad else "[s_pick_up] [s_pick_down]", "Wall" if walling else ["Low", "Middle", "High"][height], mini(stones_used(), stone_count()), stone_count()]
+		if can_wall() and not walling:
+			lv.tip += "    Hold [s_attack]  Wall"
 
 
 func _hide_ghost() -> void:
+	walling = false
+	_going = []
 	if is_instance_valid(_ghost):
 		_ghost.queue_free()
 	_ghost = null
@@ -998,27 +1110,31 @@ func _cast_vishvakarma(h: SliceHero) -> bool:
 		_crumble(_take_back)
 		return true
 	var p := aim.spot
-	var high: float = HEIGHTS[height]
+	var wall := walling
+	walling = false
+	var size := WALL if wall else Vector3(SIDE, stone_heights()[height], SIDE)
+	var high := size.y
 	var land := lv.height_at(p.x, p.z)
-	if p.y - land > 0.1: # it stands on the bed of the water
+	if p.y - land > 0.1: # it stands on the bed of the water, or on the ground of a gap
 		high += p.y - land
 		p.y = land
-	var all := stones().filter(func(m): return not m.has("doom"))
-	if all.size() >= STONES:
-		all[0].doom = 0.9
-		all[0].t = 5.0
-	var n := _block(high)
+	for m in _going:
+		m.doom = 0.9
+		m.t = 5.0
+	_going = []
+	var n := SliceWonder.stone_block(lv, high, size.x, size.z)
 	lv.add_child(n)
-	var yaw := atan2(aim.dir.x, aim.dir.z)
 	n.position = p - Vector3(0, high, 0)
-	n.rotation.y = yaw
-	var b := lv.world.add_box(Vector2(p.x, p.z), Vector2.ONE * SIDE * 0.5, yaw, p.y - 0.6, p.y + 0.02)
-	_made.append({"box": b, "node": n, "t": 99.0, "leaf": false, "low": p.y, "high": high, "age": 0.0})
-	SliceWonder.stone_rises(lv, p, SIDE, SIDE, yaw)
+	n.rotation.y = _yaw
+	var b := lv.world.add_box(Vector2(p.x, p.z), Vector2(size.x, size.z) * 0.5, _yaw, p.y - 0.6, p.y + 0.02)
+	lv.world.raised.append(b)
+	_made.append({"box": b, "node": n, "t": 99.0, "leaf": false, "low": p.y, "high": high, "age": 0.0, "wall": wall, "cost": WALL_COST if wall else 1})
+	SliceWonder.stone_rises(lv, p, size.x, size.z, _yaw)
 	lv.audio.play_at("slam", p, 0.0, 0.7)
 	lv.kick(0.3)
-	for d in _round(p, 1.2, 1.6):
-		_blow(d, 22.0, p + (h.position - p) * 0.1, 3.0, "launch", 30.0)
+	for d in _round(p, 2.4 if wall else 1.2, 1.6):
+		if absf(b.local(d.position).y) < size.z * 0.5 + 1.0:
+			_blow(d, 22.0, p + (h.position - p) * 0.1, 3.0, "launch", 30.0)
 	_felt("vishvakarma", p, 1.5)
 	return true
 
@@ -1034,14 +1150,17 @@ func _tick_stones(dt: float) -> void:
 			var up: float = 1.0 - pow(1.0 - k, 2.6)
 			var top: float = m.low + m.high * up
 			var q: Vector2 = m.box.local(h.position).abs()
-			if q.x < SIDE * 0.5 + 0.25 and q.y < SIDE * 0.5 + 0.25 and h.mover.state != "climb" and h.position.y < top + 0.05 and h.position.y > m.low - 0.6: # it lifts him
+			if q.x < m.box.h.x + 0.25 and q.y < m.box.h.y + 0.25 and h.mover.state != "climb" and h.position.y < top + 0.05 and h.position.y > m.low - 0.6: # it lifts him
 				h.mover.pos.y = top
 				h.position.y = top
 				h.mover.vel.y = maxf(h.mover.vel.y, 0.0)
 			m.box.y1 = top
 			m.node.position.y = m.low - m.high * (1.0 - up)
 			SliceWonder.set_glow(m.node, 1.0 - smoothstep(0.3, 0.7, m.age))
-		if m.has("doom"): # it shakes before it falls
+		elif m in _going or m.get("lit", false): # this one goes for the next
+			m.lit = m in _going
+			SliceWonder.set_glow(m.node, 0.35 + 0.25 * sin(m.age * 9.0) if m.lit else 0.0)
+		if m.has("doom") and not stone_held(m): # it shakes before it falls
 			m.doom -= dt
 			m.node.rotation.z = sin(m.age * 55.0) * 0.012
 			if randf() < dt * 20.0:
@@ -1054,7 +1173,7 @@ func _crumble(m: Dictionary) -> void:
 	if not m in _made:
 		return
 	var at := Vector3(m.box.c.x, m.low, m.box.c.y)
-	SliceWonder.stone_falls(lv, at, SIDE, m.high)
+	SliceWonder.stone_falls(lv, at, m.box.h.x * 2.0, minf(m.high, 4.0))
 	lv.audio.play_at("slam", at, -4.0, 0.9)
 	_unmake(m)
 
