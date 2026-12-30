@@ -12,6 +12,15 @@ Reddy: a parry with the satisfaction of Sekiro's but easy to time, chained attac
 - Not yet: bosses, arrows sent back, two thrusts in a row, a sound of its own.
 - Check: `tools/check.sh fight`. Film: `--slice-fight scene=chain|parry`.
 
+## Controller and vibration, 30 December (on `claude/project-thread-oy39zt`, for the next build)
+- Reddy: the controller was "bad and broken", powers "janky, would lock to certain distances". Cause: with a pad the aim was a direction only, always 7 m away (3 m in story levels). Now `gifts/pad_aim.gd`: hold LT, the right stick moves a spot freely within reach, it stays; let go (or RB, RT) to send; B puts it away. A tap goes to the nearest foe or unfinished puzzle piece, what he faces first.
+- Layout: LT god's power, LB parry (its own button), D-pad right weapons, R3 lock on (a toggle), L3 crouch or tail hang on a tree, View map, held: satchel. Unchanged: Reddy's A, B, X, Y, RB, RT, L3, D-pad up, left, down. Buttons that share: `SliceKeys.may_share`.
+- With several gifts the pad could not change them where powers are aimed (playground, puzzle levels): D-pad left and right while LT is held; D-pad up and down set the height of a stone. The playground's keys T, Y, N, P are in its pause menu.
+- Mended: a knock of the mouse took the pad's signs away; pressing the right stick by accident opened the satchel; A that ended a talk also jumped; every small screen shake made the pad hum.
+- Vibration: `SliceKeys.feel(name)`, patterns in `SliceKeys.FEEL`; strength off, gentle, normal, strong. Only the "quake" follows `level.kick`, and only from 0.1 up.
+- My choices: release sends the power; the tail hang left LT; when a locked foe falls the next is taken.
+- Not checkable by machine: how vibration feels. Checks: `tools/check.sh pad aim:playground aim:prologue`.
+
 ## 0.51.0, "Falling Water 1", 29 December: The Falling Water
 - NEW LEVEL, The Falling Water (chapter 5, Varuna's rain), between The Sage's Curse and The Sleeping Asura. A dead waterfall in six steps; Angada mends the way of the water from below, and at the end the whole river comes down to the search party. Written by `tools/builder_levels/falling_water.py`.
 - He can climb everything, so every task asks for the water, never for him. Rain on the search party itself is lost: the cursed ground drinks it (`thirsty` on a basin or bed; the game says so).

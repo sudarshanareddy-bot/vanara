@@ -21,6 +21,9 @@ func run(tests: Node, level: SliceLevel) -> void:
 	if lv.playground == null:
 		await _old_powers()
 		return
+	if "shots" in OS.get_cmdline_user_args(): # with a screen: shots/aim
+		await _shots()
+		return
 	await _free()
 	await _quick()
 	await _pieces()
@@ -248,3 +251,22 @@ func _old_powers() -> void:
 		if id in ["indra", "varuna"] and not got.is_empty():
 			t._check(_flat(got[0][1], h.position + Vector3(3.1, 0, 2.2)) < 0.4, "%s: exactly there (%.2f m off)" % [id, _flat(got[0][1], h.position + Vector3(3.1, 0, 2.2))])
 	g.have = []
+
+
+## Pictures of aiming with the pad, as the player sees it.
+func _shots() -> void:
+	DirAccess.make_dir_recursive_absolute("res://shots/aim")
+	t.get_window().size = Vector2i(1280, 720)
+	for q in [["indra", -13, 16.5, Vector3(4.0, 0, 3.0)], ["varuna", 38, 27, Vector3(-4.5, 0, 5.0)]]:
+		await _stand(q[1], q[2])
+		_own(q[0])
+		lv.snap_camera()
+		await _lean(LT, 1.0)
+		await t._frames(14)
+		lv.gifts.pad.off = q[3]
+		await t._frames(90)
+		await RenderingServer.frame_post_draw
+		t.get_viewport().get_texture().get_image().save_png("res://shots/aim/%s.png" % q[0])
+		print("snap ", q[0])
+		await _button(JOY_BUTTON_B)
+		await _lean(LT, 0.0)

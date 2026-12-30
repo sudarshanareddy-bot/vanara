@@ -5,8 +5,8 @@ extends Control
 
 const SAY := {
 	"s_jump": "Jump\nAgain in the air: twice", "s_dodge": "Dodge, or let go", "s_attack": "Attack", "s_heavy": "Heavy attack\nHold to charge it",
-	"s_interact": "Use, talk, help up\nFinish or take down", "s_hang": "On a tree: hang by the tail", "s_lock": "Look and aim\nPress: lock on to one foe", "s_parry": "Parry",
-	"s_power": "Bhakti Wave", "s_shield": "Rama Nama shield", "s_ally": "Call your companions", "s_gift": "God's power, nearest target\nHold: aim, let go to cast",
+	"s_interact": "Use, talk, help up\nFinish or take down", "s_hang": "On a tree: hang", "s_lock": "Look and aim\nPress: lock on", "s_parry": "Parry",
+	"s_power": "Bhakti Wave", "s_shield": "Rama Nama shield", "s_ally": "Call your companions", "s_gift": "God's power\nHold to aim it",
 	"s_heal": "Medicine\nHold to choose", "s_crouch": "Move\nPress: crouch", "s_call": "Crouched: koel call", "s_trap": "Crouched: set a trap",
 	"s_wheel": "Next weapon\nHold to choose", "s_bag": "Hold: satchel", "s_map": "Map", "s_pause": "Pause",
 	"s_moves": "List of moves", "s_next": "Next weapon",
@@ -33,7 +33,8 @@ static func says(code: String) -> String:
 	for a in SliceKeys.ACTIONS:
 		if SliceKeys.bound(a[0], true) == code and SAY.has(a[0]):
 			out.append(SAY[a[0]])
-	out.sort_custom(func(a: String, b: String) -> bool: return not a.begins_with("Crouched") and b.begins_with("Crouched"))
+	var late := func(s: String) -> bool: return s.begins_with("Crouched") or s.begins_with("On a tree") or s.begins_with("Hold:")
+	out.sort_custom(func(a: String, b: String) -> bool: return not late.call(a) and late.call(b))
 	return "\n".join(out)
 
 
