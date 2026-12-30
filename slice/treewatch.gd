@@ -79,6 +79,14 @@ func lookout(d: SliceDemon) -> void:
 	d.lookout = true
 	if d.skel == null or d.arms.has("torch"):
 		return
+	var o := torch()
+	SliceRakshasa.hold(d.skel, o, "L", 1.0, false)
+	d.arms["torch"] = o
+
+
+## The torch in his hand, burning. Also made once behind the loading page (warm.gd): made for the
+## first time in play it held the picture up for more than two seconds.
+static func torch() -> MeshInstance3D:
 	var o := MeshInstance3D.new()
 	var c := CylinderMesh.new()
 	c.top_radius = 0.045
@@ -90,11 +98,10 @@ func lookout(d: SliceDemon) -> void:
 	m.albedo_color = Color(0.2, 0.12, 0.07)
 	m.roughness = 0.95
 	o.material_override = m
-	SliceRakshasa.hold(d.skel, o, "L", 1.0, false)
 	var f := SliceFx.fire(0.3, false)
 	f.position.y = 0.42
 	o.add_child(f)
-	d.arms["torch"] = o
+	return o
 
 
 ## His beam: made when Angada first comes near, seen only while he is calm.
@@ -124,7 +131,7 @@ void fragment() {
 static var _shader: Shader
 
 
-func _beam() -> MeshInstance3D:
+static func beam() -> MeshInstance3D:
 	if _shader == null:
 		_shader = Shader.new()
 		_shader.code = BEAM
@@ -145,14 +152,14 @@ func _beam() -> MeshInstance3D:
 	mat.set_shader_parameter("show", 0.0)
 	o.material_override = mat
 	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	lv.add_child(o)
 	return o
 
 
 ## Every frame of a lookout on guard: he turns slowly from one treetop to the next.
 func watch_trees(d: SliceDemon, dt: float) -> void:
 	if not beams.has(d):
-		beams[d] = _beam()
+		beams[d] = beam()
+		lv.add_child(beams[d])
 	d.play_clip("idle", 0.3)
 	if d.aware > 0.1 and d.noticing:
 		d.turn_towards(d.known - d.position, dt, 2.5)

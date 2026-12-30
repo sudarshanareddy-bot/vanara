@@ -130,6 +130,20 @@ static func fan_mat() -> ShaderMaterial:
 	return mat
 
 
+## One triangle put together like a fan: the card prepares a look for each way of putting together (warm.gd).
+static func shape() -> ArrayMesh:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN])
+	arr[Mesh.ARRAY_TEX_UV2] = arr[Mesh.ARRAY_TEX_UV]
+	arr[Mesh.ARRAY_COLOR] = PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE])
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+
 func _new_fan() -> Dictionary:
 	var m := MeshInstance3D.new()
 	var mat := fan_mat()

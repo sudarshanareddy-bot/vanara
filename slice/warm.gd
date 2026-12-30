@@ -152,6 +152,11 @@ func _people() -> void:
 		_kept[id] = a.meshes.map(func(m: MeshInstance3D) -> Mesh: return m.mesh)
 		if look.has("route"): # his skin, as a ground to climb on
 			SliceHide.of(a.skel)
+	if not looks.is_empty() and PolyGame.on and PolyDemon.can(looks[0]): # one with a torch: only what somebody holds is painted as in play
+		var bearer := SliceActor.new()
+		add_child(bearer)
+		PolyDemon.build(bearer, looks[0].duplicate())
+		SliceRakshasa.hold(bearer.skel, SliceTreeWatch.torch(), "L", 1.0, false)
 
 
 func _keep(id: String, n: Node3D) -> void:
@@ -182,6 +187,7 @@ func _effects() -> void:
 	var flame := SliceFx.fire(1.0) # with its shadows: at night any flame may throw them (flicker_light.gd)
 	add_child(flame)
 	add_child(SliceFx.sparks(1.0))
+	add_child(SliceTreeWatch.beam())
 	add_child(SliceFx.daze(1.8))
 	for i in 6:
 		SliceFx.blood_tex(i)
@@ -191,7 +197,7 @@ func _effects() -> void:
 	_show(quad, SliceStreak.paint())
 	_show(quad, SliceGoldArc.paint())
 	_show(SliceBlaze.shape(), SliceBlaze.paint())
-	_show(quad, SliceStealthView.fan_mat())
+	_show(SliceStealthView.shape(), SliceStealthView.fan_mat())
 	_show(quad, SliceNameShield.dome_mat())
 	for shape in ["ring", "fan", "lane"]:
 		var m := SliceMark.new()
