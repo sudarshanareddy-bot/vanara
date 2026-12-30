@@ -57,7 +57,7 @@ const ARMS_GOING := {"fold": 112.0, "wing": -22.0, "upright": true}
 ## In the air the free hand reaches out: folded further, his gold guard lies against the armlet and the
 ## arm looks broken off (seen in First Feel 2).
 const AIR := ["Leap_Up", "Leap_Fly", "Leap_Fall", "Air_Leap", "Vault_Up", "Vault_Across"]
-const AIR_FOLD := 70.0
+const AIR_FOLD := 42.0
 const GOING := ["Bound_Run", "Jog_Fwd", "Walk", "Walk_Formal", "Sprint", "Crouch_Fwd", "Polearm_Run", "Wade", "Arms_Run", "Arms_Walk", "Side_L", "Side_R"]
 
 var arms := ARMS
