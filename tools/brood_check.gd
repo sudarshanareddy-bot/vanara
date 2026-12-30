@@ -1,6 +1,6 @@
 extends SceneTree
 ## Measures every movement of the rakshasas (slice/anim/people/r_*.gd) on their own bodies: feet through the
-## ground or off it, a weapon in the ground or in his own body, a forearm in his chest, a joint that jumps.
+## ground or off it, a weapon in the ground or in his own body, a forearm in his chest, a joint that jumps, a foot that slides.
 ##   godot --headless -s res://tools/brood_check.gd [-- r_warrior,r_scout]      one line per fault; metres
 ## Blows are looser: there slice/clear.gd moves arm and weapon out while he plays.
 
@@ -46,6 +46,7 @@ func _init() -> void:
 					bad[what] = [much, t]
 			a.anim.play(n)
 			var was := {}
+			var set_down := {} ## where a foot came to the ground
 			var t := 0.0
 			while t < an.length:
 				a.anim.seek(t, true)
@@ -65,6 +66,13 @@ func _init() -> void:
 					c._arm(sk, "L", c._m.arm.get("L", 0.05), 0.0334)
 				var low := INF
 				for b in sole:
+					var at_ := sk.get_bone_global_pose(sk.find_bone(b)).origin
+					if at_.y - float(sole[b]) > 0.02:
+						set_down.erase(b)
+					elif not set_down.has(b):
+						set_down[b] = at_
+					elif not an.has_meta("pace") and Vector2(at_.x - set_down[b].x, at_.z - set_down[b].z).length() > 0.12:
+						say.call("foot slides", Vector2(at_.x - set_down[b].x, at_.z - set_down[b].z).length(), t)
 					var h := sk.get_bone_global_pose(sk.find_bone(b)).origin.y - float(sole[b])
 					low = minf(low, h)
 					if h < -0.03:

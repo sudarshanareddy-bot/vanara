@@ -129,7 +129,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `gait.gd` 5: Makes a walk or a run out of a person's own measures: how long his step is, how he rolls, leans and swings ...
 - `gestures.gd` 25: What people do with their hands and heads while they talk, listen or only stand there.
 - `giving.gd` 21: Things done with both hands in the great scenes: an armlet is fastened, a garland goes from neck to neck, a ...
-- `manners.gd` 37: How each of them moves, so that one knows who it is from afar: his way to stand, walk, run, speak with his ...
+- `manners.gd` 38: How each of them moves, so that one knows who it is from afar: his way to stand, walk, run, speak with his ...
 - `shared.gd` 28: The movements that many scenes of the story share, each made once and done by everybody in his own way: from ...
 - `soles.gd` 4: Sets both soles on what is drawn under them, whatever clip plays: one foot higher than the other on stairs, ...
 - `stagings.gd` 17: Movements made for one scene of the story, line by line, and how the people in it stand and walk.
@@ -138,6 +138,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 
 ## slice/anim/people
 - `bear.gd` 2: Jambavan's bears: heavy, patient, their weight always on its way from one side to the other.
+- `bharata.gd` 2: Bharata, who ruled fourteen years for his brother and slept on the floor beside the throne.
 - `chapala.gd` 9: Chapala, first of Angada's friends: a scout.
 - `child.gd` 2: Children: they lean back to look at the grown-ups, twist on the spot, bounce, and run before they walk.
 - `dadhimukha.gd` 4: Dadhimukha, keeper of the king's honey: an old gardener with a short temper and a soft heart.
@@ -179,6 +180,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `sugriva.gd` 9: How Sugriva moves.
 - `sushena.gd` 2: Sushena, the healer: old, gentle, exact.
 - `tara.gd` 7: How Tara moves.
+- `trijata.gd` 2: Trijata, old, a rakshasi and kind: the only one in the grove who is on Sita's side.
 - `woman.gd` 2: The women of the towns: upright, as people are who carry jars on their heads; small steps in a long skirt, ...
 - `woman_2.gd` 1: The other half of the women in a crowd: woman.gd with left and right changed.
 - `young.gd` 2: The men of the towns and hills: at ease, a little curious.
@@ -192,7 +194,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `dread.gd` 10: What the special moves of bosses and the magic of sorcerers look like, each in his own colour ...
 - `entrance.gd` 7: How a boss comes on: a short film of his own, played on the spot.
 - `feller.gd` 5: The Tree-Feller: what do you do when he cuts down the forest you stand in? He goes to the tree Angada sits in ...
-- `giant.gd` 42: A giant, too big to fight from below: Kumbhakarna, or the sea beast Makara.
+- `giant.gd` 44: A giant, too big to fight from below: Kumbhakarna, or the sea beast Makara.
 - `grounds.gd` 31: What makes the ground of one boss different from another's: the colour of the smoke, what is drawn on the ...
 - `hex_bolt.gd` 2: A sorcerer's bolt: a knot of cold fire with a torn tail.
 - `hide.gd` 15: The skin of a giant as a ground to climb on.

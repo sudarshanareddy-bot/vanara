@@ -178,6 +178,7 @@ func _every_frame(dt: float) -> void:
 		_lay_arm(dt)
 	var h: SliceHero = level.hero
 	_sash(h)
+	_thin_out(dt)
 	if rider:
 		_ride(h, dt)
 		return
@@ -198,6 +199,28 @@ func _every_frame(dt: float) -> void:
 	var push := Vector3(-1, 0, 1).normalized() * stick.x + Vector3(1, 0, 1).normalized() * stick.y
 	if _asked > 0.0 or h.input_enabled and Input.is_action_pressed("s_interact") or flies and far < 2.4 and push.dot(way.normalized()) > 0.3:
 		_mount(h, it[0])
+
+
+## What of him comes between the eye and Angada gives way, dotted, while he is climbed (poly_body.gdshader).
+func _thin_out(dt: float) -> void:
+	var low: bool = rider and not beast and (String(at[0]).begins_with("shin") or String(at[0]).begins_with("thigh") or at[0] == "waist") # higher up nothing hangs before the eye, and the hand that comes for him must be seen
+	var k := move_toward(_thin, 1.0 if low else 0.0, dt * 4.0)
+	if k == 0.0 and _thin == 0.0:
+		return
+	_thin = k
+	if _skins.is_empty():
+		for m: MeshInstance3D in skel.find_children("*", "MeshInstance3D", true, false):
+			for s in m.get_surface_override_material_count():
+				var own := m.get_active_material(s) as ShaderMaterial
+				if own and own.shader and own.shader.resource_path.ends_with("poly_body.gdshader") and not own in _skins:
+					_skins.append(own)
+	for m in _skins:
+		m.set_shader_parameter("climber", Vector4(_seen.x, _seen.y, _seen.z, _thin))
+
+
+var _thin := 0.0
+var _seen := Vector3.ZERO
+var _skins: Array[ShaderMaterial] = []
 
 
 ## The long front of his dhoti is flung to the other side while someone climbs his legs:
@@ -1033,6 +1056,7 @@ func _picture(h: SliceHero, p: Vector3, dt: float) -> void:
 				best = side
 		_side = best
 	_turned = _turned.lerp(_side, clampf(dt * 3.5, 0, 1))
+	_seen = p + _up * 0.9
 	if h.hp > 0.0:
 		level.frame_shot(_level_eye(_eye_at(p, _turned), see, dt), see, 58.0, clampf(dt * 5.0, 0, 1), 3.2)
 
