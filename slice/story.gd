@@ -155,7 +155,7 @@ func _offers() -> void:
 		return
 	for b in _bundles:
 		if h.position.distance_to(b.at) < 1.9:
-			lv.tip = "[s_interact]  Read the palm leaves"
+			lv.tip = "[s_interact]  " + b.get("tip", "Read the palm leaves")
 			if Input.is_action_just_pressed("s_interact"):
 				earn(b.card, false)
 				lv.audio.play("click", -4.0)

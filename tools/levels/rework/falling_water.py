@@ -14,7 +14,7 @@ level = {
     "sky": {"time": "morning", "weather": "clear", "changes": [{"after": "top", "weather": "monsoon"}, {"after": "home", "time": "evening", "weather": "clear"}]},
     "extras": [
         {"do": "terraces", "id": "rock", "at": [0, 0], "steps": [[40, 9], [58, 19], [76, 30], [94, 40]],
-         "half": [15, 14, 15, 17, 30], "sides": 15, "back": 13, "shut": True, "long": 300, "knolls": [[-9, 86, 3.6, 3.6]]},
+         "half": [15, 14, 15, 17, 30], "sides": 15, "back": 13, "shut": True, "long": 300, "knolls": [[-9, 86, 3.6, 3.6], [-14.2, 47.5, 2.6, 5.6]]},
         {"do": "living_wall", "id": "fall",
          "bowls": [
              {"id": "a", "at": [0, 46], "r": 3.0},
@@ -30,6 +30,11 @@ level = {
              {"id": "lc", "from": ["c"], "over": [4, 77.5], "foot": [4, 72], "fills": "b"},
              {"id": "lc2", "from": ["c2"], "over": [-5.5, 85], "foot": [-2, 84.4], "fills": "c", "vines": False, "wide": 1.1},
              {"id": "m", "from": ["l", "r"], "needs": 2, "over": [0, 95.5], "foot": [0, 90], "plug": True, "plug_on": "r", "wide": 1.8}]},
+        {"do": "water_wheel", "id": "wheel", "at": [-9, 57.0], "yaw": 180, "r": 1.7, "up": 0.3, "fall": ["fall", "lb1"],
+         "lift": {"at": [-9.2, 48.0], "yaw": 90, "wide": 2.6, "deep": 2.8, "high": 5.5, "secs": 6}},
+        {"do": "fish_stone", "id": "fish", "at": [-13.5, 47.6], "yaw": 84, "card": "fishstone", "when": ["extra:river"], "pool": ["fall", "la"]},
+        {"do": "water_wheel", "id": "weir", "at": [-13.9, 148.1], "yaw": 210, "r": 1.6, "river": ["river", "s2", 14],
+         "gate": {"at": [-18.1, 147.2], "yaw": 30, "wide": 6.4, "high": 2.6, "secs": 4}, "block": {"at": [-12.7, 150.1], "yaw": 45, "to": [-9.6, 147.6]}},
         {"do": "goes_up", "id": "laghu_up", "who": "laghu", "lip": "la", "when": ["extra:la", "said:skin"], "to": [5.4, 50.2]},
         {"do": "grows", "id": "gift", "steps": [
             {"when": ["extra:a"], "to": 2, "title": "The roots wake", "says": "Where your rain runs over stone, old roots turn green and grow."},
@@ -42,6 +47,7 @@ level = {
              {"id": "s2", "after": "s1", "way": [[-4, 156], [-16, 150], [-20, 139], [-11, 128], [-2, 120], [0, 110], [0, 98]]},
              {"id": "e2", "after": "s1", "way": [[-4, 156], [3, 148], [6, 138], [7, 130]], "kind": "earth", "ends": True}],
          "dams": [{"way": "s1", "at": 26}, {"way": "s2", "at": 34}],
+         "weirs": [{"way": "s2", "at": 17, "by": "weir"}],
          "raids": [{"way": "spring", "at": 28, "foes": [["warrior", 14, 206], ["scout", -14, 200]]},
                    {"way": "s1", "at": 30, "foes": [["warrior", -6, 170], ["warrior", 14, 154], ["archer", -14, 166]]},
                    {"way": "s2", "at": 24, "foes": [["brute", -2, 134], ["scout", -20, 122], ["scout", 10, 122]]}]}],

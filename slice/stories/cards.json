@@ -659,6 +659,14 @@
 			"picture": "kishkindha",
 			"view": [0.5, 0.5, 0.6],
 			"text": "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same."
+		},
+		"fishstone": {
+			"title": "Fish in the Mountain",
+			"tag": "Side story",
+			"where": "The dead forest",
+			"picture": "grove",
+			"view": [0.5, 0.5, 0.6],
+			"text": "A river ran here once. The fish that lived in it were buried in mud, and the mud became stone.\n\nStones like this are real. High in the Himalaya lie the shells of an old sea. The river Gandaki in Nepal washes them out, black and round, and they are called shaligrama. Many families in India keep one at home and honor it as a sign of Vishnu."
 		}
 	}
 }

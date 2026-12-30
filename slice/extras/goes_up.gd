@@ -53,8 +53,13 @@ func _plan(f: SliceVanara) -> void:
 	var up := fall.way.duplicate() as PackedVector3Array
 	up.reverse()
 	_way = PackedVector3Array([])
-	for p in up:
-		_way.append(p + _out * 0.28)
+	var l: Dictionary = wall.lips[d.lip]
+	var on := 0.0
+	for p in up: # beside the water, on the rock
+		var at: Vector3 = p + l.side * 1.35
+		var rock := SliceVines.stands_out(l.skin, Vector3(l.top.x, 0, l.top.z) + l.side * 1.35, _out, at.y)
+		on = rock if rock > -INF else on
+		_way.append(Vector3(l.top.x, at.y, l.top.z) + l.side * 1.35 + _out * (on + 0.28))
 	_climb = [0, _way.size() - 1]
 	var foot := _way[0] + _out * 0.5
 	foot.y = lv.height_at(foot.x, foot.z)

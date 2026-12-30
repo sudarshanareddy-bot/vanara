@@ -115,13 +115,10 @@ func grow(lv: SliceLevel, rock: TriangleMesh, top: Vector3, out: Vector3, side: 
 	var stems := int(5 + wide * 3.0)
 	for i in stems:
 		var x := lerpf(-wide, wide, (i + rng.randf_range(0.2, 0.8)) / stems)
-		var y := top.y + 0.1
+		var y := top.y - rng.randf_range(0.0, 0.5) # it comes out of a crack below the edge
 		var ends := foot + (rng.randf_range(-0.1, 0.4) if i % 3 != 1 else high * rng.randf_range(0.1, 0.5))
 		var pts := PackedVector3Array()
 		var phase := rng.randf() * TAU
-		for back: float in [1.5, 0.8]: # it is rooted above the edge
-			var p := top - out * back + side * x
-			pts.append(Vector3(p.x, lv.height_at(p.x, p.z) + 0.02, p.z))
 		var last := 0.3
 		while y > ends:
 			var sway := sin(phase + (top.y - y) * 0.9) * 0.34 + sin(phase * 2.0 + (top.y - y) * 2.1) * 0.12

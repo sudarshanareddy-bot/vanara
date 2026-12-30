@@ -7,7 +7,7 @@ extends SliceExtra
 ##           lies in the groove from this bowl instead, and shuts only that one; "opens"}
 ## A bowl runs over the first of its lips that is not shut. Whatever he does, nothing can be spoilt: water sinks, vines dry.
 
-const BOWL := {"id": "", "at": [0, 0], "r": 3.0, "deep": 0.8, "holds": -1.0, "opens": []}
+const BOWL := {"id": "", "at": [0, 0], "r": 3.0, "deep": 0.95, "holds": -1.0, "opens": []}
 const LIP := {"id": "", "from": [], "needs": 1, "over": [0, 0], "foot": [0, 0], "fills": "", "wide": 1.6, "vines": true, "plug": false, "plug_on": "", "opens": []}
 const FILLS := 2.6 ## seconds of rain that fill a bowl
 const FEEDS := 3.5 ## and of water from another one
@@ -19,6 +19,7 @@ var bowls := {}
 var lips := {}
 var free := false ## the river is back: every rock holds
 var life: SliceLife
+var stone: Material
 var _hum := 0.0
 
 
@@ -40,15 +41,22 @@ func shape(w: SliceWorld) -> void:
 	for b in bowls.values():
 		_dig(w, b)
 	for l in lips.values():
-		if l.fills == "" and l.vines: # where water falls on earth it wears a pool
-			var c: Vector2 = l.base + Vector2(l.out.x, l.out.z) * 1.7
-			l.hollow = {"c": c, "r": 2.3, "deep": 0.6, "y": w.height(c.x, c.y)}
-			_dig(w, l.hollow)
+		var r: float = 3.0 if l.fills == "" else 1.5 if l.wide < 1.4 else 2.1 # where water falls it wears a pool
+		var c: Vector2 = l.base + Vector2(l.out.x, l.out.z) * (r * 0.62)
+		l.hollow = {"c": c, "r": r, "deep": 1.0 if l.fills == "" else 0.7, "y": w.height(c.x, c.y)}
+		_dig(w, l.hollow)
 	for l in lips.values():
+		var out := Vector2(l.out.x, l.out.z)
+		var room := INF
 		for id_ in l.from:
-			_groove(w, bowls[id_].c, l.edge, bowls[id_].y, bowls[id_].r * 0.6)
+			room = minf(room, (l.edge - bowls[id_].c).dot(out) - bowls[id_].r * 0.86 if absf((l.edge - bowls[id_].c).dot(out.orthogonal())) < bowls[id_].r else INF)
+		l.back = clampf(room - 0.2, 1.2, 1.3 if l.wide < 1.4 else 2.2)
+		l.bend = l.edge - out * clampf(room, float(l.back) + 0.2, float(l.back) + 0.9) # here the brooks turn to the edge
+		for id_ in l.from:
+			_groove(w, bowls[id_].c, l.bend, bowls[id_].y, bowls[id_].r * 0.6)
+		_groove(w, l.bend, l.edge + out, l.top_y, 0.0, 0.80, l.wide * 0.65)
 		if l.fills != "":
-			_groove(w, l.base, bowls[l.fills].c, l.base_y, 0.0)
+			_groove(w, l.hollow.c, bowls[l.fills].c, l.base_y, 0.0)
 
 
 ## Where along the line from `over` to `foot` the rock falls away, and where it ends.
@@ -96,7 +104,7 @@ func _dig(w: SliceWorld, b: Dictionary) -> void:
 			w.heights[k] = worn - float(b.deep) * (1.0 - smoothstep(0.45, 0.98, q))
 
 
-func _groove(w: SliceWorld, a: Vector2, b: Vector2, y: float, from: float) -> void:
+func _groove(w: SliceWorld, a: Vector2, b: Vector2, y: float, from: float, deep := 0.42, half := 0.5) -> void:
 	var row := w.wide + 1
 	var lo := a.min(b) - Vector2(3, 3)
 	var hi := a.max(b) + Vector2(3, 3)
@@ -107,7 +115,7 @@ func _groove(w: SliceWorld, a: Vector2, b: Vector2, y: float, from: float) -> vo
 			if absf(w.heights[k] - y) > 1.3 or p.distance_to(a) < from:
 				continue
 			var near := Geometry2D.get_closest_point_to_segment(p, a, b)
-			w.heights[k] = minf(w.heights[k], lerpf(y - 0.42, w.heights[k], smoothstep(0.5, 1.7, p.distance_to(near))))
+			w.heights[k] = minf(w.heights[k], lerpf(y - deep, w.heights[k], smoothstep(half, half + 1.2, p.distance_to(near))))
 
 
 func keeps_clear(x: float, z: float) -> bool:
@@ -116,12 +124,24 @@ func keeps_clear(x: float, z: float) -> bool:
 		or lips.values().any(func(l): return Geometry2D.get_closest_point_to_segment(p, l.edge - Vector2(l.out.x, l.out.z) * 3.0, l.base + Vector2(l.out.x, l.out.z) * 3.0).distance_to(p) < l.wide + 1.6)
 
 
+func no_grass(x: float, z: float) -> bool:
+	var p := Vector2(x, z)
+	return bowls.values().any(func(b): return p.distance_to(b.c) < b.r * 1.12) \
+		or lips.values().any(func(l): return p.distance_to(l.hollow.c) < l.hollow.r * 1.12 or Geometry2D.get_closest_point_to_segment(p, l.bend, l.base).distance_to(p) < l.wide * 0.65 + 0.8 \
+			or l.from.any(func(i): return Geometry2D.get_closest_point_to_segment(p, bowls[i].c, l.bend).distance_to(p) < 1.0) \
+			or l.fills != "" and Geometry2D.get_closest_point_to_segment(p, l.hollow.c, bowls[l.fills].c).distance_to(p) < 1.0)
+
+
 # ------------------------------------------------------------------ building it
 func begin() -> void:
 	life = SliceLife.of(lv)
+	stone = SliceBoulders.material(lv.ground_mask)
 	for b in bowls.values():
 		b.at3 = Vector3(b.c.x, b.y, b.c.y)
-		b.pool = SliceWaterWork.pool(lv, b.at3, b.r * 1.18, b.y - b.deep + 0.02, b.y - 0.10)
+		b.pool = SliceWaterWork.pool(lv, b.at3, b.r * 1.25, b.y - b.deep + 0.02, b.y - 0.14, lips.values().filter(func(l): return b.id in l.from).map(func(l): return [l.bend, Vector2(l.out.x, l.out.z)]))
+		var goes: Array = lips.values().filter(func(l): return b.id in l.from).map(func(l): return l.bend)
+		goes += lips.values().filter(func(l): return l.fills == b.id).map(func(l): return l.hollow.c)
+		SliceWaterWork.rim(lv, b.c, b.r, goes, hash(b.id), stone)
 		if b.holds >= 0.0:
 			_crack(b)
 	for l in lips.values():
@@ -133,29 +153,49 @@ func _build_lip(l: Dictionary) -> void:
 	l.low_end = Vector3(l.base.x, l.base_y, l.base.y)
 	l.high = l.top_y - l.base_y
 	l.skin = SliceVines.skin(lv, Rect2(l.edge, Vector2.ZERO).expand(l.base).grow(l.wide + 5.0))
+	# how far the fall must stand out so that no rock comes through its water, and none of its water leaves the rock
+	var drop: float = l.top_y - 0.28 - (l.hollow.y - 0.18)
+	var stands := 0.0
+	for i in range(1, 18):
+		var k := i / 20.0
+		for s: float in [-0.4, 0.0, 0.4]:
+			var rock := SliceVines.stands_out(l.skin, l.top + l.side * s * l.wide, l.out, l.top_y - 0.28 - drop * k)
+			stands = maxf(stands, rock + 0.06 - 0.85 * sqrt(drop / 4.9) * sqrt(k))
+	var lip: Vector3 = l.top + l.out * clampf(stands, 0.35, 1.5) - Vector3(0, 0.29, 0)
+	l.sheet = SliceWater.fall(lip, l.out, drop, l.wide * 1.1, stone, l.back, true)
+	lv.add_child(l.sheet)
+	l.sheet.run = 0.0
+	var mouth: MeshInstance3D = l.sheet.mouth
+	mouth.set_meta("dressed", true)
+	lv.world.add_lump(SliceWorld.measure_lump(mouth.mesh, Transform3D(mouth.global_basis, Vector3.ZERO)), Transform3D(Basis.IDENTITY, mouth.global_position))
+	var faces: PackedVector3Array = l.skin.get_faces()
+	faces.append_array(mouth.global_transform * mouth.mesh.get_faces())
+	l.skin = TriangleMesh.new() # the vines grow over the worn rock too
+	l.skin.create_from_faces(faces)
 	l.runnels = {}
 	for id_ in l.from:
 		var c: Vector2 = bowls[id_].c
-		var a: Vector2 = c + (l.edge - c).normalized() * bowls[id_].r * 0.82
-		l.runnels[id_] = SliceWaterWork.flow(lv, _along_ground(a, l.edge), l.side, 1.7, false)
-	var pts := PackedVector3Array([l.top - l.out * 0.4 + Vector3(0, -0.28, 0)])
-	var away := 0.0
-	for i in range(1, 25): # it clings to the rock where that stands out, and falls free where it draws back
-		var y: float = lerpf(l.top_y - 0.35, l.base_y, i / 24.0)
-		var rock := -INF
-		for s: float in [-0.5, 0.0, 0.5]:
-			rock = maxf(rock, SliceVines.stands_out(l.skin, l.top + l.side * s * l.wide, l.out, y))
-		away = maxf(away - 0.02, (rock if rock > -INF else 0.0) + 0.16)
-		pts.append(Vector3(l.top.x, y, l.top.z) + l.out * away)
+		var a: Vector2 = c + (l.bend - c).normalized() * bowls[id_].r * 0.86
+		var to := Vector2(lip.x, lip.z) - Vector2(l.out.x, l.out.z) * (float(l.back) - 0.5)
+		var way := _along_ground(a, l.bend) if a.distance_to(l.bend) > 0.6 else PackedVector3Array([Vector3(a.x, bowls[id_].y - 0.13, a.y)])
+		way.append(Vector3(l.bend.x, lip.y + 0.16, l.bend.y).lerp(Vector3(to.x, lip.y + 0.14, to.y), 0.5))
+		way.append(Vector3(to.x, lip.y + 0.10, to.y))
+		l.runnels[id_] = SliceWaterWork.flow(lv, way, l.side, 1.7, false)
+	var pts := PackedVector3Array()
+	for i in range(0, 25): # the line of the fall: how long it takes, and where somebody climbs beside it
+		var k := i / 24.0
+		pts.append(lip + l.out * 0.85 * sqrt(drop / 4.9) * sqrt(k) - Vector3(0, drop * k, 0))
 	l.fall = SliceWaterWork.flow(lv, pts, l.side, l.wide * 1.15, true)
-	var on: Vector2 = bowls[l.fills].c if l.fills != "" else l.base + Vector2(l.out.x, l.out.z) * 3.5
-	var from := Vector2(pts[-1].x, pts[-1].z)
-	if l.has("hollow"):
-		on = l.hollow.c
-		l.water = SliceWaterWork.pool(lv, Vector3(on.x, l.hollow.y, on.y), 2.3 * 1.18, l.hollow.y - 0.55, l.hollow.y - 0.08)
+	l.fall.hidden = true
+	var on: Vector2 = l.hollow.c
+	l.water = SliceWaterWork.pool(lv, Vector3(on.x, l.hollow.y, on.y), l.hollow.r * 1.25, l.hollow.y - l.hollow.deep + 0.05, l.hollow.y - 0.18)
+	var leaves: Array = [l.base]
 	if l.fills != "":
-		on += (from - on).normalized() * bowls[l.fills].r * 0.7
-	l.ends = SliceWaterWork.flow(lv, _along_ground(from, on), l.side, 1.9, false)
+		var to: Vector2 = bowls[l.fills].c
+		leaves.append(to)
+		var way: Vector2 = (to - on).normalized()
+		l.ends = SliceWaterWork.flow(lv, _along_ground(on + way * l.hollow.r * 0.8, to - way * bowls[l.fills].r * 0.75), l.side, 1.9, false)
+	SliceWaterWork.rim(lv, on, l.hollow.r, leaves, hash(l.id), stone)
 	if l.vines:
 		l.green = SliceVines.new()
 		lv.add_child(l.green)
@@ -316,7 +356,7 @@ func _tick_bowl(b: Dictionary, dt: float) -> void:
 			to = l.id
 	for l in lips.values():
 		if b.id in l.from:
-			l.runnels[b.id].run = 1.0 if to == l.id and (l.plug_on != b.id or l.clear) else 0.0
+			l.runnels[b.id].run = 1.0 if (to == l.id or free and b.runs) and (l.plug_on != b.id or l.clear) else 0.0
 
 
 func _tick_lip(l: Dictionary, dt: float) -> void:
@@ -328,9 +368,12 @@ func _tick_lip(l: Dictionary, dt: float) -> void:
 	l.flows = come
 	l.fall.run = 1.0 if come >= l.needs else 0.42 if come > 0 else 0.0
 	var down: bool = l.fall.there()
-	l.ends.run = 1.0 if down and not l.has("hollow") else 0.0
-	if l.has("hollow"):
-		l.water.level = move_toward(l.water.level, 1.0 if down else 0.0, dt / (2.0 if down else 12.0))
+	var shown: float = l.fall.whole()
+	if shown != l.sheet.run:
+		l.sheet.run = shown
+	l.water.level = move_toward(l.water.level, 1.0 if down else 0.0, dt / (2.0 if down else 12.0))
+	if l.has("ends"):
+		l.ends.run = 1.0 if down and l.water.level > 0.7 else 0.0
 	if down and not l.runs:
 		life.wake(l.low_end + l.out * 1.5, l.wide + 3.0)
 	l.runs = down

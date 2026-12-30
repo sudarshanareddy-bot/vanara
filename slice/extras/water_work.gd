@@ -16,6 +16,7 @@ class Flow:
 	var _foot := Vector3.ZERO
 	var _out := Vector3.ZERO
 	var long := 1.0
+	var hidden := false ## it only counts how far the water has come: somebody else draws it
 	var by_hand := false ## somebody else says how far it has come: set_head()
 
 	func set_head(s: float) -> void:
@@ -37,16 +38,20 @@ class Flow:
 			_gone = move_toward(_gone, 1.0, dt * (8.0 if steep > 0.5 else 5.0) / maxf(long, 1.0))
 			if _gone >= 1.0:
 				_shown = 0.0
-		visible = _shown > 0.0
+		visible = _shown > 0.0 and not hidden
 		m.set_shader_parameter("full", _shown)
 		m.set_shader_parameter("gone", _gone)
 		_due -= dt
-		if steep > 0.5 and _due <= 0.0 and _shown * (long + 1.6) > long and _gone < 0.1 and is_inside_tree():
+		if not hidden and steep > 0.5 and _due <= 0.0 and _shown * (long + 1.6) > long and _gone < 0.1 and is_inside_tree():
 			_due = 0.12
 			var b := SliceBits.of(get_parent())
 			var at := global_position + _foot
 			b.throw("puff", 3, at + Vector3(0, 0.1, 0) + _out * 0.4, {"dir": Vector3.UP + _out * 0.6, "spread": 55.0, "speed": [0.3, 1.1], "round": wide * 0.45, "high": 0.4, "fall": -0.15, "drag": 0.8, "life": [0.8, 1.6], "size": [0.25, 0.6], "colours": [Color(0.80, 0.87, 0.90, 0.5), Color(0.70, 0.79, 0.83, 0.5)]})
 			b.throw("drop", 6, at + _out * 0.3, {"dir": Vector3.UP + _out * 0.5, "spread": 50.0, "speed": [1.2, 3.4], "round": wide * 0.4, "fall": 9.0, "life": [0.3, 0.6], "size": [0.02, 0.05], "colours": [Color(0.8, 0.91, 1.0)]})
+
+	## How much of its way is water now.
+	func whole() -> float:
+		return clampf(_shown * (1.0 - _gone), 0.0, 1.0)
 
 	## Has its head come to the end?
 	func there() -> bool:
@@ -58,9 +63,12 @@ class Pool:
 	var level := 0.0
 	var low := 0.0
 	var high := 0.5
+	var damp: Decal
 
-	func _process(_dt: float) -> void:
+	func _process(dt: float) -> void:
 		visible = level > 0.02
+		damp.albedo_mix = move_toward(damp.albedo_mix, 0.62 if level > 0.3 else 0.0, dt * 0.3)
+		damp.visible = damp.albedo_mix > 0.01
 		position.y = lerpf(low, high, smoothstep(0.0, 1.0, level))
 
 
@@ -125,29 +133,94 @@ static func flow(on: Node3D, pts: PackedVector3Array, side: Vector3, wide: float
 	return n
 
 
-## Water that stands in a hollow: from `low` to `high` above the sea, r metres round.
-static func pool(on: Node3D, at: Vector3, r: float, low: float, high: float) -> Pool:
+## Water that stands in a hollow of the land, from `low` to `high` above the sea, no more than r metres round `at`. Its sheet
+## is cut out along the shore of the hollow itself, so no corner of it can lie on dry land or stand out of a slope.
+## ends: [place, way out] of each brook that leaves it: there the sheet stops and the brook goes on.
+static func pool(lv: SliceLevel, at: Vector3, r: float, low: float, high: float, ends := []) -> Pool:
+	const G := 0.25
 	var n := Pool.new()
-	var st := PackedVector3Array([Vector3.ZERO])
-	var uv := PackedVector2Array([Vector2.ZERO])
-	var ix := PackedInt32Array()
-	for ring in 4:
-		for i in 24:
-			var a := TAU * i / 24.0
-			st.append(Vector3(cos(a), 0, sin(a)) * r * (ring + 1) / 4.0)
-			uv.append(Vector2(cos(a), sin(a)) * (ring + 1) / 4.0)
-			var k := 1 + ring * 24 + i
-			var l := 1 + ring * 24 + (i + 1) % 24
-			if ring == 0:
-				ix.append_array([0, k, l])
-			else:
-				ix.append_array([k - 24, k, l, k - 24, l, l - 24])
-	n.mesh = SliceAim._mesh(st, uv, ix)
+	var far := int(ceil(r / G))
+	var wet := {}
+	var ask: Array[Vector2i] = [Vector2i.ZERO]
+	var under := func(c: Vector2i) -> bool: return Vector2(c).length() * G <= r and lv.height_at(at.x + c.x * G, at.z + c.y * G) < high + 0.02
+	var gone := func(c: Vector2i) -> bool: return ends.any(func(e): return (Vector2(at.x, at.z) + Vector2(c) * G - e[0]).dot(e[1]) > 0.1)
+	while not ask.is_empty(): # it runs out from the middle as far as the ground lies lower
+		var c: Vector2i = ask.pop_back()
+		if wet.has(c) or absi(c.x) > far or absi(c.y) > far or not under.call(c) or gone.call(c):
+			continue
+		wet[c] = true
+		ask.append_array([c + Vector2i.RIGHT, c + Vector2i.LEFT, c + Vector2i.UP, c + Vector2i.DOWN])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in range(-far - 1, far + 1):
+		for i in range(-far - 1, far + 1):
+			var c := Vector2i(i, j)
+			if not (wet.has(c) or wet.has(c + Vector2i.RIGHT) or wet.has(c + Vector2i.DOWN) or wet.has(c + Vector2i.ONE)):
+				continue
+			for q: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.ONE, Vector2i.ZERO, Vector2i.ONE, Vector2i.DOWN]:
+				st.set_normal(Vector3.UP)
+				st.set_uv(Vector2(c + q) * G / r)
+				st.add_vertex(Vector3((c + q).x, 0, (c + q).y) * G)
+	n.mesh = st.commit()
 	n.low = low
 	n.high = high
 	n.material_override = SliceWater.mat("pool.gdshader", "spring")
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.set_meta("dressed", true)
-	on.add_child(n)
+	lv.add_child(n)
 	n.global_position = Vector3(at.x, low, at.z)
+	n.damp = Decal.new() # wet earth and dark stone round it
+	n.damp.texture_albedo = load("res://slice/assets/env/water/wet.png")
+	n.damp.modulate = Color(0.55, 0.50, 0.45)
+	n.damp.size = Vector3(r * 3.0, 3.0, r * 3.0)
+	n.damp.albedo_mix = 0.0
+	n.damp.distance_fade_enabled = true
+	n.damp.distance_fade_begin = 60.0
+	lv.add_child(n.damp)
+	n.damp.global_position = Vector3(at.x, high, at.z)
 	return n
+
+
+## Stones round a hollow, half sunk in the ground: great ones that he goes round or steps on, small ones between them.
+## None lie where water comes or goes: `free` are the places [Vector2] it passes.
+static func rim(lv: SliceLevel, at: Vector2, r: float, free: Array, luck: int, stone: Material) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = luck
+	var lots := {}
+	var a := rng.randf() * 0.4
+	while a < TAU:
+		var big := rng.randf() < 0.30
+		var s := rng.randf_range(0.42, 0.70) if big else rng.randf_range(0.13, 0.30)
+		var p := at + Vector2.from_angle(a) * (r * (1.0 + 0.10 * sin(a * 2.0 + at.x) + 0.06 * sin(a * 5.0)) + rng.randf_range(-0.05, 0.25) + s * 0.5)
+		a += (s * 1.5 + rng.randf_range(0.05, 0.55)) / r
+		if free.any(func(q: Vector2) -> bool: return Geometry2D.get_closest_point_to_segment(p, at, q).distance_to(p) < 1.25 + s * 0.5):
+			continue
+		var steep := 0.0
+		for v: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+			steep = maxf(steep, absf(lv.height_at(p.x + v.x * s, p.y + v.y * s) - lv.height_at(p.x, p.y)))
+		if steep > 0.5:
+			continue
+		var kind := rng.randi() % SliceBoulders.KINDS
+		var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1.0, rng.randf_range(0.7, 0.95), 1.0) * s), Vector3(p.x, lv.height_at(p.x, p.y) - s * 0.18, p.y))
+		if not lots.has(kind):
+			lots[kind] = []
+		lots[kind].append(xf)
+		if big:
+			if not _lumps.has(kind):
+				_lumps[kind] = SliceWorld.measure_lump(SliceBoulders.models()[kind], Transform3D.IDENTITY)
+			lv.world.add_lump(_lumps[kind], xf)
+	for kind in lots:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = SliceBoulders.models()[kind]
+		mm.instance_count = lots[kind].size()
+		for i in mm.instance_count:
+			mm.set_instance_transform(i, lots[kind][i])
+		var n := MultiMeshInstance3D.new()
+		n.multimesh = mm
+		n.material_override = stone
+		n.set_meta("dressed", true)
+		lv.add_child(n)
+
+
+static var _lumps := {}
