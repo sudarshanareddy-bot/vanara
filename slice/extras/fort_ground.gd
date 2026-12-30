@@ -6,6 +6,7 @@ extends SliceExtra
 ##   "fronts": [[x, z, x, z, y0, y1]]   the laid stone that holds a floor up
 ##   "rails": [[x, z, x, z, y]]   a parapet of dressed stone with posts, here and there fallen away
 ##   "bastions": [[x, z, half wide, half deep, y0, y1]]   a tower that stands out into the river at the end of a wall
+##   "crowns": [[x0, z0, x1, z1, y, half deep]]   the top of a wall: a ledge on corbels and a row of rounded teeth, some of them broken
 ##   "rapids": [[x0, z0, x1, z1], ...]  water that nobody swims: it carries him back to where he last stood
 
 var _stood := Vector3.INF
@@ -13,7 +14,7 @@ var _told := 0.0
 
 
 func first() -> Dictionary:
-	return {"floors": [], "bank": 1.0, "bare": true, "slabs": [], "stairs": [], "rapids": [], "fronts": [], "rails": [], "bastions": [], "says": "The current is too strong. I'll never get through like this."}
+	return {"floors": [], "bank": 1.0, "bare": true, "slabs": [], "stairs": [], "rapids": [], "fronts": [], "rails": [], "bastions": [], "crowns": [], "says": "The current is too strong. I'll never get through like this."}
 
 
 func shape(w: SliceWorld) -> void:
@@ -75,16 +76,41 @@ func begin() -> void:
 			SliceBronze.block(st, Vector3(c.x, y - 0.42, c.y), Vector3(h.x, 0.5, h.y), 0.0, rng.randf_range(0.78, 1.0), 0.03)
 	for s: Array in d.fronts:
 		SliceBronze.wall(lv, self, Vector2(s[0], s[1]), Vector2(s[2], s[3]), s[4], s[5], 1.1, false)
+	for s: Array in d.crowns:
+		_crown(st, s, rng)
 	for s: Array in d.bastions:
 		_bastion(st, s, rng)
 	for s: Array in d.rails:
 		_rail(st, Vector2(s[0], s[1]), Vector2(s[2], s[3]), s[4], rng)
-	if not (d.slabs.is_empty() and d.stairs.is_empty() and d.rails.is_empty() and d.bastions.is_empty()):
+	if not (d.slabs.is_empty() and d.stairs.is_empty() and d.rails.is_empty() and d.bastions.is_empty() and d.crowns.is_empty()):
 		var n := MeshInstance3D.new()
 		n.mesh = st.commit()
 		n.material_override = SliceBronze.stone(lv)
 		n.set_meta("dressed", true)
 		add_child(n)
+
+
+func _crown(st: SurfaceTool, s: Array, rng: RandomNumberGenerator) -> void:
+	var a := Vector2(s[0], s[1])
+	var b := Vector2(s[2], s[3])
+	var way := (b - a).normalized()
+	var yaw := atan2(-way.y, way.x)
+	var side := way.orthogonal()
+	var deep: float = s[5]
+	var y: float = s[4]
+	var n := maxi(1, roundi(a.distance_to(b) / 1.3))
+	var step := a.distance_to(b) / n
+	for i in n:
+		var p := a + way * step * (i + 0.5)
+		SliceBronze.block(st, Vector3(p.x, y + 0.10, p.y), Vector3(step * 0.5 - 0.01, 0.13, deep + 0.26), yaw, rng.randf_range(0.7, 0.95), 0.04)
+		for q in [-1.0, 1.0]:
+			var c: Vector2 = p + side * q * (deep + 0.10)
+			SliceBronze.block(st, Vector3(c.x, y - 0.13, c.y), Vector3(0.16, 0.12, 0.15), yaw, 0.85, 0.03)
+			if rng.randf() < 0.14:
+				continue
+			var t: Vector2 = p + side * q * (deep + 0.06)
+			var high := 0.40 if rng.randf() > 0.12 else 0.18
+			SliceBronze.block(st, Vector3(t.x, y + 0.22 + high, t.y), Vector3(step * 0.36, high, 0.15), yaw, rng.randf_range(0.75, 1.0), 0.12)
 
 
 ## Courses of laid stone that grow a little narrower, a ledge, and a crown of rounded teeth.

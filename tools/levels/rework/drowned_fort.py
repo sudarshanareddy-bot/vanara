@@ -22,7 +22,7 @@ d["grown"] = {"indra": 1}
 d["land"] = {"middle": [0, 70], "half": [84, 124]}
 d["country"] = {"hills": 1, "places": [PRASRAVANA, KISHKINDHA]}
 d["land_look"] = {"water": "none", "level": -0.4}
-d["trail"] = [[0, -40, 0, -14, 2.4]]
+d["trail"] = [[0, -40, 0, -14, 2.4], [0, -14, 0, 150, 15.5]]
 L.meadows = [[0, -34, 6]]
 d["mounts"] = [{"at": [-80, -66], "to": [80, -66], "wide": 16, "high": 26, "flat": 3, "step": 7, "rough": 1.0, "slick": True},
                {"at": [66, -60], "to": [66, 210], "wide": 18, "high": 34, "flat": 3, "step": 7, "rough": 1.0, "slick": True},
@@ -38,7 +38,7 @@ def water(id, **k):
 def wall(z, gap=None, high=9.2):
     """A carved wall across the fort, with an opening for a gate at x = gap."""
     ends = [(-X + 0.2, X - 0.2)] if gap is None else [(-X + 0.2, gap - 2.7), (gap + 2.7, X - 0.2)]
-    return [["carved_wall", round((a + b) / 2, 2), z, 0, 1, {"long": round(b - a, 2), "high": high, "stone": "sandstone"}] for a, b in ends]
+    return [["carved_wall", round((a + b) / 2, 2), z, 0, 1, {"long": round(b - a, 2), "high": high, "stone": "granite"}] for a, b in ends]
 
 
 def canopy(x, z, w=2.6, high=4.2):
@@ -61,6 +61,7 @@ d["extras"] = [
      
      "slabs": [[-X + 0.6, -13.6, X - 0.6, 81], [-X + 0.6, 81, 1.4, 101.6], [2.4, 82.4, X - 0.6, 99.6], [-X + 0.6, 102, X - 0.6, E + 3]],
      "fronts": [[-X, -14, -X, E + 4, -3.4, Y], [X, -14, X, E + 4, -3.4, Y], [2, 82, 2, 100, Y - 0.4, UP], [X, 82, X, 100, Y - 0.4, UP], [2, 100, X, 100, Y - 0.4, UP], [2, 82, X, 82, Y - 0.4, UP], [-X, -14, -4, -14, -3.4, Y], [4, -14, X, -14, -3.4, Y]],
+     "crowns": [[a, z, b, z, Y + h, 0.55] for z, g, h in ((A, 0, 9.2), (B, 0, 9.2), (C, 0, 9.2), (D, -8, 11.4)) for a, b in ((-X + 0.2, g - 2.7), (g + 2.7, X - 0.2))],
      "bastions": [[s * 20.4, z, 2.6, 1.5, -3.4, Y + h] for s in (-1, 1) for z, h in ((A, 9.4), (B, 9.4), (C, 9.4), (D, 11.6))],
      "rails": [[-X + 0.4, -13.6, -X + 0.4, E + 3.6, Y], [X - 0.4, -13.6, X - 0.4, 81, Y], [X - 0.4, 82.4, X - 0.4, 99.6, UP], [X - 0.4, 101, X - 0.4, E + 3.6, Y], [2.4, 88.6, 2.4, 99.6, UP]],
      "rapids": [[-56, -20, -X, 178], [X, -20, 52, 178], [-X - 1, E + 5, X + 1, 178]]},

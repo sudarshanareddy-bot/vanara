@@ -12,7 +12,7 @@
 	"seed": 112,
 	"realm": "hills",
 	"start": [0, -34],
-	"trail": [[0, -40, 0, -14, 2.4]],
+	"trail": [[0, -40, 0, -14, 2.4], [0, -14, 0, 150, 15.5]],
 	"sky": {"time": "dusk", "weather": "monsoon", "changes": []},
 	"tasks": [
 		{
@@ -514,14 +514,14 @@
 		{"id": "gatehouse", "name": "The Gate House", "at": [-13, 105], "wake": [-11, 105.5]}
 	],
 	"buildings": [
-		["carved_wall", -10.25, 14, 0, 1, {"long": 15.1, "high": 9.2, "stone": "sandstone"}],
-		["carved_wall", 10.25, 14, 0, 1, {"long": 15.1, "high": 9.2, "stone": "sandstone"}],
-		["carved_wall", -10.25, 42, 0, 1, {"long": 15.1, "high": 9.2, "stone": "sandstone"}],
-		["carved_wall", 10.25, 42, 0, 1, {"long": 15.1, "high": 9.2, "stone": "sandstone"}],
-		["carved_wall", -10.25, 78, 0, 1, {"long": 15.1, "high": 9.2, "stone": "sandstone"}],
-		["carved_wall", 10.25, 78, 0, 1, {"long": 15.1, "high": 9.2, "stone": "sandstone"}],
-		["carved_wall", -14.25, 102, 0, 1, {"long": 7.1, "high": 11.4, "stone": "sandstone"}],
-		["carved_wall", 6.25, 102, 0, 1, {"long": 23.1, "high": 11.4, "stone": "sandstone"}],
+		["carved_wall", -10.25, 14, 0, 1, {"long": 15.1, "high": 9.2, "stone": "granite"}],
+		["carved_wall", 10.25, 14, 0, 1, {"long": 15.1, "high": 9.2, "stone": "granite"}],
+		["carved_wall", -10.25, 42, 0, 1, {"long": 15.1, "high": 9.2, "stone": "granite"}],
+		["carved_wall", 10.25, 42, 0, 1, {"long": 15.1, "high": 9.2, "stone": "granite"}],
+		["carved_wall", -10.25, 78, 0, 1, {"long": 15.1, "high": 9.2, "stone": "granite"}],
+		["carved_wall", 10.25, 78, 0, 1, {"long": 15.1, "high": 9.2, "stone": "granite"}],
+		["carved_wall", -14.25, 102, 0, 1, {"long": 7.1, "high": 11.4, "stone": "granite"}],
+		["carved_wall", 6.25, 102, 0, 1, {"long": 23.1, "high": 11.4, "stone": "granite"}],
 		["pillared_hall", 13, 92, 0, 1, {"bays": [1, 1], "floors": 3, "high": 4.4}],
 		["pillared_hall", 6, 140, 0, 1, {"bays": [5, 2], "high": 5.2}],
 		["pillar_tall", -2.6, 6.4, 0, 1, {"high": 4.2}],
@@ -534,14 +534,14 @@
 		["pillar_tall", -12.0, 97.0, 0, 1, {"high": 4.2}]
 	],
 	"animals": [
-		{"kind": "blackbuck", "at": [12.2, 111.3]},
-		{"kind": "blackbuck", "at": [5.4, 149.0]},
-		{"kind": "macaque", "at": [15.0, 62.2]},
-		{"kind": "peacock", "at": [-10.3, -42.8]},
-		{"kind": "chital", "at": [17.7, 59.2]},
-		{"kind": "blackbuck", "at": [8.3, -5.9]},
-		{"kind": "blackbuck", "at": [-7.3, -7.9]},
-		{"kind": "macaque", "at": [-11.8, 107.7]},
+		{"kind": "blackbuck", "at": [-10.3, -42.8]},
+		{"kind": "blackbuck", "at": [17.7, 59.2]},
+		{"kind": "macaque", "at": [21.6, 6.3]},
+		{"kind": "peacock", "at": [-22.2, -6.9]},
+		{"kind": "chital", "at": [-17.5, -11.2]},
+		{"kind": "blackbuck", "at": [-23.2, 100.2]},
+		{"kind": "blackbuck", "at": [-13.1, -24.1]},
+		{"kind": "macaque", "at": [24.0, 55.5]},
 		{"kind": "kite", "at": [0, -20], "up": -1},
 		{"kind": "myna", "at": [0, 28], "up": -1},
 		{"kind": "kite", "at": [-8, 90], "up": -1},
@@ -639,6 +639,16 @@
 				[2, 82, 18.0, 82, 1.6, 7.0],
 				[-18.0, -14, -4, -14, -3.4, 2.0],
 				[4, -14, 18.0, -14, -3.4, 2.0]
+			],
+			"crowns": [
+				[-17.8, 14, -2.7, 14, 11.2, 0.55],
+				[2.7, 14, 17.8, 14, 11.2, 0.55],
+				[-17.8, 42, -2.7, 42, 11.2, 0.55],
+				[2.7, 42, 17.8, 42, 11.2, 0.55],
+				[-17.8, 78, -2.7, 78, 11.2, 0.55],
+				[2.7, 78, 17.8, 78, 11.2, 0.55],
+				[-17.8, 102, -10.7, 102, 13.4, 0.55],
+				[-5.3, 102, 17.8, 102, 13.4, 0.55]
 			],
 			"bastions": [
 				[-20.4, 14, 2.6, 1.5, -3.4, 11.4],
