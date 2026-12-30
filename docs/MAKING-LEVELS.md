@@ -525,3 +525,6 @@ A closing film tells its moment FIRST and ONCE. No talk, done text, lore card,
 end card or painted page of the same level may give it away or tell it again:
 end the play just before it, and hand the lore card over with
 `when=["stage:won"]`.
+
+### Things that feed each other (extra `fed_posts`, chapter 10)
+Posts, threads of smoke (`feeds`), a rolling fire wagon (`wagon`): a struck post stays dark only if nothing feeds it. A raised wall (step 3) clicks across a thread and cuts it, any stone holds the wagon. Example: tools/levels/rework/rite_2.py, whose `solve()` proves how many walls each ring needs. Check: `tools/check.sh posts:rw_rite_2`.

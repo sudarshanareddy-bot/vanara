@@ -77,7 +77,7 @@ d = {
     "intro": "The grove of Nikumbhila. In front of his fire Indrajit speaks the last words of a sacrifice.", "goal": "Reach Indrajit before the rite is done",
     "source": "Valmiki's Ramayana, Yuddha Kanda 84 to 90", "seed": 1086, "mix": False, "realm": "cursed", "land_look": {"water": "none"},
     "gift": "vishvakarma", "grown": {"vishvakarma": 3}, "start": [0, -3], "land": {"middle": [2, 104], "half": [52, 128]},
-    "sky": {"time": "evening", "weather": "mist", "changes": [{"after": "r_altar", "time": "dusk", "weather": "mist"}]},
+    "sky": {"time": "dusk", "weather": "mist", "changes": [{"after": "r_altar", "time": "night", "weather": "mist"}]},
     "trail": trail(WAY, half=2.6), "country": {"hills": 0.4}, "trees": grove + [great],
     "plants": [{"mix": "jungle", "all": True}],
     "extras": [{"do": "fed_posts", "at": r["posts"][0], "opens": ["r_" + r["id"]], **r} for r in RINGS]

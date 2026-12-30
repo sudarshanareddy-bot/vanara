@@ -33,12 +33,12 @@
   ]
  },
  "sky": {
-  "time": "evening",
+  "time": "dusk",
   "weather": "mist",
   "changes": [
    {
     "after": "r_altar",
-    "time": "dusk",
+    "time": "night",
     "weather": "mist"
    }
   ]

@@ -24,11 +24,11 @@ void fragment() {
 	float t = TIME * 2.2;
 	float a = n(vec2(UV.x * 0.9 - t, UV.y * 3.0)) * 0.6 + n(vec2(UV.x * 2.6 - t * 1.4, UV.y * 6.0 + 7.0)) * 0.4;
 	float mid = 1.0 - abs(UV.y * 2.0 - 1.0);
-	float body = smoothstep(0.25, 0.75, a * 0.75 + mid * 0.55) * smoothstep(0.0, 0.3, mid);
-	float ember = smoothstep(0.80, 0.93, n(vec2(UV.x * 3.0 - t * 2.4, UV.y * 9.0))) * mid;
+	float body = smoothstep(0.42, 0.95, a * 0.95 + mid * 0.45) * smoothstep(0.0, 0.3, mid);
+	float ember = smoothstep(0.88, 0.97, n(vec2(UV.x * 3.0 - t * 2.4, UV.y * 9.0))) * mid;
 	float edge = body * (1.0 - smoothstep(0.25, 0.8, mid));
 	float gone = 1.0 - smoothstep(cut - 0.6, cut, UV.x);
-	ALBEDO = mix(vec3(0.035, 0.015, 0.05), vec3(0.75, 0.10, 0.22), edge * 0.55 + pulse * 0.4) + ember * vec3(3.2, 0.75, 0.35);
+	ALBEDO = mix(vec3(0.035, 0.015, 0.05), vec3(0.42, 0.07, 0.26), edge * 0.45 + pulse * 0.4) + ember * vec3(2.4, 0.5, 0.25);
 	ALPHA = clamp(body * 0.85 + ember, 0.0, 1.0) * lit * gone;
 }
 """
@@ -84,11 +84,12 @@ func _post(at: Vector3) -> Dictionary:
 	for i in 4: # serpents' hoods that hold the bowl
 		var a := i * TAU / 4
 		m.bar("iron", Vector3(cos(a) * 0.2, 1.55, sin(a) * 0.2), Vector3(cos(a) * 0.52, 2.12, sin(a) * 0.52), 0.06)
-	m.turned("bronze", Vector3(0, 1.85, 0), [[0.0, 0], [0.3, 0.06], [0.52, 0.3], [0.58, 0.45], [0.5, 0.42], [0.0, 0.3]], 14)
+	m.turned("bronze", Vector3(0, 1.85, 0), [[0.0, 0], [0.26, 0.05], [0.42, 0.26], [0.47, 0.42], [0.41, 0.4]], 14)
+	m.turned("glow", Vector3(0, 2.1, 0), [[0.38, 0.0], [0.2, 0.08], [0.0, 0.1]], 10)
 	m.put(n)
-	var fire := SliceFx.fire(0.75, false)
+	var fire := SliceFx.fire(1.25, false)
 	n.add_child(fire)
-	fire.position = Vector3(0, HIGH - 0.1, 0)
+	fire.position = Vector3(0, HIGH - 0.2, 0)
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.36, 0.2)
 	light.omni_range = 7.5
@@ -120,7 +121,7 @@ func _lay(n: MeshInstance3D, a: Vector3, b: Vector3) -> void:
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var long := a.distance_to(b)
 	var side := (b - a).cross(Vector3.UP).normalized()
-	for w in [side * 0.55, Vector3(0, 0.5, 0)]:
+	for w in [side * 0.95, Vector3(0, 0.8, 0)]:
 		for i in 14:
 			var u := i / 14.0
 			var v := (i + 1) / 14.0
@@ -152,7 +153,8 @@ func _build_wagon() -> void:
 	var m := SliceMason.new()
 	m.box("bronze", Vector3(0, 0.62, 0), Vector3(1.15, 0.22, 1.9))
 	m.box("iron", Vector3(0, 0.84, 0), Vector3(0.95, 0.12, 1.6), 0.1)
-	m.turned("bronze", Vector3(0, 0.94, 0), [[0.24, 0], [0.18, 0.18], [0.5, 0.42], [0.72, 0.72], [0.66, 0.9], [0.56, 0.84], [0.0, 0.5]], 16, 0.0, 0.06)
+	m.turned("bronze", Vector3(0, 0.94, 0), [[0.24, 0], [0.18, 0.18], [0.5, 0.42], [0.72, 0.72], [0.66, 0.9], [0.56, 0.84]], 16, 0.0, 0.06)
+	m.turned("glow", Vector3(0, 1.62, 0), [[0.55, 0.0], [0.3, 0.1], [0.0, 0.13]], 12)
 	m.bar("iron", Vector3(-0.75, 0.45, 0.62), Vector3(0.75, 0.45, 0.62), 0.05)
 	m.bar("iron", Vector3(-0.75, 0.45, -0.62), Vector3(0.75, 0.45, -0.62), 0.05)
 	m.put(body)
@@ -170,7 +172,7 @@ func _build_wagon() -> void:
 		o.turned("bronze", Vector3(0, -0.1, 0), [[0.0, 0], [0.12, 0.0], [0.12, 0.2], [0.0, 0.2]], 8)
 		o.put(w)
 		wheels.append(w)
-	var fire := SliceFx.fire(0.95, true)
+	var fire := SliceFx.fire(1.5, true)
 	body.add_child(fire)
 	fire.position = Vector3(0, 1.75, 0)
 	var th := _thread()
