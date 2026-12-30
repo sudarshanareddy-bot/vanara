@@ -10,8 +10,16 @@ extends RefCounted
 ## him wherever the game plays it. The others:
 ##   Idle_1, 2, 3   what he does now and then while he stands      Talk_1.. with a line, Talk_Ask, Talk_Loud with ? and !
 ##   Hear_1, 2      while somebody else speaks                     Arms_Idle  standing with his weapon
+##   Arms_<name>    any of them with his weapon in his hand (the princes with the bow: SliceShared.with_bow)
+## const TEMPER := {"slow": 1.2, ...}: how he does the movements that all share, see slice/anim/shared.gd.
 
 const HOLDS := {"jambavan": "sapling"} ## what he never puts down, not even to talk
+const STICKS := {"laghu_lame": ["L", "cane"], "elder": ["R", "cane"], "dadhimukha": ["R", "goad"]} ## who has a stick, in which hand, and which
+const DOWN := ["Sit", "Bench", "Knee", "Feet", "Hug", "Wounded", "Give", "Take", "Heart", "Namaste", "Lift", "Bow_Hands"] ## what they can't do with it in the hand
+## People of the crowd share a few ways of moving; "_2" is the same with left and right changed, so that neighbours are no doubles.
+const SETS := {"citizen1": "young", "citizen2": "young_2", "citizen3": "young", "scout": "young_2", "messenger": "young", "hillman1": "young", "hillman2": "young_2", "honey": "young_2",
+	"worker1": "young", "worker2": "young_2", "worker3": "young", "woman1": "woman", "woman2": "woman_2", "woman3": "woman", "maid1": "woman_2", "maid2": "woman", "mother": "woman_2",
+	"hermit": "elder", "pilgrim": "elder", "soldier": "guard"}
 const DIR := "res://slice/assets/anim/manners/"
 const PEOPLE := "res://slice/anim/people/"
 
@@ -23,6 +31,23 @@ static func file_of(who: String) -> GDScript:
 	if not _files.has(who):
 		_files[who] = load(PEOPLE + who + ".gd") if who != "" and ResourceLoader.exists(PEOPLE + who + ".gd") else null
 	return _files[who]
+
+static var lame := false ## Laghu limps: from chapter 6 on, or once hurt() was called
+
+
+## Whose way of moving somebody has: `who` as the story calls him, `card` as his body's card is called.
+static func called(who: String, card: String) -> String:
+	if lame and "laghu" in [who, card]:
+		return "laghu_lame"
+	return who if file_of(who) else String(SETS.get(card, card))
+
+
+## From now on Laghu limps; `v`: he himself, if he is standing there.
+static func hurt(v: SliceVanara = null) -> void:
+	lame = true
+	if v and v.anim:
+		v.take_manner(called("laghu", "laghu"))
+
 
 static var _libs := {}
 static var off := "old" in OS.get_cmdline_user_args() or "old-manners" in OS.get_cmdline_user_args() ## to compare
@@ -77,12 +102,41 @@ static func all() -> Array:
 	return out
 
 
+## His own clips, and beneath them the movements that everybody shares (slice/anim/shared.gd).
 static func of(who: String) -> Dictionary:
+	var own := {}
 	match who:
-		"hanuman": return _hanuman()
-		"jambavan": return _jambavan()
-		"vali", "angada": return SliceStagings.of(who)
-	return file_of(who).clips() if file_of(who) else {}
+		"hanuman": own = _hanuman()
+		"jambavan": own = _jambavan()
+		"vali", "angada": own = SliceStagings.of(who)
+		_: own = file_of(who).clips() if file_of(who) else {}
+	if not own.has("Idle"):
+		return own
+	var temper: Dictionary = file_of(who).get_script_constant_map().get("TEMPER", {}) if file_of(who) else {}
+	var stand: Dictionary = own.Idle.at[0][1]
+	var all_do := SliceShared.of(stand, {"staff": who == "jambavan"}.merged(temper, true))
+	if STICKS.has(who): # for some things he lays the stick down (slice/vanara.gd)
+		var bare := _empty(who, stand)
+		var without := SliceShared.of(bare, temper)
+		for n in without:
+			if DOWN.any(func(d): return n.begins_with(d)):
+				without[n]["bare"] = true
+				all_do[n] = without[n]
+	var feast := SliceFestive.of(who, stand if not STICKS.has(who) else _empty(who, stand), temper)
+	for n in feast:
+		if STICKS.has(who):
+			feast[n]["bare"] = true
+	return all_do.merged(feast, true).merged(own, true)
+
+
+## How he stands when his stick lies on the ground.
+static func _empty(who: String, stand: Dictionary) -> Dictionary:
+	var bare := stand.duplicate()
+	for c in ["rw", "lw", "free"]:
+		bare.erase(c)
+	var left: bool = STICKS[who][0] == "L"
+	bare.merge({"free": [1.0], "op": [0.5, 0.5], "lh" if left else "rh": [0.31 if left else -0.31, -0.62, 0.08]}, true)
+	return bare
 
 
 ## How he breathes and keeps his balance.
