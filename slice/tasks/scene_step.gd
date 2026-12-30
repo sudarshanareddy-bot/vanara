@@ -4,16 +4,20 @@ extends SliceTask
 ## themselves (slice/theatre/scene.gd). It begins when he comes near.
 
 var _scene: SliceScene
+var _since := 0.0
 
 
 func first() -> Dictionary:
-	return {"cast": {}, "shots": [], "at": null, "turn": 0.0}
+	return {"cast": {}, "shots": [], "at": null, "turn": 0.0, "rest": 0.0} ## rest: so many seconds after he could begin
 
 
-func tick(_dt: float) -> bool:
+func tick(dt: float) -> bool:
 	if done or waits():
 		return false
 	if _scene == null:
+		_since += dt
+		if _since < float(d.rest):
+			return false
 		if area_dist(lv.hero.position) > 0.0 or not lv.story.talk.is_empty() or not lv.hero.mover.grounded() or lv.hud.story_box.modulate.a > 0.05: # what he has just won is read first
 			lv.hud.objective(d.goal)
 			return false

@@ -7,7 +7,38 @@ var hurt := 0.0
 
 
 func _parts() -> Array:
-	return ["asura"]
+	return ["hand"] if "hand" in OS.get_cmdline_user_args() else ["asura"]
+
+
+## The last of the puzzle: rain fills his palm, the fist closes, Angada goes over it.
+func _hand() -> void:
+	var x = extra("sleeper")
+	x.done_ = {"hollow": true, "roots": true}
+	lv.gifts.grow("varuna", 3)
+	lv.stand_at(Vector3(0, 0, 90.0))
+	await wait(1.0)
+	for i in 150:
+		if x.fist >= 1.0:
+			break
+		await rain(true, x._hand.position)
+		await wait(0.1)
+	await rain(false)
+	t._check(x.fist >= 1.0, "rain fills the hand, it closes (hero at z %.1f)" % h.position.z)
+	point(Vector3.INF)
+	for i in 600:
+		var a: Vector3 = lv.views.ahead()
+		var go := Vector3(-h.position.x * 0.5, 0, 1).normalized()
+		stick(Vector2(go.dot(lv.views.right()), go.dot(a)))
+		if h.position.z > 90.9 and h.position.z < 91.6 or h.position.z > 98.6 and h.position.z < 99.0:
+			press("s_jump")
+		elif h.mover.state == "ground":
+			press("s_jump", false)
+		await wait(1.0 / 60.0)
+		if h.position.z > 103.0:
+			break
+	press("s_jump", false)
+	stick(Vector2.ZERO)
+	t._check(h.position.z > 102.0, "over the fist to the other side (z %.1f, y %.1f)" % [h.position.z, h.position.y])
 
 
 func _keep() -> void: # he shall see the end of it, but we count what it cost him

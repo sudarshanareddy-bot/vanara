@@ -87,7 +87,7 @@ func _hill(x: float, u: float) -> Vector2:
 	var n2 := 0.0 if near else n * 1.0
 	y += Vector2(6.2, 6.2) * (smoothstep(13.6, 15.2, u) if near else pow(smoothstep(13.8 + n2 + rib, 16.2 + n2 + rib, u), 0.72))
 	# the gap in which his hand lies
-	var gap := smoothstep(22.2 + n * 0.5, 23.4 + n * 0.5, u) * (1.0 - smoothstep(31.6 + n * 0.5, 32.8 + n * 0.5, u))
+	var gap := smoothstep(22.2 + n * 0.5, 23.4 + n * 0.5, u) * (1.0 - smoothstep(31.0 + n * 0.5, 32.0 + n * 0.5, u))
 	y = y.lerp(Vector2(3.6, 3.8), gap)
 	# his head: a brow, a nose between two hollows
 	var front := -1.3 * exp(-pow(x / 0.75, 2.0)) + 0.5 * exp(-pow((absf(x) - 1.9) / 0.8, 2.0))
@@ -632,8 +632,8 @@ func _tick_hand(dt: float) -> void:
 	_hand.visible = true
 	if fist <= 0.0:
 		var rain: Vector3 = lv.gifts.rain_at() if lv.gifts is SlicePowers else Vector3.INF
-		var near := rain != Vector3.INF and Vector2(rain.x - _hand.position.x, rain.z - _hand.position.z).length() < 2.6
-		hand = clampf(hand + dt * (1.0 / 3.6 if near else -0.07), 0.0, 1.0)
+		var near := rain != Vector3.INF and Vector2(rain.x - _hand.position.x, rain.z - _hand.position.z).length() < 2.9
+		hand = clampf(hand + dt * (1.0 / 3.6 if near else -0.03), 0.0, 1.0)
 		if near and hand > 0.15:
 			_say("hand", "Rain gathers in the hand. Keep the cloud over it")
 		if hand >= 1.0:

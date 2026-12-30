@@ -1,0 +1,7 @@
+{"about": "Chapter 5, 'The giant': on the crown of the breathing hills; +z is the face of the hill, 5 m further and higher. The hill itself plays in extras/sleeper.gd.", "at": [0, 0], "turn": 0, "cast": {"angada": {"look": "runner", "at": [0.0, 0.0], "face": [0.0, 9.0], "holds": "mace"}},
+"shots": [
+{"secs": 3.4, "from": [1.3, 1.7, 2.2], "to": [1.2, 1.65, 2.0], "at": [0.0, 1.6, 0.0], "fov": 34, "do": {"angada": {"clip": "Idle", "eyes": [0, 1.0, 6]}}, "fx": [[0.9, "quake", [0, 0, 1], 0.35], [2.2, "quake", [0, 0, 1], 0.5]]},
+{"secs": 4.6, "from": [1.5, 2.5, -4.6], "to": [1.3, 2.4, -4.0], "at": [0.0, 2.4, 9.0], "fov": 50, "do": {"angada": {"eyes": [0, 3, 9]}}, "fx": [[1.0, "quake", [0, 0, 4], 0.3]]},
+{"secs": 4.6, "from": [-1.3, 1.9, -2.0], "to": [-1.2, 1.9, -1.4], "at": [0.0, 3.0, 9.0], "fov": 46, "speaker": "asura", "says": ["Asura", "Little ones. You are all dead."], "fx": [[0.1, "sound:roar", -4.0, 0.5], [3.4, "quake", [0, 0, 4], 0.8]]},
+{"secs": 3.8, "from": [15.0, 9.0, -46.0], "to": [14.0, 7.5, -44.0], "at": [0.0, 7.0, -12.0], "fov": 52, "do": {"angada": {"clip": "Low"}}, "fx": [[0.3, "quake", [0, 0, -10], 1.2], [1.5, "quake", [0, 0, -14], 1.0], [2.6, "quake", [0, 0, -10], 0.8]]}
+]}

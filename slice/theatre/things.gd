@@ -28,6 +28,8 @@ static func make(kind: String) -> Node3D:
 		"hiding_rock": _rocks(n, [[0.0, 0.0, 0.0, 1.3, 1.25, 0.6], [1.35, 0.0, -0.1, 0.75, 0.8, 0.55], [-1.3, 0.0, 0.05, 0.6, 0.6, 0.5]], 8)
 		"bones": _bones(n)
 		"sala": _sala(n)
+		"small_tree": _small_tree(n)
+		"splint": _splint(n)
 		"watch_tree": _watch_tree(n)
 		"flowers": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02, MARIGOLD)
 		"flowers_wide": _garland(n, false, [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], 0.185, -0.19, 0.055, MARIGOLD)
@@ -285,6 +287,34 @@ static func _sala(n: Node3D) -> void:
 		var o := Vector3(cos(a) * r, rng.randf_range(8.0, 13.0), sin(a) * r)
 		var w := rng.randf_range(1.2, 1.9)
 		_body(n, [[o + Vector3(0, -w * 0.45, 0), w * 0.5, w * 0.5], [o, w, w], [o + Vector3(0, w * 0.5, 0), w * 0.75, w * 0.75], [o + Vector3(0, w * 0.8, 0), w * 0.2, w * 0.2]], 7, 0.16, i, _mat(Color(0.20, 0.40, 0.13).lightened(rng.randf() * 0.14), 0.9))
+
+
+## Two spear shafts and three strips of cloth round a leg that lies along y.
+static func _splint(n: Node3D) -> void:
+	var wood := _mat(Color(0.45, 0.32, 0.20), 0.9)
+	for s in [-1.0, 1.0]:
+		_rod(n, Vector3(0.062 * s, -0.30, 0), Vector3(0.062 * s, 0.34, 0), 0.014, 0.014, wood, 7)
+	for y in [-0.2, 0.0, 0.22]:
+		_body(n, [[Vector3(0, y - 0.025, 0), 0.082, 0.072], [Vector3(0, y, 0), 0.086, 0.076], [Vector3(0, y + 0.025, 0), 0.082, 0.072]], 9, 0.02, int(y * 50.0) + 40, _mat(Color(0.72, 0.64, 0.50), 0.95))
+
+
+## The green shoot of The Sage's Curse, one good rain later: three metres high.
+static func _small_tree(n: Node3D) -> void:
+	_body(n, [[Vector3(0, -0.2, 0), 0.10, 0.10], [Vector3(0.03, 0.6, 0), 0.07, 0.07], [Vector3(-0.02, 1.5, 0.03), 0.05, 0.05], [Vector3(0.02, 2.5, 0), 0.02, 0.02]], 7, 0.06, 3, _mat(Color(0.36, 0.27, 0.17), 0.95))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in 13:
+		var y := 1.05 + 0.13 * i
+		var a := i * 2.4
+		var far := lerpf(0.75, 0.12, i / 12.0)
+		var tip := Vector3(cos(a) * far, y + 0.28, sin(a) * far)
+		_rod(n, Vector3(0, y, 0), tip, 0.022, 0.008, _mat(Color(0.36, 0.27, 0.17), 0.95), 5)
+		for k in 7:
+			var o := tip + Vector3(rng.randf_range(-0.22, 0.22), rng.randf_range(-0.1, 0.16), rng.randf_range(-0.22, 0.22))
+			var out := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.2, 0.7), rng.randf_range(-1, 1)).normalized() * 0.24
+			var side := out.cross(Vector3.UP).normalized() * 0.07
+			var leaf := _mat([Color(0.30, 0.47, 0.16), Color(0.37, 0.53, 0.18), Color(0.45, 0.58, 0.20)][k % 3], 0.8)
+			_facets(n, PackedVector3Array([o, o + out * 0.5 + side, o + out, o, o + out, o + out * 0.5 - side, o, o + out, o + out * 0.5 + side, o, o + out * 0.5 - side, o + out]), leaf)
 
 
 ## Laghu's tree: a trunk and one broad bough at 5 metres, with leaves above and behind.
