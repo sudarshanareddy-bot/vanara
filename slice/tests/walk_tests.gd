@@ -779,6 +779,11 @@ func scene(from: Node, level: SliceLevel) -> void:
 	lv.demons.clear()
 	h.mover.place(lv.ground(what.at) + Vector3(0, 0.1, -3))
 	h.position = h.mover.pos
+	if "quick" in OS.get_cmdline_user_args(): # without the costly smoothing: several times sooner where there is no graphics card
+		lv.apply_quality(1)
+		lv.get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		lv.env.volumetric_fog_enabled = false
+		RenderingServer.directional_shadow_atlas_set_size(1024, true)
 	await t._frames(5)
 	for m in lv.missions: # it had begun by itself: only one is played
 		if m is SliceSceneStep and is_instance_valid(m._scene):

@@ -153,7 +153,7 @@ d = {"id": "rw_home_4", "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVE
      "lines": [{"do": "river", "wide": 43, "deep": 2.8, "way": [[-62, -190, 100], [-55, -60, 100], [-54, 0, 100], [-54, 60, 100], [-54, 120, 100], [-62, 210, 130]]}],
      "courts": [[7, 26, 37.2, 62], [-99, 50, 21, 54]],
      "trail": [[0, -90, 0, 50, HALF], [0, 50, 0, 50, 10], [0, 50, -30, 50, 7], [-27, 16, -27, 84, 3.2], [0, 50, 18, 50, 8]],
-     "sky": {"time": "day", "weather": "clear", "changes": [{"after": "sandals", "time": "lamplight"}, {"after": "river", "time": "morning"}]},
+     "sky": {"time": "evening", "weather": "clear", "changes": [{"after": "sandals", "time": "lamplight"}, {"after": "river", "time": "morning"}]},
      "buildings": b,
      "garlands": garlands,
      "views": [behind([0, -68], [9, 22], 0, 12, 7, 2.2),  # the gate grows before him

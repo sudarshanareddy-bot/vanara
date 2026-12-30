@@ -15,21 +15,21 @@ def row(cast, who, x, z0, step, face):
 
 
 # The hall of Ayodhya: pillars 4 m apart at x -2 and 2, z -2, 2, 6; the throne's step begins at z 3.4 and is 0.16 high, its seat at 4.65
-cast = {"rama": (None, 0.5, 4.52, (0.5, 0), {"clip": "Bench", "who": "rama_king"}), "sita": (None, -0.5, 4.52, (-0.5, 0), {"clip": "Bench"}), "angada": (None, 0, 0, (0, 9)),
-        "priest": ("runner", 1.55, 4.2, (0.5, 4.5), {"who": "hermit", "clip": "Give"}), "jar": "prop:jar", "lakshmana": (None, 2.6, 4.9, (0, 0)), "bharata": ("prince", -2.6, 4.9, (0, 0), {"who": BHARATA}),
-        "sugriva": (None, 1.7, 0.3, (0, 4)), "gold": "thing:garland_slim", "one": ("thing:armlet_green", 0, 0, {"hidden": True}), "other": ("thing:armlet_green", 0, 0, {"hidden": True})}
+cast = {"rama": (None, 0.5, 4.2, (0.5, 0), {"clip": "Bench", "who": "rama_king"}), "sita": (None, -0.5, 4.2, (-0.5, 0), {"clip": "Bench"}), "angada": (None, 0, 0, (0, 9)),
+        "priest": ("runner", 1.15, 3.95, (0.5, 4.4), {"who": "hermit"}), "jar": "thing:cup", "lakshmana": (None, 2.6, 4.9, (0, 0)), "bharata": ("prince", -2.6, 4.9, (0, 0), {"who": BHARATA}),
+        "sugriva": (None, -1.5, 0.1, (0, 4)), "gold": "thing:garland_slim", "one": ("thing:armlet_green", 0, 0, {"hidden": True}), "other": ("thing:armlet_green", 0, 0, {"hidden": True})}
 for i in ("rama", "sita"):
     cast[i][4]["at"] = [cast[i][1], 0.16, cast[i][2]]
 row(cast, ["hanuman", "nila", "nala"], -3.6, -1.0, 1.1, (0, 1.5)); row(cast, ["jambavan", "chapala", "laghu_lame"], 3.6, -1.0, 1.1, (0, 1.5))
 s = Stage("ch11_his_name", "Chapter 11, 'His name': the coronation, and what Rama gives to Angada. The hall of rw_home_4.", cast)
-s.shot(6.0, raw([0.3, 2.3, -7.2], [0, 1.5, 3.4], to=[0.2, 2.1, -5.4]), None, {"gold": {"worn": ["sugriva", CHEST, 0, 0.21, 0]}, "priest": {"clip": "Idle"}}, fov=44)
-s.shot(6.6, raw([-0.9, 1.65, 1.7], [0.1, 1.28, 4.5], to=[-0.75, 1.6, 2.1]), None, {"priest": {"clip": "Bless", "hands": "bless:rama"}}, [(2.6, "rama", {"hands": {"L": ["sita", "DEF-hand.R", 0, 0.02, 0]}})], fx=[[0.3, "petals", [0, 3.6, 4.2], 1.0]])
-s.shot(5.4, raw([2.5, 1.8, -0.9], [0.1, 1.5, 1.7]), None, {"priest": {"clip": "Idle", "hands": {}}, "rama": {"at": (0.3, 2.9), "hands": {}, "walk": (0, 0.62), "speed": 0.8, "face": "angada"}, "one": {"show": True, "in_hands": ["rama", "R"]}})
-s.shot(4.6, over("angada", "rama", 1), ("rama", "Do you know what your name means?"), {"rama": {"clip": "Talk_1"}})
+s.shot(6.0, raw([0.3, 2.3, -7.2], [0, 1.5, 3.4], to=[0.2, 2.1, -5.4]), None, {"gold": {"worn": ["sugriva", CHEST, 0, 0.21, 0]}, "rama": {"clip": "Bench"}, "sita": {"clip": "Bench"}, "jar": {"show": True, "size": 2.6, "in_hands": ["priest", "both"]}, "priest": {"clip": "Hold"}}, fov=44)
+s.shot(6.6, raw([-0.9, 1.65, 1.7], [0.1, 1.28, 4.5], to=[-0.75, 1.6, 2.1]), None, {"rama": {"clip": "Bench"}, "sita": {"clip": "Bench"}, "priest": {"clip": "Hold", "hands": {"L": ["rama", "DEF-head", 0.10, 0.36, 0.05], "R": ["rama", "DEF-head", -0.10, 0.36, 0.05]}}}, [(2.6, "rama", {"hands": {"L": ["sita", "DEF-hand.R", 0, 0.02, 0]}})], fx=[[0.3, "petals", [0, 3.6, 4.2], 1.0]])
+s.shot(5.4, raw([2.5, 1.8, -0.9], [0.1, 1.5, 1.7]), None, {"priest": {"clip": "Hold", "hands": {}}, "sita": {"clip": "Bench"}, "rama": {"at": (0.3, 2.9), "blend": 0, "hands": {}, "walk": (0, 0.72), "speed": 0.8, "face": "angada"}, "one": {"show": True, "in_hands": ["rama", "R"]}})
+s.shot(4.6, over("angada", "rama", 1, apart=27), ("rama", "Do you know what your name means?"), {"rama": {"clip": "Talk_1"}})
 s.shot(6.0, over("rama", "angada", -1), ("angada", "An armlet. My father told me he'd wanted something he could always wear."), {"angada": {"clip": "Talk_1"}, "rama": {"clip": "Idle"}})
 s.shot(5.6, raw([1.7, 1.75, -0.75], [0.1, 1.6, 0.25], to=[1.55, 1.73, -0.68]), None, {"rama": {"clip": "Fasten_Out", "hands": "fasten:angada"}, "angada": {"eyes": "rama"}},
        [(2.6, "one", {"in_hands": None, "on": ["angada", "L", 0.5]}), (3.6, "rama", {"clip": "Fasten_Back", "hands": {}})])
-s.shot(6.0, over("angada", "rama", 1), ("rama", "He asked me to be good to you. I have thought of that every day."), {"rama": {"clip": "Talk_3"}, "other": {"show": True, "on": ["angada", "R", 0.5]}})
+s.shot(6.0, over("angada", "rama", 1, apart=27), ("rama", "He asked me to be good to you. I have thought of that every day."), {"rama": {"clip": "Talk_3"}, "other": {"show": True, "on": ["angada", "R", 0.5]}})
 s.shot(5.0, over("rama", "angada", -1), ("angada", "You were. Even when I didn't want you to be."), {"angada": {"clip": "Talk_2"}, "rama": {"clip": "Idle"}})
 s.shot(8.6, two("rama", "angada", -1, 3.0), [(3.4, "rama", "Live long, my son.")], {"angada": {"clip": "Knees_Down"}}, [(1.7, "angada", {"clip": "Knees_Low"}), (1.6, "rama", {"clip": "Bless_Out", "hands": "bless:angada"})])
 s.save()
@@ -48,7 +48,7 @@ s.shot(5.0, on("laghu_lame", 20, 1.7), None, {"laghu_lame": {"clip": "Look_Up"}}
 s.save()
 
 cast = {"rama": (None, 0, 0, "bharata"), "bharata": ("prince", 0, -9.0, "rama", {"who": BHARATA}), "left": ("thing:sandal_l", 0, 0, {"hidden": True}), "right": ("thing:sandal_r", 0, 0, {"hidden": True}),
-        "sita": (None, -1.15, 0.75, (0, -9)), "lakshmana": (None, 1.15, 0.85, (0, -9)), "sugriva": (None, 3.0, 0.2, "rama"), "angada": (None, 3.75, 0.55, "rama"), "hanuman": (None, -2.6, 1.5, "rama")}
+        "sita": (None, -1.9, 0.35, (0, -9)), "lakshmana": (None, 1.15, 0.85, (0, -9)), "sugriva": (None, 3.0, 0.2, "rama"), "angada": (None, 3.75, 0.55, "rama"), "hanuman": (None, -2.6, 1.5, "rama")}
 s = Stage("ch11_two_sandals", "Chapter 11, 'Two sandals'. A meadow, flat for 9 m; Bharata comes from -z.", cast)
 on_head = lambda side: {"show": True, "worn": ["bharata", "DEF-head", side * 0.055, 0.215, 0.0, 0]}
 s.shot(4.6, raw([1.5, 1.75, 2.3], [0.0, 1.2, -5.0], to=[1.35, 1.72, 2.0]), None, {"bharata": {"walk": (0, -2.1), "speed": 2.6, "clip": "Jog_Fwd", "then": "Idle", "soft": [0, 1.3]}, "left": on_head(1), "right": on_head(-1)}, fov=40)
@@ -63,7 +63,7 @@ s.shot(6.6, over("rama", "bharata", -1), ("bharata", "It's all still there. I've
 s.shot(5.6, two("rama", "bharata", 1, 2.6), None, {"rama": {"clip": "Shoulders_Out", "hands": "shoulders:bharata"}, "bharata": {"clip": "Idle"}})
 s.shot(4.8, over("angada", "sugriva", 1), ("angada", "What is it, uncle?"), {"sugriva": {"clip": "Bow_Head"}, "angada": {"face": "sugriva", "clip": "Talk_1"}, "rama": {"hands": {}, "clip": "Shoulders_Back"}})
 s.shot(9.0, on("sugriva", 24, 1.9), ("sugriva", "He never asked me for the throne. Vali. When he came out of that cave, I should've got up from it at once. Before I said one word."), {"sugriva": {"clip": "Idle"}, "angada": {"clip": "Idle"}, "rama": {"clip": "Idle"}})
-s.shot(4.0, raw([4.6, 1.75, 1.6], [2.0, 1.4, -0.4]), None, {"bharata": {"at": (1.1, -0.95), "walk": (2.35, -0.45), "speed": 0.9, "then": "Idle", "face": "sugriva"}, "sugriva": {"face": "bharata"}})
+s.shot(4.0, raw([3.7, 1.7, -2.7], [2.1, 1.4, -0.1]), None, {"bharata": {"at": (1.1, -0.95), "walk": (2.35, -0.45), "speed": 0.9, "then": "Idle", "face": "sugriva"}, "sugriva": {"face": "bharata"}})
 s.shot(6.0, over("sugriva", "bharata", 1), ("bharata", "You're Sugriva. We were four brothers. Now we're five."), {"bharata": {"clip": "Talk_2"}})
 s.shot(3.6, over("bharata", "sugriva", -1), None, {"sugriva": {"clip": "Idle"}, "bharata": {"clip": "Idle"}})
 s.save()
@@ -80,7 +80,7 @@ s.shot(8.8, two("rama", "angada", 1), None, {"rama": {"clip": "Garland_Off"}, "a
        (6.3, "loop", {"show": False}), (6.3, "worn", {"show": True, "worn": ["angada", CHEST, 0, 0.21, 0]})])
 s.shot(8.8, over("angada", "rama", 1), ("rama", "But I know somebody who has cooked your dinner every evening for a year. He is standing over there, and he does not dare to ask you if you are coming."), {"rama": {"clip": "Talk_3"}})
 s.shot(4.6, on("sugriva", 40, 3.2), None, {"sugriva": {"clip": "Strap"}, "angada": {"face": "sugriva"}})
-s.shot(5.6, two("rama", "angada", -1, 3.0, up=-0.3), None, {"angada": {"face": "rama", "clip": "Feet_Down"}, "rama": {"clip": "Idle"}})
+s.shot(5.6, raw([-3.5, 1.35, 0.7], [0, 0.98, 0.3], to=[-3.3, 1.35, 0.7]), None, {"angada": {"face": "rama", "clip": "Feet_Down"}, "rama": {"clip": "Idle"}})
 s.shot(8.4, raw([1.1, 1.8, -9.6], [0, 1.5, 0.0], to=[1.0, 1.8, -9.9]), None, {"angada": {"at": (0, -0.6), "blend": 0, "walk": (0, -6.8), "speed": 1.35}}, [(5.5, "angada", {"face": (6, -6.6)}), (6.1, "angada", {"face": "rama"})], fov=36)
 s.shot(7.0, raw([2.2, 2.0, -33.5], [0.2, 2.6, 0.0], to=[2.2, 2.2, -36.0]), None, {"angada": {"at": (0.4, -26), "walk": (0.4, -30), "speed": 1.2, "then": "Idle", "blend": 0}, "sugriva": {"at": (-1.0, -30), "face": (-1, -60), "clip": "Idle"}, "hanuman": {"at": (2.4, -31), "face": (2.4, -60)}, "chapala": {"at": (-2.0, -31), "face": (-2, -60)}, "jambavan": {"at": (-2.8, -28), "face": (-3, -60)}, "laghu_lame": {"at": (1.5, -29), "face": (1.5, -60)},
         "p1": {"show": False}, "p2": {"show": False}, "p3": {"show": False}}, [(4.0, "angada", {"face": (9, -30)}), (4.6, "angada", {"face": "rama"})], fov=30)

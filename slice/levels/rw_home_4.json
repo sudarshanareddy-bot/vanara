@@ -130,7 +130,7 @@
   ]
  ],
  "sky": {
-  "time": "day",
+  "time": "evening",
   "weather": "clear",
   "changes": [
    {
@@ -3676,8 +3676,8 @@
     "sita": {
      "look": "lady",
      "at": [
-      -1.15,
-      0.75
+      -1.9,
+      0.35
      ],
      "face": [
       0.0,
@@ -4180,19 +4180,19 @@
     {
      "secs": 4.0,
      "from": [
-      4.6,
-      1.75,
-      1.6
+      3.7,
+      1.7,
+      -2.7
      ],
      "to": [
-      4.6,
-      1.75,
-      1.6
+      3.7,
+      1.7,
+      -2.7
      ],
      "at": [
-      2.0,
+      2.1,
       1.4,
-      -0.4
+      -0.1
      ],
      "fov": 34,
      "do": {
@@ -4329,7 +4329,7 @@
      "at": [
       0.5,
       0.16,
-      4.52
+      4.2
      ],
      "face": [
       0.5,
@@ -4343,7 +4343,7 @@
      "at": [
       -0.5,
       0.16,
-      4.52
+      4.2
      ],
      "face": [
       -0.5,
@@ -4365,18 +4365,17 @@
     "priest": {
      "look": "runner",
      "at": [
-      1.55,
-      4.2
+      1.15,
+      3.95
      ],
      "face": [
       0.5,
-      4.5
+      4.4
      ],
-     "who": "hermit",
-     "clip": "Give"
+     "who": "hermit"
     },
     "jar": {
-     "look": "prop:jar",
+     "look": "thing:cup",
      "hidden": true
     },
     "lakshmana": {
@@ -4405,8 +4404,8 @@
     "sugriva": {
      "look": "king",
      "at": [
-      1.7,
-      0.3
+      -1.5,
+      0.1
      ],
      "face": [
       0.0,
@@ -4529,8 +4528,22 @@
         0
        ]
       },
+      "rama": {
+       "clip": "Bench"
+      },
+      "sita": {
+       "clip": "Bench"
+      },
+      "jar": {
+       "show": true,
+       "size": 2.6,
+       "in_hands": [
+        "priest",
+        "both"
+       ]
+      },
       "priest": {
-       "clip": "Idle"
+       "clip": "Hold"
       }
      }
     },
@@ -4553,9 +4566,30 @@
      ],
      "fov": 34,
      "do": {
+      "rama": {
+       "clip": "Bench"
+      },
+      "sita": {
+       "clip": "Bench"
+      },
       "priest": {
-       "clip": "Bless",
-       "hands": "bless:rama"
+       "clip": "Hold",
+       "hands": {
+        "L": [
+         "rama",
+         "DEF-head",
+         0.1,
+         0.36,
+         0.05
+        ],
+        "R": [
+         "rama",
+         "DEF-head",
+         -0.1,
+         0.36,
+         0.05
+        ]
+       }
       }
      },
      "cues": [
@@ -4608,8 +4642,11 @@
      "fov": 34,
      "do": {
       "priest": {
-       "clip": "Idle",
+       "clip": "Hold",
        "hands": {}
+      },
+      "sita": {
+       "clip": "Bench"
       },
       "rama": {
        "from": [
@@ -5733,19 +5770,19 @@
     {
      "secs": 5.6,
      "from": [
-      3.0,
-      1.381,
-      0.375
+      -3.5,
+      1.35,
+      0.7
      ],
      "to": [
-      2.82,
-      1.381,
-      0.375
+      -3.3,
+      1.35,
+      0.7
      ],
      "at": [
       0.0,
-      1.031,
-      0.375
+      0.98,
+      0.3
      ],
      "fov": 34,
      "do": {
