@@ -364,6 +364,7 @@ Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the f
 
 ### Falls, pools, bowls (`slice/water.gd`)
 - `SliceWater.fall(lip, way, high, wide)`: a node; `lip` on the very edge of the cliff, `run` 0 to 1 turns it on and off. It brings spray, a boil at its foot and wet rock.
+  ALWAYS give it the cliff's stone as fifth argument (`SliceBoulders.material(lv.ground_mask)`): then it brings its own mouth, a bed worn into the rock `back` (5) metres long with banks, rocks that part the water and a round worn edge; `open` true when a brook joins from behind, else it rises in a rock pool. `lip` = the edge at water height, about 0.3 m under the land around; the land may be flat there, the rock covers the join and can be walked on. Without the stone the top looks cut off.
 - `SliceWater.pool(wide)`: a level sheet the ground cuts; move it up and down. `SliceWater.bowl(wide, rock_material, seed)`: a rock bowl with `level` 0 to 1.
 - `SliceWater.stream(points, wide)` with `mat("stream.gdshader", "spring")` (set `long` and `full`): a brook along points; `over_land(lv, from, to)` finds them.
 - Living and dead rock: `rock_alive` on any granite material or the ground: 0 dead grey shale, 1 as usual, 2 wet and mossy; `rock_life` (x, z, radius) makes it live inside a circle only.

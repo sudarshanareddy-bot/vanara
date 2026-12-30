@@ -4,7 +4,7 @@ extends Node3D
 ## Saved as shots/studio/<show>_<shot>.jpg. A man-sized post stands in every picture.
 
 const EYES := { # eye, target
-	"water": {"play": [Vector3(-5, 9.5, 14.0), Vector3(0, 0.6, 5.5)], "fall": [Vector3(-3.5, 3.0, 11.0), Vector3(0, 4.0, 0)], "side": [Vector3(6.5, 3.0, 3.6), Vector3(0, 4.0, 0.5)], "foot": [Vector3(-3.0, 2.6, 6.5), Vector3(0, 0.8, 0.8)], "low": [Vector3(-6, 2.0, 21.0), Vector3(2, 1.5, 4)], "bowls": [Vector3(-13, 6.5, 13.0), Vector3(-9, 0.5, 6.5)]},
+	"water": {"play": [Vector3(-5, 9.5, 14.0), Vector3(0, 0.6, 5.5)], "fall": [Vector3(-3.5, 3.0, 11.0), Vector3(0, 4.0, 0)], "side": [Vector3(6.5, 3.0, 3.6), Vector3(0, 4.0, 0.5)], "brink": [Vector3(-4.5, 9.8, 6.5), Vector3(0, 7.4, -0.8)], "top": [Vector3(-3.2, 10.6, -7.5), Vector3(0.4, 7.7, -0.5)], "foot": [Vector3(-3.0, 2.6, 6.5), Vector3(0, 0.8, 0.8)], "low": [Vector3(-6, 2.0, 21.0), Vector3(2, 1.5, 4)], "bowls": [Vector3(-13, 6.5, 13.0), Vector3(-9, 0.5, 6.5)]},
 	"hall": {"play": [Vector3(-9, 11, -13), Vector3(0, 2.5, 0)], "near": [Vector3(-3.5, 2.2, -9), Vector3(-1, 3.2, -4)], "wall": [Vector3(9.5, 3.4, -8.5), Vector3(12, 2.0, -2)], "side": [Vector3(0, 4.5, -21), Vector3(2, 3.6, 0)]},
 	"tower": {"play": [Vector3(-4, 11, -30), Vector3(0, 12.5, 0)], "near": [Vector3(-6, 7.6, -7.5), Vector3(1, 8.6, 1)], "door": [Vector3(-5, 2.2, -9), Vector3(1, 3.2, 1)]},
 	"well": {"play": [Vector3(0, 11, -32), Vector3(0, 10.5, 0)], "near": [Vector3(-3, 5.2, -9), Vector3(-7, 4.4, 3)], "low": [Vector3(4, 2.0, -9), Vector3(6, 4.5, 3)]},
@@ -145,7 +145,7 @@ func _water() -> void:
 	var river := PlaneMesh.new()
 	river.size = Vector2(60, 60)
 	SliceWater._show(self, river, SliceWater.mat("river.gdshader", "river"), Vector3(0, -0.95, 32))
-	var f := SliceWater.fall(Vector3(0, 8.0, -0.3), Vector3(0, 0, 1), 7.6, 3.2)
+	var f := SliceWater.fall(Vector3(0, 8.0, -0.3), Vector3(0, 0, 1), 7.6, 3.2, rock)
 	add_child(f)
 	var pts := PackedVector3Array()
 	for i in 40:
@@ -162,7 +162,7 @@ func _water() -> void:
 		add_child(b)
 	if not "clean" in OS.get_cmdline_user_args():
 		_man(Vector3(3.5, _height(3.5, 6), 6))
-	_man(Vector3(-9, _height(-9, 5), 5))
+		_man(Vector3(-9, _height(-9, 5), 5))
 
 
 func _hall() -> void:
