@@ -23,6 +23,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/fight_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=played" in only:
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/played_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=allies" in only:
 		await main._begin()
 		await _frames(5)
@@ -123,6 +128,9 @@ func _ready() -> void:
 	if "part=builder" in only:
 		await load("res://slice/tests/builder_tests.gd").new().run(self, lv)
 		return
+	if "part=arts" in only:
+		await load("res://slice/tests/arts_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=boss" in only:
 		await load("res://slice/tests/boss_tests.gd").new().run(self, lv)
 		return _done()

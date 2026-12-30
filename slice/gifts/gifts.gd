@@ -88,6 +88,8 @@ func lend(id: String) -> void:
 
 
 func now() -> String:
+	if lv.hero and not lv.hero.me.gifts:
+		return ""
 	return have[at] if at < have.size() else ""
 
 

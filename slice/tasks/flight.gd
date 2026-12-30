@@ -258,7 +258,8 @@ func begin() -> void:
 	h.flying = true
 	h.mover._go("fly")
 	h.mover.vel = Vector3(0, 9, 0)
-	_wings = SliceGifts.wear_wings(h, Color(d.tint))
+	if h.bird == null: # a bird has his own
+		_wings = SliceGifts.wear_wings(h, Color(d.tint))
 	lv.audio.tone("roar", -14.0, 2.0)
 	if not d.foe.is_empty():
 		var great: bool = d.foe.get("body", "") == "serpent"

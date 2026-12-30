@@ -2686,12 +2686,34 @@ func _group_left(g: String) -> int:
 	return n
 
 
+var _plays: Variant = null ## whom the player plays now, as the level wrote it
+
+
+## A step of the level may hand the player somebody else to play (played.gd).
+func _who_plays() -> void:
+	var now: Variant = SlicePlayed.now(self)
+	var fresh := _plays == null # just opened: he stands where he should already
+	if not fresh and (typeof(now) == typeof(_plays) and now == _plays or not story.talk.is_empty()):
+		return
+	_plays = now
+	if fresh or now is String or not now.has("at"):
+		hero.become(now)
+		return
+	hero.input_enabled = false
+	await hud.fade_to(1.0, 0.5).finished
+	hero.become(now)
+	stand_at(Vector3(now.at[0], 0, now.at[1]))
+	hud.fade_to(0.0, 0.8)
+	hero.input_enabled = true
+
+
 func _tick_stage(dt: float) -> void:
 	if hero.dead:
 		return
 	var hp := hero.global_position
 	var busy := false
 	objectives.busy = null
+	_who_plays()
 	for m in missions:
 		if not m.waits() and m.tick(dt):
 			busy = true

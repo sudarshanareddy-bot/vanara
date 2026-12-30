@@ -1,6 +1,6 @@
 {
  "about": "Hema's Golden Guardian",
- "script": "lord",
+ "script": "arts",
  "name": "Hema's Golden Guardian",
  "intro": "The last work of Maya, made on the day of his death. It has waited an age for one of Indra's blood.",
  "hp": 3700,
@@ -31,9 +31,8 @@
    "opener": "cut",
    "moves": {
     "cut": 4,
-    "slam": 3,
-    "light": 3,
-    "block": 2
+    "still": 4,
+    "light": 3
    }
   },
   {
@@ -47,9 +46,8 @@
    "moves": {
     "cut": 3,
     "mirror": 6,
-    "light": 4,
-    "quake": 3,
-    "slam": 2
+    "light": 3,
+    "still": 4
    },
    "says": "Three with your own face step out of the gold"
   },
@@ -60,16 +58,15 @@
     0.94
    ],
    "quick": 1.19,
-   "opener": "light5",
+   "opener": "veil",
    "moves": {
     "cut3": 4,
-    "mirror4": 5,
-    "light5": 4,
-    "quake": 3,
-    "block": 3,
-    "slam": 2
+    "mirror4": 4,
+    "light5": 3,
+    "still": 3,
+    "veil": 6
    },
-   "says": "The statue remembers the thunderbolt"
+   "says": "The gold goes clear as glass. Only his shadow is left"
   }
  ],
  "moves": {
@@ -123,14 +120,26 @@
    ],
    "tired": 1.4
   },
-  "slam": {
-   "kind": "slam",
+  "still": {
+   "kind": "stance",
    "near": 0,
    "far": 8.0,
-   "wind": 1.2,
-   "radius": 4.6,
-   "dmg": 34,
-   "open": 2.64
+   "last": 2.4,
+   "dmg": 22,
+   "open": 2.29,
+   "every": 11
+  },
+  "veil": {
+   "kind": "unseen",
+   "near": 0,
+   "far": 40.0,
+   "wind": 1.05,
+   "shots": 4,
+   "dmg": 20,
+   "every": 16,
+   "open": 2.99,
+   "shadow": true,
+   "says": "Gold as clear as glass! Watch for his shadow"
   },
   "light": {
    "kind": "lanes",
@@ -154,26 +163,6 @@
    "spread": 0.42,
    "open": 2.29
   },
-  "quake": {
-   "kind": "quake",
-   "near": 0,
-   "far": 20.0,
-   "wind": 1.1,
-   "rings": 2,
-   "dmg": 17,
-   "every": 9
-  },
-  "block": {
-   "kind": "hurl",
-   "near": 4.0,
-   "far": 40.0,
-   "wind": 0.95,
-   "what": "block",
-   "shots": 2,
-   "radius": 2.2,
-   "dmg": 20,
-   "every": 5
-  },
   "mirror": {
    "kind": "copies",
    "near": 0,
@@ -182,7 +171,9 @@
    "last": 10,
    "every": 22,
    "open": 2.99,
-   "says": "Only the living one casts a shadow"
+   "says": "Only the living one casts a shadow",
+   "burst": 2.8,
+   "dmg": 16
   },
   "mirror4": {
    "kind": "copies",
@@ -192,7 +183,9 @@
    "last": 10,
    "every": 22,
    "open": 2.99,
-   "says": "Four faces, one shadow!"
+   "says": "Four faces, one shadow!",
+   "burst": 2.8,
+   "dmg": 17
   }
  },
  "arena": {
