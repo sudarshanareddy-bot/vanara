@@ -25,6 +25,7 @@ Rule: each boss asks ONE question that no other boss asks, and a power chapter's
 - By themselves he feels `gifts.used`: rain fills pits, fire lights bowls, lightning in a pool, sunlight on the unseen. A power of your own that makes rain, fire or light only has to emit it.
 
 ## Rules every boss keeps
+- No blow warns less than 0.6 s (part=boss checks every file).
 - White flash = parry (swings only). Red flash and a mark on the ground = get out. Every blow of a swing parried = open 2.2 s.
 - After at most 3 moves comes one that leaves him open: give each stage a move with `open`.
 - There is a second, slower way to win if the player does not find the answer (a guard that heavy blows wear down), never a dead end.

@@ -161,7 +161,7 @@
     },
     {
      "clip": "Boss_Lunge",
-     "wind": 0.5,
+     "wind": 0.62,
      "arc": 60,
      "wide": 1.7,
      "range": 5.6,
@@ -169,7 +169,7 @@
     },
     {
      "clip": "Boss_Lunge",
-     "wind": 0.5,
+     "wind": 0.62,
      "arc": 60,
      "wide": 1.7,
      "range": 5.8,
@@ -192,14 +192,14 @@
     },
     {
      "clip": "Boss_Back",
-     "wind": 0.45,
+     "wind": 0.62,
      "arc": 150,
      "range": 3.8,
      "dmg": 16
     },
     {
      "clip": "Boss_Hew",
-     "wind": 0.45,
+     "wind": 0.62,
      "arc": 150,
      "range": 3.8,
      "dmg": 16

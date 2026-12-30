@@ -120,7 +120,7 @@ boss("narantaka", "Narantaka", "A lance of fire, a horse as swift as thought, an
       stage(0.66, {"thrust": 6, "sweep": 4, "spear": 3}, "thrust", says="His horse has fallen. He rises, and comes for you on foot", guard={}),
       stage(0.33, {"fists": 6, "rush": 4, "quake": 2}, "fists", quick=1.15, says="His weapons are broken. He comes with his bare hands", bare=True)],
      {"lance": gallop(23), "sweep": swing((0.9, 180, 4.6, 18), (0.7, 180, 4.6, 16)), "sweep3": swing((0.8, 180, 4.2, 16), (0.6, 180, 4.2, 15), (0.9, 360, 4.4, 19), tired=1.3),
-      "thrust": thrusts((0.85, 5.6, 17), (0.5, 5.6, 14), (0.5, 5.8, 16), tired=1.2), "fists": swing((0.7, 150, 3.8, 15), (0.45, 150, 3.8, 13), (0.45, 150, 3.8, 13), (0.8, 170, 4.0, 19), tired=1.5),
+      "thrust": thrusts((0.85, 5.6, 17), (0.62, 5.6, 14), (0.62, 5.8, 16), tired=1.2), "fists": swing((0.7, 150, 3.8, 15), (0.62, 150, 3.8, 13), (0.62, 150, 3.8, 13), (0.8, 170, 4.0, 19), tired=1.5),
       "rush": rush(1.1, 21), "spear": volley("arrow", 5, 13, 1.4, open=2.2), "quake": quake(2, 14, open=2.0)},
      look={"body": "warrior", "right": "spear", "left": "", "tall": 3.0, "radius": 0.9, "tints": ["b05a48"]}, scale=1.35, speed=4.4, script="arts", adorn=["horse", "crown"], last="Without... a weapon...",
      about="Yuddha Kanda 69: his lance breaks on Angada's chest, Angada kills the horse and then the rider with his fist.")
