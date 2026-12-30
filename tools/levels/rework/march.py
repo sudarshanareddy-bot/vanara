@@ -35,7 +35,7 @@ for i in range(16):
     x, z = r(q * math.cos(a) - 2), r(q * math.sin(a) * 0.8 - 1)
     folk.append({"at": [x, z], "yaw": round(math.degrees(math.atan2(-2 - x, 1 - z))) % 360, "look": look, "tint": tint, "clip": ["Idle", "Idle_Talking", "Sitting_Idle"][i % 3]})
 
-path = [[59, 93], [60, 106], edge(TIP, D1, -8.2), edge(TIP, D1, 8.2), [68, 142], edge(WHEEL, D2, -8.2), edge(WHEEL, D2, 8.2), [113, 174], edge(SLING, D3, -8.2), edge(SLING, D3, 8.2), [106, 228], [98, 243]]
+path = [[59, 93], [60, 106], edge(TIP, D1, -8.2), edge(TIP, D1, 8.2), [68, 142], edge(WHEEL, D2, -8.9), edge(WHEEL, D2, 8.2), [113, 174], edge(SLING, D3, -8.2), edge(SLING, D3, 8.2), [106, 228], [98, 243]]
 S = lambda who, *words: [[who, w, max(2.6, 1.2 + len(w) * 0.058)] for w in words]
 J, A = (lambda *w: S("jambavan", *w)), (lambda *w: S("angada", *w))
 
@@ -43,19 +43,20 @@ d = {
     "id": "rw_march", "name": "The March of the Bears", "kicker": "CHAPTER FOUR", "chapter": 4, "number": 0,
     "intro": "All the tribes are coming together. Only the bears of the southern mountains are missing.",
     "source": "Valmiki's Ramayana, Kishkindha Kanda 37 to 39, and a side story", "goal": "Find the bears",
-    "seed": 404, "realm": "hills", "land_look": {"water": "none"}, "start": [2, -3],
+    "seed": 404, "mix": False, "realm": "hills", "land_look": {"water": "none"}, "start": [2, -3],
     "land": {"middle": [58, 122], "half": [86, 150]},
     "sky": {"time": "morning", "weather": "clear", "changes": [{"after": "bridge_c", "time": "evening", "weather": "clear"}, {"after": "summit", "time": "night", "weather": "clear"}]},
     "trail": trail(LOW, half=2.0) + trail(ROAD, half=2.2),
     "mounts": [{**m, "slick": True, "until": ["said:old_bear"]} for m in (
         {"at": [22, 44], "to": [51, 81], "wide": 34, "high": 7, "flat": 13, "step": 6},
-        {"at": [61, 100], "to": [61, 132], "wide": 40, "high": 12, "flat": 14, "step": 6.5},
-        {"at": [72, 144], "to": [104, 158], "wide": 44, "high": 18, "flat": 14, "step": 6.5},
-        {"at": [113, 178], "to": [113, 214], "wide": 46, "high": 27, "flat": 14, "step": 7},
+        {"at": [61, 100], "to": [61, 132], "wide": 30, "high": 12, "flat": 15, "step": 12},
+        {"at": [72, 144], "to": [104, 158], "wide": 36, "high": 18, "flat": 15, "step": 9},
+        {"at": [113, 178], "to": [113, 214], "wide": 46, "high": 27, "flat": 14, "step": 9},
         {"at": [98, 246], "wide": 58, "high": 40, "flat": 17, "step": 8},
         # the cliffs left and right of the cut bridge: the only way on is over the gap
         {"at": [21, 92], "to": [-58, 146], "wide": 13, "high": 38, "flat": 5, "step": 0, "rough": 0.6},
         {"at": [71, 57], "to": [178, -18], "wide": 13, "high": 34, "flat": 5, "step": 0, "rough": 0.6},
+        {"at": [36, 84], "to": [38, 112], "wide": 9, "high": 27, "flat": 3, "step": 0, "rough": 0.8},
         # the walls of the pass, with a ledge on each side from which stones come down
         {"at": [131, 164], "to": [131, 190], "wide": 15, "high": 42, "flat": 5, "step": 7, "rough": 1.3},
         {"at": [92, 176], "to": [94, 196], "wide": 15, "high": 36, "flat": 5, "step": 7, "rough": 1.3},
@@ -78,7 +79,7 @@ d = {
             + S("vayu", "You cannot hold it. It only does something when you let it go.")},
         {"do": "windfall", "id": "log_a", "how": "tip", "at": edge(TIP, D1, -7.0), "to": edge(TIP, D1, 7.1), "thick": 0.8, "opens": ["bridge_a"]},
         {"do": "wind_wheel", "id": "wheel_b", "at": [80.2, 154.6], "yaw": 200, "rope": []},
-        {"do": "drawbridge", "id": "deck_b", "at": edge(WHEEL, D2, -7.1), "to": edge(WHEEL, D2, 7.1), "by": "wheel_b"},
+        {"do": "drawbridge", "id": "deck_b", "at": edge(WHEEL, D2, -7.8), "to": edge(WHEEL, D2, 7.1), "by": "wheel_b"},
         {"do": "wind_wheel", "id": "wheel_c", "at": [118.5, 191.5], "yaw": 205},
         {"do": "windfall", "id": "log_c", "how": "sling", "at": edge(SLING, D3, -7.1), "to": edge(SLING, D3, 7.1), "by": "wheel_c", "thick": 0.8, "opens": ["bridge_c"]},
         {"do": "pilgrim_steps", "id": "steps_a", "way": [[60.5, 122.5], [61, 132], [67, 141]]},
@@ -107,7 +108,7 @@ d = {
     "tasks": [
         {"type": "talk", "id": "t_silent", "title": "The Silent Hill", "goal": "Speak with Chapala", "area": [0, 2, 7], "main": True, "say": "silent", "clear": [[0, 2, 12]]},
         {"type": "fight", "id": "snarers", "title": "The Snare Wood", "goal": "Drive the hunters out of the silent wood", "area": [22, 44, 14], "main": True, "after": "t_silent", "guards": [
-            {"kind": "archer", "at": [30, 49]}, {"kind": "warrior", "at": [15, 38], "beat": [[15, 38], [28, 38], [30, 46]]}, {"kind": "brute", "at": [22, 46]}, {"kind": "warrior", "at": [19, 48]}, {"kind": "scout", "at": [27, 41]},
+            {"kind": "archer", "at": [30, 49]}, {"kind": "warrior", "at": [15, 38], "beat": [[15, 38], [28, 38], [30, 46]]}, {"kind": "brute", "at": [22, 46]}, {"kind": "shield", "at": [19, 48]}, {"kind": "scout", "at": [27, 41], "lookout": True},
             {"kind": "warrior", "at": [24, 52]}]},
         {"type": "marks", "id": "cages", "title": "The Cages", "goal": "Open the cages", "area": [22, 44, 13], "main": True, "after": "snarers", "what": "cage", "inside": ["myna", 3], "by": "blow", "blows": 1,
          "marks": [[17, 44], [23, 49], [28, 45], [24, 38], [18, 39]]},
@@ -115,7 +116,7 @@ d = {
         {"type": "talk", "id": "t_bear", "title": "The Old Bear", "goal": "Look for the bears beyond the cut bridge", "area": [59, 93, 9], "main": True, "after": "wind_given", "say": "old_bear", "clear": [[43, 69.5, 13], [60, 111, 9], [82, 152, 11], [113, 193, 10], [98, 246, 15], [59, 93, 11], [33, 57, 10]]},
         {"type": "solve", "id": "bridge_a", "title": "The Leaning Pine", "goal": "Find a way across that carries bears", "area": [60, 110, 9], "entry": [60, 108], "main": True, "after": "t_bear"},
         {"type": "fight", "id": "walls", "title": "The Walls of the Pass", "goal": "Protect the bears in the pass", "area": [113, 172, 13], "entry": [104, 160], "main": True, "after": "bridge_a", "late": True, "guards": [
-            {"kind": "archer", "at": [122, 180]}, {"kind": "archer", "at": [99, 184]}, {"kind": "warrior", "at": [116, 180]}, {"kind": "warrior", "at": [109, 181]}, {"kind": "brute", "at": [113, 184]}, {"kind": "scout", "at": [118, 173]}, {"kind": "sparrer", "at": [111, 177]}]},
+            {"kind": "archer", "at": [122, 180]}, {"kind": "archer", "at": [99, 184]}, {"kind": "shield", "at": [116, 180]}, {"kind": "warrior", "at": [109, 181]}, {"kind": "brute", "at": [113, 184]}, {"kind": "stalker", "at": [118, 175]}, {"kind": "captain", "at": [111, 177]}]},
         {"type": "solve", "id": "bridge_c", "title": "The Hanging Trunk", "goal": "Bring the bears over the last gap", "area": [113, 190, 9], "entry": [113, 188], "main": True, "after": "walls"},
         {"type": "solve", "id": "summit", "title": "The Beacon", "goal": "Lead the bears to the top", "area": [98, 244, 14], "entry": [104, 230], "main": True, "after": "bridge_c"},
         {"type": "marks", "id": "beacon", "title": "The Beacon", "goal": "Light the beacon", "area": [98, 248, 12], "main": True, "after": "summit", "what": "campfire", "hold": 1.4, "verb": "Light the beacon", "marks": [[99, 252]], "stays_as": ["-"]},
