@@ -82,8 +82,6 @@ var _last_facing := 0.0
 var mover: SliceMover
 var parry := SliceParry.new(self) ## turns a blow aside (parry.gd)
 const MACES := ["gada", "club", "hammer"] ## a leaping strike with these has poses of its own
-var _wisps: Array[SliceStreak] = []
-var _wisp_t := 0.0
 var _dive_streak := 0.0 ## how long the streak of a leaping strike still hangs in the air once he is down
 var land_lock := 0.0 ## a heavy landing roots him for a moment
 var shadow: MeshInstance3D ## shows where he will come down
@@ -378,11 +376,6 @@ func tick(dt: float) -> void:
 		if _dive_streak <= 0.0 and not attacking():
 			arsenal_trail(false)
 	call_cd = maxf(0.0, call_cd - dt)
-	if _wisp_t > 0.0:
-		_wisp_t -= dt
-		if _wisp_t <= 0.0:
-			for w in _wisps:
-				w.on = false
 	if poison > 0.0:
 		var sip := minf(poison, 3.0 * dt)
 		poison -= sip
@@ -685,7 +678,7 @@ func _show(what: String, v: float) -> void:
 			play_action("Air_Leap", 1.0, 0.05)
 			level.audio.play_at("swing2", global_position, -8.0, 1.25)
 			SliceFx.burst(level, mover.pos + Vector3(0, 0.3, 0), "gold", Vector3.DOWN, 0.5)
-			_wisp(0.22)
+			_wisp(Vector3.DOWN)
 		"grab", "bound":
 			stop_action()
 			_end_attack()
@@ -751,7 +744,7 @@ func _show(what: String, v: float) -> void:
 				action_left = 0.5
 			land_lock = 0.32
 			var power := clampf(0.9 + v * 0.09, 1.0, 2.0)
-			level.hero_strike(self, {"shape": "slam", "dive": true, "dmg": 24.0 + minf(v, 14.0) * 2.2, "range": 2.6 + power * 0.9, "power": 1.8, "poise": 20.0 + v * 2.0, "effect": "down"})
+			level.hero_strike(self, {"shape": "slam", "dive": true, "dmg": (24.0 + minf(v, 14.0) * 2.2) * (1.0 + level.devotion.value("dive")), "range": 2.6 + power * 0.9, "power": 1.8, "poise": 20.0 + v * 2.0, "effect": "down"})
 			if level.devotion.has("thunder") and _thunder_t <= Time.get_ticks_msec():
 				_thunder_t = Time.get_ticks_msec() + 5000
 				level.gifts.thunder(position)
@@ -1179,7 +1172,7 @@ func _step_attack(h: float) -> void:
 		lunge = Vector3.ZERO
 	if arsenal:
 		arsenal.trail_glow = mv.get("glow", 1.0) + charge * 0.3
-		arsenal_trail(ct > mv.hit - (0.13 if not mv.has("spin") else 0.2) and ct < mv.hit + 0.14, mv.get("limb", false))
+		arsenal_trail(ct > mv.hit - (0.13 if not mv.has("spin") else 0.2) and ct < (mv.get("again", 0.0) + 0.1 if mv.has("again") else mv.hit + 0.14), mv.get("limb", false))
 		if arsenal.trail_on and arsenal.way() != Vector3.ZERO:
 			_shed()
 		arsenal.whirl = 1.0 if weapon == "sling" and ct < mv.hit and move_id != "f_round" else 0.0
@@ -1381,7 +1374,7 @@ func _near_things() -> void:
 	elif level.world.country.in_thorns(position):
 		level.tip = "Thorns as thick as a wall. The forest lets nobody through here"
 	elif not _silent_prey().is_empty():
-		level.tip = ("[s_interact]  Drop on him" if mover.perch and _silent_prey().d.heavy() else "[s_interact]  Silent takedown") + ("" if level.witnesses(_silent_prey().d).is_empty() else "   (another guard is looking!)")
+		level.tip = ("[s_interact]  Drop on him" if mover.perch and _big(_silent_prey().d) else "[s_interact]  Silent takedown") + ("" if level.witnesses(_silent_prey().d).is_empty() else "   (another guard is looking!)")
 	elif hidden() and level.someone_to_call():
 		level.tip = "[s_call]  Call like a koel to draw one closer"
 	elif level.devotion.offer(self) != "":
@@ -1736,7 +1729,7 @@ func _silent_prey() -> Dictionary:
 	var best := {}
 	var least := INF
 	for d in level.demons:
-		if not is_instance_valid(d) or d.dead or not d.unaware() or d.heavy() and not mover.perch or d.group == "boss":
+		if not is_instance_valid(d) or d.dead or not d.unaware() or _big(d) and not mover.perch or d.group == "boss":
 			continue
 		var to: Vector3 = d.position - from
 		var flat := Vector2(to.x, to.z).length()
@@ -1750,6 +1743,11 @@ func _silent_prey() -> Dictionary:
 		var far: float = from.distance_to(neck) - SliceMover.HANDS
 		best = {"d": d, "drop": mover.state != "hang" or far > SliceMover.ROPE_MAX or far < 0.05 or to.y > -2.6}
 	return best
+
+
+## Somebody one blow from above does not fell.
+func _big(d: SliceDemon) -> bool:
+	return d.heavy() or d.kind == "captain"
 
 
 const DROP_FAR := 6.0 ## metres to the side he can come down on somebody from a seat in a tree
@@ -1807,7 +1805,7 @@ func _tick_takedown(dt: float) -> void:
 			play_action("Drop_End", 1.0, 0.03)
 			action_left = 0.62
 			land_lock = 0.3
-			if d.heavy(): # too big to be felled at one blow: he reels, and everybody has heard it
+			if _big(d): # too big to be felled at one blow: he reels, and everybody has heard it
 				d.take_hit(minf(d.max_hp * 0.3, 90.0), position, 2.2, "down", 60.0)
 				if not d.dead:
 					d.daze(2.4, true)
@@ -1819,7 +1817,13 @@ func _tick_takedown(dt: float) -> void:
 			if k.get("home"):
 				mover.way_home(k.home)
 			k.t = 0.0
-		elif k.step == 1 and k.t > 0.34:
+		elif k.step == 1 and Input.is_action_just_pressed("s_jump"):
+			k.up = true # pressed while the blow is still landing: he goes as soon as it has
+		if k.step == 1 and k.get("up", false) and k.t > 0.16 and mover.grounded():
+			takedown = {}
+			jump(level.views.way(_stick()))
+			return
+		if k.step == 1 and k.t > 0.34:
 			takedown = {}
 		if k.t > 2.5:
 			takedown = {}
@@ -1877,17 +1881,15 @@ func dodge(dir: Vector3) -> void:
 	dodge_cd = 0.75 if level.bag.swift <= 0.0 else 0.5
 	invuln = 0.48
 	SliceFx.burst(level, global_position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.6)
-	_wisp(0.3)
+	_wisp(-dodge_dir)
 	level.audio.play_at("swing1", global_position, -8.0, 0.7)
 
 
-## Wisps of air behind him for a moment.
-func _wisp(secs: float) -> void:
-	if _wisps.is_empty():
-		_wisps = SliceStreak.wisps(self)
-	_wisp_t = secs
-	for w in _wisps:
-		w.on = true
+## A breath of torn air that stays behind him: short thin lines, gone at once. (Ribbons from
+## his limbs were tried twice and looked like wire.)
+func _wisp(back: Vector3) -> void:
+	SliceBits.of(level).throw("glow", 9, position + Vector3(0, 0.35, 0) + back * 0.3, {"dir": back, "spread": 9.0, "speed": [1.5, 5.0], "round": 0.35, "high": 1.0, "fall": 0.0, "drag": 5.0,
+		"life": [0.14, 0.30], "size": [0.022, 0.04], "long": 5.0, "colours": [Color(0.85, 0.92, 0.95), Color(0.70, 0.76, 0.78)]})
 
 
 func bhakti_wave() -> void:
@@ -2079,9 +2081,8 @@ func out_of_net(at: Vector3) -> void:
 
 ## Garuda's feather turns the poison away, and it is seen to.
 func feather() -> void:
-	SliceBits.of(level).throw("leaf", 12, position + Vector3(0, 1.0, 0), {"spread": 90.0, "speed": [0.8, 2.6], "round": 0.4, "high": 0.6, "fall": 1.2, "drag": 1.6, "life": [0.7, 1.4], "size": [0.12, 0.24], "spin": 0.7,
+	SliceBits.of(level).throw("leaf", 18, position + Vector3(0, 1.0, 0), {"spread": 90.0, "speed": [0.8, 2.6], "round": 0.4, "high": 0.6, "fall": 1.2, "drag": 1.6, "life": [0.7, 1.4], "size": [0.24, 0.42], "spin": 0.7,
 		"colours": [Color(1.0, 0.74, 0.22), Color(0.86, 0.46, 0.12), Color(1.0, 0.9, 0.62)]})
-	_wisp(0.15)
 	level.audio.play_at("wind", position, -6.0, 1.5)
 
 

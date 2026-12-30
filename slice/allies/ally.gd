@@ -18,7 +18,7 @@ const KINDS := {
 		"says": {"join": ["My spear goes with you, prince."], "wait": ["I will wait here."], "come": ["Coming!"], "call": ["Mine!", "From above!"],
 			"down": ["My leg! Go on, I will manage."], "up": ["Thank you. I am all right.", "Back on my feet!"], "behind": ["Behind you!", "Angada, your back!"],
 			"hush": ["One is quieter than two. I will keep watch here."], "smoke": ["The smoke shuts me out! Hold on, Angada!"], "won": ["They will not come back here."]}},
-	"laghu": {"title": "Laghu", "look": "runner", "tall": 1.55, "holds": "sling", "far": true, "child": true, "hp": 65.0, "dmg": 0.45, "reach": 17.0, "every": 4.6, "speed": 6.1,
+	"laghu": {"title": "Laghu", "look": "runner", "tall": 1.25, "holds": "sling", "far": true, "child": true, "hp": 65.0, "dmg": 0.45, "reach": 17.0, "every": 4.6, "speed": 6.1,
 		"blows": ["k1"], "ready": "Sword_Idle", "idle": "Idle", "run": "Jog_Fwd", "call": "volley", "again": 10.0, "feat": "three quick stones",
 		"says": {"join": ["I never miss. Almost never."], "wait": ["Here? All right."], "come": ["Right behind you!"], "call": ["Watch this!", "One, two, three!"],
 			"down": ["Ow! I am hit!"], "up": ["That was nothing.", "Do not tell my sister."], "behind": ["Prince, behind you!", "Look out!"],
@@ -459,7 +459,7 @@ func _keep_back(to: Vector3, far: float, dt: float) -> void:
 	_moved = Vector3.INF
 	_face(to, dt, 7.0)
 	play_clip(k.get("ready", k.idle) if manner != "" else k.idle, 0.25)
-	if _cd <= 0.0 and near > 5.0 and far < k.reach and lv.world.sees(position + Vector3(0, 1.1, 0), foe.position + Vector3(0, 1.2, 0)):
+	if _cd <= 0.0 and near > 5.0 and far < k.reach and lv.world.sees(position + Vector3(0, tall() * 0.85, 0), foe.position + Vector3(0, 1.2, 0)):
 		_strike()
 
 
@@ -470,7 +470,7 @@ func to_foe_from(p: Vector3) -> Vector3:
 func _shoot_from_afar(to: Vector3, far: float, dt: float) -> void:
 	if ward.spared:
 		return _keep_back(to, far, dt)
-	var sees := lv.world.sees(position + Vector3(0, 1.4, 0), foe.position + Vector3(0, 1.2, 0))
+	var sees := lv.world.sees(position + Vector3(0, tall() * 0.85, 0), foe.position + Vector3(0, 1.2, 0))
 	if far > k.reach or not sees:
 		_walk(foe.position, k.speed, dt)
 	elif far < 5.0: # away from him, but never far from Angada

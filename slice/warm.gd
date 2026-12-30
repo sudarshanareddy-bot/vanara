@@ -175,7 +175,7 @@ func _effects() -> void:
 	add_child(breath)
 	breath.emitting = true
 	add_child(SliceLevel.life_flame())
-	add_child(SliceLevel.bolt_look(Vector3.FORWARD))
+	add_child(SliceShadowHand.new())
 	if not lv.plan.boss.is_empty():
 		add_child(SliceVikata.smoke_trail())
 	add_child(SliceFx.fire(0.5))

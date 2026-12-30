@@ -871,6 +871,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			l.aim("hand." + side, to, 1.0)
 		if SliceFace.of(f.skel):
 			SliceFace.of(f.skel).mood = float(n.get("mood", 0.0))
+		if f is SliceVanara: # she lies in his arms ("clip" of the one who is carried: Borne)
+			f.bears = figs.get(n.get("bears", ""))
 		if f is SliceVanara and f.eyes:
 			var e: Variant = n.get("eyes")
 			f.eyes.at = (_where(e) if e is Array else _bone(e, "DEF-head") + Vector3.UP * 0.02 if figs[e] is SliceActor else (figs[e] as Node3D).global_position) if e != null else Vector3.INF
@@ -958,10 +960,24 @@ func _effect(f: Array) -> void:
 		"petals":
 			_rain_of_flowers()
 		_:
-			if f[1].begins_with("sound:"):
+			if f[1].begins_with("god:"): # a god's gift comes, grows or goes home (gift_light.gd): [secs, "god:come", place, 1, "vayu"]
+				_god(f, at)
+			elif f[1].begins_with("sound:"):
 				lv.audio.tone(f[1].get_slice(":", 1), f[2] if f.size() > 2 and not f[2] is Array else -4.0, f[3] if f.size() > 3 else 1.0)
 			else:
 				SliceFx.burst(self, at, f[1], Vector3.UP, much)
+
+
+## place for "god:home" is where the gift goes to; it leaves from his mace.
+func _god(f: Array, at: Vector3) -> void:
+	var left: float = d.shots[_i].secs - f[0]
+	match String(f[1]).get_slice(":", 1):
+		"grow":
+			SliceGiftLight.grow(lv, f[4])
+		"home":
+			SliceGiftLight.home(lv, f[4], lv.hero.arsenal.hot_end(), at, minf(left, 4.0))
+		_:
+			SliceGiftLight.come(lv, f[4], at, maxf(left, 2.5))
 
 
 ## A light that swells and goes.

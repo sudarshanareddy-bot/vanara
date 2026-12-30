@@ -29,6 +29,7 @@ var group := ""
 var _growl_t := 0.0
 var _goal_yaw := 0.0
 var _dissolve := 0.0
+var _dropped: Array[SliceLetGo] = [] ## what his hands have let go
 var _falls: SliceFall ## his body, once it only has its weight
 var aura: Node3D
 var sink := 0.0
@@ -193,7 +194,7 @@ func _new_look() -> void:
 		anim.add_animation_library("", SliceRakshasa.clips(skel, look.body))
 		SliceRakshasa.dress(meshes, look.body, look.tints[randi() % look.tints.size()])
 	anim_names = {"idle": look.idle, "walk": look.get("walk", "Walk"), "run": look.run}
-	if flat and look.idle == "Idle" and look.get("poly", "") != "kumbhakarna_empty": # (he is climbed: his every pose is measured)
+	if flat and manner == "" and look.idle == "Idle" and look.get("poly", "") != "kumbhakarna_empty": # (he is climbed: his every pose is measured)
 		# the plain "Idle" puts a hand on the hip: no rakshasa waits for a fight like that
 		PolyStance.take(skel, "brute" if look.right == "club" or look.body == "brute" and look.right != "parashu" else "lord", anim)
 	for side in [["R", look.right], ["L", look.left]]:
@@ -451,7 +452,7 @@ func wake() -> void:
 		return
 	SliceFx.burst(level, global_position + Vector3(0, 0.3, 0), "ash", Vector3.UP, 1.0 if kind != "brute" else 2.2)
 	if kind == "spy":
-		SliceFx.burst(level, global_position + Vector3(0, 1, 0), "violet", Vector3.UP, 1.0)
+		SliceDread.veil(level, global_position, 1.8, SliceDread.HEX, 0.9)
 	level.audio.play_at("roar" if kind == "brute" else ("growl%d" % (randi() % 2)), global_position, 0.0 if kind == "brute" else -4.0, 1.0 if kind != "spy" else 1.5)
 
 
@@ -477,6 +478,7 @@ func rouse(call_others := true) -> void:
 		known = level.hero.position
 	_set_state("chase")
 	cd = randf_range(0.5, 1.2)
+	_startle = 0.0 if hunting else _start_up()
 	chased = true
 	level.on_roused(self, hunting)
 	level.audio.play_at("growl%d" % (randi() % 2), global_position, -2.0, 1.0 if kind != "spy" else 1.5)
@@ -503,6 +505,10 @@ func _give_way() -> void:
 		level.audio.play_at("slam", at, clampf(-16.0 + hard, -14.0, -5.0), 1.5)
 	fly = Vector3.ZERO
 	anim.speed_scale = 0.0
+	for side in arms: # and his hands open
+		var m := arms[side] as MeshInstance3D
+		if is_instance_valid(m) and m.is_visible_in_tree() and m.mesh:
+			_dropped.append(SliceLetGo.begin(m, level.world, push, self))
 
 
 ## The smoke ring is Vikata's own fight. The camps keep out of it.
@@ -571,6 +577,8 @@ func tick(dt: float) -> void:
 		tick_common(dt)
 		if _falls:
 			_falls.lower = sink * sink * 2.0
+			for l in _dropped:
+				l.lower = _falls.lower
 		else:
 			model.position.y = -sink * sink * 2.0
 		return
@@ -664,6 +672,7 @@ func tick(dt: float) -> void:
 				_walk_beat(dt)
 			else:
 				play_clip("idle")
+				_pass_the_time(dt)
 				if st_t > (3.6 if not looks.is_empty() else 5.0):
 					st_t = 0.0 if not looks.is_empty() else randf() * 2.0
 					_look_i += 1
@@ -729,6 +738,12 @@ func tick(dt: float) -> void:
 				position += by * speed * dt
 				play_clip("run", 0.2, speed / 4.0)
 		"chase":
+			if _startle > 0.0: # he has only just seen him
+				_startle -= dt
+				turn_towards(to_hero, dt, 9.0)
+				if _startle <= 0.0 and action == "Notice":
+					stop_action()
+				return _finish(dt, before)
 			if _harries(dt, dist, absf(above)):
 				return _finish(dt, before)
 			if hero.dead:
@@ -812,6 +827,8 @@ func tick(dt: float) -> void:
 				elif kind == "brute" and cd <= 0.0 and dist < 9.0 and randf() < dt * 0.9:
 					_start_slam()
 		"windup":
+			if kind == "spy" and move_name == "cast" and fmod(st_t, 0.05) < dt:
+				SliceDread.gathers(level, position + forward() * 0.55 + Vector3(0, 1.35, 0), clampf(st_t / _windup(), 0.0, 1.0))
 			if kind != "archer" or st_t < _windup() - 0.22: # he lets go where he last aimed
 				turn_towards(to_hero, dt, 4.0 if heavy() else 9.0)
 			play_clip("idle", 0.15)
@@ -959,6 +976,9 @@ func _finish(dt: float, before: Vector3) -> void:
 		if melee():
 			level.audio.play_at("growl%d" % (randi() % 2), global_position, -10.0, randf_range(0.85, 1.15) * (0.7 if heavy() else 1.25 if kind == "scout" else 1.0))
 	tick_common(dt)
+	if dt > 0.0:
+		_going = _going.lerp((position - _stood_at) * Vector3(1, 0, 1) / dt if _stood_at != Vector3.INF and _stood_at.distance_to(position) < 1.5 else Vector3.ZERO, clampf(dt * 12.0, 0, 1))
+		_stood_at = position
 	_trace()
 	if state != "emerge":
 		model.position.y = lift
@@ -1046,8 +1066,82 @@ func _attack_clip(clip: String) -> void:
 	## Plays the clip at the speed that makes its impact land when the windup ends.
 	if anim == null or not anim.has_animation(clip):
 		return
-	var impact: float = AnimLib.hit_times.get(clip, anim.get_animation(clip).length * 0.45)
+	var a := anim.get_animation(clip)
+	var impact: float = a.get_meta("hit", AnimLib.hit_times.get(clip, a.length * 0.45))
 	play_action(clip, clampf(impact / _windup(), 0.35, 2.5), 0.1)
+
+
+# ------------------------------------------------------------------ his own way of moving (slice/anim/brood.gd)
+var manner := "" ## whose movements he has; "": everybody's
+const AT_EASE := ["guard", "return", "suspect", "search", "eat", "emerge", "dormant", "flee"]
+var _startle := 0.0 ## seconds he still stands and stares
+var _going := Vector3.ZERO ## metres a second he goes now, over the ground
+var _stood_at := Vector3.INF
+var _ease_t := 4.0
+
+
+## The game asks for everybody's clips. He stands in his own stance when Angada is near, goes round
+## him with his eyes on him, and his feet keep pace with the ground.
+func play_clip(key: String, blend := 0.2, speed_ := 1.0) -> void:
+	if manner == "" or anim == null:
+		return super(key, blend, speed_)
+	var n := key
+	var asks_step := key in ["walk", "run", "Sprint"]
+	if key == "idle":
+		n = _stands_as()
+	elif asks_step:
+		n = {"walk": "Walk", "run": "Jog_Fwd"}.get(key, key)
+		var fwd := _going.dot(forward())
+		var out := _going.dot(Vector3(cos(facing), 0, -sin(facing))) # to his left
+		if not state in AT_EASE and _going.length() > 0.25 and _going.length() < 3.4:
+			if absf(out) > absf(fwd) * 1.2:
+				n = "Side_L" if out > 0.0 else "Side_R"
+			elif fwd < -0.1:
+				n = "Back_Off"
+	if action.begins_with("Idle_"): # he was only passing the time
+		if key == "idle" and state == "guard":
+			return
+		stop_action()
+		blend = maxf(blend, 0.22)
+	if not anim.has_animation(n):
+		return super(key, blend, speed_)
+	if asks_step and anim.get_animation(n).has_meta("pace") and _going.length() > 0.2:
+		speed_ = clampf(_going.length() / (float(anim.get_animation(n).get_meta("pace")) * tall() / PolyDemon.MAN), 0.45, 1.9)
+	super(n, blend, speed_)
+
+
+func _stands_as() -> String:
+	if ward_on and anim.has_animation("Ward_Hold"):
+		return "Ward_Hold"
+	if state in AT_EASE:
+		return "Lookout_Idle" if lookout and anim.has_animation("Lookout_Idle") else "Idle"
+	return "Own_Ready"
+
+
+## A movement made for one moment of one of them, or what the others do there.
+func own_or(his: String, common: String) -> String:
+	return his if anim and anim.has_animation(his) else common
+
+
+## Now and then, on guard, he does something of his own.
+func _pass_the_time(dt: float) -> void:
+	if manner == "" or action != "" or lookout:
+		return
+	_ease_t -= dt
+	if _ease_t <= 0.0:
+		_ease_t = randf_range(5.0, 11.0)
+		var them := ["Idle_1", "Idle_2", "Idle_3"].filter(func(n): return anim.has_animation(n))
+		if not them.is_empty():
+			play_action(them.pick_random(), randf_range(0.92, 1.06), 0.3)
+
+
+## He has seen him: his body says so before his feet do. (Seconds of it; 0 if he has no such movement.)
+func _start_up() -> float:
+	if manner == "" or not anim.has_animation("Notice"):
+		return 0.0
+	stop_action()
+	play_action("Notice", 1.0, 0.1)
+	return anim.get_animation("Notice").get_meta("hit", 0.5)
 
 
 func _windup() -> float:
@@ -1246,7 +1340,7 @@ func hero_hit(amount: float) -> void:
 
 
 func blink() -> void:
-	SliceFx.burst(level, global_position + Vector3(0, 1, 0), "violet", Vector3.UP, 1.0)
+	SliceDread.veil(level, global_position, 1.8, SliceDread.HEX, 0.9)
 	level.audio.play_at("ward", global_position, -10.0, 1.6)
 	var hero_p: Vector3 = level.hero.global_position
 	for i in 8:
@@ -1260,7 +1354,7 @@ func blink() -> void:
 	_set_state("blink")
 	visible = false
 	cd = 1.2
-	SliceFx.burst(level, global_position + Vector3(0, 1, 0), "violet", Vector3.UP, 0.8)
+	SliceDread.veil(level, global_position, 1.8, SliceDread.HEX, 0.8)
 
 
 func _set_state(s: String) -> void:
@@ -1899,7 +1993,10 @@ func die(push: Vector3, how := "") -> void:
 	else:
 		if away != Vector3.ZERO:
 			facing = atan2(-away.x, -away.z)
-		play_action(["Death01", "Death_B", "Death01"][randi() % 3], 1.5, 0.05) # Death_C rolls over with the legs in the air
+		if manner != "" and not self is SliceBoss and level.hero.position.distance_to(position) < 29.0: # his own weight does the rest (_give_way)
+			play_action("Own_Fall_%d" % (1 + randi() % 2), 1.0, 0.05)
+		else:
+			play_action(["Death01", "Death_B", "Death01"][randi() % 3], 1.5, 0.05) # Death_C rolls over with the legs in the air
 		fly = away * 3.0 + Vector3.UP * 2.0
 	action_left = 9.0
 	quiet = how in ["limp", "back"]
