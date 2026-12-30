@@ -13,6 +13,12 @@ extends Node3D
 ##   do           id -> {kneel (0 or 1), on [id, "L", 0..1] (worn on that arm), clip, rate (how fast it plays), act, pose [clip, from sec, to sec], from, go [x, up, z], over secs, ease, face, eyes, sink, bend, hands {"L": place},
 ##                 show, draw 0..1 (the arrow on the string), size}
 ##                 grow (to this size), fallen (1 on his back, 0 he rises; the cast says it first, and with "bed" how high he lies)
+##                 steps: he walks there, his feet keep pace with the ground; soft [secs, secs] to gather speed and to stop (0: he comes in walking); then: the clip he stands in afterwards
+##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
+##                 blend: secs into the clip (a cut: 0)
+##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
+##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd)
+##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
 ##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
 
 signal over
@@ -37,6 +43,8 @@ var _ending := -1.0
 var _spot := Vector3.ZERO
 var _petals: CPUParticles3D
 var _cam: Array = []
+var _far := 0.0
+var room: SliceKingsHall ## the set, if it is not played on the land
 
 
 func play(level: SliceLevel, what: Dictionary) -> void:
@@ -84,6 +92,8 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 				_hide(n)
 	for p in lv.arena.pillars if lv.arena else []:
 		_hide(p.node)
+	if d.get("set", "") == "kings_hall":
+		_build_room()
 	_curtain()
 	if lv.events:
 		lv.events.settle()
@@ -91,6 +101,22 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 		_enter(id, d.cast[id])
 	lv.hud.scene(true)
 	_next()
+
+
+## High above the land, with its own light: of the level only the people are left.
+func _build_room() -> void:
+	_mid.y += 160.0
+	room = SliceKingsHall.new()
+	add_child(room)
+	_made.append(room)
+	room.build()
+	room.global_transform = Transform3D(_turn, _mid)
+	lv.cam.environment = room.env
+	_far = lv.cam.far
+	lv.cam.far = 150.0 # the land below is not drawn
+	_hide(lv.get_node_or_null("Sun"))
+	if not d.cast.values().any(func(c): return c.get("look", "") == "angada"):
+		_hide(lv.hero)
 
 
 func _hide(n: Variant) -> void:
@@ -138,6 +164,8 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig.setup(look, Color(c.get("tint", "ffffff")))
 		fig.near(true)
 		fig.scale = Vector3.ONE * size
+		if room: # here everything he does is written down
+			fig._now_and_then = INF
 		if c.get("bow", false):
 			if not fig.anim.has_animation("Bow_Draw"):
 				SliceRakshasa._bow_clips(fig.anim.get_animation_library(""), fig.skel)
@@ -361,6 +389,8 @@ func _bone(id: String, bone: String) -> Vector3:
 
 # ------------------------------------------------------------------ places
 func _where(p: Array) -> Vector3:
+	if p[0] is String and p[1] is String:
+		return _bone(p[0], p[1]) + Basis(Vector3.UP, figs[p[0]].global_rotation.y) * Vector3(p[2], p[3], p[4])
 	if p[0] is String:
 		var f: Node3D = figs[p[0]]
 		var up: float = f.global_transform.basis.y.length() * (f.model.scale.y if f is SliceVanara and f.model else 1.0)
@@ -373,6 +403,9 @@ func _where(p: Array) -> Vector3:
 
 ## On his feet: figures stand on the land, wherever that is.
 func _place(f: Node3D, at: Vector3) -> void:
+	if room:
+		f.global_position = at
+		return
 	var up := at.y - _mid.y
 	at.y = lv.world.floor_at(Vector3(at.x, _mid.y + 3.0, at.z), 0.0, false).y + up
 	f.global_position = at
@@ -475,27 +508,30 @@ func _next() -> void:
 		var n: Dictionary = _now[id]
 		if n.has("go"):
 			_settle(id, n)
-		_now[id] = {"clip": n.clip, "sink": n.get("sink", 0.0), "bend": n.get("bend", 0.0), "eyes": n.get("eyes", null), "draw": n.get("draw", -1.0), "hands": n.get("hands", {}), "kneel": n.get("kneel", 0), "fallen": n.get("fallen", 0.0), "pose": n.get("pose", [])}
+		_now[id] = {"clip": n.clip, "sink": n.get("sink", 0.0), "bend": n.get("bend", 0.0), "eyes": n.get("eyes", null), "draw": n.get("draw", -1.0), "hands": n.get("hands", {}), "kneel": n.get("kneel", 0), "mood": n.get("mood", 0.0), "fallen": n.get("fallen", 0.0), "pose": n.get("pose", [])}
 		if n.has("on"):
 			_now[id].on = n.on
 			_now[id].size = n.get("size", 1.0)
 	for id in s.get("do", {}):
 		var w: Dictionary = s.do[id]
 		var f: Node3D = figs[id]
-		if w.has("clip"):
-			_now[id].pose = []
-		_now[id].merge(w, true)
+		_told(id, w)
 		if w.has("from"): # he has been moved while nobody looked
 			_place(f, _where(w.from))
 		_now[id].start = f.global_position
+		_now[id].since = 0.0
 		if w.has("show"):
 			f.visible = w.show
 		if w.has("face") and s.get("cut", true):
 			_look(f, w.face, 1.0)
 		if w.has("act"):
 			f.play_action(w.act, float(w.get("speed", 1.0)), 0.15)
+	_cued = 0
+	if room and _i == 0:
+		room.set_doors(1.0)
 	if s.has("says"):
 		lv.hud.say(s.says[0], s.says[1], float(s.secs) + 0.2)
+		_mouth(s, s.says[1])
 	elif _i > 0 and d.shots[_i - 1].has("says"):
 		lv.hud.say("", "", 0.0)
 	if s.has("sky"):
@@ -504,6 +540,56 @@ func _next() -> void:
 			lv.weather.show_now(s.sky[0], s.sky[1])
 	Engine.time_scale = float(s.get("slow", 1.0))
 	_cam = [_where(s.from), _where(s.at)]
+
+
+func _told(id: String, w: Dictionary) -> void:
+	if w.has("clip"):
+		_now[id].pose = []
+		_now[id].erase("blend")
+	_now[id].merge(w, true)
+
+
+## Whoever has a face that moves speaks the words himself.
+func _mouth(s: Dictionary, words: String) -> void:
+	var f: Variant = figs.get(s.get("speaker", ""))
+	if f is SliceActor and SliceFace.of(f.skel):
+		SliceFace.of(f.skel).say(words)
+
+
+var _cued := 0 ## how many cues of this picture are over
+
+
+func _cues(s: Dictionary) -> void:
+	var all: Array = s.get("cues", [])
+	while _cued < all.size() and _t >= float(all[_cued][0]):
+		var c: Array = all[_cued]
+		_cued += 1
+		if c[1] == "says":
+			lv.hud.say(c[2], c[3], float(s.secs) - _t + 0.2)
+			_mouth(s, c[3])
+		elif c[1] == "doors":
+			room.slow = float(c[3])
+			room.doors = float(c[2])
+		else:
+			if _now[c[1]].has("go") and c[2].has("clip") and not c[2].has("go"): # he stays where he has come to
+				for k_ in ["go", "steps", "then"]:
+					_now[c[1]].erase(k_)
+			_told(c[1], c[2])
+			_now[c[1]].start = figs[c[1]].global_position
+			_now[c[1]].since = _t
+
+
+## How far along somebody is who gathers speed, walks and stops again.
+static func _strode(t: float, secs: float, soft: Array) -> float:
+	var a := maxf(float(soft[0]), 0.001)
+	var b := maxf(float(soft[1]), 0.001)
+	var top := 1.0 / (secs - (a + b) * 0.5)
+	t = clampf(t, 0.0, secs)
+	if t < a:
+		return top * t * t / (2.0 * a)
+	if t < secs - b:
+		return top * (t - a * 0.5)
+	return 1.0 - top * (secs - t) * (secs - t) / (2.0 * b)
 
 
 func _settle(id: String, n: Dictionary) -> void:
@@ -542,6 +628,7 @@ func _process(real: float) -> void:
 	var was := _t
 	_t += dt
 	var k := clampf(_t / float(s.secs), 0.0, 1.0)
+	_cues(s)
 	for id in figs:
 		if is_instance_valid(figs[id]):
 			_acts(id, figs[id], _now[id], k, dt)
@@ -553,8 +640,8 @@ func _process(real: float) -> void:
 	var e := smoothstep(0.0, 1.0, k) if s.get("ease", true) else k
 	var from := _where(s.from).lerp(_where(s.get("to", s.from)), e)
 	var at := _where(s.at).lerp(_where(s.get("till", s.at)), e)
-	var low := lv.height_at(from.x, from.z) + 0.25
-	from.y = maxf(from.y, low)
+	if not room:
+		from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.25)
 	at = _whole(s, from, at, float(s.get("fov", 38.0)), was <= 0.0, dt)
 	lv.frame_shot(from, at, float(s.get("fov", 38.0)), 1.0, 99.0)
 	_face_light(s, from, at, was <= 0.0, dt)
@@ -578,21 +665,25 @@ func _process(real: float) -> void:
 func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 	if n.has("go"):
 		var secs: float = n.get("over", d.shots[_i].secs)
-		var q := clampf((_t - float(n.get("wait", 0.0))) / secs, 0.0, 1.0)
-		if n.get("ease", true):
+		var gone := _t - float(n.get("wait", 0.0)) - float(n.get("since", 0.0))
+		var q := clampf(gone / secs, 0.0, 1.0)
+		if n.get("steps", false):
+			q = _strode(gone, secs, n.get("soft", [0.35, 0.45]))
+		elif n.get("ease", true):
 			q = smoothstep(0.0, 1.0, q)
 		var to := _where(n.go)
 		var free: bool = n.go[0] is String or n.go[1] != 0
-		if not free:
+		if not free and not room:
 			to.y = lv.world.floor_at(Vector3(to.x, _mid.y + 3.0, to.z), 0.0, false).y
 		var at: Vector3 = (n.start as Vector3).lerp(to, q)
 		if n.has("falls"): # it drops like a weight
 			at.y = lerpf(n.start.y, to.y, q * q)
-		if not free and not n.has("falls"):
+		if not free and not n.has("falls") and not room:
 			at.y = lv.world.floor_at(Vector3(at.x, _mid.y + 3.0, at.z), 0.0, false).y
+		n.speed = Vector2(at.x - f.global_position.x, at.z - f.global_position.z).length() / maxf(dt, 0.001) if gone < secs else 0.0
 		f.global_position = at
 	if n.has("face"):
-		_look(f, n.face, clampf(dt * 5.0, 0, 1))
+		_look(f, n.face, clampf(dt * float(n.get("turns", 5.0)), 0, 1))
 	if n.has("grow"): # he takes his true size
 		if not n.has("small"):
 			n.small = f.scale.x
@@ -624,7 +715,15 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			a.anim.speed_scale = 1.0
 			a.anim.seek(lerpf(pose[1], pose[2], k), false)
 		else:
-			f.play_clip(n.clip, 0.3, float(n.get("rate", 1.0)))
+			var clip: String = n.clip
+			var rate := float(n.get("rate", 1.0))
+			if n.get("steps", false):
+				if float(n.get("speed", 0.0)) > 0.25: # as fast as the ground goes by under him
+					rate = f.stride_rate(clip, n.speed) if f is SliceVanara else n.speed / 1.4
+				elif n.has("then") and _t > float(n.get("since", 0.0)) + 0.3:
+					clip = n.then
+					rate = 1.0
+			f.play_clip(clip, float(n.get("blend", 0.3)), rate)
 		var l := SliceLimbs.on(f.skel)
 		if n.get("kneel", 0) > 0:
 			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * 1.4)
@@ -634,10 +733,19 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		l.bend = move_toward(l.bend, float(n.get("bend", 0.0)), dt * 0.8)
 		l.look_up = move_toward(l.look_up, float(n.get("raise", 0.0)), dt)
 		for side in n.get("hands", {}):
+			if n.hands[side] is Dictionary: # he takes hold of something
+				var o: Dictionary = n.hands[side]
+				var own := Basis(Vector3.UP, f.global_rotation.y)
+				var dir := func(what: String) -> Vector3:
+					return own * Vector3(o[what][0], o[what][1], o[what][2]) if o.has(what) else Vector3.ZERO
+				l.aim("hand." + side, _where(o.at), float(o.get("firm", 1.0)), dir.call("pole"), dir.call("skin"), dir.call("along"), float(o.get("grab", 0.5)))
+				continue
 			var to := _where(n.hands[side])
 			if n.get("kneel", 0) > 0: # one who kneels folds his hands before his face at most, never over his head
 				to.y = minf(to.y, _bone(id, "DEF-head").y + 0.04 * f.global_basis.y.length())
 			l.aim("hand." + side, to, 1.0)
+		if SliceFace.of(f.skel):
+			SliceFace.of(f.skel).mood = float(n.get("mood", 0.0))
 		if f is SliceVanara and f.eyes:
 			var e: Variant = n.get("eyes")
 			f.eyes.at = _where(e if e is Array else [e, 0.0, 1.6, 0.0]) if e != null else Vector3.INF
@@ -858,6 +966,9 @@ func _close() -> void:
 ## Everything as it was, and he on his own feet.
 func _clear() -> void:
 	Engine.time_scale = 1.0
+	if room:
+		lv.cam.environment = null
+		lv.cam.far = _far
 	for n in _made:
 		if is_instance_valid(n):
 			n.queue_free()
