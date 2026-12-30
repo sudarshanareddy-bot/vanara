@@ -5,7 +5,7 @@
    {
     "when": [
      "!said:border",
-     "done:foot"
+     "done:ambush"
     ],
     "at": [
      2.4,
@@ -21,7 +21,7 @@
    "who": "tara",
    "when": [
     "!said:border",
-    "done:foot"
+    "done:ambush"
    ],
    "lines": [
     [

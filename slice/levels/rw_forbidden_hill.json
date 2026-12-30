@@ -3210,7 +3210,7 @@
  "tasks": [
   {
    "type": "fight",
-   "id": "foot",
+   "id": "ambush",
    "title": "The Foot of the Hill",
    "goal": "Fight off the torch-bearers",
    "area": [
@@ -3250,7 +3250,7 @@
    "title": "The Border Stone",
    "goal": "Talk to Queen Tara",
    "say": "border",
-   "after": "foot",
+   "after": "ambush",
    "area": [
     2.4,
     1.2,
@@ -3268,7 +3268,7 @@
     32,
     20
    ],
-   "after": "foot",
+   "after": "ambush",
    "main": true,
    "kind": "scout",
    "at": [

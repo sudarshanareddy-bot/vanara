@@ -66,7 +66,7 @@ func _towards(p: Vector3) -> void:
 ## Whoever falls off the bones comes up again by two trees; whoever runs on gets over, and may try again.
 func _gorge() -> void:
 	for m in lv.missions:
-		if m.id in ["foot", "meet", "torch", "cutters", "axe_men"]:
+		if m.id in ["ambush", "meet", "torch", "cutters", "axe_men"]:
 			m.done = true
 	var trees: Array = _x("way_out").trees
 	_put(lv.ground([trees[0].at.x + 3.5, trees[0].at.z + 1.0]) + Vector3(0, 0.1, 0))

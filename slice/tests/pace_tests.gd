@@ -102,6 +102,7 @@ func _fair(some: Array) -> bool:
 			p = q
 			if _flat(q, h.position) > 1.0:
 				break
+	h.hp = h.max_hp
 	_steer(p)
 	if foe.position.distance_to(h.position) < 2.4:
 		await _press("s_attack")
@@ -115,6 +116,7 @@ func _go(p: Vector3, near := 1.2) -> void:
 	for q in _road(p): # he keeps to the trodden way
 		await _go(q, 2.5)
 	while _flat(p, h.position) > near:
+		h.hp = h.max_hp # a lamp gives him his own health back, and he fights without care
 		var foes: Array = lv.demons.filter(func(f): return is_instance_valid(f) and not f.dead and f.visible and f != lv.boss and f.state != "flee" and not f.unaware() and f.position.distance_to(h.position) < 14.0 and absf(f.position.y - h.position.y) < 4.0)
 		var until := lv.elapsed + 45.0
 		while not foes.is_empty() and lv.elapsed < until and await _fair(foes):

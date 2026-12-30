@@ -95,10 +95,10 @@ d = {
     "boss": {"takes": 150, "file": "feller", "at": [46, 229], "ring": 14.5, "wake": 14, "burnt": 0, "lamp": "court", "goal": "Defeat the Tree-Feller", "helpers": 2, "when": ["extra:altar"], "calls": "Two warriors come through the gate", "calls_none": ""},
     "lamps": [{"id": "gate", "name": "The Broken Stockade", "at": [50.5, 91], "wake": [52, 92]}, {"id": "foot", "name": "The Border Stone", "at": [3, -2], "wake": [1, -3]}, {"id": "well", "name": "The Stepwell", "at": [77, 121], "wake": [79, 120]}, {"id": "tower", "name": "The Gate Tower", "at": [52, 198], "wake": [50, 197]}, {"id": "court", "name": "The Altar", "at": [37, 214], "wake": [39, 213]}],
     "tasks": [
-        {"type": "fight", "id": "foot", "title": "The Foot of the Hill", "goal": "Fight off the torch-bearers", "area": [2, 2, 14], "main": True, "awake": 4.5, "guards": [
+        {"type": "fight", "id": "ambush", "title": "The Foot of the Hill", "goal": "Fight off the torch-bearers", "area": [2, 2, 14], "main": True, "awake": 4.5, "guards": [
             {"kind": "warrior", "at": [5, 12]}, {"kind": "scout", "at": [-2, 13]}, {"kind": "warrior", "at": [8, 15]}]},
-        {"type": "talk", "id": "meet", "title": "The Border Stone", "goal": "Talk to Queen Tara", "say": "border", "after": "foot", "area": [2.4, 1.2, 4], "main": True},
-        {"type": "chase", "id": "torch", "title": "One of Those Who Burned the Grove", "goal": "Catch him from the trees", "area": [20, 32, 20], "after": "foot", "main": True, "kind": "scout", "at": [10, 19],
+        {"type": "talk", "id": "meet", "title": "The Border Stone", "goal": "Talk to Queen Tara", "say": "border", "after": "ambush", "area": [2.4, 1.2, 4], "main": True},
+        {"type": "chase", "id": "torch", "title": "One of Those Who Burned the Grove", "goal": "Catch him from the trees", "area": [20, 32, 20], "after": "ambush", "main": True, "kind": "scout", "at": [10, 19],
             "path": ROUND, "rests": [1, 3, 4, 5], "rest": 7.0, "pace": 4.7, "blows": 4, "says": ""},
         {"type": "fight", "id": "cutters", "title": "The Woodcutters", "goal": "Drive the woodcutters out", "area": [35, 61, 15], "after": "torch", "main": True, "guards": [
             {"kind": "warrior", "at": [28.5, 52.5], "looks": [0, 90]}, {"kind": "scout", "at": [39.5, 54.5], "looks": [90, 180]}, {"kind": "warrior", "at": [35, 60], "lookout": True},
@@ -118,8 +118,8 @@ d = {
 }
 story = {
     "about": "The Forbidden Hill",
-    "cast": {"tara": [{"when": ["!said:border", "done:foot"], "at": [2.4, 1.2], "yaw": 235}]},
-    "talks": [{"id": "border", "who": "tara", "when": ["!said:border", "done:foot"], "lines": [
+    "cast": {"tara": [{"when": ["!said:border", "done:ambush"], "at": [2.4, 1.2], "yaw": 235}]},
+    "talks": [{"id": "border", "who": "tara", "when": ["!said:border", "done:ambush"], "lines": [
         ["tara", "I thought I'd find you here."],
         ["angada", "The ones who burned the grove went up there, because they know Father can't follow them. So I'm going."],
         ["tara", "You know why he can't."],
