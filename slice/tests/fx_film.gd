@@ -40,6 +40,8 @@ func run(test: Node, level: SliceLevel) -> void:
 		await clear(Vector2(0, 14))
 		if one.get_slice("_", 0) in ["come", "grow", "home"]:
 			_gift(one.get_slice("_", 0), one.get_slice("_", 1))
+		elif one.begins_with("burst_"):
+			SliceFx.burst(lv, lv.ground([1.5, 16]) + Vector3(0, 0.8, 0), one.trim_prefix("burst_"), Vector3.UP, 1.0)
 		else:
 			await call("_do_" + one)
 		var eye := Camera3D.new()
@@ -258,3 +260,104 @@ func _do_lines() -> void:
 	SliceMaceLines.of(h).light("all", 1.0, 0.1)
 	for id in SliceGiftLight.ORDER:
 		SliceMaceLines.of(h).cut(id)
+
+
+# ------------------------------------------------------------------ bosses and sorcerers, without them: one=quake,lanes,pull,storm,seize,veil,called,falseone,comet,hex
+var _red := SliceStreak.of_boss({"name": "Shuka"})
+
+
+## what is called each frame with the seconds gone
+func _each(secs: float, what: Callable) -> void:
+	var n := SliceWonderStay.new()
+	n.begin(lv, h.position)
+	n.every(0.04, func() -> void: what.call(n.t))
+	n.ends_in(secs)
+
+
+func _do_quake() -> void:
+	var n := SliceDread.quake(lv, lv.ground([1, 20]), 22.0, SliceStreak.BOSSES.kumbhakarna)
+	var was := [1.0]
+	_each(1.8, func(s: float) -> void:
+		SliceDread.shake(n, lv, 1.0 + s * 11.0, was[0])
+		was[0] = 1.0 + s * 11.0)
+
+
+func _do_lanes() -> void:
+	var p := lv.ground([1, 21])
+	for a in [-0.45, 0.0, 0.45]:
+		SliceDread.fire_lane(lv, p, Vector3(0, 0, -1).rotated(Vector3.UP, a), 20.0, 1.8, SliceStreak.BOSSES.asura)
+
+
+func _do_pull() -> void:
+	var foe_ := lv.ground([2, 21])
+	_each(2.0, func(s: float) -> void:
+		if fmod(s, 0.2) < 0.04:
+			SliceDread.drag(lv, h.position, foe_, SliceStreak.BOSSES.chhayagrahi))
+
+
+func _do_storm() -> void:
+	var foe_ := lv.ground([2, 21])
+	_each(2.0, func(s: float) -> void:
+		if fmod(s, 0.2) < 0.04:
+			SliceDread.drag(lv, h.position, foe_, _red, true))
+
+
+func _do_seize() -> void:
+	foe("bruiser", 3, 21)
+	var n := SliceShadowHand.new()
+	lv.add_child(n)
+	var way := (lv.ground([3, 21]) - h.position).normalized()
+	_each(3.0, func(s: float) -> void:
+		n.reach(lv, h.position, way if s < 0.6 else -way, minf(7.0, 1.0 + s * 12.0), s < 0.6, SliceStreak.BOSSES.chhayagrahi)
+		if s > 2.8:
+			n.visible = false)
+
+
+func _do_veil() -> void:
+	SliceDread.veil(lv, lv.ground([2, 17]), 2.4, _red, 1.6)
+
+
+func _do_called() -> void:
+	SliceDread.called(lv, lv.ground([2, 17]), SliceStreak.BOSSES["ten-faced"])
+
+
+func _do_falseone() -> void:
+	SliceDread.false_one(lv, lv.ground([2, 17]), 2.6, Color(1.5, 1.05, 0.35))
+
+
+func _do_comet() -> void:
+	var a := lv.ground([5, 24]) + Vector3(0, 9, 0)
+	var z := lv.ground([1, 17])
+	_each(0.6, func(s: float) -> void: SliceDread.comet(lv, a.lerp(z, s / 0.6), a.lerp(z, s / 0.6 - 0.05), 1.3))
+	SliceWonder.later(lv, 0.6, func() -> void: SliceWonder.fireburst(lv, z, 2.2))
+
+
+func _do_hex() -> void:
+	var d := foe("spy", 2, 20)
+	d.cd = 0.0
+
+
+# ------------------------------------------------------------------ the world's own: one=burst_dust, burst_smoke ... (every kind of SliceFx.burst); bhakti, hurt, friend, water
+func _do_bhakti() -> void:
+	lv.bhakti_wave(h.position)
+
+
+func _do_hurt() -> void:
+	h.invuln = 0.0
+	h.take_hit(5.0, h.position + Vector3(1, 0, 1))
+
+
+func _do_struck() -> void:
+	var d := foe("grunt", 1.2, 15.6)
+	await t._frames(6)
+	d.take_hit(20.0, h.position, 1.5, "", 5.0)
+
+
+func _do_falls() -> void:
+	var d := foe("grunt", 1.2, 15.6)
+	await t._frames(6)
+	d.take_hit(9999.0, h.position, 1.5, "", 5.0)
+
+
+func _do_impact() -> void:
+	lv.ground_impact(lv.ground([2, 17]), 1.6)
