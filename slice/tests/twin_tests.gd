@@ -14,6 +14,43 @@ func _m(id: String) -> SliceTask:
 	return lv._mission(id)
 
 
+## The shrine whose room p lies in, or null.
+func _room(p: Vector3) -> SliceExtra:
+	for x in lv.extras:
+		if x.has_method("out") and x.d.get("kind", "") == "shrine" and _flat(x.position, p) < 2.3:
+			return x
+	return null
+
+
+## In and out of a shrine only by its front; the robot's own map takes the small rooms for solid stone.
+func _go(p: Vector3, near := 1.2) -> void:
+	var from := _room(h.position)
+	var into := _room(p)
+	if from and from != into:
+		await _line(from.out(Vector3(0, 0, 4.4)), 0.7)
+	if into and from != into:
+		await super._go(into.out(Vector3(0, 0, 4.4)), 0.7)
+		await _line(p, near)
+	elif into:
+		await _line(p, near)
+	else:
+		await super._go(p, near)
+
+
+func _line(p: Vector3, near: float) -> void:
+	var best := INF
+	var still := 0
+	while _flat(p, h.position) > near and still < 25:
+		_steer(p)
+		await t._frames(3)
+		var far := _flat(p, h.position)
+		still = 0 if far < best - 0.1 else still + 1
+		best = minf(best, far)
+	_stop()
+	if still >= 25:
+		print("    stuck on a straight line to %s at %s (%s)" % [p, h.position, h.mover.state])
+
+
 ## The twin is sent to p from where he stands.
 func _send(p: Vector3) -> void:
 	if is_instance_valid(lv.gifts.twin):
