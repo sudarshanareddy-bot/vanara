@@ -44,7 +44,8 @@ game go on with the same journey.
 
 CONTROLS (keyboard + mouse, or a controller). The game teaches them as you
 play and lists them under Moves (H, or Start then Moves). Every button can
-be changed under Settings, Controls.
+be changed under Settings, Buttons. Ready-made layouts are at the top of that
+page; each remembers your own changes.
   Move ............. WASD / left stick
   Aim .............. mouse / right stick
   Light blow ....... left click / RB     keep clicking for a combo

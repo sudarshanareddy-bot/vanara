@@ -440,7 +440,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `trial_tests.gd` 4: Measures how hard ordinary fights are: a robot of middling skill meets three camps, on every difficulty.
 - `twin_tests.gd` 13: The Hall of Two Doors, solved with the real power and the real buttons (part=twin level=rw_two_doors), and ...
 - `ui_shots.gd` 10: Pictures of every screen, sign and hint, as the player sees them.
-- `ui_tests.gd` 14: Checks the menus, the buttons and the lessons through real key, mouse and pad events: -- --slice-tests part=ui
+- `ui_tests.gd` 17: Checks the menus, the buttons and the lessons through real key, mouse and pad events: -- --slice-tests part=ui
 - `views_tests.gd` 7: Level builder 4 (part=views): the three kinds of camera area, placed in the builder and played with the keys: ...
 - `walk_tests.gd` 40: A robot that plays any level from its first step to its last, whatever the steps are (part=walk level=<id>).
 - `well_tests.gd` 3: part=well level=rw_forbidden_hill: the stepwell is solved as a player would, and the short cuts are tried.
@@ -481,11 +481,11 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `india.gd` 21: The map behind the page "Levels": old Bharata and Lanka seen from high above, one land from the whole of ...
 - `india_frame.gd` 2: The carved stone frame round the chapter map (india.gd), like the walls of Hampi.
 - `india_view.gd` 19: The land of the chapter map (india.gd): its pictures, one laid over the other, the nearer the finer, and all ...
-- `keys.gd` 15: Every button of the game: what it does, what it is bound to and how it is shown.
+- `keys.gd` 19: Every button of the game: what it does, what it is bound to and how it is shown.
 - `leaf_button.gd` 3: One line of a menu: a strip of palm leaf.
 - `level_page.gd` 17: The page "Levels" of the menu: a map of old India and Lanka (india.gd) that can be dragged and brought nearer.
 - `lore_leaf.gd` 3: Writes a leaf of lore on a menu's sheet: the painting, the title, where it is told (Valmiki, Later tradition ...
-- `menu.gd` 37: Every menu of the game: title, journey, moves, settings, credits, pause and the page after the last fight.
+- `menu.gd` 39: Every menu of the game: title, journey, moves, settings, credits, pause and the page after the last fight.
 - `pad_page.gd` 5: The controller, drawn, with what every button does beside it.
 - `painting.gd` 11: The map as a painting in the manner of the old Indian miniatures: washes of green and ochre on paper, an ...
 - `row.gd` 6: One line on a sheet of leaf: a setting to change, or a place to go to.

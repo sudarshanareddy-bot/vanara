@@ -43,7 +43,7 @@ var film: SliceFilm
 var paused := false
 var _played := false ## this land has been played in: whoever goes on gets a new one
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
-	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": 2, "dead_zone": 1, "difficulty": 1, "camera": 0.5}
+	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": 2, "dead_zone": 1, "aim_speed": 0.5, "aim_invert": false, "difficulty": 1, "camera": 0.5}
 var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
@@ -496,7 +496,7 @@ func _load_settings() -> void:
 		return
 	for k in settings:
 		settings[k] = c.get_value("s", k, settings[k])
-	SliceKeys.custom = c.get_value("keys", "custom", {})
+	SliceKeys.take_back(c.get_value("keys", "layouts", {}), c.get_value("keys", "custom", {}))
 	SliceCoach.learned = c.get_value("coach", "learned", {})
 
 
@@ -506,7 +506,7 @@ func save_settings() -> void:
 	var c := ConfigFile.new()
 	for k in settings:
 		c.set_value("s", k, settings[k])
-	c.set_value("keys", "custom", SliceKeys.custom)
+	c.set_value("keys", "layouts", SliceKeys.to_keep())
 	c.set_value("coach", "learned", SliceCoach.learned)
 	SliceScribe.later("settings", _put.bind(c.encode_to_text())) # in the middle of play: a disk may be slow
 
@@ -535,6 +535,8 @@ func _apply_settings() -> void:
 		settings.vibration = 2 if settings.vibration else 0
 	SliceKeys.strength = [0.0, 0.45, 0.75, 1.0][int(settings.vibration)]
 	SliceLevel.set_own_dist(settings.camera)
+	SliceKeys.aim_speed = pow(2.5, settings.aim_speed * 2.0 - 1.0) # 50 is as it always was; 0.4 to 2.5 times
+	SliceKeys.aim_up = -1.0 if settings.aim_invert else 1.0
 	var zone: float = [0.12, 0.2, 0.32][int(settings.dead_zone)]
 	if not is_equal_approx(zone, SliceKeys.dead_zone):
 		SliceKeys.dead_zone = zone

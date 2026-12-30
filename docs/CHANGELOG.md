@@ -2,6 +2,14 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: trying out controls (branch `claude/project-thread-f5swpd`)
+Reddy: "make the controls remappable ... i want to be able to test out controls". Changing buttons existed; new is what makes trying quick.
+- LAYOUTS, top of Settings, Buttons (the controller's also on its own page): keyboard Standard, Keys strike (J, K, L), My own; controller Standard, Face buttons strike, Triggers strike, My own. Each remembers what is changed in it. Data: `LAYOUTS` in `slice/ui/keys.gd`.
+- A button that is taken: the row says whose it is, pressing it again swaps the two; one that cannot be had says why. Moves that share a button (standing, crouched) move together when they must.
+- Right stick: speed when aiming a god's power, and up and down turned over.
+- With a controller in hand a row changes the controller's button at once, not the key.
+- Checks: `tools/check.sh ui pad aim:playground` (every button on every move in every layout).
+
 ## Not in a build yet, 30 December: The Lightless Cave, new from scratch
 Reddy: "build it all"; no way round, nothing floats, the power is the puzzle.
 - One light, five people: carry the small sun, leave it, call it back. Stone lotuses open in it, creatures turn to stone in it and serve as stairs and weights, the others walk only where it shines. Level `rw_c2_25_cave`, recipe `tools/levels/rework/rw_c2_25_cave.py`, parts in `slice/extras/` (halls, small_sun, stone_lotus, dark_ones, party, temple_door, last_water, flag, ornaments, carved).
