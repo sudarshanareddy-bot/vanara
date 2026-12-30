@@ -171,8 +171,10 @@ func begin() -> void:
 ## A stone lamp post with a flame of its own: it shows the way in from far off.
 func _lamp(m: SliceMason, foot: Vector3) -> void:
 	_solid_at(foot, 0.3, 2.3)
-	m.turned("stone", foot + Vector3(0, -0.6, 0), [[0.34, 0], [0.34, 0.75], [0.2, 0.95], [0.15, 2.3], [0.3, 2.5], [0.36, 2.62], [0.0, 2.62]], 8)
+	m.turned("pale", foot + Vector3(0, -0.6, 0), [[0.34, 0], [0.34, 0.75], [0.2, 0.95], [0.15, 2.3], [0.3, 2.5], [0.36, 2.62], [0.0, 2.62]], 8)
 	m.box("glow", foot + Vector3(0, 2.02, 0), Vector3(0.3, 0.42, 0.3))
+	for q in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]: # the cage of the flame carries its cap
+		m.box("pale", foot + Vector3(q.x * 0.17, 1.98, q.y * 0.17), Vector3(0.06, 0.5, 0.06))
 	m.turned("pale", foot + Vector3(0, 2.44, 0), [[0.34, 0], [0.4, 0.06], [0.1, 0.34], [0.0, 0.5]], 8)
 	var l := OmniLight3D.new()
 	l.position = foot + Vector3(0, 2.5, 0)

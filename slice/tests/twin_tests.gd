@@ -237,11 +237,13 @@ func _stair() -> Vector3:
 
 func _galleries() -> void:
 	var g := _x("gallery")
-	await _line(g.out(g.at_(-1.0)), 0.6)
-	for i in 200:
+	if h.position.x > 14.0: # from the first court: back to the road, then as the marker leads, to the foot of the broad steps
+		await _go(lv.ground([1.0, 42.0]), 1.0)
+	await _go(_m("galleries")._at(_m("galleries").d.entry), 0.8)
+	for i in 300: # up the broad steps to the head of the stair, then along
 		if h.position.y > g.position.y + 4.0:
 			break
-		_steer(g.out(g.at_(8.0)))
+		_steer(g.out(g.at_(8.0 if g.u_of(h.position) > 4.4 and absf(h.position.x - g.position.x) < 1.0 else 5.0)))
 		await t._frames(2)
 	_stop()
 	t._check(h.position.y > g.position.y + 4.0, "up the stair")
@@ -397,10 +399,10 @@ func _arrival() -> void:
 	await _line(lv.ground([0.5, 43.0]), 0.8)
 	var foot := _m("galleries")._at(_m("galleries").d.entry)
 	await _line(foot, 0.7)
-	for i in 300:
+	for i in 300: # up the broad steps to the head of the stair, then along
 		if h.position.y > g.position.y + 4.0:
 			break
-		_steer(g.out(g.at_(8.0)))
+		_steer(g.out(g.at_(8.0 if g.u_of(h.position) > 4.4 and absf(h.position.x - g.position.x) < 1.0 else 5.0)))
 		await t._frames(2)
 	_stop()
 	await t._frames(150)
