@@ -99,7 +99,7 @@ func _pieces(d: Dictionary) -> void:
 	const BY := {"sunstone": "surya", "veil": "surya", "spring": "surya", "mill": "vayu", "smoke": "vayu", "boat": "vayu", "pillar": "indra", "basin": "varuna", "bed": "varuna", "root": "varuna", "bay": "ocean", "beast": "ocean"}
 	var opened := {}
 	var names := {}
-	for x in d.pieces + d.camps + d.tasks:
+	for x in d.pieces + d.camps + d.tasks + d.extras:
 		if x is Dictionary:
 			names[x.get("id", "")] = true
 			for to in x.get("opens", []):

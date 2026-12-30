@@ -15,6 +15,7 @@ var tops := {} ## cell -> how high one stands there
 var hard := {} ## cell -> nothing holds there
 var bald := {} ## cell -> loose and steep: he slides off
 var over: Array = [] ## ways that the level's own mechanics open: [[x, z], [x, z]]
+var trod := {} ## ledges of the extras that he has reached
 var came := {} ## cell -> the one he came from
 
 
@@ -77,7 +78,7 @@ func _way(gates: Array) -> void:
 func _floating(t) -> void:
 	var up: Array = lv.pieces.list.filter(func(p): return p.d.get("up", 0.0) > 0.0 and p.has("box")).map(func(p): return p.box) if lv.pieces else []
 	var n := 0
-	var inner: Array = lv.extras.filter(func(x): return "held" in x).map(func(x): return x.held)
+	var inner: Array = lv.extras.filter(func(x): return x.get("held") is Array).map(func(x): return x.held)
 	for b: SliceWorld.Box in w.boxes:
 		if inner.any(func(l): return b in l):
 			continue
@@ -145,6 +146,7 @@ func _read(gates: Array, shut: bool) -> void:
 func _flood() -> Dictionary:
 	var seen := {}
 	var sat := {}
+	trod = {}
 	came = {}
 	var start := Vector2i(roundi(lv.plan.start.x), roundi(lv.plan.start.z))
 	came[start] = Vector2i(99999, 0)
@@ -213,3 +215,9 @@ func _from(at: Vector3, ways: Array[Vector2], seen: Dictionary, todo: Array) -> 
 				seen[c] = true
 				_mark(c, Vector2i(roundi(at.x), roundi(at.z)))
 				todo.append(c)
+	for x in lv.extras: # ledges that hang from a wall, one over another
+		if x.has_method("steps"):
+			for s: Vector3 in x.steps():
+				if not trod.has(s) and s.y - at.y <= up and Vector2(s.x - at.x, s.z - at.z).length() <= far:
+					trod[s] = true
+					_from(s, ways, seen, todo)

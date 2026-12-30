@@ -127,6 +127,7 @@ func _span(a: Vector2, b: Vector2, top: float, i: int) -> void:
 		lamp.position = mid + inward + Vector3(0, top - 2.6, 0)
 		add_child(lamp)
 		SliceArsenal._lathe(lamp, [[0.02, 0.35], [0.02, 2.4]], _gold, 5)
+		_box(Vector3(0.95, 0.09, 0.09) if absf(inward.x) > 0.0 else Vector3(0.09, 0.09, 0.95), mid + inward * 0.5 + Vector3(0, top - 0.2, 0), _gold, 0.0) # the arm that carries its chain
 		SliceArsenal._lathe(lamp, [[0.0, -0.1], [0.1, -0.06], [0.3, 0.08], [0.34, 0.16], [0.28, 0.17], [0.05, 0.12], [0.04, 0.3], [0.1, 0.36], [0.0, 0.46]], _gold, 12)
 		for k in 5:
 			var f := MeshInstance3D.new()
