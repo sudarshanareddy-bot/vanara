@@ -583,7 +583,7 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 	else:
 		pos = Vector3(hit.p.x, pos.y, hit.p.z)
 	var b: SliceWorld.Box = hit.box
-	if b == null:
+	if b == null or b.pushed and state == "ground":
 		return false
 	_box = b
 	_n = hit.n

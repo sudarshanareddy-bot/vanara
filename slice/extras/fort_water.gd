@@ -7,6 +7,7 @@ extends SliceExtra
 ##   "basins":  [{"id", "at", "half": [w, l], "y": its floor, "high": metres of water, "secs", "from": [run ids], "when"
 ##              (without it: it only holds `low` metres), "low", "sinks_when": {wheel: state}}]
 ##   "wheels":  [{"id", "at", "yaw", "state": 0, "says"}]   turned by hand, two positions
+##   "carts":   [{"id", "way", "stops", "start"}]         a trough on wheels in a sunken track that closes a gap (water_cart.gd); "when" asks at which stop it stands
 ##   "pillars": [{"id", "at", "in": run or basin, "stay"}]  bronze; a roof over one keeps the sky from it
 ##   "hearts":  [{"id", "at", "stay"}]                      bronze that no water reaches: only the mace can bring it
 ##   "signs":   [x, z, yaw, height] a row of bronze lotuses, one for each lock, that glow with them
@@ -70,7 +71,7 @@ var _thrown := false
 
 
 func first() -> Dictionary:
-	return {"runs": [], "basins": [], "wheels": [], "pillars": [], "hearts": [], "signs": [], "kerbs": true, "hurts": 12.0}
+	return {"runs": [], "basins": [], "wheels": [], "carts": [], "pillars": [], "hearts": [], "signs": [], "kerbs": true, "hurts": 12.0}
 
 
 # ------------------------------------------------------------------ the ground
@@ -81,10 +82,20 @@ func _floor_of(r: Dictionary) -> float:
 func shape(w: SliceWorld) -> void:
 	for r: Dictionary in d.runs:
 		_dig(w, r.way, float(r.get("wide", 1.8)) * 0.5, _floor_of(r))
+	for q: Dictionary in d.carts:
+		_dig(w, _track(q), 1.4, _floor_of(q))
 	for b: Dictionary in d.basins:
 		for j in range(floori(b.at[1] - b.half[1]), ceili(b.at[1] + b.half[1]) + 1):
 			for i in range(floori(b.at[0] - b.half[0]), ceili(b.at[0] + b.half[0]) + 1):
 				w.heights[(j - w.z0) * (w.wide + 1) + i - w.x0] = b.y
+
+
+## The sunken track of a cart, with room behind it at both ends.
+func _track(q: Dictionary) -> Array:
+	var a := Vector2(q.way[0][0], q.way[0][1])
+	var b := Vector2(q.way[1][0], q.way[1][1])
+	var way := (b - a).normalized()
+	return [[a.x - way.x, a.y - way.y], [b.x + way.x, b.y + way.y]]
 
 
 ## One metre is the grain of the land: every point nearer than the kerb goes down, the kerbs hide the slope.
@@ -100,7 +111,7 @@ func _dig(w: SliceWorld, way: Array, half: float, y: float) -> void:
 
 
 func keeps_clear(x: float, z: float) -> bool:
-	return d.runs.any(func(r): return _off(r.way, Vector2(x, z)).x < 3.0) or d.basins.any(func(b): return absf(x - b.at[0]) < b.half[0] + 2.0 and absf(z - b.at[1]) < b.half[1] + 2.0)
+	return d.carts.any(func(q): return _off(q.way, Vector2(x, z)).x < 3.6) or d.runs.any(func(r): return _off(r.way, Vector2(x, z)).x < 3.0) or d.basins.any(func(b): return absf(x - b.at[0]) < b.half[0] + 2.0 and absf(z - b.at[1]) < b.half[1] + 2.0)
 
 
 ## How far a place is from a line, and how many metres along it.
@@ -123,6 +134,11 @@ func begin() -> void:
 	global_position = Vector3.ZERO
 	for q: Dictionary in d.wheels:
 		_make_wheel(q)
+	for q: Dictionary in d.carts:
+		var c := SliceWaterCart.new()
+		add_child(c)
+		c.setup(lv, self, q, float(q.y) - DEEP)
+		wheels[q.id] = {"d": q, "at": c.position, "cart": c, "state": c.state}
 	for q: Dictionary in d.runs:
 		_make_run(q)
 	for q: Dictionary in d.basins:
@@ -189,6 +205,9 @@ func _make_run(q: Dictionary) -> void:
 	if d.kerbs:
 		_kerbs(q, wide)
 	for w in q.get("when", {}): # the board that shuts it
+		if wheels[w].has("cart"):
+			_lip(q, wide)
+			continue
 		var a := Vector2(q.way[0][0], q.way[0][1])
 		var dir := (Vector2(q.way[1][0], q.way[1][1]) - a).normalized()
 		_board(runs[q.id], a + dir * 0.5, dir, wide, float(q.y))
@@ -218,10 +237,38 @@ func _kerbs(q: Dictionary, wide: float) -> void:
 	_node(st.commit(), SliceBronze.stone(lv))
 
 
+## Where a channel breaks off at a cart's track: a low sill of stone on both sides, over which the water would fall.
+func _lip(q: Dictionary, wide: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var a := Vector2(q.way[0][0], q.way[0][1])
+	var way := (Vector2(q.way[1][0], q.way[1][1]) - a).normalized()
+	for s in [0.0, -(SliceWaterCart.LONG * 2.0 + 0.3)]:
+		var c: Vector2 = a + way * s
+		SliceBronze.block(st, Vector3(c.x, float(q.y) - DEEP * 0.5 - 0.09, c.y), Vector3(wide * 0.5 + 0.3, DEEP * 0.5 - 0.02, 0.13), atan2(way.x, way.y), 0.9, 0.03)
+	_node(st.commit(), SliceBronze.stone(lv))
+	var mat := _water()
+	mat.set_shader_parameter("noise", SliceArena._smoke())
+	mat.set_shader_parameter("front", 99.0)
+	mat.set_shader_parameter("speed", 4.0)
+	var side := way.orthogonal() * wide * 0.5
+	var from: Vector2 = a - way * (SliceWaterCart.LONG * 2.0 + 0.3)
+	var vs := PackedVector3Array()
+	var uv := PackedVector2Array()
+	for k in [[-0.2, -0.11], [0.16, -0.13], [0.3, -0.32], [0.36, -DEEP + 0.02]]: # what falls into the track while no cart stands there
+		for e in [-1.0, 1.0]:
+			var p: Vector2 = from + way * k[0] + side * e
+			vs.append(Vector3(p.x, float(q.y) + k[1], p.y))
+			uv.append(Vector2(e * 0.5 + 0.5, -k[1] * 2.0))
+	runs[q.id]["falls"] = _node(SliceAim._mesh(vs, uv, PackedInt32Array([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6, 5, 7, 6])), mat)
+
+
 func _in_other(c: Vector2, but: String) -> bool:
 	for r: Dictionary in d.runs:
 		if r.id != but and _off(r.way, c).x < float(r.get("wide", 1.8)) * 0.5 + 0.35:
 			return true
+	if d.carts.any(func(q): return _off(_track(q), c).x < 1.5):
+		return true
 	return d.basins.any(func(b): return absf(c.x - b.at[0]) < b.half[0] - 0.2 and absf(c.y - b.at[1]) < b.half[1] - 0.2)
 
 
@@ -595,6 +642,10 @@ func tick(dt: float) -> void:
 	var h := lv.hero
 	for id_ in wheels:
 		var w: Dictionary = wheels[id_]
+		if w.has("cart"):
+			w.cart.tick(dt)
+			w.state = w.cart.state
+			continue
 		if h.input_enabled and h.position.distance_to(w.at) < 2.0:
 			lv.tip = "[s_interact]  " + str(w.d.get("says", "Turn the sluice"))
 			if Input.is_action_just_pressed("s_interact"):
@@ -638,6 +689,9 @@ func _draw(dt: float) -> void:
 		_tell(b, 1.0 if b.high > 0.03 else 0.0, 99.0)
 	for id_ in wheels:
 		var w: Dictionary = wheels[id_]
+		if w.has("cart"):
+			_through(id_, w.cart)
+			continue
 		w.turn = move_toward(w.turn, w.goal, dt * 1.6)
 		w.node.rotation.y = w.turn * PI * 0.75
 	for i in locks.size():
@@ -655,6 +709,22 @@ func _draw(dt: float) -> void:
 				var top: float = 4.9 if l.kind == "pillar" else 1.8
 				var p: Vector3 = l.at + Vector3(randf_range(-0.3, 0.3), randf_range(1.0, top), randf_range(-0.3, 0.3))
 				SliceGodFx.stroke(lv, p, p + Vector3(randf_range(-0.7, 0.7), randf_range(-0.6, 0.6), randf_range(-0.7, 0.7)), 0.07, lv.gifts.col("indra"), 0.16, 1)
+
+
+## The water in a cart is that of the channel it stands in.
+func _through(id_: String, c: SliceWaterCart) -> void:
+	for q in runs:
+		var r: Dictionary = runs[q]
+		var from: String = r.d.get("from", "")
+		if not int(r.d.get("when", {}).get(id_, -9)) >= 0:
+			continue
+		var here := int(r.d.when[id_]) == c.state
+		if r.has("falls"):
+			r.falls.visible = not here and runs.has(from) and wet(from, runs[from].long - 0.5)
+		if here:
+			c.shows(r.level, r.glow, r.hint)
+			return
+	c.shows(0.0, 0.0, 0.0)
 
 
 func _tell(r: Dictionary, level: float, front: float) -> void:
@@ -689,6 +759,8 @@ func recall(m: Dictionary) -> void:
 	for id_ in m.get("wheels", {}):
 		if wheels.has(id_):
 			wheels[id_].state = int(m.wheels[id_])
+			if wheels[id_].has("cart"):
+				wheels[id_].cart.goes_to(wheels[id_].state)
 	if on:
 		for l in locks:
 			l.charge = 99.0

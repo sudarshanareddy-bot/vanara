@@ -24,8 +24,9 @@ d["country"] = {"hills": 1, "places": [PRASRAVANA, KISHKINDHA]}
 d["land_look"] = {"water": "none", "level": -0.4}
 d["trail"] = [[0, -40, 0, -14, 2.4]]
 L.meadows = [[0, -34, 6]]
-d["mounts"] = [{"at": [66, -60], "to": [66, 210], "wide": 18, "high": 34, "flat": 3, "step": 7, "rough": 1.0, "slick": True},
-               {"at": [-72, -60], "to": [-72, 210], "wide": 18, "high": 22, "flat": 3, "step": 7, "rough": 1.0, "slick": True},
+d["mounts"] = [{"at": [-80, -66], "to": [80, -66], "wide": 16, "high": 26, "flat": 3, "step": 7, "rough": 1.0, "slick": True},
+               {"at": [66, -60], "to": [66, 210], "wide": 18, "high": 34, "flat": 3, "step": 7, "rough": 1.0, "slick": True},
+               {"at": [-72, -60], "to": [-72, 210], "wide": 18, "high": 34, "flat": 3, "step": 7, "rough": 1.0, "slick": True},
                {"at": [-80, 184], "to": [80, 184], "wide": 18, "high": 30, "flat": 3, "step": 7, "rough": 1.0, "slick": True},
                {"at": [6, 164], "to": [6, 184], "wide": 13, "high": 24, "flat": 3, "step": 7, "rough": 0.8, "slick": True}]
 
@@ -57,29 +58,34 @@ d["limits"] = [{"at": [0, 66], "half": [26, 86], "off": ["climb", "trees"], "why
 d["extras"] = [
     {"do": "fort_ground", "id": "ground", "bank": 1.0,
      "floors": [[-54, -16, 50, 175, -2.7, 5], [-9, -42, 9, -15, 2.6, 6], [-X, -14, X, E + 4, Y], [2, 82, X, 100, UP, 0.5]],
-     "stairs": [[-8, 84, 2, 88, Y, UP, "x"]],
+     
      "slabs": [[-X + 0.6, -13.6, X - 0.6, 81], [-X + 0.6, 81, 1.4, 101.6], [2.4, 82.4, X - 0.6, 99.6], [-X + 0.6, 102, X - 0.6, E + 3]],
-     "fronts": [[-X, -14, -X, E + 4, -3.4, Y], [X, -14, X, E + 4, -3.4, Y], [2, 88, 2, 100, Y - 0.4, UP], [2, 82, 2, 84, Y - 0.4, UP], [X, 82, X, 100, Y - 0.4, UP], [2, 100, X, 100, Y - 0.4, UP], [2, 82, X, 82, Y - 0.4, UP], [-X, -14, -4, -14, -3.4, Y], [4, -14, X, -14, -3.4, Y]],
+     "fronts": [[-X, -14, -X, E + 4, -3.4, Y], [X, -14, X, E + 4, -3.4, Y], [2, 82, 2, 100, Y - 0.4, UP], [X, 82, X, 100, Y - 0.4, UP], [2, 100, X, 100, Y - 0.4, UP], [2, 82, X, 82, Y - 0.4, UP], [-X, -14, -4, -14, -3.4, Y], [4, -14, X, -14, -3.4, Y]],
      "bastions": [[s * 20.4, z, 2.6, 1.5, -3.4, Y + h] for s in (-1, 1) for z, h in ((A, 9.4), (B, 9.4), (C, 9.4), (D, 11.6))],
      "rails": [[-X + 0.4, -13.6, -X + 0.4, E + 3.6, Y], [X - 0.4, -13.6, X - 0.4, 81, Y], [X - 0.4, 82.4, X - 0.4, 99.6, UP], [X - 0.4, 101, X - 0.4, E + 3.6, Y], [2.4, 88.6, 2.4, 99.6, UP]],
-     "rapids": [[-56, -20, -X, 176], [X, -20, 52, 176]]},
+     "rapids": [[-56, -20, -X, 178], [X, -20, 52, 178], [-X - 1, E + 5, X + 1, 178]]},
     water("fa", at=[0, 6], opens=["ga"], runs=[{"id": "a0", "way": [[-17, 1], [0, 1], [0, 9]], "y": Y}], pillars=[{"id": "pa", "at": [0, 9], "in": "a0"}], signs=[0, A - 0.8, 180, Y + 7.6]),
     water("fb", at=[0, 28], opens=["gb"], runs=[{"id": "b0", "way": [[-17, 24], [0, 24], [0, 28]], "y": Y}, {"id": "bl", "way": [[0, 28], [9, 28], [9, 35]], "from": "b0", "when": {"w": 0}, "y": Y}, {"id": "br", "way": [[0, 28], [-9, 28], [-9, 35]], "from": "b0", "when": {"w": 1}, "y": Y}],
           wheels=[{"id": "w", "at": [0, 32]}], pillars=[{"id": "pl", "at": [9, 35], "in": "bl"}, {"id": "pr", "at": [-9, 35], "in": "br"}], signs=[0, B - 0.8, 180, Y + 7.6]),
-    water("fc", at=[0, 60], opens=["gc"], runs=[{"id": "c0", "way": [[-17, 47], [0, 47], [0, 52]], "y": Y}], basins=[{"id": "pool", "at": [0, 60], "half": [11, 8], "y": Y - 1.0, "high": 0.85, "secs": 8, "from": ["c0"], "sinks_when": {"dr": 0}}],
+    water("fc", at=[0, 60], opens=["gc"], runs=[{"id": "c0", "way": [[-17.4, 60], [-15.9, 60]], "y": Y}, {"id": "c9", "way": [[-12.9, 60], [-10.8, 60]], "from": "c0", "when": {"k": 0}, "y": Y}],
+          carts=[{"id": "k", "way": [[-14.4, 49.5], [-14.4, 60]], "stops": [10.5], "start": 1.0, "y": Y}], basins=[{"id": "pool", "at": [0, 60], "half": [11, 8], "y": Y - 1.0, "high": 0.85, "secs": 8, "from": ["c9"], "sinks_when": {"dr": 0}}],
           wheels=[{"id": "dr", "at": [14.5, 60], "says": "Turn the drain"}], pillars=[{"id": "c1", "at": [-6, 63], "in": "pool"}, {"id": "c2", "at": [6, 63], "in": "pool"}, {"id": "c3", "at": [0, 57], "in": "pool"}], signs=[0, C - 0.8, 180, Y + 7.6]),
+    {"do": "chain_lift", "id": "lift", "at": [-0.1, 86], "high": UP - Y, "drum": [-6.5, 83.6], "wide": 3.8, "deep": 3.8},
     water("fd", at=[-14, 95], opens=["gd"], hearts=[{"id": "hd", "at": [-14, 95]}], signs=[-8, D - 0.8, 180, Y + 7.6]),
     water("fe", at=[0, 118], opens=[], runs=[
               {"id": "e0", "way": [[-17, 107], [0, 107], [0, 112]], "y": Y},
-              {"id": "er", "way": [[0, 112], [15.8, 112], [15.8, 130], [-17, 130]], "from": "e0", "when": {"v": 0}, "y": Y, "wide": 2.6},
-              {"id": "el", "way": [[0, 112], [-11, 112], [-11, 120]], "from": "e0", "when": {"v": 1}, "y": Y}],
-          wheels=[{"id": "v", "at": [0, 116]}], pillars=[{"id": "er1", "at": [15.8, 121], "in": "er", "stay": 32}, {"id": "el1", "at": [-11, 120], "in": "el", "stay": 32}],
-          hearts=[{"id": "he", "at": [8, 140], "stay": 32}], signs=[6, 135.0, 180, Y + 8.4]),
+              {"id": "r0", "way": [[0, 112], [13.4, 112], [13.4, 114.5]], "from": "e0", "y": Y},
+              {"id": "l0", "way": [[0, 112], [-11, 112], [-11, 114.5]], "from": "e0", "y": Y},
+              {"id": "er", "way": [[13.4, 117.5], [13.4, 130], [-17, 130]], "from": "r0", "when": {"q": 1}, "y": Y, "wide": 2.6},
+              {"id": "el", "way": [[-11, 117.5], [-11, 121]], "from": "l0", "when": {"q": 0}, "y": Y}],
+          carts=[{"id": "q", "way": [[-13.6, 116], [15.6, 116]], "stops": [2.6, 27.0], "start": 15.0, "y": Y}],
+          pillars=[{"id": "er1", "at": [13.4, 122], "in": "er", "stay": 45}, {"id": "el1", "at": [-11, 121], "in": "el", "stay": 45}],
+          hearts=[{"id": "he", "at": [6, 139], "stay": 45}], signs=[6, 135.0, 180, Y + 8.4]),
     {"do": "bells", "id": "bells", "at": [13, 92], "ys": [4.6, 9.6, 14.6], "top": 21.0, "until": ["extra:fd"], "ring": ["extra:fe"], "board": [6, 95]},
     {"do": "iron_gate", "id": "iron", "at": [32.5, 142], "yaw": 180, "wide": 28, "tall": 14, "behind": 7, "long": 42, "after": ["extra:fe"]},
 ]
 for i, (z, n) in enumerate(((-32, "The Fort Road"), (-4, "The First Court"), (45.5, "The Pool"), (105, "The Gate House"))):
-    d["lamps"].append({"id": ("road", "court", "pool", "gatehouse")[i], "name": n, "at": [-13 if i else -4, z], "wake": [-11 if i else -2, z + 0.5]})
+    d["lamps"].append({"id": ("road", "court", "pool", "gatehouse")[i], "name": n, "at": [(-4, -13, -8, -13)[i], z], "wake": [(-2, -11, -6, -11)[i], z + 0.5]})
 
 for w, x, z in (("chapala", 1.6, -26.5), ("laghu", -1.4, -26.0)):
     L.stand(w, 1, x, z + 20, face=(0, -34))
