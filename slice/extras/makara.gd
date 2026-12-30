@@ -87,7 +87,7 @@ func _dir() -> Vector3:
 
 ## His head when he waits: high over the water, half way to the bank.
 func _home() -> Vector3:
-	return _base() + _dir() * (6.5 + 0.8 * sin(_t * 0.5)) + _dir().cross(Vector3.UP) * 1.8 * sin(_t * 0.37) + Vector3(0, SliceCountry.WATER - _base().y + 6.4 + 0.5 * sin(_t * 0.9), 0)
+	return _base() + _dir() * (9.5 + 0.8 * sin(_t * 0.5)) + _dir().cross(Vector3.UP) * (2.2 * sin(_t * 0.37) - 2.0) + Vector3(0, SliceCountry.WATER - _base().y + 4.9 + 0.5 * sin(_t * 0.9), 0)
 
 
 ## The place on the water under his neck.
@@ -193,7 +193,7 @@ func tick(dt: float) -> void:
 			if _st > 2.5:
 				_go("wait")
 		"lifted":
-			_to = _home() + Vector3(0, -2.4, 0) + _dir() * 1.2
+			_to = _under() + _dir() * 6.0 + Vector3(0, 5.6, 0)
 			_gape = 0.18
 			_lifted = minf(_lifted + dt, 1.0)
 			if oc.pillar.is_empty():
@@ -233,7 +233,11 @@ func _give_back() -> void:
 func _pose(dt: float) -> void:
 	_head = _head.lerp(_to, 1.0 - exp(-(11.0 if state == "bite" else 2.2) * dt))
 	var base := _base() + Vector3(0, -1.0, 0)
-	var top := base.lerp(_head, 0.42) + Vector3(0, maxf(8.8 - (_head - base).length() * 0.10, 5.5), 0) - _dir() * 1.5
+	# his neck swings out to the side, so that one sees its length and the chains on it
+	var top := base.lerp(_head, 0.42) + Vector3(0, maxf(9.6 - (_head - base).length() * 0.10, 6.0), 0) - _dir() * 1.5 + _dir().cross(Vector3.UP) * 6.5
+	if state in ["lifted", "hand"]: # the pillar of water stands under it
+		var k := smoothstep(0.0, 1.0, _lifted)
+		top = top.lerp(_under() + Vector3(0, 9.4, 0) - _dir() * 1.5, k)
 	var ahead := (_head - top).normalized()
 	if state in ["wait", "aim", "back", "lifted"]: # he looks at the one down there
 		ahead = ahead.lerp((lv.hero.position + Vector3(0, 1.5, 0) - _head).normalized(), 0.75).normalized()
@@ -305,6 +309,7 @@ func _open(says: String) -> void:
 func _raised() -> void:
 	if chain == 2 and state != "sleep" and oc.on_pillar(_under(), 5.5):
 		_go("lifted")
+		_lifted = 0.0
 		oc.pillar.stay = 14.0
 		lv.hud.toast("The water bears his neck, but the ring is too deep for any mace. Call the whole sea: a wave")
 
@@ -326,14 +331,18 @@ func _hand(dt: float) -> void:
 		_great.rotation.y = atan2(_dir().x, _dir().z)
 	var k := smoothstep(0.0, 3.2, _st)
 	var down := smoothstep(5.0, 7.2, _st)
-	_great.global_position = _neck() - _dir() * lerpf(34.0, 7.0, k) + Vector3(0, -0.2 - 4.0 * down, 0)
-	_great.scale = Vector3(1.6, lerpf(0.6, 3.1, k) * (1.0 - 0.92 * down), 1.7)
+	_great.global_position = _neck() - _dir() * lerpf(36.0, 9.0, k) + Vector3(0, -0.2 - 4.0 * down, 0)
+	_great.scale = Vector3(2.7, lerpf(0.5, 2.5, k) * (1.0 - 0.92 * down), 2.4)
 	SliceGodFx.sea_level(_great, 1.0 if _st < 5.4 else -(_st - 5.4) * 0.5, minf(_st, 3.0) + 0.2)
 	lv.kick(0.10 * k * (1.0 - down))
 	if _st < 11.0:
 		var back := lv.hero.position + _dir() * 5.5 - _dir().cross(Vector3.UP) * 2.0
 		lv.frame_shot(Vector3(back.x, SliceCountry.WATER + 3.4, back.z), _neck() + Vector3(0, 5.5 - 2.5 * down, 0), 56.0, 1.0, 1.2)
-	_to = _home() + Vector3(0, lerpf(-2.4, -5.0, down), 0)
+	_to = _under() + _dir() * 6.0 + Vector3(0, lerpf(5.6, 2.2, down), 0)
+	if down > 0.6:
+		if not oc.pillar.is_empty():
+			oc.pillar.stay = minf(oc.pillar.stay, oc.pillar.age)
+		_lifted = move_toward(_lifted, 0.0, dt * 0.5)
 	_gape = 0.15
 	if _st > 5.6 and chain == 2:
 		chain = 3
@@ -346,7 +355,6 @@ func _hand(dt: float) -> void:
 		_great.hide()
 	if _st > 13.0: # he does not understand it at first; then he feels it
 		_great.queue_free()
-		oc.pillar.stay = 0.0
 		finish()
 
 

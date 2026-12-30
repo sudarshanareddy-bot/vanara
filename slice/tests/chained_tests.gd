@@ -236,9 +236,8 @@ func _makara() -> void:
 	t._check(k.on and k.chain == 3, "the whole sea opens the last ring")
 	await _at(-30, 119)
 	await snap("carries", 2.0)
-	await _at(-26, 74)
-	await _secs(1.0)
-	for z in range(76, 118, 2): # the bridge closes before his feet, over the Makara's back
+	await _secs(6.0)
+	for z in range(118, 76, -2): # the bridge closes, over the Makara's back, and he walks back on it
 		await _go(-26, z)
 		if z == 90:
 			await snap("back")

@@ -31,7 +31,8 @@
 			{"after": "first", "time": "day", "weather": "clear"},
 			{"after": "mother", "time": "evening", "weather": "clear"},
 			{"after": "makara", "time": "dusk", "weather": "clear"},
-			{"after": "cross", "time": "evening", "weather": "clear"}
+			{"after": "cross", "time": "evening", "weather": "clear"},
+			{"after": "bears", "time": "evening", "weather": "clear"}
 		]
 	},
 	"tasks": [
@@ -280,8 +281,65 @@
 			"entry": [-37, 122],
 			"after": "makara",
 			"main": true,
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "bears",
+			"title": "He Came Back",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Go back across the bridge to Nila",
+			"area": [-26, 73, 7],
+			"entry": [-26, 118],
+			"after": "cross",
+			"main": true,
+			"at": [-26, 73],
+			"floor": true,
 			"clear": [],
-			"done": {"title": "He carries it on his back", "lore": "Over the deepest place the bridge now rests on the Makara."}
+			"cast": {
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [-2.0, 0.6], "face": "angada", "clip": "Idle"},
+				"nala": {"look": "runner", "tint": "c8b088", "at": [2.2, -0.4], "face": "angada", "clip": "Idle"},
+				"angada": {"look": "runner", "at": [0.1, 2.0], "face": [0.1, -9], "clip": "Idle"}
+			},
+			"shots": [
+				{
+					"secs": 3.4,
+					"from": [4.2, 1.7, 4.4],
+					"at": [-0.4, 1.35, 0.8],
+					"to": [4.0, 1.7, 4.2],
+					"fov": 42,
+					"do": {"nila": {"eyes": "angada"}, "nala": {"eyes": "angada"}, "angada": {"eyes": "nila"}},
+					"fx": [[2.2, "sound:slam"]]
+				},
+				{
+					"secs": 3.6,
+					"from": [2.6, 1.7, 5.0],
+					"at": [-1.0, 1.5, 0.9],
+					"to": [2.4, 1.7, 4.8],
+					"fov": 40,
+					"do": {
+						"nila": {"face": [-9, 0, 24], "clip": "Combat_Idle", "blend": 0.15, "eyes": [-9, 1, 24]},
+						"nala": {"face": [-9, 0, 24], "eyes": [-9, 1, 24]},
+						"angada": {"face": [-7, 0, 24], "eyes": [-9, 1, 24]}
+					}
+				},
+				{
+					"secs": 6.5,
+					"from": [1.2, 2.9, -4.2],
+					"at": [-7.0, 1.0, 24],
+					"to": [0.8, 3.3, -5.0],
+					"fov": 46,
+					"do": {"nila": {"clip": "Idle", "blend": 0.8}}
+				},
+				{
+					"secs": 4.6,
+					"from": [-2.7, 1.65, 4.6],
+					"at": [0.1, 1.6, 2.0],
+					"to": [-2.5, 1.65, 4.3],
+					"fov": 36,
+					"do": {"angada": {"clip": "Bow_Head", "blend": 0.6, "eyes": [-9, 1, 24]}}
+				}
+			]
 		}
 	],
 	"lamps": [
@@ -308,12 +366,12 @@
 		[-22.5, 60.6],
 		[35.1, 77.3],
 		[-25.7, 12.0],
-		[-21.0, 72.9],
 		[28.1, 127.2],
 		[-19.4, 11.9],
 		[-36.5, 65.6],
 		[-35.1, -27.2],
-		[-32.7, -21.1]
+		[-32.7, -21.1],
+		[32.4, 123.7]
 	],
 	"animals": [
 		{"kind": "macaque", "at": [-45.7, 138.0]},
@@ -397,10 +455,10 @@
 			"yaw": 159,
 			"line": false,
 			"cut": false,
-			"tilt": 7,
-			"high": 3.2,
+			"tilt": 14,
+			"high": 3.0,
 			"follow": true,
-			"shows": 21,
+			"shows": 20,
 			"when": ["done:mother", "!done:makara"]
 		},
 		{

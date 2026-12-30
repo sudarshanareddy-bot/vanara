@@ -32,7 +32,7 @@ for a, b, when in (((-13, 70), (16, 76.5), ["done:dark", "!done:first"]), ((17, 
     d = math.dist(a, b)
     L.view("behind", ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), (4.2, d / 2 - 7.5), yaw=round(math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))), shows=13, tilt=12, high=1.8, when=when)
 
-L.view("behind", (-36, 119), (11, 9), yaw=159, shows=21, tilt=7, high=3.2, when=["done:mother", "!done:makara"])
+L.view("behind", (-36, 119), (11, 9), yaw=159, shows=20, tilt=14, high=3.0, when=["done:mother", "!done:makara"])
 L.view("behind", (-31, 97.5), (4.4, 11), yaw=169, shows=17, tilt=10, high=2.4, when=["done:mother", "!done:makara"])
 
 # ------------------------------------------------ the end of the bridge at dawn
@@ -78,7 +78,15 @@ L.lamp("third", "The Third Sandbank", C, -6, 4)
 L.step("reach", "bank3", "The Swallowed Bridge", C, "Walk through the sea to the third sandbank", area=[-37, 125, 8], entry=[13, 126], clear=[])
 L.step("solve", "makara", "The Makara", C, "Open his three chains", area=[-34, 112, 20], entry=[-40, 128], clear=[], intro="He is in pain, and he bites at everything that comes near.", done=("Nothing holds him any more", "He stays where he is, and does not understand it."), sky={"time": "dusk", "weather": "clear"})
 L.step("solve", "cross", "The Deepest Place", A, "Go along the bridge as it closes", area=[-26, 96, 22], entry=[-37, 122], clear=[], sky={"time": "evening", "weather": "clear"})
-L.d["tasks"][-1]["done"] = {"title": "He carries it on his back", "lore": "Over the deepest place the bridge now rests on the Makara."}
+L.stand("nala", A, 2.2, 5.6, face=(-26, 96), there=True)
+L.step("scene", "bears", "He Came Back", A, "Go back across the bridge to Nila", area=[-26, 73, 7], entry=[-26, 118], at=[-26, 73], floor=True, clear=[], sky={"time": "evening", "weather": "clear"},
+       cast=kit.players({"nila": {"at": [-2.0, 0.6], "face": "angada", "clip": "Idle"}, "nala": {"at": [2.2, -0.4], "face": "angada", "clip": "Idle"}, "angada": {"look": "runner", "at": [0.1, 2.0], "face": [0.1, -9], "clip": "Idle"}}),
+       shots=[
+           shot(3.4, [4.2, 1.7, 4.4], [-0.4, 1.35, 0.8], to=[4.0, 1.7, 4.2], fov=42, do={"nila": {"eyes": "angada"}, "nala": {"eyes": "angada"}, "angada": {"eyes": "nila"}}, fx=[[2.2, "sound:slam"]]),
+           shot(3.6, [2.6, 1.7, 5.0], [-1.0, 1.5, 0.9], to=[2.4, 1.7, 4.8], fov=40, do={"nila": {"face": [-9, 0, 24], "clip": "Combat_Idle", "blend": 0.15, "eyes": [-9, 1, 24]}, "nala": {"face": [-9, 0, 24], "eyes": [-9, 1, 24]}, "angada": {"face": [-7, 0, 24], "eyes": [-9, 1, 24]}}),
+           shot(6.5, [1.2, 2.9, -4.2], [-7.0, 1.0, 24], to=[0.8, 3.3, -5.0], fov=46, do={"nila": {"clip": "Idle", "blend": 0.8}}),
+           shot(4.6, [-2.7, 1.65, 4.6], [0.1, 1.6, 2.0], to=[-2.5, 1.65, 4.3], fov=36, do={"angada": {"clip": "Bow_Head", "blend": 0.6, "eyes": [-9, 1, 24]}}),
+       ])
 
 L.d["props"] = [["rope", -20, 60, 20, 1.0], ["timber", -17, 58, 75, 1.0], ["timber", -33, 72, 20, 1.0], ["jar", 31, 74, 0, 1.0], ["campfire", 28, 75, 0, 1.0], ["timber", 32, 82, 40, 1.0]]
 # the temple that the sea has taken: its tower still stands out of the water, its halls lie on the sea floor
