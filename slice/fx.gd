@@ -226,6 +226,19 @@ static func carried_fire(on: Node3D, at: Vector3, scale := 0.5, with_light := fa
 	return f
 
 
+static var _tongues := {}
+
+## What every flame is painted with: as wood burns, or in the tint of a sorcerer.
+static func tongues(tint := Color(1.55, 0.50, 0.07)) -> ShaderMaterial:
+	if not _tongues.has(tint):
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://slice/tongue.gdshader")
+		m.set_shader_parameter("noise", SliceArena._smoke())
+		m.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
+		_tongues[tint] = m
+	return _tongues[tint]
+
+
 ## A campfire / burning-tree flame with smoke and sparks, plus its light.
 static func fire(scale := 1.0, with_light := true) -> Node3D:
 	var root := Node3D.new()
@@ -247,13 +260,8 @@ static func fire(scale := 1.0, with_light := true) -> Node3D:
 	var big := maxf(scale - 1.0, 0.0)
 	pm.initial_velocity_max *= 1.0 + big * 0.7
 	pm.emission_sphere_radius *= 1.0 + big * 0.5
-	pm.angle_min = -16.0
-	pm.angle_max = 16.0
-	pm.anim_offset_max = 1.0
-	var skin := billboard_mat(flame_tex(), true, Color(2.4, 1.6, 1.0) / (1.0 + big * 2.2))
-	skin.particles_anim_h_frames = 4
-	skin.particles_anim_v_frames = 1
-	var flame := particles(int(30 * scale) + 8, 0.8 + big * 0.25, 0.7 * scale / (1.0 + big * 0.75), skin, pm)
+	var skin := tongues()
+	var flame := particles(int(18 * scale) + 8, 0.75 + big * 0.25, 0.8 * scale / (1.0 + big * 0.6), skin, pm)
 	(flame.draw_pass_1 as QuadMesh).size *= Vector2(0.9, 1.5)
 	root.add_child(flame)
 	var sm := ParticleProcessMaterial.new()

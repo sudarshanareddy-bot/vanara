@@ -9,11 +9,12 @@ extends RefCounted
 ## late: seconds before he reacts to a mark; slips: how often he misreads one;
 ## climbs: how often he thinks of climbing out of the smoke; waits: how often he
 ## stays out of reach until there is an opening; sees: how often he notices one;
+## turns: how often he parries what can be parried;
 ## thinks: seconds until he uses what breaks a guard, or finds the real one.
 const SKILLS := {
-	"novice": {"late": 0.55, "slips": 0.42, "climbs": 0.45, "waits": 0.15, "sees": 0.6, "slow": 0.30, "dives": 0.2, "heals": 25.0, "thinks": 3.5},
-	"usual": {"late": 0.38, "slips": 0.2, "climbs": 0.8, "waits": 0.45, "sees": 0.85, "slow": 0.14, "dives": 0.55, "heals": 45.0, "thinks": 1.6},
-	"sharp": {"late": 0.26, "slips": 0.06, "climbs": 0.97, "waits": 0.7, "sees": 1.0, "slow": 0.04, "dives": 0.95, "heals": 50.0, "thinks": 0.6},
+	"novice": {"late": 0.55, "slips": 0.42, "climbs": 0.45, "waits": 0.15, "sees": 0.6, "slow": 0.30, "dives": 0.2, "heals": 25.0, "thinks": 3.5, "turns": 0.3},
+	"usual": {"late": 0.38, "slips": 0.2, "climbs": 0.8, "waits": 0.45, "sees": 0.85, "slow": 0.14, "dives": 0.55, "heals": 45.0, "thinks": 1.6, "turns": 0.55},
+	"sharp": {"late": 0.26, "slips": 0.06, "climbs": 0.97, "waits": 0.7, "sees": 1.0, "slow": 0.04, "dives": 0.95, "heals": 50.0, "thinks": 0.6, "turns": 0.85},
 }
 
 var s
@@ -36,6 +37,10 @@ var _low := 100.0
 var _was := 100.0
 var _ring_seen := {} ## a ring along the ground -> does he jump it?
 var _guard_t := 0.0
+var _turn_seen := "" ## the swing or arrow he has made up his mind to parry
+var _turn_yes := false
+var _sure := 0.0 ## since when he knows what this move asks
+var _asked := ""
 
 
 func _arg(name: String, or_else: String) -> String:
@@ -141,9 +146,92 @@ func _in_mark(b: SliceBoss, p: Vector3) -> bool:
 	return false
 
 
+## Swings and arrows can be turned aside.
+func _parries(b: SliceBoss, to: Vector3) -> bool:
+	var id := ""
+	if b.parries() and to.length() < b.tall() + 2.0:
+		if b.wind - b.st_t < 0.25:
+			id = "%s%d%d" % [b.move_id, b.tally[b.move_id][0], b.blow_i]
+	else:
+		for q in lv.bolts:
+			if not q.has("back") and q.get("fx") == "dust" and q.node.global_position.distance_to(h.position + Vector3(0, 1, 0)) < q.speed * 0.2:
+				id = str(q.node.get_instance_id())
+	if id == "" or id == _turn_seen:
+		return false
+	_turn_seen = id
+	if randf() > k.turns:
+		return false
+	h._end_attack()
+	await s._press("s_parry", 2)
+	return true
+
+
+## The questions of slice/boss/arts.gd, and what he makes of them. True: this turn is spent.
+func _arts(b: SliceArts, to: Vector3) -> bool:
+	if _asked != b.state + b.move_id:
+		_asked = b.state + b.move_id
+		_sure = 0.0
+	_sure += 1.0 / 24.0
+	var knows: bool = _sure > k.late + k.thinks * 0.4
+	match b.state:
+		"ride": # round and round: away from the walls, arrows go back
+			if to.length() < 3.4:
+				await _strike(b, to)
+			else:
+				await s._frame(_flat(lv.arena.centre - h.position + _flat(to).cross(Vector3.UP) * 3.0))
+			return true
+		"aims", "across", "gallop":
+			var side := b.forward().cross(Vector3.UP)
+			var off := to.dot(side)
+			if to.length() < 3.0 and b.state == "across" and absf(off) > 1.8:
+				await _strike(b, to)
+			elif b.st_t > k.late and absf(off) < 3.2:
+				await s._frame(side * (-1.0 if off > 0.0 else 1.0))
+			else:
+				await s._frame(Vector3.ZERO)
+			return true
+		"seize":
+			var f := b._fire_by(h.position, 16.0)
+			if knows and not f.is_empty():
+				var goal: Vector3 = f.at + _flat(f.at - b.position) * 1.8
+				await s._frame(_flat(goal - h.position) if goal.distance_to(h.position) > 0.5 else Vector3.ZERO)
+			else:
+				await s._frame(_flat(-to))
+			return true
+		"stance":
+			if knows:
+				await s._frame(_flat(to).cross(Vector3.UP) if to.length() < 5.0 else _flat(to))
+				return true
+		"unseen":
+			if b.marks.is_empty() or not knows:
+				await s._frame(_flat(to).cross(Vector3.UP))
+			else:
+				await _strike(b, to)
+			return true
+	if b.plan.stages[b.stage].get("yields", 0.0) > 0.0 and _now() - _yield_from(b) > 4.0 + k.thinks * 3.0:
+		if b.state in ["chase", "recover", "exposed"]:
+			await s._frame(_flat(-to) if to.length() < 5.0 else Vector3.ZERO)
+			return true
+	return false
+
+
+var _yields := {}
+
+
+func _yield_from(b: SliceBoss) -> float:
+	var id := "%d%d" % [b.get_instance_id(), b.stage]
+	if not _yields.has(id):
+		_yields[id] = _now()
+	return _yields[id]
+
+
 ## What the other lords do, and Vikata does not. True: this turn is spent.
 func _lord(b: SliceLord, to: Vector3) -> bool:
 	if b is SliceGiant and await _giant(b as SliceGiant, to):
+		return true
+	if await _parries(b, to):
+		return true
+	if b is SliceArts and not b is SliceGiant and await _arts(b as SliceArts, to):
 		return true
 	# stones and arrows on their way down: out from under them
 	if not b._things.is_empty() and randf() > k.slips * 0.5 and _in_mark(b, h.position) and not h.mover.on_climb():
@@ -197,6 +285,9 @@ func _lord(b: SliceLord, to: Vector3) -> bool:
 						await s._wait(0.4)
 					await s._press("s_gift", 3, _flat(to))
 				return true
+		if "dive" in by and b.state != "stunned" and randf() < k.dives * 0.5 and to.length() < 6.0:
+			await _dive(to)
+			return true
 		if "heavy" in by and b.state != "stunned":
 			if to.length() > 3.2:
 				await s._frame(_flat(to))

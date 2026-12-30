@@ -58,6 +58,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/mood_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=fx" in only: # pictures of effects, best with level=test_fx
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/fx_film.gd").new().run(self, lv)
+		return _done()
 	if "part=aim" in only: # a gamepad and the powers of the gods; best with level=playground
 		await main._begin()
 		await _frames(5)
@@ -101,13 +106,18 @@ func _ready() -> void:
 	if "part=beasts" in only:
 		await load("res://slice/tests/beasts_tests.gd").new().run(self, lv)
 		return
+	if "part=helpers" in only:
+		await load("res://slice/tests/helper_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return
-	if "part=parts" in only or "part=shut" in only:
+	if "part=parts" in only or "part=shut" in only or "part=well" in only:
 		await main._begin()
 		if "part=shut" in only:
 			ShutTests.run(self, lv)
+		elif "part=well" in only:
+			await WellTests.run(self, lv)
 		else:
 			await PartsTests.run(self, lv)
 		_done()
@@ -117,6 +127,10 @@ func _ready() -> void:
 		await MountainTests.run(self, lv)
 		_done()
 		return
+	if "part=twin" in only:
+		await main._begin()
+		await load("res://slice/tests/twin_tests.gd").new().run(self, main.level)
+		return _done()
 	if "part=pieces" in only:
 		await load("res://slice/tests/pieces_tests.gd").new().run(self, lv)
 		return
@@ -126,6 +140,15 @@ func _ready() -> void:
 	if "part=builder" in only:
 		await load("res://slice/tests/builder_tests.gd").new().run(self, lv)
 		return
+	if "part=ranks" in only:
+		await load("res://slice/tests/ranks_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=trial" in only:
+		await load("res://slice/tests/trial_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=treewatch" in only:
+		await load("res://slice/tests/treewatch_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=arts" in only:
 		await load("res://slice/tests/arts_tests.gd").new().run(self, lv)
 		return _done()
@@ -187,6 +210,11 @@ func _ready() -> void:
 		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/winding_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=floating" in only: # with level=<id>: does anything hang in the air or lie buried?
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/floating_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=soak" in only: # with level=<id>: a monkey at the buttons, and is anything where nothing can be?
 		await main._begin()

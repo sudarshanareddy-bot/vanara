@@ -1,0 +1,98 @@
+{
+ "format": 1,
+ "land_look": {
+  "thin": 0.3,
+  "dread": 0.15,
+  "low_a": [
+   0.17,
+   0.24,
+   0.08
+  ],
+  "low_b": [
+   0.32,
+   0.37,
+   0.13
+  ]
+ },
+ "realm": "shore",
+ "ponds": [
+  [
+   -16,
+   21,
+   5.5,
+   0.28
+  ]
+ ],
+ "sky": {
+  "time": "day",
+  "weather": "clear",
+  "changes": []
+ },
+ "about": "A small yard for filming effects (part=fx). Not part of the journey.",
+ "id": "test_fx",
+ "name": "Test effects",
+ "intro": "",
+ "chapter": -1,
+ "seed": 7,
+ "playground": true,
+ "land": {
+  "middle": [
+   -14,
+   22
+  ],
+  "half": [
+   34,
+   28
+  ]
+ },
+ "start": [
+  0,
+  2
+ ],
+ "trail": [
+  [
+   0,
+   0,
+   0,
+   40,
+   4.5
+  ],
+  [
+   -16,
+   40,
+   14,
+   40,
+   6
+  ]
+ ],
+ "tasks": [
+  {
+   "type": "reach",
+   "id": "top",
+   "title": "t",
+   "goal": "g",
+   "area": [
+    8,
+    48,
+    1
+   ],
+   "main": true
+  }
+ ],
+ "courts": [
+  [
+   -16,
+   19,
+   10,
+   10,
+   0
+  ],
+  [
+   -42,
+   16,
+   10,
+   9,
+   0
+  ]
+ ]
+}

@@ -23,6 +23,7 @@ var plan: SlicePlan ## the level's file; set before this enters the tree
 var draft := false ## the editor's quick view: no wild plants, nobody plays
 var views: SliceViews ## camera areas
 var canopy: SliceCanopy ## treetops: which one he would reach, and how they give under him
+var limits: SliceLimits ## which moves he has where (limits.gd)
 var extras: Array[SliceExtra] = [] ## mechanics only this level has (extra.gd)
 var pieces: SlicePieces ## puzzle pieces, when the level has any
 var trial := false ## a level of one's own is being played: all powers, and a way back to building
@@ -203,6 +204,7 @@ func _ready() -> void:
 	traps = SliceTraps.new()
 	add_child(traps)
 	traps.setup(self)
+	treewatch.setup(self)
 	loose = SliceLoose.new()
 	add_child(loose)
 	loose.setup(self)
@@ -241,6 +243,8 @@ func _ready() -> void:
 	views = SliceViews.new()
 	add_child(views)
 	views.setup(self)
+	limits = SliceLimits.new()
+	limits.setup(self)
 	lookouts = SliceLookouts.new()
 	add_child(lookouts)
 	lookouts.setup(self)
@@ -2006,6 +2010,11 @@ func back_to_light() -> void:
 	snap_camera()
 
 
+## A day of mourning: no enemies, no weapons, no hurry.
+func solemn() -> bool:
+	return plan.peace() and plan.d.ending.get("quiet", false)
+
+
 ## Does the use button already mean something else here? Whatever wrote a hint
 ## that is neither his own nor a trap's comes first.
 func busy_hands(p: Vector3) -> bool:
@@ -2024,6 +2033,7 @@ func _process(dt: float) -> void:
 	if hero:
 		hero.tick(dt)
 	views.hold(dt)
+	limits.tick(dt)
 	SlicePace.lap("Angada")
 	_turn = (_turn + 1) % 4
 	var nth := 0
@@ -2032,6 +2042,8 @@ func _process(dt: float) -> void:
 		if is_instance_valid(d):
 			nth += 1
 			_wakes(d, dt, nth % 4 == _turn)
+	if not rest:
+		treewatch.tick(dt)
 	SlicePace.lap("rakshasas")
 	if not rest:
 		allies.tick(dt)
@@ -2401,6 +2413,9 @@ func _tick_camera(dt: float) -> void:
 		var mp := deg_to_rad(lerpf(cam_pitch, 20.0, mouth_view))
 		var mf := cam_dist + 2.0 * mouth_view
 		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(mp), 0, -0.7071 * cos(mp)) * mf + Vector3(0, mf * sin(mp), 0)
+	if mouth_view <= 0.0: # never inside a hill: there he sees torn slivers of rock and holes between them
+		for o in [Vector2.ZERO, Vector2(1, 1), Vector2(-1, -1)]:
+			_cam_pos.y = maxf(_cam_pos.y, height_at(_cam_pos.x + o.x, _cam_pos.z + o.y) + 1.2)
 	cam.global_position = _cam_pos + _kick
 	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0 + wide * SliceLookouts.LIFT + mouth_view * 1.6, 0))
 	# the leaves open wider where he stands on a bough or hangs from it
@@ -2593,8 +2608,8 @@ func _tick_stage(dt: float) -> void:
 		"roam":
 			if not busy:
 				hud.objective(_goal())
-			if not plan.boss.is_empty() and not (own_trial and own_trial.beaten):
-				if Vector2(hp.x - plan.boss_at.x, hp.z - plan.boss_at.z).length() < plan.boss.wake and hero.mover.state != "swim" and (trial or _main_done()):
+			if not plan.boss.is_empty() and not (own_trial and own_trial.beaten) and not "boss" in camps_broken:
+				if Vector2(hp.x - plan.boss_at.x, hp.z - plan.boss_at.z).length() < plan.boss.wake and hero.mover.state != "swim" and (trial or (story.holds(plan.boss.when) if plan.boss.has("when") else _main_done())):
 					_start_boss()
 			elif _main_done() and missions.any(func(m): return m.d.main) and story.talk.is_empty():
 				_level_done()
@@ -2645,6 +2660,12 @@ func reinforce(g: String, wake_now := true) -> void:
 func fit(d: SliceDemon, q: Dictionary) -> void:
 	if q.has("sees"):
 		d.senses = SliceSenses.seeing(d.kind, q.sees)
+	if q.has("lookout"):
+		d.may_look = q.lookout
+		if q.lookout:
+			treewatch.lookout(d)
+	if q.has("strolls"):
+		d.strolls = q.strolls
 	d.max_hp *= float(q.get("health", 1.0))
 	d.hp = d.max_hp
 	d.dmg *= float(q.get("damage", 1.0))
@@ -2661,7 +2682,9 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDem
 	d.home = d.position
 	var to_hero := hero.global_position - d.position
 	d.facing = atan2(to_hero.x, to_hero.z)
-	d.setup(self, kind)
+	d.setup(self, SliceRanks.mixed(self, kind, p, g))
+	if g != "boss":
+		SliceRanks.strengthen(d)
 	if g != "boss" and not plan.d.might.is_empty(): # all of this level's, also those who come in waves
 		fit(d, plan.d.might)
 	d.group = g
@@ -2670,6 +2693,7 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDem
 		progress.placed[d.get_meta("post")] = true
 	demons.append(d)
 	d.visible = false
+	SliceWeather.moonlit(d)
 	if wake_now:
 		get_tree().create_timer(randf_range(0.0, 0.7)).timeout.connect(func():
 			if is_instance_valid(d):
@@ -2758,6 +2782,17 @@ func _on_boss_dead() -> void:
 		return playground.boss_fell()
 	if own_trial and not _main_done(): # the way goes on behind him
 		return own_trial.boss_fell()
+	if plan.boss.has("when") and not _main_done(): # a boss in the middle of a level: "camp:boss" is true from now on
+		camps_broken.append("boss")
+		stage = "roam"
+		arena.drop()
+		hud.boss_bar("", -1.0, false)
+		slow_motion(1.2, 0.25)
+		for d in demons:
+			if is_instance_valid(d) and not d.dead and d != boss and d.group == "boss":
+				d.die(Vector3.UP)
+		progress.want()
+		return
 	progress.won()
 	stage = "won"
 	arena.drop()
@@ -2795,7 +2830,7 @@ func _epilogue() -> void:
 
 ## Is this step the last thing to do here?
 func closes_with(m: SliceTask) -> bool:
-	return plan.boss.is_empty() and missions.all(func(q): return q == m or q.done or not q.d.main)
+	return (plan.boss.is_empty() or "boss" in camps_broken) and missions.all(func(q): return q == m or q.done or not q.d.main)
 
 
 ## The last task is done, in a level without a boss.
@@ -2810,6 +2845,7 @@ func _level_done() -> void:
 
 
 var own_trial: SliceEditorTrial ## set only while a level of one's own is played
+var treewatch := SliceTreeWatch.new() ## who looks up into the trees
 var playground: SlicePlayground ## set only on the powers playground
 var duel: SliceDuel
 
@@ -2927,6 +2963,8 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 			_shock(h, c, center)
 	if slam and h.mover.grounded(): # the ground feels it, whoever is there
 		SliceFx.crack(self, center, clampf(float(c.range) * 0.75, 1.6, 3.6))
+		if h.weapon in ["gada", "club", "hammer"]:
+			SliceBlaze.at(self, Vector3(center.x, h.global_position.y, center.z), clampf(float(c.range) * 0.32, 0.9, 1.6))
 		SliceFx.burst(self, center + Vector3(0, 0.1, 0), "dust", Vector3.UP, 1.1)
 		if not any:
 			kick(0.2)
@@ -2963,6 +3001,10 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	var away := (d.global_position - from) * Vector3(1, 0, 1)
 	var heavy: bool = c.dmg >= 22.0
 	spark(at, 1.5 if heavy or crit else 0.9)
+	var fly: Vector3 = h.arsenal.way() if h.arsenal and not c.get("gift", false) and c.get("shape", "") != "shot" else Vector3.ZERO
+	if fly != Vector3.ZERO: # they go on the way the weapon went
+		SliceBits.of(self).throw("glow", 16 if heavy else 9, at, {"dir": (fly + away.normalized() * 0.5 + Vector3.UP * 0.15).normalized(), "spread": 24.0, "speed": [7.0, 17.0], "fall": 9.0, "drag": 3.5,
+			"life": [0.14, 0.34], "size": [0.03, 0.065], "long": 2.2, "floor": SliceFx.ground_under(self, at), "colours": [Color(3.0, 2.3, 1.1), Color(2.4, 1.2, 0.25)]})
 	SliceFx.burst(self, at, "dust" if d.look.has("friend") else "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 1.4 if heavy else 1.0)
 	damage_number(d.global_position + Vector3(0, d.tall() * 0.86, 0), maxf(before - d.hp, 1.0), crit)
 	audio.play_at("hit%d" % (randi() % 3), d.global_position, 1.0 if crit or heavy else -2.0, 0.8 if heavy else 1.0)
@@ -3121,7 +3163,12 @@ func _mission(g: String) -> SliceTask:
 ## How many may strike at the same time.
 func at_once(g: String) -> int:
 	var m := _mission(g)
-	return m.at_once() if m else 2
+	return maxi(m.at_once() if m else 0, SliceRanks.at_once(self, g))
+
+
+## Another one has drawn back only a moment ago: his turn comes after.
+func just_began(who: SliceDemon) -> bool:
+	return demons.any(func(d): return is_instance_valid(d) and d != who and not d.dead and d.melee() and d.state == "windup" and d.st_t < SliceRanks.apart())
 
 
 ## Where the whole camp is up they brace themselves: light blows do not stop
@@ -3252,19 +3299,12 @@ func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
 	var node := _flier(c.shot, _hero_flier.bind(c.shot))
 	var speed: float = 25.0 + 8.0 * c.charge if c.shot == "spear" else 40.0 + 10.0 * c.charge if c.shot == "arrow" else (27.0 + 9.0 * c.charge) * c.get("far", 1.0)
 	if c.shot == "arrow": # a streak behind it, or the eye would lose it
-		var streak := MeshInstance3D.new()
-		var long := PrismMesh.new()
-		long.size = Vector3(0.09, 1.5 + 1.4 * c.charge, 0.02)
-		streak.mesh = long
-		streak.material_override = SliceFx.billboard_mat(SliceFx.soft_dot(), true)
-		(streak.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-		(streak.material_override as StandardMaterial3D).albedo_texture = null
-		(streak.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
-		(streak.material_override as StandardMaterial3D).albedo_color = Color(1, 0.85, 0.5, 0.45 + 0.35 * c.charge)
-		streak.rotation.x = PI / 2 # flat to the sky, its tail behind
-		streak.position.z = long.size.y * 0.5
-		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var streak := SliceStreak.tail(1.6 + 1.5 * c.charge, 0.05 + 0.02 * c.charge, Color(1.5, 1.1, 0.5, 0.75))
 		node.add_child(streak)
+	elif c.shot != "spear" and not node.has_node("Tail"):
+		var tail := SliceStreak.tail(1.1, 0.07, Color(1.0, 0.9, 0.7, 0.55))
+		tail.name = "Tail"
+		node.add_child(tail)
 	add_child(node)
 	node.global_position = from
 	var drop := 9.0 if c.shot != "arrow" else 5.0
@@ -3823,7 +3863,7 @@ func loose_arrow(from: Vector3, to: Vector3, dmg: float) -> void:
 	var dir := (to - from).normalized()
 	dir.y += DROP * from.distance_to(to) / SPEED * 0.5
 	b.look_at(from + dir, Vector3.UP, true)
-	bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "dust"})
+	bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "dust", "arrow": true})
 
 
 func _tick_bolts(dt: float) -> void:
@@ -3847,7 +3887,10 @@ func _tick_bolts(dt: float) -> void:
 		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 1.3 and hero.parry.returns(bd):
 			continue
 		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
+			var up: bool = hero.in_crown()
 			hit = hero.take_hit(bd.dmg, b.global_position, bd.fx == "violet")
+			if hit and up and bd.get("arrow", false) and hero.has_method("thrown_off"):
+				hero.call("thrown_off", b.global_position)
 			if hit or hero.invuln > 0.0:
 				hit = true
 		var gp := b.global_position
