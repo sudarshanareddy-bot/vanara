@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: chapter 4, Vayu's wind and The March of the Bears
+- WIND in three steps (`extras/wind.gd`, first among a level's extras): gust; held on, a steady wind; let go, a whirlwind that stays 12 s. `extras/wind_speaks.gd`: the god's gift without altar, leaves and a voice, he opens his hand.
+- PARTS that wind moves: `wind_wheel`, `windfall` (leaning pine, trunk on a rope), `drawbridge`; `chasm` cuts a gorge ("back": who falls in stands on the edge again); `bears` are too heavy to fly, wait before each gap, cross one by one; `overheard` small lines; `carved` stone, wood, bronze, cloth.
+- LEVEL `rw_march` (recipe `tools/levels/rework/march.py`): snare wood from the treetops, cages, three gaps to be bridged for the bears, ambush in the pass, the forgotten guard (small stair), fires at night. Not yet staged: Rama and Sugriva at the start.
+- Checks: `-- --slice-tests part=own level=rw_march file=march_tests` (plays all of it), `level=rw_test_wind file=wind_tests`, `tools/check.sh shut:rw_march floating:rw_march`.
+- Mended on the way: a "behind" camera area pulled him along a line.
+
 ## Not in a build yet, 30 December: enemies and bosses with questions of their own
 Reddy: "build it all"; enemies a real challenge, more than two at once; every boss his own question; "use that tree hopping mechanic smartly in the game for enemy camp takeouts".
 - ENEMIES (`ranks.gd`, `docs/ENEMIES.md`): shield bearer, captain, stalker, a sorcerer's ward; all grow by chapter; 2 to 4 strike at once, never in the same moment; on Normal and Hard a light blow no longer stops a blow that is on its way.

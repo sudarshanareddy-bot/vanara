@@ -171,7 +171,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 
 ## slice/extras
 - `altar.gd` 6: An altar stained long ago.
-- `bears.gd` 11: Jambavan and his bears on their way.
+- `bears.gd` 10: Jambavan and his bears on their way.
 - `bones.gd` 9: The skeleton of the buffalo demon Dundubhi, lying across a gorge as Vali's throw left it.
 - `carved.gd` 10: Stone, wood, bronze, rope and cloth for the things of chapter 4, all in one hand: turned pillars with temple ...
 - `chasm.gd` 3: Cuts a chasm with sheer walls through a mountain, also through a way (climbs), and exactly as wide as written ...

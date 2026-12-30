@@ -235,8 +235,6 @@ func _to(v: SliceVanara, p: Vector3, dt: float, close: float, over := false) -> 
 			if q.v != v and q.on == "" and away.length() < 1.1 and away.length() > 0.01:
 				next += away.normalized() * (1.1 - away.length()) * minf(dt * 4.0, 1.0)
 	var y: float = lv.world.floor_at(Vector3(next.x, v.position.y + 0.9, next.z), 0.6, true).y
-	if over and y < v.position.y - 1.0 and "trace" in OS.get_cmdline_user_args():
-		print("    SINKS ", v.position, " floor ", y, " deck ", lv.extras.filter(func(x): return "load" in x).map(func(x): return [x.k, x.load, x._box.y1]))
 	v.position = Vector3(next.x, lerpf(v.position.y, y, clampf(dt * 12.0, 0.0, 1.0)), next.z)
 	v.facing = lerp_angle(v.facing, atan2(to.x, to.z), clampf(dt * 5.0, 0.0, 1.0))
 	v.rotation.y = v.facing

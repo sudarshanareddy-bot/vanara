@@ -58,6 +58,11 @@ func _within(p: Vector3, more := 0.0) -> bool:
 	return false
 
 
+## Who comes here is put back on the edge (for tools/check.sh shut).
+func swallows(p: Vector3) -> bool:
+	return _within(p, -1.5)
+
+
 func rock_holds(p: Vector3) -> int:
 	return -1 if _within(p, 1.6) else 0
 

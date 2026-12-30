@@ -60,9 +60,10 @@ d = {
         # the walls of the pass, with a ledge on each side from which stones come down
         {"at": [131, 164], "to": [131, 190], "wide": 15, "high": 42, "flat": 5, "step": 7, "rough": 1.3},
         {"at": [92, 176], "to": [94, 196], "wide": 15, "high": 36, "flat": 5, "step": 7, "rough": 1.3},
-        {"at": [78, 100], "to": [84, 128], "wide": 16, "high": 26, "flat": 4, "step": 7, "rough": 1.3},
+        {"at": [79, 78], "to": [84, 124], "wide": 11, "high": 28, "flat": 3, "step": 0, "rough": 0.8},
     )],
     "climbs": [{"way": LOW, "bank": 2.5}, {"way": ROAD, "bank": 2.5}, {"way": POST, "bank": 1.5}],
+    "lines": [{"do": "stone", "way": [q[:2] for q in part], "wide": 3.4} for part in ([[59, 90], [60, 106], edge(TIP, D1, -7.5)], [edge(TIP, D1, 7.5), [61, 132], [68, 142], [80, 149], edge(WHEEL, D2, -8)], [edge(WHEEL, D2, 7.5), [103, 158], [113, 174], [113, 188], edge(SLING, D3, -7.5)], [edge(SLING, D3, 7.5), [113, 214], [106, 228], [98, 243]])],
     "keeps": [{"id": "bears", "at": [59, 93]}],
     "trees": trees,
     "gift": "", "grown": {"vayu": 1},
@@ -82,9 +83,6 @@ d = {
         {"do": "drawbridge", "id": "deck_b", "at": edge(WHEEL, D2, -7.8), "to": edge(WHEEL, D2, 7.1), "by": "wheel_b"},
         {"do": "wind_wheel", "id": "wheel_c", "at": [118.5, 191.5], "yaw": 205},
         {"do": "windfall", "id": "log_c", "how": "sling", "at": edge(SLING, D3, -7.1), "to": edge(SLING, D3, 7.1), "by": "wheel_c", "thick": 0.8, "opens": ["bridge_c"]},
-        {"do": "pilgrim_steps", "id": "steps_a", "way": [[60.5, 122.5], [61, 132], [67, 141]]},
-        {"do": "pilgrim_steps", "id": "steps_b", "way": [[105, 161], [113, 174], [113, 186]]},
-        {"do": "pilgrim_steps", "id": "steps_c", "way": [[112, 216], [106, 228], [99, 243]]},
         {"do": "pilgrim_steps", "id": "steps_d", "way": [q[:2] for q in POST], "wide": 2.0},
         {"do": "bears", "id": "bears", "at": path[0], "many": 7, "path": path, "gaps": {"2": "log_a", "5": "deck_b", "8": "log_c"}, "sets_out": ["said:old_bear"], "holds": {"7": "done:walls"}, "opens": ["summit"],
          "says": {
@@ -102,7 +100,7 @@ d = {
     "lamps": [{"id": "camp", "name": "The Silent Hill", "at": [5, -5], "wake": [3, -5]}, {"id": "ledge", "name": "The Cut Bridge", "at": [66, 88], "wake": [64, 89]},
               {"id": "mill", "name": "The Mill on the Road", "at": [66, 147], "wake": [67, 145]}, {"id": "pass", "name": "The Pass", "at": [106, 184], "wake": [108, 184]}],
     "folk": folk,
-    "buildings": [["arch", 105.5, 162, 0.5, 1.15], ["hero_stone", 68, 98, 3.6, 1.0], ["hill_shrine", 51, 96, 2.3, 0.9], ["pillar_carved", 107, 156, 0.4, 0.9], ["pillar_carved", 99, 164, 0.4, 0.9],
+    "buildings": [["hero_stone", 68, 98, 3.6, 1.0], ["hill_shrine", 51, 96, 2.3, 0.9], ["pillar_carved", 107, 156, 0.4, 0.9], ["pillar_carved", 99, 164, 0.4, 0.9],
                   ["mandapa_ruin", 63, 148.5, 2.6, 0.7], ["lamp_tower", 88, 250, 0.6, 1.0], ["elephant_stone", 121, 170, 4.0, 0.9]],
     "props": [["embers", 132, 181, 0, 1.0], ["embers", 102.5, 239, 0, 1.0]],
     "tasks": [

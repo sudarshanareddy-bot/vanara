@@ -16,7 +16,7 @@ var _said_who := ""
 
 
 func first() -> Dictionary:
-	return {"when": [], "r": 5.0, "lines": [], "gives": false, "step": 1, "verb": "Open your hand", "calm": true, "opens": []}
+	return {"when": [], "r": 5.0, "lines": [], "gives": false, "step": 1, "verb": "Open your hand", "power": "vayu", "opens": []}
 
 
 func keeps_clear(x: float, z: float) -> bool:
