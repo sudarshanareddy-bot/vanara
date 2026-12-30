@@ -29,7 +29,7 @@ const ALL := [
 			["Valmiki's Ramayana", "Kishkindha Kanda 15", "Angada's scouts bring word that two princes of Ayodhya have come. His mother Tara begs Vali to make peace. He does not listen."],
 			["Valmiki's Ramayana", "Kishkindha Kanda 17 and 18", "Rama shoots Vali from hiding. Dying, Vali asks if that was just, and Rama answers him. Readers have argued about it for two thousand years."]],
 		"levels": [
-			{"name": "The Hall of Two Doors", "parts": ["c1_07_two_doors"], "at": [76.4613, 15.3379]},
+			{"name": "The Hall of Two Doors", "parts": ["rw_two_doors"], "at": [76.4613, 15.3379]},
 			{"name": "Brother Against Brother", "parts": ["c1_08_duel"], "at": [76.4808, 15.3322]},
 			{"name": "Farewell to Vali", "parts": ["c1_09_grief"], "at": [76.4769, 15.3171]}]},
 	{"name": "The Long Rain", "place": "Malyavanta hill, Hampi", "at": [76.5222, 15.3284], "wide": 2.0, "god": "indra", "gift": "Indra, lord of storms",
