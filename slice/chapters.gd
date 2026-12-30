@@ -50,8 +50,8 @@ const ALL := [
 			["Valmiki's Ramayana", "Kishkindha Kanda 44", "Rama gives Hanuman a ring with his own name on it, as a sign for Sita. Angada leads the party that goes south."],
 			["Later tradition", "Anegundi, to this day", "On this hill, people say, Anjana gave birth to Hanuman."]],
 		"levels": [
-			{"name": "The March of the Bears", "parts": ["c1_14_armies"], "at": [76.4448, 15.3605]},
-			{"name": "The River of Sails", "parts": [], "at": [76.4394, 15.3409]},
+			{"name": "The March of the Bears", "parts": ["rw_march"], "at": [76.4448, 15.3605]},
+			{"name": "The River of Sails", "parts": ["rw_river_sails"], "at": [76.4394, 15.3409]},
 			{"name": "The Smoke Captain", "parts": ["c1_15_valley", "c1_16_directions"], "at": [76.4667, 15.3611]}]},
 	{"name": "The Dead Forest", "place": "Hogenakkal falls on the Kaveri", "at": [77.78, 12.12], "wide": 3.0, "god": "varuna", "gift": "Varuna, lord of the waters",
 		"tale": "A sage's curse has killed a whole forest. The search party goes through it without water, and one month is all they have.",
