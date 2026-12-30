@@ -43,6 +43,9 @@ render_mode cull_disabled, specular_disabled, skip_vertex_transform;
 #include "res://slice/mood.gdshaderinc"
 uniform sampler2D trees : source_color, filter_linear_mipmap, repeat_disable;
 varying float shade;
+varying float even;
+// how bright each picture is on the whole (0.3 r + 0.59 g + 0.11 b, linear), measured from the sheet
+const float BRIGHT[10] = float[10](0.076, 0.177, 0.080, 0.047, 0.070, 0.059, 0.052, 0.067, 0.069, 0.068);
 varying float round_;
 varying float sick;
 void vertex() {
@@ -58,6 +61,8 @@ void vertex() {
 	vec3 n = normalize(way * 0.7 + side * (UV.x - 0.5) * 1.8 + vec3(0.0, 1.3 - UV.y * 1.1, 0.0));
 	NORMAL = (VIEW_MATRIX * vec4(n, 0.0)).xyz;
 	shade = INSTANCE_CUSTOM.w;
+	float own = BRIGHT[int(INSTANCE_CUSTOM.x + 0.5) + 5 * int(INSTANCE_CUSTOM.y + 0.5)];
+	even = pow((0.55 + own * 2.2) / own * 0.105, 0.8); // the fragment divides by the first part already
 	round_ = UV.y;
 	sick = blight(at.xz);
 	UV = (UV + INSTANCE_CUSTOM.xy) / vec2(5.0, 2.0);
@@ -67,10 +72,11 @@ void fragment() {
 	if (t.a < 0.42) discard;
 	vec3 c = t.rgb / max(t.a, 0.3);
 	float l = dot(c, vec3(0.3, 0.59, 0.11));
-	c = mix(vec3(l), c, 0.85) * 0.72 / (0.55 + l * 2.2); // no crown much brighter than the next
+	c = mix(vec3(l), c, 0.85) * 0.72 / (0.55 + l * 2.2);
+	c *= even; // no kind of tree much darker or brighter than the next
 	c *= mix(vec3(0.75, 0.85, 0.75), vec3(1.2, 1.12, 0.85), shade) * mix(1.1, 0.5, smoothstep(0.35, 1.0, round_));
 	ALBEDO = soaked(drained(c, sick * 0.62, vec3(1.0, 0.88, 0.62)), weather.y * 0.45);
-	NORMAL = normalize(NORMAL);
+	NORMAL = normalize(FRONT_FACING ? NORMAL : -NORMAL); // half of them are mirrored: the engine turns those normals about, and they stood black
 	BACKLIGHT = c * 0.3;
 	ROUGHNESS = 0.9;
 }

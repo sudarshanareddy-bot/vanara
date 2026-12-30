@@ -35,6 +35,7 @@ Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to 
 - WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
 - TOP OF THE FALLS (Reddy: "looks weird"): the water comes out of a pool in a worn bed of rock, is parted by boulders and bends over a round edge.
 - SKY (`weather/dome.gd`): clouds with a sunlit side, sun and moon, blue mountains beyond every land level; haze that shines towards the sun. No hole in the sky any more when a camera sees only near things.
+- FAR FOREST (`far.gd`): half of the far trees stood black, because their light fell on the wrong side; mended, and no kind is much darker than the next.
 - HOUSE OF THE SUN (`ornate_sun.gd`): bronze hands, tall mirror, golden trees, gilt slabs.
 - ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
 - ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
