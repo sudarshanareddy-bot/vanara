@@ -51,7 +51,7 @@
 			"cues": [[3.4, "says", "Sugriva", "Yes."]]},
 		{"secs": 6.2, "from": [-0.35, 1.5, 2.9], "to": [-0.4, 1.5, 2.6], "at": [-0.55, 1.45, 0.0], "fov": 36, "speaker": "rama",
 			"do": {"rama": {"from": [0.6, 0, 0.1], "face": "sugriva", "go": [-0.15, 0, -0.18], "over": 1.4, "steps": true, "soft": [0.3, 0.5], "clip": "Walk", "then": "Idle", "blend": 0}, "sugriva": {"from": [-1.05, 0, -0.3], "face": "rama", "clip": "Bow_Head_Stay"}},
-			"cues": [[1.4, "rama", {"clip": "Shoulder", "hands": "shoulder:sugriva"}], [2.1, "says", "Rama", "Then I will help you, and you will help me."], [2.4, "sugriva", {"clip": "Idle", "eyes": "rama", "blend": 0.8}]]},
+			"cues": [[1.75, "rama", {"clip": "Shoulder", "hands": "shoulder:sugriva"}], [2.1, "says", "Rama", "Then I will help you, and you will help me."], [2.4, "sugriva", {"clip": "Idle", "eyes": "rama", "blend": 0.8}]]},
 		{"secs": 5.0, "from": [-0.5, 1.15, 4.2], "to": [-0.35, 1.15, 4.35], "at": [0.75, 1.02, 6.3], "fov": 34, "heads": ["angada"],
 			"do": {"angada": {"from": [0.95, 0, 6.05], "face": [0, 0, 1], "clip": "Low"}, "hide": {"from": [1.5, 0, 5.3]}},
 			"cues": [[2.9, "angada", {"clip": "Low"}]]}

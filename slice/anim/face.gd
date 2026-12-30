@@ -6,6 +6,8 @@ extends Node
 ##   SliceFace.of(skel).mood = 0.6          brows: 0 at rest, 1 as far as they go
 
 var mood := 0.0
+var shut := false ## he sleeps
+var _lids := 0.0
 var _mesh: MeshInstance3D
 var _at := {} ## shape: its number
 var _t := 0.0
@@ -67,10 +69,10 @@ func speaking() -> bool:
 
 func _process(dt: float) -> void:
 	_t += dt
-	var shut := 0.0
+	var down := 0.0
 	if _t > _next: # down fast, up a little slower
 		var u := _t - _next
-		shut = smoothstep(0.0, 0.07, u) * (1.0 - smoothstep(0.10, 0.22, u))
+		down = smoothstep(0.0, 0.07, u) * (1.0 - smoothstep(0.10, 0.22, u))
 		if u > 0.24:
 			_next = _t + (0.18 if randf() < 0.15 else randf_range(1.8, 5.5))
 	var wide := 0.0
@@ -84,7 +86,8 @@ func _process(dt: float) -> void:
 		_lift = move_toward(_lift, 0.0, dt)
 	_open = lerpf(_open, wide, 1.0 - exp(-dt * 26.0))
 	_brow = move_toward(_brow, clampf(mood + _lift, 0.0, 1.0), dt * 2.5)
-	_shape("blink", shut)
+	_lids = move_toward(_lids, 1.0 if shut else 0.0, dt * 1.6)
+	_shape("blink", maxf(down, _lids))
 	_shape("open", _open)
 	_shape("brows", _brow)
 
