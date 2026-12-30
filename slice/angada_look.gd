@@ -170,7 +170,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var want_b := minf(minf(l, r), 0.0) * 0.8 - 0.3 * speed * (1.0 - lies)
 	if _hook_w > 0.0: # head down the cloth falls the other way
 		want_f = lerpf(want_f, 2.1 + _lag_at.y, _hook_w)
-		want_b = lerpf(want_b, -0.5, _hook_w)
+		want_b = lerpf(want_b, -2.2 + _lag_at.y, _hook_w)
 	var left := minf(_todo, 0.5)
 	_todo = 0.0
 	while left > 0.0:

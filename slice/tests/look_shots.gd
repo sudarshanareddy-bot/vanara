@@ -20,7 +20,7 @@ func _ready() -> void:
 	var lv: SliceLevel = main.level
 	var own := Camera3D.new()
 	own.fov = 45.0
-	own.far = 900.0
+	own.far = 1300.0
 	add_child(own)
 	var n := 0
 	for spot in o.at.split(";"):
@@ -33,6 +33,8 @@ func _ready() -> void:
 				if i == int(o.wait) - 4:
 					RenderingServer.render_loop_enabled = true
 				lv.hero.mover.put(at) if lv.hero.mover.has_method("put") else lv.hero.set("position", at)
+				if i == 3 and cam == "usual":
+					lv.views.snap() # the picture of the camera area he stands in
 				if cam != "usual":
 					var yaw := deg_to_rad(float(o.turn))
 					var to := Vector3(sin(yaw), 0, cos(yaw))

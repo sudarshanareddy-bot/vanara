@@ -4,11 +4,12 @@
  "name": "The Forbidden Hill",
  "kicker": "CHAPTER ONE",
  "chapter": 1,
- "number": 0,
+ "number": 6,
  "intro": "Before dawn, at the foot of the one hill where King Vali cannot go.",
  "source": "Valmiki's Ramayana, Kishkindha Kanda 6, 11 and 12, and a side story",
  "goal": "Climb the hill",
  "seed": 106,
+ "mix": false,
  "realm": "hills",
  "land_look": {
   "water": "none"
@@ -20,11 +21,11 @@
  "land": {
   "middle": [
    40,
-   126
+   134
   ],
   "half": [
    72,
-   146
+   154
   ]
  },
  "sky": {
@@ -441,7 +442,63 @@
    9.875
   ]
  ],
+ "epilogue": {},
  "extras": [
+  {
+   "do": "grove",
+   "id": "sala",
+   "trees": [
+    [
+     "k_peepal",
+     16.0,
+     275,
+     11.0,
+     0
+    ],
+    [
+     "k_peepal",
+     20.6,
+     275,
+     11.0,
+     40
+    ],
+    [
+     "k_peepal",
+     25.2,
+     275,
+     11.0,
+     80
+    ],
+    [
+     "k_peepal",
+     29.799999999999997,
+     275,
+     11.0,
+     120
+    ],
+    [
+     "k_peepal",
+     34.4,
+     275,
+     11.0,
+     160
+    ],
+    [
+     "k_peepal",
+     39.0,
+     275,
+     11.0,
+     200
+    ],
+    [
+     "k_peepal",
+     43.599999999999994,
+     275,
+     11.0,
+     240
+    ]
+   ]
+  },
   {
    "do": "stone_feet",
    "id": "curse",
@@ -572,24 +629,6 @@
      64.3,
      176.2,
      8.0
-    ],
-    [
-     "k_mango",
-     55.1,
-     178.8,
-     8.0
-    ],
-    [
-     "k_mango",
-     54.5,
-     188.2,
-     8.0
-    ],
-    [
-     "k_mango",
-     45.9,
-     192.3,
-     8.0
     ]
    ]
   },
@@ -638,6 +677,7 @@
     46,
     204
    ],
+   "low": 46,
    "throws": 4.2,
    "ledges": [
     [
@@ -671,18 +711,56 @@
      "cracked"
     ],
     [
-     -9.4,
+     -9.0,
      5,
-     1.2,
+     1.8,
      ""
     ],
     [
-     8.6,
+     3.4,
+     6,
+     6.6,
+     ""
+    ],
+    [
+     10.0,
      4,
-     1.4,
-     "cracked"
+     1.0,
+     ""
     ]
    ]
+  },
+  {
+   "do": "find",
+   "id": "swing",
+   "at": [
+    12.5,
+    33
+   ],
+   "yaw": 40,
+   "what": "swing",
+   "tip": "Touch the swing",
+   "near": 2.6,
+   "says": "People lived here. Where did they all go?",
+   "gives": {
+    "petals": 1
+   }
+  },
+  {
+   "do": "find",
+   "id": "small_mace",
+   "at": [
+    36,
+    203.1
+   ],
+   "up": 59.32,
+   "what": "mace",
+   "smoke": true,
+   "tip": "Pick it up",
+   "tells": "He puts it back exactly where it lay",
+   "gives": {
+    "dive": 0.25
+   }
   },
   {
    "do": "altar",
@@ -712,55 +790,55 @@
      "k_banyan",
      46,
      229,
-     11.0
-    ],
-    [
-     "k_peepal",
-     56.2,
-     233.2,
      9.5
     ],
     [
-     "k_peepal",
-     50.2,
-     239.2,
-     9.5
+     "k_mango",
+     56.6,
+     233.4,
+     8.0
     ],
     [
-     "k_peepal",
-     41.8,
-     239.2,
-     9.5
+     "k_mango",
+     50.4,
+     239.6,
+     8.0
     ],
     [
-     "k_peepal",
-     35.8,
-     233.2,
-     9.5
+     "k_mango",
+     41.6,
+     239.6,
+     8.0
     ],
     [
-     "k_peepal",
-     35.8,
-     224.8,
-     9.5
+     "k_mango",
+     35.4,
+     233.4,
+     8.0
     ],
     [
-     "k_peepal",
-     41.8,
-     218.8,
-     9.5
+     "k_mango",
+     35.4,
+     224.6,
+     8.0
     ],
     [
-     "k_peepal",
-     50.2,
-     218.8,
-     9.5
+     "k_mango",
+     41.6,
+     218.4,
+     8.0
     ],
     [
-     "k_peepal",
-     56.2,
-     224.8,
-     9.5
+     "k_mango",
+     50.4,
+     218.4,
+     8.0
+    ],
+    [
+     "k_mango",
+     56.6,
+     224.6,
+     8.0
     ]
    ]
   }
@@ -785,6 +863,27 @@
    ]
   }
  ],
+ "courts": [
+  [
+   46,
+   226,
+   14,
+   15
+  ]
+ ],
+ "buildings": [
+  [
+   "pillar_tall",
+   4.2,
+   2.6,
+   0.5,
+   1.0,
+   {
+    "high": 3.2,
+    "stone": "granite"
+   }
+  ]
+ ],
  "views": [
   {
    "at": [
@@ -798,6 +897,19 @@
    "yaw": 20,
    "look": "behind",
    "shows": 16
+  },
+  {
+   "at": [
+    34,
+    258
+   ],
+   "half": [
+    10,
+    9
+   ],
+   "yaw": 200,
+   "look": "behind",
+   "shows": 18
   },
   {
    "at": [
@@ -818,17 +930,21 @@
   {
    "at": [
     46,
-    202.6
+    203.1
    ],
    "half": [
     13,
-    2.6
+    2.4
    ],
    "yaw": 0,
    "look": "stage",
    "shows": 26,
    "tall": 25,
-   "ends": 0
+   "ends": 13,
+   "between": [
+    40,
+    65.7
+   ]
   }
  ],
  "boss": {
@@ -1079,5 +1195,6 @@
    "after": "boss",
    "main": true
   }
- ]
+ ],
+ "story": "rw_forbidden_hill"
 }

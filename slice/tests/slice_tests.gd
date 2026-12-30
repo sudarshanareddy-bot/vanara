@@ -23,6 +23,14 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/fight_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=drops" in only:
+		await main._begin()
+		await load("res://slice/tests/drop_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=crowns" in only:
+		await main._begin()
+		await load("res://slice/tests/crown_probe.gd").new().run(self, lv)
+		return _done()
 	if "part=played" in only:
 		await main._begin()
 		await _frames(5)
@@ -112,12 +120,14 @@ func _ready() -> void:
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return
-	if "part=parts" in only or "part=shut" in only or "part=well" in only:
+	if "part=parts" in only or "part=shut" in only or "part=well" in only or "part=hill" in only:
 		await main._begin()
 		if "part=shut" in only:
 			ShutTests.run(self, lv)
 		elif "part=well" in only:
 			await WellTests.run(self, lv)
+		elif "part=hill" in only:
+			await HillTests.run(self, lv)
 		else:
 			await PartsTests.run(self, lv)
 		_done()
@@ -129,6 +139,10 @@ func _ready() -> void:
 		return
 	if "part=golden" in only: # chapter 6, the small sun: level=test_small_sun and the levels rw_c2_25 to rw_c2_27
 		await load("res://slice/tests/golden_tests.gd").new().run(self, lv)
+		return
+	if "part=fires" in only: # with level=test_fires
+		await main._begin()
+		await load("res://slice/tests/fires_tests.gd").new().run(self, lv)
 		return
 	if "part=twin" in only:
 		await main._begin()

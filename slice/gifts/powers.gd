@@ -42,6 +42,11 @@ var _twin_hits: Array = [] ## {t, who}
 var _twin_look := 0.0
 var _spared := {} ## foe -> seconds during which he minds Angada, not the twin
 var _tide := {}
+## A power grows: power -> an extra (slice/extras) that takes over where it wants to. own_plan(h) -> bool: this time it is
+## mine (it sets aim.spot, aim.ok, why); own_show(h), own_cast(h) -> bool (loud?); own_span(): how far one may point now;
+## own_spots(): places for a quick press on the pad; own_held(h): the held click was used (Agni).
+var ways := {}
+var _by: Object ## whose turn it is, while he aims
 var _boss_rest := {} ## power -> seconds until a boss can be opened by it again
 var _spread := 0.0
 
@@ -78,6 +83,8 @@ func aiming() -> bool:
 
 
 func span() -> float:
+	if ways.has(now()):
+		return ways[now()].own_span()
 	return 0.0 if now() == "garuda" or now() == "ashvins" and is_instance_valid(twin) else REACH.get(now(), 0.0)
 
 
@@ -251,7 +258,11 @@ func _plan(h: SliceHero) -> void:
 	aim.ok = true
 	why = ""
 	aim.prey = []
-	call("_plan_" + now(), h)
+	_by = ways.get(now())
+	if _by and not _by.own_plan(h):
+		_by = null
+	if _by == null:
+		call("_plan_" + now(), h)
 
 
 func _cast(h: SliceHero) -> void:
@@ -263,7 +274,7 @@ func _cast(h: SliceHero) -> void:
 	SliceGodFx.sign_of(h, id, col(id))
 	SliceKeys.feel(id if SliceKeys.FEEL.has(id) else "wave")
 	var prey := aim.prey.duplicate()
-	var loud: bool = call("_cast_" + id, h)
+	var loud: bool = _by.own_cast(h) if _by else call("_cast_" + id, h)
 	for d in prey: # a boss who has something of his own to say about it
 		if is_instance_valid(d) and not d.dead and d.has_method("on_gift"):
 			var to: Vector3 = (d.position - h.position) * Vector3(1, 0, 1)
@@ -315,7 +326,10 @@ func tick(dt: float) -> void:
 		_plan(h)
 		aim.reach(REACH[now()])
 		aim.lines([])
-		call("_show_" + now(), h)
+		if _by:
+			_by.own_show(h)
+		else:
+			call("_show_" + now(), h)
 		aim.touch(aim.prey, Color(1.0, 0.62, 0.12))
 		aim.show_pointer()
 
@@ -668,6 +682,8 @@ func _kindle(h: SliceHero) -> void:
 	SliceGlory.put(_fire_fx, SliceGlory.quad(1.5), SliceGlory._glow(Color(1.0, 0.42, 0.10, 0.6)))
 	var b := SliceBits.of(lv)
 	b.wave(h.position, 2.6, Color(2.2, 0.6, 0.08), 0.4, true, 0.8)
+	if ways.has("agni"):
+		ways.agni.own_held(h)
 	b.throw("glow", 40, h.arsenal.hot_end(), {"spread": 180.0, "speed": [1.5, 6.0], "fall": -1.5, "drag": 2.6, "life": [0.3, 0.8], "size": [0.05, 0.14], "long": 1.2, "colours": [Color(3.0, 1.6, 0.4), Color(2.8, 0.8, 0.1)]})
 	lv.hud.toast("Your weapon burns")
 

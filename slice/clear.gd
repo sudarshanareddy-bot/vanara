@@ -8,7 +8,7 @@ extends SliceLimbs
 
 const TRUNK := ["DEF-hips", "DEF-spine.001", "DEF-spine.002", "DEF-spine.003", "DEF-head"]
 const LEGS := ["DEF-thigh.L", "DEF-thigh.R", "DEF-shin.L", "DEF-shin.R"]
-const REST := ["Idle", "Arms_", "Hear_", "Talk_", "Walk", "Jog", "Run", "Sprint", "Crouch", "Bow_Draw", "Climb", "Swim", "Sit", "Leap_", "Freefall", "Polearm_Run", "Polearm_Idle", "Rope", "Tail"] ## clips that never need it begin so
+const REST := ["Idle", "Arms_", "Hear_", "Talk_", "Walk", "Jog", "Run", "Sprint", "Crouch", "Bow_Draw", "Climb", "Swim", "Sit", "Leap_", "Freefall", "Polearm_Run", "Polearm_Idle", "Rope", "Tail", "Side_", "Back_Off", "Notice"] ## clips that never need it begin so
 
 const SEEN := 38.0 ## metres: from farther away nobody sees it
 
