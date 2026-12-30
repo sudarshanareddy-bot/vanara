@@ -45,6 +45,16 @@ func gifted(_what: String, _from: Vector3, _dir: Vector3, _reach: float) -> void
 	pass
 
 
+## How high water of its own stands at this place (channels, basins above the river); -INF: none.
+func water_at(_p: Vector3) -> float:
+	return -INF
+
+
+## Where a quick press of this power should go by itself.
+func gift_spots(_what: String) -> Array:
+	return []
+
+
 ## A blow of his has landed: c is the move (moveset.gd), as for steps.
 func struck(_h: SliceHero, _c: Dictionary) -> void:
 	pass

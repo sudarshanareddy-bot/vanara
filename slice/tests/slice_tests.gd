@@ -99,6 +99,9 @@ func _ready() -> void:
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return
+	if "part=lightning" in only: # with level=test_lightning
+		await load("res://slice/tests/lightning_tests.gd").new().run(self, lv)
+		return
 	if "part=mountain" in only:
 		await main._begin()
 		await MountainTests.run(self, lv)

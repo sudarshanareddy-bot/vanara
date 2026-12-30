@@ -1,0 +1,132 @@
+extends Node
+## Short looks at a level from the real play camera: walk or stand somewhere, use the power, save a picture. Between two
+## pictures nothing is drawn, so it is quick without a graphics card.
+##   xvfb-run -a godot --rendering-driver vulkan --fixed-fps 30 -- --slice-take level=<id> "do=at 0,17; strike 0,14; shot; turn b w; wait 3; low 45; shot" size=960x540
+## Words: at x,z | walk x,z | wait secs | strike x,z | catch | turn <extra> <wheel> | done <step id> | sky <hour>/<weather>
+##        | grow <god> <step> | usual | low <yaw> [back up] | shot [name] | film <secs>   Saved in shots/take.
+
+var lv: SliceLevel
+var h: SliceHero
+var own := Camera3D.new()
+var cam := ""
+var n := 0
+
+
+func _ready() -> void:
+	var o := {"do": "shot", "size": "960x540"}
+	for a in OS.get_cmdline_user_args():
+		if "=" in a:
+			o[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
+	DirAccess.make_dir_recursive_absolute("res://shots/take")
+	get_window().size = Vector2i(int(o.size.get_slice("x", 0)), int(o.size.get_slice("x", 1)))
+	RenderingServer.render_loop_enabled = false # needs --fixed-fps
+	var main := get_parent()
+	main._begin()
+	main.film.process_mode = Node.PROCESS_MODE_DISABLED
+	lv = main.level
+	h = lv.hero
+	own.fov = 45.0
+	own.far = 900.0
+	add_child(own)
+	print("TAKE begins at %.1f s" % (Time.get_ticks_msec() / 1000.0))
+	await _wait(0.5)
+	for line in o.do.split(";"):
+		var w: PackedStringArray = line.strip_edges().split(" ", false)
+		if w.is_empty():
+			continue
+		await _one(w)
+	print("TAKE done %d" % n)
+	get_tree().quit()
+
+
+func _xz(s: String) -> Vector2:
+	return Vector2(float(s.get_slice(",", 0)), float(s.get_slice(",", 1)))
+
+
+func _one(w: PackedStringArray) -> void:
+	var g := lv.gifts as SlicePowers
+	match w[0]:
+		"at":
+			var p := _xz(w[1])
+			lv.stand_at(lv.ground([p.x, p.y]))
+			lv.snap_camera()
+			await _wait(1.2)
+		"walk":
+			var p := _xz(w[1])
+			for i in 900:
+				var off := Vector3(p.x - h.position.x, 0, p.y - h.position.z)
+				if off.length() < 0.5:
+					break
+				var a := off.normalized()
+				for q in [["s_right", a.dot(lv.views.right())], ["s_left", -a.dot(lv.views.right())], ["s_up", a.dot(lv.views.ahead())], ["s_down", -a.dot(lv.views.ahead())]]:
+					if q[1] > 0.05:
+						Input.action_press(q[0], q[1])
+					else:
+						Input.action_release(q[0])
+				await get_tree().process_frame
+			for q in ["s_right", "s_left", "s_up", "s_down"]:
+				Input.action_release(q)
+		"wait":
+			await _wait(float(w[1]))
+		"strike", "catch":
+			g.wait.clear()
+			var p := _xz(w[1]) if w.size() > 1 else Vector2(h.position.x, h.position.z)
+			g.aim.fixed = g.aim.on_top(Vector3(p.x, h.position.y, p.y))
+			g.use(h)
+			g.aim.fixed = Vector3.INF
+			await _wait(0.07)
+		"aim":
+			var p := _xz(w[1])
+			g.aim.fixed = g.aim.on_top(Vector3(p.x, h.position.y, p.y))
+			g.choose_aim()
+			await _wait(0.4)
+		"turn":
+			for x in lv.extras:
+				if x.id == w[1]:
+					x.turn(w[2])
+		"done":
+			for m in lv.missions:
+				if m.id == w[1]:
+					m._finish()
+			await _wait(0.3)
+		"grow":
+			g.grow(w[1], int(w[2]))
+		"sky":
+			lv.weather.hold = [w[1].get_slice("/", 0), w[1].get_slice("/", 1), 0.1]
+			await _wait(1.0)
+		"usual":
+			cam = ""
+		"low":
+			cam = "low"
+			var yaw := deg_to_rad(float(w[1]))
+			var to := Vector3(sin(yaw), 0, cos(yaw))
+			var back := float(w[2]) if w.size() > 2 else 7.0
+			var up := float(w[3]) if w.size() > 3 else 3.2
+			own.look_at_from_position(h.position - to * back + Vector3(0, up, 0), h.position + to * 8.0 + Vector3(0, 2.0, 0))
+		"shot":
+			await _shot(w[1] if w.size() > 1 else "")
+		"film":
+			for i in int(float(w[1]) * 30.0 / 3.0):
+				await _shot("f", 1)
+				await get_tree().process_frame
+				await get_tree().process_frame
+
+
+func _wait(secs: float) -> void:
+	for i in int(secs * 30.0):
+		h.hp = h.max_hp
+		await get_tree().process_frame
+
+
+func _shot(name_: String, frames := 3) -> void:
+	if cam == "low":
+		own.make_current()
+	else:
+		lv.cam.make_current()
+	RenderingServer.render_loop_enabled = true
+	for i in frames:
+		await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("res://shots/take/%02d%s.jpg" % [n, "_" + name_ if name_ != "" else ""], 0.9)
+	RenderingServer.render_loop_enabled = false
+	n += 1
+	print("TAKE %d at %.1f s" % [n, Time.get_ticks_msec() / 1000.0])

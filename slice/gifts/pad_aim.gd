@@ -109,6 +109,9 @@ func _things(id: String, reach: float) -> Array:
 		if not m.done and not m.waits():
 			for p in m.gift_spots(id):
 				out.append([p, "step"])
+	for x in lv.extras:
+		for p in x.gift_spots(id):
+			out.append([p, "step"])
 	var s: SlicePieces = lv.pieces
 	if s == null:
 		return out
