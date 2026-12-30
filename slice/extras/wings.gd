@@ -31,6 +31,7 @@ var _caught := 0.0
 var _core := Vector3.ZERO
 var _still = null ## how his body stood before he lay down on the air
 var _tilt := Vector2.ZERO
+var prey := Vector3.INF ## what a dive may strike; the camera looks down at it from above
 var _told := false
 
 
@@ -108,7 +109,6 @@ func _close() -> void:
 	spread = false
 	folded = false
 	lv.hero.mover.diving = false
-	_view.at = [9e5, 9e5]
 	if lv.hero.skel and _still != null:
 		lv.hero.skel.transform = _still
 		_still = null
@@ -146,6 +146,11 @@ func tick(dt: float) -> void:
 		_catch(dt)
 		return
 	if not spread:
+		if h.position.y > float(d.under) + 2.0 and m.grounded() and m.floor_kind != "land": # high up the camera stays low behind him: sky, not floor
+			_view.at = [h.position.x, h.position.z]
+			_view.tilt = lerpf(float(_view.tilt), 24.0, clampf(dt * 2.5, 0, 1))
+		elif h.position.y < float(d.under) + 2.0:
+			_view.at = [9e5, 9e5]
 		var falls := m.state == "air" and m.vel.y < -4.0 and m.fall_from - m.pos.y > 4.5 and not m.plunging and not m.diving
 		var asks := m.state == "air" and m.air_t > 0.12 and m.jumps_left <= 0 and h.input_enabled and Input.is_action_just_pressed("s_jump")
 		if falls or asks:
@@ -196,7 +201,9 @@ func _fly(dt: float, h: SliceHero, m: SliceMover) -> void:
 	m.vel = way * _pace + Vector3(0, _rise + 17.0 * dt, 0)
 	m.fall_from = m.pos.y
 	h.facing = heading
-	_look(dt, 15.0 - clampf(_rise, -4.0, 6.0) * 1.2)
+	var down := h.position - prey # over what he hunts he looks down at it
+	var over: bool = prey != Vector3.INF and down.y > 11.0 and Vector2(down.x, down.z).length() < down.y * 0.9
+	_look(dt, 58.0 if over else 15.0 - clampf(_rise, -4.0, 6.0) * 1.2)
 	SliceGifts.flap(_fx, lv.elapsed * (0.9 if lift > 0.0 else 0.35), 0.28 if lift > 0.0 else 0.12)
 	if h.skel:
 		_lean(h, 1.05 if lift <= 0.0 else 0.8, _bank * 0.55, dt)

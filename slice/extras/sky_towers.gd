@@ -547,7 +547,7 @@ func _make_great() -> void:
 	add_child(head)
 	var neck := SliceSerpent.reared(0.62)
 	head.add_child(neck)
-	head.position = at + Vector3(0, top, 0)
+	head.position = at + Vector3(0, top - 0.42, 0)
 	_great = {"at": at, "top": top, "body": body, "head": head, "neck": neck, "hits": 0, "spit": 3.0, "t": 0.0, "over": false, "hurt": 0.0, "marks": g.get("tails", [])}
 	head.visible = true
 
@@ -565,6 +565,7 @@ func _tick_great(dt: float) -> void:
 	var to: Vector3 = (h.position - g.head.position) * Vector3(1, 0, 1)
 	var far := h.position.distance_to(c)
 	g.hurt = maxf(g.hurt - dt, 0.0)
+	wings.prey = c if g.hurt <= 0.0 else Vector3.INF
 	var stirs: bool = far < 75.0 and lv.gifts.grown("garuda") >= 3
 	if not stirs:
 		return
@@ -608,6 +609,7 @@ func _strike_great(quiet := false) -> void:
 		lv.progress.want()
 	else:
 		g.over = true
+		wings.prey = Vector3.INF
 		wings.bounce(16.0, _great.at)
 		_fall_of_it()
 
