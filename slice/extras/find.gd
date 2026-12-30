@@ -59,14 +59,14 @@ func _swing() -> Node3D:
 	var n := Node3D.new()
 	var hang := Node3D.new()
 	n.add_child(hang)
-	hang.position.y = 3.4
+	hang.position.y = 2.5
 	hang.set_meta("hangs", true)
 	var board := MeshInstance3D.new()
 	var b := BoxMesh.new()
 	b.size = Vector3(0.7, 0.05, 0.26)
 	board.mesh = b
 	board.material_override = _wood()
-	board.position.y = -2.75
+	board.position.y = -2.05
 	hang.add_child(board)
 	var bough := MeshInstance3D.new()
 	var c := CylinderMesh.new()
@@ -77,17 +77,29 @@ func _swing() -> Node3D:
 	bough.material_override = _wood()
 	bough.rotation.z = PI * 0.5 - 0.06
 	hang.add_child(bough)
+	for x in [-1.45, 1.45]: # it hangs between two pairs of crossed poles
+		for z in [-1.0, 1.0]:
+			var pole := MeshInstance3D.new()
+			var p := CylinderMesh.new()
+			p.top_radius = 0.05
+			p.bottom_radius = 0.075
+			p.height = 2.95
+			pole.mesh = p
+			pole.material_override = _wood()
+			pole.position = Vector3(x, 1.25, z * 0.42)
+			pole.rotation.x = z * -0.30
+			n.add_child(pole)
 	for x in [-0.3, 0.3]:
 		var rope := MeshInstance3D.new()
 		var r := CylinderMesh.new()
 		r.top_radius = 0.018
 		r.bottom_radius = 0.018
-		r.height = 2.75
+		r.height = 2.05
 		rope.mesh = r
 		var m := StandardMaterial3D.new()
 		m.albedo_color = Color(0.70, 0.58, 0.38)
 		rope.material_override = m
-		rope.position = Vector3(x, -1.375, 0)
+		rope.position = Vector3(x, -1.025, 0)
 		hang.add_child(rope)
 	return n
 

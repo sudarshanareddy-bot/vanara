@@ -279,7 +279,7 @@ func _ready() -> void:
 			(gifts as SlicePowers).spots = pieces
 	for x in extras:
 		add_child(x)
-		x.position = ground(x.d.at)
+		x.position = ground(x.d.at) if x.d.at != [0, 0] else Vector3.ZERO # without a place of its own it counts in the land's metres
 		x.begin()
 	SliceRehearsal.of(self)
 

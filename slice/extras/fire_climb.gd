@@ -189,7 +189,7 @@ func open(q: Dictionary) -> void:
 	q.t = HOLDS
 	held = HOLDS
 	at_ = maxf(at_ - 7.0, -6.0)
-	lv.audio.play_at("splash", q.at, 3.0, 0.8)
+	lv.audio.play_at("wind", q.at, 3.0, 0.8)
 	var p := CPUParticles3D.new()
 	var m := SphereMesh.new()
 	m.radius = 0.1

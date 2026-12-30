@@ -18,6 +18,7 @@ burn = []
 for i, (x, z, dx, dz, w) in enumerate(along(MID[2:], 8.0)):
     s = 2.6 if i % 2 else -2.6
     burn.append(["k_mango", round(x - dz * s, 1), round(z + dx * s, 1), 8.0])
+burn = [b for b in burn if b[2] < 178 or abs(b[1] - 46) > 22]
 court = [["k_banyan", 46, 229, 9.5]] + [["k_mango", round(46 + 11.5 * math.cos(a), 1), round(229 + 11.5 * math.sin(a), 1), 8.0] for a in [i * math.tau / 8 + math.tau / 16 for i in range(8)]]
 
 def spout(s, side):
@@ -76,6 +77,7 @@ d = {
     ],
     "pieces": [{"kind": "gate", "id": "stockade", "at": [46.5, 82.8], "yaw": 34, "wide": 9, "tall": 7, "when": ["done:cutters"], "keeps": [53, 92]}],
     "courts": [[46, 220, 11, 10]],
+    "buildings": [["pillar_tall", 4.2, 2.6, 0.5, 1.0, {"high": 3.2, "stone": "granite"}]],
     "views": [{"at": [1, 6], "half": [7, 9], "yaw": 20, "look": "behind", "shows": 16},
         {"at": [34, 258], "half": [10, 9], "yaw": 200, "look": "behind", "shows": 18},
         {"at": [84, 131], "half": [15, 3], "yaw": 0, "look": "stage", "shows": 30, "tall": 20, "cut": True, "ends": 6},

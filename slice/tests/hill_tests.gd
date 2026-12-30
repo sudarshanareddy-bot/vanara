@@ -138,6 +138,7 @@ func _altar() -> void:
 		if m.id != "washed" and m.id != "peak":
 			m.done = true
 	_put(a.position + Vector3(0, 0.1, -2.6))
+	lv.views.snap()
 	await t._frames(20)
 	print("  needs %s: %s, %.1f m off" % [a.d.needs, lv.story.holds(a.d.needs), h.position.distance_to(a.position)])
 	await _press("s_interact")
