@@ -1,0 +1,3053 @@
+{
+ "id": "rw_waiting_fires_2",
+ "name": "The Waiting Fires",
+ "kicker": "CHAPTER SEVEN",
+ "chapter": 7,
+ "number": 0,
+ "intro": "In Lanka, on the same night, Hanuman has searched the whole city, one roof after another.",
+ "source": "Valmiki's Ramayana, Sundara Kanda 15 to 38",
+ "goal": "Find Sita",
+ "seed": 72,
+ "realm": "garden",
+ "land": {
+  "middle": [
+   0,
+   26
+  ],
+  "half": [
+   66,
+   88
+  ]
+ },
+ "land_look": {
+  "paved": 1.0,
+  "slab": [
+   0.8,
+   0.74,
+   0.66
+  ]
+ },
+ "start": [
+  2,
+  84
+ ],
+ "sky": {
+  "time": "night",
+  "weather": "clear"
+ },
+ "player": {
+  "who": "hanuman",
+  "size": 0.5,
+  "fights": false
+ },
+ "town": true,
+ "trail": [
+  [
+   0,
+   -33,
+   0,
+   -8,
+   1.3
+  ],
+  [
+   0,
+   8,
+   0,
+   20,
+   1.2
+  ],
+  [
+   8,
+   0,
+   10,
+   1,
+   1.0
+  ],
+  [
+   0,
+   36,
+   0,
+   95,
+   2.0
+  ]
+ ],
+ "country": {
+  "hills": 0.1,
+  "places": []
+ },
+ "scatter_hills": false,
+ "buildings": [
+  [
+   "town_house",
+   -30,
+   84,
+   0.0,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 3,
+    "seed": 1
+   }
+  ],
+  [
+   "town_house",
+   -31,
+   68,
+   4.712,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 2,
+    "seed": 2
+   }
+  ],
+  [
+   "town_house",
+   -32,
+   52,
+   3.142,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 3,
+    "seed": 3
+   }
+  ],
+  [
+   "town_house",
+   18,
+   70,
+   1.571,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 2,
+    "seed": 4
+   }
+  ],
+  [
+   "town_house",
+   20,
+   54,
+   0.0,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 2,
+    "seed": 5
+   }
+  ],
+  [
+   "town_house",
+   24,
+   86,
+   4.712,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 3,
+    "seed": 6
+   }
+  ],
+  [
+   "town_house",
+   -14,
+   86,
+   3.142,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 2,
+    "seed": 1
+   }
+  ],
+  [
+   "town_house",
+   34,
+   66,
+   1.571,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 3,
+    "seed": 2
+   }
+  ],
+  [
+   "town_house",
+   36,
+   50,
+   0.0,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 2,
+    "seed": 3
+   }
+  ],
+  [
+   "town_house",
+   -46,
+   60,
+   4.712,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 3,
+    "seed": 4
+   }
+  ],
+  [
+   "town_house",
+   -46,
+   78,
+   3.142,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 2,
+    "seed": 5
+   }
+  ],
+  [
+   "town_house",
+   8,
+   44,
+   1.571,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 1,
+    "seed": 6
+   }
+  ],
+  [
+   "town_house",
+   48,
+   60,
+   0.0,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 3,
+    "seed": 1
+   }
+  ],
+  [
+   "town_house",
+   -46,
+   44,
+   4.712,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 2,
+    "seed": 2
+   }
+  ],
+  [
+   "town_house",
+   44,
+   80,
+   3.142,
+   1.0,
+   {
+    "stone": "lanka",
+    "wide": 9.0,
+    "deep": 8.4,
+    "floors": 3,
+    "seed": 3
+   }
+  ]
+ ],
+ "camps": [],
+ "mix": false,
+ "powers": [],
+ "extras": [
+  {
+   "do": "ashoka_grove",
+   "id": "grove",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "do": "roofs",
+   "id": "roofs",
+   "roofs": [
+    {
+     "id": "r1",
+     "at": [
+      2,
+      82
+     ],
+     "half": [
+      7,
+      6
+     ],
+     "top": 12.0
+    },
+    {
+     "id": "r2",
+     "at": [
+      -13,
+      69
+     ],
+     "half": [
+      6,
+      5
+     ],
+     "top": 10.0
+    },
+    {
+     "id": "r3",
+     "at": [
+      1,
+      56
+     ],
+     "half": [
+      5,
+      5
+     ],
+     "top": 11.5
+    },
+    {
+     "id": "r4",
+     "at": [
+      -7,
+      42
+     ],
+     "half": [
+      7,
+      6
+     ],
+     "top": 8.0
+    }
+   ],
+   "flat": [
+    [
+     -54,
+     36,
+     54,
+     96
+    ]
+   ],
+   "zone": [
+    -54,
+    35.5,
+    54,
+    98,
+    6.0
+   ],
+   "wakes": [
+    [
+     [],
+     [
+      2,
+      84,
+      12.0
+     ]
+    ]
+   ],
+   "ways": {
+    "wall": [
+     "r2",
+     "r3",
+     "r4"
+    ]
+   },
+   "lights": [
+    [
+     -7,
+     11,
+     64,
+     12
+    ],
+    [
+     -8,
+     13,
+     80,
+     12
+    ],
+    [
+     -9,
+     9,
+     47,
+     12
+    ],
+    [
+     7,
+     13,
+     56,
+     12
+    ],
+    [
+     -22,
+     6,
+     60,
+     14
+    ],
+    [
+     12,
+     6,
+     62,
+     14
+    ]
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "at_wall",
+   "opens": [
+    "wall"
+   ],
+   "at": [
+    -7,
+    42
+   ],
+   "near": [
+    -7,
+    8.0,
+    42,
+    6.5
+   ]
+  },
+  {
+   "do": "grove_watch",
+   "id": "watch",
+   "at": [
+    0,
+    0
+   ],
+   "opens": [
+    "in"
+   ],
+   "when": [
+    "done:wall"
+   ],
+   "goal": [
+    0,
+    0
+   ],
+   "goal_far": 4.5,
+   "beats": [
+    {
+     "way": [
+      [
+       -28,
+       13.5
+      ],
+      [
+       -7,
+       15.5
+      ]
+     ],
+     "speed": 1.5
+    },
+    {
+     "way": [
+      [
+       -18.5,
+       -4
+      ],
+      [
+       -13.2,
+       0.5
+      ],
+      [
+       -13.0,
+       9
+      ]
+     ],
+     "speed": 1.2,
+     "from": 5
+    },
+    {
+     "way": [
+      [
+       9.3,
+       0.0
+      ],
+      [
+       8.59,
+       3.56
+      ],
+      [
+       6.58,
+       6.58
+      ],
+      [
+       3.56,
+       8.59
+      ],
+      [
+       0.0,
+       9.3
+      ],
+      [
+       -3.56,
+       8.59
+      ],
+      [
+       -6.58,
+       6.58
+      ],
+      [
+       -8.59,
+       3.56
+      ],
+      [
+       -9.3,
+       0.0
+      ],
+      [
+       -8.59,
+       -3.56
+      ],
+      [
+       -6.58,
+       -6.58
+      ],
+      [
+       -3.56,
+       -8.59
+      ],
+      [
+       -0.0,
+       -9.3
+      ],
+      [
+       3.56,
+       -8.59
+      ],
+      [
+       6.58,
+       -6.58
+      ],
+      [
+       8.59,
+       -3.56
+      ]
+     ],
+     "ring": true,
+     "speed": 1.3,
+     "from": 20
+    }
+   ],
+   "posts": [
+    [
+     -3.2,
+     12.8,
+     -2,
+     14
+    ],
+    [
+     -2.0,
+     14.0,
+     -3.2,
+     12.8
+    ],
+    [
+     7.0,
+     13.4,
+     5.6,
+     14.2
+    ]
+   ],
+   "asleep": [
+    [
+     -8,
+     23.5
+    ],
+    [
+     -6.6,
+     24.2
+    ],
+    [
+     -19,
+     7.6
+    ],
+    [
+     -20.2,
+     6.6
+    ],
+    [
+     -7.2,
+     -8.4
+    ],
+    [
+     3.4,
+     -9.6
+    ],
+    [
+     12.0,
+     -3.2
+    ],
+    [
+     -12.4,
+     -10.4
+    ],
+    [
+     16.8,
+     8.2
+    ],
+    [
+     6.4,
+     24.6
+    ],
+    [
+     -20.0,
+     22.0
+    ]
+   ],
+   "way": [
+    [
+     -14,
+     28
+    ],
+    [
+     -10.5,
+     20
+    ],
+    [
+     -16,
+     10.5
+    ],
+    [
+     -10.5,
+     4.5
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "solve",
+   "id": "wall",
+   "title": "The Last Wall",
+   "goal": "Over the roofs to the garden wall",
+   "area": [
+    -7,
+    42,
+    6
+   ],
+   "entry": [
+    -7,
+    42
+   ],
+   "clear": [],
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "in",
+   "title": "The Garden Behind the Last Wall",
+   "goal": "From tree to tree to the old tree in the middle",
+   "area": [
+    0,
+    0,
+    30
+   ],
+   "entry": [
+    0,
+    0
+   ],
+   "clear": [],
+   "after": "wall",
+   "main": true
+  },
+  {
+   "type": "scene",
+   "id": "tales",
+   "title": "The Grove at Night",
+   "goal": "Sit in the old tree",
+   "area": [
+    0,
+    0,
+    11
+   ],
+   "entry": [
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0
+   ],
+   "turn": 0,
+   "cast": {
+    "sita": {
+     "look": "lady",
+     "at": [
+      1.5,
+      -1.9
+     ],
+     "face": [
+      0.6,
+      0,
+      -20
+     ],
+     "clip": "Sit_Far"
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "double": true,
+     "size": 0.42,
+     "at": [
+      -1.5,
+      3.25,
+      -1.35
+     ],
+     "face": "sita",
+     "clip": "Crouch"
+    },
+    "trijata": {
+     "look": "lady",
+     "at": [
+      3.7,
+      -2.3
+     ],
+     "face": [
+      2.6,
+      0,
+      -6
+     ],
+     "clip": "Sit_Hear"
+    },
+    "g1": {
+     "look": "lady",
+     "at": [
+      2.7,
+      -3.9
+     ],
+     "face": "sita"
+    },
+    "woman3": {
+     "look": "lady",
+     "at": [
+      6.0,
+      -2.9
+     ],
+     "face": [
+      3,
+      0,
+      -3
+     ],
+     "clip": "Sit_Low_Stay"
+    },
+    "g2": {
+     "look": "lady",
+     "at": [
+      5.0,
+      -5.0
+     ],
+     "face": "sita"
+    },
+    "lamp1": {
+     "look": "lamp",
+     "size": 1.3,
+     "at": [
+      2.5,
+      -3.1
+     ]
+    },
+    "lamp2": {
+     "look": "lamp",
+     "size": 1.3,
+     "at": [
+      -0.9,
+      -2.5
+     ]
+    }
+   },
+   "shots": [
+    {
+     "from": [
+      -5.6,
+      2.3,
+      -6.2
+     ],
+     "at": [
+      1.2,
+      1.0,
+      -2.0
+     ],
+     "fov": 44,
+     "to": [
+      -4.6,
+      2.1,
+      -5.4
+     ],
+     "secs": 5.5
+    },
+    {
+     "from": [
+      -2.3,
+      3.75,
+      -0.5
+     ],
+     "at": [
+      1.5,
+      0.7,
+      -2.0
+     ],
+     "fov": 40,
+     "to": [
+      -2.2,
+      3.7,
+      -0.65
+     ],
+     "secs": 5.0
+    },
+    {
+     "from": [
+      0.6,
+      1.5,
+      -5.6
+     ],
+     "at": [
+      3.9,
+      1.35,
+      -3.2
+     ],
+     "fov": 36,
+     "speaker": "g1",
+     "do": {
+      "g1": {
+       "from": [
+        2.7,
+        0,
+        -3.9
+       ],
+       "face": "sita",
+       "clip": "Idle_Talking",
+       "blend": 0
+      }
+     },
+     "says": [
+      "One of the guards",
+      "Two more months, my lady. After that the king won't ask you again."
+     ],
+     "secs": 6.3
+    },
+    {
+     "from": [
+      0.2,
+      1.05,
+      -3.6
+     ],
+     "at": [
+      1.5,
+      0.75,
+      -1.9
+     ],
+     "fov": 32,
+     "secs": 3.6
+    },
+    {
+     "from": [
+      4.5,
+      1.5,
+      -4.3
+     ],
+     "at": [
+      3.7,
+      1.4,
+      -2.3
+     ],
+     "fov": 34,
+     "do": {
+      "trijata": {
+       "face": "g1",
+       "eyes": "g1"
+      }
+     },
+     "says": [
+      "Trijata",
+      "Leave her alone. I had a dream last night."
+     ],
+     "speaker": "trijata",
+     "secs": 4.8
+    },
+    {
+     "from": [
+      5.1,
+      1.45,
+      -4.0
+     ],
+     "at": [
+      3.6,
+      1.3,
+      -2.3
+     ],
+     "fov": 32,
+     "do": {
+      "trijata": {
+       "eyes": "sita"
+      }
+     },
+     "to": [
+      4.9,
+      1.2,
+      -4.0
+     ],
+     "says": [
+      "Trijata",
+      "I saw this city fall into the sea, and I saw her sitting beside her husband, in white."
+     ],
+     "speaker": "trijata",
+     "secs": 7.5
+    },
+    {
+     "from": [
+      4.4,
+      1.6,
+      -1.4
+     ],
+     "at": [
+      2.7,
+      1.45,
+      -3.9
+     ],
+     "fov": 32,
+     "do": {
+      "g1": {
+       "face": "trijata",
+       "eyes": "trijata",
+       "clip": "Idle"
+      }
+     },
+     "secs": 2.8
+    },
+    {
+     "from": [
+      4.4,
+      1.5,
+      -4.2
+     ],
+     "at": [
+      3.7,
+      1.4,
+      -2.3
+     ],
+     "fov": 34,
+     "says": [
+      "Trijata",
+      "Be kind to her, all of you, while you can still ask her to forgive you."
+     ],
+     "speaker": "trijata",
+     "secs": 6.6
+    },
+    {
+     "from": [
+      -3.4,
+      1.9,
+      0.6
+     ],
+     "at": [
+      3.0,
+      1.0,
+      -4.0
+     ],
+     "fov": 42,
+     "do": {
+      "g1": {
+       "go": [
+        6.4,
+        0,
+        -9.0
+       ],
+       "over": 5.0,
+       "steps": true,
+       "soft": [
+        0.4,
+        0
+       ],
+       "clip": "Walk",
+       "face": [
+        7,
+        0,
+        -10
+       ]
+      },
+      "g2": {
+       "go": [
+        7.4,
+        0,
+        -8.0
+       ],
+       "over": 5.4,
+       "steps": true,
+       "soft": [
+        0.7,
+        0
+       ],
+       "clip": "Walk",
+       "face": [
+        9,
+        0,
+        -10
+       ]
+      },
+      "trijata": {
+       "clip": "Sit_Low_Stay"
+      }
+     },
+     "secs": 5.0
+    },
+    {
+     "from": [
+      -3.4,
+      1.7,
+      -5.6
+     ],
+     "at": [
+      0.9,
+      1.1,
+      -1.7
+     ],
+     "fov": 36,
+     "do": {
+      "g1": {
+       "from": [
+        20,
+        0,
+        -20
+       ]
+      },
+      "g2": {
+       "from": [
+        22,
+        0,
+        -20
+       ]
+      },
+      "sita": {
+       "from": [
+        1.5,
+        0,
+        -2.1
+       ],
+       "go": [
+        0.62,
+        0,
+        -1.55
+       ],
+       "over": 3.6,
+       "steps": true,
+       "soft": [
+        0.5,
+        0.6
+       ],
+       "clip": "Walk",
+       "then": "Tree_Lean",
+       "face": [
+        0.1,
+        0,
+        0
+       ]
+      }
+     },
+     "to": [
+      -3.0,
+      1.65,
+      -4.9
+     ],
+     "secs": 6.0
+    },
+    {
+     "from": [
+      -1.7,
+      1.55,
+      -2.9
+     ],
+     "at": [
+      0.55,
+      1.4,
+      -1.3
+     ],
+     "fov": 32,
+     "do": {
+      "sita": {
+       "from": [
+        0.62,
+        0,
+        -1.55
+       ],
+       "clip": "Tree_Lean",
+       "face": [
+        0.1,
+        0,
+        0
+       ],
+       "blend": 0
+      }
+     },
+     "to": [
+      -1.5,
+      1.5,
+      -2.75
+     ],
+     "says": [
+      "Sita",
+      "Rama. I do not know if you are still looking for me."
+     ],
+     "speaker": "sita",
+     "secs": 5.4
+    },
+    {
+     "from": [
+      -1.5,
+      1.5,
+      -2.75
+     ],
+     "at": [
+      0.55,
+      1.4,
+      -1.3
+     ],
+     "fov": 30,
+     "to": [
+      -1.4,
+      1.48,
+      -2.65
+     ],
+     "says": [
+      "Sita",
+      "I cannot hear you any more."
+     ],
+     "speaker": "sita",
+     "secs": 3.9
+    },
+    {
+     "from": [
+      0.1,
+      3.75,
+      -3.1
+     ],
+     "at": [
+      -1.4,
+      3.65,
+      -1.4
+     ],
+     "fov": 36,
+     "do": {
+      "hanuman": {
+       "eyes": "sita",
+       "clip": "Hold_Heart",
+       "blend": 0
+      }
+     },
+     "ask": [
+      "Hanuman",
+      [
+       [
+        "Speak to her",
+        "tell"
+       ]
+      ]
+     ],
+     "secs": 4.0
+    },
+    {
+     "from": [
+      0.1,
+      3.75,
+      -3.1
+     ],
+     "at": [
+      -1.4,
+      3.65,
+      -1.4
+     ],
+     "fov": 34,
+     "id": "tell",
+     "do": {
+      "hanuman": {
+       "clip": "Idle_Talking"
+      }
+     },
+     "says": [
+      "Hanuman",
+      "There was a king whose name was Dasharatha."
+     ],
+     "speaker": "hanuman",
+     "secs": 5.0
+    },
+    {
+     "from": [
+      -3.0,
+      1.5,
+      -5.2
+     ],
+     "at": [
+      -0.5,
+      2.6,
+      -1.4
+     ],
+     "fov": 50,
+     "heads": [
+      "hanuman"
+     ],
+     "to": [
+      -2.8,
+      1.5,
+      -5.0
+     ],
+     "says": [
+      "Hanuman",
+      "He had a son who never broke his word. The son's name was Rama."
+     ],
+     "speaker": "hanuman",
+     "secs": 6.4
+    },
+    {
+     "from": [
+      1.9,
+      1.5,
+      -3.5
+     ],
+     "at": [
+      0.55,
+      1.35,
+      -1.5
+     ],
+     "fov": 32,
+     "id": "more",
+     "do": {
+      "sita": {
+       "from": [
+        0.62,
+        0,
+        -1.55
+       ],
+       "clip": "Tree_Lean",
+       "face": [
+        0.1,
+        0,
+        0
+       ],
+       "blend": 0
+      }
+     },
+     "ask": [
+      "Hanuman",
+      [
+       [
+        "The bow",
+        "bow"
+       ],
+       [
+        "The hut by the river",
+        "forest"
+       ],
+       [
+        "The golden deer",
+        "deer"
+       ],
+       [
+        "Tell her why he is here",
+        "end"
+       ]
+      ]
+     ],
+     "secs": 3.4
+    },
+    {
+     "from": [
+      0.0,
+      3.7,
+      -3.0
+     ],
+     "at": [
+      -1.4,
+      3.65,
+      -1.4
+     ],
+     "fov": 36,
+     "id": "bow",
+     "says": [
+      "Hanuman",
+      "There was a bow that no king could lift. He lifted it, and it broke in his hands."
+     ],
+     "speaker": "hanuman",
+     "secs": 7.2
+    },
+    {
+     "from": [
+      -1.6,
+      1.5,
+      -3.0
+     ],
+     "at": [
+      0.55,
+      1.4,
+      -1.4
+     ],
+     "fov": 32,
+     "then": "more",
+     "to": [
+      -1.4,
+      1.45,
+      -2.8
+     ],
+     "says": [
+      "Hanuman",
+      "A girl was watching from a window, and she had already made up her mind."
+     ],
+     "speaker": "",
+     "heads": [
+      "sita"
+     ],
+     "secs": 6.7
+    },
+    {
+     "from": [
+      -3.0,
+      1.5,
+      -5.2
+     ],
+     "at": [
+      -0.5,
+      2.6,
+      -1.4
+     ],
+     "fov": 50,
+     "id": "forest",
+     "heads": [
+      "hanuman"
+     ],
+     "says": [
+      "Hanuman",
+      "They had a hut by a river, and very little to eat."
+     ],
+     "speaker": "hanuman",
+     "secs": 5.3
+    },
+    {
+     "from": [
+      1.8,
+      1.5,
+      -3.3
+     ],
+     "at": [
+      0.55,
+      1.35,
+      -1.5
+     ],
+     "fov": 32,
+     "then": "more",
+     "to": [
+      1.6,
+      1.45,
+      -3.1
+     ],
+     "says": [
+      "Hanuman",
+      "People say that those were the happiest years of their lives."
+     ],
+     "speaker": "",
+     "heads": [
+      "sita"
+     ],
+     "secs": 6.0
+    },
+    {
+     "from": [
+      0.0,
+      3.7,
+      -3.0
+     ],
+     "at": [
+      -1.4,
+      3.65,
+      -1.4
+     ],
+     "fov": 36,
+     "id": "deer",
+     "says": [
+      "Hanuman",
+      "One day a golden deer stood in front of the hut. She wished for it, and so he went after it."
+     ],
+     "speaker": "hanuman",
+     "secs": 7.9
+    },
+    {
+     "from": [
+      -1.5,
+      1.5,
+      -2.9
+     ],
+     "at": [
+      0.55,
+      1.4,
+      -1.4
+     ],
+     "fov": 30,
+     "then": "more",
+     "to": [
+      -1.3,
+      1.45,
+      -2.7
+     ],
+     "says": [
+      "Hanuman",
+      "He would have brought her the moon."
+     ],
+     "speaker": "",
+     "heads": [
+      "sita"
+     ],
+     "secs": 4.4
+    },
+    {
+     "from": [
+      -3.0,
+      1.5,
+      -5.2
+     ],
+     "at": [
+      -0.5,
+      2.6,
+      -1.4
+     ],
+     "fov": 50,
+     "id": "end",
+     "heads": [
+      "hanuman"
+     ],
+     "says": [
+      "Hanuman",
+      "He went to live in the forest, to keep his father's promise. His wife went with him, because she would not stay behind."
+     ],
+     "speaker": "hanuman",
+     "secs": 7.6
+    },
+    {
+     "from": [
+      -1.3,
+      1.6,
+      -2.1
+     ],
+     "at": [
+      0.5,
+      1.45,
+      -1.3
+     ],
+     "fov": 30,
+     "to": [
+      -1.1,
+      1.55,
+      -2.0
+     ],
+     "says": [
+      "Hanuman",
+      "One day a thief came to their house while he was away. Rama has been looking for her ever since."
+     ],
+     "speaker": "",
+     "heads": [
+      "sita"
+     ],
+     "secs": 7.0
+    },
+    {
+     "from": [
+      0.0,
+      3.7,
+      -3.0
+     ],
+     "at": [
+      -1.4,
+      3.65,
+      -1.4
+     ],
+     "fov": 34,
+     "says": [
+      "Hanuman",
+      "He has asked every tree and every river. And he has sent someone who has now found her."
+     ],
+     "speaker": "hanuman",
+     "secs": 6.6
+    },
+    {
+     "from": [
+      -1.7,
+      1.5,
+      -2.9
+     ],
+     "at": [
+      0.55,
+      1.45,
+      -1.5
+     ],
+     "fov": 32,
+     "do": {
+      "sita": {
+       "from": [
+        0.72,
+        0,
+        -1.8
+       ],
+       "clip": "Idle",
+       "blend": 0,
+       "face": [
+        0.1,
+        0,
+        0
+       ]
+      }
+     },
+     "cues": [
+      [
+       1.6,
+       "sita",
+       {
+        "face": [
+         -1.5,
+         0,
+         -1.4
+        ],
+        "turns": 1.4,
+        "eyes": "hanuman"
+       }
+      ]
+     ],
+     "to": [
+      -1.6,
+      1.4,
+      -2.8
+     ],
+     "secs": 5.4
+    }
+   ],
+   "main": true,
+   "after": "in",
+   "set": "ashoka_grove:night"
+  },
+  {
+   "type": "scene",
+   "id": "ring",
+   "title": "The Ring",
+   "goal": "Climb down to her",
+   "area": [
+    0,
+    0,
+    14
+   ],
+   "entry": [
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0
+   ],
+   "turn": 0,
+   "cast": {
+    "sita": {
+     "look": "lady",
+     "at": [
+      0.8,
+      -2.0
+     ],
+     "face": [
+      -0.8,
+      0,
+      -5
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "double": true,
+     "size": 0.42,
+     "at": [
+      -0.9,
+      -3.4
+     ],
+     "face": "sita"
+    },
+    "ring": {
+     "look": "thing:ring",
+     "at": [
+      0,
+      -9,
+      0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "from": [
+      -3.6,
+      1.5,
+      -6.4
+     ],
+     "at": [
+      0.2,
+      0.9,
+      -3.0
+     ],
+     "fov": 42,
+     "do": {
+      "hanuman": {
+       "from": [
+        -0.9,
+        0,
+        -3.4
+       ],
+       "go": [
+        -0.6,
+        0,
+        -4.6
+       ],
+       "over": 1.8,
+       "steps": true,
+       "clip": "Walk",
+       "then": "Namaste",
+       "face": "sita"
+      },
+      "sita": {
+       "from": [
+        0.8,
+        0,
+        -2.0
+       ],
+       "clip": "Idle"
+      }
+     },
+     "cues": [
+      [
+       3.0,
+       "hanuman",
+       {
+        "clip": "Namaste",
+        "face": "sita"
+       }
+      ]
+     ],
+     "to": [
+      -3.2,
+      1.4,
+      -6.0
+     ],
+     "secs": 5.4
+    },
+    {
+     "from": [
+      -1.5,
+      0.95,
+      -5.9
+     ],
+     "at": [
+      0.9,
+      1.25,
+      -2.4
+     ],
+     "fov": 38,
+     "do": {
+      "sita": {
+       "from": [
+        0.8,
+        0,
+        -2.4
+       ],
+       "go": [
+        1.2,
+        0,
+        -1.9
+       ],
+       "over": 1.6,
+       "face": "hanuman",
+       "clip": "Idle",
+       "eyes": "hanuman"
+      },
+      "hanuman": {
+       "from": [
+        -0.6,
+        0,
+        -4.6
+       ],
+       "clip": "Bow_Head_Stay",
+       "face": "sita",
+       "blend": 0
+      }
+     },
+     "secs": 3.0
+    },
+    {
+     "from": [
+      -1.0,
+      1.35,
+      -4.0
+     ],
+     "at": [
+      1.2,
+      1.35,
+      -1.9
+     ],
+     "fov": 32,
+     "says": [
+      "Sita",
+      "The last one who came to my door so politely was dressed as a holy man."
+     ],
+     "speaker": "sita",
+     "secs": 5.6
+    },
+    {
+     "from": [
+      -0.8,
+      1.4,
+      -3.7
+     ],
+     "at": [
+      1.2,
+      1.4,
+      -1.9
+     ],
+     "fov": 30,
+     "to": [
+      -0.7,
+      1.4,
+      -3.6
+     ],
+     "says": [
+      "Sita",
+      "It was Ravana. If you are Ravana, go away."
+     ],
+     "speaker": "sita",
+     "secs": 4.8
+    },
+    {
+     "from": [
+      0.9,
+      0.75,
+      -3.0
+     ],
+     "at": [
+      -0.6,
+      0.55,
+      -4.6
+     ],
+     "fov": 34,
+     "do": {
+      "hanuman": {
+       "clip": "Idle",
+       "eyes": "sita"
+      }
+     },
+     "says": [
+      "Hanuman",
+      "I am Hanuman. I am Rama's messenger."
+     ],
+     "speaker": "hanuman",
+     "secs": 4.4
+    },
+    {
+     "from": [
+      0.7,
+      0.75,
+      -3.2
+     ],
+     "at": [
+      -0.6,
+      0.55,
+      -4.6
+     ],
+     "fov": 32,
+     "says": [
+      "Hanuman",
+      "You are right to be careful, my lady. Ask me anything you like."
+     ],
+     "speaker": "hanuman",
+     "secs": 6.1
+    },
+    {
+     "from": [
+      -1.0,
+      1.35,
+      -4.0
+     ],
+     "at": [
+      1.2,
+      1.35,
+      -1.9
+     ],
+     "fov": 32,
+     "says": [
+      "Sita",
+      "Then tell me what he looks like."
+     ],
+     "speaker": "sita",
+     "secs": 4.2
+    },
+    {
+     "from": [
+      0.9,
+      0.8,
+      -3.0
+     ],
+     "at": [
+      -0.6,
+      0.55,
+      -4.6
+     ],
+     "fov": 34,
+     "do": {
+      "hanuman": {
+       "clip": "Idle_Talking"
+      }
+     },
+     "says": [
+      "Hanuman",
+      "He has long arms, and a voice like a drum that is far away. He looks at everybody as if he had time for them."
+     ],
+     "speaker": "hanuman",
+     "secs": 7.4
+    },
+    {
+     "from": [
+      -1.9,
+      1.1,
+      -5.9
+     ],
+     "at": [
+      0.7,
+      1.1,
+      -2.6
+     ],
+     "fov": 36,
+     "secs": 3.0
+    },
+    {
+     "from": [
+      0.8,
+      0.75,
+      -3.1
+     ],
+     "at": [
+      -0.6,
+      0.55,
+      -4.6
+     ],
+     "fov": 32,
+     "says": [
+      "Hanuman",
+      "His brother is as fair as gold. He is always looking over his shoulder, to see whether Rama is safe."
+     ],
+     "speaker": "hanuman",
+     "secs": 6.6
+    },
+    {
+     "from": [
+      -0.8,
+      1.4,
+      -3.6
+     ],
+     "at": [
+      1.2,
+      1.4,
+      -1.9
+     ],
+     "fov": 28,
+     "says": [
+      "Sita",
+      "Yes. That is Lakshmana."
+     ],
+     "speaker": "sita",
+     "secs": 5.0
+    },
+    {
+     "from": [
+      -2.6,
+      0.9,
+      -3.0
+     ],
+     "at": [
+      0.2,
+      0.35,
+      -3.5
+     ],
+     "fov": 38,
+     "do": {
+      "hanuman": {
+       "go": [
+        0.05,
+        0,
+        -3.65
+       ],
+       "over": 1.6,
+       "steps": true,
+       "clip": "Walk",
+       "then": "Knees",
+       "face": "sita"
+      },
+      "ring": {
+       "in_hands": [
+        "hanuman",
+        "R"
+       ]
+      }
+     },
+     "cues": [
+      [
+       2.6,
+       "ring",
+       {
+        "in_hands": null,
+        "from": [
+         0.35,
+         0.03,
+         -3.2
+        ]
+       }
+      ],
+      [
+       3.4,
+       "hanuman",
+       {
+        "clip": "Idle"
+       }
+      ],
+      [
+       3.8,
+       "hanuman",
+       {
+        "go": [
+         -1.0,
+         0,
+         -5.0
+        ],
+        "over": 2.0,
+        "steps": true,
+        "clip": "Walk",
+        "then": "Idle",
+        "face": "sita"
+       }
+      ]
+     ],
+     "secs": 6.4
+    },
+    {
+     "from": [
+      0.95,
+      0.22,
+      -3.9
+     ],
+     "at": [
+      0.35,
+      0.05,
+      -3.2
+     ],
+     "fov": 30,
+     "do": {
+      "ring": {
+       "in_hands": null,
+       "from": [
+        0.35,
+        0.03,
+        -3.2
+       ]
+      }
+     },
+     "to": [
+      0.85,
+      0.2,
+      -3.75
+     ],
+     "secs": 4.0
+    },
+    {
+     "from": [
+      -1.9,
+      1.3,
+      -4.4
+     ],
+     "at": [
+      0.6,
+      0.95,
+      -2.8
+     ],
+     "fov": 36,
+     "do": {
+      "sita": {
+       "from": [
+        1.0,
+        0,
+        -2.2
+       ],
+       "go": [
+        0.6,
+        0,
+        -2.85
+       ],
+       "over": 1.6,
+       "steps": true,
+       "clip": "Walk",
+       "then": "Ring",
+       "face": [
+        0.0,
+        0,
+        -4.4
+       ]
+      },
+      "ring": {
+       "from": [
+        0,
+        -9,
+        0
+       ]
+      }
+     },
+     "secs": 4.6
+    },
+    {
+     "from": [
+      -0.6,
+      1.35,
+      -4.5
+     ],
+     "at": [
+      0.55,
+      1.35,
+      -2.85
+     ],
+     "fov": 30,
+     "do": {
+      "sita": {
+       "from": [
+        0.6,
+        0,
+        -2.85
+       ],
+       "clip": "Ring",
+       "face": [
+        -0.2,
+        0,
+        -4.8
+       ],
+       "blend": 0,
+       "eyes": null
+      }
+     },
+     "to": [
+      -0.5,
+      1.36,
+      -4.35
+     ],
+     "secs": 7.5
+    },
+    {
+     "from": [
+      2.1,
+      1.5,
+      -3.9
+     ],
+     "at": [
+      0.4,
+      1.3,
+      -2.9
+     ],
+     "fov": 34,
+     "do": {
+      "sita": {
+       "clip": "Ring_Stay"
+      }
+     },
+     "to": [
+      2.3,
+      1.5,
+      -4.3
+     ],
+     "secs": 5.5
+    },
+    {
+     "from": [
+      -0.9,
+      1.4,
+      -4.4
+     ],
+     "at": [
+      0.6,
+      1.38,
+      -2.85
+     ],
+     "fov": 28,
+     "do": {
+      "sita": {
+       "eyes": "hanuman"
+      }
+     },
+     "says": [
+      "Sita",
+      "Is he well?"
+     ],
+     "speaker": "sita",
+     "secs": 2.9
+    },
+    {
+     "from": [
+      0.2,
+      0.8,
+      -3.7
+     ],
+     "at": [
+      -1.0,
+      0.55,
+      -5.0
+     ],
+     "fov": 34,
+     "do": {
+      "hanuman": {
+       "from": [
+        -1.0,
+        0,
+        -5.0
+       ],
+       "clip": "Idle",
+       "face": "sita",
+       "blend": 0
+      }
+     },
+     "says": [
+      "Hanuman",
+      "He is well. He is not happy."
+     ],
+     "speaker": "hanuman",
+     "secs": 3.9
+    },
+    {
+     "from": [
+      -0.9,
+      1.4,
+      -4.4
+     ],
+     "at": [
+      0.6,
+      1.38,
+      -2.85
+     ],
+     "fov": 27,
+     "says": [
+      "Sita",
+      "Does he still think of me?"
+     ],
+     "speaker": "sita",
+     "secs": 3.8
+    },
+    {
+     "from": [
+      0.1,
+      0.8,
+      -3.8
+     ],
+     "at": [
+      -1.0,
+      0.55,
+      -5.0
+     ],
+     "fov": 33,
+     "says": [
+      "Hanuman",
+      "He does not notice the rain, or the cold. When he sleeps, he says your name."
+     ],
+     "speaker": "hanuman",
+     "secs": 6.9
+    },
+    {
+     "from": [
+      2.0,
+      1.45,
+      -4.0
+     ],
+     "at": [
+      0.4,
+      1.3,
+      -2.9
+     ],
+     "fov": 30,
+     "do": {
+      "sita": {
+       "clip": "Ring_Stay",
+       "eyes": null
+      }
+     },
+     "secs": 3.2
+    },
+    {
+     "from": [
+      -2.4,
+      1.0,
+      -6.4
+     ],
+     "at": [
+      0.3,
+      1.0,
+      -3.1
+     ],
+     "fov": 38,
+     "says": [
+      "Hanuman",
+      "When he sees a flower that you would like, he turns round to show it to you."
+     ],
+     "speaker": "hanuman",
+     "secs": 6.9
+    },
+    {
+     "from": [
+      -0.8,
+      1.4,
+      -4.3
+     ],
+     "at": [
+      0.6,
+      1.38,
+      -2.85
+     ],
+     "fov": 27,
+     "do": {
+      "sita": {
+       "eyes": "hanuman"
+      }
+     },
+     "to": [
+      -0.7,
+      1.4,
+      -4.2
+     ],
+     "says": [
+      "Sita",
+      "That is good to hear, and it hurts. Why has he not come?"
+     ],
+     "speaker": "sita",
+     "secs": 5.7
+    },
+    {
+     "from": [
+      0.2,
+      0.8,
+      -3.7
+     ],
+     "at": [
+      -1.0,
+      0.55,
+      -5.0
+     ],
+     "fov": 33,
+     "says": [
+      "Hanuman",
+      "He does not know where you are. Nobody knew, until this morning."
+     ],
+     "speaker": "hanuman",
+     "secs": 6.0
+    }
+   ],
+   "main": true,
+   "after": "tales",
+   "set": "ashoka_grove:first_light"
+  },
+  {
+   "type": "scene",
+   "id": "stays",
+   "title": "She Stays",
+   "goal": "Stay with her",
+   "area": [
+    0,
+    0,
+    14
+   ],
+   "entry": [
+    0,
+    0
+   ],
+   "at": [
+    0,
+    0
+   ],
+   "turn": 0,
+   "cast": {
+    "sita": {
+     "look": "lady",
+     "at": [
+      0.6,
+      -2.85
+     ],
+     "face": "hanuman"
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "double": true,
+     "size": 0.42,
+     "at": [
+      -0.7,
+      -4.7
+     ],
+     "face": "sita"
+    },
+    "jewel": {
+     "look": "prop:chudamani",
+     "size": 0.14,
+     "at": [
+      0,
+      -9,
+      0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "from": [
+      -3.4,
+      1.4,
+      -6.6
+     ],
+     "at": [
+      0.0,
+      0.9,
+      -3.6
+     ],
+     "fov": 38,
+     "to": [
+      -3.1,
+      1.3,
+      -6.3
+     ],
+     "says": [
+      "Hanuman",
+      "You need not wait for him. Sit on my back, and you will be with him this evening."
+     ],
+     "speaker": "hanuman",
+     "secs": 7.2
+    },
+    {
+     "from": [
+      -1.2,
+      1.1,
+      -5.6
+     ],
+     "at": [
+      0.6,
+      1.25,
+      -2.85
+     ],
+     "fov": 34,
+     "do": {
+      "sita": {
+       "eyes": "hanuman"
+      }
+     },
+     "says": [
+      "Sita",
+      "You are very kind. But you are quite small."
+     ],
+     "speaker": "sita",
+     "secs": 4.9
+    },
+    {
+     "from": [
+      5.2,
+      0.9,
+      -6.6
+     ],
+     "at": [
+      1.4,
+      4.2,
+      -14.0
+     ],
+     "fov": 66,
+     "do": {
+      "hanuman": {
+       "from": [
+        1.2,
+        0,
+        -14.0
+       ],
+       "face": [
+        3,
+        0,
+        -5
+       ],
+       "clip": "Idle",
+       "blend": 0,
+       "grow": 6.0
+      }
+     },
+     "fx": [
+      [
+       0.6,
+       "quake",
+       [
+        1.2,
+        0,
+        -14.0
+       ],
+       0.4
+      ]
+     ],
+     "to": [
+      5.6,
+      0.8,
+      -6.2
+     ],
+     "secs": 7.5
+    },
+    {
+     "from": [
+      -0.5,
+      1.15,
+      -4.7
+     ],
+     "at": [
+      0.6,
+      1.5,
+      -2.85
+     ],
+     "fov": 32,
+     "do": {
+      "sita": {
+       "eyes": [
+        1.6,
+        7.5,
+        -13
+       ],
+       "face": [
+        1.6,
+        0,
+        -13
+       ]
+      }
+     },
+     "to": [
+      -0.45,
+      1.1,
+      -4.6
+     ],
+     "secs": 4.0
+    },
+    {
+     "from": [
+      5.6,
+      0.8,
+      -6.2
+     ],
+     "at": [
+      1.3,
+      3.0,
+      -14.0
+     ],
+     "fov": 62,
+     "do": {
+      "hanuman": {
+       "grow": 0.42
+      }
+     },
+     "secs": 3.4
+    },
+    {
+     "from": [
+      -3.2,
+      1.3,
+      -5.0
+     ],
+     "at": [
+      0.2,
+      1.0,
+      -3.3
+     ],
+     "fov": 38,
+     "do": {
+      "hanuman": {
+       "from": [
+        -0.7,
+        0,
+        -4.7
+       ],
+       "clip": "Namaste",
+       "face": "sita",
+       "blend": 0
+      },
+      "sita": {
+       "face": "hanuman",
+       "eyes": "hanuman"
+      }
+     },
+     "says": [
+      "Sita",
+      "I see. Forgive me."
+     ],
+     "speaker": "sita",
+     "secs": 4.6
+    },
+    {
+     "from": [
+      1.9,
+      1.5,
+      -4.4
+     ],
+     "at": [
+      0.6,
+      1.35,
+      -2.85
+     ],
+     "fov": 30,
+     "do": {
+      "sita": {
+       "eyes": null,
+       "clip": "Idle"
+      }
+     },
+     "to": [
+      1.7,
+      1.5,
+      -4.3
+     ],
+     "secs": 4.0
+    },
+    {
+     "from": [
+      -1.0,
+      1.4,
+      -4.6
+     ],
+     "at": [
+      0.6,
+      1.35,
+      -2.85
+     ],
+     "fov": 30,
+     "do": {
+      "sita": {
+       "eyes": "hanuman",
+       "clip": "Talk_1"
+      }
+     },
+     "says": [
+      "Sita",
+      "No. They would come after us, and you would have to fight them over the sea, with me on your back."
+     ],
+     "speaker": "sita",
+     "secs": 6.6
+    },
+    {
+     "from": [
+      -0.9,
+      1.4,
+      -4.5
+     ],
+     "at": [
+      0.6,
+      1.35,
+      -2.85
+     ],
+     "fov": 28,
+     "do": {
+      "sita": {
+       "clip": "Idle"
+      }
+     },
+     "says": [
+      "Sita",
+      "If I fell, everything would have been for nothing."
+     ],
+     "speaker": "sita",
+     "secs": 5.3
+    },
+    {
+     "from": [
+      0.5,
+      0.8,
+      -3.5
+     ],
+     "at": [
+      -0.7,
+      0.55,
+      -4.7
+     ],
+     "fov": 34,
+     "do": {
+      "hanuman": {
+       "clip": "Idle"
+      }
+     },
+     "says": [
+      "Hanuman",
+      "I would not let you fall."
+     ],
+     "speaker": "hanuman",
+     "secs": 3.8
+    },
+    {
+     "from": [
+      -1.0,
+      1.4,
+      -4.6
+     ],
+     "at": [
+      0.6,
+      1.35,
+      -2.85
+     ],
+     "fov": 30,
+     "says": [
+      "Sita",
+      "I believe you. But there is something else. I was carried off once, while nobody was looking."
+     ],
+     "speaker": "sita",
+     "secs": 6.6
+    },
+    {
+     "from": [
+      -0.6,
+      1.42,
+      -4.1
+     ],
+     "at": [
+      0.6,
+      1.4,
+      -2.85
+     ],
+     "fov": 27,
+     "to": [
+      -0.5,
+      1.42,
+      -4.0
+     ],
+     "says": [
+      "Sita",
+      "I will not be carried off a second time, not even by a friend."
+     ],
+     "speaker": "sita",
+     "secs": 6.0
+    },
+    {
+     "from": [
+      2.9,
+      1.7,
+      -1.0
+     ],
+     "at": [
+      -1.0,
+      2.1,
+      -9.0
+     ],
+     "fov": 46,
+     "do": {
+      "sita": {
+       "face": [
+        -1.4,
+        0,
+        -30
+       ],
+       "turns": 1.5,
+       "eyes": [
+        -1.4,
+        5,
+        -30
+       ]
+      }
+     },
+     "secs": 4.0
+    },
+    {
+     "from": [
+      2.2,
+      1.35,
+      -4.2
+     ],
+     "at": [
+      0.6,
+      1.4,
+      -2.85
+     ],
+     "fov": 30,
+     "do": {
+      "sita": {
+       "clip": "Idle"
+      }
+     },
+     "says": [
+      "Sita",
+      "Rama shall come here, in the daylight, and Ravana shall see him."
+     ],
+     "speaker": "sita",
+     "secs": 6.2
+    },
+    {
+     "from": [
+      2.0,
+      1.35,
+      -4.0
+     ],
+     "at": [
+      0.6,
+      1.42,
+      -2.85
+     ],
+     "fov": 26,
+     "to": [
+      1.9,
+      1.35,
+      -3.9
+     ],
+     "says": [
+      "Sita",
+      "Then I will walk out of this garden on my own feet."
+     ],
+     "speaker": "sita",
+     "secs": 5.4
+    },
+    {
+     "from": [
+      -3.0,
+      1.0,
+      -4.6
+     ],
+     "at": [
+      0.1,
+      0.8,
+      -3.6
+     ],
+     "fov": 36,
+     "do": {
+      "hanuman": {
+       "clip": "Knees_Low",
+       "blend": 0.6
+      },
+      "sita": {
+       "face": "hanuman",
+       "eyes": "hanuman",
+       "turns": 2.0
+      }
+     },
+     "says": [
+      "Hanuman",
+      "I will tell him that. In those words."
+     ],
+     "speaker": "hanuman",
+     "secs": 4.5
+    },
+    {
+     "from": [
+      -1.0,
+      1.4,
+      -4.6
+     ],
+     "at": [
+      0.6,
+      1.35,
+      -2.85
+     ],
+     "fov": 30,
+     "says": [
+      "Sita",
+      "Two months are left. He must hurry."
+     ],
+     "speaker": "sita",
+     "secs": 4.4
+    },
+    {
+     "from": [
+      -1.1,
+      1.3,
+      -4.3
+     ],
+     "at": [
+      0.5,
+      1.1,
+      -3.0
+     ],
+     "fov": 32,
+     "do": {
+      "sita": {
+       "clip": "Give_Low_Out",
+       "face": "hanuman"
+      },
+      "jewel": {
+       "in_hands": [
+        "sita",
+        "both",
+        0,
+        0.03,
+        0
+       ]
+      },
+      "hanuman": {
+       "from": [
+        -0.1,
+        0,
+        -3.85
+       ],
+       "clip": "Take",
+       "face": "sita",
+       "blend": 0
+      }
+     },
+     "says": [
+      "Sita",
+      "My father gave me this for my wedding. Give it to him. And tell him that I remember the crow."
+     ],
+     "speaker": "sita",
+     "secs": 7.0
+    },
+    {
+     "from": [
+      1.5,
+      0.95,
+      -4.7
+     ],
+     "at": [
+      -0.05,
+      0.65,
+      -3.8
+     ],
+     "fov": 32,
+     "do": {
+      "jewel": {
+       "in_hands": [
+        "hanuman",
+        "both",
+        0,
+        0.02,
+        0
+       ]
+      },
+      "hanuman": {
+       "clip": "Hold"
+      },
+      "sita": {
+       "clip": "Give_Low_Back"
+      }
+     },
+     "says": [
+      "Hanuman",
+      "The crow, my lady?"
+     ],
+     "speaker": "hanuman",
+     "secs": 3.3
+    },
+    {
+     "from": [
+      -1.0,
+      1.4,
+      -4.5
+     ],
+     "at": [
+      0.6,
+      1.35,
+      -2.85
+     ],
+     "fov": 30,
+     "do": {
+      "sita": {
+       "clip": "Talk_1"
+      }
+     },
+     "says": [
+      "Sita",
+      "He will know. We were in the forest. He had fallen asleep, and a crow hurt me."
+     ],
+     "speaker": "sita",
+     "secs": 7.0
+    },
+    {
+     "from": [
+      -1.8,
+      0.85,
+      -4.2
+     ],
+     "at": [
+      0.4,
+      0.6,
+      -3.0
+     ],
+     "fov": 34,
+     "do": {
+      "hanuman": {
+       "from": [
+        -0.9,
+        0,
+        -4.9
+       ],
+       "clip": "Idle",
+       "face": "sita",
+       "blend": 0
+      },
+      "jewel": {
+       "in_hands": null,
+       "from": [
+        0,
+        -9,
+        0
+       ]
+      },
+      "sita": {
+       "from": [
+        0.75,
+        0,
+        -2.7
+       ],
+       "clip": "Knees",
+       "face": [
+        0.1,
+        0,
+        -3.6
+       ],
+       "blend": 0,
+       "eyes": [
+        0.2,
+        0,
+        -3.4
+       ]
+      }
+     },
+     "says": [
+      "Sita",
+      "He woke up, and he threw a blade of grass after it."
+     ],
+     "speaker": "sita",
+     "secs": 5.4
+    },
+    {
+     "from": [
+      -0.6,
+      0.45,
+      -4.1
+     ],
+     "at": [
+      0.35,
+      0.35,
+      -3.0
+     ],
+     "fov": 34,
+     "says": [
+      "Sita",
+      "The crow flew round the whole world, and that blade of grass was always behind it."
+     ],
+     "speaker": "sita",
+     "secs": 6.4
+    },
+    {
+     "from": [
+      -1.0,
+      1.4,
+      -4.5
+     ],
+     "at": [
+      0.6,
+      1.35,
+      -2.85
+     ],
+     "fov": 28,
+     "do": {
+      "sita": {
+       "from": [
+        0.6,
+        0,
+        -2.85
+       ],
+       "clip": "Idle",
+       "face": "hanuman",
+       "blend": 0,
+       "eyes": "hanuman"
+      }
+     },
+     "to": [
+      -0.9,
+      1.4,
+      -4.4
+     ],
+     "says": [
+      "Sita",
+      "Ask him where his blade of grass is now."
+     ],
+     "speaker": "sita",
+     "secs": 4.7
+    },
+    {
+     "from": [
+      0.9,
+      0.2,
+      -4.0
+     ],
+     "at": [
+      0.2,
+      0.25,
+      -3.3
+     ],
+     "fov": 36,
+     "secs": 3.4
+    },
+    {
+     "from": [
+      -3.8,
+      1.6,
+      -7.4
+     ],
+     "at": [
+      0.1,
+      0.9,
+      -3.4
+     ],
+     "fov": 40,
+     "do": {
+      "hanuman": {
+       "clip": "Bow_Head_Stay",
+       "eyes": null
+      }
+     },
+     "to": [
+      -4.6,
+      2.4,
+      -8.8
+     ],
+     "says": [
+      "Hanuman",
+      "It is on its way."
+     ],
+     "speaker": "hanuman",
+     "secs": 6.5
+    }
+   ],
+   "main": true,
+   "after": "ring",
+   "set": "ashoka_grove:morning"
+  }
+ ],
+ "ending": {
+  "after": "stays"
+ },
+ "format": 1,
+ "story": "rw_waiting_fires_2"
+}

@@ -30,7 +30,7 @@ const HOURS := {
 	"evening": {"sun": [1.0, 0.70, 0.42], "power": 2.5, "high": 17, "from": 60, "top": [0.34, 0.38, 0.62], "edge": [1.0, 0.68, 0.42], "own": 0.6, "shade": [0.72, 0.62, 0.74], "air": 0.0055, "lamps": 0.5},
 	"night": {"sun": [0.50, 0.66, 1.0], "power": 0.95, "high": 48, "from": 25, "top": [0.018, 0.034, 0.10], "edge": [0.07, 0.11, 0.22], "own": 0.75, "shade": [0.24, 0.34, 0.62], "air": 0.004, "lamps": 1.0},
 	"first_light": {"sun": [1.0, 0.72, 0.58], "power": 1.5, "high": 11, "from": 40, "top": [0.17, 0.27, 0.50], "edge": [0.90, 0.66, 0.62], "own": 0.9, "shade": [0.48, 0.54, 0.76], "air": 0.007, "lamps": 0.7},
-	"morning": {"sun": [1.0, 0.82, 0.58], "power": 2.6, "high": 24, "from": 40, "top": [0.38, 0.58, 0.86], "edge": [0.98, 0.86, 0.68], "own": 0.7, "shade": [0.62, 0.68, 0.82], "air": 0.0042, "lamps": 0.0}}
+	"morning": {"sun": [1.0, 0.82, 0.58], "power": 2.6, "high": 13, "from": 40, "top": [0.38, 0.58, 0.86], "edge": [0.98, 0.86, 0.68], "own": 0.7, "shade": [0.62, 0.68, 0.82], "air": 0.0042, "lamps": 0.0}}
 
 var env: Environment ## the air of the room; empty on the land
 var doors := 1.0 ## a room of the theatre has doors; this one has none
@@ -598,7 +598,7 @@ func _fireflies() -> void:
 	m.color_ramp = SliceFx.ramp([Color(0.9, 1, 0.4, 0), Color(0.9, 1, 0.4, 1), Color(0.9, 1, 0.4, 0.1), Color(0.9, 1, 0.4, 1), Color(0.9, 1, 0.4, 0)], [0.0, 0.25, 0.5, 0.75, 1.0])
 	p.process_material = m
 	var q := QuadMesh.new()
-	q.size = Vector2(0.07, 0.07)
+	q.size = Vector2(0.035, 0.035)
 	q.material = SliceFx.billboard_mat(SliceFx.soft_dot(), true, Color(1.6, 1.9, 0.7))
 	p.draw_pass_1 = q
 	p.position.y = 1.7

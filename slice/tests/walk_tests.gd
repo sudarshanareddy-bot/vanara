@@ -825,6 +825,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 		if "drawn" in OS.get_cmdline_user_args():
 			RenderingServer.render_loop_enabled = draw and s._i >= first_
 		await t.get_tree().process_frame
+		if is_instance_valid(s) and s._i >= 0 and s._i < what.shots.size() and what.shots[s._i].has("ask") and s._t > 1.0: # the first of what he could say
+			Input.action_press("s_interact") if tries % 2 else Input.action_release("s_interact")
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs

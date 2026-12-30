@@ -4,7 +4,7 @@ extends RefCounted
 ##   golden_bundle (Sita's scarf with the knot tied)   plate (Sugriva's, covered; plate_open: rice on it; lid)   campfire   seat_log
 ##   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
-##   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
+##   ring (Rama's, with his name cut in the seal)   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ## In a scene's cast: {"look": "thing:garland"}.
 
 const GOLD := Color(0.95, 0.66, 0.20)
@@ -28,6 +28,7 @@ static func make(kind: String) -> Node3D:
 		"sala": _sala(n)
 		"watch_tree": _watch_tree(n)
 		"oil_jug": _oil_jug(n)
+		"ring": _ring(n)
 		"splinter": _splinter(n)
 		"plate": _plate(n, true)
 		"plate_open": _plate(n, false)
@@ -346,3 +347,28 @@ static func _seat_log(n: Node3D) -> void:
 	SliceTask._rod(Vector3(-1.1, 0.2, 0), Vector3(1.1, 0.2, 0), 0.23, _mat(Color(0.27, 0.18, 0.11)), n)
 	for s in [-1.0, 1.0]:
 		SliceTask._rod(Vector3(s * 1.1, 0.2, 0), Vector3(s * 1.115, 0.2, 0), 0.19, _mat(Color(0.62, 0.45, 0.28)), n)
+
+
+## Rama's ring: a heavy band and a flat seal with fine lines cut into it.
+static func _ring(n: Node3D) -> void:
+	var band := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 0.0085
+	t.outer_radius = 0.0125
+	t.rings = 28
+	t.ring_segments = 10
+	band.mesh = t
+	band.material_override = _mat(GOLD, 0.22, 1.0)
+	band.rotation.x = PI / 2
+	band.position.y = 0.0125
+	n.add_child(band)
+	SliceArsenal._lathe(n, [[0.0, 0.0225], [0.008, 0.0225], [0.0095, 0.025], [0.0092, 0.0275], [0.0078, 0.0272], [0.0, 0.0268]], _mat(GOLD, 0.25, 1.0), 20)
+	for i in 5: # his name
+		var l := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.0009, 0.0006, [0.009, 0.006, 0.008, 0.005, 0.009][i])
+		l.mesh = b
+		l.material_override = _mat(Color(0.35, 0.16, 0.03), 0.6, 0.5)
+		l.position = Vector3((i - 2) * 0.0024, 0.0271, 0.0)
+		n.add_child(l)
+	n.scale = Vector3.ONE * 1.5

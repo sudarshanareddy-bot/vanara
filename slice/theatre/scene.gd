@@ -25,6 +25,10 @@ extends Node3D
 ##                in the cast, holds: "mace" (any weapon of slice/poly/poly_arms.gd in the right hand; "armed": false puts it away), unarmed: true (his bow is not in his hand yet)
 ##                in_arms: id    he is carried across that one's two arms (clips Bear, Bear_Walk)      armed: true or false, he has his bow in the hand or puts it away
 ##                a clip with a way in (slice/anim/shared.gd) goes on by itself: Kneel_Down > Kneel
+##                double: true   in the cast, for look "hanuman" while he is the player: a figure of its own plays him (all clips of slice/anim/shared.gd)
+##   id, then     a picture's name, and the name of the one that follows it instead of the next in the list
+##   ask          [who, [[words, name of the picture that follows], ...]]: the player chooses; the picture stays until he has. What he has chosen is not offered again;
+##                a name that begins with "!" is offered only after at least one of the others
 ##   heads        [ids] whose heads must be whole in the picture, instead of the one who speaks and the one it looks at
 ##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
 
@@ -51,6 +55,11 @@ var _spot := Vector3.ZERO
 var _petals: CPUParticles3D
 var _cam: Array = []
 var _far := 0.0
+var _box: SliceTalkBox ## while he chooses
+var _pick := 0
+var _gone := {} ## what he has chosen already
+var _to := "" ## the picture that follows
+var _moved := false
 var room: Node3D ## the set, if it is not played on the land
 
 
@@ -104,7 +113,7 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	_curtain()
 	if lv.events:
 		lv.events.settle()
-	if not d.cast.values().any(func(c): return c.get("look", "") in ["player", lv.hero.me.who]): # his double plays him, or he is not there at all
+	if not d.cast.values().any(func(c): return c.get("look", "") in ["player", lv.hero.me.who] and not c.get("double", false)): # his double plays him, or he is not there at all
 		_hide(lv.hero)
 	for id in d.cast:
 		_enter(id, d.cast[id])
@@ -141,7 +150,7 @@ func _hide(n: Variant) -> void:
 func _enter(id: String, c: Dictionary) -> void:
 	var look: String = c.look if c.has("look") else id
 	var fig: Node3D
-	if look in ["player", lv.hero.me.who]:
+	if look in ["player", lv.hero.me.who] and not c.get("double", false):
 		fig = lv.hero
 	elif look.begins_with("chariot:"):
 		fig = SliceChariot.new(look.get_slice(":", 1))
@@ -561,7 +570,13 @@ func _face_light(s: Dictionary, from: Vector3, at: Vector3, cut: bool, dt: float
 
 
 func _next() -> void:
+	var to: String = _to if _to != "" else String(d.shots[_i].get("then", "")) if _i >= 0 else ""
+	_to = ""
 	_i += 1
+	if to != "":
+		for j in d.shots.size():
+			if d.shots[j].get("id", "") == to:
+				_i = j
 	_t = 0.0
 	Engine.time_scale = 1.0
 	if _i >= d.shots.size():
@@ -726,11 +741,36 @@ func _process(real: float) -> void:
 	_veil.color = Color(1.0, 0.96, 0.88, white) if white > 0.0 else Color(0, 0, 0, dark)
 	for i in 2:
 		_bars[i].modulate.a = move_toward(_bars[i].modulate.a, 1.0, dt * 2.0)
+	if s.has("ask"):
+		return _asks(s, dt)
 	var pressed := false
 	if _t > 0.4:
 		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
 			pressed = pressed or Input.is_action_just_pressed(a)
 	if pressed or _t >= float(s.secs):
+		_next()
+
+
+## What he could say next, one under the other; the picture stands still in the meantime.
+func _asks(s: Dictionary, _dt: float) -> void:
+	var opts: Array = s.ask[1].filter(func(o): return not _gone.has(o[1]) and (not String(o[1]).begins_with("!") or s.ask[1].any(func(q): return _gone.has(q[1]))))
+	if _box == null:
+		_box = SliceTalkBox.new()
+		add_child(_box)
+		_pick = 0
+		_box.choose(opts.map(func(o): return o[0]), 0, s.ask[0])
+	var y := Input.get_axis("s_up", "s_down")
+	if absf(y) > 0.5 and not _moved:
+		_pick = posmod(_pick + (1 if y > 0.0 else -1), opts.size())
+		_box.choose(opts.map(func(o): return o[0]), _pick, s.ask[0])
+		lv.audio.play("click", -16.0)
+	_moved = absf(y) > 0.5
+	if _t > 0.5 and (Input.is_action_just_pressed("s_interact") or Input.is_action_just_pressed("s_jump") or Input.is_action_just_pressed("ui_accept")):
+		var o: Array = opts[_pick]
+		_gone[o[1]] = true
+		_to = String(o[1]).trim_prefix("!")
+		_box.queue_free()
+		_box = null
 		_next()
 
 
