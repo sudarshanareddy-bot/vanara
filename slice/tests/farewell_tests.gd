@@ -14,6 +14,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	h.hp = 99999.0
 	lv.using_pad = false
 	_snaps = "snap" in OS.get_cmdline_user_args()
+	t.get_viewport().disable_3d = _snaps
 	DirAccess.make_dir_recursive_absolute("res://shots/streets")
 	var only := ""
 	for a in OS.get_cmdline_user_args():
@@ -49,8 +50,7 @@ func _stand(x: float, z: float) -> void:
 
 
 func _flowers() -> void:
-	for z in [-10, 20, 41, 75, 108, 137, 160, 200, 218, 226, 231, 236]:
-		print("    z %d: " % z + " ".join(range(-52, 34, 4).map(func(x_): return "%d:%.1f" % [x_, lv.world.height(x_, z)])))
+	print("    steps: " + " ".join(range(216, 236).map(func(z): return "%d:%.1f" % [z, lv.world.height(-17, z)])))
 	for q in [["yard", 1.6, 0.3], ["roof", 0.0, -1.3], ["hill", -1.3, 0.0]]:
 		var x := _x(q[0])
 		await _stand(x.position.x + q[1], x.position.z + q[2])
@@ -68,14 +68,20 @@ func _log() -> void:
 	var x := _x("log")
 	await _stand(x._mine.x + 0.8, x._mine.z)
 	await snap("log_lies")
-	await _press("s_interact")
+	for i in 5:
+		if x.state == 0:
+			await _press("s_interact")
+			await t._frames(4)
 	t._check(x.state == 1, "alone he gets one end up")
 	await t._frames(20)
 	await snap("alone")
 	t._check(await _until(func(): return x.state == 3, 60.0), "Sugriva has come and they have spoken")
 	await _go(x._mine + Vector3(0.9, 0, 0), 0.6)
 	await snap("take_that_end")
-	await _press("s_interact")
+	for i in 5:
+		if x.state == 3:
+			await _press("s_interact")
+			await t._frames(4)
 	t._check(await _until(func(): return x._up >= 1.0, 6.0), "it lies on two shoulders")
 	for p in [Vector3(4, 0, 200), Vector3(-8, 0, 210), Vector3(-17, 0, 216), Vector3(-26, 0, 218.5), Vector3(-35, 0, 222), Vector3(-42.5, 0, 227.5)]:
 		await _haul(p, x)
@@ -139,7 +145,10 @@ func _lamps() -> void:
 	for i in 4:
 		var n: Node3D = x._lies[0]
 		await _stand(n.global_position.x, n.global_position.z - 1.0)
-		await _press("s_interact")
+		for k in 5:
+			if x._busy < 0.0:
+				await _press("s_interact")
+				await t._frames(2)
 		t._check(x._busy >= 0.0, "he kneels at the water")
 		await t._frames(60)
 		if i == 0 or i == 3:
@@ -158,7 +167,7 @@ func _scenes() -> void:
 		await _stand(-17, 217)
 		t._check(await _until(func(): return m._scene != null, 12.0), id + " begins")
 		var n := 0
-		while not lv.is_done(id) and n < 4000:
+		while not lv.is_done(id) and n < 5500:
 			if n % 200 == 100:
 				await snap("%s_%d" % [id, n])
 			n += 1

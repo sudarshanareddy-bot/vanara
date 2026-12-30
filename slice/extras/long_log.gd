@@ -46,7 +46,7 @@ func begin() -> void:
 	m.at = Transform3D()
 	for q in [[-1.3, 0.9, 0.16], [0.7, -0.7, 0.13], [1.9, 2.4, 0.12]]: # stumps of boughs
 		var out := Vector3(cos(q[1]), sin(q[1]), 0.35).normalized()
-		m.bar("wood", Vector3(0, 0, q[0]), Vector3(0, 0, q[0]) + out * (0.16 + q[2]), 0.05)
+		m.bar("deep", Vector3(0, 0, q[0]), Vector3(0, 0, q[0]) + out * (0.16 + q[2]), 0.05)
 	m.put(_log)
 	_him = SliceVanara.new()
 	add_child(_him)

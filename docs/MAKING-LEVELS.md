@@ -522,3 +522,12 @@ end the play just before it, and hand the lore card over with
 - extra `twin_works` (plate, shrine, wheel, gong, stand, great door), `twin_gallery` (two storeys for a side view), `twin_cart` (needs two to push), `twin_court` (carved walls round a court), `twin_grows` (his three steps). `SliceMason` (slice/extras/mason.gd) makes carved stone for any of them: box, turned, pillar, eave, tower, screen, lotus.
 - A camera area "above" or "behind" needs `"line": false`, or he can only walk to the left and right in it; base.py `view` writes it.
 - Robot with the real power: `tools/one_test.sh twin rw_two_doors court=1` (1, g, 2, 3, 4, or nothing for all). Pictures: `WAIT=75 tools/look_quick.sh <folder> <level> "x,z;x,z,height" usual,low 640x360`, then `tools/sheet.py`. A stage picture must begin at one of its ends.
+
+## The two Kishkindha levels (Brother Against Brother, Farewell to Vali)
+
+- One land for both: `tools/levels/rework/kishkindha.py` (`land`, `streets`; FIELD, ISLE, STEPS). Change it there, then run `brothers.py` and `farewell.py`.
+- A scene step may play several files in a row: `"plays": ["gate_hall_1", "gate_hall_ask", ...]`. A shot with `"waits"` belongs to the player: `{"hold": words, "breaks": share}` is a button that is broken off, `{"walk": id, "way": [...]}` goes only while he walks (`slice/theatre/scene.gd`).
+- `escort`: `"stops": [{"at": point of the path, "by": extra}]`: she waits there until that extra lets her go (`leads`, `holds_on`); `"child": true` a child on her arm.
+- `allies`: `"until": facts`: goes home once nobody looks.
+- Extras: `brothers`, `fallen_beam`, `shelter_cart`, `street_gate`, `wedged_rock` (all for the twin); `long_log` (two bearers), `kings_pyre`, `river_lamps`, `flower_place`. While something else holds his hands an extra sets `lv.loose.yoke` (his pace, under 1) and must set it back to 1.
+- Robots: `tools/one_test.sh streets rw_brothers court=beam` (hall, beam, cart, gate, rock, twin, field), `tools/one_test.sh farewell rw_farewell court=log` (flowers, log, fire, lamps, scenes).

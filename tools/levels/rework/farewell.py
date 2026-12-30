@@ -3,7 +3,7 @@ from kishkindha import *
 
 HILL = (31, 211)  # the mango hill beside the field
 LOG = (13, 192)
-WATER = STEPS[1] + 13.0  # the lowest dry step
+WATER = STEPS[1] + 10.5  # the lowest dry step
 L = Level("farewell", 2, "Farewell to Vali", [(0, 2, 7), (10, 41, 5), (0, 164, 0), HILL + (8,), LOG + (6,), (ISLE[0] + 5, ISLE[1] + 2, 11), STEPS + (8,)], number=9, realm="garden", sky=("first_light", "mist"),
           source="Valmiki's Ramayana, Kishkindha Kanda 25 and 26", intro="Vali is dead. His son has to light the fire.", goal="Say goodbye to your father", grown={"ashvins": 3})
 land(L, gaps=True)

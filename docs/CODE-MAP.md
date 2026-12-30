@@ -242,6 +242,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `fires.gd` 22: Agni's fire as it grows through chapter 7.
 - `flower_place.gd` 5: A place somebody loved, and flowers growing there.
 - `gate_tower.gd` 8: The front of a temple gate, climbed from ledge to ledge, seen from the side view.
+- `ghat_bed.gd` 1: The ground under river steps (the building "ghat"), half a metre below every step, so that no earth lies on ...
 - `grove.gd` 7: Trees that can fall: each stands on its own, he sits in it, and an axe, a fire or a boss brings it down for ...
 - `kings_pyre.gd` 7: A king's pyre on the sand, and his son who lights it.
 - `long_log.gd` 8: A log for two bearers.
@@ -371,7 +372,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `editor_shots.gd` 11: Pictures of the level editor at work, in shots/editor.
 - `editor_tests.gd` 14: The level editor, worked with mouse and keys the way a person does (part=editor).
 - `falling_tests.gd` 6: Plays The Falling Water as a person would: rains on the basins in the right order and in wrong ones, holds ...
-- `farewell_tests.gd` 6: Farewell to Vali, played with the real buttons (part=farewell level=rw_farewell): court=flowers | log | fire ...
+- `farewell_tests.gd` 7: Farewell to Vali, played with the real buttons (part=farewell level=rw_farewell): court=flowers | log | fire ...
 - `fight_shots.gd` 30: Films every weapon and the tail hang through the real buttons.
 - `fight_tests.gd` 17: Checks every weapon and the tail through the real buttons.
 - `fires_tests.gd` 5: Chapter 7's fire in level=test_fires: part=fires.
