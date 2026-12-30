@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 31 December: the joined levels mended (first part)
+- JOINED: Ravana's Court, the staged scenes and the scene.gd mend (7ti1fb 853fda4), the slow-fights work and the heavy test (nepzxh 18ee9b5). `slice/extras/flag.gd` is now ONE piece for both branches' uses (`when` or `from`, `near` with 3 or 4 numbers, `raise()` and `of()`). The scenes of A Stranger in the Palace are in `tools/stage/ch3_palace.py` (two branches had a `ch3.py`).
+- Only levels of the chapter list carry a number above 0 (check "ui"): rw_march 14, rw_river_sails 13; rw_ravanas_court, rw_serpent_towers and the old c1_11_monsoon, c1_14_armies 0.
+- LOOKOUTS (Four Months of Rain, The Drowned Fort: the picture tilted up to 85 degrees at 54 a second and lost Angada): the cause was the wide view opening while he ran over a high bank or stood beside a wall, and then flying back when he dropped over the edge. Now it opens only while he stands or strolls, not where the usual camera is steep, and a calm camera closes for a moment instead of flying after a drop. My choice.
+- THE DROWNED FORT: the opening talk keeps its first three lines; the other four are spoken while he walks on (38 s of standing became about 15). No word cut. My choice.
+- docs/MAKING-LEVELS.md: Reddy's rule on where walls with rooms stand.
+
 ## Not in a build yet, 30 December: chapter 4, The River of Sails
 - LEVEL `rw_river_sails` (recipe `tools/levels/rework/river_sails.py`): one sails the grandmother's boat down a gorge to the camp. Vayu's second step is given on the water. Chain and mill, an island with an old oar, two mills at once, fog, one wind for mill and sail, and a last gate that wind alone cannot pass: he has to ask the people behind him to row.
 - PARTS: `river_boat`, `river_gate`, `river_quay`, `river_fog`, `river_mark`, `old_oar`; `river_way.gd`, `river_hull.gd`, `boat_folk.gd`. How: MAKING-LEVELS.md, "A river with a sailing boat".

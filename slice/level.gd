@@ -2558,6 +2558,7 @@ func _tick_camera(dt: float) -> void:
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
+	lookouts.note(_cam_pos, _cam_focus)
 	var wide := lookouts.tick(dt) * (1.0 - low)
 	if wide > 0.0:
 		_cam_pos = lookouts.eye(_cam_pos, _cam_focus, wide)

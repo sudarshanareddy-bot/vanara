@@ -818,6 +818,25 @@
 					"says": "The lightning now runs through water, to everybody who is standing in it, friend or enemy. So look first."
 				}
 			]
+		},
+		{
+			"do": "overheard",
+			"id": "gate_words",
+			"says": [
+				{
+					"when": ["done:t_gate"],
+					"lines": [
+						["laghu", "Can't we just open the gate?", 3.5],
+						["chapala", "It's made of iron. It took twelve oxen to move it, when we still had the oxen.", 5.5],
+						["laghu", "Did you see that? It ran along the water!", 3.5],
+						[
+							"angada",
+							"Yes. I saw it. Laghu, you're a clever boy. Now get up on that wall, and don't put your feet in anything wet.",
+							6.5
+						]
+					]
+				}
+			]
 		}
 	],
 	"ending": {"title": "THE DROWNED FORT", "text": "", "page": "The Drowned Fort", "kicker": "The Drowned Fort", "says": ""},

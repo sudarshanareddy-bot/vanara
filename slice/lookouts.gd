@@ -10,6 +10,8 @@ const HIGH := 5.5 ## metres above the land before him that open the view
 const LIFT := 2.6 ## how far above his head the wide view looks
 const PITCH := 11.0
 const BACK := 13.5
+const STROLL := 3.0 ## metres a second: faster than this he is on his way, not looking
+const FAR := 58.0 ## degrees of tilt between the usual camera and the wide view that are too many to fly
 
 var lv: SliceLevel
 var list: Array = [] ## {id, name, at, says, shows, seen}
@@ -18,6 +20,11 @@ var here := {} ## the lookout he stands on
 var _on := 0.0
 var _check := 0.0
 var _high := false
+var _pace := 0.0 ## metres a second over the ground, measured here
+var _last := Vector3.INF
+var _ys: Array[float] = [] ## how high he stood in the last half second
+var _span := 0.0 ## degrees of tilt between the usual camera and the wide view, where he stands now
+var _dip := -1.0 ## the picture is closing because he dropped out of the wide view
 
 
 func setup(level: SliceLevel) -> void:
@@ -95,7 +102,9 @@ void fragment() { ALBEDO = vec3(0.80, 0.17, 0.015); ROUGHNESS = 0.9; BACKLIGHT =
 
 func _calm() -> bool:
 	var h := lv.hero
-	return not h.dead and h.mover.grounded() and not h.crouching and lv.stage != "boss" and lv._live_demons() == 0
+	# A lookout is for standing and looking: it does not open while he runs over a ridge, and gives way when he runs on.
+	var slow := _pace < STROLL
+	return not h.dead and h.mover.grounded() and slow and not h.crouching and lv.stage != "boss" and lv._live_demons() == 0
 
 
 ## Is the land before him well below his feet?
@@ -114,16 +123,46 @@ func tick(dt: float) -> float:
 	_check -= dt
 	if _check <= 0.0:
 		_check = 0.15
+		var p := lv.hero.position # measured here: whatever carries him counts too
+		_pace = Vector2(p.x - _last.x, p.z - _last.z).length() / 0.15 if _last != Vector3.INF else 0.0
+		_last = p
+		_ys.append(p.y)
+		if _ys.size() > 3:
+			_ys.pop_front()
 		here = {}
 		for l in list:
 			if Vector2(lv.hero.position.x - l.pos.x, lv.hero.position.z - l.pos.z).length() < 3.6 and lv.hero.position.y > l.pos.y - 1.6:
 				here = l
 		_high = _calm() and (not here.is_empty() or _above())
+		if _high and wide <= 0.0 and _span > FAR: # beside a wall the usual camera looks down steeply: no flight from there
+			_high = false
 		if _high and not here.is_empty() and wide > 0.55 and not here.seen:
 			_learn(here)
+	if _dip >= 0.0: # closed for a moment: the usual camera is there when it opens again
+		_dip -= dt
+		if _dip < 0.0:
+			wide = 0.0
+			_on = 0.0
+			lv._aim_tilt = INF
+			lv.hud.fade_to(0.0, SliceViews.DIP * 1.6)
+		return smoothstep(0.0, 1.0, wide)
+	# He jumps or falls from the high place while the camera is still low behind him, or the usual camera waits steeply
+	# over a wall: flying there would tilt the picture fast and stone would hide him on the way. A calm camera closes
+	# for a moment instead (docs/MAKING-LEVELS.md, "A calm camera", rule 5).
+	var drops: bool = not _ys.is_empty() and lv.hero.position.y < _ys[0] - 2.5 # in under half a second: over an edge, not down a slope
+	if SliceViews.calm and wide > 0.35 and (drops or not _high and _span > FAR) and lv.hud.fade.color.a < 0.05:
+		_dip = SliceViews.DIP
+		lv.hud.fade_to(1.0, SliceViews.DIP)
+		return smoothstep(0.0, 1.0, wide)
 	_on = move_toward(_on, 1.0 if _high else 0.0, dt / (0.6 if _high else 0.15))
 	wide = move_toward(wide, 1.0 if _on >= 1.0 else 0.0, dt / (1.9 if _on >= 1.0 else 3.0 if SliceViews.calm else 0.7))
 	return smoothstep(0.0, 1.0, wide)
+
+
+## Every frame, before tick(): where the usual camera stands.
+func note(usual: Vector3, focus: Vector3) -> void:
+	var to := usual - focus - Vector3(0, 1.0, 0)
+	_span = absf(rad_to_deg(atan2(to.y, Vector2(to.x, to.z).length())) - PITCH)
 
 
 func eye(usual: Vector3, focus: Vector3, k: float) -> Vector3:

@@ -104,11 +104,13 @@ L.talk("gate", "chapala", 1, [
     ("chapala", "Rakshasas have shut the big gate in the old fort. The whole river is piling up behind it."),
     ("angada", "What happens when it runs over?"),
     ("chapala", "Four villages are gone, and then the lower town."),
-    ("laghu", "Can't we just open the gate?"),
-    ("chapala", "It's made of iron. It took twelve oxen to move it, when we still had the oxen."),
-    ("laghu", "Did you see that? It ran along the water!"),
-    ("angada", "Yes. I saw it. Laghu, you're a clever boy. Now get up on that wall, and don't put your feet in anything wet."),
 ], title="The iron gate", place=False, stay=False, goal="Speak with Chapala")
+# The rest of the script's words are spoken while he is already on his way (38 s of standing was too long an opening).
+d["extras"].append({"do": "overheard", "id": "gate_words", "says": [{"when": ["done:t_gate"], "lines": [
+    ["laghu", "Can't we just open the gate?", 3.5],
+    ["chapala", "It's made of iron. It took twelve oxen to move it, when we still had the oxen.", 5.5],
+    ["laghu", "Did you see that? It ran along the water!", 3.5],
+    ["angada", "Yes. I saw it. Laghu, you're a clever boy. Now get up on that wall, and don't put your feet in anything wet.", 6.5]]}]})
 L.fight("first", "The first court", 2, "warrior warrior archer", "Drive the guards out of the first court", after="t_gate")
 steps = [("ga", "fa", "The pillar under the roof", 2, "Light the bronze pillar"), ("gb", "fb", "Left and right", 3, "Light both pillars"), ("gc", "fc", "The drowned court", 4, "Light all three pillars"),
          ("gd", "fd", "The light he carries", 5, "Bring the lightning to the bronze heart"), ("lock", "fe", "The iron gate", 6, "Light the three locks of the iron gate")]
