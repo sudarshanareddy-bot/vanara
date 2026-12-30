@@ -16,6 +16,8 @@ render_mode cull_disabled, depth_prepass_alpha;
 uniform float full = 0.0;
 uniform float flap = 1.0;
 uniform float thin = 0.0;
+uniform float whole = 0.0; // 1: a sail without patches, in broad bands of two colours
+uniform vec3 dye = vec3(0.55, 0.16, 0.07);
 float box(vec2 p, vec2 a, vec2 b) { return step(a.x, p.x) * step(p.x, b.x) * step(a.y, p.y) * step(p.y, b.y); }
 float seam(vec2 p, vec2 a, vec2 b) {
 	vec2 e = min(abs(p - a), abs(p - b));
@@ -37,6 +39,7 @@ void fragment() {
 	c = mix(c, vec3(0.55, 0.44, 0.30), box(p, vec2(0.66, 0.10), vec2(0.80, 0.30)));
 	float st = seam(p, vec2(0.12, 0.16), vec2(0.34, 0.41)) + seam(p, vec2(0.58, 0.52), vec2(0.86, 0.72)) + seam(p, vec2(0.30, 0.66), vec2(0.47, 0.88)) + seam(p, vec2(0.66, 0.10), vec2(0.80, 0.30));
 	c = mix(c, vec3(0.93, 0.88, 0.74), clamp(st, 0.0, 1.0));
+	c = mix(c, mix(vec3(0.76, 0.66, 0.47), dye, step(0.5, fract(p.x * 2.5 + 0.25))), whole);
 	c *= 0.90 + 0.10 * sin(p.x * 260.0) * sin(p.y * 220.0);
 	c *= 0.86 + 0.14 * strip;
 	ALBEDO = c;

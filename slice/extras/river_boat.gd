@@ -463,15 +463,18 @@ func _talk(dt: float) -> void:
 	lv.hud.say("Angada" if q[0] == "angada" else "Boatwoman", q[1], q[2], lv.hero if q[0] == "angada" else folk.lady)
 
 
-## The boats of the other tribes, already here: sails furled, oars laid in. "moored": [[s, l, 1 or -1: which way the bow looks]]
+## The boats of the other tribes, already here: sails slack, oars laid in. "moored": [[s, l, 1 or -1: which way the bow looks]]
 func _moor() -> void:
-	for q in d.moored:
+	for i in d.moored.size():
+		var q: Array = d.moored[i]
 		var o := SliceRiverHull.new()
 		o.top_level = true
 		add_child(o)
 		o.global_position = _way.at(q[0], q[1], SliceWorld.WATER)
 		o.rotation.y = _way.yaw(q[0]) + (0.0 if q[2] > 0 else PI)
 		o.sail.set_shader_parameter("full", 0.0)
+		o.sail.set_shader_parameter("whole", 1.0)
+		o.sail.set_shader_parameter("dye", [Vector3(0.55, 0.16, 0.07), Vector3(0.10, 0.26, 0.34)][i % 2])
 		o.sail.set_shader_parameter("flap", 0.15)
 		for oar in o.oars:
 			var side: float = oar.get_meta("side")
