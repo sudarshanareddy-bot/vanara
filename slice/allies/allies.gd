@@ -285,11 +285,11 @@ func rally() -> void:
 	if band.is_empty():
 		return
 	fury = 12.0
-	SliceBlaze.at(lv, lv.hero.position, 2.0)
+	SliceBlaze.at(lv, lv.hero.position, 2.4, false)
 	lv.audio.play_at("conch", lv.hero.position, -2.0, 1.3)
 	for a in band:
 		a.ward.mend(1.0)
-		SliceBlaze.at(lv, a.position, 0.7)
+		SliceBlaze.at(lv, a.position, 0.7, false)
 		SliceFx.burst(lv, a.position + Vector3(0, 1.0, 0), "gold", Vector3.UP, 1.2)
 	say(band[0], ["For Kishkindha!", "With you, prince!", "Again! Again!"].pick_random(), true)
 

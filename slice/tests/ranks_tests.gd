@@ -155,11 +155,14 @@ func _stalker() -> void:
 		var marked := false
 		var stuck := false
 		var lost := 0.0
+		var struck := false # his health alone does not tell: a petal of somebody slain may mend him in the same moment
+		var before: float = h.last_hit
 		var moved := false
 		for i in 60 * 4:
 			var was := h.hp
 			await t.get_tree().process_frame
 			lost += maxf(0.0, was - h.hp)
+			struck = struck or h.last_hit != before
 			if d.move_name == "pounce" and d.state == "windup" and d.telegraph:
 				marked = true
 			if steps_aside and d.pouncing and not moved:
@@ -170,7 +173,9 @@ func _stalker() -> void:
 				stuck = true
 				break
 		t._check(marked and stuck, "a stalker marks the ground, leaps and is stuck")
-		t._check((lost == 0.0) == steps_aside, "the leap %s (%.0f)" % ["misses who steps aside" if steps_aside else "hits who stays", lost])
+		if struck and lost == 0.0:
+			print("MENDED in the same frame")
+		t._check(struck != steps_aside, "the leap %s (%.0f)" % ["misses who steps aside" if steps_aside else "hits who stays", lost])
 
 
 func _ward() -> void:
