@@ -295,8 +295,8 @@ static func _gild(of: Array) -> void:
 		m.material_override = g
 
 
-## A face that looks like his, on whoever stands in his shape.
-static func put_mask(on: Skeleton3D) -> void:
+## One of the carved faces on whoever stands in his shape; -1: all ten, as he wears them in the fight.
+static func put_mask(on: Skeleton3D, n := 9) -> SliceMasks:
 	var att := BoneAttachment3D.new()
 	att.bone_name = "DEF-head"
 	on.add_child(att)
@@ -304,10 +304,12 @@ static func put_mask(on: Skeleton3D) -> void:
 	att.add_child(up)
 	up.basis = on.get_bone_global_rest(on.find_bone("DEF-head")).basis.orthonormalized().inverse()
 	var m := SliceMasks.new()
-	m.alone = true
-	m.scale = Vector3.ONE * 1.25
+	if n >= 0:
+		m.alone = true
+		m.scale = Vector3.ONE * (1.25 if n == 9 else 1.55)
 	up.add_child(m)
-	m.show_stage(9)
+	m.show_stage(maxi(n, 0))
+	return m
 
 
 ## Nothing he does here is an attack: he stands, he waits, and he looks at his son.

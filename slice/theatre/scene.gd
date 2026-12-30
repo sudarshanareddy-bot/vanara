@@ -16,6 +16,8 @@ extends Node3D
 ##                 grow (to this size), fallen (1 on his back, 0 he rises; the cast says it first, and with "bed" how high he lies)
 ##                 steps: he walks there, his feet keep pace with the ground; soft [secs, secs] to gather speed and to stop (0: he comes in walking); then: the clip he stands in afterwards
 ##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
+##                 shut: his eyes are closed (until false)      falls: true, thing:empty_armour comes apart      in the cast, gilded: true: all gold, with the tenth face; mask: 0..9, one of the guard's faces, -1 all ten
+##                 lines: 9, every: secs   thing:nine_lines wakes      tip: degrees, how a thing lies that nobody holds
 ##                 blend: secs into the clip (a cut: 0)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
 ##   set          a room of its own for the whole scene, not the land: "kings_hall" or "kings_hall:night" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd), or "ravanas_hall:<hour>" (slice/theatre/ravanas_hall.gd)
@@ -195,6 +197,11 @@ func _enter(id: String, c: Dictionary) -> void:
 			fig.set_meta("bow", bow_)
 			fig.armed = not c.get("unarmed", false)
 			bow_.visible = fig.armed
+		if c.get("gilded", false): # the last guard, in Vali's shape
+			SliceTen._gild(fig.meshes)
+			SliceTen.put_mask(fig.skel)
+		if c.has("mask"):
+			SliceTen.put_mask(fig.skel, int(c.mask))
 		if c.has("holds"):
 			var w_ := PolyArms.make(String(c.holds))
 			SliceRakshasa.hold(fig.skel, w_, "R", 1.0)
@@ -602,7 +609,7 @@ func _next() -> void:
 		if n.has("on"):
 			_now[id].on = n.on
 			_now[id].size = n.get("size", 1.0)
-		for k_ in ["in_hands", "in_arms", "worn", "fist", "came", "within"]:
+		for k_ in ["in_hands", "in_arms", "worn", "fist", "came", "within", "shut", "tip"]:
 			if n.has(k_):
 				_now[id][k_] = n[k_]
 	for id in s.get("do", {}):
@@ -640,6 +647,10 @@ func _told(id: String, w: Dictionary) -> void:
 		figs[id].armed = w.armed and d.cast[id].get("bow", false)
 		if figs[id].has_meta("bow"):
 			figs[id].get_meta("bow").visible = w.armed
+	if w.has("lines"): # thing:nine_lines wakes
+		SliceFieldThings.light(figs[id], int(w.lines), float(w.get("every", 0.6)))
+	if w.get("falls", false): # thing:empty_armour comes apart
+		SliceFieldThings.fall(figs[id])
 	if w.has("in_hands") or w.has("in_arms"):
 		_now[id].came = [figs[id].global_transform, 0.0]
 	if w.has("clip"):
@@ -890,9 +901,9 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			l.aim("hand." + side, to, 1.0)
 		if SliceFace.of(f.skel):
 			SliceFace.of(f.skel).mood = float(n.get("mood", 0.0))
+			SliceFace.of(f.skel).shut = n.get("shut", String(n.clip).ends_with("_Sleep"))
 		if f is SliceVanara: # she lies in his arms ("clip" of the one who is carried: Borne)
 			f.bears = figs.get(n.get("bears", ""))
-			SliceFace.of(f.skel).shut = String(n.clip).ends_with("_Sleep")
 		if f is SliceVanara and f.eyes:
 			var e: Variant = n.get("eyes")
 			f.eyes.at = (_where(e) if e is Array else _bone(e, "DEF-head") + Vector3.UP * 0.02 if figs[e] is SliceActor else (figs[e] as Node3D).global_position) if e != null else Vector3.INF
@@ -921,6 +932,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		var long: float = f.skel.get_bone_global_rest(f.skel.find_bone("DEF-hips")).origin.y * f.skel.global_basis.y.length()
 		# on his back, his head at the bearer's left elbow
 		f.global_transform = Transform3D((b_ * Basis(Vector3.UP, -PI / 2) * Basis(Vector3.RIGHT, -PI / 2)).scaled(f.scale), mid_ + b_ * Vector3(-long - 0.12 * up_, 0.10 * up_, -0.04 * up_))
+	if n.has("tip") and n.get("in_hands") == null: # a thing that lies there
+		f.rotation = Vector3(deg_to_rad(float(n.tip)), f.rotation.y, 0)
 	if n.get("worn") != null and n.has("worn"): # it moves with this bone, turned as he is: [id, bone, x, up, z, turn, tip]
 		var w_: Array = n.worn
 		var sk_: Skeleton3D = figs[w_[0]].skel
@@ -974,7 +987,7 @@ func _effect(f: Array) -> void:
 			lv.kick(0.12 * much)
 			lv.audio.play("hit%d" % randi_range(0, 2), -6.0)
 		"shaft": # light out of the sky: [secs, "shaft", place, width, colour]
-			var c: Color = f[4]
+			var c: Color = f[4] if f.size() > 4 and f[4] != null else Color(1.0, 0.86, 0.55)
 			var secs: float = d.shots[_i].secs - f[0]
 			SliceGodFx.daylight(self, at, much, c, secs)
 			_shine(at + Vector3(0, 3.2, 0), c, 4.0, 8.0, secs)

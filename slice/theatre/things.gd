@@ -18,6 +18,8 @@ static var _mats := {}
 
 static func make(kind: String) -> Node3D:
 	var n := Node3D.new()
+	if SliceFieldThings.make(kind, n):
+		return n
 	match kind:
 		"golden_bundle": _bundle(n)
 		"golden_cloth": _cloth(n)
@@ -66,7 +68,6 @@ static func make(kind: String) -> Node3D:
 		"food_bundle": _body(n, [[Vector3(0, -0.02, 0), 0.10, 0.09], [Vector3(0, 0.03, 0), 0.155, 0.14], [Vector3(0, 0.10, 0), 0.14, 0.13], [Vector3(0, 0.155, 0), 0.045, 0.045], [Vector3(0, 0.19, 0), 0.085, 0.07], [Vector3(0, 0.23, 0), 0.03, 0.05]], 10, 0.10, 8, _mat(Color(0.86, 0.72, 0.42), 0.95))
 		"seat_rock": _slab(n, 0.46, 1.05, 0.42, 4)
 		"high_rock": _slab(n, 0.90, 1.5, 1.2, 6)
-		"cord": _turned_on_a_wheel(n, [[-0.012, 0.033], [-0.008, 0.040], [0.008, 0.040], [0.012, 0.033], [-0.012, 0.033]], _mat(Color(0.80, 0.22, 0.12), 0.9), 10)
 		"his_mace": _laid_mace(n)
 		"pack": _pack(n)
 	return n
