@@ -32,6 +32,13 @@
 			"colour": 1.0, "contrast": 1.08, "sight": 0.6, "night": 0.9, "stars": 0.0, "petals": 0.0, "pollen": 0.0, "fireflies": 0.35, "halo": 5.0,
 			"says": "Dark. Keep to the light you carry"
 		},
+		"lightless": {
+			"name": "Where no light ever was", "dome": 1.0, "top": [0.004, 0.005, 0.01], "sun": [0.45, 0.58, 1.0], "power": 0.09, "high": 74, "from": 200,
+			"sky": 0.5, "own": 1.0, "shade": [0.30, 0.38, 0.55], "back": 0.0,
+			"fog": [0.012, 0.016, 0.028], "fog_thick": 0.016, "mist": 0.003, "mist_col": [0.2, 0.26, 0.4],
+			"colour": 1.0, "contrast": 1.08, "sight": 0.45, "night": 1.0, "stars": 0.0, "petals": 0.0, "pollen": 0.0, "fireflies": 0.0, "halo": 0.7,
+			"says": "Nothing can be seen here without a light"
+		},
 		"dark": {
 			"name": "No light at all", "dome": 1.0, "top": [0.004, 0.005, 0.01], "sun": [0.45, 0.58, 1.0], "power": 0.22, "high": 74, "from": 200,
 			"sky": 0.62, "own": 1.0, "shade": [0.30, 0.38, 0.55], "back": 0.0,

@@ -152,3 +152,50 @@ func _small_sun() -> void:
 	await go(6, 9, 3.0) # off the edge
 	await frames(80)
 	check(h.position.y > 5.5, "a careless step costs a moment (%s)" % h.position)
+
+
+# ------------------------------------------------------------------ places written as in tools/levels/rework/kit6.py: u right, v up the picture
+func at(u: float, v: float) -> Vector3:
+	return lv.ground([(v - u) * sqrt(0.5), (v + u) * sqrt(0.5)])
+
+
+func to(u: float, v: float, secs := 8.0, near := 0.6) -> bool:
+	var p := at(u, v)
+	var ok := await go(p.x, p.z, secs, near)
+	if not ok:
+		var q := h.position
+		print("    stuck at u %.1f v %.1f (%.1f high) on the way to %s, %s" % [(q.z - q.x) * sqrt(0.5), (q.z + q.x) * sqrt(0.5), q.y, [u, v], h.mover.state])
+	return ok
+
+
+func put(u: float, v: float) -> void:
+	lv.stand_at(at(u, v))
+	await frames(5)
+
+
+## Waits until something is true, so many seconds at most.
+func until(what: Callable, secs: float) -> bool:
+	for i in int(secs * 60):
+		if what.call():
+			return true
+		await frames(1)
+	return false
+
+
+## What stands where: heights along the way, and pictures from the play camera.
+func _tour() -> void:
+	var sun = extra("small_sun")
+	if sun:
+		sun.give()
+	for k in lv.extras:
+		if k.d.do == "flag" and k.id in ["inside", "sun_up"]:
+			k.finish()
+	lv.weather.show_now(o.get("sky", "lightless"), "clear")
+	var n := 0
+	for s in str(o.at).split(";"):
+		await put(float(s.get_slice(",", 0)), float(s.get_slice(",", 1)))
+		if o.has("alone") or s.get_slice_count(",") > 2 and sun:
+			sun.how = "hand"
+		await frames(50)
+		await snap("t%02d" % n)
+		n += 1

@@ -1,0 +1,1801 @@
+{
+ "about": "Written by tools/levels/rework/rw_c2_25_cave.py; change it there.",
+ "format": 1,
+ "number": 0,
+ "chapter": 6,
+ "kicker": "The Golden Cave",
+ "camps": [],
+ "lamps": [
+  {
+   "id": "rw_mouth",
+   "name": "The Mouth of the Cave",
+   "at": [
+    53.74,
+    -24.04
+   ],
+   "wake": [
+    52.68,
+    -26.52
+   ]
+  },
+  {
+   "id": "rw_eyes",
+   "name": "The Shaft of Eyes",
+   "at": [
+    -14.57,
+    25.88
+   ],
+   "wake": [
+    -14.85,
+    27.58
+   ]
+  },
+  {
+   "id": "rw_stone",
+   "name": "The Hall of the Heavy Stone",
+   "at": [
+    -39.17,
+    13.72
+   ],
+   "wake": [
+    -36.77,
+    14.14
+   ]
+  },
+  {
+   "id": "rw_long",
+   "name": "Before the Long Hall",
+   "at": [
+    26.16,
+    -46.81
+   ],
+   "wake": [
+    24.4,
+    -48.44
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "talk",
+   "id": "t_wet",
+   "title": "",
+   "goal": "Look into the hill",
+   "area": [
+    54.45,
+    -30.41,
+    7
+   ],
+   "entry": [
+    54.45,
+    -30.41
+   ],
+   "main": true,
+   "after": "",
+   "lines": [
+    [
+     "hanuman",
+     "Look at those birds. Their wings are wet.",
+     4
+    ],
+    [
+     "nila",
+     "Then there's water in there. What are we waiting for?",
+     4
+    ],
+    [
+     "hanuman",
+     "For somebody who can see in the dark.",
+     4
+    ],
+    [
+     "angada",
+     "We'll hold hands. I'll go first.",
+     4
+    ],
+    [
+     "jambavan",
+     "I've got you. Go on.",
+     3.5
+    ]
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "s_water",
+   "title": "",
+   "goal": "Offer the last water to the rising sun",
+   "area": [
+    53.03,
+    -31.82,
+    9
+   ],
+   "entry": [
+    53.03,
+    -31.82
+   ],
+   "main": true,
+   "after": "t_wet"
+  },
+  {
+   "type": "solve",
+   "id": "s_over1",
+   "title": "",
+   "goal": "Go down into the dark together",
+   "area": [
+    33.23,
+    -4.95,
+    9
+   ],
+   "entry": [
+    33.23,
+    -4.95
+   ],
+   "main": true,
+   "after": "s_water"
+  },
+  {
+   "type": "solve",
+   "id": "s_over2",
+   "title": "",
+   "goal": "Bring everybody across",
+   "area": [
+    7.07,
+    12.73,
+    14
+   ],
+   "entry": [
+    7.07,
+    12.73
+   ],
+   "main": true,
+   "after": "s_over1"
+  },
+  {
+   "type": "solve",
+   "id": "s_up",
+   "title": "",
+   "goal": "Find a way on for the others",
+   "area": [
+    -16.26,
+    33.23,
+    9
+   ],
+   "entry": [
+    -16.26,
+    33.23
+   ],
+   "main": true,
+   "after": "s_over2"
+  },
+  {
+   "type": "talk",
+   "id": "t_who",
+   "title": "",
+   "goal": "Go on down",
+   "area": [
+    -36.06,
+    36.06,
+    16
+   ],
+   "entry": [
+    -36.06,
+    36.06
+   ],
+   "main": true,
+   "after": "s_up",
+   "lines": [
+    [
+     "angada",
+     "It was you who brought Rama to my uncle.",
+     4
+    ],
+    [
+     "hanuman",
+     "Yes. I carried him up the hill, and Lakshmana too.",
+     4.5
+    ],
+    [
+     "angada",
+     "If you hadn't, my father would be alive.",
+     4
+    ],
+    [
+     "hanuman",
+     "Yes.",
+     5
+    ],
+    [
+     "angada",
+     "Is that all you've got to say?",
+     4
+    ],
+    [
+     "hanuman",
+     "I had been sent to find out whether they were enemies.",
+     4.5
+    ],
+    [
+     "hanuman",
+     "I met two men who had walked through half the land, looking for a woman.",
+     6.5
+    ],
+    [
+     "hanuman",
+     "They were tired to death, and they still spoke politely to a stranger. I thought: whatever I was born for, it is this.",
+     7
+    ],
+    [
+     "angada",
+     "How could you know that? You'd only just met him.",
+     4.5
+    ],
+    [
+     "hanuman",
+     "I have asked myself that. I do not think that I decided it. I only knew.",
+     6
+    ]
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "s_over4",
+   "title": "",
+   "goal": "Bring everybody through the stone gate",
+   "area": [
+    -26.87,
+    7.07,
+    14
+   ],
+   "entry": [
+    -26.87,
+    7.07
+   ],
+   "main": true,
+   "after": "s_up"
+  },
+  {
+   "type": "solve",
+   "id": "s_over5",
+   "title": "",
+   "goal": "Bring everybody across",
+   "area": [
+    -3.54,
+    -21.92,
+    18
+   ],
+   "entry": [
+    -3.54,
+    -21.92
+   ],
+   "main": true,
+   "after": "s_over4",
+   "guards": [
+    {
+     "kind": "ghoul",
+     "at": [
+      -2.12,
+      -19.09
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      -4.95,
+      -24.75
+     ]
+    }
+   ]
+  },
+  {
+   "type": "fight",
+   "id": "hall",
+   "title": "The Long Hall",
+   "goal": "Clear the long hall",
+   "area": [
+    33.23,
+    -58.69,
+    14
+   ],
+   "entry": [
+    23.69,
+    -49.14
+   ],
+   "main": true,
+   "after": "s_over5",
+   "guards": [
+    {
+     "kind": "ghoul",
+     "at": [
+      33.23,
+      -51.62
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      26.16,
+      -58.69
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      33.94,
+      -59.4
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      41.01,
+      -57.98
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      32.53,
+      -66.47
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      41.72,
+      -64.35
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      38.89,
+      -68.59
+     ]
+    }
+   ]
+  },
+  {
+   "type": "reach",
+   "id": "gold",
+   "title": "",
+   "goal": "Go towards the golden light",
+   "area": [
+    50.91,
+    -76.37,
+    3.4
+   ],
+   "entry": [
+    43.13,
+    -68.59
+   ],
+   "main": true,
+   "after": "hall"
+  }
+ ],
+ "id": "rw_c2_25_cave",
+ "name": "The Lightless Cave",
+ "intro": "They are dying of thirst again. A bird flew out of the hill this morning, and its wings were wet.",
+ "goal": "Find water in the dark",
+ "source": "Valmiki's Ramayana, Kishkindha Kanda 50; Surya's gift and the wall of hands are ours",
+ "seed": 125,
+ "realm": "cave",
+ "start": [
+  56.57,
+  -33.94
+ ],
+ "land": {
+  "middle": [
+   7,
+   -13
+  ],
+  "half": [
+   78,
+   86
+  ]
+ },
+ "trail": [
+  [
+   54.45,
+   -30.41,
+   46.67,
+   -18.38,
+   3
+  ],
+  [
+   46.67,
+   -18.38,
+   26.87,
+   1.41,
+   5
+  ],
+  [
+   26.87,
+   1.41,
+   -12.02,
+   30.41,
+   5
+  ],
+  [
+   -12.02,
+   30.41,
+   -23.33,
+   38.89,
+   6
+  ],
+  [
+   -23.33,
+   38.89,
+   -36.06,
+   37.48,
+   3
+  ],
+  [
+   -36.06,
+   37.48,
+   -36.77,
+   16.97,
+   3
+  ],
+  [
+   -36.77,
+   16.97,
+   -18.38,
+   -1.41,
+   7
+  ],
+  [
+   -18.38,
+   -1.41,
+   8.49,
+   -33.94,
+   6
+  ],
+  [
+   8.49,
+   -33.94,
+   22.63,
+   -48.08,
+   3
+  ],
+  [
+   22.63,
+   -48.08,
+   43.84,
+   -69.3,
+   8
+  ],
+  [
+   43.84,
+   -69.3,
+   53.03,
+   -78.49,
+   3
+  ]
+ ],
+ "sky": {
+  "time": "before_dawn",
+  "weather": "clear",
+  "changes": [
+   {
+    "after": "sun_up",
+    "time": "sunrise"
+   },
+   {
+    "after": "s_over1",
+    "time": "lightless"
+   },
+   {
+    "after": "inside",
+    "time": "lightless"
+   }
+  ]
+ },
+ "grown": {
+  "surya": 1
+ },
+ "extras": [
+  {
+   "do": "halls",
+   "id": "halls",
+   "rooms": [
+    [
+     54.45,
+     -30.41,
+     10,
+     9,
+     -135.0,
+     40
+    ],
+    [
+     33.23,
+     -4.95,
+     11,
+     8,
+     -135.0,
+     37
+    ],
+    [
+     7.07,
+     12.73,
+     14,
+     9,
+     -135.0,
+     33
+    ],
+    [
+     -16.26,
+     33.23,
+     9.5,
+     10,
+     -135.0,
+     30
+    ],
+    [
+     -7.35,
+     44.97,
+     5.0,
+     3.6,
+     -135.0,
+     37
+    ],
+    [
+     -27.58,
+     7.78,
+     13.5,
+     10,
+     -135.0,
+     18
+    ],
+    [
+     -25.17,
+     21.5,
+     4.2,
+     2.6,
+     -135.0,
+     18
+    ],
+    [
+     -3.54,
+     -21.92,
+     17,
+     9,
+     -135.0,
+     14
+    ],
+    [
+     33.23,
+     -58.69,
+     16,
+     10.5,
+     -135.0,
+     8
+    ]
+   ],
+   "ways": [
+    [
+     [
+      50.2,
+      -21.92,
+      40,
+      3
+     ],
+     [
+      46.67,
+      -18.38,
+      40,
+      2.8
+     ],
+     [
+      40.31,
+      -12.02,
+      37,
+      3.2
+     ]
+    ],
+    [
+     [
+      26.87,
+      1.41,
+      37,
+      2.6
+     ],
+     [
+      16.97,
+      4.24,
+      33,
+      3
+     ]
+    ],
+    [
+     [
+      -2.12,
+      21.92,
+      33,
+      3
+     ],
+     [
+      -4.95,
+      24.75,
+      32,
+      2.6
+     ],
+     [
+      -9.9,
+      28.28,
+      30,
+      3
+     ]
+    ],
+    [
+     [
+      -23.33,
+      38.89,
+      30,
+      3
+     ],
+     [
+      -28.99,
+      41.72,
+      29,
+      2.6
+     ],
+     [
+      -36.06,
+      37.48,
+      26.5,
+      2.6
+     ],
+     [
+      -40.31,
+      30.41,
+      23,
+      2.6
+     ],
+     [
+      -40.31,
+      21.92,
+      19.5,
+      2.6
+     ],
+     [
+      -36.77,
+      16.97,
+      18,
+      3
+     ]
+    ],
+    [
+     [
+      -19.09,
+      -0.71,
+      18,
+      2.8
+     ],
+     [
+      -15.56,
+      -7.07,
+      15.5,
+      3
+     ],
+     [
+      -12.73,
+      -11.31,
+      14,
+      3.4
+     ]
+    ],
+    [
+     [
+      7.78,
+      -33.23,
+      14,
+      2.6
+     ],
+     [
+      12.02,
+      -37.48,
+      13.2,
+      1.9
+     ],
+     [
+      19.8,
+      -45.25,
+      9,
+      1.9
+     ],
+     [
+      22.63,
+      -48.08,
+      8,
+      3
+     ]
+    ],
+    [
+     [
+      43.84,
+      -69.3,
+      8,
+      3.2
+     ],
+     [
+      48.08,
+      -73.54,
+      7,
+      3
+     ],
+     [
+      53.03,
+      -78.49,
+      6,
+      3.4
+     ]
+    ]
+   ],
+   "pits": [
+    [
+     49.14,
+     -35.71,
+     14,
+     3.5,
+     -135.0,
+     24
+    ],
+    [
+     32.53,
+     -4.24,
+     3.4,
+     13,
+     -135.0,
+     22
+    ],
+    [
+     7.07,
+     12.73,
+     6.6,
+     14,
+     -135.0,
+     17
+    ],
+    [
+     -10.47,
+     -14.99,
+     6.0,
+     15,
+     -135.0,
+     -2
+    ],
+    [
+     3.39,
+     -28.85,
+     6.0,
+     15,
+     -135.0,
+     -2
+    ]
+   ],
+   "wall": 15
+  },
+  {
+   "do": "small_sun",
+   "id": "sun",
+   "rows": [
+    {
+     "from": [
+      34.15,
+      -5.87
+     ],
+     "to": [
+      30.9,
+      -2.62
+     ],
+     "high": 37.0,
+     "deep": 14,
+     "gap": 2.3
+    },
+    {
+     "from": [
+      10.61,
+      9.19
+     ],
+     "to": [
+      3.54,
+      16.26
+     ],
+     "high": 33.0,
+     "deep": 15,
+     "gap": 2.5
+    },
+    {
+     "from": [
+      -13.65,
+      -11.81
+     ],
+     "to": [
+      -7.28,
+      -18.17
+     ],
+     "high": 14.0,
+     "deep": 15,
+     "gap": 2.25
+    },
+    {
+     "from": [
+      0.21,
+      -25.67
+     ],
+     "to": [
+      6.58,
+      -32.03
+     ],
+     "high": 14.0,
+     "deep": 15,
+     "gap": 2.25
+    }
+   ]
+  },
+  {
+   "do": "last_water",
+   "id": "water",
+   "at": [
+    53.03,
+    -31.82
+   ],
+   "after": [
+    "done:t_wet"
+   ],
+   "yaw": 45.0,
+   "opens": [
+    "s_water"
+   ],
+   "r": 5
+  },
+  {
+   "do": "flag",
+   "id": "sun_up"
+  },
+  {
+   "do": "flag",
+   "id": "inside",
+   "near": [
+    44.55,
+    -16.26,
+    4.5
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "over1",
+   "opens": [
+    "s_over1"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "over2",
+   "opens": [
+    "s_over2"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "up_there",
+   "when": [
+    "piece:chain"
+   ],
+   "opens": [
+    "s_up"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "stone_down"
+  },
+  {
+   "do": "flag",
+   "id": "over4",
+   "opens": [
+    "s_over4"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "over5",
+   "opens": [
+    "s_over5"
+   ]
+  },
+  {
+   "do": "temple_door",
+   "id": "d2",
+   "at": [
+    -3.11,
+    22.91
+   ],
+   "yaw": -45.0,
+   "push": "over2"
+  },
+  {
+   "do": "temple_door",
+   "id": "d3",
+   "at": [
+    -23.62,
+    39.17
+   ],
+   "yaw": -45.0,
+   "when": [
+    "extra:up_there"
+   ]
+  },
+  {
+   "do": "temple_door",
+   "id": "d4",
+   "at": [
+    -18.24,
+    -1.56
+   ],
+   "yaw": 135.0,
+   "when": [
+    "extra:stone_down"
+   ],
+   "falls": true,
+   "keep": "over4",
+   "wide": 3.6,
+   "gold": 0.7
+  },
+  {
+   "do": "dark_ones",
+   "id": "dark",
+   "walls": [
+    {
+     "id": "eyes",
+     "at": [
+      -11.17,
+      41.15
+     ],
+     "yaw": 225.0,
+     "low": 0,
+     "high": 9.2,
+     "zone": [
+      -16.26,
+      33.23,
+      12.5
+     ]
+    }
+   ],
+   "lures": [
+    {
+     "id": "heavy",
+     "at": [
+      -31.11,
+      7.07
+     ],
+     "zone": [
+      -26.87,
+      7.07,
+      13
+     ],
+     "plate": [
+      -22.63,
+      2.83,
+      2.7
+     ],
+     "opens": "stone_down"
+    }
+   ]
+  },
+  {
+   "do": "party",
+   "id": "party",
+   "when": [
+    "extra:water"
+   ],
+   "way": [
+    [
+     59.4,
+     -33.94
+    ],
+    [
+     55.86,
+     -28.99
+    ],
+    [
+     50.91,
+     -22.63
+    ],
+    [
+     46.67,
+     -18.38
+    ],
+    [
+     40.31,
+     -12.02
+    ],
+    [
+     35.5,
+     -7.21
+    ],
+    {
+     "row": 0,
+     "says": [
+      "nila",
+      "I'm not stepping on that until I can see where it ends."
+     ]
+    },
+    [
+     29.56,
+     -1.27
+    ],
+    [
+     28.71,
+     -0.42
+    ],
+    {
+     "flag": "over1"
+    },
+    [
+     26.87,
+     1.41
+    ],
+    [
+     16.97,
+     4.24
+    ],
+    [
+     14.14,
+     5.66
+    ],
+    [
+     12.3,
+     7.5
+    ],
+    {
+     "row": 1,
+     "says": [
+      "jambavan",
+      "It is dark at the far end, Angada. We can't all fit under your arm."
+     ]
+    },
+    [
+     1.84,
+     17.96
+    ],
+    [
+     0.99,
+     18.81
+    ],
+    {
+     "flag": "over2"
+    },
+    [
+     -1.41,
+     21.21
+    ],
+    {
+     "stop": "d2"
+    },
+    [
+     -4.24,
+     24.04
+    ],
+    [
+     -9.9,
+     28.28
+    ],
+    [
+     -14.14,
+     29.7
+    ],
+    [
+     -21.21,
+     36.77
+    ],
+    {
+     "stop": "d3"
+    },
+    [
+     -24.75,
+     40.31
+    ],
+    [
+     -28.99,
+     41.72
+    ],
+    [
+     -36.06,
+     37.48
+    ],
+    [
+     -40.31,
+     30.41
+    ],
+    [
+     -40.31,
+     21.92
+    ],
+    [
+     -36.77,
+     16.97
+    ],
+    [
+     -33.23,
+     13.44
+    ],
+    [
+     -27.58,
+     10.61
+    ],
+    [
+     -25.74,
+     5.94
+    ],
+    {
+     "stop": "stone_down",
+     "through": "d4"
+    },
+    [
+     -20.51,
+     0.71
+    ],
+    [
+     -17.54,
+     -3.39
+    ],
+    [
+     -16.76,
+     -4.88
+    ],
+    {
+     "flag": "over4"
+    },
+    [
+     -15.13,
+     -8.06
+    ],
+    [
+     -15.27,
+     -10.18
+    ],
+    {
+     "row": 2
+    },
+    [
+     -5.66,
+     -19.8
+    ],
+    [
+     -1.41,
+     -24.04
+    ],
+    {
+     "row": 3
+    },
+    [
+     8.2,
+     -33.66
+    ],
+    [
+     9.19,
+     -34.65
+    ],
+    {
+     "flag": "over5"
+    },
+    [
+     12.02,
+     -37.48
+    ],
+    [
+     19.8,
+     -45.25
+    ],
+    [
+     22.63,
+     -48.08
+    ],
+    [
+     24.75,
+     -50.2
+    ],
+    {
+     "stop": "hall_free"
+    },
+    [
+     43.84,
+     -69.3
+    ],
+    [
+     50.91,
+     -76.37
+    ]
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "hall_free",
+   "when": [
+    "done:hall"
+   ]
+  },
+  {
+   "do": "ornaments",
+   "id": "deco",
+   "items": [
+    {
+     "k": "kerb",
+     "at": [
+      58.91,
+      -40.09
+     ],
+     "to": [
+      44.77,
+      -25.94
+     ],
+     "high": 0.18
+    },
+    {
+     "k": "arch",
+     "at": [
+      48.51,
+      -20.22
+     ],
+     "turn": -45.0,
+     "wide": 4.2,
+     "tall": 4.4
+    },
+    {
+     "k": "bowl",
+     "at": [
+      53.46,
+      -18.67
+     ],
+     "turn": 0,
+     "big": 0.75
+    },
+    {
+     "k": "bowl",
+     "at": [
+      47.09,
+      -25.03
+     ],
+     "turn": 0,
+     "big": 0.75
+    },
+    {
+     "k": "spires",
+     "at": [
+      64.35,
+      -31.82
+     ],
+     "turn": 225.0,
+     "many": 6,
+     "tall": 3.2,
+     "r": 1.8
+    },
+    {
+     "k": "kerb",
+     "at": [
+      29.49,
+      -12.52
+     ],
+     "to": [
+      40.81,
+      -1.21
+     ],
+     "high": 0.16
+    },
+    {
+     "k": "kerb",
+     "at": [
+      24.25,
+      -7.28
+     ],
+     "to": [
+      35.56,
+      4.04
+     ],
+     "high": 0.16
+    },
+    {
+     "k": "spires",
+     "at": [
+      42.43,
+      -5.66
+     ],
+     "turn": 225.0,
+     "many": 5,
+     "tall": 3.6,
+     "r": 1.6
+    },
+    {
+     "k": "spires",
+     "at": [
+      23.05,
+      -3.82
+     ],
+     "turn": 225.0,
+     "many": 5,
+     "tall": 2.6,
+     "r": 1.4
+    },
+    {
+     "k": "pillar",
+     "at": [
+      39.03,
+      -4.24
+     ],
+     "turn": 225.0,
+     "tall": 6.2
+    },
+    {
+     "k": "pillar",
+     "at": [
+      32.53,
+      2.26
+     ],
+     "turn": 225.0,
+     "tall": 6.2
+    },
+    {
+     "k": "pillar",
+     "at": [
+      26.02,
+      -4.24
+     ],
+     "turn": 225.0,
+     "tall": 6.2
+    },
+    {
+     "k": "kerb",
+     "at": [
+      5.59,
+      1.48
+     ],
+     "to": [
+      18.32,
+      14.21
+     ],
+     "high": 0.16
+    },
+    {
+     "k": "kerb",
+     "at": [
+      -4.18,
+      11.25
+     ],
+     "to": [
+      8.55,
+      23.98
+     ],
+     "high": 0.16
+    },
+    {
+     "k": "pillar",
+     "at": [
+      16.55,
+      10.32
+     ],
+     "turn": 225.0,
+     "tall": 6.6
+    },
+    {
+     "k": "pillar",
+     "at": [
+      4.67,
+      22.2
+     ],
+     "turn": 225.0,
+     "tall": 6.6
+    },
+    {
+     "k": "pillar",
+     "at": [
+      -2.4,
+      15.13
+     ],
+     "turn": 225.0,
+     "tall": 6.6
+    },
+    {
+     "k": "spires",
+     "at": [
+      10.61,
+      0.71
+     ],
+     "turn": 225.0,
+     "many": 4,
+     "tall": 2.2,
+     "r": 1.3
+    },
+    {
+     "k": "spires",
+     "at": [
+      3.89,
+      25.1
+     ],
+     "turn": 225.0,
+     "many": 5,
+     "tall": 3.4,
+     "r": 1.5
+    },
+    {
+     "k": "spires",
+     "at": [
+      -6.01,
+      33.59
+     ],
+     "turn": 225.0,
+     "many": 5,
+     "tall": 4.2,
+     "r": 1.5
+    },
+    {
+     "k": "spires",
+     "at": [
+      -26.45,
+      32.39
+     ],
+     "turn": 225.0,
+     "many": 5,
+     "tall": 2.4,
+     "r": 1.6
+    },
+    {
+     "k": "pillar",
+     "at": [
+      -7.35,
+      37.05
+     ],
+     "turn": 225.0,
+     "tall": 7.2
+    },
+    {
+     "k": "pillar",
+     "at": [
+      -15.27,
+      44.97
+     ],
+     "turn": 225.0,
+     "tall": 7.2
+    },
+    {
+     "k": "figure",
+     "at": [
+      -8.77,
+      48.65
+     ],
+     "turn": 225.0,
+     "who": "jambavan",
+     "clip": "Idle",
+     "big": 1.35,
+     "bronze": false
+    },
+    {
+     "k": "kerb",
+     "at": [
+      -6.58,
+      38.67
+     ],
+     "to": [
+      -13.65,
+      45.74
+     ],
+     "high": 0.2
+    },
+    {
+     "k": "hands",
+     "at": [
+      -23.76,
+      22.91
+     ],
+     "turn": 225.0,
+     "size": [
+      7.6,
+      2.8
+     ]
+    },
+    {
+     "k": "lotus_floor",
+     "at": [
+      -22.63,
+      2.83
+     ],
+     "turn": 0,
+     "r": 2.7
+    },
+    {
+     "k": "spires",
+     "at": [
+      -40.31,
+      10.61
+     ],
+     "turn": 225.0,
+     "many": 5,
+     "tall": 2.4,
+     "r": 1.6
+    },
+    {
+     "k": "spires",
+     "at": [
+      -20.22,
+      12.3
+     ],
+     "turn": 225.0,
+     "many": 6,
+     "tall": 3.8,
+     "r": 1.5
+    },
+    {
+     "k": "pillar",
+     "at": [
+      -16.69,
+      3.96
+     ],
+     "turn": 225.0,
+     "tall": 6.4
+    },
+    {
+     "k": "pillar",
+     "at": [
+      -23.76,
+      -3.11
+     ],
+     "turn": 225.0,
+     "tall": 6.4
+    },
+    {
+     "k": "pillar",
+     "at": [
+      -20.93,
+      9.62
+     ],
+     "turn": 225.0,
+     "tall": 6.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      -12.37,
+      -25.82
+     ],
+     "to": [
+      0.36,
+      -13.09
+     ],
+     "high": 0.16
+    },
+    {
+     "k": "kerb",
+     "at": [
+      -21.29,
+      -16.89
+     ],
+     "to": [
+      -8.56,
+      -4.16
+     ],
+     "high": 0.16
+    },
+    {
+     "k": "kerb",
+     "at": [
+      1.49,
+      -39.68
+     ],
+     "to": [
+      14.22,
+      -26.95
+     ],
+     "high": 0.16
+    },
+    {
+     "k": "kerb",
+     "at": [
+      -7.43,
+      -30.75
+     ],
+     "to": [
+      5.3,
+      -18.02
+     ],
+     "high": 0.16
+    },
+    {
+     "k": "pillar",
+     "at": [
+      -12.02,
+      -5.8
+     ],
+     "turn": 225.0,
+     "tall": 6.4
+    },
+    {
+     "k": "pillar",
+     "at": [
+      -0.71,
+      -15.41
+     ],
+     "turn": 225.0,
+     "tall": 6.4
+    },
+    {
+     "k": "pillar",
+     "at": [
+      2.97,
+      -19.09
+     ],
+     "turn": 225.0,
+     "tall": 6.4
+    },
+    {
+     "k": "spires",
+     "at": [
+      -8.2,
+      -26.59
+     ],
+     "turn": 225.0,
+     "many": 5,
+     "tall": 2.0,
+     "r": 1.3
+    },
+    {
+     "k": "pillar",
+     "at": [
+      30.69,
+      -44.26
+     ],
+     "turn": 225.0,
+     "tall": 7.0,
+     "thick": 0.62
+    },
+    {
+     "k": "pillar",
+     "at": [
+      36.35,
+      -49.92
+     ],
+     "turn": 225.0,
+     "tall": 7.0,
+     "thick": 0.62
+    },
+    {
+     "k": "pillar",
+     "at": [
+      42.0,
+      -55.58
+     ],
+     "turn": 225.0,
+     "tall": 7.0,
+     "thick": 0.62
+    },
+    {
+     "k": "pillar",
+     "at": [
+      47.66,
+      -61.24
+     ],
+     "turn": 225.0,
+     "tall": 7.0,
+     "thick": 0.62
+    },
+    {
+     "k": "panel",
+     "at": [
+      34.79,
+      -45.82
+     ],
+     "turn": 225.0,
+     "size": [
+      5.4,
+      4.6,
+      0.7
+     ],
+     "carve": "sun"
+    },
+    {
+     "k": "panel",
+     "at": [
+      46.1,
+      -57.13
+     ],
+     "turn": 225.0,
+     "size": [
+      5.4,
+      4.6,
+      0.7
+     ],
+     "carve": "sun"
+    },
+    {
+     "k": "bowl",
+     "at": [
+      19.45,
+      -56.21
+     ],
+     "turn": 0,
+     "big": 0.8
+    },
+    {
+     "k": "spires",
+     "at": [
+      27.58,
+      -65.76
+     ],
+     "turn": 225.0,
+     "many": 5,
+     "tall": 1.8,
+     "r": 1.6
+    },
+    {
+     "k": "lotus_floor",
+     "at": [
+      33.23,
+      -58.69
+     ],
+     "turn": 0,
+     "r": 3.4
+    },
+    {
+     "k": "arch",
+     "at": [
+      45.54,
+      -70.99
+     ],
+     "turn": 135.0,
+     "wide": 4.4,
+     "tall": 4.8,
+     "gold": 1.0,
+     "real": 1.0
+    }
+   ],
+   "gold": 0.28,
+   "tint": [
+    0.5,
+    0.45,
+    0.4
+   ],
+   "worms": 150
+  }
+ ],
+ "pieces": [
+  {
+   "kind": "lever",
+   "id": "chain",
+   "at": [
+    -5.37,
+    43.56
+   ],
+   "yaw": 225.0,
+   "stay": 0
+  }
+ ],
+ "views": [
+  {
+   "look": "behind",
+   "at": [
+    14.85,
+    -40.31
+   ],
+   "half": [
+    9,
+    5
+   ],
+   "yaw": 135.0,
+   "shows": 15
+  }
+ ],
+ "ending": {
+  "title": "A GOLDEN LIGHT",
+  "text": "It is not the sun. It comes from trees.",
+  "page": "A Golden Light",
+  "kicker": "The Lightless Cave",
+  "says": "It is not the sun. It comes from trees."
+ },
+ "places": [
+  {
+   "id": "start",
+   "name": "Before the cave",
+   "what": "Before sunrise, with one mouthful of water left."
+  }
+ ]
+}

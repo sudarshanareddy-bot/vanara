@@ -167,7 +167,7 @@ func _hunt(b: Dictionary, dt: float) -> void:
 	var to: Vector3 = b.home
 	if _near(b) and b.rest <= 0.0:
 		to = lv.hero.position
-	var way := (to - b.at) * Vector3(1, 0, 1)
+	var way: Vector3 = (to - b.at) * Vector3(1, 0, 1)
 	var halls := other("halls")
 	if way.length() > (1.6 if to != b.home else 0.3):
 		var p: Vector3 = b.at + way.normalized() * minf(RUN * dt, way.length())

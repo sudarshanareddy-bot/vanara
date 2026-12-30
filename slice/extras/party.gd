@@ -141,7 +141,7 @@ func tick(dt: float) -> void:
 					var next := row.filter(func(l): return Vector2(on.x - l.position.x, on.z - l.position.z).length() < 1.7)
 					if not next.is_empty() and not next.any(func(l): return l.bears()):
 						goal = f.s
-			elif b.has("stop") and not lv.story.holds(["extra:" + b.stop]):
+			elif b.has("stop") and not lv.story.holds(["extra:" + b.stop]) and not (b.has("through") and lv.story.holds(["extra:" + b.through])):
 				goal = minf(goal, b.from - i * APART * 0.8)
 				if i == 0 and f.s > b.from - 0.4:
 					waits = "stop"

@@ -4,11 +4,13 @@ extends SliceExtra
 
 
 func first() -> Dictionary:
-	return {"when": []}
+	return {"when": [], "near": []}
 
 
 func tick(_dt: float) -> void:
 	if not on and not d.when.is_empty() and lv.story.holds(d.when):
+		finish()
+	if not on and not d.near.is_empty() and Vector2(lv.hero.position.x - d.near[0], lv.hero.position.z - d.near[1]).length() < d.near[2]:
 		finish()
 
 

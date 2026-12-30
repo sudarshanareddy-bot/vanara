@@ -10,7 +10,7 @@ var _k := 0.0
 
 
 func first() -> Dictionary:
-	return {"yaw": 0.0, "wide": 3.4, "tall": 4.4, "when": [], "push": "", "falls": false, "gold": 0.55}
+	return {"yaw": 0.0, "wide": 3.4, "tall": 4.4, "when": [], "push": "", "falls": false, "keep": "", "gold": 0.55}
 
 
 func begin() -> void:
@@ -42,6 +42,12 @@ func begin() -> void:
 func _may() -> bool:
 	if d.push != "":
 		return lv.story.holds(["extra:" + d.push]) and lv.hero.position.distance_to(global_position) < 7.0
+	if d.keep != "" and not lv.story.holds(["extra:" + d.keep]): # never between him and his people: they hold it up till the last is through
+		var party := other("party")
+		if party:
+			var here: float = party.along(global_position)
+			if party.along(lv.hero.position) > here + 0.8 or party.folk[0].s > here - 3.0 and party.last() < here + 1.6:
+				return true
 	return lv.story.holds(d.when)
 
 
