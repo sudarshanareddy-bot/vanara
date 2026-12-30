@@ -13,6 +13,8 @@ L.d["scatter_hills"] = False
 L.d["country"] = {"hills": 0.3, "places": []}
 L.d["town"] = True
 L.d["land_look"] = {"paved": 1.0, "slab": [0.80, 0.74, 0.66]}
+L.d["plants"] = [{"mix": "clear", "way": [[-26, 30], [26, 30]], "wide": 38}, {"mix": "clear", "way": [[-26, 90], [26, 90]], "wide": 38}, {"mix": "clear", "way": [[0, 150], [100, 150]], "wide": 45},
+                 {"mix": "clear", "way": [[30, 225], [115, 225]], "wide": 45}, {"mix": "clear", "way": [[80, -78], [80, -22]], "wide": 24}]
 L.d["mounts"] = [{"at": [0, -64], "wide": 34, "high": 12, "flat": 13, "step": 0, "rough": 0.5}]
 L.d["climbs"] = [{"way": [[0, -52, 12, 3], [0, -44, 9, 3], [0, -34, 4, 3.4], [0, -24, 0, 4]], "bank": 2.5}]
 L.d["start"] = [0, -64]
