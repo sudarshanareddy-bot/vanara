@@ -6,7 +6,7 @@ extends SliceExtra
 ## glare of the golden gate, caught by shields; the low sun, handed on from shield to shield.
 ##   "bastions": [{"id": of an extra "flag" that ends its step, "at": [x, z], "after": facts, "light": "clouds" | "gate" | "low", "sun": degrees it shines from}]
 ##   "shields":  [{"id", "at": [x, z], "of": bastion, "aims": [bastion or shield id or [x, z], ...], "first": index}]: a blow turns one to its next aim
-##   "spots":    [shield ids]: the glare of the gate rests on each in turn, "each": seconds
+##   "spots":    [shield ids or [x, z]]: the glare of the gate rests on each in turn, "each": seconds
 ##   "covers":   [[x, z, degrees], ...]: fallen pieces of wall, whoever stands behind one is not seen
 ##   "gate": z of the hinge of the great bridge, "bank": z where it comes to lie, "moat": [z0, z1], "falls": facts that let it down
 ##   "laghu": [x, up, z] his cloths
@@ -93,6 +93,15 @@ func _fort(b: Dictionary) -> void:
 		var a := TAU * i / 8.0
 		var g := SliceCarver.new()
 		g.box(Vector3(0, 0, 0), Vector3(2.0, 0.85, 0.45), "diamonds", false, true)
+		# a carved panel between two slim pillars on every side
+		var pn := SliceCarver.new()
+		pn.box(Vector3(0, 0.9, 0), Vector3(2.7, 2.6, 0.22), "figures", false, true)
+		pn.box(Vector3(0, 3.55, 0), Vector3(3.9, 0.34, 0.3), "vine", false, true, true)
+		pn.box(Vector3(0, 4.15, 0), Vector3(2.7, 1.3, 0.2), "jali", false, true)
+		for q in [-1.65, 1.65]:
+			SliceOrnate.pillar(pn, Vector3(q, 0.6, 0.02), 5.1, 0.16, 1.0)
+		var pm := _made(pn, _stone, at + Vector3(sin(a) * (APO + 0.04), 0, cos(a) * (APO + 0.04)))
+		pm.rotation.y = a
 		var m := _made(g, _stone, at + Vector3(sin(a) * (APO - 0.3), TOP - 0.05, cos(a) * (APO - 0.3)))
 		m.rotation.y = a
 		lv.world.add_box(Vector2(m.position.x, m.position.z), Vector2(1.0, 0.22), a, at.y + TOP - 0.1, at.y + TOP + 0.8)
@@ -305,8 +314,12 @@ func _shine(f: Dictionary) -> bool:
 			_beam(face + Vector3(sin(a) * 60.0, 34.0, cos(a) * 60.0), face, 3.4, 0.26)
 			return true
 		"gate":
-			var on_: Dictionary = shields[d.spots[int(_clock / d.each) % d.spots.size()]]
+			var spot: Variant = d.spots[int(_clock / d.each) % d.spots.size()]
 			var disc := Vector3(0, 17.5, d.gate + 1.0)
+			if spot is Array: # here it only lies on the grass
+				_beam(disc, lv.ground(spot), 1.1, 0.34)
+				return false
+			var on_: Dictionary = shields[spot]
 			_beam(disc, on_.at, 1.1, 0.34)
 			return _hand_on(on_, f, 0)
 		"low":
@@ -549,10 +562,10 @@ func robot(w: Object, m: SliceTask) -> bool:
 			await w.t._frames(45)
 	var foot: Vector3 = f.at + Vector3(0, 0, -APO - 1.0)
 	for tries in 8:
-		while f.blind > 0.0 and lv.is_inside_tree(): # the beginning of the light, not its end
-			await w.t._frames(10)
-			if f.d.light == "low":
+		for i in 200: # the beginning of the light, not its end
+			if f.blind <= 0.0 or f.d.light == "low":
 				break
+			await w.t._frames(10)
 		for i in 1200:
 			if f.blind > 0.0:
 				break

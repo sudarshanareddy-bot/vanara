@@ -73,7 +73,8 @@
 		"armlets",
 		"kingangada",
 		"sushena",
-		"chyavana"
+		"chyavana",
+		"fourgates"
 	],
 	"cards": {
 		"vanaras": {
@@ -659,6 +660,14 @@
 			"picture": "kishkindha",
 			"view": [0.5, 0.5, 0.6],
 			"text": "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same."
+		},
+		"fourgates": {
+			"title": "The Serpent Arrows",
+			"tag": "Valmiki's Ramayana",
+			"where": "Yuddha Kanda 44 to 49",
+			"picture": "angada",
+			"view": [0.5, 0.5, 0.6],
+			"text": "Angada destroys Indrajit's chariot, and Indrajit makes himself invisible and binds Rama and Lakshmana with arrows that are serpents. Sita is flown over the field in the chariot Pushpaka. Trijata sees that the brothers are alive: the chariot would not carry a widow, and she has never told a lie.\n\nLaghu's cloths, the healer in the cellar and Angada's watch are our own."
 		}
 	}
 }

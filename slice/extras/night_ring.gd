@@ -216,7 +216,13 @@ func _crawl(s: Dictionary, dt: float) -> void:
 	var stop: float = d.r + 4.0
 	var r: float = s.r
 	var a: float = s.a
-	if r > stop:
+	if _t > float(d.rounds[_round].secs): # the hour is over: they go back into the dark
+		r += 5.0 * dt
+		if r > FAR:
+			snakes.erase(s)
+			s.node.queue_free()
+			return
+	elif r > stop:
 		r -= 3.6 * dt
 	elif _fire_at(a).left > 0.12 and r > d.r - 0.5: # it burns: along the edge of the light to the lowest one
 		var low: Dictionary = fires[0]

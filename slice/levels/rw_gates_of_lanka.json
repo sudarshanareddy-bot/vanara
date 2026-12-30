@@ -1049,13 +1049,12 @@
 	"country": {"hills": 0.1, "places": []},
 	"town": true,
 	"mix": false,
-	"land_look": {"grass": 0.8, "low_a": [0.1, 0.17, 0.05], "low_b": [0.2, 0.3, 0.09], "earth": [0.86, 0.88, 0.66]},
+	"land_look": {"grass": 0.8, "low_a": [0.1, 0.17, 0.05], "low_b": [0.2, 0.3, 0.09], "earth": [0.86, 0.88, 0.66], "slab": [0.66, 0.61, 0.52]},
 	"mounts": [{"at": [-12, -68], "to": [12, -68], "wide": 26, "high": 13, "flat": 11, "step": 0, "rough": 0.5}],
 	"climbs": [{"way": [[0, -58, 13, 3], [0, -50, 8, 3.2], [0, -42, 3, 3.4], [0, -34, 0, 4]], "bank": 2.5}],
 	"plants": [
 		{"mix": "open", "way": [[-60, -10], [60, -10]], "wide": 80},
-		{"mix": "clear", "way": [[0, -40], [0, 40]], "wide": 26},
-		{"mix": "clear", "way": [[-70, 34], [70, 34]], "wide": 24},
+		{"mix": "clear", "way": [[-70, 40], [70, 40]], "wide": 10},
 		{"mix": "clear", "way": [[-70, 70], [70, 70]], "wide": 40}
 	],
 	"extras": [
@@ -1085,7 +1084,7 @@
 				{"id": "w1", "at": [-14, -8], "of": "b_west", "aims": [[-10, 14], "w2", [-30, -20]], "first": 0},
 				{"id": "w2", "at": [-45, 5], "of": "b_west", "aims": [[-60, 16], [-30, 14], "b_west"], "first": 0}
 			],
-			"spots": ["m1", "m2"],
+			"spots": ["m1", "m2", [4, 2]],
 			"covers": [[40, 0, 8], [46, 9, -10], [40, 15, 6], [5, 5, -14], [13, 11, 10], [8, 17, -8], [-33, 2, 0], [-41, 6, 8], [-46, 9, 25], [-35, 14, -8]],
 			"falls": ["done:west"],
 			"laghu": [-6.0, 0, -61.0],
@@ -1143,6 +1142,19 @@
 			"line": false,
 			"cut": false,
 			"follow": true
+		},
+		{
+			"look": "behind",
+			"at": [0, 4],
+			"half": [72, 34],
+			"yaw": 0,
+			"tilt": 8,
+			"high": 3.0,
+			"shows": 21,
+			"line": false,
+			"cut": false,
+			"follow": true,
+			"when": ["done:before", "!done:west"]
 		}
 	],
 	"ending": {

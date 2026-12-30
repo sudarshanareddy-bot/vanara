@@ -14,11 +14,11 @@ L.d["scatter_hills"] = False
 L.d["country"] = {"hills": 0.4, "places": []}
 L.d["town"] = True
 L.d["mix"] = False
-L.d["land_look"] = {"grass": 0.8, "low_a": [0.10, 0.17, 0.05], "low_b": [0.20, 0.30, 0.09], "earth": [0.86, 0.88, 0.66]}  # the green plain before the city
+L.d["land_look"] = {"grass": 0.8, "low_a": [0.10, 0.17, 0.05], "low_b": [0.20, 0.30, 0.09], "earth": [0.86, 0.88, 0.66], "slab": [0.66, 0.61, 0.52]}  # the green plain before the city
 L.d["mounts"] = [{"at": [-12, -68], "to": [12, -68], "wide": 26, "high": 13, "flat": 11, "step": 0, "rough": 0.5}]
 L.d["climbs"] = [{"way": [[0, -58, 13, 3], [0, -50, 8, 3.2], [0, -42, 3, 3.4], [0, -34, 0, 4]], "bank": 2.5}]
 L.d["start"] = [0, -70]
-L.d["plants"] = [{"mix": "open", "way": [[-60, -10], [60, -10]], "wide": 80}, {"mix": "clear", "way": [[0, -40], [0, 40]], "wide": 26}, {"mix": "clear", "way": [[-70, 34], [70, 34]], "wide": 24}, {"mix": "clear", "way": [[-70, 70], [70, 70]], "wide": 40}]
+L.d["plants"] = [{"mix": "open", "way": [[-60, -10], [60, -10]], "wide": 80}, {"mix": "clear", "way": [[-70, 40], [70, 40]], "wide": 10}, {"mix": "clear", "way": [[-70, 70], [70, 70]], "wide": 40}]
 B = L.d["buildings"]
 W = {"stone": "lanka"}
 
@@ -65,7 +65,7 @@ forts[2]["from"] = "w1"
 shields = [{"id": "m1", "at": [-13, 0], "of": "b_mid", "aims": [[-22, 16], "b_mid", [4, -14]], "first": 0}, {"id": "m2", "at": [21, 3], "of": "b_mid", "aims": [[34, 14], [6, -10], "b_mid"], "first": 0},
            {"id": "w1", "at": [-14, -8], "of": "b_west", "aims": [[-10, 14], "w2", [-30, -20]], "first": 0}, {"id": "w2", "at": [-45, 5], "of": "b_west", "aims": [[-60, 16], [-30, 14], "b_west"], "first": 0}]
 covers = [[40, 0, 8], [46, 9, -10], [40, 15, 6], [5, 5, -14], [13, 11, 10], [8, 17, -8], [-33, 2, 0], [-41, 6, 8], [-46, 9, 25], [-35, 14, -8]]
-extra(L, "sun_bastions", "light", at=[0, 0], bastions=forts, shields=shields, spots=["m1", "m2"], covers=covers, falls=["done:west"], laghu=LAGHU, moat=[40, 53], gate=55.0, bank=39.0)
+extra(L, "sun_bastions", "light", at=[0, 0], bastions=forts, shields=shields, spots=["m1", "m2", [4, 2]], covers=covers, falls=["done:west"], laghu=LAGHU, moat=[40, 53], gate=55.0, bank=39.0)
 L.d["keeps"] = [{"id": "gate", "at": [0, 60]}]
 L.lamp("field", "The Middle of the Field", 2, -9, 0)
 for x, z in ((40, -8), (-24, -2)):  # stragglers between the bastions
@@ -111,6 +111,12 @@ L.d["sky"]["changes"] += [{"after": "east", "time": "day"}, {"after": "middle", 
                           {"at": "flying", "time": "first_light"}, {"at": "watch3", "time": "night"}, {"after": "watch", "time": "sunrise"}]
 L.d["limits"] = [{"at": [0, 46.5], "half": [74, 6.5], "off": ["climb", "double"], "why": "The walls of the moat are polished smooth", "yaw": 0}]
 L.d["views"] = [{"look": "behind", "at": [0, -46], "half": [14, 13], "yaw": 0, "tilt": 12, "high": 2.6, "shows": 20, "line": False, "cut": False, "follow": True}]
+L.d["views"].append({"look": "behind", "at": [0, 4], "half": [72, 34], "yaw": 0, "tilt": 8, "high": 3.0, "shows": 21, "line": False, "cut": False, "follow": True, "when": ["done:before", "!done:west"]})
 L.card("fourgates", "The Serpent Arrows", "Valmiki's Ramayana", "Yuddha Kanda 44 to 49", "Angada destroys Indrajit's chariot, and Indrajit makes himself invisible and binds Rama and Lakshmana with arrows that are serpents. Sita is flown over the field in the chariot Pushpaka. Trijata sees that the brothers are alive: the chariot would not carry a widow, and she has never told a lie.\n\nLaghu's cloths, the healer in the cellar and Angada's watch are our own.", "angada", [0.5, 0.5, 0.6], when=["done:wakes"])
 L.ending("Nobody Goes Home", "The circle only moves closer together. And high above the clouds, something with great wings has turned towards Lanka.", quiet=True)
+book = os.path.join(kit.ROOT, "stories", "cards.json") if os.path.isdir(os.path.join(kit.ROOT, "stories")) else os.path.join(HERE, "../../../slice/stories/cards.json")
+cards = json.load(open(book))
+cards["cards"].update(L.cards)
+cards["order"] += [c for c in L.cards if c not in cards["order"]]
+kit.dump(book, cards)
 done(L)
