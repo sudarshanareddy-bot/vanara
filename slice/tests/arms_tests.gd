@@ -47,7 +47,7 @@ func _measure() -> void:
 	var c := String(h.anim.current_animation)
 	if c == "":
 		return
-	var gait := c in SliceForge.GOING
+	var gait := c in SliceForge.GOING and c != "Jog_Fwd" # the run of the library, a real runner: his fist comes up high, and that looks right
 	var now := SliceArms.now(h.skel, gait)
 	var v: Array = _bad.get(c, [0.0, 0.0, -90.0])
 	v[1] = maxf(v[1], now[0])
