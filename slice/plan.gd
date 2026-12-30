@@ -18,7 +18,7 @@ const FIRST := {
 	"buildings": [], "ruins": [], "fallen": [], "stakes": [],
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
 	"country": {}, "town": false, "boulders": [], "lookouts": [],
-	"tides": [], "props": [], "silt": false, "hazards": [], "folk": [], "looms": {}, "rout": {}, "haulers": {}, "garlands": [], "courts": [], "playground": false, "pieces": [], "views": [], "windows": "", "realm": "jungle", "gift": "", "powers": [], "film": "", "epilogue": {}, "duel": [],
+	"tides": [], "props": [], "silt": false, "hazards": [], "folk": [], "looms": {}, "rout": {}, "haulers": {}, "garlands": [], "courts": [], "playground": false, "player": "angada", "pieces": [], "views": [], "windows": "", "realm": "jungle", "gift": "", "powers": [], "film": "", "epilogue": {}, "duel": [],
 	"traps": [], "loose": [], "journey": [], "shape": [], "jots": [], "plants": [], "lines": [], "might": {}, "notebook": {}, "sky": {"time": "day", "weather": "clear", "changes": [], "own": {}},
 }
 const GROVES := [{"trees": [["k_mango", 0.3], ["k_banyan", 0.2], ["k_peepal", 0.2], ["island_tree", 0.3]]}]

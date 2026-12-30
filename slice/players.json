@@ -1,0 +1,5 @@
+{
+	"angada": {"name": "Angada"},
+	"hanuman": {"name": "Hanuman", "weapons": ["gada"], "gifts": false, "own_moves": true},
+	"jatayu": {"name": "Jatayu", "bird": "vulture", "size": 1.25, "weapons": ["fists"], "gifts": false, "speed": 0.8, "tint": "ffffff"}
+}

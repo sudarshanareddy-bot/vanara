@@ -115,7 +115,7 @@ func _build_room() -> void:
 	_far = lv.cam.far
 	lv.cam.far = 150.0 # the land below is not drawn
 	_hide(lv.get_node_or_null("Sun"))
-	if not d.cast.values().any(func(c): return c.get("look", "") == "angada"):
+	if not d.cast.values().any(func(c): return c.get("look", "") in ["player", lv.hero.me.who]):
 		_hide(lv.hero)
 
 
@@ -129,7 +129,7 @@ func _hide(n: Variant) -> void:
 func _enter(id: String, c: Dictionary) -> void:
 	var look: String = c.look if c.has("look") else id
 	var fig: Node3D
-	if look == "angada":
+	if look in ["player", lv.hero.me.who]:
 		fig = lv.hero
 	elif look.begins_with("chariot:"):
 		fig = SliceChariot.new(look.get_slice(":", 1))
@@ -145,7 +145,7 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig = _peak()
 	else:
 		fig = SliceVanara.new()
-	if look != "angada":
+	if fig != lv.hero:
 		var on_: Node3D = self
 		if c.has("rides"):
 			on_ = figs[c.rides].deck
@@ -992,7 +992,7 @@ func _clear() -> void:
 	h._hands_free(false)
 	if h.shadow:
 		h.shadow.visible = true
-	h.position = lv.world.collide(h.position if d.cast.has("angada") else _spot, 0.5).p
+	h.position = lv.world.collide(h.position if d.cast.has(lv.hero.me.who) else _spot, 0.5).p
 	h.mover.place(h.position)
 	lv.hud.scene(false)
 	lv.hud.say("", "", 0.0)
