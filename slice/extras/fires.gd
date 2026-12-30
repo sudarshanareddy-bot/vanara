@@ -42,6 +42,7 @@ var held := {} ## the great fire he carries: {"from": bowl}
 var ring := {} ## {n, at, t}
 var _target := {}
 var _fx: Node3D
+var _flame: SliceWonderStay
 var _flying: Array = []
 var _told := {}
 
@@ -456,7 +457,7 @@ func own_cast(h: SliceHero) -> bool:
 		return false
 	var from: Vector3 = lv.gifts._hand(h)
 	var to: Vector3 = lv.gifts.aim.spot
-	_flying.append({"fx": SliceGlory.fireball(lv, from, 0.85), "from": from, "to": to, "t": 0.0, "secs": maxf(from.distance_to(to) / 24.0, 0.3), "home": false, "bowl": _target})
+	_flying.append({"fx": SliceGlory.fireball(lv, from, 0.85), "from": from, "to": to, "t": 0.0, "secs": maxf(from.distance_to(to) / 24.0, 0.3), "bowl": _target})
 	lv.audio.play_at("bolt", from, 3.0, 0.45)
 	_drop()
 	return true
@@ -464,12 +465,16 @@ func own_cast(h: SliceHero) -> bool:
 
 func _call(b: Dictionary) -> void:
 	_dark(b)
-	_flying.append({"fx": SliceGlory.fireball(lv, top(b), 0.8), "from": top(b), "to": Vector3.ZERO, "t": 0.0, "secs": clampf(top(b).distance_to(lv.hero.position) / 26.0, 0.3, 1.6), "home": true, "bowl": b})
+	SliceWonder.call_fire(lv, top(b), func() -> Vector3: return lv.hero.arsenal.hot_end(), func() -> void:
+		if held.is_empty():
+			_take(b))
 	lv.audio.play_at("bolt", top(b), 2.0, 0.6)
 
 
 func _drop() -> void:
 	held = {}
+	if is_instance_valid(_flame):
+		_flame.end()
 	if is_instance_valid(_fx):
 		_fx.queue_free()
 
@@ -478,9 +483,8 @@ func _take(b: Dictionary) -> void:
 	held = {"from": b.id}
 	_fx = Node3D.new()
 	lv.add_child(_fx)
-	_fx.add_child(SliceGlory.tail(1.0, 70, 0.5))
-	SliceGlory.shine(_fx, Vector3.ZERO, Color(1.0, 0.52, 0.18), 5.0, 13.0)
-	SliceGlory.put(_fx, SliceGlory.quad(2.6), SliceGlory._glow(Color(1.0, 0.42, 0.10, 0.6)))
+	_fx.global_position = lv.hero.arsenal.hot_end()
+	_flame = SliceWonder.held_fire(lv, _fx, Vector3.ZERO, 1.7)
 	lv.audio.play_at("ward", lv.hero.position, 0.0, 0.7)
 	SliceKeys.feel("agni")
 	SliceBits.of(lv).wave(lv.hero.position, 3.0, Color(2.4, 0.8, 0.1), 0.45, true, 1.0)
@@ -490,23 +494,9 @@ func _take(b: Dictionary) -> void:
 func own_held(h: SliceHero) -> void:
 	if step() < 3:
 		return
-	if not ring.is_empty():
-		ring.n.queue_free()
-	var n := Node3D.new()
-	add_child(n)
-	n.position = h.position
-	ring = {"n": n, "at": h.position, "t": 0.0}
-	for i in 14:
-		var a := TAU * i / 14.0
-		var p := Vector3(cos(a) * 3.2, 0, sin(a) * 3.2)
-		p.y = lv.world.floor_at(h.position + p + Vector3(0, 1.0, 0), 1.0, false).y - h.position.y
-		if absf(p.y) > 1.8:
-			continue
-		var f := SliceFx.fire(0.62, false)
-		n.add_child(f)
-		f.position = p
-	SliceGlory.shine(n, n.position + Vector3(0, 1.4, 0), Color(1.0, 0.6, 0.26), 6.0, 19.0)
-	SliceBits.of(lv).wave(h.position, 14.0, Color(2.6, 1.1, 0.25), 0.9, true, 1.6)
+	if not ring.is_empty() and is_instance_valid(ring.n):
+		ring.n.end()
+	ring = {"n": SliceWonder.fire_ring(lv, h.position, 3.6, RING_SECS), "at": h.position, "t": 0.0}
 	lv.audio.play_at("slam", h.position, 0.0, 0.7)
 	for q in lv.gifts._round(h.position, 3.8):
 		lv.gifts.ail(q, "fire", 5.0)
@@ -527,9 +517,7 @@ func tick(dt: float) -> void:
 	for f in _flying.duplicate():
 		f.t += dt
 		var k := clampf(f.t / f.secs, 0.0, 1.0)
-		var goal: Vector3 = lv.hero.position + Vector3(0, 1.5, 0) if f.home else f.to
-		f.fx.node.global_position = _arc(f.from, goal, k)
-		f.fx.ball.rotation += Vector3(3, 5, 0) * dt
+		f.fx.node.global_position = _arc(f.from, f.to, k)
 		if k >= 1.0:
 			_flying.erase(f)
 			f.fx.node.queue_free()
@@ -540,7 +528,6 @@ func tick(dt: float) -> void:
 	if not ring.is_empty():
 		ring.t += dt
 		if ring.t > RING_SECS:
-			ring.n.queue_free()
 			ring = {}
 	if not on and not d.all.is_empty() and d.all.all(burning):
 		finish()
@@ -549,10 +536,6 @@ func tick(dt: float) -> void:
 
 
 func _arrived(f: Dictionary) -> void:
-	if f.home:
-		if held.is_empty():
-			_take(f.bowl)
-		return
 	var at: Vector3 = f.to
 	if not f.bowl.is_empty():
 		_light(f.bowl)
