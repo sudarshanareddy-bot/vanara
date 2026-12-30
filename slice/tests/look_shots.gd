@@ -23,6 +23,9 @@ func _ready() -> void:
 	own.far = 900.0
 	add_child(own)
 	var n := 0
+	for x in lv.extras:
+		if x.get("_mid"):
+			print("look: ", x.id, " ", x._mid, " land ", lv.height_at(x._mid.x, x._mid.z), " children ", x.get_child_count(), " seen ", x.is_visible_in_tree())
 	for spot in o.at.split(";"):
 		var at := lv.ground([float(spot.get_slice(",", 0)), float(spot.get_slice(",", 1))])
 		for cam in o.cam.split(","):
@@ -33,6 +36,8 @@ func _ready() -> void:
 				if i == int(o.wait) - 4:
 					RenderingServer.render_loop_enabled = true
 				lv.hero.mover.put(at) if lv.hero.mover.has_method("put") else lv.hero.set("position", at)
+				if cam == "usual":
+					lv.views.snap() # a place seen from the side is shown from the side
 				if cam != "usual":
 					var yaw := deg_to_rad(float(o.turn))
 					var to := Vector3(sin(yaw), 0, cos(yaw))

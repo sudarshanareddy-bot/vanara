@@ -213,6 +213,8 @@ static func light(e: Environment, sun: DirectionalLight3D, s: Dictionary, k: flo
 	e.background_energy_multiplier = s.back
 	e.fog_light_color = s.fog * Color.WHITE.lerp(DREAD.fog, k)
 	e.fog_density = s.fog_thick + DREAD.fog_thick * k
+	e.fog_sun_scatter = 0.16 * (1.0 - s.night) * (1.0 - k) * (1.0 - s.cloud) # the haze shines towards the sun
+	e.fog_aerial_perspective = 0.30 * (1.0 - s.night) * (1.0 - s.get("roof", 0.0)) # and far things take the colour of the sky
 	e.volumetric_fog_density = s.mist + DREAD.mist * k
 	e.volumetric_fog_albedo = s.mist_col * Color.WHITE.lerp(DREAD.mist_col, k)
 	e.adjustment_saturation = s.colour + DREAD.colour * k + lift * 0.1
