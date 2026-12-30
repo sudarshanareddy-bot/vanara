@@ -195,7 +195,7 @@
  "extras": [
   {
    "do": "sky_chase",
-   "id": "chase",
+   "id": "hunt",
    "at": [
     2,
     62
@@ -601,7 +601,7 @@
      -9
     ],
     "clip": "Leap_Fly",
-    "holds": "sword"
+    "holds": "khadga"
    },
    "sita": {
     "look": "lady",

@@ -1,0 +1,2185 @@
+{
+ "id": "rw_fire_grove",
+ "name": "Fire in the Sacred Grove",
+ "kicker": "CHAPTER ONE",
+ "chapter": 1,
+ "number": 0,
+ "intro": "Kishkindha, the kingdom of the vanaras, on the same morning.",
+ "source": "Side story, after Valmiki's Ramayana, Aranya Kanda 54",
+ "goal": "Drive the rakshasas out of the grove",
+ "seed": 2031,
+ "mix": false,
+ "realm": "jungle",
+ "start": [
+  0,
+  -4
+ ],
+ "land": {
+  "middle": [
+   -6,
+   98
+  ],
+  "half": [
+   72,
+   126
+  ]
+ },
+ "sky": {
+  "time": "sunrise",
+  "weather": "clear",
+  "changes": [
+   {
+    "after": "rows",
+    "time": "day",
+    "weather": "mist"
+   },
+   {
+    "after": "watchers",
+    "time": "day",
+    "weather": "clear"
+   },
+   {
+    "at": "boss",
+    "time": "evening",
+    "weather": "clouds"
+   },
+   {
+    "after": "boss",
+    "time": "evening",
+    "weather": "clear"
+   }
+  ]
+ },
+ "country": {
+  "hills": 1.0,
+  "places": [
+   {
+    "name": "The Forbidden Hill",
+    "kind": "hill",
+    "at": [
+     40,
+     400
+    ],
+    "r": 120,
+    "h": 100,
+    "note": "Sugriva, the king's brother, lives up there",
+    "map": [
+     0.5,
+     -0.5
+    ]
+   },
+   {
+    "name": "Kishkindha",
+    "kind": "city",
+    "at": [
+     270,
+     190
+    ],
+    "r": 95,
+    "h": 54,
+    "note": "The city of King Vali"
+   }
+  ]
+ },
+ "trail": [
+  [
+   0,
+   -4,
+   0,
+   26,
+   3.4
+  ],
+  [
+   0,
+   26,
+   0,
+   46,
+   3.4
+  ],
+  [
+   0,
+   46,
+   0,
+   92,
+   3.4
+  ],
+  [
+   0,
+   92,
+   2,
+   106,
+   3.4
+  ],
+  [
+   2,
+   106,
+   4,
+   134,
+   3.4
+  ],
+  [
+   4,
+   134,
+   0,
+   156,
+   3.4
+  ],
+  [
+   0,
+   156,
+   0,
+   176,
+   3.4
+  ],
+  [
+   0,
+   176,
+   0,
+   194,
+   3.4
+  ],
+  [
+   2,
+   106,
+   -16,
+   106,
+   2.4
+  ],
+  [
+   -16,
+   106,
+   -31,
+   116,
+   2.4
+  ],
+  [
+   0,
+   -2,
+   0,
+   -2,
+   7
+  ],
+  [
+   0,
+   27,
+   0,
+   27,
+   11.5
+  ],
+  [
+   2,
+   106,
+   2,
+   106,
+   8
+  ],
+  [
+   -19,
+   104,
+   -19,
+   104,
+   7
+  ],
+  [
+   -50,
+   121,
+   -50,
+   121,
+   9
+  ],
+  [
+   0,
+   157,
+   0,
+   157,
+   11
+  ],
+  [
+   0,
+   194,
+   0,
+   194,
+   16.5
+  ],
+  [
+   -20,
+   9,
+   -20,
+   9,
+   5.5
+  ],
+  [
+   -20,
+   9,
+   -17,
+   34,
+   5
+  ]
+ ],
+ "burnt": [
+  [
+   0,
+   27,
+   10
+  ],
+  [
+   -2,
+   70,
+   26
+  ],
+  [
+   0,
+   157,
+   9
+  ]
+ ],
+ "trees": [
+  [
+   "k_banyan",
+   -38.1,
+   124.7,
+   9.5
+  ],
+  [
+   "k_peepal",
+   -44.2,
+   132.1,
+   10.3
+  ],
+  [
+   "k_mango",
+   -53.7,
+   132.9,
+   11.1
+  ],
+  [
+   "k_banyan",
+   -61.1,
+   126.8,
+   9.5
+  ],
+  [
+   "k_peepal",
+   -61.9,
+   117.3,
+   10.3
+  ],
+  [
+   "k_mango",
+   -55.8,
+   109.9,
+   11.1
+  ],
+  [
+   "k_banyan",
+   -46.3,
+   109.1,
+   9.5
+  ],
+  [
+   "k_peepal",
+   -38.9,
+   115.2,
+   10.3
+  ],
+  [
+   "k_mango",
+   -21,
+   91,
+   8.8
+  ],
+  [
+   "k_peepal",
+   -27,
+   100,
+   9.4
+  ],
+  [
+   "k_mango",
+   -31.5,
+   109,
+   9.2
+  ],
+  [
+   "k_banyan",
+   14,
+   137,
+   21
+  ],
+  [
+   "k_mango",
+   -9.5,
+   24,
+   8.5
+  ],
+  [
+   "k_peepal",
+   8.5,
+   35,
+   9.5
+  ],
+  [
+   "k_peepal",
+   -9,
+   150,
+   9.6
+  ],
+  [
+   "k_mango",
+   9.5,
+   160,
+   9
+  ],
+  [
+   "k_mango",
+   -10,
+   163,
+   9
+  ]
+ ],
+ "boughs": [],
+ "buildings": [
+  [
+   "gopuram_old",
+   15,
+   109,
+   -1.2,
+   0.75
+  ],
+  [
+   "wall",
+   -34,
+   126,
+   1.45,
+   0.62
+  ],
+  [
+   "wall",
+   -36.5,
+   103,
+   1.75,
+   0.55
+  ],
+  [
+   "arch",
+   0,
+   175.5,
+   0.0,
+   1.5
+  ],
+  [
+   "nandi",
+   -4.5,
+   100.5,
+   0.4,
+   0.9
+  ],
+  [
+   "pillar_yali",
+   6.6,
+   173,
+   0,
+   1.0
+  ],
+  [
+   "pillar_yali",
+   -6.6,
+   173,
+   0,
+   1.0
+  ]
+ ],
+ "stakes": [
+  [
+   -7,
+   33
+  ],
+  [
+   7,
+   21
+  ],
+  [
+   -44,
+   112
+  ],
+  [
+   -60,
+   126
+  ],
+  [
+   -6,
+   166
+  ],
+  [
+   7,
+   151
+  ]
+ ],
+ "animals": [
+  {
+   "kind": "peacock",
+   "at": [
+    7,
+    112
+   ]
+  },
+  {
+   "kind": "macaque",
+   "at": [
+    -7,
+    -5
+   ]
+  },
+  {
+   "kind": "kite",
+   "at": [
+    12,
+    60
+   ],
+   "up": -1
+  },
+  {
+   "kind": "kite",
+   "at": [
+    -20,
+    120
+   ],
+   "up": -1
+  }
+ ],
+ "lamps": [
+  {
+   "id": "edge",
+   "name": "The Edge of the Grove",
+   "at": [
+    3.6,
+    12
+   ],
+   "wake": [
+    1.4,
+    11
+   ]
+  },
+  {
+   "id": "shrine",
+   "name": "The Old Lamp Shrine",
+   "at": [
+    4,
+    107
+   ],
+   "wake": [
+    3,
+    103.5
+   ],
+   "great": true
+  },
+  {
+   "id": "smoke",
+   "name": "The Old Stone Gate",
+   "at": [
+    4.6,
+    170
+   ],
+   "wake": [
+    2,
+    167
+   ]
+  }
+ ],
+ "extras": [
+  {
+   "do": "grove",
+   "id": "row_trees",
+   "trees": [
+    [
+     "k_mango",
+     16.5,
+     53.6,
+     8.4
+    ],
+    [
+     "k_peepal",
+     8,
+     60.4,
+     10.0
+    ],
+    [
+     "k_mango",
+     -5.5,
+     53.6,
+     9.200000000000001
+    ],
+    [
+     "k_banyan",
+     -13,
+     60.4,
+     8.4
+    ],
+    [
+     "k_peepal",
+     16.5,
+     73.4,
+     8.4
+    ],
+    [
+     "k_mango",
+     8,
+     66.6,
+     10.0
+    ],
+    [
+     "k_banyan",
+     -5.5,
+     73.4,
+     9.200000000000001
+    ],
+    [
+     "k_mango",
+     -13,
+     66.6,
+     8.4
+    ],
+    [
+     "k_mango",
+     16.5,
+     79.6,
+     8.4
+    ],
+    [
+     "k_banyan",
+     8,
+     86.4,
+     10.0
+    ],
+    [
+     "k_mango",
+     -5.5,
+     79.6,
+     9.200000000000001
+    ],
+    [
+     "k_peepal",
+     -13,
+     86.4,
+     8.4
+    ]
+   ]
+  },
+  {
+   "do": "water_rows",
+   "id": "water",
+   "rows": [
+    {
+     "z": 57,
+     "low": 0.45
+    },
+    {
+     "z": 70,
+     "low": 0.1,
+     "stone": 13.0
+    },
+    {
+     "z": 83,
+     "low": 0.85
+    }
+   ],
+   "trough": 25,
+   "ends": [
+    53,
+    87
+   ],
+   "far": -16,
+   "rise": 4.2,
+   "pond": [
+    39,
+    70,
+    8.5
+   ],
+   "grove": "row_trees",
+   "opens": [
+    "rows"
+   ]
+  },
+  {
+   "do": "fawn",
+   "id": "fawn",
+   "at": [
+    17,
+    99
+   ],
+   "yaw": 115,
+   "doe": [
+    8,
+    101.5
+   ],
+   "says": "There you are. She's waiting for you."
+  }
+ ],
+ "allies": [
+  {
+   "who": "chapala",
+   "when": [
+    "done:back"
+   ]
+  }
+ ],
+ "camps": [
+  {
+   "id": "gate",
+   "at": [
+    0,
+    157
+   ],
+   "burnt": 11,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      -4,
+      153
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      5,
+      155
+     ]
+    },
+    {
+     "kind": "brute",
+     "at": [
+      0,
+      162
+     ],
+     "looks": [
+      180,
+      220
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      6,
+      164
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -6,
+      161
+     ],
+     "beat": [
+      [
+       -7,
+       158
+      ],
+      [
+       -3,
+       164
+      ]
+     ]
+    }
+   ],
+   "beaten": "The way to the gate is open"
+  }
+ ],
+ "tasks": [
+  {
+   "type": "scene",
+   "id": "tree",
+   "title": "The Boy in the Tree",
+   "goal": "Watch",
+   "area": [
+    0,
+    -4,
+    9
+   ],
+   "at": [
+    -20,
+    9
+   ],
+   "turn": 0,
+   "main": true,
+   "cast": {
+    "tree": {
+     "look": "thing:watch_tree",
+     "at": [
+      0,
+      0
+     ]
+    },
+    "laghu": {
+     "look": "runner",
+     "at": [
+      0.1,
+      4.55,
+      1.0
+     ],
+     "face": [
+      0.4,
+      4.55,
+      9
+     ],
+     "clip": "Bench"
+    },
+    "ravana": {
+     "look": "ravana",
+     "at": [
+      -6,
+      19,
+      -60
+     ],
+     "face": [
+      6,
+      0,
+      90
+     ],
+     "clip": "Leap_Fly"
+    },
+    "sita": {
+     "look": "lady",
+     "at": [
+      -6,
+      19,
+      -60
+     ],
+     "clip": "Carried"
+    },
+    "bundle": {
+     "look": "thing:golden_bundle",
+     "hidden": true,
+     "size": 1.6
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.0,
+     "from": [
+      3.3,
+      5.7,
+      4.3
+     ],
+     "to": [
+      3.0,
+      5.6,
+      4.0
+     ],
+     "at": [
+      0.1,
+      5.35,
+      1.1
+     ],
+     "fov": 40,
+     "do": {
+      "laghu": {
+       "from": [
+        0.1,
+        4.58,
+        1.0
+       ],
+       "clip": "Bench"
+      },
+      "ravana": {
+       "show": false
+      },
+      "sita": {
+       "show": false
+      }
+     },
+     "cues": [
+      [
+       3.4,
+       "laghu",
+       {
+        "eyes": [
+         -3,
+         22,
+         -8
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      1.9,
+      5.0,
+      -1.7
+     ],
+     "to": [
+      1.7,
+      5.0,
+      -1.4
+     ],
+     "at": [
+      -0.6,
+      9.6,
+      9.0
+     ],
+     "fov": 58,
+     "do": {
+      "ravana": {
+       "show": true,
+       "from": [
+        -3,
+        11.0,
+        -7
+       ],
+       "face": [
+        6,
+        11,
+        90
+       ],
+       "go": [
+        1,
+        13.0,
+        40
+       ],
+       "over": 4.6,
+       "ease": false,
+       "clip": "Leap_Fly"
+      },
+      "sita": {
+       "show": true,
+       "worn": [
+        "ravana",
+        "DEF-hips",
+        0.42,
+        -0.15,
+        -0.72,
+        0,
+        72
+       ]
+      },
+      "laghu": {
+       "eyes": "ravana"
+      }
+     }
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      -1.2,
+      5.5,
+      3.5
+     ],
+     "to": [
+      -1.05,
+      5.5,
+      3.2
+     ],
+     "at": [
+      0.15,
+      5.5,
+      1.0
+     ],
+     "fov": 34,
+     "do": {
+      "laghu": {
+       "clip": "Bench_Up",
+       "eyes": [
+        2,
+        21,
+        40
+       ]
+      }
+     }
+    },
+    {
+     "secs": 4.2,
+     "from": [
+      6.6,
+      18.7,
+      39
+     ],
+     "to": [
+      7.4,
+      18.7,
+      49
+     ],
+     "at": [
+      "ravana",
+      0.3,
+      0.7,
+      0
+     ],
+     "fov": 40,
+     "do": {
+      "ravana": {
+       "from": [
+        0,
+        19.5,
+        36
+       ],
+       "go": [
+        2,
+        20,
+        46
+       ],
+       "over": 4.2,
+       "ease": false
+      },
+      "bundle": {
+       "show": false
+      }
+     },
+     "cues": [
+      [
+       2.4,
+       "bundle",
+       {
+        "show": true,
+        "from": [
+         "sita",
+         0,
+         1.0,
+         0.2
+        ],
+        "falls": true,
+        "go": [
+         6,
+         2,
+         66
+        ],
+        "over": 2.4
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      1.3,
+      6.35,
+      -1.2
+     ],
+     "to": [
+      1.2,
+      6.3,
+      -1.0
+     ],
+     "at": [
+      1.4,
+      6.4,
+      20
+     ],
+     "fov": 44,
+     "do": {
+      "laghu": {
+       "clip": "Idle",
+       "eyes": [
+        5,
+        6,
+        60
+       ]
+      },
+      "ravana": {
+       "from": [
+        2,
+        21,
+        60
+       ],
+       "go": [
+        6,
+        24,
+        120
+       ],
+       "over": 4.4
+      },
+      "bundle": {
+       "show": true,
+       "from": [
+        4,
+        18,
+        52
+       ],
+       "go": [
+        6,
+        0,
+        66
+       ],
+       "falls": true,
+       "over": 1.8
+      }
+     }
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      3.6,
+      3.6,
+      2.6
+     ],
+     "to": [
+      3.5,
+      2.0,
+      2.6
+     ],
+     "at": [
+      0.6,
+      4.2,
+      -0.9
+     ],
+     "till": [
+      0.6,
+      1.2,
+      -0.9
+     ],
+     "fov": 44,
+     "do": {
+      "ravana": {
+       "show": false
+      },
+      "sita": {
+       "show": false
+      },
+      "laghu": {
+       "from": [
+        0.8,
+        3.9,
+        -0.9
+       ],
+       "face": [
+        -5,
+        3.9,
+        -0.9
+       ],
+       "clip": "Climb_Down",
+       "go": [
+        0.86,
+        0.4,
+        -0.9
+       ],
+       "over": 3.4,
+       "ease": false,
+       "blend": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "type": "talk",
+   "id": "t_meet",
+   "title": "Chapala",
+   "goal": "Talk to Chapala",
+   "area": [
+    0,
+    1,
+    7
+   ],
+   "entry": [
+    0,
+    -3
+   ],
+   "main": true,
+   "say": "meet",
+   "after": "tree"
+  },
+  {
+   "type": "fight",
+   "id": "road",
+   "title": "The Burning Road",
+   "goal": "Drive the rakshasas off the road",
+   "area": [
+    0,
+    27,
+    12
+   ],
+   "main": true,
+   "after": "t_meet",
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      -4,
+      29
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      4,
+      31
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      0,
+      35
+     ]
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "rows",
+   "title": "The Burning Rows",
+   "goal": "Lead the water to the burning trees",
+   "area": [
+    4,
+    70,
+    26
+   ],
+   "entry": [
+    0,
+    46
+   ],
+   "main": true,
+   "after": "road"
+  },
+  {
+   "type": "talk",
+   "id": "t_wall",
+   "title": "The Wall",
+   "goal": "Find Chapala, west of the old shrine",
+   "area": [
+    -28,
+    111,
+    6
+   ],
+   "entry": [
+    -20,
+    105
+   ],
+   "main": true,
+   "say": "wall",
+   "after": "rows"
+  },
+  {
+   "type": "sneak",
+   "id": "watchers",
+   "gift": "watchers_unseen",
+   "title": "Behind the Wall",
+   "goal": "Free the three scouts, unseen",
+   "intro": "Eight guards, three scouts, and trees all round.",
+   "area": [
+    -50,
+    121,
+    18
+   ],
+   "entry": [
+    -31,
+    113
+   ],
+   "main": true,
+   "after": "t_wall",
+   "shout": 8.5,
+   "cry": 1.7,
+   "at_once": 3,
+   "fury": 2.4,
+   "fury_from": 5,
+   "fury_over": 14,
+   "clear": [
+    [
+     -50,
+     121,
+     7
+    ],
+    [
+     -41,
+     115,
+     3.5
+    ],
+    [
+     -59,
+     127,
+     4
+    ]
+   ],
+   "guards": [
+    {
+     "name": "gate",
+     "kind": "warrior",
+     "beat": [
+      [
+       -37,
+       117
+      ],
+      [
+       -36.5,
+       126
+      ]
+     ]
+    },
+    {
+     "name": "path",
+     "kind": "scout",
+     "beat": [
+      [
+       -44,
+       114
+      ],
+      [
+       -41,
+       123
+      ],
+      [
+       -47,
+       129
+      ]
+     ]
+    },
+    {
+     "name": "fire",
+     "kind": "brute",
+     "at": [
+      -49,
+      122.5
+     ],
+     "looks": [
+      250,
+      170
+     ],
+     "strolls": false
+    },
+    {
+     "name": "drummer",
+     "kind": "warrior",
+     "at": [
+      -53.5,
+      125
+     ],
+     "looks": [
+      120,
+      30
+     ]
+    },
+    {
+     "name": "seer",
+     "kind": "sorcerer",
+     "at": [
+      -55,
+      117
+     ],
+     "looks": [
+      100,
+      200,
+      300
+     ]
+    },
+    {
+     "name": "bank",
+     "kind": "warrior",
+     "beat": [
+      [
+       -62,
+       115
+      ],
+      [
+       -62,
+       125
+      ]
+     ]
+    },
+    {
+     "name": "back",
+     "kind": "warrior",
+     "beat": [
+      [
+       -46,
+       134
+      ],
+      [
+       -56,
+       134.5
+      ]
+     ]
+    },
+    {
+     "name": "watch",
+     "kind": "archer",
+     "at": [
+      -49,
+      111
+     ],
+     "looks": [
+      10,
+      80,
+      300
+     ],
+     "lookout": true
+    }
+   ],
+   "hides": [
+    [
+     -35,
+     113,
+     1.7
+    ],
+    [
+     -40,
+     127.5,
+     1.6
+    ],
+    [
+     -47,
+     116,
+     1.5
+    ],
+    [
+     -51.5,
+     113.5,
+     1.6
+    ],
+    [
+     -58.5,
+     113,
+     1.7
+    ],
+    [
+     -59,
+     121.5,
+     1.6
+    ],
+    [
+     -54,
+     130,
+     1.6
+    ],
+    [
+     -44,
+     131,
+     1.6
+    ],
+    [
+     -63,
+     130,
+     1.7
+    ]
+   ],
+   "fires": [
+    [
+     -47.5,
+     120.5
+    ]
+   ],
+   "drum": [
+    -55.4,
+    126.4
+   ],
+   "rocks": [
+    [
+     "rock_moss_set_01",
+     -46,
+     125,
+     1.4,
+     0.4
+    ],
+    [
+     "dead_tree_trunk",
+     -52,
+     131.8,
+     1.2,
+     1.1
+    ]
+   ],
+   "captives": [
+    {
+     "at": [
+      -42,
+      110.5
+     ],
+     "yaw": 320,
+     "says": "They're asking everybody what they saw this morning."
+    },
+    {
+     "at": [
+      -53.4,
+      119.8
+     ],
+     "yaw": 200,
+     "says": "The boy is at the back. He hasn't told them a thing."
+    },
+    {
+     "at": [
+      -59.5,
+      130.5
+     ],
+     "yaw": 150,
+     "who": "Laghu",
+     "says": "Is my sister all right?",
+     "answer": "She's right behind that wall, and she's worried sick about you. Go on, run."
+    }
+   ],
+   "reinforce": [
+    [
+     [
+      "warrior",
+      -38,
+      132
+     ],
+     [
+      "warrior",
+      -63,
+      112
+     ]
+    ],
+    [
+     [
+      "scout",
+      -38,
+      132
+     ],
+     [
+      "warrior",
+      -63,
+      112
+     ]
+    ]
+   ],
+   "wave_every": 16,
+   "patrol_after": 7,
+   "done": {
+    "title": "The Scouts Are Free",
+    "lore": ""
+   }
+  },
+  {
+   "type": "scene",
+   "id": "back",
+   "title": "The Boys Are Back",
+   "goal": "Go back to Chapala",
+   "area": [
+    -19,
+    104,
+    5.5
+   ],
+   "at": [
+    -19,
+    104
+   ],
+   "turn": -90,
+   "main": true,
+   "cast": {
+    "chapala": {
+     "look": "chapala",
+     "at": [
+      0.7,
+      -0.6
+     ],
+     "face": [
+      0,
+      9
+     ],
+     "holds": "spear"
+    },
+    "laghu": {
+     "look": "runner",
+     "at": [
+      -1.4,
+      8.5
+     ],
+     "face": "chapala"
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      -1.4,
+      -0.9
+     ],
+     "face": [
+      0,
+      9
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 3.6,
+     "from": [
+      1.3,
+      1.45,
+      -3.0
+     ],
+     "to": [
+      1.25,
+      1.4,
+      -2.7
+     ],
+     "at": [
+      0.3,
+      1.0,
+      1.2
+     ],
+     "fov": 40,
+     "heads": [
+      "chapala"
+     ],
+     "do": {
+      "laghu": {
+       "from": [
+        -1.6,
+        0,
+        9.5
+       ],
+       "face": [
+        0.7,
+        0,
+        -0.6
+       ],
+       "go": [
+        0.72,
+        0,
+        0.12
+       ],
+       "over": 2.9,
+       "steps": true,
+       "soft": [
+        0,
+        0.3
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle"
+      },
+      "angada": {
+       "from": [
+        -1.7,
+        0,
+        -0.6
+       ]
+      }
+     },
+     "cues": [
+      [
+       2.2,
+       "chapala",
+       {
+        "armed": false,
+        "clip": "Hug",
+        "blend": 0.5
+       }
+      ],
+      [
+       2.85,
+       "laghu",
+       {
+        "clip": "Hug",
+        "blend": 0.25,
+        "hands": "hug_low:chapala"
+       }
+      ],
+      [
+       2.9,
+       "chapala",
+       {
+        "hands": "hug:laghu"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      1.0,
+      1.2,
+      -2.3
+     ],
+     "to": [
+      0.95,
+      1.18,
+      -2.1
+     ],
+     "at": [
+      0.55,
+      0.95,
+      0.0
+     ],
+     "fov": 40,
+     "heads": [
+      "chapala"
+     ],
+     "speaker": "laghu",
+     "do": {
+      "laghu": {
+       "from": [
+        0.72,
+        0,
+        0.0
+       ],
+       "clip": "Hug",
+       "blend": 0
+      },
+      "chapala": {
+       "clip": "Hug",
+       "blend": 0
+      }
+     },
+     "cues": [
+      [
+       1.6,
+       "says",
+       "Laghu",
+       "They kept asking us what we saw. I didn't tell them anything."
+      ]
+     ]
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      0.4,
+      1.35,
+      1.75
+     ],
+     "to": [
+      0.32,
+      1.35,
+      1.65
+     ],
+     "at": [
+      -1.1,
+      1.25,
+      -0.4
+     ],
+     "fov": 36,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "You did well. What did you see?"
+     ],
+     "do": {
+      "angada": {
+       "from": [
+        -1.1,
+        0,
+        -0.5
+       ],
+       "face": "laghu",
+       "clip": "Talk_1",
+       "blend": 0.2
+      },
+      "laghu": {
+       "from": [
+        0.45,
+        0,
+        0.35
+       ],
+       "face": "angada",
+       "clip": "Idle",
+       "hands": {},
+       "blend": 0
+      },
+      "chapala": {
+       "from": [
+        1.2,
+        0,
+        -0.5
+       ],
+       "face": "laghu",
+       "clip": "Idle",
+       "hands": {},
+       "blend": 0
+      }
+     }
+    },
+    {
+     "secs": 5.2,
+     "from": [
+      -1.35,
+      1.35,
+      1.0
+     ],
+     "to": [
+      -1.2,
+      1.3,
+      0.95
+     ],
+     "at": [
+      0.6,
+      1.1,
+      0.0
+     ],
+     "fov": 38,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "A man with ten heads, flying south."
+     ],
+     "do": {
+      "laghu": {
+       "clip": "Point_Up",
+       "blend": 0.3
+      },
+      "angada": {
+       "from": [
+        -1.5,
+        0,
+        -0.3
+       ],
+       "eyes": "laghu"
+      },
+      "chapala": {
+       "eyes": "laghu"
+      }
+     }
+    },
+    {
+     "secs": 7.4,
+     "from": [
+      -0.75,
+      1.15,
+      1.35
+     ],
+     "to": [
+      -0.65,
+      1.12,
+      1.25
+     ],
+     "at": [
+      0.6,
+      1.02,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "He was carrying a woman, and she was fighting him the whole time."
+     ],
+     "do": {
+      "laghu": {
+       "clip": "Talk_1",
+       "blend": 0.3
+      }
+     },
+     "cues": [
+      [
+       4.6,
+       "says",
+       "Laghu",
+       "She kept calling for somebody called Rama."
+      ],
+      [
+       4.7,
+       "laghu",
+       {
+        "clip": "Bow_Head"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      0.9,
+      1.35,
+      1.0
+     ],
+     "to": [
+      0.8,
+      1.35,
+      0.95
+     ],
+     "at": [
+      -1.45,
+      1.42,
+      -0.35
+     ],
+     "fov": 32,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Ten heads. So it was Ravana."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Hall_Good",
+       "blend": 0.2
+      }
+     }
+    },
+    {
+     "secs": 7.8,
+     "from": [
+      -1.6,
+      1.5,
+      1.9
+     ],
+     "to": [
+      -1.5,
+      1.45,
+      1.8
+     ],
+     "at": [
+      0.7,
+      1.15,
+      0.0
+     ],
+     "fov": 40,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "She saw me up in my tree. Then she threw something down on that hill over there."
+     ],
+     "do": {
+      "laghu": {
+       "face": [
+        9,
+        0,
+        0.6
+       ],
+       "turns": 4,
+       "clip": "Point",
+       "blend": 0.4
+      }
+     },
+     "cues": [
+      [
+       4.7,
+       "says",
+       "Laghu",
+       "The one where the king's brother lives."
+      ],
+      [
+       4.8,
+       "laghu",
+       {
+        "face": "angada",
+        "clip": "Idle"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      -0.75,
+      1.4,
+      -1.1
+     ],
+     "to": [
+      -0.65,
+      1.4,
+      -1.05
+     ],
+     "at": [
+      0.95,
+      1.2,
+      -0.05
+     ],
+     "fov": 36,
+     "speaker": "chapala",
+     "says": [
+      "Chapala",
+      "Laghu. We don't talk about him."
+     ],
+     "do": {
+      "chapala": {
+       "from": [
+        1.05,
+        0,
+        -0.3
+       ],
+       "face": "laghu",
+       "clip": "Shoulder",
+       "hands": {
+        "R": {
+         "at": [
+          "laghu",
+          "DEF-upper_arm.L",
+          0.0,
+          0.08,
+          0.0
+         ],
+         "skin": [
+          0,
+          1,
+          0
+         ],
+         "along": [
+          0.1,
+          0,
+          1
+         ],
+         "pole": [
+          -0.6,
+          -1,
+          0
+         ],
+         "grab": 0.35
+        }
+       }
+      },
+      "laghu": {
+       "face": "chapala",
+       "clip": "Idle",
+       "eyes": "chapala"
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      1.15,
+      1.4,
+      1.1
+     ],
+     "to": [
+      1.05,
+      1.4,
+      1.0
+     ],
+     "at": [
+      -1.4,
+      1.4,
+      -0.35
+     ],
+     "fov": 32,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "It's all right. He's my uncle, I know where he lives."
+     ],
+     "do": {
+      "angada": {
+       "face": "laghu",
+       "clip": "Talk_2",
+       "blend": 0.2
+      },
+      "chapala": {
+       "hands": {},
+       "clip": "Idle"
+      },
+      "laghu": {
+       "face": "angada",
+       "eyes": null
+      }
+     }
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      -1.05,
+      1.35,
+      0.95
+     ],
+     "to": [
+      -0.95,
+      1.3,
+      0.9
+     ],
+     "at": [
+      0.5,
+      1.05,
+      0.3
+     ],
+     "fov": 30,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "Is somebody going to help her?"
+     ],
+     "do": {
+      "laghu": {
+       "clip": "Talk_Ask",
+       "blend": 0.3,
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      1.9,
+      1.3,
+      2.3
+     ],
+     "to": [
+      2.3,
+      1.5,
+      3.0
+     ],
+     "at": [
+      -0.2,
+      1.05,
+      -0.1
+     ],
+     "fov": 40,
+     "speaker": "angada",
+     "do": {
+      "angada": {
+       "from": [
+        -0.65,
+        0,
+        0.0
+       ],
+       "face": "laghu",
+       "clip": "Bow_Head_Stay",
+       "blend": 0
+      },
+      "laghu": {
+       "clip": "Hear_1"
+      }
+     },
+     "cues": [
+      [
+       1.2,
+       "says",
+       "Angada",
+       "I'll talk to my mother tonight. She'll know what to do."
+      ],
+      [
+       1.2,
+       "angada",
+       {
+        "clip": "Talk_1"
+       }
+      ]
+     ]
+    }
+   ],
+   "after": "watchers"
+  },
+  {
+   "type": "talk",
+   "id": "t_gate",
+   "title": "Before the Gate",
+   "goal": "Talk to Chapala at the old gate",
+   "area": [
+    0,
+    170,
+    6
+   ],
+   "entry": [
+    0,
+    166
+   ],
+   "main": true,
+   "say": "gate",
+   "after": "gate"
+  },
+  {
+   "type": "talk",
+   "id": "t_seal",
+   "title": "The Seal",
+   "goal": "Look at what he left behind",
+   "area": [
+    0,
+    194,
+    9
+   ],
+   "entry": [
+    0,
+    190
+   ],
+   "main": true,
+   "say": "seal",
+   "after": "boss"
+  }
+ ],
+ "boss": {
+  "file": "vikata",
+  "at": [
+   0,
+   194
+  ],
+  "burnt": 16,
+  "ring": 14.6,
+  "wake": 12,
+  "lamp": "smoke",
+  "goal": "Defeat Vikata",
+  "when": [
+   "said:gate"
+  ],
+  "calls": "Vikata calls his warriors",
+  "calls_none": "Vikata calls, and nobody comes"
+ },
+ "views": [
+  {
+   "at": [
+    4,
+    134
+   ],
+   "half": [
+    8,
+    13
+   ],
+   "yaw": 4,
+   "look": "behind",
+   "shows": 24,
+   "tilt": 9,
+   "high": 3.4,
+   "line": false,
+   "cut": false,
+   "follow": true
+  }
+ ],
+ "ending": {
+  "title": "VIKATA IS DEFEATED",
+  "page": "The Grove Is Free",
+  "kicker": "",
+  "says": "Angada goes home to tell his mother."
+ },
+ "journey": [
+  {
+   "do": "done:tree",
+   "goal": "Watch"
+  },
+  {
+   "do": "said:meet",
+   "goal": "Talk to Chapala",
+   "at": [
+    1.6,
+    2
+   ]
+  },
+  {
+   "do": "done:road",
+   "goal": "Drive the rakshasas off the road"
+  },
+  {
+   "do": "done:rows",
+   "goal": "Lead the water to the burning trees"
+  },
+  {
+   "do": "lamp:shrine",
+   "goal": "Light the lamp at the old shrine"
+  },
+  {
+   "do": "said:wall",
+   "goal": "Look for Chapala in the west",
+   "at": [
+    -28,
+    112
+   ]
+  },
+  {
+   "do": "done:watchers",
+   "goal": "Free the three scouts, unseen"
+  },
+  {
+   "do": "done:back",
+   "goal": "Go back to Chapala"
+  },
+  {
+   "do": "camp:gate",
+   "goal": "Clear the way to the gate"
+  },
+  {
+   "do": "said:gate",
+   "goal": "Talk to Chapala",
+   "at": [
+    -2.4,
+    169
+   ]
+  },
+  {
+   "do": "camp:boss",
+   "goal": "Defeat Vikata"
+  },
+  {
+   "do": "said:seal",
+   "goal": "Look at what he left behind",
+   "at": [
+    0,
+    194
+   ]
+  }
+ ],
+ "format": 1,
+ "story": "rw_fire_grove"
+}

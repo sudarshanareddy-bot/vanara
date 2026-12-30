@@ -70,7 +70,7 @@ func _build() -> void:
 		SliceRakshasa._bow_clips(_king.anim.get_animation_library(""), _king.skel)
 	_king.skel.set_meta("player", _king.anim)
 	_bow = SliceRakshasa.give(_king.skel, "bow", "L", 1.0)
-	_sword = SliceRakshasa.give(_king.skel, "sword", "R", 1.0)
+	_sword = SliceRakshasa.give(_king.skel, "khadga", "R", 1.0)
 	_sword.visible = false
 	_king.rotation.y = PI # he looks back at who follows him
 
@@ -200,9 +200,9 @@ func _steer(dt: float) -> void:
 		off = Vector2(clampf(off.x, -13, 13), clampf(off.y, -8.0 if act != NEARS or off.y > -8.0 else floor_, 8.0))
 		if act == NEARS and off.y < -7.5: # the first beats carry him up by themselves
 			_v.y = maxf(_v.y, 6.5)
-	var near := stick.y * (5.4 if stick.y > 0.0 else 7.0) * w
+	var near := stick.y * (4.0 if stick.y > 0.0 else 7.0) * lerpf(1.0, w, 0.5)
 	if act == NEARS:
-		near += 5.0
+		near += 2.6
 	elif act == LAST:
 		near = near * 0.5 - 1.6 - t * 0.22 # however he beats his wings
 	_vg = lerpf(_vg, near, clampf(dt * 3.0, 0, 1))
@@ -338,8 +338,8 @@ func _hits() -> void:
 	lv.kick(0.4)
 	lv.audio.tone("hit1", 0.0, 0.75)
 	SliceBits.of(lv).throw("shard", 22, at, {"spread": 70.0, "speed": [2.0, 7.0], "round": 0.6, "fall": 9.0, "life": [0.7, 1.3], "size": [0.07, 0.24], "colours": [Color(0.12, 0.08, 0.07), Color(0.62, 0.32, 0.12), Color(0.35, 0.05, 0.05)]})
-	_vg = -13.0
-	_thrown = 0.5
+	_vg = -26.0
+	_thrown = 1.1
 	_v = Vector2(signf(off.x - _sway.x + 0.01) * 6.0, 3.0)
 	sword = 0.0
 	_next = 2.4

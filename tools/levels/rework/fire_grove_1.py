@@ -29,7 +29,7 @@ FALLS = {  # The end: he cannot win, and is not told that he failed. The middle 
     "at": FALL, "turn": 0,
     "cast": {
         "jatayu": {"look": "vulture", "size": 1.25, "at": [0, 7, -3], "face": [0, 9], "clip": "flap"},
-        "ravana": {"look": "ravana", "at": [0, 9, 5], "face": [0, -9], "clip": "Leap_Fly", "holds": "sword"},
+        "ravana": {"look": "ravana", "at": [0, 9, 5], "face": [0, -9], "clip": "Leap_Fly", "holds": "khadga"},
         "sita": {"look": "lady", "at": [4.6, 0, 3.4], "face": "jatayu", "clip": "Idle"},
         "bundle": {"look": "thing:golden_bundle", "hidden": True, "size": 1.3}},
     "shots": [
@@ -58,7 +58,7 @@ d = {
     "trees": trees,
     "country": {"hills": 1.0},
     "lamps": [],
-    "extras": [{"do": "sky_chase", "id": "chase", "at": FALL, "way": ROUND, "high": 25, "when": ["done:wakes"], "opens": ["chase"],
+    "extras": [{"do": "sky_chase", "id": "hunt", "at": FALL, "way": ROUND, "high": 25, "when": ["done:wakes"], "opens": ["chase"],
         "goals": {"nears": "Catch up with the chariot", "bow": "Break Ravana's bow", "wheels": "Break the chariot", "falls": "", "last": "Bring Sita back"},
         "says": {
             "nears": [[2.0, "Jatayu", "Put her down, Ravana. She's another man's wife."], [7.0, "Ravana", "Go back to your tree, old bird. This is nothing to do with you."]],
@@ -69,4 +69,4 @@ d = {
     "epilogue": FALLS,
     "ending": {"title": "", "quiet": True, "page": "The Old King of the Birds", "kicker": "", "says": "Jatayu waits for Rama."},
 }
-write(d, {"about": "Fire in the Sacred Grove, first part", "cast": {}, "talks": [], "earned": [{"card": "jatayu", "when": ["extra:chase"]}]})
+write(d, {"about": "Fire in the Sacred Grove, first part", "cast": {}, "talks": [], "earned": [{"card": "jatayu", "when": ["extra:hunt"]}]})
