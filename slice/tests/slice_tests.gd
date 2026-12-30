@@ -99,10 +99,12 @@ func _ready() -> void:
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return
-	if "part=parts" in only or "part=shut" in only:
+	if "part=parts" in only or "part=shut" in only or "part=well" in only:
 		await main._begin()
 		if "part=shut" in only:
 			ShutTests.run(self, lv)
+		elif "part=well" in only:
+			await WellTests.run(self, lv)
 		else:
 			await PartsTests.run(self, lv)
 		_done()
