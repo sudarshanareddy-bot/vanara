@@ -300,6 +300,14 @@ Trees are a road and a way of fighting that only a vanara has. Only where it sui
 - `lift`: a pillar that rises (`wide deep high secs stay when`) with whoever stands on it; opened like a gate, or by his weight if nothing opens it.
 - Pieces with an `id` are kept in the save: levers, mirrors, water, gates.
 
+### Which moves he has here (`limits`): no puzzle can be passed by (Reddy, 30 December)
+Reddy: "Make sure player can't circumvent the levels using Angada's movement or treehopping or climbing or dashing." In open country everything is free. In a puzzle, a gate's throat or a side view the place takes what would spoil it.
+- `"limits": [{"at": [x, z], "wide": 14 (or "half": [across, deep], "yaw"; or no place: the whole level), "off": ["double", "dash", "climb", "trees", "power"], "why": "The rock is wet and smooth here", "when": [facts], "until": [facts]}]`. A camera area can carry `"off"` and `"why"` itself; it always takes climbing unless it says `"climb": true`.
+- The strip at the foot of the screen shows by itself which moves he has, with the right buttons, while he crosses the first tenth of the place, and again for a moment when he tries one that is off. Nothing to write for it but `why`: one short, plain sentence.
+- Every limit needs a reason one can see in the place: wet smooth stone, no trees, a low roof, a load in his arms. Take as little as possible, never two reasons at once, and solve it with the land first. A dash is never taken in a fight.
+- Say with `"keeps": [{"id": "dam", "at": [x, z]}]` which places nobody may reach before the puzzle is solved. `tools/check.sh shut:<level id>` tries run, jump, double jump, dash, climbing, treetops and the power of the level (its rough reach; a raised stone and a double jump make 7.5 m) and prints the way round. A level is finished only when it finds none.
+- In code: `lv.limits.has("double")`, `lv.limits.off_at(place)`. slice/limits.gd.
+
 ### The side view (`"look": "stage"`, use this one, never "side")
 `{"look": "stage", "at": [x, z], "half": [length / 2, 3], "yaw": the way the camera looks, "shows": 20, "tall": 8}`. He and all who fight there stand on one line. One comes in and out only at its two ends; crossing it does not turn the picture. The picture goes along with him. Nothing tall grows between it and the camera. No free climbing.
 - It needs a reason he can see: a ledge along a palace front, a gallery in a cliff, a bridge. Close both long sides with the building itself or a drop, so that the line is the only way there is. Its background is the finest thing in the level.

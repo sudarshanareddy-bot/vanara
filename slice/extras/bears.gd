@@ -97,6 +97,9 @@ func danger() -> bool:
 
 
 func tick(dt: float) -> void:
+	if not lv.story._cast.has("jambavan"): # he can be spoken to like everybody in the story
+		lv.story._cast["jambavan"] = {"fig": walkers[0].v, "spot": 0, "called": false, "at": walkers[0].v.position}
+	lv.story._cast["jambavan"].at = walkers[0].v.position
 	_talks(dt)
 	for w in walkers:
 		w.v.tick_common(dt)

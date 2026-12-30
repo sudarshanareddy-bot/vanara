@@ -77,6 +77,31 @@ static func run(from, level: SliceLevel) -> void:
 	var size := lv.get_viewport().get_visible_rect().size
 	var at := lv.cam.unproject_position(h.global_position + Vector3(0, 1, 0)) / size
 	t._check((h.position - x).dot(SliceViews.right_of(v)) > 6.0 and at.x > 0.1 and at.x < 0.9, "right is right and the picture goes along (%s, %.1f m)" % [at, lv.cam.global_position.distance_to(cam)])
+	# limits
+	lv.stand_at(Vector3(0, 0, 80))
+	await secs(1.0)
+	t._check("double" in lv.limits.off and lv.limits.alpha > 0.5, "the place takes the double jump, and the strip shows it")
+	var foot_ := h.position.y
+	var high := 0.0
+	Input.action_press("s_jump")
+	for i in 50:
+		await t._frames(1)
+		if i == 14:
+			Input.action_release("s_jump")
+		if i == 20:
+			Input.action_press("s_jump")
+		high = maxf(high, h.position.y - foot_)
+	Input.action_release("s_jump")
+	t._check(high < 2.6 and lv.limits._shake + lv.limits._left > 0.0 and lv.limits._no == "double", "a second jump does not come, and he is told (%.1f m)" % high)
+	await secs(0.5)
+	x = h.position
+	Input.action_press("s_dodge")
+	await secs(0.5)
+	Input.action_release("s_dodge")
+	t._check(h.position.distance_to(x) < 1.0, "nor does the dash (%.1f m)" % h.position.distance_to(x))
+	lv.stand_at(Vector3(0, 0, 90))
+	await secs(1.0)
+	t._check(lv.limits.off.is_empty(), "outside all is free again")
 	# the gate
 	var gate := lv.pieces.of("gate")
 	t._check(not gate.on, "the gate is shut while its camp stands")

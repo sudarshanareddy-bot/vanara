@@ -213,10 +213,7 @@ func raise(p: Vector3, secs := STAYS, own := true) -> Dictionary:
 		var mine := whirls.filter(func(w): return w.own and w.t > 0.6)
 		if mine.size() >= MOST:
 			mine[0].t = 0.6
-	var w := {"at": p, "t": secs, "own": own, "k": 0.0, "node": _funnel()}
-	add_child(w.node)
-	w.node.global_position = p
-	w.node.scale = Vector3.ONE * 0.05
+	var w := {"at": p, "t": secs, "own": own, "k": 0.0, "black": 0.0, "node": SliceWonder.whirlwind(lv, p, 1.8 if own else 1.0, 5.5 if own else 3.0)}
 	whirls.append(w)
 	if own:
 		lv.audio.play_at("swing2", p, 2.0, 0.3)
@@ -229,15 +226,15 @@ func _tick_whirls(dt: float) -> void:
 	for w in whirls.duplicate():
 		w.t -= dt
 		w.k = move_toward(w.k, 1.0 if w.t > 0.6 else 0.0, dt * 1.8)
-		if w.t <= 0.0 and w.k <= 0.0:
-			w.node.queue_free()
+		if w.t <= 0.0:
+			w.node.end()
 			whirls.erase(w)
 			continue
-		var s := smoothstep(0.0, 1.0, w.k)
 		w.node.global_position = w.at
-		w.node.scale = Vector3(0.25 + 0.75 * s, maxf(s, 0.03), 0.25 + 0.75 * s) * (1.0 if w.own else 0.6)
-		if randf() < dt * 9.0:
-			SliceBits.of(lv).throw("puff", 2, w.at + Vector3(0, 0.1, 0), {"ring": 0.7, "dir": Vector3.UP, "spread": 60.0, "speed": [0.6, 1.8], "out": [0.6, 1.6], "fall": -0.6, "drag": 1.8, "life": [0.5, 1.0], "size": [0.2, 0.45], "colours": SliceFx.earth_at(lv, w.at)})
+		if w.black > 0.05 and randf() < dt * 40.0 * w.black:
+			var a := randf() * TAU
+			var y := randf() * 4.0
+			SliceBits.of(lv).throw("puff", 2, w.at + Vector3(cos(a), 0, sin(a)) * (0.7 + y * 0.35) + Vector3(0, y, 0), {"dir": Vector3(sin(a), 0.9, -cos(a)), "spread": 16.0, "speed": [2.5, 5.0], "round": 0.3, "fall": -2.0, "drag": 1.0, "life": [0.7, 1.4], "size": [0.5, 1.1], "colours": [Color(0.09, 0.085, 0.09), Color(0.16, 0.15, 0.15)]})
 		if not w.own or w.t <= 0.6:
 			continue
 		for q in lv.bolts: # arrows that come near curve in and are lost
@@ -292,144 +289,12 @@ void fragment() {
 }
 """
 
-const FUNNEL := """
-shader_type spatial;
-render_mode blend_mix, cull_disabled, shadows_disabled, depth_draw_never, specular_disabled;
-uniform sampler2D noise : repeat_enable;
-uniform float shell = 0.0;
-uniform vec3 dust : source_color = vec3(0.74, 0.68, 0.55);
-uniform vec3 light : source_color = vec3(0.90, 1.0, 0.94);
-uniform float dark = 0.0;
-void vertex() {
-	float y = UV.y;
-	VERTEX.x += sin(TIME * 1.9 + y * 4.0) * 0.42 * y * y + sin(TIME * 3.7 + y * 9.0) * 0.08 * y;
-	VERTEX.z += cos(TIME * 1.6 + y * 4.6) * 0.42 * y * y;
-}
-void fragment() {
-	float turn = TIME * mix(1.9, 1.0, UV.y) * (1.0 + shell * 0.3);
-	float lean = UV.y * 0.7; // the bands climb as they go round
-	vec2 p = vec2(UV.x - turn * 0.5 + lean, UV.y * 1.7 - TIME * 0.22 + shell * 0.37);
-	float n = texture(noise, p * vec2(1.0, 1.6)).r;
-	float m = texture(noise, p * vec2(2.0, 5.0) + 0.3).r;
-	float streak = smoothstep(0.40, 0.70, n * 0.55 + m * 0.5);
-	float face = abs(dot(normalize(NORMAL), VIEW));
-	float soft = smoothstep(0.03, 0.55, face); // torn air has no edge
-	float ragged = 0.62 + 0.5 * n;
-	float ends = smoothstep(0.0, 0.10, UV.y) * (1.0 - smoothstep(0.45, 1.0, UV.y / ragged));
-	vec3 tone = mix(dust, light, clamp(streak * 0.7 + UV.y * 0.25, 0.0, 1.0));
-	ALBEDO = mix(tone, vec3(0.10, 0.095, 0.10), dark * (0.55 + 0.45 * (1.0 - streak)));
-	BACKLIGHT = ALBEDO * 0.35;
-	ALPHA = clamp((0.10 + 0.80 * streak) * ends * soft * (0.60 + dark * 0.35), 0.0, 0.92);
-}
-"""
-
-const LEAVES := """
-shader_type spatial;
-render_mode cull_disabled, shadows_disabled;
-varying vec3 tone;
-void vertex() {
-	float s = INSTANCE_CUSTOM.x;
-	float y = fract(INSTANCE_CUSTOM.y + TIME * (0.12 + 0.1 * s));
-	float r = 0.45 + pow(y, 1.25) * 2.0 + 0.35 * sin(s * 40.0);
-	float a = INSTANCE_CUSTOM.z * 6.2832 - TIME * (6.5 - 3.6 * y);
-	float t = TIME * (4.0 + 6.0 * s) + s * 30.0;
-	mat2 roll = mat2(vec2(cos(t), sin(t)), vec2(-sin(t), cos(t)));
-	vec3 v = VERTEX * smoothstep(0.0, 0.08, y) * (1.0 - smoothstep(0.85, 1.0, y));
-	v.xy = roll * v.xy;
-	v.yz = roll * v.yz;
-	VERTEX = v + vec3(cos(a) * r + sin(TIME * 1.9 + y * 4.0) * 0.42 * y * y, y * 4.2 + 0.1, sin(a) * r);
-	tone = COLOR.rgb;
-}
-void fragment() {
-	vec2 q = UV * 2.0 - 1.0;
-	if (q.x * q.x * 5.0 + q.y * q.y > 1.0 - abs(q.y) * 0.3) discard;
-	ALBEDO = tone;
-	BACKLIGHT = tone * 0.5;
-	ROUGHNESS = 0.8;
-}
-"""
-
-const HIGH := 4.4
-
-static var _funnel_mesh: ArrayMesh
-static var _leaf_mesh: MultiMesh
 static var _ribbon_mesh: ArrayMesh
 
 
-## Two shells of torn air and dust, wide above and narrow below, and the leaves that turn in it.
-static func _funnel() -> Node3D:
-	var n := Node3D.new()
-	for i in 3:
-		var m := MeshInstance3D.new()
-		m.name = "Shell%d" % i
-		m.mesh = _cone()
-		m.scale = Vector3(1.0 - 0.3 * i, 1.0 - 0.1 * i, 1.0 - 0.3 * i)
-		var s := ShaderMaterial.new()
-		s.shader = _shader(FUNNEL)
-		s.set_shader_parameter("noise", SliceRakshasa.noise())
-		s.set_shader_parameter("shell", float(i))
-		m.material_override = s
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		m.set_meta("dressed", true)
-		n.add_child(m)
-	if _leaf_mesh == null:
-		var q := QuadMesh.new()
-		q.size = Vector2(0.24, 0.34)
-		_leaf_mesh = MultiMesh.new()
-		_leaf_mesh.transform_format = MultiMesh.TRANSFORM_3D
-		_leaf_mesh.use_colors = true
-		_leaf_mesh.use_custom_data = true
-		_leaf_mesh.mesh = q
-		_leaf_mesh.instance_count = 70
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 3
-		var tones := [Color(0.40, 0.58, 0.16), Color(0.78, 0.60, 0.18), Color(0.58, 0.40, 0.14), Color(0.30, 0.46, 0.14)]
-		for i in 70:
-			_leaf_mesh.set_instance_transform(i, Transform3D())
-			_leaf_mesh.set_instance_color(i, tones[i % 4])
-			_leaf_mesh.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), 0))
-		_leaf_mesh.custom_aabb = AABB(Vector3(-3.5, 0, -3.5), Vector3(7, HIGH + 0.5, 7))
-	var l := MultiMeshInstance3D.new()
-	l.name = "Leaves"
-	l.multimesh = _leaf_mesh
-	var lm := ShaderMaterial.new()
-	lm.shader = _shader(LEAVES)
-	l.material_override = lm
-	l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	l.set_meta("dressed", true)
-	n.add_child(l)
-	return n
-
-
-## How much smoke is in it, 0 to 1: it turns black.
+## How much smoke is in it, 0 to 1: black goes round with it.
 static func blacken(w: Dictionary, k: float) -> void:
-	for i in 3:
-		(w.node.get_node("Shell%d" % i).material_override as ShaderMaterial).set_shader_parameter("dark", k)
-
-
-static func _cone() -> ArrayMesh:
-	if _funnel_mesh:
-		return _funnel_mesh
-	const A := 28
-	const B := 14
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for j in B + 1:
-		var v := float(j) / B
-		var r := 0.34 + 1.9 * pow(v, 1.25) + 0.12 * sin(v * 9.0)
-		for i in A + 1:
-			var a := TAU * i / A
-			st.set_uv(Vector2(float(i) / A, v))
-			st.set_normal(Vector3(cos(a), -0.35, sin(a)).normalized())
-			st.add_vertex(Vector3(cos(a) * r, v * HIGH, sin(a) * r))
-	for j in B:
-		for i in A:
-			var k := j * (A + 1) + i
-			for x in [k, k + 1, k + A + 1, k + 1, k + A + 2, k + A + 1]:
-				st.add_index(x)
-	_funnel_mesh = st.commit()
-	_funnel_mesh.custom_aabb = AABB(Vector3(-3.2, 0, -3.2), Vector3(6.4, HIGH, 6.4))
-	return _funnel_mesh
+	w.black = k
 
 
 ## Long bands of air that open like a fan, z ahead.

@@ -77,7 +77,6 @@ func _march() -> void:
 	await beat("snarers")
 	for m in task("cages").d.marks:
 		lv.stand_at(Vector3(m[0] - 1.2, 0, m[1] - 1.2))
-		h.mover.facing = PI / 4
 		await wait(0.2)
 		for k in 3:
 			point(Vector3(m[0], 0, m[1]))
