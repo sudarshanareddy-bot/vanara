@@ -8,7 +8,7 @@ extends SliceExtra
 ##   "herb": facts; if they hold, the healer of Lanka has sent an herb: once a round, when he is badly hurt, it heals him
 
 const FAR := 27.0
-const MOST := 6 ## so many serpents reach the ring, and the round begins again
+const MOST := 6 ## so many serpents reach the ring, and a quarter of a minute is lost
 
 var fires: Array = []
 var snakes: Array = []
@@ -125,7 +125,8 @@ func tick(dt: float) -> void:
 		_next = q.serpents
 		_comes()
 	for s in snakes.duplicate():
-		_crawl(s, dt)
+		if s in snakes:
+			_crawl(s, dt)
 	while _sent < q.get("foes", []).size() and q.foes[_sent][0] < _t:
 		var e: Array = q.foes[_sent]
 		var a := deg_to_rad(float(e[2]))
@@ -255,7 +256,13 @@ func _crawl(s: Dictionary, dt: float) -> void:
 		lv.kick(0.4)
 		if _through >= MOST:
 			lv.hud.toast("Too many have come through. The host closes the ring again. Feed the fires!", true)
-			_start(_round)
+			_t = maxf(_t - 15.0, 0.0) # a quarter of a minute is lost, not the whole watch
+			_through = 0
+			for q in snakes:
+				q.node.queue_free()
+			snakes = []
+			for f in fires:
+				f.left = maxf(f.left, 0.6)
 		else:
 			lv.hud.toast("A serpent is through! Where a fire is low, they come in", true)
 
@@ -287,7 +294,7 @@ func robot(w: Object, m: SliceTask) -> bool:
 	if i < 0 or not m.id in _flag(d.rounds[i].flag).d.opens:
 		return false
 	var h := lv.hero
-	for n in 60 * 60:
+	for n in 90 * 60:
 		if _flag(d.rounds[i].flag).on or h.dead:
 			break
 		var near: Dictionary = {}
