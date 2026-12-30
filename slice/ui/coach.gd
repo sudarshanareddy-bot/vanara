@@ -49,6 +49,7 @@ var _foot := 0.0 ## how high the hint hangs
 var _shown_t := 0.0
 var _idle_t := 0.0
 var _rest := {} ## lesson -> when it may be shown again
+var _times := {} ## lesson -> how often it went away unlearned
 var _clock := 0.0
 var _good := 0.0 ## the tick after he has done it
 var _from := Vector3.INF
@@ -79,7 +80,7 @@ func _process(dt: float) -> void:
 	var lv := hud.level
 	if lv == null or lv.hero == null or lv.mode != "play" or get_tree().paused:
 		return
-	visible = hud.board.visible and lv.stage != "won" and not hud._in_scene and not (lv.arena and lv.arena.intro_on()) and (lv.story == null or lv.story.talk.is_empty())
+	visible = hud.board.visible and lv.stage != "won" and not hud._in_scene and not (lv.arena and lv.arena.intro_on()) and (lv.story == null or lv.story.talk.is_empty() and lv.story._k < 0.05) # not while the camera is still on its way back from a talk
 	var real := dt / maxf(Engine.time_scale, 0.01)
 	_clock += real
 	var h := lv.hero
@@ -114,6 +115,9 @@ func _process(dt: float) -> void:
 			return
 		if _idle_t > 2.5 or _shown_t > 10.0 or not enabled or h.dead:
 			_rest[shown] = _clock + (90.0 if _shown_t > 10.0 else 6.0)
+			_times[shown] = int(_times.get(shown, 0)) + 1
+			if _times[shown] >= 2 and not shown in FIGHT: # told twice is enough: it does not come back a third time in this level
+				_rest[shown] = INF
 			shown = ""
 			_idle_t = 0.0
 		elif sooner != shown and sooner in FIGHT and not shown in FIGHT:
