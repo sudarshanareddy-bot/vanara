@@ -16,7 +16,7 @@ static func make(kind: String) -> Node3D:
 		"golden_bundle": _bundle(n)
 		"golden_cloth": _cloth(n)
 		"garland": _garland(n, false)
-		"garland_slim": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.145, -0.14)
+		"garland_slim": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02)
 		"garland_held": _garland(n, true)
 		"shaft": _shaft(n)
 		"seal": _seal(n)
@@ -151,7 +151,7 @@ static func _cloth(n: Node3D) -> void:
 
 ## Indra's gift to Vali: golden lotuses on a chain, to the middle of his body.
 ## front: how far his chest stands out before the joint of the neck, at every 10 cm down from it; wide: over the shoulders; nape: behind.
-static func _garland(n: Node3D, held: bool, front_: Array = [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], wide := 0.185, nape := -0.19) -> void:
+static func _garland(n: Node3D, held: bool, front_: Array = [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], wide := 0.185, nape := -0.19, top := 0.055) -> void:
 	var many := 34
 	for i in many:
 		var a := TAU * i / many
@@ -162,7 +162,7 @@ static func _garland(n: Node3D, held: bool, front_: Array = [0.285, 0.265, 0.295
 			at = Vector3(0.125 * u, -(0.44 if front else 0.36) * (1.0 - pow(absf(u), 2.4)), (0.035 if front else -0.03))
 		else:
 			var f := (1.0 + cos(a)) * 0.5 # 1 in front, 0 at the nape of his neck
-			var y := lerpf(0.04, 0.075, f / 0.22) if f < 0.22 else 0.075 - 0.50 * pow((f - 0.22) / 0.78, 1.1)
+			var y := lerpf(0.03, top, f / 0.22) if f < 0.22 else top - 0.48 * pow((f - 0.22) / 0.78, 1.1)
 			var d := clampf(-y * 10.0, 0.0, 4.99)
 			var z := lerpf(front_[int(d)], front_[int(d) + 1], d - int(d))
 			at = Vector3(wide * sin(a) * (1.0 + 0.2 * f), y, lerpf(nape, 0.02, f / 0.22) if f < 0.22 else lerpf(0.02, z, smoothstep(0.22, 0.42, f)))

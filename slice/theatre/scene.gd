@@ -811,7 +811,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			SliceFace.of(f.skel).mood = float(n.get("mood", 0.0))
 		if f is SliceVanara and f.eyes:
 			var e: Variant = n.get("eyes")
-			f.eyes.at = (_where(e) if e is Array else _bone(e, "DEF-head") + Vector3.UP * 0.10 if figs[e] is SliceActor else (figs[e] as Node3D).global_position) if e != null else Vector3.INF
+			f.eyes.at = (_where(e) if e is Array else _bone(e, "DEF-head") + Vector3.UP * 0.02 if figs[e] is SliceActor else (figs[e] as Node3D).global_position) if e != null else Vector3.INF
 			if e != null: # and what he shoots at
 				f.skel.set_meta("aim_at", f.eyes.at)
 			f.eyes.speaks = d.shots[_i].has("says") and d.shots[_i].get("speaker", "") == id
