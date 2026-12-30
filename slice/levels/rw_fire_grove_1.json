@@ -1,0 +1,1085 @@
+{
+ "id": "rw_fire_grove_1",
+ "name": "Fire in the Sacred Grove",
+ "kicker": "CHAPTER ONE",
+ "chapter": 1,
+ "number": 0,
+ "intro": "An old bird sleeps on his rock above the forest.",
+ "source": "Valmiki's Ramayana, Aranya Kanda 49 to 51",
+ "goal": "Bring Sita back",
+ "player": "jatayu",
+ "seed": 4951,
+ "mix": false,
+ "realm": "jungle",
+ "start": [
+  0,
+  -44
+ ],
+ "land": {
+  "middle": [
+   0,
+   56
+  ],
+  "half": [
+   84,
+   124
+  ]
+ },
+ "sky": {
+  "time": "morning",
+  "weather": "clear",
+  "changes": [
+   {
+    "after": "chase",
+    "time": "evening",
+    "weather": "clouds"
+   }
+  ]
+ },
+ "mounts": [
+  {
+   "at": [
+    0,
+    -44
+   ],
+   "wide": 17,
+   "high": 11,
+   "flat": 5,
+   "step": 4,
+   "rough": 0.8
+  },
+  {
+   "at": [
+    66,
+    40
+   ],
+   "to": [
+    74,
+    120
+   ],
+   "wide": 26,
+   "high": 30,
+   "flat": 5,
+   "step": 7
+  },
+  {
+   "at": [
+    -4,
+    98
+   ],
+   "wide": 22,
+   "high": 13,
+   "flat": 4,
+   "step": 5
+  }
+ ],
+ "trail": [
+  [
+   0,
+   -44,
+   0,
+   -44,
+   4.6
+  ],
+  [
+   2,
+   62,
+   2,
+   62,
+   9.5
+  ],
+  [
+   2,
+   62,
+   14,
+   14,
+   1.4
+  ],
+  [
+   14,
+   14,
+   14,
+   14,
+   7
+  ]
+ ],
+ "ponds": [
+  [
+   -26,
+   84,
+   9,
+   1.2
+  ]
+ ],
+ "buildings": [
+  [
+   "hut",
+   14,
+   15,
+   2.4,
+   1.0
+  ]
+ ],
+ "trees": [
+  [
+   "k_banyan",
+   18.7,
+   65.4,
+   12
+  ],
+  [
+   "k_banyan",
+   7.4,
+   78.1,
+   12
+  ],
+  [
+   "k_banyan",
+   -9.3,
+   74.7,
+   12
+  ],
+  [
+   "k_banyan",
+   -14.7,
+   58.6,
+   12
+  ],
+  [
+   "k_banyan",
+   -3.4,
+   45.9,
+   12
+  ],
+  [
+   "k_banyan",
+   13.3,
+   49.3,
+   12
+  ],
+  [
+   "k_peepal",
+   24.2,
+   20.3,
+   11
+  ],
+  [
+   "k_peepal",
+   6.0,
+   24.8,
+   11
+  ],
+  [
+   "k_peepal",
+   -4.0,
+   8.9,
+   11
+  ],
+  [
+   "k_peepal",
+   8.2,
+   -5.5,
+   11
+  ],
+  [
+   "k_peepal",
+   25.6,
+   1.5,
+   11
+  ]
+ ],
+ "country": {
+  "hills": 1.0
+ },
+ "lamps": [],
+ "extras": [
+  {
+   "do": "sky_chase",
+   "id": "chase",
+   "at": [
+    2,
+    62
+   ],
+   "way": [
+    [
+     -4,
+     -14,
+     0
+    ],
+    [
+     18,
+     14,
+     2
+    ],
+    [
+     38,
+     52,
+     4
+    ],
+    [
+     44,
+     96,
+     2
+    ],
+    [
+     30,
+     138,
+     0
+    ],
+    [
+     0,
+     156,
+     -1
+    ],
+    [
+     -28,
+     138,
+     1
+    ],
+    [
+     -42,
+     96,
+     3
+    ],
+    [
+     -38,
+     50,
+     2
+    ],
+    [
+     -22,
+     10,
+     0
+    ]
+   ],
+   "high": 25,
+   "when": [
+    "done:wakes"
+   ],
+   "opens": [
+    "chase"
+   ],
+   "goals": {
+    "nears": "Catch up with the chariot",
+    "bow": "Break Ravana's bow",
+    "wheels": "Break the chariot",
+    "falls": "",
+    "last": "Bring Sita back"
+   },
+   "says": {
+    "nears": [
+     [
+      2.0,
+      "Jatayu",
+      "Put her down, Ravana. She's another man's wife."
+     ],
+     [
+      7.0,
+      "Ravana",
+      "Go back to your tree, old bird. This is nothing to do with you."
+     ]
+    ],
+    "bow": [
+     [
+      0.4,
+      "Jatayu",
+      "I know I'm old. You're young, and you've got a bow and armour."
+     ],
+     [
+      5.6,
+      "Jatayu",
+      "But you won't take her past me while I'm alive."
+     ]
+    ]
+   }
+  }
+ ],
+ "tasks": [
+  {
+   "type": "scene",
+   "id": "wakes",
+   "title": "The Old King of the Birds",
+   "goal": "Listen",
+   "area": [
+    0,
+    -44,
+    8
+   ],
+   "at": [
+    0,
+    -44
+   ],
+   "turn": 0,
+   "main": true,
+   "cast": {
+    "jatayu": {
+     "look": "vulture",
+     "size": 1.25,
+     "at": [
+      0,
+      0
+     ],
+     "face": [
+      0,
+      30
+     ],
+     "clip": "Crouch_Idle"
+    },
+    "car": {
+     "look": "chariot:ravana",
+     "at": [
+      -34,
+      10,
+      46
+     ],
+     "face": [
+      10,
+      22,
+      60
+     ]
+    },
+    "ravana": {
+     "look": "ravana",
+     "rides": "car",
+     "at": [
+      -0.42,
+      0,
+      0.1
+     ]
+    },
+    "sita": {
+     "look": "lady",
+     "rides": "car",
+     "at": [
+      0.52,
+      0,
+      -0.1
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.6,
+     "from": [
+      2.9,
+      1.5,
+      3.4
+     ],
+     "to": [
+      2.5,
+      1.45,
+      3.0
+     ],
+     "at": [
+      0,
+      1.0,
+      0.2
+     ],
+     "fov": 38,
+     "do": {
+      "jatayu": {
+       "clip": "Crouch_Idle"
+      }
+     },
+     "cues": [
+      [
+       2.6,
+       "says",
+       "Sita",
+       "Jatayu! It is Sita!"
+      ],
+      [
+       3.3,
+       "jatayu",
+       {
+        "clip": "Idle",
+        "eyes": "car"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 7.4,
+     "from": [
+      -1.6,
+      2.6,
+      -4.2
+     ],
+     "to": [
+      -1.4,
+      2.7,
+      -3.9
+     ],
+     "at": [
+      "car",
+      0,
+      1.2,
+      0
+     ],
+     "fov": 34,
+     "do": {
+      "car": {
+       "from": [
+        -26,
+        6,
+        34
+       ],
+       "face": [
+        18,
+        15,
+        44
+       ],
+       "go": [
+        18,
+        15,
+        44
+       ],
+       "over": 7.4,
+       "ease": false
+      },
+      "jatayu": {
+       "clip": "Idle"
+      }
+     },
+     "cues": [
+      [
+       0.3,
+       "says",
+       "Sita",
+       "Ravana is taking me away. Do not fight him, you cannot win."
+      ]
+     ]
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      "car",
+      2.6,
+      2.3,
+      3.4
+     ],
+     "to": [
+      "car",
+      2.3,
+      2.2,
+      3.1
+     ],
+     "at": [
+      "car",
+      0.2,
+      2.1,
+      0
+     ],
+     "fov": 40,
+     "heads": [
+      "sita"
+     ],
+     "speaker": "sita",
+     "says": [
+      "Sita",
+      "Find my husband. Find Rama, and tell him!"
+     ],
+     "do": {
+      "car": {
+       "from": [
+        18,
+        15,
+        44
+       ],
+       "face": [
+        40,
+        22,
+        90
+       ],
+       "go": [
+        34,
+        21,
+        78
+       ],
+       "over": 5.6,
+       "ease": false
+      },
+      "sita": {
+       "face": [
+        0,
+        1,
+        -20
+       ],
+       "eyes": "jatayu"
+      }
+     }
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      -3.4,
+      1.0,
+      4.0
+     ],
+     "to": [
+      -3.8,
+      0.9,
+      4.6
+     ],
+     "at": [
+      0,
+      1.7,
+      0
+     ],
+     "fov": 44,
+     "do": {
+      "jatayu": {
+       "clip": "spread"
+      },
+      "car": {
+       "show": false
+      }
+     },
+     "fx": [
+      [
+       1.0,
+       "sound:wind",
+       [
+        0,
+        1,
+        0
+       ],
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "chase",
+   "title": "The Chariot",
+   "goal": "Bring Sita back",
+   "area": [
+    2,
+    62,
+    200
+   ],
+   "entry": [
+    0,
+    -44
+   ],
+   "after": "wakes",
+   "main": true
+  }
+ ],
+ "epilogue": {
+  "at": [
+   2,
+   62
+  ],
+  "turn": 0,
+  "cast": {
+   "jatayu": {
+    "look": "vulture",
+    "size": 1.25,
+    "at": [
+     0,
+     7,
+     -3
+    ],
+    "face": [
+     0,
+     9
+    ],
+    "clip": "flap"
+   },
+   "ravana": {
+    "look": "ravana",
+    "at": [
+     0,
+     9,
+     5
+    ],
+    "face": [
+     0,
+     -9
+    ],
+    "clip": "Leap_Fly",
+    "holds": "sword"
+   },
+   "sita": {
+    "look": "lady",
+    "at": [
+     4.6,
+     0,
+     3.4
+    ],
+    "face": "jatayu",
+    "clip": "Idle"
+   },
+   "bundle": {
+    "look": "thing:golden_bundle",
+    "hidden": true,
+    "size": 1.3
+   }
+  },
+  "shots": [
+   {
+    "secs": 3.4,
+    "from": [
+     6.4,
+     4.2,
+     -8.5
+    ],
+    "to": [
+     5.6,
+     4.6,
+     -7.4
+    ],
+    "at": [
+     0,
+     7.4,
+     0.8
+    ],
+    "fov": 44,
+    "do": {
+     "sita": {
+      "show": false
+     },
+     "jatayu": {
+      "clip": "flap",
+      "go": [
+       0,
+       7.6,
+       0.8
+      ],
+      "over": 2.8
+     },
+     "ravana": {
+      "go": [
+       0,
+       8.0,
+       3.0
+      ],
+      "over": 2.6
+     }
+    },
+    "cues": [
+     [
+      2.3,
+      "ravana",
+      {
+       "act": "Sword_Attack"
+      }
+     ]
+    ],
+    "fx": [
+     [
+      2.8,
+      "flash",
+      [
+       0,
+       8,
+       1.6
+      ],
+      1.0
+     ],
+     [
+      2.8,
+      "sound:hit1",
+      [
+       0,
+       8,
+       1.6
+      ],
+      1.0
+     ]
+    ]
+   },
+   {
+    "secs": 3.4,
+    "from": [
+     4.4,
+     1.0,
+     -5.2
+    ],
+    "to": [
+     4.2,
+     1.0,
+     -4.8
+    ],
+    "at": [
+     "jatayu",
+     0,
+     0.6,
+     0
+    ],
+    "fov": 46,
+    "do": {
+     "ravana": {
+      "show": false
+     },
+     "jatayu": {
+      "from": [
+       -0.6,
+       7.6,
+       0.4
+      ],
+      "clip": "glide",
+      "go": [
+       0,
+       0,
+       0
+      ],
+      "over": 1.7
+     }
+    },
+    "cues": [
+     [
+      1.7,
+      "jatayu",
+      {
+       "clip": "Crouch_Idle",
+       "sink": 0.0
+      }
+     ]
+    ],
+    "fx": [
+     [
+      1.7,
+      "dust",
+      [
+       0,
+       0.2,
+       0
+      ],
+      2.0
+     ],
+     [
+      1.7,
+      "quake",
+      [
+       0,
+       0,
+       0
+      ],
+      0.4
+     ]
+    ]
+   },
+   {
+    "secs": 4.4,
+    "from": [
+     -3.0,
+     1.5,
+     3.6
+    ],
+    "to": [
+     -2.7,
+     1.35,
+     3.2
+    ],
+    "at": [
+     0.4,
+     0.9,
+     0.3
+    ],
+    "fov": 42,
+    "heads": [
+     "sita",
+     "jatayu"
+    ],
+    "do": {
+     "jatayu": {
+      "from": [
+       0,
+       0,
+       0
+      ],
+      "clip": "Crouch_Idle",
+      "face": [
+       0,
+       9
+      ]
+     },
+     "sita": {
+      "show": true,
+      "from": [
+       5.4,
+       0,
+       3.6
+      ],
+      "go": [
+       0.95,
+       0,
+       0.95
+      ],
+      "over": 2.6,
+      "steps": true,
+      "soft": [
+       0,
+       0.4
+      ],
+      "clip": "Jog_Fwd",
+      "then": "Idle"
+     }
+    },
+    "cues": [
+     [
+      2.8,
+      "sita",
+      {
+       "face": "jatayu",
+       "kneel": 1,
+       "hands": {
+        "L": [
+         0.25,
+         1.05,
+         0.35
+        ],
+        "R": [
+         0.3,
+         0.9,
+         0.75
+        ]
+       }
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 5.0,
+    "from": [
+     2.7,
+     1.15,
+     2.5
+    ],
+    "to": [
+     2.5,
+     1.1,
+     2.3
+    ],
+    "at": [
+     0.5,
+     0.85,
+     0.6
+    ],
+    "fov": 34,
+    "heads": [
+     "sita",
+     "jatayu"
+    ],
+    "speaker": "sita",
+    "says": [
+     "Sita",
+     "I asked you only to carry a message."
+    ],
+    "do": {}
+   },
+   {
+    "secs": 5.6,
+    "from": [
+     -1.7,
+     1.0,
+     2.7
+    ],
+    "to": [
+     -1.5,
+     0.98,
+     2.5
+    ],
+    "at": [
+     0.1,
+     0.9,
+     0.5
+    ],
+    "fov": 34,
+    "heads": [
+     "jatayu",
+     "sita"
+    ],
+    "says": [
+     "Jatayu",
+     "I'll carry it. I won't die until he's here."
+    ],
+    "do": {
+     "jatayu": {
+      "clip": "Fixing_Kneeling",
+      "eyes": "sita"
+     }
+    }
+   },
+   {
+    "secs": 4.4,
+    "from": [
+     5.0,
+     1.6,
+     6.4
+    ],
+    "to": [
+     5.0,
+     2.6,
+     6.6
+    ],
+    "at": [
+     "ravana",
+     0,
+     1.2,
+     0
+    ],
+    "fov": 46,
+    "do": {
+     "jatayu": {
+      "clip": "Crouch_Idle"
+     },
+     "ravana": {
+      "show": true,
+      "armed": false,
+      "from": [
+       2.4,
+       0.3,
+       2.4
+      ],
+      "face": [
+       20,
+       12,
+       40
+      ],
+      "clip": "Leap_Fly",
+      "go": [
+       8,
+       9,
+       16
+      ],
+      "over": 4.4
+     },
+     "sita": {
+      "clip": "Carried",
+      "kneel": 0,
+      "hands": {},
+      "worn": [
+       "ravana",
+       "DEF-hips",
+       0.42,
+       -0.15,
+       -0.72,
+       0,
+       72
+      ]
+     }
+    }
+   },
+   {
+    "secs": 7.6,
+    "from": [
+     -7,
+     25,
+     18
+    ],
+    "to": [
+     -6,
+     26,
+     40
+    ],
+    "at": [
+     "ravana",
+     0,
+     0.6,
+     0
+    ],
+    "fov": 40,
+    "says": [
+     "Sita",
+     "Trees, tell Rama!"
+    ],
+    "do": {
+     "ravana": {
+      "from": [
+       0,
+       25,
+       26
+      ],
+      "face": [
+       4,
+       27,
+       90
+      ],
+      "go": [
+       3,
+       27,
+       56
+      ],
+      "over": 7.6,
+      "ease": false
+     }
+    },
+    "cues": [
+     [
+      2.6,
+      "says",
+      "Sita",
+      "River, tell Rama that Ravana has taken Sita!"
+     ]
+    ]
+   },
+   {
+    "secs": 5.2,
+    "from": [
+     "ravana",
+     3.0,
+     1.5,
+     2.2
+    ],
+    "to": [
+     "ravana",
+     2.6,
+     1.3,
+     1.8
+    ],
+    "at": [
+     "sita",
+     0,
+     0.9,
+     0
+    ],
+    "fov": 36,
+    "heads": [
+     "sita"
+    ],
+    "do": {
+     "ravana": {
+      "from": [
+       3,
+       28,
+       60
+      ],
+      "face": [
+       6,
+       28,
+       120
+      ],
+      "go": [
+       5,
+       28,
+       90
+      ],
+      "over": 5.2,
+      "ease": false
+     },
+     "bundle": {
+      "show": true,
+      "in_hands": [
+       "sita",
+       "L"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "ending": {
+  "title": "",
+  "quiet": true,
+  "page": "The Old King of the Birds",
+  "kicker": "",
+  "says": "Jatayu waits for Rama."
+ },
+ "format": 1,
+ "story": "rw_fire_grove_1"
+}
