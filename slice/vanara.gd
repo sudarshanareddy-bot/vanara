@@ -44,6 +44,7 @@ var _fresh := true ## has not stood yet: a crowd must not breathe all at once
 var _stick: Node3D ## the walking stick in his hand
 var _prop: Node3D ## a flute, a drum
 var _prop_is := ""
+var _since := 0.0
 var _laid: Node3D ## and the same on the ground beside him
 var _asked := "" ## what the game last asked him to play
 var wakeful := false ## one whose steps are felt even when nobody sees him
@@ -334,6 +335,10 @@ func _with_prop(what: String) -> void:
 ## For some things he needs both hands: then the stick lies beside him.
 func _lay_stick(down: bool) -> void:
 	if down == (_laid != null):
+		_since = 0.0
+		return
+	_since += get_process_delta_time()
+	if not down and _since < 0.35: # his hand is not back at his side yet
 		return
 	_stick.visible = not down
 	if down:
