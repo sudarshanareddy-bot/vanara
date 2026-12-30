@@ -28,6 +28,7 @@ var _was := false
 var _push := 0.0
 var _said := 0.0
 var _swing := 0.0
+var _shut_in := 0.0 ## seconds he has stood in a closed shrine
 
 
 func first() -> Dictionary:
@@ -190,6 +191,16 @@ func _tick_shrine(dt: float) -> void:
 	else:
 		held = maxf(held - dt, 0.0)
 		want = held > 0.0
+	# nobody is shut in here for good: from inside the bars give way after a moment
+	var at := lv.hero.position - position
+	at = at.rotated(Vector3.UP, -yaw)
+	if absf(at.x) < WIDE * 0.5 and at.z > -DEEP * 0.5 and at.z < DEEP * 0.5 - 0.3 and absf(at.y) < 1.5:
+		_shut_in = _shut_in + dt if not want else 0.0
+		if _shut_in > 2.5:
+			held = 2.5
+			want = true
+	else:
+		_shut_in = 0.0
 	# the bars never come up through somebody
 	if not want and down > 0.0:
 		var who := [lv.hero.position] + ([lv.gifts.twin.position] if is_instance_valid(lv.gifts.twin) else [])

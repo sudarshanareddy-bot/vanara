@@ -216,10 +216,54 @@
 		{"way": [[26.56, 94.36, 8.6, 6.2]], "bank": 1.2}
 	],
 	"views": [
-		{"look": "behind", "at": [0, 58], "half": [7.5, 56], "yaw": 0, "shows": 20, "tilt": 15},
-		{"look": "above", "at": [38, 40], "half": [21, 14.5], "yaw": 45, "tilt": 57, "shows": 41, "cut": false, "secs": 1.4},
-		{"look": "above", "at": [40, 88], "half": [21, 14.5], "yaw": 45, "tilt": 57, "shows": 41, "cut": false, "secs": 1.4},
-		{"look": "above", "at": [-38, 84], "half": [21, 14.5], "yaw": 45, "tilt": 57, "shows": 41, "cut": false, "secs": 1.4}
+		{
+			"look": "behind",
+			"at": [0, 58],
+			"half": [7.5, 56],
+			"yaw": 0,
+			"line": false,
+			"cut": false,
+			"tilt": 15,
+			"high": 2,
+			"follow": true,
+			"shows": 20
+		},
+		{
+			"look": "above",
+			"at": [38, 40],
+			"half": [21, 14.5],
+			"yaw": 45,
+			"line": false,
+			"cut": false,
+			"high": 0,
+			"tilt": 57,
+			"shows": 41,
+			"secs": 1.4
+		},
+		{
+			"look": "above",
+			"at": [40, 88],
+			"half": [21, 14.5],
+			"yaw": 45,
+			"line": false,
+			"cut": false,
+			"high": 0,
+			"tilt": 57,
+			"shows": 41,
+			"secs": 1.4
+		},
+		{
+			"look": "above",
+			"at": [-38, 84],
+			"half": [21, 14.5],
+			"yaw": 45,
+			"line": false,
+			"cut": false,
+			"high": 0,
+			"tilt": 57,
+			"shows": 41,
+			"secs": 1.4
+		}
 	],
 	"extras": [
 		{"do": "twin_works", "id": "a1", "at": [46.5, 28.7], "kind": "plate", "yaw": 225},

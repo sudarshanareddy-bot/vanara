@@ -27,7 +27,7 @@ L.d["land_look"] = {"paved": 1.0, "grass": 0.75}
 # ------------------------------------------------ cameras
 L.view("behind", (0, 58), (7.5, 56), yaw=0, shows=20, tilt=15)
 for m in (A, B, C):
-    L.view("above", m, (21, 14.5), yaw=45, tilt=57, shows=41, cut=False, secs=1.4)
+    L.view("above", m, (21, 14.5), yaw=45, tilt=57, shows=41, cut=False, line=False, secs=1.4)
 
 # ------------------------------------------------ the keeper, the altar
 L.lamp("steps", "The Steps of the Twins", 0, 4, 1)

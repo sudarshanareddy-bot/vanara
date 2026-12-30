@@ -27,11 +27,41 @@ func _go(p: Vector3, near := 1.2) -> void:
 	var from := _room(h.position)
 	var into := _room(p)
 	if from and from != into:
+		for i in 90: # shut in: the bars give way after a moment
+			if from.on:
+				break
+			await t._frames(3)
 		await _line(from.out(Vector3(0, 0, 4.4)), 0.7)
-	if into and from != into:
-		await super._go(into.out(Vector3(0, 0, 4.4)), 0.7)
+	if into and into == _room(into.out(Vector3(0, 0, 1))) and _flat(h.position, into.position) < 4.0 and absf((h.position - into.position).normalized().dot(into.out(Vector3(0, 0, 1)) - into.position)) > 0.95:
+		await _line(p, near) # he stands before its door already
+	elif into and from != into:
+		await _round(into.out(Vector3(0, 0, 4.4)), 0.7)
 		await _line(p, near)
 	elif into:
+		await _line(p, near)
+	else:
+		await _round(p, near)
+
+
+## Round the shrines that stand between him and p.
+func _round(p: Vector3, near: float) -> void:
+	for turn in 4:
+		var a := Vector2(h.position.x, h.position.z)
+		var b := Vector2(p.x, p.z)
+		var hit: SliceExtra = null
+		var by := Vector2.ZERO
+		for x in lv.extras:
+			if x.d.get("kind", "") != "shrine" or absf(x.position.y - h.position.y) > 3.0:
+				continue
+			var c := Vector2(x.position.x, x.position.z)
+			var n := Geometry2D.get_closest_point_to_segment(c, a, b)
+			if n.distance_to(c) < 3.3 and n.distance_to(a) > 0.6 and n.distance_to(b) > 0.6 and (hit == null or c.distance_to(a) < Vector2(hit.position.x, hit.position.z).distance_to(a)):
+				hit = x
+				by = c + (n - c).normalized() * 4.3 if n.distance_to(c) > 0.05 else c + (b - a).orthogonal().normalized() * 4.3
+		if hit == null:
+			break
+		await _line(Vector3(by.x, h.position.y, by.y), 0.8)
+	if h.position.y > p.y - 2.0 and _flat(h.position, p) < 45.0:
 		await _line(p, near)
 	else:
 		await super._go(p, near)
@@ -48,6 +78,11 @@ func _line(p: Vector3, near: float) -> void:
 		best = minf(best, far)
 	_stop()
 	if still >= 25:
+		for b in lv.world.near_boxes(h.position):
+			var q: Vector2 = b.local(h.position)
+			if absf(q.x) < b.h.x + 0.7 and absf(q.y) < b.h.y + 0.7:
+				print("    box %s half %s y %.1f-%.1f" % [b.c, b.h, b.y0, b.y1])
+		print("    views %s turn %.2f stage %s enabled %s vel %s" % [lv.views.now.get("look"), lv.views.turn, lv.stage, h.input_enabled, h.mover.vel])
 		print("    stuck on a straight line to %s at %s (%s)" % [p, h.position, h.mover.state])
 
 
@@ -83,6 +118,23 @@ func _turn(id: String) -> void:
 	await t._frames(3)
 
 
+## Everything before the step `id` is taken as done, so that each court can be tried by itself (part=twin court=2).
+func _ahead(id: String) -> void:
+	if not "ashvins" in lv.gifts.have:
+		lv.gifts.have.append("ashvins")
+	for m in lv.missions:
+		if m.id == id:
+			break
+		for x in lv.extras:
+			if m.id in x.d.get("opens", []):
+				x.finish()
+		if not m.done:
+			for d in m.foes():
+				d.queue_free()
+			m._finish()
+	await t._frames(90)
+
+
 func run(from: Node, level: SliceLevel) -> void:
 	t = from
 	lv = level
@@ -90,10 +142,24 @@ func run(from: Node, level: SliceLevel) -> void:
 	h.max_hp = 99999.0
 	h.hp = 99999.0
 	lv.using_pad = false
-	for id in ["t_closed", "watch", "altar"]:
-		await _do(_m(id))
-	t._check("ashvins" in lv.gifts.have, "the altar lends him the twin")
-	# --- the first court
+	var court := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("court="):
+			court = a.trim_prefix("court=")
+	if court == "":
+		for id in ["t_closed", "watch", "altar"]:
+			await _do(_m(id))
+		t._check("ashvins" in lv.gifts.have, "the altar lends him the twin")
+	for c in [["1", "waiting", _first], ["2", "changing", _second], ["3", "moment", _third], ["4", "guards", _last]]:
+		if court == c[0]:
+			await _ahead(c[1])
+			await _put(_m(c[1])._at(_m(c[1]).d.entry) if c[0] != "4" else Vector3(0, 0, 100))
+		if court in ["", c[0]]:
+			await c[2].call()
+	print("    set down %d times" % _carried)
+
+
+func _first() -> void:
 	await _go(_x("a1").position, 0.5)
 	t._check(_x("a1").on, "the plate gives way beneath him")
 	await t._frames(60)
@@ -118,7 +184,10 @@ func run(from: Node, level: SliceLevel) -> void:
 	t._check(_x("aw2").on and _m("waiting").done, "the second wheel is turned: the first court is done")
 	await t._frames(30)
 	t._check(lv.gifts.grown("ashvins") == 2, "the twin has learned to change places")
-	# --- the second court: running is too slow
+
+
+func _second() -> void:
+	# running is too slow
 	await _go(_x("bt1").out(Vector3(0, 0, 1.3)), 0.5)
 	await _press("s_interact")
 	var began := lv.elapsed
@@ -153,7 +222,9 @@ func run(from: Node, level: SliceLevel) -> void:
 	t._check(_m("changing").done, "the second court is done")
 	await t._frames(30)
 	t._check(lv.gifts.grown("ashvins") == 3, "the twin strikes when he strikes")
-	# --- the third
+
+
+func _third() -> void:
 	await _go(_x("g1").out(Vector3(0, 0, 1.4)), 0.5)
 	await _press("s_attack")
 	await t._frames(60)
@@ -167,7 +238,9 @@ func run(from: Node, level: SliceLevel) -> void:
 	await _go(_x("cs").out(Vector3(0, 0, 1.3)), 0.5)
 	await _strike("g4")
 	t._check(_x("g3").on and _x("g4").on and _m("moment").done, "hold, change, strike: the third court is done")
-	# --- the door
+
+
+func _last() -> void:
 	await _do(_m("guards"))
 	await _go(_x("great").out(Vector3(-1.75, 0, 2.2)), 0.5)
 	Input.action_press("s_interact")
@@ -186,7 +259,6 @@ func run(from: Node, level: SliceLevel) -> void:
 			break
 		await t._frames(2)
 	t._check(lv.stage == "won", "the level ends")
-	print("    set down %d times" % _carried)
 
 
 ## He leaves the twin at p and goes to q.

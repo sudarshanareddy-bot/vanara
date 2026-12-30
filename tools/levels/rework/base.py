@@ -29,6 +29,8 @@ class Level(kit.Level):
             s.d["trail"].append([a[0], a[1], b[0], b[1], trail or min(a[3], b[3], 3.2)])
 
     def view(s, look, at, half, yaw=45, **k):
+        if look in ("behind", "above"):  # the game fills in only the side views by itself
+            k = {**{"line": False, "cut": False}, **({"tilt": 18, "high": 2, "follow": True, "shows": 16} if look == "behind" else {"high": 0}), **k}
         s.d["views"].append({"look": look, "at": [r1(at[0]), r1(at[1])], "half": list(half), "yaw": yaw, **k})
 
     def extra(s, do, id="", at=(0, 0), **k):
