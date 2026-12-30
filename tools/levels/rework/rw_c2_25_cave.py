@@ -56,13 +56,16 @@ for u in (-57, -73):
     items += [item("panel", u, -7.8, size=[5.4, 4.6, 0.7], carve="sun")]
 items += [item("bowl", -53.5, -26, 0, big=0.8), item("spires", -66, -27, many=5, tall=1.8, r=1.6), item("lotus_floor", -65, -18, 0, r=3.4)]
 ways += [way((-80, -18, 8, 3.2), (-86, -18, 7, 3), (-93, -18, 6, 3.4))]
-items += [item("arch", -82.4, -18, LEFT, wide=4.4, tall=4.8, gold=1.0, real=1.0)]
+items += [item("arch", -82.4, -18, LEFT, wide=4.4, tall=4.6, gold=1.0, real=1.0)]
 
 
 for w in [  # the old processional way of the temple, worn, from hall to hall
         [(-54, 20), (-47, 20), (-37.5, 20), (-31.6, 20)], [(-20.4, 20), (-17.5, 19.8), (-9, 15), (-4.8, 14)], [(12.8, 14), (19.8, 14)], [(22.2, 13.9), (27, 13), (31, 11.6), (43, 11)],
         [(46, 10.6), (50, 9), (52, 1), (50, -7), (44, -13), (38, -14), (21.6, -14)], [(10.4, -14.6), (6, -16), (4.8, -17.6)], [(-29.4, -18), (-61, -18)], [(-69, -18), (-81, -18)], [(-84, -18), (-94, -18)]]:
     items.append({"k": "paving", "at": p(*w[0]), "way": [p(*q) for q in w]})
+
+for x in pits:
+    items.append({"k": "deep_water", "up": 8, "at": x[:2], "turn": 45, "size": [x[2] * 2 + 2, x[3] * 2 + 2]})
 
 
 def dem(kind, u, v, **more):
@@ -99,7 +102,7 @@ extras = [
         p(15, -14), p(10.2, -14.7), {"flag": "over4"}, p(8.4, -15.3), p(5, -16.4), p(3.6, -18), {"row": 2}, p(-10, -18), p(-16.0, -18), {"row": 3}, p(-29.6, -18), p(-31, -18), {"flag": "over5"},
         p(-35, -18), p(-46, -18), p(-50, -18), p(-53, -18), {"stop": "hall_free"}, p(-80, -18), p(-90, -18)]},
     {"do": "flag", "id": "hall_free", "when": ["done:hall"]},
-    {"do": "ornaments", "id": "deco", "items": items, "gold": 0.28, "tint": [0.50, 0.45, 0.40], "worms": 150},
+    {"do": "ornaments", "id": "deco", "items": items, "gold": 0.28, "tint": [0.50, 0.45, 0.40], "worms": 600, "roots": 90},
 ]
 write({
     "id": "rw_c2_25_cave", "name": "The Lightless Cave",
@@ -115,7 +118,7 @@ write({
               {"id": "rw_eyes", "name": "The Shaft of Eyes", "at": p(28.6, 8), "wake": p(30, 9)},
               {"id": "rw_stone", "name": "The Hall of the Heavy Stone", "at": p(37.4, -18), "wake": p(36, -16)},
               {"id": "rw_long", "name": "Before the Long Hall", "at": p(-51.6, -14.6), "wake": p(-51.5, -17)}],
-    "views": [{"look": "behind", "at": p(-39, -18), "half": [9, 5], "yaw": LEFT, "shows": 15}],
+    "views": [{"look": "behind", "at": p(-40, -18), "half": [5, 9.5], "yaw": LEFT, "shows": 15, "tilt": 18, "high": 2.0, "line": False, "follow": True, "cut": False}],
     "limits": [{"off": ["climb"], "why": "The rock is wet and smooth here"}],
     "keeps": [{"id": "d2", "at": p(24, 13.5)}, {"id": "ledge", "at": p(37, 27.6)}, {"id": "d3", "at": p(50, 9)}, {"id": "d4", "at": p(8, -15.4)}],
     "tasks": [

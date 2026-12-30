@@ -24,7 +24,7 @@ var _motes: GPUParticles3D
 
 const ORB := """
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, fog_disabled;
 uniform sampler2D noise : repeat_enable;
 uniform float k = 1.0;
 void vertex() { // it always turns its face to the camera
@@ -62,7 +62,7 @@ func begin() -> void:
 			var l := StoneLotus.new()
 			add_child(l)
 			l.top_level = true
-			l.setup(lv, Vector3(p.x, r.high, p.y), float(r.get("deep", 12.0)), i * 0.5)
+			l.setup(lv, Vector3(p.x, r.high, p.y), float(r.get("deep", 12.0)) + 1.0, i * 0.5)
 			lotuses.append(l)
 			line.append(l)
 		rows.append(line)

@@ -306,6 +306,9 @@ func _c2_25_cave() -> void:
 	await to(-30.4, -18)
 	await check(await until(func(): return has("extra:over5"), 90), "and over the second (%s, last at %.1f)" % [party.waits, party.last()])
 	await press("s_gift")
+	for x in lv.demons: # a player has fought them by now
+		if is_instance_valid(x) and not x.dead and x.group != "hall":
+			x.die(Vector3.UP)
 	await to(-40, -18)
 	await snap("c08_low")
 	await to(-49, -18)
@@ -400,3 +403,18 @@ func _careless() -> void:
 	await press("s_gift")
 	await frames(120)
 	await check(sun.shines() and (sun.how in ["hand", "left"]), "the light still obeys")
+
+
+## What bars the way? do=block at=u,v : he walks from there along u, and everything solid near him is told.
+func _block() -> void:
+	var s := str(o.at)
+	extra("small_sun").give()
+	await put(float(s.get_slice(",", 0)), float(s.get_slice(",", 1)))
+	await to(float(s.get_slice(",", 2)), float(s.get_slice(",", 1)), 5.0)
+	print("    he: vel %s, view %s, right %s ahead %s, grad %s" % [h.mover.vel, lv.views.get("now"), lv.views.right(), lv.views.ahead(), lv.world.grad(h.position.x, h.position.z)])
+	for b in lv.world.boxes:
+		if Vector2(b.c.x - h.position.x, b.c.y - h.position.z).length() < 5.0:
+			print("    box %s half %s from %.1f to %.1f" % [b.c, b.h, b.y0, b.y1])
+	for x in lv.demons:
+		if is_instance_valid(x) and x.position.distance_to(h.position) < 5.0:
+			print("    demon ", x.kind, x.state, x.position)

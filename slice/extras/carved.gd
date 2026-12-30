@@ -262,9 +262,10 @@ static func pillar(on: Node3D, at: Vector3, tall: float, thick: float, m: Shader
 	var top := tall - s * 2.6
 	var y := s * 2.68
 	_put(n, turned([[s * 1.0, y], [s * 0.98, y + s * 0.3], [s * 0.72, y + s * 0.6]], 8, true), as_(m, "courses"))
-	_put(n, turned([[s * 0.74, y + s * 0.6], [s * 0.68, top - s * 1.1]], 24), as_(m, "flute"))
+	_put(n, turned([[s * 0.74, y + s * 0.6], [s * 0.68, top - s * 0.9]], 24), as_(m, "flute"))
 	_put(n, turned([[s * 0.70, top - s * 1.1], [s * 0.95, top - s * 0.95], [s * 0.72, top - s * 0.8], [s * 1.05, top - s * 0.35], [s * 1.12, top - s * 0.1], [s * 0.92, top + s * 0.12], [s * 0.70, top + s * 0.22], [s * 0.70, top + s * 0.4]], 24), as_(m, "beads"))
-	_put(n, turned([[s * 0.72, top + s * 0.4], [s * 1.35, top + s * 0.95], [s * 1.42, top + s * 1.1]], 8, true), as_(m, "frieze"))
+	_put(n, turned([[s * 0.66, top + s * 0.1], [s * 0.74, top + s * 0.4], [s * 1.35, top + s * 0.95], [s * 1.42, top + s * 1.1]], 8, true), as_(m, "frieze"))
+	_put(n, turned([[s * 0.74, top + s * 0.38], [s * 0.74, top + s * 1.8]], 8, true), as_(m, "courses")) # the heart of the capital: the brackets sit in it
 	for a in 2:
 		panel(n, Vector3(s * 4.2, s * 0.55, s * 1.0), Vector3(0, top + s * 1.38, 0), as_(m, "frieze"), a * PI * 0.5)
 		for e in [-1.0, 1.0]: # the drop at each bracket's end

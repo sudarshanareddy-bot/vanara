@@ -40,6 +40,8 @@ func _beast(q: Dictionary, kind: String, big: float) -> void:
 	var b := SliceDemon.new()
 	add_child(b)
 	b.top_level = true
+	if kind == "wall":
+		b.set_meta("hangs", true) # he clings to the rock
 	b.setup(lv, "ghoul")
 	b.model.scale *= big
 	b.state = "dormant"

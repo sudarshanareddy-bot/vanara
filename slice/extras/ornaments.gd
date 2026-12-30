@@ -1,7 +1,7 @@
 extends SliceExtra
 ## What stands in the halls under the earth. "items": {"k": kind, "at": [x, z], "turn": degrees, "up": metres, ...}
 ##   pillar (tall, thick), kerb (to), panel (size, carve), bowl (big, lights), wheel (r), lotus_floor (r),
-##   figure (who, clip, big: a person of bronze or stone), hands (a wall full of handprints), arch (r), steps (n, wide), paving (way, wide)
+##   figure (who, clip, big: a person of bronze or stone), hands (a wall full of handprints), arch (r), steps (n, wide), paving (way, wide), deep_water (size: at the bottom of a shaft)
 ##   spires (many, r: stones that grew from the floor), pool (r: black water), tree (big: a tree of gold)
 ## "gold": 0 to 1 for all of them. "worms": how many glow worms hang on the walls of the halls.
 
@@ -9,7 +9,7 @@ var made: Array = [] ## the nodes, one for each item
 
 
 func first() -> Dictionary:
-	return {"items": [], "gold": 0.4, "tint": [0.60, 0.52, 0.43], "worms": 0, "real": 0.0, "glow": 0.0, "seed": 6}
+	return {"items": [], "gold": 0.4, "tint": [0.60, 0.52, 0.43], "worms": 0, "roots": 0, "real": 0.0, "glow": 0.0, "seed": 6}
 
 
 func begin() -> void:
@@ -24,6 +24,8 @@ func begin() -> void:
 		n.rotation.y = deg_to_rad(float(q.get("turn", 0.0)))
 		made.append(n)
 		call("_" + str(q.k), n, q, Carved.stone(float(q.get("gold", d.gold)), "courses", SliceRealm.col(q.get("tint", d.tint)), float(q.get("real", d.real)), float(q.get("glow", d.glow))) if q.has("gold") or q.has("real") or q.has("tint") else m)
+	if d.roots > 0:
+		_roots(int(d.roots))
 	if d.worms > 0:
 		_worms(int(d.worms))
 
@@ -84,37 +86,225 @@ func _steps(n: Node3D, q: Dictionary, m: ShaderMaterial) -> void:
 		Carved.panel(n, Vector3(wide, 0.5, 0.62), Vector3(0, 0.1 * 0 + float(q.get("rise", 0.24)) * i - 0.13, 0.6 * i), Carved.as_(m, "vine"))
 
 
-## A way of carved slabs, worn by a thousand years of feet; it follows the ground, a few are gone. "way": [[x, z], ...]
+## The old road: slabs sunk into the ground, cut to a wedge where it bends, two or three side by side, every now and then
+## a great carved one. A thousand years have cracked some and taken others; earth and rubble lie there instead.
+##   "way": [[x, z], ...], "wide"
 func _paving(n: Node3D, q: Dictionary, m: ShaderMaterial) -> void:
 	n.transform = Transform3D.IDENTITY
-	var wide: float = q.get("wide", 2.9)
-	for i in q.way.size() - 1:
-		var a := lv.ground(q.way[i])
-		var b := lv.ground(q.way[i + 1])
-		var go := (b - a) * Vector3(1, 0, 1)
-		for e in [i, i + 1]: # room for the corner, so that no slab lies in another
-			if e > 0 and e < q.way.size() - 1:
-				var was := Vector2(q.way[e][0] - q.way[e - 1][0], q.way[e][1] - q.way[e - 1][1])
-				var next := Vector2(q.way[e + 1][0] - q.way[e][0], q.way[e + 1][1] - q.way[e][1])
-				var cut := go.normalized() * wide * 0.5 * tan(minf(absf(was.angle_to(next)), 1.6) * 0.5)
-				if e == i:
-					a += cut
-				else:
-					b -= cut
-		go = (b - a) * Vector3(1, 0, 1)
-		var many := maxi(roundi(go.length() / 1.42), 1)
-		var each := go.length() / many
-		for k in many:
-			var c: Vector3 = a + go * ((k + 0.5) / many)
-			var luck := SliceRealm.luck(c.x, c.z)
-			if luck > 0.93:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(q.way)
+	var wide: float = q.get("wide", 3.0)
+	var bend := Curve2D.new() # soft bends
+	var many: int = q.way.size()
+	for i in many:
+		var p := Vector2(q.way[i][0], q.way[i][1])
+		var pull := Vector2.ZERO
+		if i > 0 and i < many - 1:
+			var a := Vector2(q.way[i - 1][0], q.way[i - 1][1])
+			var b := Vector2(q.way[i + 1][0], q.way[i + 1][1])
+			pull = (b - a).normalized() * minf(p.distance_to(a), p.distance_to(b)) * 0.36
+		bend.add_point(p, -pull, pull)
+	var long := bend.get_baked_length()
+	var stones := {"plain": SurfaceTool.new(), "lotus": SurfaceTool.new(), "sun": SurfaceTool.new(), "rubble": SurfaceTool.new()}
+	for k in stones:
+		stones[k].begin(Mesh.PRIMITIVE_TRIANGLES)
+	var at := func(s: float, side: float) -> Vector2: # s metres along the road, side: from its middle to the right
+		var p := bend.sample_baked(clampf(s, 0.0, long))
+		var go := (bend.sample_baked(minf(s + 0.3, long)) - bend.sample_baked(maxf(s - 0.3, 0.0))).normalized()
+		return p + Vector2(-go.y, go.x) * side
+	var s := 0.0
+	var row := 0
+	while s < long - 0.5:
+		var deep := minf(rng.randf_range(0.95, 1.35), long - s)
+		var carved: bool = row % 5 == 2
+		if carved:
+			deep = minf(wide * 0.56, long - s)
+		var cuts: Array = [-0.5, 0.5] if carved else [-0.5, rng.randf_range(-0.16, 0.16), 0.5] if rng.randf() < 0.6 else [-0.5, rng.randf_range(-0.24, -0.12), rng.randf_range(0.12, 0.24), 0.5]
+		for c in cuts.size() - 1:
+			var end: float = 0.0 if carved else rng.randf_range(-0.12, 0.10) # the edge of the road is never straight
+			var l: float = cuts[c] * wide - (end if c == 0 else 0.0)
+			var r: float = cuts[c + 1] * wide + (end if c == cuts.size() - 2 else 0.0)
+			var gone: bool = not carved and rng.randf() < 0.13
+			var mid: Vector2 = at.call(s + deep * 0.5, (l + r) * 0.5)
+			if gone:
+				for k in rng.randi_range(5, 9):
+					_pebble(stones.rubble, at.call(s + rng.randf() * deep, lerpf(l, r, rng.randf())), rng.randf_range(0.05, 0.17), rng)
 				continue
-			var f := go.normalized() * each * 0.5
-			var up := lv.height_at(c.x + f.x, c.z + f.z)
-			var low := lv.height_at(c.x - f.x, c.z - f.z)
-			c.y = maxf(lv.height_at(c.x, c.z), (up + low) * 0.5)
-			var s := Carved.panel(n, Vector3(wide * (1.0 - 0.06 * luck), 0.34, each - 0.05), Vector3.ZERO, Carved.as_(m, "lotus" if (k + i) % 4 != 2 else "sun"))
-			s.transform = Transform3D(Basis(Vector3.UP, atan2(go.x, go.z) + (luck - 0.5) * 0.03) * Basis(Vector3.RIGHT, -atan2(up - low, each)), c + Vector3(0, 0.04 - 0.17 - 0.02 * luck, 0))
+			var gap := 0.035
+			var quad := [at.call(s + gap, l + gap), at.call(s + gap, r - gap), at.call(s + deep - gap, r - gap), at.call(s + deep - gap, l + gap)]
+			if not carved:
+				for k in 4: # worn corners
+					quad[k] = quad[k].lerp(mid, rng.randf_range(0.0, 0.07))
+			var sunk := rng.randf_range(0.0, 0.035)
+			if not carved and rng.randf() < 0.22: # cracked across
+				var f := rng.randf_range(0.3, 0.7)
+				var g: float = clampf(f + rng.randf_range(-0.2, 0.2), 0.2, 0.8)
+				var a: Vector2 = quad[0].lerp(quad[3], f)
+				var b: Vector2 = quad[1].lerp(quad[2], g)
+				var off: Vector2 = (quad[3] - quad[0]).normalized() * 0.02
+				_sett(stones.plain, [quad[0], quad[1], b - off, a - off], sunk, rng)
+				_sett(stones.plain, [a + off, b + off, quad[2], quad[3]], sunk + 0.02, rng)
+			else:
+				_sett(stones["plain" if not carved else "sun" if row % 10 == 7 else "lotus"], quad, sunk, rng)
+		for e in [-1.0, 1.0]: # what the edges have lost
+			if rng.randf() < 0.55:
+				_pebble(stones.rubble, at.call(s + rng.randf() * deep, e * (wide * 0.5 + rng.randf_range(0.02, 0.5))), rng.randf_range(0.04, 0.14), rng)
+		s += deep
+		row += 1
+	var rock := StandardMaterial3D.new()
+	rock.albedo_texture = load("res://slice/assets/env/" + SliceBuildings.ROCK)
+	rock.albedo_color = SliceRealm.col(d.tint) * 1.5
+	rock.normal_enabled = true
+	rock.normal_texture = load("res://slice/assets/env/" + SliceBuildings.ROCK_BUMPS)
+	rock.normal_scale = 0.8
+	rock.uv1_triplanar = true
+	rock.uv1_world_triplanar = true
+	rock.uv1_scale = Vector3.ONE * 0.45
+	rock.roughness = 0.42 # trodden smooth, and damp
+	for k in stones:
+		Carved._put(n, stones[k].commit(), rock if k in ["plain", "rubble"] else Carved.as_(m, k))
+
+
+## One stone of the road, its four corners given along the ground: they follow it, so it neither floats nor drowns.
+func _sett(st: SurfaceTool, c: Array, sunk: float, rng: RandomNumberGenerator) -> void:
+	var top := []
+	var tilt := rng.randf_range(-0.012, 0.012)
+	for k in 4:
+		top.append(Vector3(c[k].x, lv.height_at(c[k].x, c[k].y) + 0.055 - sunk + (tilt if k < 2 else -tilt), c[k].y))
+	var mid: Vector3 = (top[0] + top[1] + top[2] + top[3]) * 0.25
+	mid.y = maxf(mid.y, lv.height_at(mid.x, mid.z) + 0.03)
+	var inner := top.map(func(v: Vector3) -> Vector3: return v + (mid - v).normalized() * 0.05)
+	var n: Vector3 = (top[2] - top[0]).cross(top[1] - top[3]).normalized()
+	if n.y < 0.0:
+		n = -n
+	var across: Vector3 = (top[1] - top[0]).normalized()
+	Carved._mark(st, top[0].distance_to(top[1]), top[0].distance_to(top[3]))
+	st.set_tangent(Plane(across, 1.0))
+	var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+	for k in 4: # four triangles round the middle
+		var o := (k + 1) % 4
+		_tri(st, [inner[k], inner[o], mid], [uv[k], uv[o], Vector2(0.5, 0.5)], n)
+		var out: Vector3 = ((top[k] + top[o]) * 0.5 - mid) * Vector3(1, 0, 1)
+		var low := Vector3(0, 0.035, 0)
+		var slant := (out.normalized() + Vector3.UP).normalized()
+		_tri(st, [inner[k], inner[o], top[o] - low], [Vector2(0.5, 0), Vector2(0.5, 0), Vector2(0.5, 0)], slant)
+		_tri(st, [inner[k], top[o] - low, top[k] - low], [Vector2(0.5, 0), Vector2(0.5, 0), Vector2(0.5, 0)], slant)
+		var deep := Vector3(0, 0.3, 0)
+		_tri(st, [top[k] - low, top[o] - low, top[o] - deep], [Vector2(0.5, 0), Vector2(0.5, 0), Vector2(0.5, 0)], out.normalized())
+		_tri(st, [top[k] - low, top[o] - deep, top[k] - deep], [Vector2(0.5, 0), Vector2(0.5, 0), Vector2(0.5, 0)], out.normalized())
+
+
+static func _tri(st: SurfaceTool, v: Array, uv: Array, n: Vector3) -> void:
+	var way: Array = [0, 1, 2]
+	if (v[1] - v[0]).cross(v[2] - v[0]).dot(n) > 0.0:
+		way = [0, 2, 1]
+	for k in way:
+		st.set_normal(n)
+		st.set_uv(uv[k])
+		st.add_vertex(v[k])
+
+
+## A broken stone, half in the earth.
+func _pebble(st: SurfaceTool, p: Vector2, r: float, rng: RandomNumberGenerator) -> void:
+	var c := Vector3(p.x, lv.height_at(p.x, p.y) - r * 0.1, p.y)
+	var ring := []
+	var turn := rng.randf() * TAU
+	for k in 5:
+		ring.append(c + Vector3(cos(turn + k * TAU / 5.0), 0, sin(turn + k * TAU / 5.0)) * r * rng.randf_range(0.8, 1.3))
+	var top := c + Vector3(rng.randf_range(-0.3, 0.3) * r, r * rng.randf_range(0.6, 0.95), rng.randf_range(-0.3, 0.3) * r)
+	Carved._mark(st, 1.0, 1.0)
+	st.set_tangent(Plane(Vector3.RIGHT, 1.0))
+	for k in 5:
+		var a: Vector3 = ring[k]
+		var b: Vector3 = ring[(k + 1) % 5]
+		var sh := a.lerp(top, 0.55) + Vector3(0, r * 0.22, 0)
+		var sh2 := b.lerp(top, 0.55) + Vector3(0, r * 0.22, 0)
+		for t: Array in [[a - Vector3(0, r * 0.6, 0), b - Vector3(0, r * 0.6, 0), sh2], [a - Vector3(0, r * 0.6, 0), sh2, sh], [sh, sh2, top]]:
+			var nn: Vector3 = (t[1] - t[0]).cross(t[2] - t[0]).normalized()
+			if nn.dot(t[0] + t[1] + t[2] - c * 3.0) < 0.0:
+				nn = -nn
+			_tri(st, t, [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE], nn)
+
+
+## Far down in a shaft: water that nobody has ever drunk, with the glow of small living things in it.
+func _deep_water(n: Node3D, q: Dictionary, _m: ShaderMaterial) -> void:
+	var w := ShaderMaterial.new()
+	w.shader = Shader.new()
+	w.shader.code = """
+shader_type spatial;
+render_mode unshaded, shadows_disabled, fog_disabled;
+uniform sampler2D noise : repeat_enable;
+varying vec3 wp;
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec2 p = wp.xz;
+	float a = texture(noise, p * 0.055 + vec2(TIME * 0.006, 0.0)).r;
+	float b = texture(noise, p * 0.13 - vec2(0.0, TIME * 0.011) + a * 0.25).r;
+	float vein = smoothstep(0.10, 0.0, abs(a - b)) * smoothstep(0.35, 0.7, texture(noise, p * 0.03).r);
+	float dots = smoothstep(0.80, 0.95, texture(noise, p * 0.9 + a * 0.1).r);
+	ALBEDO = vec3(0.003, 0.012, 0.018) + vec3(0.03, 0.30, 0.34) * vein * 0.55 + vec3(0.10, 0.75, 0.65) * dots * 0.35;
+}
+"""
+	w.set_shader_parameter("noise", SliceRakshasa.noise())
+	var p := PlaneMesh.new()
+	p.size = Vector2(q.size[0], q.size[1])
+	Carved._put(n, p, w, Vector3(0, 0.7, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Roots that found their way down through the rock and drink the light of the deep: thin glowing threads on the walls.
+func _roots(many: int) -> void:
+	var halls := other("halls")
+	if halls == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(d.seed) + 9
+	var w := lv.world
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var made_ := 0
+	var tries := 0
+	while made_ < many and tries < many * 80:
+		tries += 1
+		var p := Vector2(rng.randf_range(w.x0 + 3, w.x0 + w.wide - 3), rng.randf_range(w.z0 + 3, w.z0 + w.deep - 3))
+		var f: Vector2 = halls.floor_near(p)
+		if f.x < 2.2 or f.x > 5.0 or w.grad(p.x, p.y).length() < 1.0 or w.height(p.x, p.y) < f.y + 2.5:
+			continue
+		made_ += 1
+		for branch in rng.randi_range(2, 4):
+			var at := p
+			var r := rng.randf_range(0.022, 0.05)
+			var luck := rng.randf()
+			var was := []
+			var far := rng.randi_range(14, 34)
+			for k in far:
+				var down := -w.grad(at.x, at.y).normalized()
+				var side := Vector2(-down.y, down.x)
+				var t := r * (1.0 - float(k) / far) + 0.006
+				var c := Vector3(at.x, w.height(at.x, at.y) + 0.09, at.y)
+				var now := [c - Vector3(side.x, 0, side.y) * t, c + Vector3(side.x, 0, side.y) * t]
+				if not was.is_empty():
+					for v: Array in [[was[0], 0.0], [was[1], 1.0], [now[1], 1.0], [was[0], 0.0], [now[1], 1.0], [now[0], 0.0]]:
+						st.set_color(Color(luck, 1.0 - float(k) / far, 0.0))
+						st.set_uv(Vector2(v[1], k * 0.3))
+						st.add_vertex(v[0])
+				was = now
+				at += (down + side * rng.randf_range(-1.6, 1.6)).normalized() * 0.2
+				if halls.floor_near(at).x < 0.5:
+					break
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+void fragment() {
+	float x = 1.0 - abs(UV.x - 0.5) * 2.0;
+	float pulse = 0.55 + 0.45 * sin(UV.y * 1.7 - TIME * 0.8 + COLOR.r * 30.0);
+	ALBEDO = mix(vec3(0.02, 0.10, 0.09), mix(vec3(0.10, 0.75, 0.70), vec3(0.45, 0.80, 0.35), COLOR.r), x * pulse * COLOR.g) * 0.8;
+}
+"""
+	var n := Carved._put(self, st.commit(), m)
+	n.top_level = true
+	n.position = Vector3.ZERO
 
 
 ## A person of stone or bronze: a body of the game, held in one moment of a movement.
@@ -135,8 +325,9 @@ func _figure(n: Node3D, q: Dictionary, _m: ShaderMaterial) -> void:
 	for x in SliceActor._all(f, "MeshInstance3D"):
 		x.material_override = b
 	Carved.panel(n, Vector3(1.5, 0.5, 1.5) * float(q.get("big", 1.6)) * 0.7, Vector3(0, 0.02, 0), Carved.stone(0.4, "vine"))
-	f.position.y = 0.35 * float(q.get("big", 1.6)) * 0.7
+	f.position.y = 0.27 * float(q.get("big", 1.6)) * 0.7
 	f.set_process(false)
+	f.set_meta("hangs", true) # his floor is the pedestal
 	n.set_meta("figure", f)
 	_solid(n, Vector2.ONE * 0.5 * float(q.get("big", 1.6)), 1.8 * float(q.get("big", 1.6)))
 
@@ -266,15 +457,15 @@ func _worms(many: int) -> void:
 		var x := rng.randf_range(w.x0 + 2, w.x0 + w.wide - 2)
 		var z := rng.randf_range(w.z0 + 2, w.z0 + w.deep - 2)
 		var f: Vector2 = halls.floor_near(Vector2(x, z))
-		if f.x < 0.8 or f.x > 5.0 or w.grad(x, z).length() < 1.0:
+		if f.x < 0.2 or f.x > 5.0 or w.grad(x, z).length() < 0.6:
 			continue
 		var y := w.height(x, z)
-		if y < f.y + 1.6 or w._edge.get_noise_2d(x * 1.3, z * 1.3 + 400.0) < 0.05: # they live in families
+		if w._edge.get_noise_2d(x * 1.3, z * 1.3 + 400.0) < 0.05: # they live in families
 			continue
 		for k in rng.randi_range(4, 11):
 			var p := Vector3(x + rng.randfn(0.0, 0.7), 0, z + rng.randfn(0.0, 0.7))
 			p.y = w.height(p.x, p.z) + 0.22
-			at.append(Transform3D(Basis().scaled(Vector3.ONE * rng.randf_range(0.05, 0.16)), p))
+			at.append(Transform3D(Basis().scaled(Vector3.ONE * rng.randf_range(0.08, 0.22)), p))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = SliceGlory.quad(1.0)
