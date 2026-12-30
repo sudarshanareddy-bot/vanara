@@ -66,45 +66,63 @@ func _jumps() -> void:
 	t._check(top > 3.3, "double jump reaches %.1f m" % top)
 
 
+## Every tree: one jump at it from the ground puts him on top, he sits there still, and he gets off again.
+## And from every top the marked tree is really reached.
 func _trees() -> void:
-	# one trunk for each tree: where several limbs start at its foot, the most upright
-	var trunks := {}
-	for k in w.limbs:
-		for l in w.limbs[k]:
-			if l.prev == null and (not trunks.has(l.a) or trunks[l.a].dir.y < l.dir.y):
-				trunks[l.a] = l
-	var roots := trunks.values()
 	var bad := 0
-	var n := 0
-	var bad_down := 0
-	for l: SliceWorld.Limb in roots:
-		var dir := Vector3(cos(n * 1.7), 0, sin(n * 1.7))
-		# aim at the trunk where his chest meets it, as a player would
-		var c := l.at(minf(0.9 / maxf(l.dir.y, 0.3), l.length))
-		var from := c - dir * (l.ra + 0.6)
-		n += 1
-		if absf(w.height(from.x, from.z) - l.a.y) > 1.2:
-			from = c + dir * (l.ra + 0.6)
-			dir = -dir
-		m.place(from)
-		var up := _go(dir, 7.0, func(): return m.grounded() and (m.floor_kind in ["perch", "limb"] or m.pos.y > l.a.y + 4.0))
-		if not up: # a ledge beside it may lead him past: come from the other side
-			m.place(c + dir * (l.ra + 0.6))
-			up = _go(-dir, 7.0, func(): return m.grounded() and (m.floor_kind in ["perch", "limb"] or m.pos.y > l.a.y + 4.0))
-			dir = -dir
-		if not up:
-			bad += 1
-			if bad < 30:
-				print("    %s at %.1v lean %.1f r %.2f: ended %s %s at %.1v" % [l.tree.get("kind", "?"), l.a, l.dir.y, l.ra, m.state, m.floor_kind, m.pos])
+	var down := 0
+	var blocked := 0
+	var hops := 0
+	var missed := 0
+	var alone := 0
+	for p: SliceWorld.Perch in w.perches:
+		var dir := Vector3.ZERO
+		for k in 8: # from whichever side the ground is level
+			var d := Vector3(cos(k * TAU / 8), 0, sin(k * TAU / 8))
+			m.place(p.foot - d * 2.6)
+			m.face = d
+			if absf(m.pos.y - p.foot.y) < 1.5 and m.floor_kind == "land" and m.perch_ahead(d) == p:
+				dir = d
+				break
+		if dir == Vector3.ZERO:
+			blocked += 1
 			continue
-		_go(-dir, 3.0)
-		_go(Vector3.ZERO, 3.0)
-		if m.state == "air":
-			bad_down += 1
-			if bad_down < 6:
-				print("    left tree %.1v: still in the air at %.2v, speed %.1v, ground %.2f" % [l.a, m.pos, m.vel, w.height(m.pos.x, m.pos.z)])
-	t._check(bad == 0, "every tree can be climbed to the top (%d of %d)" % [n - bad, n])
-	t._check(bad_down == 0, "and left again")
+		m.press_jump()
+		if not _go(dir, 1.6, func(): return m.perch == p):
+			bad += 1
+			if bad < 10:
+				print("    %s at %.1v: ended %s %s at %.1v" % [p.kind, p.foot, m.state, m.floor_kind, m.pos])
+			continue
+		_go(dir, 1.0)
+		if m.perch != p or m.pos.distance_to(p.top) > 0.05:
+			bad += 1
+		var any := false
+		for k in 8:
+			var d := Vector3(cos(k * TAU / 8), 0, sin(k * TAU / 8))
+			m.place(p.top)
+			m.pos = p.top
+			m._sit(p)
+			var to := m.perch_ahead(d)
+			if to == null:
+				continue
+			any = true
+			hops += 1
+			m.jump(d)
+			if not _go(Vector3.ZERO, 2.0, func(): return m.perch == to):
+				missed += 1
+		if not any:
+			alone += 1
+		m.pos = p.top
+		m._sit(p)
+		m.leave_perch()
+		m.vel = dir * 3.0
+		if not _go(Vector3.ZERO, 5.0, func(): return m.grounded() and m.perch == null):
+			down += 1
+	var n := w.perches.size()
+	t._check(bad == 0, "one jump brings him to the top of every tree (%d of %d; %d stand where no jump reaches them)" % [n - bad - blocked, n, blocked])
+	t._check(blocked < n * 0.1, "few trees stand out of reach")
+	t._check(missed == 0 and hops > n, "from top to top: %d leaps, %d missed, %d trees stand alone" % [hops, missed, alone])
+	t._check(down == 0, "and down again (%d hang in the air)" % down)
 
 
 func _ruins() -> void:

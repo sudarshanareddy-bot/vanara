@@ -7,7 +7,7 @@ const PAGES := [
 	["The idea", [["idea", "The level in one sentence"], ["feeling", "What should the player feel at the start, in the middle and at the end?"], ["gift", "Which god's power, and why can't the level be passed without it?"],
 		["moment", "The big moment: what will people tell a friend about?"], ["not", "What must it not be?"]]],
 	["The basics", [["when", "Where does it come in the story?"], ["kind", "What kind of level? Journey, puzzle, battle, stealth, survival, chase, beast"], ["place", "The place, the time of day and the weather"], ["minutes", "How many minutes should it last?"],
-		["source", "From Valmiki, from later tradition, or our own side story?"]]],
+		["source", "From Valmiki's Ramayana, from later tradition, or our own side story?"]]],
 	["The story", [["wants", "What does Angada want here, and why now?"], ["with", "Who is with him, and what do they do?"], ["against", "Who or what stands in his way?"], ["changed", "What has changed when the level ends?"], ["lines", "Lines that must be said, and by whom"]]],
 	["The god's gift", [["god", "Which god, and why does he help now?"], ["learn", "How does the player learn it safely?"], ["harder", "Where does it get harder or stronger?"], ["farewell", "What ends it, and what does the farewell look like?"]]],
 	["Place by place", [["place1", "The start: what you see, what you do, what is new, what can go wrong"], ["place2", "The second place"], ["place3", "The third place"], ["place4", "The place of the big moment"], ["place5", "The end"]]],

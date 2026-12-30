@@ -17,7 +17,7 @@ const ACTIONS := [
 	["s_dodge", "Dodge, or let go", "k:4194325", "b:1", true],
 	["s_attack", "Light attack", "m:1", "b:10", true],
 	["s_heavy", "Heavy attack", "m:2", "a:5+", true],
-	["s_parry", "Parry", "k:90", "b:9", true],
+	["s_parry", "Parry, or hold to block", "k:90", "b:9", true],
 	["s_interact", "Interact, finish, take down", "k:69", "b:3", true],
 	["s_hang", "Hang by the tail", "k:67", "b:7", true],
 	["s_lock", "Lock on to an enemy", "", "b:8", true],

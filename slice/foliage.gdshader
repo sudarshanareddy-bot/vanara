@@ -17,6 +17,8 @@ uniform float bows = 0.0; // low leafy plants bend when they are brushed against
 global uniform vec3 hero_chest;
 global uniform float hero_room; // how wide they fold open
 global uniform vec4 fight_ring; // a boss's ground, or any fight: middle, radius; no leaf hangs between it and the camera
+global uniform vec4 crown_at; // the tree he sits on or leaps out of: where his feet are, and how far its leaves reach
+global uniform vec4 crown_give; // how it bends: sideways, down, sideways; w: 1 while its leaves stay closed under him
 varying vec3 wp;
 varying float sick;
 varying float glad;
@@ -32,13 +34,15 @@ void vertex() {
 		float len = max(length(dir), 0.01);
 		dir /= len;
 		float along = dot(mid - eye, dir);
-		float off = length(mid - eye - dir * along) / hero_room + own * 0.8;
+		float mine = crown_give.w * (1.0 - smoothstep(crown_at.w, crown_at.w + 1.0, distance(mid.xz, crown_at.xz)));
+		float off = length(mid - eye - dir * along) / mix(hero_room, 0.3, mine) + own * 0.8;
 		float over = smoothstep(0.9, 2.2, len - along) * (1.0 - smoothstep(1.5, 2.7, off));
 		// right over his body even the near ones, or he is lost in the crown
 		over = max(over, smoothstep(0.35, 1.0, len - along) * (1.0 - smoothstep(1.15, 1.9, off)));
 		// and whatever hangs close to the lens: a few leaves there would cover half the land
 		float close = min(len, 10.0) * 0.5;
 		if (eye.y > hero_chest.y + 1.0) over = max(over, 1.0 - smoothstep(close, close + 1.2, length(mid - eye) + own * 0.8));
+		if (mid.y < crown_at.y + 0.3) over *= 1.0 - mine; // what is lower than his feet hides nothing
 		if (fight_ring.w > 0.0 && mid.y > fight_ring.y + 1.2 && eye.y > mid.y + 0.05) {
 			vec3 to = mid - eye;
 			vec2 lands = eye.xz + to.xz * (eye.y - fight_ring.y - 1.0) / -to.y; // what this leaf would hide
@@ -56,6 +60,12 @@ void vertex() {
 		}
 	}
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (crown_at.w > 0.0) { // his weight: deep where he sits, less and less towards the edge and the foot
+		float near = 1.0 - smoothstep(0.0, max(crown_at.w, 1.5), distance(wp.xz, crown_at.xz));
+		float high = smoothstep(-crown_at.w * 1.6, 0.0, wp.y - crown_at.y);
+		wp += crown_give.xyz * near * high;
+		VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
+	}
 	if (bows > 0.0) {
 		// his body met its middle or one of its sides: the whole plant leans over, and swings back
 		vec3 root = MODEL_MATRIX[3].xyz;

@@ -27,6 +27,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _crouched()
 	await _bags()
 	await _leaks()
+	await _tree()
 	await _pages()
 	_shiver()
 
@@ -316,6 +317,50 @@ func _leaks() -> void:
 	await _hold(JOY_BUTTON_A, false)
 	await _button(JOY_BUTTON_LEFT_STICK)
 	t._check(not h.crouching, "L3 in the air does not crouch")
+	await _calm()
+
+
+## Up into a tree with A, down on the tail and up again with L3, off with B.
+func _tree() -> void:
+	var seat: SliceWorld.Perch = null
+	for l in lv.world.limbs:
+		if l.perch and l.perch.gives() and (seat == null or l.perch.foot.distance_to(h.position) < seat.foot.distance_to(h.position)):
+			seat = l.perch
+	t._check(seat != null, "there is a tree to sit on")
+	if seat == null:
+		return
+	var way := (h.position - seat.foot) * Vector3(1, 0, 1)
+	way = way.normalized() if way.length() > 0.1 else Vector3.RIGHT
+	h.mover.place(seat.foot + way * 3.0 + Vector3(0, 0.2, 0))
+	h.position = h.mover.pos
+	await _calm(0.4)
+	SliceKeys._worn = 0.0
+	SliceKeys.felt.clear()
+	h.mover.vault(seat)
+	for i in 180:
+		await t._frames(1)
+		if h.mover.perch == seat and h.mover.state == "ground":
+			break
+	t._check(h.mover.perch == seat, "he sits on the tree")
+	await t._frames(20)
+	t._check("tree" in SliceKeys.felt, "and the hands feel the branch give (%s)" % [SliceKeys.felt])
+	await _button(JOY_BUTTON_LEFT_STICK)
+	await t._frames(50)
+	t._check(h.mover.state == "hang" and not h.crouching, "L3 hangs him by the tail (%s)" % h.mover.state)
+	await _button(JOY_BUTTON_LEFT_STICK)
+	await t._frames(90)
+	t._check(h.mover.state != "hang" and h.in_crown(), "L3 again takes him up (%s)" % h.mover.state)
+	lv.gifts.have = ["indra"]
+	lv.gifts.wait.clear()
+	await _lean(JOY_AXIS_TRIGGER_LEFT, 1.0)
+	await t._frames(16)
+	t._check(lv.gifts.pad.on, "from the tree LT aims a god's power")
+	await _lean(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	lv.gifts.have = []
+	await _calm(0.5)
+	await _button(JOY_BUTTON_B)
+	await t._frames(90)
+	t._check(h.mover.perch == null and not h.in_crown(), "B lets go")
 	await _calm()
 
 

@@ -67,7 +67,7 @@ boss("seizer", "Chhayagrahi, the Shadow Seizer", "Whoever crosses her sea loses 
       "seize": pull(18, "She has your shadow! Hide it behind a pillar"), "seize2": pull(20, "She has your shadow! Hide it behind a pillar", force=5.0, every=11),
       "spout": lanes(2, 16, 2.0), "spouts": lanes(4, 15, 2.0, open=2.4), "rain": volley("stone", 8, 13), "slam": slam(1.15, 4.4, 26, 2.8), "dive": step(18), "dive3": step(12, 3, "slam", 11)},
      wall="spray", look={"body": "sorcerer", "right": "", "left": "", "tall": 3.6, "radius": 0.9, "tints": ["4f8f94"]}, scale=1.75, last="Then go... son of light... the way is open...",
-     about="Simhika in Valmiki (Sundara Kanda 1): she seizes Hanuman by his shadow. Chhayagrahi means shadow seizer.")
+     about="Simhika in Valmiki's Ramayana (Sundara Kanda 1): she seizes Hanuman by his shadow. Chhayagrahi means shadow seizer.")
 # ---------------------------------------------------------------- chapter 4
 boss("makara", "Makara of the Deep", "The chains of Ravana are sunk into its flesh. It is mad with pain, and it is devouring the bridge.", 3000,
      [stage(1.0, {"bite": 5, "spit": 4}, "spit", pause=(0.9, 1.4)), stage(0.66, {"bite": 6, "spit": 4, "wave": 4, "drink": 3}, "wave", pause=(0.8, 1.2), says="The whole sea turns about it"),
