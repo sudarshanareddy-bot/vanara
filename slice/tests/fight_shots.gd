@@ -171,11 +171,13 @@ func _extras() -> void:
 	h.equip("bow")
 	print("frame %d: arrow" % n)
 	await _press("s_attack", 2)
-	await _wait(1.2)
+	await _wait(0.5)
+	lv.hero_shot(h.position + Vector3(0, 1.4, 0), h.position + Vector3(6, 1.0, 6), SliceMoves.M.b2.merged({"charge": 1.0}))
+	await _wait(0.8)
 	print("frame %d: rally" % n)
 	h.equip("gada")
 	lv.allies.rally()
-	SliceBlaze.at(lv, h.position, 2.0) # also when nobody is with him here
+	SliceBlaze.at(lv, h.position, 2.4, false) # also when nobody is with him here
 	await _wait(0.7)
 	print("frame %d: feather" % n)
 	h.feather()
