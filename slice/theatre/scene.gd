@@ -115,7 +115,7 @@ func _build_room() -> void:
 	_far = lv.cam.far
 	lv.cam.far = 150.0 # the land below is not drawn
 	_hide(lv.get_node_or_null("Sun"))
-	if not d.cast.values().any(func(c): return c.get("look", "") == "angada"):
+	if not d.cast.values().any(func(c): return c.get("look", "") in ["player", lv.hero.me.who]):
 		_hide(lv.hero)
 
 
@@ -129,7 +129,7 @@ func _hide(n: Variant) -> void:
 func _enter(id: String, c: Dictionary) -> void:
 	var look: String = c.look if c.has("look") else id
 	var fig: Node3D
-	if look == "angada":
+	if look in ["player", lv.hero.me.who]:
 		fig = lv.hero
 	elif look.begins_with("chariot:"):
 		fig = SliceChariot.new(look.get_slice(":", 1))
@@ -145,7 +145,7 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig = _peak()
 	else:
 		fig = SliceVanara.new()
-	if look != "angada":
+	if fig != lv.hero:
 		var on_: Node3D = self
 		if c.has("rides"):
 			on_ = figs[c.rides].deck
@@ -373,6 +373,16 @@ func _kneels(f: SliceActor, k: float) -> void:
 	l.aim("foot.L", o + b * Vector3(0.12, ankle, thigh * 0.9), 1.0, b * Vector3(0.1, 0.6, 1.0))
 	l.aim("foot.R", o + b * Vector3(-0.12, ankle + 0.02, -shin * 0.93), 1.0, b * Vector3(-0.1, -1.0, 0.6))
 	l.aim("hand.L", o + b * Vector3(0.13, thigh + 0.2, thigh * 0.72), 0.9, b * Vector3(1.0, 0.0, -0.3))
+
+
+## Does he kneel with both hands before himself? Then he holds them joined.
+func _folds(id: String, n: Dictionary) -> bool:
+	if n.get("kneel", 0) <= 0 or n.get("hands", {}).size() < 2:
+		return false
+	for side in n.hands:
+		if not n.hands[side] is Array or n.hands[side][0] is not String or n.hands[side][0] != id:
+			return false
+	return true
 
 
 ## Where a joint is once every hand and foot has been put in its place.
@@ -730,7 +740,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			_kneels(f, smoothstep(0.0, 1.0, n.down))
 		else:
 			l.sink = move_toward(l.sink, float(n.get("sink", 0.0)), dt * 0.8)
-		l.bend = move_toward(l.bend, float(n.get("bend", 0.0)), dt * 0.8)
+		var folded := _folds(id, n)
+		l.bend = move_toward(l.bend, minf(float(n.get("bend", 0.0)), 0.2 if folded else 9.0), dt * 0.8)
 		l.look_up = move_toward(l.look_up, float(n.get("raise", 0.0)), dt)
 		for side in n.get("hands", {}):
 			if n.hands[side] is Dictionary: # he takes hold of something
@@ -739,6 +750,12 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 				var dir := func(what: String) -> Vector3:
 					return own * Vector3(o[what][0], o[what][1], o[what][2]) if o.has(what) else Vector3.ZERO
 				l.aim("hand." + side, _where(o.at), float(o.get("firm", 1.0)), dir.call("pole"), dir.call("skin"), dir.call("along"), float(o.get("grab", 0.5)))
+				continue
+			if folded: # palm to palm before his face, the elbows low, so that everybody sees what he means
+				var own := Basis(Vector3.UP, f.global_rotation.y)
+				var out := Vector3(1.0 if side == "L" else -1.0, 0, 0)
+				var palm := _bone(id, "DEF-head") + own * (out * 0.012 + Vector3(0, -0.03, 0.25)) * f.global_basis.y.length()
+				l.aim("hand." + side, palm, 1.0, own * (out * 0.8 + Vector3.DOWN), own * out, own * Vector3(0, 1.0, 0.25), 0.05)
 				continue
 			var to := _where(n.hands[side])
 			if n.get("kneel", 0) > 0: # one who kneels folds his hands before his face at most, never over his head
@@ -992,7 +1009,7 @@ func _clear() -> void:
 	h._hands_free(false)
 	if h.shadow:
 		h.shadow.visible = true
-	h.position = lv.world.collide(h.position if d.cast.has("angada") else _spot, 0.5).p
+	h.position = lv.world.collide(h.position if d.cast.has(lv.hero.me.who) else _spot, 0.5).p
 	h.mover.place(h.position)
 	lv.hud.scene(false)
 	lv.hud.say("", "", 0.0)

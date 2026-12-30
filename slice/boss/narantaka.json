@@ -1,6 +1,6 @@
 {
  "about": "Yuddha Kanda 69: his lance breaks on Angada's chest, Angada kills the horse and then the rider with his fist.",
- "script": "lord",
+ "script": "arts",
  "name": "Narantaka",
  "intro": "A lance of fire, a horse as swift as thought, and behind him a road of the dead.",
  "hp": 3700,
@@ -55,12 +55,11 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "slam",
+   "opener": "thrust",
    "moves": {
+    "thrust": 6,
     "sweep": 4,
-    "slam": 4,
-    "rush": 4,
-    "stones": 2
+    "spear": 3
    },
    "says": "His horse has fallen. He rises, and comes for you on foot",
    "guard": {}
@@ -72,12 +71,11 @@
     0.94
    ],
    "quick": 1.22,
-   "opener": "quake",
+   "opener": "fists",
    "moves": {
-    "sweep3": 4,
-    "slam": 3,
+    "fists": 6,
     "rush": 4,
-    "quake": 4
+    "quake": 2
    },
    "says": "His weapons are broken. He comes with his bare hands",
    "bare": true
@@ -85,15 +83,17 @@
  ],
  "moves": {
   "lance": {
-   "kind": "rush",
-   "near": 2.5,
-   "far": 30.0,
-   "wind": 1.1,
+   "kind": "gallop",
+   "near": 0,
+   "far": 40.0,
+   "wind": 0.95,
    "width": 2.4,
-   "pace": 20.0,
-   "dmg": 29,
+   "pace": 21.0,
+   "dmg": 28,
    "open": 2.64,
-   "tired": 1.3,
+   "tired": 1.6,
+   "passes": 3,
+   "falls": 2,
    "every": 3
   },
   "sweep": {
@@ -146,14 +146,73 @@
    ],
    "tired": 1.3
   },
-  "slam": {
-   "kind": "slam",
+  "thrust": {
+   "kind": "swing",
    "near": 0,
-   "far": 8.0,
-   "wind": 1.1,
-   "radius": 4.2,
-   "dmg": 31,
-   "open": 2.64
+   "far": 6.0,
+   "blows": [
+    {
+     "clip": "Boss_Lunge",
+     "wind": 0.85,
+     "arc": 60,
+     "wide": 1.7,
+     "range": 5.6,
+     "dmg": 20
+    },
+    {
+     "clip": "Boss_Lunge",
+     "wind": 0.62,
+     "arc": 60,
+     "wide": 1.7,
+     "range": 5.6,
+     "dmg": 17
+    },
+    {
+     "clip": "Boss_Lunge",
+     "wind": 0.62,
+     "arc": 60,
+     "wide": 1.7,
+     "range": 5.8,
+     "dmg": 19
+    }
+   ],
+   "tired": 1.2
+  },
+  "fists": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.7,
+     "arc": 150,
+     "range": 3.8,
+     "dmg": 18
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.62,
+     "arc": 150,
+     "range": 3.8,
+     "dmg": 16
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.62,
+     "arc": 150,
+     "range": 3.8,
+     "dmg": 16
+    },
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.8,
+     "arc": 170,
+     "range": 4.0,
+     "dmg": 23
+    }
+   ],
+   "tired": 1.5
   },
   "rush": {
    "kind": "rush",
@@ -167,16 +226,17 @@
    "tired": 1.3,
    "every": 7
   },
-  "stones": {
-   "kind": "hurl",
-   "near": 4.0,
+  "spear": {
+   "kind": "volley",
+   "near": 3.0,
    "far": 40.0,
-   "wind": 0.95,
-   "what": "stone",
-   "shots": 2,
-   "radius": 2.2,
-   "dmg": 18,
-   "every": 5
+   "wind": 0.9,
+   "what": "arrow",
+   "shots": 5,
+   "radius": 1.4,
+   "dmg": 16,
+   "every": 8,
+   "open": 1.94
   },
   "quake": {
    "kind": "quake",
@@ -185,7 +245,8 @@
    "wind": 1.1,
    "rings": 2,
    "dmg": 17,
-   "every": 9
+   "every": 9,
+   "open": 1.76
   }
  },
  "arena": {
