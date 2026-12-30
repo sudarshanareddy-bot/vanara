@@ -111,7 +111,7 @@ static func flow(on: Node3D, pts: PackedVector3Array, side: Vector3, wide: float
 	arr[Mesh.ARRAY_INDEX] = ix
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	n.mesh = mesh
+	n.mesh = mesh if falls else SliceWater.stream(PackedVector3Array(Array(pts).map(func(p: Vector3) -> Vector3: return p - pts[0])), wide, 0.02, 10)
 	n.long = maxf(ran, 0.5)
 	n._foot = pts[-1] - pts[0]
 	n._out = out

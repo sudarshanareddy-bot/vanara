@@ -42,7 +42,9 @@ level = {
                    {"way": "s1", "at": 30, "foes": [["warrior", -6, 170], ["warrior", 14, 154], ["archer", -14, 166]]},
                    {"way": "s2", "at": 24, "foes": [["brute", -2, 134], ["scout", -20, 122], ["scout", 10, 122]]}]}],
     "grown": {"varuna": 3},
-    "views": [wall(32), wall(50), wall(68), wall(86.5)],
+    "views": [wall(32), wall(50), wall(68), wall(86.5),
+              {"look": "wall", "at": [0, 172], "half": [42, 74], "yaw": 180, "shows": 19, "tilt": 33, "high": 1.0, "line": False,
+               "follow": True, "cut": False, "climb": True, "secs": 2.2, "when": ["extra:river_led"]}],
     "tasks": [
         {"type": "reach", "id": "up1", "title": "The first bowl", "goal": "Find a way up", "area": [0, 47, 4], "entry": [0, 30], "main": True, "up": 9},
     ],

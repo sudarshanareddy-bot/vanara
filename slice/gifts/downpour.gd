@@ -40,6 +40,7 @@ uniform float r = 4.0;
 uniform float grown = 0.0;
 uniform float gone = 0.0;
 uniform float rain = 1.0;
+uniform float thick = 0.93;
 void fragment() {
 	vec2 p = UV;
 	float d = length(p);
@@ -57,7 +58,7 @@ void fragment() {
 	ALBEDO = mix(mud, vec3(0.10, 0.13, 0.13), pool * 0.7) + ring * 0.35;
 	ROUGHNESS = mix(0.5, 0.06, pool);
 	SPECULAR = 0.65;
-	ALPHA = on * 0.93 * (1.0 - gone);
+	ALPHA = on * thick * (1.0 - gone);
 }
 """
 
@@ -169,6 +170,7 @@ var _r := 4.0
 ## Mud and green where the wandering cloud has been.
 static func soak(level: SliceLevel, at: Vector3, r: float, mud: float) -> void:
 	var m := mat(MUD)
+	m.set_shader_parameter("thick", 0.45)
 	m.set_shader_parameter("r", r)
 	var ground := SliceGlory.put(level, _drape(level, at, r + 1.0), m)
 	ground.global_position = Vector3(at.x, 0, at.z)

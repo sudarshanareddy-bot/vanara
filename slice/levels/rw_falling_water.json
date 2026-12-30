@@ -567,6 +567,29 @@
    "cut": false,
    "climb": true,
    "secs": 1.4
+  },
+  {
+   "look": "wall",
+   "at": [
+    0,
+    172
+   ],
+   "half": [
+    42,
+    74
+   ],
+   "yaw": 180,
+   "shows": 19,
+   "tilt": 33,
+   "high": 1.0,
+   "line": false,
+   "follow": true,
+   "cut": false,
+   "climb": true,
+   "secs": 2.2,
+   "when": [
+    "extra:river_led"
+   ]
   }
  ],
  "tasks": [

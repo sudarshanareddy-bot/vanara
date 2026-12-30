@@ -30,6 +30,11 @@ func keeps_clear(_x: float, _z: float) -> bool:
 	return false
 
 
+## Not even grass grows here, and rain leaves no mud: the bed of a stream.
+func no_grass(_x: float, _z: float) -> bool:
+	return false
+
+
 ## Can he climb here? 1: yes, whatever else says no (a vine on dead rock). -1: no, it breaks off in his hand. 0: as always.
 func rock_holds(_p: Vector3) -> int:
 	return 0

@@ -13,15 +13,19 @@ const PACE := 4.6 ## metres a second the head runs on
 const NEAR := 9.0 ## so near the cloud must be
 const STAYS := {"stone": 12.0, "earth": 2.5}
 const SINKS := 1.6
+const SINKS_A_METRE := 0.004
 
 var ways := {}
 var trail: Array = [] ## ids of the ways the water has taken; the head is on the last of them
 var head := 0.0
+var _top := INF ## how high the land lies at the spring
 var _left := 10.0
 var _raided: Array = []
 var _due := 0.0
 var _life_at := 0.0
-var _speaks := 0.0
+var _in_bed := {} ## cell -> metres to the middle of the bed, as far as 11 m
+var _begun := false ## he has led it once: the picture turns downstream ("extra:<id>_led" for the views)
+var _wet := {} ## way -> how far its stones are wet
 
 
 func first() -> Dictionary:
@@ -54,23 +58,43 @@ static func _soft(way: Array) -> PackedVector2Array:
 	return c.get_baked_points()
 
 
+## The bed is dug along a line that sinks a little all the way, so the water lies in it everywhere.
 func _bed(w: SliceWorld, y: Dictionary) -> void:
 	var half: float = float(d.wide) * 0.5
+	var before: float = 0.0 if y.after == "" else ways[y.after].from + ways[y.after].long
+	y.from = before
 	var lo := Vector2(INF, INF)
 	var hi := -lo
 	for p in y.pts:
 		lo = lo.min(p)
 		hi = hi.max(p)
 	var row: int = w.wide + 1
-	var was := w.heights.duplicate()
-	for j in range(maxi(int(lo.y) - 9 - w.z0, 0), mini(int(hi.y) + 10 - w.z0, w.deep)):
-		for i in range(maxi(int(lo.x) - 9 - w.x0, 0), mini(int(hi.x) + 10 - w.x0, w.wide)):
+	if _top == INF:
+		_top = w.height(y.pts[0].x, y.pts[0].y)
+	for j in range(maxi(int(lo.y) - 12 - w.z0, 0), mini(int(hi.y) + 13 - w.z0, w.deep)):
+		for i in range(maxi(int(lo.x) - 12 - w.x0, 0), mini(int(hi.x) + 13 - w.x0, w.wide)):
 			var p := Vector2(w.x0 + i, w.z0 + j)
-			var off := gap(y, p) + w._edge.get_noise_2d(p.x, p.y) * 0.9
-			if off < half + 3.0:
+			var best := INF
+			var at := 0
+			for q in y.pts.size():
+				var off_: float = p.distance_squared_to(y.pts[q])
+				if off_ < best:
+					best = off_
+					at = q
+			var off := sqrt(best)
+			if off > 11.0:
+				continue
+			var cell := Vector2i(w.x0 + i, w.z0 + j)
+			_in_bed[cell] = minf(_in_bed.get(cell, 99.0), off)
+			var rough: float = off + w._edge.get_noise_2d(p.x, p.y) * 0.9
+			if rough < half + 3.0:
 				var k := j * row + i
-				var deep: float = float(d.deep) * (1.0 - smoothstep(half - 0.6, half + 2.2, off))
-				w.heights[k] = minf(w.heights[k], was[k] - deep)
+				var floor_: float = _floor(y, y.run[at]) + 0.10 * w._edge.get_noise_2d(p.y * 5.0, p.x * 5.0)
+				w.heights[k] = minf(w.heights[k], lerpf(w.heights[k], floor_, 1.0 - smoothstep(half - 0.9, half + 2.4, rough)))
+
+
+func _floor(y: Dictionary, s: float) -> float:
+	return _top - float(d.deep) - SINKS_A_METRE * (y.from + s) - (0.0 if y.ends == false else 0.004 * s)
 
 
 static func gap(y: Dictionary, p: Vector2) -> float:
@@ -81,21 +105,30 @@ static func gap(y: Dictionary, p: Vector2) -> float:
 
 
 func keeps_clear(x: float, z: float) -> bool:
-	return ways.values().any(func(y): return gap(y, Vector2(x, z)) < float(d.wide) * 0.5 + 3.0)
+	return _in_bed.has(Vector2i(roundi(x), roundi(z)))
+
+
+func no_grass(x: float, z: float) -> bool:
+	return _in_bed.get(Vector2i(roundi(x), roundi(z)), 99.0) < float(d.wide) * 0.5 + 0.2
 
 
 func begin() -> void:
 	for y in ways.values():
 		var pts := PackedVector3Array()
-		for p in y.pts:
-			pts.append(Vector3(p.x, lv.height_at(p.x, p.y) + 0.38, p.y))
-		for turn in 3: # water lies smooth over what is uneven, and never runs up
-			for i in range(1, pts.size() - 1):
-				pts[i].y = (pts[i - 1].y + pts[i].y + pts[i + 1].y) / 3.0
-		for i in range(1, pts.size()):
-			pts[i].y = minf(pts[i].y, pts[i - 1].y + 0.01)
+		for i in y.pts.size():
+			pts.append(Vector3(y.pts[i].x, _floor(y, y.run[i]) + float(d.deep) * 0.45, y.pts[i].y))
 		y.at3 = pts
-		y.flow = SliceWaterWork.flow(lv, pts, Vector3.RIGHT, float(d.wide) * 1.15, false)
+		var low := pts.duplicate()
+		for i in low.size():
+			low[i] = Vector3(pts[i].x, lv.height_at(pts[i].x, pts[i].z) + 0.05, pts[i].z)
+		var bed := MeshInstance3D.new()
+		bed.mesh = SliceWater.stream(low, float(d.wide) * 1.6, -0.03, 10, func(x: float, z: float) -> float: return lv.height_at(x, z))
+		bed.material_override = SliceWater.bed()
+		bed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bed.set_meta("dressed", true)
+		lv.add_child(bed)
+		y.bed = bed.material_override
+		y.flow = SliceWaterWork.flow(lv, pts, Vector3.RIGHT, float(d.wide) * 1.3, false)
 		y.flow.by_hand = true
 	trail = [d.ways[0].id]
 	_build_dams()
@@ -215,9 +248,12 @@ func tick(dt: float) -> void:
 		if not q.open and q.way == trail[-1] and head <= float(q.at):
 			stop = minf(stop, float(q.at) - 1.7)
 	if led:
+		_begun = true
 		_left = STAYS[y.kind]
 		# it runs towards where the rain is, not past it
 		var want := _nearest(y, cloud) + 1.5
+		if want > y.long - 4.0: # so near the end it goes by itself
+			want = y.long
 		if head < stop:
 			head = minf(head + minf(PACE * dt, maxf(want - head, 0.0)), stop)
 		if head >= y.long - 0.05:
@@ -236,7 +272,11 @@ func tick(dt: float) -> void:
 	y = ways[trail[-1]]
 	for i in trail.size():
 		var one: Dictionary = ways[trail[i]]
-		one.flow.set_head(one.long + 3.0 if i < trail.size() - 1 else head)
+		var far_: float = one.long + 3.0 if i < trail.size() - 1 else head
+		one.flow.set_head(far_)
+		if far_ > _wet.get(one.id, 0.0):
+			_wet[one.id] = far_
+			one.bed.set_shader_parameter("wet", far_)
 	_due -= dt
 	if led and _due <= 0.0:
 		_due = 0.10
@@ -299,6 +339,10 @@ func _home() -> void:
 			x.all_wakes()
 
 
+func has_done(part: String) -> bool:
+	return part == id + "_led" and _begun and not on or super.has_done(part)
+
+
 func gift_spots(what: String) -> Array:
 	if what != "varuna" or on or lv.gifts.grown("varuna") < 3:
 		return []
@@ -310,12 +354,13 @@ func sign_at() -> Vector3:
 
 
 func memory() -> Dictionary:
-	return {"on": on, "trail": trail, "head": minf(head, 9999.0), "dams": d.dams.map(func(q): return q.open)}
+	return {"on": on, "begun": _begun, "trail": trail, "head": minf(head, 9999.0), "dams": d.dams.map(func(q): return q.open)}
 
 
 func recall(m: Dictionary) -> void:
 	super.recall(m)
 	trail = m.get("trail", trail)
+	_begun = m.get("begun", false)
 	head = m.get("head", 0.0)
 	_life_at = gone_so_far()
 	for i in m.get("dams", []).size():

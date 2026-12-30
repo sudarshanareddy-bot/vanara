@@ -919,7 +919,8 @@ func _walk_rain(h: SliceHero, dt: float) -> void:
 	if _walk.wet <= 0.0 or p.distance_to(_walk.last) > 2.6:
 		_walk.wet = 1.0
 		if _walk.last == Vector3.INF or p.distance_to(_walk.last) > 1.6:
-			SliceDownpour.soak(lv, Vector3(p.x, lv.height_at(p.x, p.z), p.z), RAIN_R * 0.9, MUD_SECS)
+			if not lv.extras.any(func(q): return q.no_grass(p.x, p.z)):
+				SliceDownpour.soak(lv, Vector3(p.x, lv.height_at(p.x, p.z), p.z), RAIN_R * 0.9, MUD_SECS)
 			_muds.append({"at": p, "t": MUD_SECS, "had": []})
 			_walk.last = p
 		for d in lv.demons.duplicate():
