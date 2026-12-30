@@ -68,11 +68,15 @@ var _jump_held := false
 
 func place(p: Vector3) -> void:
 	pos = p
-	pos.y = world.floor_at(p + Vector3(0, 0.5, 0), 0.5).y
+	var f := world.floor_at(p + Vector3(0, 0.5, 0), 0.5)
+	pos.y = f.y
 	safe = pos
 	vel = Vector3.ZERO
 	up = Vector3.UP
 	_go("ground")
+	floor_kind = f.kind
+	floor_limb = f.limb
+	perch = f.get("perch")
 
 
 func on_climb() -> bool:
@@ -104,6 +108,7 @@ const LEAP_ON := 12.0 ## and so far from one perch to the next
 var bound_for: SliceWorld.Perch ## while he flies there
 var _arc := {} ## that flight: from, to, up (seconds), all (seconds), v (speed up), g
 var _arc_t := 0.0
+var _through := false ## he has let himself fall out of a tree: no bough catches him before the ground
 var spin := 0.0 ## somersaults in that flight
 
 
@@ -256,6 +261,8 @@ func _go(s: String) -> void:
 	diving = false
 	perch = null
 	bound_for = null
+	if s != "air":
+		_through = false
 	_push_t = 0.0
 	if s == "ground":
 		jumps_left = 1
@@ -533,7 +540,7 @@ func _air(h: float, stick: Vector3) -> void:
 		_go("swim")
 		return
 	if vel.y <= 0.0:
-		var f := world.floor_at(Vector3(to.x, from.y, to.z), 0.12, not plunging) # a dive goes through the leaves
+		var f := world.floor_at(Vector3(to.x, from.y, to.z), 0.12, not plunging and not _through) # a dive goes through the leaves
 		if to.y <= f.y:
 			pos = Vector3(to.x, f.y, to.z)
 			floor_kind = f.kind
@@ -980,6 +987,7 @@ func climb_back() -> void:
 
 func leave_perch() -> void:
 	_go("air")
+	_through = true
 	jumps_left = 1
 	_no_grab = 0.6
 

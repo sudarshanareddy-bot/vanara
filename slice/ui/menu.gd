@@ -9,7 +9,8 @@ const MOVES := [
 		["[move]", "Walk and run"],
 		["[s_jump]", "Jump; again in the air for a double jump"],
 		["[s_dodge]", "Dodge: nothing can hit you. Climbing: let go"],
-		["[move]", "Walk into a tree, cliff or ruin to climb it"],
+		["[s_jump]", "Run at a tree: leap to its top, then on to the marked tree"],
+		["[move]", "Walk into a cliff or ruin to climb it"],
 		["[s_hang]", "Hang by your tail; swing, then jump to fly off"],
 	]],
 	["Fight", [

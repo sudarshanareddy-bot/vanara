@@ -257,11 +257,13 @@ func _wait(secs: float) -> void:
 
 func _leap(d: Vector3) -> void:
 	d.y = 0
+	await get_tree().process_frame # after a drawn frame the press would come too late to be noticed
 	Input.action_press("s_jump")
 	await _frame(d.normalized())
 
 
 func _tap(a: String) -> void:
+	await get_tree().process_frame
 	Input.action_press(a)
 	await _frame(Vector3.ZERO)
 	Input.action_release(a)
