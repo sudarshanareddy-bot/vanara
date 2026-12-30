@@ -50,7 +50,11 @@ func _init() -> void:
 				continue
 			var loop: float = c.get("loop", 0.0)
 			forge.life = {} if c.has("pace") or c.has("hit") else _fitting(SliceManners.life(w), loop)
+			var held_back := forge.weapon
+			if n.begins_with("Bow_"): # the sword is away while he shoots
+				forge.weapon = []
 			var a := forge.make(c.at, loop, 0.14 if n in ["Boss_Slam", "Boss_Stuck"] else 0.06 if n in ["Boss_Hew", "Overhead_Slam", "Boss_Spent", "Fixing_Kneeling"] else 0.0)
+			forge.weapon = held_back
 			for t in a.get_track_count(): # the game makes the way of the hips longer for a taller body; ours is measured already
 				if a.track_get_type(t) == Animation.TYPE_POSITION_3D:
 					for k in a.track_get_key_count(t):

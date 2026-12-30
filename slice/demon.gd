@@ -1055,7 +1055,7 @@ func play_clip(key: String, blend := 0.2, speed_ := 1.0) -> void:
 	var n := key
 	var asks_step := key in ["walk", "run", "Sprint"]
 	if key == "idle":
-		n = "Idle" if state in AT_EASE else "Own_Ready"
+		n = _stands_as()
 	elif asks_step:
 		n = {"walk": "Walk", "run": "Jog_Fwd"}.get(key, key)
 		var fwd := _going.dot(forward())
@@ -1075,6 +1075,15 @@ func play_clip(key: String, blend := 0.2, speed_ := 1.0) -> void:
 	if asks_step and anim.get_animation(n).has_meta("pace") and _going.length() > 0.2:
 		speed_ = clampf(_going.length() / (float(anim.get_animation(n).get_meta("pace")) * tall() / PolyDemon.MAN), 0.45, 1.9)
 	super(n, blend, speed_)
+
+
+func _stands_as() -> String:
+	return "Idle" if state in AT_EASE else "Own_Ready"
+
+
+## A movement made for one moment of one of them, or what the others do there.
+func own_or(his: String, common: String) -> String:
+	return his if anim and anim.has_animation(his) else common
 
 
 ## Now and then, on guard, he does something of his own.

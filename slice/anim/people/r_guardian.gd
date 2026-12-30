@@ -23,4 +23,9 @@ static func clips() -> Dictionary:
 			if ch in ["hr", "cr"]:
 				v[2] *= 0.25
 			return v)
+	# the blade lies level before its face, the open hand behind it: whoever strikes, strikes himself
+	var glass := {"hip": [0.0, -0.10, 0.0], "hr": [0, 0, 0], "cr": [0, 0, 0], "look": [0, 0], "rh": [-0.30, 0.02, 0.42], "rw": [1.0, 0.06, 0.0], "re": [-1.0, -0.5, 0.0],
+		"lh": [0.30, 0.02, 0.40], "la": [0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0], "le": [1.0, -0.5, 0.0], "op": [0.0, 1.0], "lf": [0.22, 0.04, 16], "rf": [-0.22, 0.04, -16]}
+	c["Mirror_Still"] = B.little(ready, 3.2, [[0.30, {"look": [0, 0], "hr": [0, 0, 0], "lf": [0.22, 0.04, 16], "rf": [-0.22, 0.04, -16]}], [0.52, glass], [2.8, glass]])
+	c["Mirror_Still"].hit = 0.62
 	return c

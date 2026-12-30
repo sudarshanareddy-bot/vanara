@@ -20,4 +20,11 @@ static func clips() -> Dictionary:
 		"side": {"pace": 1.9, "round": 0.60, "lift": 0.05, "bob": 0.018},
 		"swings": {"turn": 0.85, "high": 0.06, "step": 0.40, "sink": -0.06, "snap": 0.13, "follow": 0.12, "stay": 0.26, "lead": 0.04, "at": 0.44, "off": {"coil": back, "hit": back, "end": {"lh": [0.54, 0.06, -0.10]}, "back": back, "up": {"lh": [0.50, -0.04, 0.02]}}},
 		"kneel": {"cr": [6, 14, -4], "look": [0, 18]}})
+	# on the chariot: side on, the bow at his man, the right hand on the string
+	var draw := B.over(stand, {"free": [1.0], "hip": [0.0, -0.12, 0.0], "hr": [-50, 2, 0], "cr": [-24, 0, 0], "look": [0, 0], "op": [0.3, 0.0],
+		"lh": [0.72, 0.03, 0.17], "la": [0.96, 0.0, 0.27, -0.27, 0.0, 0.96, 1.0], "le": [0.2, -0.9, 0.0], "rh": [0.12, 0.05, 0.22], "re": [-0.96, 0.05, -0.27],
+		"lf": [0.16, 0.24, 2], "rf": [-0.18, -0.22, -64], "lk": [0.2, 0, 1], "rk": [-0.7, 0, 1]})
+	c["Bow_Ride"] = B.still(draw, 1.2, [[0.3, {"hip": [0.01, -0.15, 0.0]}], [0.6, {"hip": [0.0, -0.11, 0.0]}], [0.9, {"hip": [-0.01, -0.145, 0.0]}]])
+	c["Bow_Loose"] = {"at": [[0.0, B.whole(B.over(draw, {"rh": [-0.14, 0.09, 0.06]}))], [0.05, B.whole(B.over(draw, {"rh": [-0.36, 0.09, 0.0], "op": [0.9, 0.0], "cr": [-27, -2, 0]}))],
+		[0.22, B.whole(B.over(draw, {"rh": [-0.42, 0.08, -0.03], "op": [0.9, 0.0], "cr": [-28, -2, 0], "lh": [0.73, 0.0, 0.17]}))], [0.42, B.whole(B.over(draw, {"rh": [-0.20, 0.20, 0.0], "op": [0.4, 0.0]}))], [0.60, B.whole(draw)]]}
 	return c
