@@ -14,7 +14,7 @@ func _x(id: String) -> SliceExtra:
 
 func _pic(what := "") -> void:
 	_small(false)
-	for i in 2:
+	for i in (14 if lv.plan.id == "rw_fire_grove" else 2): # fires are drawn by the graphics card: they need a few pictures to rise
 		await RenderingServer.frame_post_draw
 	t.get_viewport().get_texture().get_image().save_jpg("res://shots/grove/%03d%s.jpg" % [_pics, what], 0.88)
 	_pics += 1

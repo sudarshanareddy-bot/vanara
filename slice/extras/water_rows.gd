@@ -144,6 +144,8 @@ func _row(q: Dictionary) -> void:
 	if r.stone > 0.0:
 		r.rock = _rock(Vector3(x0 - r.stone, _lie(x0 - r.stone) - 0.4, z))
 	rows.append(r)
+	# the ground lies ashen while the row burns; behind the water it turns green again
+	lv.mood.sites.append({"id": "%s_%d" % [id, rows.size()], "at": Vector2((x0 + x1) * 0.5 - 1.0, z), "reach": 13.0, "front": -9.0, "beaten": false, "alive": func(): return not r.out})
 	for i in int((x0 - x1 - 3.0) / 3.1): # dry leaves and roots burn along it, on this side and that
 		var x := x0 - 3.0 - i * 3.1 + 0.5 * sin(i * 4.7 + z)
 		var side := -1.0 if i % 2 else 1.0
