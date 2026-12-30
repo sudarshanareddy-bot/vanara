@@ -122,7 +122,7 @@ func tick(dt: float) -> float:
 		if _high and not here.is_empty() and wide > 0.55 and not here.seen:
 			_learn(here)
 	_on = move_toward(_on, 1.0 if _high else 0.0, dt / (0.6 if _high else 0.15))
-	wide = move_toward(wide, 1.0 if _on >= 1.0 else 0.0, dt / (1.9 if _on >= 1.0 else 1.8 if SliceViews.calm else 0.7))
+	wide = move_toward(wide, 1.0 if _on >= 1.0 else 0.0, dt / (1.9 if _on >= 1.0 else 3.0 if SliceViews.calm else 0.7))
 	return smoothstep(0.0, 1.0, wide)
 
 

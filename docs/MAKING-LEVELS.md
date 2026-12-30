@@ -370,9 +370,10 @@ Rules for every level. `tools/check.sh camera:<level id>` plays the level with t
 5. A turn of more than 100 degrees, a shot of something far away (the great door when a bar falls) and the way back from a talk that looked the other way are not flown with "Calm camera" on: the picture closes for a fifth of a second and opens on the new one.
 6. Never a turn, a tilt and a zoom all at once at speed.
 7. An ordinary blow never shakes or zooms the picture (`level.kick` below 0.2 only shakes the pad).
-8. The stick keeps its meaning until he lets go of it (`views.gd _keys`; `tools/check.sh views`).
+8. News from far away (a gate opens, a bar slides back) comes as words and a sound, not as a trip of the picture; at most the first of its kind in a level is shown (`twin_works.gd show_bar`). The check says how often the picture closed to black, and why: rarely.
+9. The stick keeps its meaning until he lets go of it (`views.gd _keys`; `tools/check.sh views`).
 
-"Calm camera" (settings, Comfort; on unless the player turns it off; `SliceViews.calm`) adds: no shake at all, no leaning in for a finisher, flights a quarter slower, the usual camera tilts at most 32 degrees a second for a cliff, talks and lookouts give the picture back slowly. A boss's entrance and last blow have cameras of their own; the check lists them and does not judge them.
+"Calm camera" (settings, Comfort; on unless the player turns it off; `SliceViews.calm`) adds: no shake at all, no leaning in for a finisher, flights a quarter slower, the usual camera tilts at most 32 degrees a second for a cliff (34 for the picture as a whole, `level.gd _calm_aim`: in a leap he may slip from the middle for a moment), talks and lookouts give the picture back slowly. A boss's entrance and last blow have cameras of their own; the check lists them and does not judge them.
 
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the

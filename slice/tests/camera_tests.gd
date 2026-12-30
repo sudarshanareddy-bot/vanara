@@ -13,6 +13,8 @@ var t: Node
 var lv: SliceLevel
 var rows: Array = [] ## each frame: time, yaw, tilt, size of things on the screen (as a logarithm), area, left out?
 var _was := Vector3.INF
+var _blacks: Array = [] ## when the picture closed in plain play, where, and why
+var _shut := false
 var _time := 0.0
 var _put := 0.0 ## the robot was set down a moment ago: what the picture does then, no player sees
 
@@ -38,6 +40,10 @@ func _look() -> void:
 		_put = 1.5
 	var skip: bool = lv.in_scene() or lv.stage != "roam" and lv.stage != "boss" or _put > 0.0 or not lv.story.talk.is_empty() or lv.hud.fade.color.a > 0.3 # a talk is cut like a film; a closed picture shows nothing
 	_was = at
+	var black: bool = lv.hud.fade.color.a > 0.9 and lv.stage in ["roam", "boss"] and not lv.in_scene()
+	if black and not _shut:
+		_blacks.append("%.1f s%s%s" % [_time, " after a talk" if lv.story._shut >= 0.0 or lv.story._k > 0.0 else " shot" if lv._shot_way > 0 else " area %d" % lv.views.list.find(lv.views.now), " (the robot was set down)" if _put > 0.0 else ""])
+	_shut = black
 	var yaw := atan2(way.x, way.z) if Vector2(way.x, way.z).length() > 0.3 else INF
 	var far := maxf(lv.cam.global_position.distance_to(at), 0.5)
 	rows.append([_time, yaw, asin(clampf(-way.y, -1.0, 1.0)), -log(far * tan(deg_to_rad(lv.cam.fov) * 0.5)), lv.views.list.find(lv.views.now), skip, _why()])
@@ -139,6 +145,7 @@ func _report() -> void:
 					back += 1
 			last_turn = m
 	print("  great moments (a boss, a shot of its own): %d cuts, %d fast moves; listed, not judged" % [cuts, great])
+	print("  the picture closed to black %d times: %s" % [_blacks.size(), ", ".join(_blacks)])
 	t._check(snaps == 0, "the picture never jumps while he plays (%d jumps)" % snaps)
 	t._check(fast == 0, "it never turns faster than %d or tilts faster than %d degrees a second (%d moves do)" % [TURN_PEAK, TILT_PEAK, fast])
 	t._check(all_three == 0, "it never turns, tilts and comes nearer all at once at speed (%d frames)" % all_three)

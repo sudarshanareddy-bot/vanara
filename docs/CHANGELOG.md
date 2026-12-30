@@ -4,6 +4,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 
 ## Calm camera (30 Dec, after First Feel 3; not in a build yet)
 - Reddy: the camera was nauseating. Every flight of the picture is now paced by its size and eased; big turns and far shots are a short cut through black; no shake on ordinary blows; setting "Calm camera" (on). The Hall of Two Doors keeps one direction on road and courts (9 turns became 1). Rules: MAKING-LEVELS.md "A calm camera"; check `camera:<level id>`; `tools/camera_plan.py`.
+- Mended: a side-view stage dragged Angada back when he was set down elsewhere while the picture closed (`views.gd hold`). My choice: in The Hall of Two Doors the gates and the second and third bar of the great door are told by words and sound; only the first bar is shown. About 10 black cuts became 4.
 
 ## 0.54.0 "First Feel 3", 30 December: everything from Reddy's second play
 - RUN: the hand-made run `Bound_Run` is out again, Angada runs with `Jog_Fwd` as in v0.51 (`hero.gd`). JUMP: arms nearly straight in the air (`forge.gd` AIR, AIR_FOLD).

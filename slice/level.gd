@@ -13,6 +13,7 @@ const CAM_PITCH := 49.0
 const CAM_BOSS := 42.0
 const CAM_SURVEY := 44.0 ## before a camp that has not noticed him
 const CALM_TILT := 32.0 ## degrees a second the usual camera tilts at most with "Calm camera" on
+const CALM_AIM := 34.0 ## and the picture as a whole, whatever moves the camera: a hill it must rise over, a leap off a lookout
 const CAM_DIST := 12.1 ## 15% farther back than before v0.24
 ## The player's own camera distance (Settings, Picture): 1 = the usual one. The angle stays the same.
 const CAM_NEAR := 0.7
@@ -2494,6 +2495,7 @@ func _tick_camera(dt: float) -> void:
 			_cam_pos.y = maxf(_cam_pos.y, height_at(_cam_pos.x + o.x, _cam_pos.z + o.y) + 1.2)
 	cam.global_position = _cam_pos + _kick
 	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0 + wide * SliceLookouts.LIFT + mouth_view * 1.6, 0))
+	_calm_aim(dt, low)
 	# the leaves open wider where he stands on a bough or hangs from it
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
 	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.5 if _in_a_fight() else 1.0)), clampf(dt * 5.0, 0, 1))
@@ -2506,6 +2508,21 @@ func _tick_camera(dt: float) -> void:
 	views.lean(cam, dt)
 	story.lean(cam)
 	_lean_shot(dt)
+
+
+var _aim_tilt := INF
+
+
+## With a calm camera he may slip from the middle of the picture for a moment; it follows him evenly instead of jerking
+## after him. The farther he slips, the quicker it follows, so that he never leaves it.
+func _calm_aim(dt: float, low: float) -> void:
+	var tilt := cam.rotation.x
+	var off := absf(tilt - _aim_tilt)
+	if not SliceViews.calm or arena.up() or _aim_tilt == INF or off > deg_to_rad(25.0): # set down somewhere else: at once
+		_aim_tilt = tilt
+		return
+	_aim_tilt = move_toward(_aim_tilt, tilt, maxf(deg_to_rad(lerpf(CALM_AIM, 200.0, low)), off * 3.5) * dt)
+	cam.rotation.x = _aim_tilt
 
 
 # ------------------------------------------------------------------ a camera of its own for a great moment
