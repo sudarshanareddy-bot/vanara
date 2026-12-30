@@ -1,7 +1,7 @@
 extends SliceExtra
 ## What stands in the halls under the earth. "items": {"k": kind, "at": [x, z], "turn": degrees, "up": metres, ...}
 ##   pillar (tall, thick), kerb (to), panel (size, carve), bowl (big, lights), wheel (r), lotus_floor (r),
-##   figure (who, clip, big: a person of bronze or stone), hands (a wall full of handprints), arch (r), steps (n, wide)
+##   figure (who, clip, big: a person of bronze or stone), hands (a wall full of handprints), arch (r), steps (n, wide), paving (way, wide)
 ##   spires (many, r: stones that grew from the floor), pool (r: black water), tree (big: a tree of gold)
 ## "gold": 0 to 1 for all of them. "worms": how many glow worms hang on the walls of the halls.
 
@@ -73,7 +73,7 @@ func _arch(n: Node3D, q: Dictionary, m: ShaderMaterial) -> void:
 func _lotus_floor(n: Node3D, q: Dictionary, m: ShaderMaterial) -> void:
 	var r: float = q.get("r", 3.0)
 	var top := Carved._put(n, Carved.disc_mesh(r), Carved.as_(m, "sun"), Vector3(0, 0.10, 0))
-	top.rotation.x = PI * 0.5
+	top.rotation.x = -PI * 0.5
 	Carved._put(n, Carved.turned([[r + 0.25, -0.5], [r + 0.25, 0.0], [r, 0.10]], 40), Carved.as_(m, "beads"))
 
 
@@ -82,6 +82,39 @@ func _steps(n: Node3D, q: Dictionary, m: ShaderMaterial) -> void:
 	var wide: float = q.get("wide", 4.0)
 	for i in many:
 		Carved.panel(n, Vector3(wide, 0.5, 0.62), Vector3(0, 0.1 * 0 + float(q.get("rise", 0.24)) * i - 0.13, 0.6 * i), Carved.as_(m, "vine"))
+
+
+## A way of carved slabs, worn by a thousand years of feet; it follows the ground, a few are gone. "way": [[x, z], ...]
+func _paving(n: Node3D, q: Dictionary, m: ShaderMaterial) -> void:
+	n.transform = Transform3D.IDENTITY
+	var wide: float = q.get("wide", 2.9)
+	for i in q.way.size() - 1:
+		var a := lv.ground(q.way[i])
+		var b := lv.ground(q.way[i + 1])
+		var go := (b - a) * Vector3(1, 0, 1)
+		for e in [i, i + 1]: # room for the corner, so that no slab lies in another
+			if e > 0 and e < q.way.size() - 1:
+				var was := Vector2(q.way[e][0] - q.way[e - 1][0], q.way[e][1] - q.way[e - 1][1])
+				var next := Vector2(q.way[e + 1][0] - q.way[e][0], q.way[e + 1][1] - q.way[e][1])
+				var cut := go.normalized() * wide * 0.5 * tan(minf(absf(was.angle_to(next)), 1.6) * 0.5)
+				if e == i:
+					a += cut
+				else:
+					b -= cut
+		go = (b - a) * Vector3(1, 0, 1)
+		var many := maxi(roundi(go.length() / 1.42), 1)
+		var each := go.length() / many
+		for k in many:
+			var c: Vector3 = a + go * ((k + 0.5) / many)
+			var luck := SliceRealm.luck(c.x, c.z)
+			if luck > 0.93:
+				continue
+			var f := go.normalized() * each * 0.5
+			var up := lv.height_at(c.x + f.x, c.z + f.z)
+			var low := lv.height_at(c.x - f.x, c.z - f.z)
+			c.y = maxf(lv.height_at(c.x, c.z), (up + low) * 0.5)
+			var s := Carved.panel(n, Vector3(wide * (1.0 - 0.06 * luck), 0.34, each - 0.05), Vector3.ZERO, Carved.as_(m, "lotus" if (k + i) % 4 != 2 else "sun"))
+			s.transform = Transform3D(Basis(Vector3.UP, atan2(go.x, go.z) + (luck - 0.5) * 0.03) * Basis(Vector3.RIGHT, -atan2(up - low, each)), c + Vector3(0, 0.04 - 0.17 - 0.02 * luck, 0))
 
 
 ## A person of stone or bronze: a body of the game, held in one moment of a movement.

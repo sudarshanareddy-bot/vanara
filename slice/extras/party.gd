@@ -183,8 +183,11 @@ func _stand(dt := 0.0) -> void:
 		var past := on.normalized().cross(Vector3.UP)
 		if by.length() < 1.3 and absf(p.y - lv.hero.position.y) < 2.0: # round him, not through him
 			var away: float = past.dot(by)
-			p += past * ((1.0 if away >= 0.0 else -1.0) * sqrt(1.69 - by.length_squared()) * 0.8)
+			p += past * ((1.0 if away >= 0.0 else -1.0) * minf(sqrt(1.69 - by.length_squared()) * 0.8, 0.5 if narrow else 1.0))
 		p.y = lv.world.floor_at(Vector3(p.x, p.y + 1.2, p.z), 0.0, false).y
+		for b in _bars: # between two flowers, or a step beside one, the edge of the shaft still carries him
+			if b.has("row") and f.s > b.from - 1.5 and f.s < b.to + 1.5:
+				p.y = maxf(p.y, float(_row(b.row)[0]._top))
 		fig.global_position = Vector3(p.x, lerpf(fig.global_position.y, p.y, 0.4) if dt > 0.0 else p.y, p.z)
 		if f.v > 0.3:
 			fig.rotation.y = lerp_angle(fig.rotation.y, atan2(on.x, on.z), minf(8.0 * dt, 1.0))

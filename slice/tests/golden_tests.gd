@@ -309,6 +309,21 @@ func _c2_25_cave() -> void:
 	await to(-40, -18)
 	await snap("c08_low")
 	await to(-49, -18)
+	await _hall()
+
+
+func _hall() -> void:
+	var sun = extra("small_sun")
+	var halls = extra("halls")
+	if not has("extra:over5"):
+		for q in lv.missions:
+			if q.id != "hall" and q.id != "gold":
+				q._finish()
+		for x in lv.extras:
+			if x.d.do == "flag" and x.id != "hall_free":
+				x.finish()
+		sun.give()
+		await put(-50, -18)
 	await to(-54, -18)
 	await frames(60)
 	await snap("c09_hall")
@@ -318,9 +333,70 @@ func _c2_25_cave() -> void:
 				x.die(Vector3.UP)
 				break
 		await frames(20)
+	for x in lv.demons:
+		if is_instance_valid(x) and x.group == "hall":
+			print("    left: %s %s dead %s at %s, he at %s, now %s" % [x.kind, x.state, x.dead, x.position, h.position, lv.missions.map(func(m): return [m.id, m.get("state")])])
+	await to(-65, -18)
 	await check(await until(func(): return has("done:hall"), 15), "the long hall is free")
 	await to(-79, -18)
 	await snap("c10_gold")
 	await to(-90, -18)
 	await check(await until(func(): return has("done:gold"), 10), "the golden light")
 	await check(h.hp > 0.0, "%d falls, %.0f life left" % [halls.fell, h.hp])
+
+
+## Somebody who does not think: runs, leaps, dodges, strikes and throws the light about, minutes long, biased towards
+## where it goes on. Afterwards everything must still be in order. stages in the level's own words below.
+const RUSH := {"_c2_25_cave": [[-32, 20, -10, 15, []], [-5, 14, 16, 14, ["over1"]], [30, 12, 44, 11, ["over1", "over2"]], [36, -14, 9, -15, ["over1", "over2", "up_there"]], [2, -17, -34, -18, ["over1", "over2", "up_there", "over4"]]]}
+
+
+func _careless() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(o.get("seed", "1"))
+	var id: String = "_" + str(lv.plan.d.id).trim_prefix("rw_")
+	var sun = extra("small_sun")
+	var party = extra("party")
+	var halls = extra("halls")
+	sun.give()
+	var stage: Array = RUSH[id][int(o.get("stage", "0"))]
+	for f in stage[4]:
+		for x in lv.extras:
+			if x.id == f:
+				x.finish()
+	await put(stage[0], stage[1])
+	if party:
+		party.recall({"on": true, "s": range(5).map(func(i): return party.along(h.position) - 1.0 - i * 1.5)})
+	var goal := at(stage[2], stage[3])
+	var best := 1e9
+	var out := 0.0
+	var worst := 0.0
+	for i in int(o.get("secs", "70")) * 4:
+		for a in ["s_left", "s_right", "s_up", "s_down", "s_jump"]:
+			Input.action_release(a)
+		var way := (goal - h.position).rotated(Vector3.UP, rng.randfn(0.0, 0.9))
+		steer(h.position.x + way.x, h.position.z + way.z)
+		var luck := rng.randf()
+		var act: String = "s_jump" if luck < 0.35 else "s_gift" if luck < 0.42 else "s_dodge" if luck < 0.50 else "s_attack" if luck < 0.56 else "s_interact" if luck < 0.6 else ""
+		if act != "":
+			Input.action_press(act)
+		await frames(4)
+		if act != "":
+			Input.action_release(act)
+		await frames(11)
+		h.hp = maxf(h.hp, 40.0)
+		best = minf(best, h.position.distance_to(goal))
+		out = out + 0.25 if not halls.lets(h.position) and h.mover.state != "air" else 0.0
+		worst = maxf(worst, out)
+		for f in party.folk if party else []:
+			var q: Vector3 = f.fig.global_position
+			if halls.in_pit(q):
+				print("    %s stands in a shaft at %s (s %.1f)" % [f.who, q, f.s])
+				await check(false, "nobody sinks")
+	stop()
+	print("    stage %s seed %d: %d falls, came to %.1f m of the end, sun %s, last at %s" % [o.get("stage", "0"), rng.seed, halls.fell, best, sun.how, party.last() if party else 0])
+	await check(worst < 1.0 and halls.lets(h.position), "he never stays where nobody should be (%.1f s)" % worst)
+	await frames(60)
+	stop()
+	await press("s_gift")
+	await frames(120)
+	await check(sun.shines() and (sun.how in ["hand", "left"]), "the light still obeys")

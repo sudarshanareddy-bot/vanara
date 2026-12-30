@@ -59,6 +59,12 @@ ways += [way((-80, -18, 8, 3.2), (-86, -18, 7, 3), (-93, -18, 6, 3.4))]
 items += [item("arch", -82.4, -18, LEFT, wide=4.4, tall=4.8, gold=1.0, real=1.0)]
 
 
+for w in [  # the old processional way of the temple, worn, from hall to hall
+        [(-54, 20), (-47, 20), (-37.5, 20), (-31.6, 20)], [(-20.4, 20), (-17.5, 19.8), (-9, 15), (-4.8, 14)], [(12.8, 14), (19.8, 14)], [(22.2, 13.9), (27, 13), (31, 11.6), (43, 11)],
+        [(46, 10.6), (50, 9), (52, 1), (50, -7), (44, -13), (38, -14), (21.6, -14)], [(10.4, -14.6), (6, -16), (4.8, -17.6)], [(-29.4, -18), (-61, -18)], [(-69, -18), (-81, -18)], [(-84, -18), (-94, -18)]]:
+    items.append({"k": "paving", "at": p(*w[0]), "way": [p(*q) for q in w]})
+
+
 def dem(kind, u, v, **more):
     return {"kind": kind, "at": p(u, v), **more}
 
@@ -95,10 +101,6 @@ extras = [
     {"do": "flag", "id": "hall_free", "when": ["done:hall"]},
     {"do": "ornaments", "id": "deco", "items": items, "gold": 0.28, "tint": [0.50, 0.45, 0.40], "worms": 150},
 ]
-for i, w in enumerate([  # the old processional way of the temple, worn, from hall to hall
-        [(-54, 20), (-47, 20), (-37.5, 20), (-31.6, 20)], [(-20.4, 20), (-17.5, 19.8), (-9, 15), (-4.8, 14)], [(12.8, 14), (19.8, 14)], [(22.2, 13.9), (27, 13), (31, 11.6), (43, 11)],
-        [(46, 10.6), (50, 9), (52, 1), (50, -7), (44, -13), (38, -14), (21.6, -14)], [(10.4, -14.6), (6, -16), (4.8, -17.6)], [(-29.4, -18), (-61, -18)], [(-69, -18), (-81, -18)], [(-84, -18), (-94, -18)]]):
-    extras.append({"do": "pilgrim_steps", "id": "old_way%d" % i, "way": [p(*q) for q in w], "wide": 3.0})
 write({
     "id": "rw_c2_25_cave", "name": "The Lightless Cave",
     "intro": "They are dying of thirst again. A bird flew out of the hill this morning, and its wings were wet.",
@@ -109,7 +111,7 @@ write({
     "sky": {"time": "before_dawn", "weather": "clear", "changes": [{"after": "sun_up", "time": "sunrise"}, {"after": "s_over1", "time": "lightless"}, {"after": "inside", "time": "lightless"}]},
     "grown": {"surya": 1}, "extras": extras,
     "pieces": [{"kind": "lever", "id": "chain", "at": p(34.6, 27), "yaw": FACE, "stay": 0}],
-    "lamps": [{"id": "rw_mouth", "name": "The Mouth of the Cave", "at": p(-55, 21), "wake": p(-56, 18.5)},
+    "lamps": [{"id": "rw_mouth", "name": "The Mouth of the Cave", "at": p(-55.5, 23.6), "wake": p(-56, 18.5)},
               {"id": "rw_eyes", "name": "The Shaft of Eyes", "at": p(28.6, 8), "wake": p(30, 9)},
               {"id": "rw_stone", "name": "The Hall of the Heavy Stone", "at": p(37.4, -18), "wake": p(36, -16)},
               {"id": "rw_long", "name": "Before the Long Hall", "at": p(-51.6, -14.6), "wake": p(-51.5, -17)}],
