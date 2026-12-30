@@ -3,6 +3,7 @@ extends RefCounted
 ## What the people in the story's scenes hand to each other and stand beside, made for a close camera:
 ##   golden_bundle (Sita's scarf with the knot tied)   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
+##   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ## In a scene's cast: {"look": "thing:garland"}.
 
 const GOLD := Color(0.95, 0.66, 0.20)
@@ -25,6 +26,8 @@ static func make(kind: String) -> Node3D:
 		"bones": _bones(n)
 		"sala": _sala(n)
 		"watch_tree": _watch_tree(n)
+		"oil_jug": _oil_jug(n)
+		"splinter": _splinter(n)
 	return n
 
 
@@ -262,3 +265,40 @@ static func _watch_tree(n: Node3D) -> void:
 			o = [Vector3(0.5, 5.7, 4.2), Vector3(-0.4, 5.9, 3.9), Vector3(-2.0, 5.4, -2.2), Vector3(2.0, 6.2, -2.4)][i]
 		var w := rng.randf_range(0.8, 1.4) * (0.6 if i < 4 else 1.0)
 		_body(n, [[o + Vector3(0, -w * 0.45, 0), w * 0.5, w * 0.5], [o, w, w], [o + Vector3(0, w * 0.5, 0), w * 0.75, w * 0.75], [o + Vector3(0, w * 0.8, 0), w * 0.2, w * 0.2]], 7, 0.18, i, _mat(Color(0.24, 0.42, 0.13).lightened(rng.randf() * 0.12), 0.9))
+
+
+static func _oil_jug(n: Node3D) -> void:
+	var clay := StandardMaterial3D.new()
+	clay.albedo_color = Color(0.40, 0.19, 0.105)
+	clay.roughness = 0.7
+	var body := MeshInstance3D.new()
+	body.mesh = load("res://slice/extras/fires.gd").turned([[0.0, -0.075], [0.04, -0.075], [0.078, -0.03], [0.082, 0.01], [0.055, 0.055], [0.026, 0.075], [0.026, 0.105], [0.042, 0.125], [0.034, 0.122], [0.0, 0.09]], 18)
+	body.material_override = clay
+	n.add_child(body)
+	var spout := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.010
+	c.bottom_radius = 0.020
+	c.height = 0.10
+	c.radial_segments = 10
+	spout.mesh = c
+	spout.material_override = clay
+	spout.position = Vector3(0, 0.055, -0.092)
+	spout.rotation.x = -0.75
+	n.add_child(spout)
+
+
+static func _splinter(n: Node3D) -> void:
+	var stick := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.008
+	c.bottom_radius = 0.013
+	c.height = 0.42
+	c.radial_segments = 6
+	stick.mesh = c
+	stick.material_override = SliceArsenal._mat(Color(0.32, 0.20, 0.10), 0.9)
+	stick.position.y = 0.17
+	n.add_child(stick)
+	var f := SliceFx.fire(0.10, true)
+	f.position.y = 0.40
+	n.add_child(f)
