@@ -37,5 +37,9 @@
 	"indra": {"name": "Indra", "look": "prince", "tint": "c8d8ff"},
 	"ravana": {"name": "Ravana", "look": "ravana"},
 	"indrajit": {"name": "Indrajit", "look": "indrajit"},
-	"vikata": {"name": "Vikata", "look": "general"}
+	"vikata": {"name": "Vikata", "look": "general"},
+	"captain1": {"name": "Captain of the first gate", "look": "general"},
+	"captain2": {"name": "Captain of the second gate", "look": "rakshasa"},
+	"captain3": {"name": "Captain of the third gate", "look": "general"},
+	"prahasta": {"name": "Prahasta", "look": "general"}
 }

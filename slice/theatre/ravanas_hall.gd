@@ -55,7 +55,9 @@ func _process(dt: float) -> void:
 
 ## Two rows of courtiers and guards along the pillars, all turned to the middle.
 func court() -> void:
-	for i in 9:
+	for i in 10:
+		if [-14.0, -3.6, 6.8].any(func(q): return absf(q - (-11.5 + i * 2.35)) < 1.15): # there stands a fire
+			continue
 		for s in [-1.0, 1.0]:
 			var v := SliceVanara.new()
 			add_child(v)
@@ -119,6 +121,18 @@ func build() -> void:
 		g.add_box(Vector2(0, (z + BACK) * 0.5), Vector2(half, (BACK - z) * 0.5), 0.0, -0.5, RISE * (i + 1))
 	_raised(RISE * STEPS)
 	_throne(Vector2(0, 16.6))
+	var back := MeshInstance3D.new() # a great cloth behind the king
+	var q := PlaneMesh.new()
+	q.size = Vector2(7.0, 11.0)
+	q.subdivide_width = 24
+	q.subdivide_depth = 20
+	q.orientation = PlaneMesh.FACE_Z
+	back.mesh = q
+	back.material_override = _cloth
+	back.position = Vector3(0, 7.4, BACK - 0.75)
+	back.rotation.y = PI
+	add_child(back)
+	_box(Vector3(7.6, 0.2, 0.2), Vector3(0, 13.0, BACK - 0.75), _gold)
 	_brazier(Vector2(-4.4, 15.0), true)
 	_brazier(Vector2(4.4, 15.0), true)
 	_raised(0.0)
@@ -253,7 +267,7 @@ func air() -> Environment:
 	e.background_color = Color(0.03, 0.025, 0.04)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.80, 0.76, 0.72) if hour == "day" else Color(0.62, 0.52, 0.60)
-	e.ambient_light_energy = 0.95 if hour == "day" else 0.42
+	e.ambient_light_energy = 0.95 if hour == "day" else 0.5
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
 	e.tonemap_exposure = 1.15
 	e.glow_enabled = true

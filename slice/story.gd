@@ -30,6 +30,7 @@ var _news: Array = [] ## leaves just earned, not told yet
 var _hp := 0.0
 var _hero_eyes: SliceLookMod
 var _line_t := 0.0
+var chose := "" ## the words he picked last (an extra may ask: gatekeepers.gd)
 var _pick := -1 ## which answer he is looking at; -1 when there is nothing to choose
 var _moved := false
 var _mark := Vector3.INF ## where he stands while they talk
@@ -637,6 +638,7 @@ func _talking(dt: float) -> void:
 		_moved = absf(y) > 0.5
 		if _line_t > 0.25 and (Input.is_action_just_pressed("s_interact") or Input.is_action_just_pressed("s_jump") or Input.is_action_just_pressed("ui_accept")):
 			var o: Array = opts[_pick]
+			chose = o[0]
 			talk = talk.duplicate(true)
 			var more: Array = [[lv.hero.me.who, o[0]]]
 			for k in range(1, o.size(), 2):

@@ -5,6 +5,8 @@ extends SliceExtra
 ##              ledge: a carved shelf on a wall. dish: a bronze lamp on a pillar; it sinks under his weight and rises when he has gone
 ##   "zone":    [x0, z0, x1, z1, y]: inside it and lower than y nobody walks; "but": [[x0, z0, x1, z1], ...] is left out
 ##   "windows": [[x, y, z, toward x, toward z], ...]: archers behind shutters. A shutter opens, light falls out, then the arrow comes
+##   "guards":  [[kind, x, z], ...] on the roof "guards_top" metres high, there once "guards_when" is true
+##   "wakes":   [[facts, [x, z, y]], ...]: where he wakes after a fall; the last whose facts are true
 ##   "peak":    {"at": [x, z], "top": y, "flag": id of an extra "flag"}: the golden top of the palace; a blow breaks it off
 const FLOOR := 4.0
 
@@ -17,10 +19,12 @@ var _arrows: Array = []
 var _peak: Node3D
 var _fall := -1.0
 var broken := false
+var _men: Array = []
+var _sent := false
 
 
 func first() -> Dictionary:
-	return {"roofs": [], "zone": [], "but": [], "windows": [], "peak": {}, "stone": "lanka"}
+	return {"roofs": [], "zone": [], "but": [], "windows": [], "peak": {}, "guards": [], "guards_top": 0.0, "guards_when": [], "wakes": [], "stone": "lanka"}
 
 
 func keeps_clear(x: float, z: float) -> bool:
@@ -215,7 +219,8 @@ func _in(q: Array, p: Vector3) -> bool:
 
 
 ## Is he on the way over the roofs?
-func aloft(p: Vector3) -> bool:
+func aloft(p_: Variant) -> bool:
+	var p: Vector3 = p_ if p_ is Vector3 else Vector3(p_[0], 0, p_[1]) # the checks ask with a place of the plan
 	return not d.zone.is_empty() and _in(d.zone, p) and not d.but.any(func(q): return _in(q, p))
 
 
@@ -252,11 +257,29 @@ func tick(dt: float) -> void:
 		_tick_arrows(dt)
 	if _fall >= 0.0:
 		_tick_peak(dt)
+	if not _sent and not d.guards.is_empty() and lv.story.holds(d.guards_when):
+		_sent = true
+		for q: Array in d.guards:
+			var m: SliceDemon = lv._spawn(q[0], Vector3(q[1], 0, q[2]), "roof", false)
+			m.position = Vector3(q[1], d.guards_top, q[2])
+			m.home = m.position
+			_men.append(m)
 
 
 func again() -> void:
 	_back = -1.0
 	_safe = Vector3.INF
+	_sent = lv.extras.any(func(x): return x is SliceAlarmBell and x.on)
+	for m in _men:
+		if is_instance_valid(m):
+			m.queue_free()
+			lv.demons.erase(m)
+	_men.clear()
+	for q: Array in d.wakes:
+		if lv.story.holds(q[0]) and not lv.story.holds(["done:garden"]):
+			_safe = Vector3(q[1][0], q[1][2], q[1][1])
+	if _safe != Vector3.INF:
+		_back = 0.35 # put there in the next moment
 	for a in _arrows:
 		a.node.queue_free()
 	_arrows.clear()
