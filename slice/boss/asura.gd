@@ -12,7 +12,7 @@ const BINS := 12 ## the ring is asked for in so many pieces,
 const CLOSED := 10 ## and so many must be wet at once
 
 var _soft: Array = [] ## {at, t}: ground that rain has softened
-var _wet: Array = [] ## seconds each piece of the ring stays wet
+var _wet: Array = [] ## seconds each piece of the ring round him stays soft
 var _root := [0.0, 0.0] ## how far the roots on arm and flank have grown, 0 to 1
 var _vines: Array = [] ## what is seen of them
 var _anchor: SliceVines
@@ -49,21 +49,22 @@ func _gift_at(what: String, at_: Vector3, dir: Vector3, r: float) -> void:
 	super(what, at_, dir, r)
 	if what != "varuna" or dead:
 		return
-	_soft.append({"at": at_, "t": float(plan.get("soft", 9.0)), "r": r})
-	if asks() == "ring":
-		_wet_ring(at_, r)
-	elif asks() == "roots" and _flat_far(at_, position) < r + radius + 1.6:
+	_soft.append({"at": at_, "t": float(plan.get("ring_stays", 20.0) if asks() == "ring" else plan.get("soft", 9.0)), "r": r})
+	if asks() == "roots" and _flat_far(at_, position) < r + radius + 1.6:
 		_grow(0.9)
 
 
-func _wet_ring(at_: Vector3, r: float) -> void:
-	var out := (at_ - position) * Vector3(1, 0, 1)
-	if out.length() < 1.0 or out.length() > 13.0:
-		return
-	var half := maxf(TAU / BINS * 0.55, atan2(r * 0.8, out.length()))
-	for i in BINS:
-		if absf(angle_difference(TAU * (i + 0.5) / BINS, atan2(out.x, out.z))) < half:
-			_wet[i] = float(plan.get("ring_stays", 13.0))
+## Which pieces of the ring round him are soft: counted from where he stands now, so a ring he has walked out of is none.
+func _count_ring() -> void:
+	_wet.fill(0.0)
+	for q in _soft:
+		var out: Vector3 = (q.at - position) * Vector3(1, 0, 1)
+		if out.length() < 1.0 or out.length() > 13.0:
+			continue
+		var half := maxf(TAU / BINS * 0.55, atan2(float(q.r) * 0.8, out.length()))
+		for i in BINS:
+			if absf(angle_difference(TAU * (i + 0.5) / BINS, atan2(out.x, out.z))) < half:
+				_wet[i] = maxf(_wet[i], q.t)
 
 
 func _grow(secs: float) -> void:
@@ -84,14 +85,14 @@ func _every_frame(dt: float) -> void:
 	for q in _soft:
 		q.t -= dt
 	_soft = _soft.filter(func(q): return q.t > 0.0)
-	for i in BINS:
-		_wet[i] = maxf(0.0, _wet[i] - dt)
+	if asks() == "ring":
+		_count_ring()
+		if _wet.count(0.0) == BINS / 2:
+			_once("half", "Half the ring is soft. Go on round him")
 	var rain: Vector3 = level.gifts.rain_at() if level.gifts is SlicePowers else Vector3.INF
 	if rain != Vector3.INF:
 		if asks() == "roots" and not rider and state != "rest" and _flat_far(rain, position) < 3.0 + radius + 1.6:
 			_grow(dt)
-		elif asks() == "ring":
-			_wet_ring(rain, 3.0)
 	_show_roots()
 	_tell_again(dt)
 	if rider or state in ["turn", "stunned", "held", "rest", "ridden"]:
@@ -104,7 +105,7 @@ func _every_frame(dt: float) -> void:
 			_tell("roots", "Roots hold his arm. Climb him!")
 	elif asks() == "ring" and _wet.count(0.0) <= BINS - CLOSED:
 		if sink_in("chest", float(plan.get("held", 9.0)) + 2.0):
-			_wet.fill(0.0)
+			_soft.clear()
 			SliceLife.of(level).wake(position, 9.0)
 			_tell("chest", "The ground swallows him. Climb to his throat!")
 
@@ -148,7 +149,12 @@ func _next_foot(w: float) -> void:
 
 
 func _trod(at_: Vector3) -> void:
-	if asks() != "print" or not _soft.any(func(q): return _flat_far(q.at, at_) < float(q.r) + 0.9):
+	if asks() == "roots" or not _soft.any(func(q): return _flat_far(q.at, at_) < float(q.r) + 0.9):
+		return
+	if asks() == "ring": # not enough to hold him, but he has to pull his foot free, and stays where he is
+		_steps = 0
+		_over(1.3)
+		SliceFx.splash(level, at_ + Vector3(0, 0.2, 0), 2.0)
 		return
 	if sink_in("knee", float(plan.get("stuck", 5.0))):
 		_soft.clear()
@@ -175,7 +181,7 @@ func _turn_stage() -> void:
 	_hint = 0.0
 	_hints = 0
 	_root = [0.0, 0.0]
-	_wet.fill(0.0)
+	_soft.clear()
 	_in_hole = false
 
 

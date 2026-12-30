@@ -69,7 +69,7 @@ boss("asura_giant", "The Asura of the Dead Forest", "The hill opens its eyes and
       "stomp": {"kind": "stomp", "near": 0, "far": 6.0, "wind": 1.3, "radius": 5.4, "dmg": 22, "every": 7},
       "palm": {"kind": "palm", "near": 0, "far": 40, "wind": 1.5, "radius": 3.4, "dmg": 24, "rest": 3.6, "every": 9, "open": 1}, "timber": hurl("timber", 2, 16, 2.5, every=6)},
      script="asura", speed=1.5, route="man", strikes=5, swat=16, scars=[["arm", 0.12, [-1, 0, -0.6]], ["back", 0.55, [0, 0, -1]], ["head", 0.12, [0, 0, 1]]], tall=14.0, near=7.0, climb=1.0, skin=0.9,
-     look={"body": "brute", "right": "", "left": "", "tall": 14.0, "radius": 2.6, "tints": ["8a8468"]}, scale=1.5, pillars=[], soft=9.0, stuck=5.5, needs=3.0, held=10.0, ring_stays=13.0, last="",
+     look={"body": "brute", "right": "", "left": "", "tall": 14.0, "radius": 2.6, "tints": ["8a8468"]}, scale=1.5, pillars=[], soft=9.0, stuck=5.5, needs=3.0, held=10.0, ring_stays=20.0, last="",
      hint="From the ground no blow can wound him. The rain can hold him",
      about="Kishkindha Kanda 48: a huge asura shouts that they are all dead; Angada takes him for Ravana and kills him with his open hand.")
 boss("guardian", "Hema's Golden Guardian", "The last work of Maya, made on the day of his death. It has waited an age for one of Indra's blood.", 3300,

@@ -1143,6 +1143,14 @@ func _share(from: Vector3, _power: float, _effect: String, _wear: float) -> floa
 	return 1.0 if _hand_struck(from) else 0.0
 
 
+## His hand on the ground is a body of its own, about a metre round.
+func met_at(from: Vector3) -> Vector3:
+	if beast or not _held or state != "rest" or _flat_far(from, target_pos) - 1.0 > _flat_far(from, position) - radius:
+		return position
+	var on := (target_pos - from) * Vector3(1, 0, 1)
+	return target_pos + (on.normalized() if on.length() > 0.2 else forward()) * (radius - 1.0)
+
+
 func _hand_struck(from: Vector3) -> bool:
 	return _held and state == "rest" and _flat_far(from, target_pos) < 3.6
 

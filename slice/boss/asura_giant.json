@@ -206,7 +206,7 @@
  "stuck": 5.5,
  "needs": 3.0,
  "held": 10.0,
- "ring_stays": 13.0,
+ "ring_stays": 20.0,
  "last": "",
  "hint": "From the ground no blow can wound him. The rain can hold him"
 }
