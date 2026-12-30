@@ -777,6 +777,8 @@ func _tick_tail(dt: float) -> void:
 func start_attack(heavy := false) -> void:
 	if level.loose.held or parry.keeps(heavy):
 		return
+	if finished():
+		_end_attack()
 	if dead or land_lock > 0.0 or not finishing.is_empty():
 		return
 	var shoots := weapon in SliceMoves.SHOOTS
@@ -1330,6 +1332,11 @@ func _begin_finish(d: SliceDemon) -> void:
 	if d is SliceBoss and d.hp <= 1.0:
 		level.last_blow = SliceLastBlow.on(level, d)
 	_begin_move(finishing[0])
+
+
+## The last blow of a finisher has done its work: he may go straight on to the next foe.
+func finished() -> bool:
+	return finishing.size() == 1 and hit_done and ct >= mv.out
 
 
 func _land_finish() -> void:

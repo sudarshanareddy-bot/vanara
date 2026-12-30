@@ -54,7 +54,7 @@ func waiting() -> bool:
 
 
 func press() -> void:
-	if t >= 0.0 or h.dead or not h.mover.grounded() or h.dodge_t > 0.0 or h.land_lock > 0.0 or not h.finishing.is_empty() or h.level.loose.held:
+	if t >= 0.0 or h.dead or not h.mover.grounded() or h.dodge_t > 0.0 or h.land_lock > 0.0 or not (h.finishing.is_empty() or h.finished()) or h.level.loose.held:
 		return
 	_in_combo = (SliceMoves.KIT[h.weapon].light as Array).find(h.move_id)
 	h._end_attack()
