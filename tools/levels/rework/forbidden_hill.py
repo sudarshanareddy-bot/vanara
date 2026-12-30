@@ -72,7 +72,7 @@ d = {
         {"do": "grove", "id": "pass_trees", "trees": burn},
         {"do": "fire_climb", "id": "fire", "way": [w[:2] for w in MID[2:]], "wide": 6, "grove": "pass_trees", "lighters": ["pass"], "spouts": [spout(20, 5.2), spout(40, -5.4)], "says": "They have set the pass on fire"},
         {"do": "gate_tower", "id": "tower", "at": [46, 204], "low": 46, "throws": 4.2, "ledges": [
-            [-6, 1, 2.0, ""], [0, 2, 1.7, "cracked"], [6, 3, 2.0, ""], [0.5, 4, 1.0, "head"], [-5, 5, 1.6, "cracked"], [-9.0, 5, 1.8, ""], [3.4, 6, 6.6, ""], [10.0, 4, 1.0, ""]]},
+            [-6, 1, 2.0, ""], [0, 2, 1.7, "cracked"], [6, 3, 2.0, ""], [0.5, 4, 1.0, "head"], [-5, 5, 1.6, "cracked"], [-9.2, 5, 2.1, ""], [3.4, 6, 6.6, ""], [10.0, 4, 1.0, ""]]},
         {"do": "find", "id": "swing", "at": [12.5, 33], "yaw": 40, "what": "swing", "tip": "Touch the swing", "near": 2.6, "says": "People lived here. Where did they all go?", "gives": {"petals": 1}},
         {"do": "find", "id": "small_mace", "at": [36, 203.1], "up": 59.32, "what": "mace", "smoke": True, "tip": "Pick it up", "tells": "He puts it back exactly where it lay", "gives": {"dive": 0.25}},
         {"do": "altar", "id": "altar", "at": [46, 216.5], "roots": [46, 227], "far": 17, "opens": ["washed"], "needs": ["done:water"], "says": "There. That's all I can do."},
@@ -90,7 +90,8 @@ d = {
     "tasks": [
         {"type": "fight", "id": "cutters", "title": "The Woodcutters", "goal": "Drive the woodcutters out", "area": [35, 61, 15], "main": True, "guards": [
             {"kind": "warrior", "at": [26, 50]}, {"kind": "brute", "at": [36, 57]}, {"kind": "brute", "at": [31, 63]},
-            {"kind": "warrior", "at": [39, 62]}, {"kind": "warrior", "at": [28, 60]}]},
+            {"kind": "warrior", "at": [39, 62]}, {"kind": "warrior", "at": [28, 60]}],
+            "more": [[2, [["archer", 41.5, 75.5], ["archer", 45.5, 73.5], ["brute", 43.5, 74.5], ["warrior", 40, 73], ["warrior", 45, 71]], "More of them come from the stockade"]]},
         {"type": "reach", "id": "crossing", "title": "The Bones", "goal": "Cross the gorge", "area": [73, 117, 5], "after": "cutters", "main": True},
         {"type": "solve", "id": "water", "title": "The Stepwell", "goal": "Bring the pot of water up from the well", "area": [84, 129, 9], "entry": [84, 126], "after": "crossing", "main": True},
         {"type": "reach", "id": "pass", "title": "The Burning Pass", "goal": "Up the pass, faster than the fire", "area": [47, 194, 6], "after": "water", "main": True, "guards": [
