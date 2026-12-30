@@ -161,6 +161,19 @@ angada: And he told me to come in out of the rain.
 """, goal="Speak with Jambavan", place=False, title="Jambavan", area=[5.4, 124.4, 4], clear=[])
 L.step("solve", "road", "Five Days", REEF, "Run south, the bridge grows before you", area=[0, 226, 86], entry=[0, 145], clear=[], sky={"time": "evening", "weather": "clear"}, done=("A hundred leagues in five days", "Far ahead lies Lanka."))
 
+# ------------------------------------------------ the host at work
+TO_SEA = [(-5, -12), (-4.6, 6), (-5, 24), (-7.5, 40), (-9, 56)]
+L.extra("builders", "host",
+        stacks=[[-13, 55, 12, 6], [12.5, 57, -20, 5], [-8, -16, 40, 4], [6, 12, 70, 3], [-15, 93, 15, 6], [15.5, 80.5, -35, 4], [-12, 117.5, 20, 4], [9, 148.5, 10, 3]],
+        carriers=[{"way": [list(p) for p in TO_SEA], "n": 7}, {"way": [[5, 80], [5.5, 96]], "n": 3, "when": ["done:first_days", "!done:slow"]},
+                  {"way": [[-1.6, 78], [3.4, 92], [3.4, 118]], "n": 5, "when": ["done:torn"]}],
+        sledges=[{"way": [[-3.2, 2], [-3, 22], [-2.6, 40]], "n": 6, "when": ["!done:first_stone"]}])
+L.d["props"] = [["rope", -10.5, 58.5, 20, 1.0], ["rope", 9, 60, 100, 1.0], ["post", -14, 60.5, 0, 1.0], ["mortar", -8.6, -9.5, 0, 1.0], ["sack", -9.6, -10.6, 30, 1.0], ["timber", -17, 50, 75, 1.0], ["timber", 17.5, 52, 20, 1.0], ["sledge", 15, 49.5, 130, 1.0],
+                ["campfire", -18, 84.5, 0, 1.0], ["jar", -19.4, 86.5, 0, 1.0], ["meal", -16.6, 85.6, 40, 1.0], ["rope", 8, 98, 60, 1.0], ["timber", 18, 93, 110, 1.0], ["boat", 20.5, 81, 30, 1.0], ["rope", -9, 114.5, 10, 1.0], ["jar", 8, 116, 0, 1.0]]
+PEOPLE_AT = [(-15.5, 52, 60, "Idle", []), (14.5, 60, 200, "Idle_1", []), (-20, 86, 120, "Sit", ["done:first_days"]), (-17.2, 82.6, 330, "Sit_Talk", ["done:first_days"]), (-6.5, -13, 20, "Idle", []), (17, 83, 250, "Sit", ["done:first_days", "!entered:raid"]), (-14.5, 120, 60, "Idle_1", ["done:torn"])]
+for n, (x, z, yaw, clip, when) in enumerate(PEOPLE_AT):
+    L.d["folk"].append({"at": [x, z], "yaw": yaw, "look": "runner", "tint": ("b89060", "c8a878", "a87850", "d0b890")[n % 4], "clip": clip, "when": when})
+
 # ------------------------------------------------ finds, lore
 L.extra("names", "names", (14.5, 116.5), yaw=205, says="You said you'd have brought her home in a day. It's taken us a bit longer.", gives={"petals": 1})
 L.extra("find", "store", (-19, 83), what="nest", tip="Look", near=2.2, says="Nuts, and one little stone. Somebody has scratched Rama's name on it.", tells="He leaves the squirrel its store", gives={"petals": 1})

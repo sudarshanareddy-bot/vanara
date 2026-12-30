@@ -829,6 +829,9 @@ func scene(from: Node, level: SliceLevel) -> void:
 		if a.begins_with("file="):
 			files = Array(a.substr(5).split(","))
 	lv.events._people()
+	for x in lv.extras: # a bridge that was laid before this lies there
+		if x.d.opens.any(func(o): return lv._mission(o) != null and lv._mission(o).done):
+			x.solved()
 	lv.stage = "won" # and nothing follows
 	for g in lv.demons:
 		if is_instance_valid(g):
@@ -843,7 +846,7 @@ func scene(from: Node, level: SliceLevel) -> void:
 	if "bare" in OS.get_cmdline_user_args():
 		_bare()
 	if files.is_empty():
-		await _one_scene(what, "", each, first_, draw)
+		await _one_scene(what, "" if take == "" else String(lv.plan.id) + "_" + take, each, first_, draw)
 	for f: String in files:
 		var path := f if f.begins_with("res://") else "res://slice/stories/scenes/%s.json" % f
 		await _one_scene(JSON.parse_string(FileAccess.get_file_as_string(path)), path.get_file().get_basename(), each, first_, draw)
