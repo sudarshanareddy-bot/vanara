@@ -74,6 +74,9 @@ static func taken(plan: SlicePlan) -> Array[Vector3]:
 	for p in plan.d.pieces:
 		if p.kind == "beast": # room to run round it
 			out.append(Vector3(p.at[0], p.at[1], 6.0 * float(p.get("size", 1.0)) + 3.0))
+	for q in plan.d.extras: # a garden, a yard: no boulder in it
+		if q.has("room"):
+			out.append(Vector3(q.at[0], q.at[1], q.room))
 	for r in plan.d.ruins:
 		out.append(Vector3(r.at[0], r.at[1], 7.0))
 	for f in plan.d.tasks:
@@ -183,6 +186,8 @@ static func material(mask: Texture2D) -> ShaderMaterial:
 ## The photographs granite.gdshaderinc shades its colours with.
 static func dress(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("stone_a", load("res://slice/assets/env/granite/rock_boulder_dry_diff_1k.jpg"))
+	m.set_shader_parameter("cliff_a", load("res://slice/assets/env/rock_face_03/rock_face_03_diff_1k.jpg"))
+	m.set_shader_parameter("cliff_n", load("res://slice/assets/env/rock_face_03/rock_face_03_nor_gl_1k.jpg"))
 	m.set_shader_parameter("stone_n", load("res://slice/assets/env/granite/rock_boulder_dry_nor_gl_1k.jpg"))
 
 

@@ -1,6 +1,6 @@
 extends "res://slice/tests/fight_shots.gd"
 ## Films the companions: standing, following, fighting, their calls, on one knee.
-##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-allies scene=stand,follow,fight,call,down who=chapala [near|quick] [every=3] [size=640x360]
+##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-allies scene=stand,follow,fight,call,down who=chapala [near|quick|lame] [every=3] [size=640x360]
 
 var who := "chapala"
 var ally: SliceAlly
@@ -19,6 +19,7 @@ func _with(at := Vector3(0, 0, 3), side := Vector3(-1.5, 0, 0.4)) -> void:
 		DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
 	await _spot(at)
 	lv.allies.clear()
+	SliceManners.lame = "lame" in OS.get_cmdline_user_args() # Laghu as he is after chapter 5
 	lv.camps_broken = ["a1", "a2"]
 	ally = lv.allies._new(who, lv.world.collide(at + side, 0.45).p)
 	ally.facing = PI * 0.25
@@ -47,6 +48,19 @@ func _stand() -> void: # from the front, the side and the back
 
 func _follow() -> void:
 	await _with()
+	if "near" in OS.get_cmdline_user_args(): # the camera goes along beside him
+		far_off = 4.2
+		look_at_side = Vector3(1, 0.12, -0.3).normalized()
+		var t := get_tree().create_timer(3.0)
+		var keep := func() -> void:
+			if t.time_left > 0.0 and is_instance_valid(ally):
+				watch = ally.position + Vector3(0, 0.9, 0)
+		get_tree().process_frame.connect(keep)
+		await _hold(Vector3(0.5, 0, 1), 2.4)
+		await _wait(0.8)
+		get_tree().process_frame.disconnect(keep)
+		watch = Vector3.ZERO
+		return
 	await _hold(Vector3(0.5, 0, 1), 2.4)
 	await _wait(0.8)
 

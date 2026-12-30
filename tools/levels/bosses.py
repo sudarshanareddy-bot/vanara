@@ -200,7 +200,7 @@ boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a
       "trunk": hurl("timber", 1, 16, 2.3), "trunks": hurl("timber", 2, 14, 2.3, every=8, open=2.4),
       "fell": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.0, "stuck": 2.0, "strokes": 2, "every": 2.0},
       "last": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.2, "stuck": 2.4, "strokes": 3}},
-     look={"body": "vikata", "right": "parashu", "left": "", "tall": 3.9, "tints": ["8a7a5c"]}, scale=1.1, script="feller", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
+     look={"body": "vikata", "right": "parashu", "left": "", "tall": 3.9, "tints": ["8a7a5c"]}, scale=1.1, script="feller", wall="dust", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
      last="The ground... it should have taken you...", about="Side story: captain of the woodcutters on Rishyamuka.")
 POLY = {"asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}

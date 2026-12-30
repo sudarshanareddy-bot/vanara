@@ -9,6 +9,7 @@ extends RefCounted
 const STONES := {
 	"sandstone": {"tint": Color(0.78, 0.70, 0.59), "age": 0.55},
 	"granite": {"tint": Color(0.80, 0.77, 0.73), "age": 0.8},
+	"pale": {"tint": Color(0.98, 0.91, 0.79), "age": 0.10},
 	"red": {"tint": Color(0.92, 0.55, 0.41), "age": 0.45},
 	"lanka": {"tint": Color(1.72, 1.66, 1.58), "age": 0.04, "polish": 0.6, "gold": 1.0},
 	"dark": {"tint": Color(0.40, 0.33, 0.36), "age": 0.12, "polish": 0.45, "gold": 1.0},
@@ -21,13 +22,17 @@ const STONES := {
 const KINDS := {
 	"pillared_hall": {"bays": [3, 2], "high": 5.0, "floors": 1, "roof": true, "open": false, "stone": "sandstone"},
 	"tower_front": {"wide": 18.0, "door": 6.0, "floors": 6, "stone": "sandstone", "gaps": true},
-	"stepwell": {"wide": 26.0, "floors": 6, "shaft": 6.0, "stone": "sandstone"},
+	"stepwell": {"wide": 26.0, "deep": 6.0, "floors": 6, "shaft": 6.0, "missing": [[2, -1], [5, -1], [3, 1]], "spouts": [[2, 1], [1, -1], [4, -1]], "crown": true, "stone": "sandstone"},
 	"rock_front": {"wide": 16.0, "high": 10.0, "door": [4.0, 5.0], "stone": "cave"},
 	"carved_wall": {"long": 4.0, "high": 4.0, "stone": "sandstone", "niches": true},
 	"stair": {"wide": 4.0, "high": 2.0, "stone": "sandstone"},
 	"rail": {"long": 4.0, "stone": "sandstone"},
 	"statue": {"high": 3.0, "who": "guardian", "stone": "sandstone"},
 	"pillar_tall": {"high": 5.0, "stone": "sandstone"},
+	"town_house": {"wide": 8.0, "deep": 8.0, "floors": 2, "high": 3.4, "seed": 1, "stone": "pale"},
+	"palace_front": {"wide": 34.0, "deep": 9.0, "floors": 3, "stone": "pale"},
+	"ghat": {"long": 8.0, "steps": 10, "rise": 0.28, "run": 0.62, "stone": "pale"},
+	"river_pavilion": {"wide": 3.6, "high": 3.0, "stone": "pale"},
 	"lotus_open": {"wide": 2.0, "stone": "sandstone"},
 	"lotus_bud": {"wide": 2.0, "stone": "sandstone"},
 }
@@ -73,6 +78,11 @@ static func _foot(h: float, out := 0.5, g := 0.0) -> Array:
 ## The eaves over a storey, hanging out by `out`, h high: rafters below, a curved brow with horseshoe arches, beads.
 static func _brow(h: float, out: float, g := 0.0) -> Array:
 	return [[0.0, 0.0], [0.0, h * 0.16, "vine"], [out * 0.55, h * 0.20], [out * 0.55, h * 0.30, "dentils", g], [out, h * 0.33], [out, h * 0.40, "beads", g], [out * 0.93, h * 0.58], [out * 0.70, h * 0.80, "kudu"], [out * 0.62, h * 0.86], [out * 0.62, h, "diamonds", g]]
+
+
+## The same against a wall, closed on top.
+static func _eaves(h: float, out: float, g := 0.0) -> Array:
+	return _brow(h, out, g) + [[0.0, h + 0.002]]
 
 
 ## A free pillar in the manner of the southern halls: square foot with dancers, eight sides, sixteen, a lotus, brackets.
@@ -193,7 +203,12 @@ static func cut(kind: String, more := {}) -> SliceCarver:
 	var key := kind + str(o)
 	if not _meshes.has(key):
 		var c := SliceCarver.new()
-		SliceOrnate.new().call("_" + kind, c, o, _gilt(o))
+		if kind in ["tower_front", "stepwell", "rock_front", "statue"]:
+			Callable(SliceOrnateFronts, kind).call(c, o, _gilt(o))
+		elif kind in ["town_house", "palace_front", "ghat", "river_pavilion", "stair", "rail"]:
+			Callable(SliceOrnateTown, kind).call(c, o, _gilt(o))
+		else:
+			SliceOrnate.new().call("_" + kind, c, o, _gilt(o))
 		_meshes[key] = c
 	return _meshes[key]
 
@@ -238,6 +253,14 @@ func _pillared_hall(c: SliceCarver, o: Dictionary, g: float) -> void:
 							shala(c, Vector3((i + 0.5) * BAY - hx, y, s * hz), 1.9, 0.8, 1.45, g)
 
 
+func _lotus_open(c: SliceCarver, o: Dictionary, g: float) -> void:
+	SliceOrnateFronts.lotus(c, o.wide, 1.0, g)
+
+
+func _lotus_bud(c: SliceCarver, o: Dictionary, g: float) -> void:
+	SliceOrnateFronts.lotus(c, o.wide, 0.0, g)
+
+
 func _pillar_tall(c: SliceCarver, o: Dictionary, g: float) -> void:
 	pillar(c, Vector3.ZERO, o.high, o.high * 0.085, g)
 	c.solid(0, 0, o.high * 0.09, o.high * 0.09, -0.5, o.high)
@@ -261,6 +284,33 @@ func _carved_wall(c: SliceCarver, o: Dictionary, g: float) -> void:
 
 
 # ------------------------------------------------------------------ into the level
+## The figures under parasols that a building asks for stand on their own, so that a level can let the cracked ones fall:
+## children of the building in the group "stone_figure", with the metas "top" (where his soles are) and "cracked".
+static func figures(on: Node3D, c: SliceCarver, m: Material) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for p: Array in c.perches:
+		if p[1] == "":
+			continue
+		var key: String = "figure_" + p[1]
+		if not _meshes.has(key):
+			var k := SliceCarver.new()
+			SliceOrnateFronts.canopied(k, Vector3.ZERO, p[1], 2.2)
+			_meshes[key] = k.mesh()
+		var n := MeshInstance3D.new()
+		n.mesh = _meshes[key]
+		n.material_override = m
+		n.position = p[0] - Vector3(0, 2.2, 0)
+		n.visibility_range_end = 90.0
+		if p[2]: # it leans, and has lost some of itself
+			n.rotation = Vector3(0.05, 0.2, 0.09)
+		n.set_meta("top", p[0])
+		n.set_meta("cracked", p[2])
+		n.add_to_group("stone_figure")
+		on.add_child(n)
+		out.append(n)
+	return out
+
+
 static func raise(on: Node3D, lv: SliceLevel, p: Array) -> void:
 	var more: Dictionary = p[5] if p.size() > 5 and p[5] is Dictionary else {}
 	var c := cut(p[0], more)
@@ -273,6 +323,17 @@ static func raise(on: Node3D, lv: SliceLevel, p: Array) -> void:
 	n.scale = Vector3.ONE * float(p[4])
 	n.visibility_range_end = 140.0
 	on.add_child(n)
+	figures(n, c, n.material_override)
+	for q: Array in c.perches:
+		var w := SliceWorld.Perch.new()
+		w.top = n.transform * (q[0] as Vector3)
+		w.foot = Vector3(w.top.x, y, w.top.z)
+		w.wide = 0.4
+		w.kind = "stone"
+		if more.get("solid", true):
+			lv.world.add_perch(w)
+	if not more.get("solid", true):
+		return
 	for b in c.solids:
 		var at: Vector2 = Vector2(p[1], p[2]) + Vector2(b[0], b[1]).rotated(-p[3]) * float(p[4])
 		lv.world.add_box(at, Vector2(b[2], b[3]) * p[4], p[3], y + b[4] * p[4], y + b[5] * p[4])

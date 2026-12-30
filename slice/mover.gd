@@ -149,7 +149,9 @@ func perch_ahead(stick: Vector3) -> SliceWorld.Perch:
 		if cost < least and _clear_to(p):
 			least = cost
 			best = p
-	if best == null and home(): # the tree he has just dropped out of takes him back, wherever he looks
+	# the tree he has just dropped out of takes him back, wherever he looks; only a stick
+	# held towards another tree brings him there
+	if home() and (best == null or not held):
 		return _home
 	return best
 
@@ -858,7 +860,7 @@ func find_bough(stick := Vector3.ZERO) -> Dictionary:
 				var p := l.at(l.length * k)
 				var r := l.r(l.length * k)
 				var out := (p - perch.top) * Vector3(1, 0, 1)
-				var cost := p.y - perch.foot.y - out.dot(stick) * 0.8
+				var cost := p.y - perch.foot.y - out.dot(stick) * 0.8 + _crowded(p, r)
 				if r < 0.42 and cost < least and _room_to_hang(p, r):
 					least = cost
 					best = {"p": p, "r": r, "axis": l.dir, "limb": l}
@@ -895,6 +897,8 @@ func find_bough(stick := Vector3.ZERO) -> Dictionary:
 					if dy < low or dy > high or flat > wide or l.r(t) > 0.42:
 						continue
 					var cost := flat + absf(dy) * 0.25
+					if cost < least:
+						cost += _crowded(p, l.r(t))
 					if cost >= least or not _room_to_hang(p, l.r(t)):
 						continue
 					least = cost
@@ -911,6 +915,17 @@ func _room_to_hang(p: Vector3, r: float) -> bool:
 		if world.clear_wood(q, 0.2).distance_to(q) > 0.14 or world.in_stone(q):
 			return false
 	return true
+
+
+## How gladly he hangs elsewhere: by a thick limb the hook of his tail lies on top of it, and
+## close to a trunk his legs and his cloth go into the bark.
+func _crowded(p: Vector3, r: float) -> float:
+	var worse := maxf(r - 0.12, 0.0) * 14.0
+	for down in [r + 0.3, r + 0.8, r + 1.5]:
+		var q := p - Vector3(0, down, 0)
+		var off := world.clear_wood(q, 0.55) - q
+		worse += Vector2(off.x, off.z).length() * 16.0
+	return worse
 
 
 func hang(stick: Vector3) -> bool:

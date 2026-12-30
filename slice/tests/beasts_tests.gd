@@ -131,7 +131,7 @@ func _leg4() -> void:
 		if is_instance_valid(d) and not d.dead:
 			d.die(Vector3.ZERO)
 	await _secs(2.0)
-	t._check(lv.is_done("keepers"), "the last guard is beaten: %s" % str(lv.demons.filter(func(d): return not d.dead).map(func(d): return d.position)))
+	t._check(lv.is_done("keepers"), "the last guard is beaten: %s" % str(lv.demons.filter(func(d): return is_instance_valid(d) and not d.dead).map(func(d): return d.position)))
 	var b4: Dictionary = lv.pieces.of("b4")
 	var tides := 0
 	while not b4.on and tides < 5:
