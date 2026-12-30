@@ -54,7 +54,7 @@ d = {
             {"kind": "warrior", "at": [-4, 29]}, {"kind": "warrior", "at": [4, 31]}, {"kind": "warrior", "at": [0, 35]}]},
         {"type": "solve", "id": "rows", "title": "The Burning Rows", "goal": "Lead the water to the burning trees", "area": [4, 70, 26], "entry": [0, 46], "main": True, "after": "road"},
         {"type": "talk", "id": "t_wall", "title": "The Wall", "goal": "Find Chapala, west of the old shrine", "area": [-28, 111, 6], "entry": [-20, 105], "main": True, "say": "wall", "after": "rows"},
-        {"type": "sneak", "id": "watchers", "gift": "watchers_unseen", "title": "Behind the Wall", "goal": "Free the three scouts, unseen", "intro": "Eight guards, three scouts, and trees all round.", "area": [*CAMP, 18], "entry": [-31, 113], "main": True, "after": "t_wall",
+        {"type": "sneak", "id": "watchers", "gift": "watchers_unseen", "title": "Behind the Wall", "goal": "Free the three scouts, unseen", "intro": "Eight guards, three scouts, and trees all round.", "area": [*CAMP, 19], "entry": [-31, 113], "main": True, "after": "t_wall",
             "shout": 8.5, "cry": 1.7, "at_once": 3, "fury": 2.4, "fury_from": 5, "fury_over": 14, "clear": [[*c(0, 0), 7], [*c(9, -6), 3.5], [*c(-9, 6), 4]],
             "guards": [
                 {"name": "gate", "kind": "warrior", "beat": [c(13, -4), c(13.5, 5)]},
