@@ -94,6 +94,9 @@ func _ready() -> void:
 	if "part=steps" in only:
 		await load("res://slice/tests/steps_tests.gd").new().run(self, lv)
 		return
+	if "part=leap" in only:
+		await load("res://slice/tests/leap_tests.gd").new().run(self, lv)
+		return
 	if "part=sea" in only:
 		await load("res://slice/tests/sea_tests.gd").new().run(self, lv)
 		return

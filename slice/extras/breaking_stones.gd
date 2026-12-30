@@ -36,9 +36,10 @@ func begin() -> void:
 
 func _lay(s: Dictionary) -> void:
 	var sunk: float = s.down * s.down * DEEP
-	var shiver := sin(lv.elapsed * 47.0) * 0.03 * clampf(s.stood - 1.5, 0.0, 1.0) if s.down <= 0.0 else sin(lv.elapsed * 31.0) * 0.06 * (1.0 - s.down)
+	var shiver: float = sin(lv.elapsed * 47.0) * 0.03 * clampf(s.stood - 1.5, 0.0, 1.0) if s.down <= 0.0 else sin(lv.elapsed * 31.0) * 0.06 * (1.0 - s.down)
 	s.n.position = s.at - Vector3(0, sunk if _shown else 40.0, 0) + Vector3(shiver, 0, shiver * 0.6)
 	s.n.rotation = Vector3(0.16, 0, 0.11) * s.down
+	s.n.visible = _shown
 	var top: float = s.n.position.y if _shown and s.down < 0.35 else -19.0
 	if s.box.y1 != top:
 		s.box.y1 = top

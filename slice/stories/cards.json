@@ -73,7 +73,9 @@
 		"armlets",
 		"kingangada",
 		"sushena",
-		"chyavana"
+		"chyavana",
+		"hundred",
+		"sampati_wings"
 	],
 	"cards": {
 		"vanaras": {
@@ -659,6 +661,22 @@
 			"picture": "kishkindha",
 			"view": [0.5, 0.5, 0.6],
 			"text": "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same."
+		},
+		"hundred": {
+			"title": "How Far Can You Jump?",
+			"tag": "Valmiki's Ramayana",
+			"where": "Kishkindha Kanda 65 and 66",
+			"picture": "hanuman",
+			"view": [0.5, 0.5, 0.6],
+			"text": "One after another the vanaras say how far they can leap. Angada says that he could reach the far shore, but does not know whether he could come back. Jambavan will not let the leader go.\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is."
+		},
+		"sampati_wings": {
+			"title": "Wings Near the Sun",
+			"tag": "Valmiki's Ramayana",
+			"where": "Kishkindha Kanda 56 to 63",
+			"picture": "jatayu",
+			"view": [0.6, 0.5, 0.7],
+			"text": "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which were burned. A holy man promised him that they would grow again on the day he told Rama's friends where Sita was.\n\nIn the epic it is Angada who speaks of Jatayu. Here it is Laghu."
 		}
 	}
 }

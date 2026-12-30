@@ -150,7 +150,8 @@ def write(L, g):
         p("", wide([-6.1, 1.15, 2.8], [-6.9, 0.9, 0.6], None, None, 34), 3.0, waits="Take his hand"),
         p("", wide([-5.2, 1.3, 3.4], [-6.9, 1.0, 0.6], [-4.6, 1.8, 4.6], None, 40), 4.6, do={"angada": {"clip": "Knees_Up"}, "laghu": {"clip": "Give"}}, cues=[[1.2, "angada", {"clip": "Idle"}], [1.8, "laghu", {"clip": "Idle"}]]),
     ], turn=90, goal="Go to Chapala", sky={"time": "morning", "weather": "clear"})
-    q["area"] = [15.2, 6.0, 2.6]
+    q["at"] = q["area"][:2]
+    q["area"] = [12.8, 5.2, 2.2]
 
     # ---------------------------------------------------------------- the voice from the cliff
     SEATED.clear()
@@ -250,6 +251,7 @@ def write(L, g):
         p("angada: Then who's going?", near("angada", 1, 1.7), 3.2, do={"angada": {"face": "jambavan"}}),
         p("", {"from": [-1.2, 1.8, -1.6], "at": ["hanuman", 0, 0.8, 0], "to": [0.2, 1.7, -1.2], "fov": 34}, 4.6, do={"jambavan": {"face": "hanuman", "clip": "Point"}, "angada": {"face": "hanuman"}}),
     ], turn=90, goal="The last rock")
+    L.d["tasks"][-1]["at"] = L.d["tasks"][-1]["area"][:2]
     L.d["tasks"][-1]["area"] = [ax, az, 90]
     for s in L.d["tasks"][-1]["shots"]:
         for w in s.get("do", {}).values():
@@ -288,13 +290,13 @@ def write(L, g):
     L.d["buildings"] += [["hut", hx - 5.2, hz + 7.6, 2.6, 0.8]]
     L.extra("giant", "tall", at=(14, 168), yaw=90, size=5.0, who="hanuman", when=["done:remembers"], until=["done:leap"], hides=["farewell"], quakes=["!done:farewell"])
     L.extra("bearer", "people", at=(hx, hz), when=["done:remembers"], why="He has somebody in his arms", opens=["off"], folk=[
-        {"id": "child", "look": "runner", "who": "child", "name": "The child", "size": 1.0, "heavy": False, "at": [U1[0] + 3.4, U1[1] + 1.6], "yaw": 220, "to": [L.way[LEDGE][0] + 2.0, L.way[LEDGE][1] + 0.5], "near": 3.0, "sits": "Sit", "lift": "Lift the child", "whom": "the child", "says": "Is that big man angry with us?", "there": "Grandfather is still up there!"},
+        {"id": "child", "look": "runner", "who": "child", "name": "The child", "size": 1.0, "heavy": False, "at": [U1[0] + 1.6, U1[1] + 1.6], "yaw": 220, "to": [L.way[LEDGE][0] + 2.0, L.way[LEDGE][1] + 0.5], "near": 3.0, "sits": "Sit", "lift": "Lift the child", "whom": "the child", "says": "Is that big man angry with us?", "there": "Grandfather is still up there!"},
         {"id": "hermit", "look": "runner", "who": "hermit", "name": "The hermit", "heavy": True, "at": [hx - 1.6, hz + 4.0], "yaw": 200, "to": [L.way[LEDGE][0] - 1.5, L.way[LEDGE][1] + 1.0], "near": 3.0, "sits": "Sit", "lift": "Lift the old man", "says": "Take the child first. I'm old, I've seen mountains fall.", "there": "Forty years I've sat on that mountain. I never saw it move."}])
     L.step("solve", "off", "Off the Mountain", LEDGE, "Bring the hermit and the child down to the ledge", area=[hx, hz, 9], entry=[L.way[LEDGE][0] + 2, L.way[LEDGE][1]], intro="Mahendra cracks under Hanuman's feet, and somebody still lives up there.", done=("Safe", "Chapala and Laghu take them on down."))
     L.stand("chapala", LEDGE, -3.4, 3.0, face=(10, 108))
     L.stand("laghu", LEDGE, -4.6, 2.0, face=(10, 108))
     L.d["hazards"] = [{"kind": "rocks", "when": ["done:remembers", "!done:off"], "area": [hx, hz, 13], "every": 3.4, "r": 1.6, "dmg": 9},
-                      {"kind": "rocks", "when": ["done:off", "!done:farewell"], "area": [24, 137, 15], "every": 2.4, "r": 1.7, "dmg": 9}]
+                      {"kind": "rocks", "when": ["done:off", "!done:farewell"], "area": [21, 136, 14], "every": 2.4, "r": 1.7, "dmg": 9}]
     L.lamp("summit", "Below the Summit", TOP, 9.5, -9.5)
 
     # ---------------------------------------------------------------- the farewell on the summit
@@ -317,7 +319,7 @@ def write(L, g):
     ], turn=90, goal="Climb to Hanuman on the summit", r=6.5, dx=0, dz=0)
 
     # ---------------------------------------------------------------- the leap
-    L.extra("great_leap", "flight", at=(14, 167), yaw=90, when=["done:farewell"], size=5.0, opens=["leap"], says={
+    L.extra("great_leap", "flight", at=(14, 167), yaw=90, who="hanuman", when=["done:farewell"], size=5.0, opens=["leap"], says={
         "sea": [],
         "mainaka": [["Mainaka", "Rest on me for a while. Your father helped me once.", 6.0]],
         "touched": [["Hanuman", "Thank you. I will rest when it is done.", 5.0]],

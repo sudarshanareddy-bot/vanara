@@ -665,6 +665,12 @@ func _process(real: float) -> void:
 	for i in 2:
 		_bars[i].modulate.a = move_toward(_bars[i].modulate.a, 1.0, dt * 2.0)
 	var pressed := false
+	if s.has("waits"): # the picture stays until he does it himself: "waits": "Take his hand"
+		lv.hud.prompt("[s_interact]  " + s.waits)
+		if _t > 0.6 and Input.is_action_just_pressed("s_interact"):
+			lv.hud.prompt("")
+			_next()
+		return
 	if _t > 0.4:
 		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
 			pressed = pressed or Input.is_action_just_pressed(a)
@@ -688,6 +694,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		var at: Vector3 = (n.start as Vector3).lerp(to, q)
 		if n.has("falls"): # it drops like a weight
 			at.y = lerpf(n.start.y, to.y, q * q)
+		if n.has("arc"): # a leap: so many metres higher in the middle
+			at.y += float(n.arc) * 4.0 * q * (1.0 - q)
 		if not free and not n.has("falls") and not room:
 			at.y = lv.world.floor_at(Vector3(at.x, _mid.y + 3.0, at.z), 0.0, false).y
 		n.speed = Vector2(at.x - f.global_position.x, at.z - f.global_position.z).length() / maxf(dt, 0.001) if gone < secs else 0.0
@@ -828,6 +836,11 @@ func _effect(f: Array) -> void:
 			_shine(at, f[4], 2.2 * much, 3.5, 3.0)
 		"hills": # fires answer from hill to hill: [secs, "hills", [0, 0, 0], how many, over how many seconds]
 			_answer(int(f[3]), float(f[4]) if f.size() > 4 else 5.0)
+		"splash": # water thrown up; on the sea, wherever the place lies
+			if lv.height_at(at.x, at.z) < SliceCountry.WATER:
+				at.y = SliceCountry.WATER
+			SliceFx.splash(lv, at, much)
+			lv.audio.play_at("slam", at, -8.0, 1.5)
 		"petals":
 			_rain_of_flowers()
 		_:

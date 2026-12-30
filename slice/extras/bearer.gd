@@ -2,7 +2,7 @@ extends SliceExtra
 ## Somebody who cannot go on his own feet is carried in both arms. With him one walks: no blow, no climb, no double
 ## jump, and never over an edge. He can be set down and picked up again anywhere on firm ground, so the way has to be made for him.
 ##   folk: {"id", "look", "who": whose card and voice, "name", "at": [x, z], "yaw", "to": [x, z], "near": metres round it,
-##          "heavy": true (no jump at all) | false (one jump), "sits": clip while he waits, "lift": what the button says,
+##          "heavy": true (no jump at all) | false (one jump), "sits": clip while he waits ("still:<clip>" = only its first picture), "lift": what the button says,
 ##          "says": his first words in the arms, "there": his words when he is brought home, "gone": true (somebody takes him from there)}
 ##   "when": facts before anybody can be lifted.  "why": the reason on the strip of moves
 ## Done, and "opens" hears of it, when all are where they should be.
@@ -74,7 +74,7 @@ func tick(dt: float) -> void:
 	for m in folk:
 		if not m.f.visible:
 			continue
-		m.f.play_clip(m.q.sits if not m.home else m.q.get("sits_home", m.q.sits), 0.4)
+		_poses(m, m.q.sits if not m.home else m.q.get("sits_home", m.q.sits))
 		var off: Vector3 = h.position - m.f.position
 		if m.home or on or _cool > 0.0 or absf(off.y) > 1.2 or (off * Vector3(1, 0, 1)).length() > 2.0 or not h.mover.grounded() or h.attacking() or not h.input_enabled:
 			continue
@@ -82,6 +82,14 @@ func tick(dt: float) -> void:
 		if Input.is_action_just_pressed("s_interact"):
 			lift(m)
 			return
+
+
+## "still:<clip>": held in the first picture of it.
+func _poses(m: Dictionary, clip: String) -> void:
+	if clip.begins_with("still:"):
+		load("res://slice/extras/bird_on_ledge.gd").hold_still(m.f, clip.get_slice(":", 1))
+	else:
+		m.f.play_clip(clip, 0.4)
 
 
 func lift(m: Dictionary) -> void:
@@ -121,7 +129,7 @@ func _carry(dt: float) -> void:
 	else:
 		turn = Basis(Vector3.UP, h.facing) # the bird sits up against his chest and looks ahead
 	f.global_transform = Transform3D((Basis(Vector3.UP, f.rotation.y).slerp(turn.orthonormalized(), k)).scaled(Vector3.ONE * float(held.q.size)), _from.lerp(to, k))
-	f.play_clip(held.q.sits, 0.3)
+	_poses(held, held.q.sits)
 	if h.dead:
 		return put_down(true)
 	var there := Vector2(h.position.x - held.q.to[0], h.position.z - held.q.to[1]).length() < float(held.q.near)

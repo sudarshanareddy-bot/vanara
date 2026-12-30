@@ -73,13 +73,9 @@ func begin() -> void:
 		_lay(s)
 
 
-func _foot(s: Dictionary) -> Vector3:
-	return Vector3(s.q.at[0], float(s.q.level) + lv_zero(), s.q.at[1])
-
-
 ## Heights in the file are counted from the plain, as in "climbs".
-func lv_zero() -> float:
-	return 0.0
+func _foot(s: Dictionary) -> Vector3:
+	return Vector3(s.q.at[0], float(s.q.level), s.q.at[1])
 
 
 func _lay(s: Dictionary) -> void:
@@ -89,7 +85,7 @@ func _lay(s: Dictionary) -> void:
 	var foot := _foot(s)
 	if q.kind == "stand":
 		var lean := lerpf(-1.48, 0.0, s.k * s.k) # leans back a little on its stones, then down, faster and faster
-		n.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(q.yaw)) * Basis(Vector3.RIGHT, lean), foot + ahead * 0.0)
+		n.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(q.yaw)) * Basis(Vector3.RIGHT, lean), foot)
 	else:
 		var at := foot + ahead * float(q.way) * smoothstep(0.0, 1.0, s.k)
 		n.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(q.yaw)), at - Vector3(0, float(q.thick) * 0.5, 0))

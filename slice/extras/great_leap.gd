@@ -89,7 +89,7 @@ func tick(dt: float) -> void:
 	if on or act == OVER:
 		return
 	if act == WAIT:
-		if lv.story.holds(d.when) and lv.hero.mover.grounded() and not lv.in_scene() and Vector2(lv.hero.position.x - d.at[0], lv.hero.position.z - d.at[1]).length() < 9.0:
+		if lv.story.holds(d.when) and (d.who == "" or lv.hero.me.who == d.who) and lv.hero.mover.grounded() and not lv.in_scene() and Vector2(lv.hero.position.x - d.at[0], lv.hero.position.z - d.at[1]).length() < 9.0:
 			_start()
 		return
 	_t += dt
@@ -303,7 +303,6 @@ func _fly(dt: float) -> void:
 				if w.in > 0.05 and not w.has("rang"):
 					w.rang = true
 					lv.audio.tone("bell", -10.0, 1.0 + 0.1 * _winds.find(w))
-					SliceKeys.feel("no") if false else null
 		if w.to < pos.x - 40.0:
 			w.n.visible = false
 	pace = lerpf(pace, fast, 1.0 - exp(-dt * 1.4))

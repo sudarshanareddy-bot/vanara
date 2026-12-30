@@ -422,6 +422,10 @@ func _do(m: SliceTask) -> void:
 				_key("s_interact", m.heaving)
 				await t._frames(2)
 			Input.action_release("s_interact")
+		"solve": # a puzzle of one level: that level's own robot knows the way
+			var own := "res://slice/tests/robots/%s.gd" % lv.plan.id
+			if ResourceLoader.exists(own):
+				await load(own).new().solve(self, m)
 		"scene":
 			await _go(m._at(m.d.area), 2.0)
 			while not m.done and lv.elapsed < limit:

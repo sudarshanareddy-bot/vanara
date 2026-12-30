@@ -36,8 +36,8 @@ B0, B1 = (-20, 60), (8, 66)          # middle leg: the stone stands on the far s
 C0, C1 = (10, 80), (-14, 84)         # upper leg: the stone stands on the near side
 L.climb((14, 14, 0.2, 7), (12, 25, 0.9, 5), A0 + (2.6, 3.4), A1 + (2.6, 3.4), (-29, 49, 4.6, 3.4), (-29, 57, 7.4, 3.2), B0 + (9.2, 3.2), B1 + (9.2, 3.2),
         (15, 69, 11.2, 3.2), (17, 76, 14.2, 3.2), C0 + (16.4, 3.2), C1 + (16.4, 3.2), (-20, 87, 18.2, 3.2), (-18, 94, 20.6, 4.5), LEDGE[:2] + (21, 6), bank=1.6)
-U0, U1 = (-4, 101), (30, 115)        # over the ledge: the hermit's place, with a cleft on each side
-L.climb(LEDGE[:2] + (21, 6), U0 + (23.5, 3.6), U1 + (23.5, 3.6), (37, 119, 25, 4), (36, 129, 30, 3.2), (24, 137, 36, 3.2), (12, 143, 42, 3.2), (17, 151, 48, 3.2), (24, 158, 54, 3.4), (14, 167, 60, 8), bank=1.8)
+U0, U1 = (-4, 101), (24, 113)        # over the ledge: the hermit's place, with a cleft on each side
+L.climb(LEDGE[:2] + (21, 6), U0 + (23.5, 3.6), U1 + (23.5, 3.6), (29, 118, 25.5, 4), (28.5, 128, 31, 3.2), (21, 136, 36, 3.2), (12, 143, 42, 3.2), (17, 151, 48, 3.2), (24, 158, 54, 3.4), (14, 167, 60, 8), bank=1.8)
 hx, hz = on(U0, U1, 0.5)
 L.climb((hx, hz, 23.5, 4.5), (hx - 3, hz + 6, 23.8, 5), path=False)
 
@@ -49,7 +49,7 @@ la, lb, lc, lu = (math.dist(*q) for q in ((A0, A1), (B0, B1), (C0, C1), (U0, U1)
 GAP, SLAB = 5.4, 7.6
 b_mid, c_mid = 0.5, 0.5
 low, high = 6.5 / la, 21.5 / la      # lowest leg, counted from the beach
-ulow, uhigh = 7.5 / lu, 28.5 / lu
+ulow, uhigh = 6.0 / lu, 22.5 / lu
 
 
 def standing(id, a, b, k, level, frm):
@@ -68,5 +68,6 @@ L.extra("clefts", "hermitage", clefts=[cleft(U0, U1, ulow, GAP, 13), cleft(U0, U
         slabs=[{"id": "fourth", "kind": "slide", "at": list(on(U0, U1, uhigh)), "yaw": heading(U1, U0), "long": SLAB, "wide": 2.8, "thick": 0.6, "level": 23.62, "way": round((uhigh - ulow) * lu, 2)}])
 STONES = [[40, 10, 2.2, 1.2], [46.5, 13.5, 2.0, 1.6], [53, 10, 1.9, 2.2], [59.5, 14, 1.8, 2.7], [66, 10.5, 1.8, 3.2], [72.5, 14.5, 2.4, 3.8]]
 d["stacks"] = [[58, -14, 3.2, 4], [82, 34, 5, 8], [70, 44, 3.4, 5], [96, -10, 4, 6], [52, 40, 2.6, 2.2]]
+L.extra("undertow", "sea", until=["done:farewell"])
 say.write(L, globals())
 L.done()

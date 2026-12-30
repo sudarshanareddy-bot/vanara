@@ -1,1 +1,13 @@
-{"about": "Hanuman's Leap"}
+{
+	"about": "Hanuman's Leap",
+	"cast": {
+		"chapala": [{"when": ["done:night", "!done:off"], "at": [13.6, 6.3], "yaw": 98, "sits": true}, {"when": ["done:off"], "at": [-17.4, 98.0], "yaw": 70}],
+		"laghu": [{"when": ["done:night", "!done:off"], "at": [13.0, 7.4], "yaw": 99, "sits": true}, {"when": ["done:off"], "at": [-18.6, 97.0], "yaw": 69}],
+		"jambavan": [{"when": ["done:night"], "at": [13.4, -1.6], "yaw": 88, "sits": true}],
+		"hanuman": [{"when": ["done:night"], "at": [8.6, -4.2], "yaw": 85, "sits": true}],
+		"nila": [{"when": ["done:night"], "at": [9.2, 1.8], "yaw": 92, "sits": true}],
+		"mainda": [{"when": ["done:night"], "at": [7.4, -0.6], "yaw": 89, "sits": true}],
+		"dvivida": [{"when": ["done:night"], "at": [8.6, 3.8], "yaw": 94, "sits": true}]
+	},
+	"earned": [{"card": "hundred", "when": ["done:remembers"]}, {"card": "sampati_wings", "when": ["done:sees"]}]
+}

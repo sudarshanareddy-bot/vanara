@@ -28,41 +28,1806 @@
 		[-20, 87, -18, 94, 3.2],
 		[-18, 94, -14, 95, 3.2],
 		[-14, 95, -4, 101, 3.2],
-		[-4, 101, 30, 115, 3.2],
-		[30, 115, 37, 119, 3.2],
-		[37, 119, 36, 129, 3.2],
-		[36, 129, 24, 137, 3.2],
-		[24, 137, 12, 143, 3.2],
+		[-4, 101, 24, 113, 3.2],
+		[24, 113, 29, 118, 3.2],
+		[29, 118, 28.5, 128, 3.2],
+		[28.5, 128, 21, 136, 3.2],
+		[21, 136, 12, 143, 3.2],
 		[12, 143, 17, 151, 3.2],
 		[17, 151, 24, 158, 3.2],
 		[24, 158, 14, 167, 3.2]
 	],
-	"sky": {"time": "evening", "weather": "clear", "changes": []},
+	"sky": {
+		"time": "evening",
+		"weather": "clear",
+		"changes": [
+			{"after": "road_end", "time": "night", "weather": "clear"},
+			{"after": "night", "time": "sunrise", "weather": "clear"},
+			{"after": "morning", "time": "morning", "weather": "clear"}
+		]
+	},
 	"tasks": [
 		{
-			"type": "reach",
-			"id": "ledge",
-			"title": "Up",
+			"type": "scene",
+			"id": "road_end",
+			"title": "The End of the Road",
 			"kicker": "CHAPTER SEVEN",
-			"goal": "Climb to the ledge",
-			"area": [-14, 95, 6],
-			"entry": [-14, 95],
+			"goal": "Go to the others by the sea",
+			"area": [12, 0, 9],
+			"entry": [12, 0],
 			"main": true,
+			"cast": {
+				"angada": {"at": [0, 0.6], "face": [0, -4]},
+				"hanuman": {"look": "hanuman", "at": [1.9, -2.6], "face": "angada"},
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [-1.6, -2.7], "face": "angada"},
+				"jambavan": {"look": "jambavan", "at": [3.6, -1.0], "face": "angada"},
+				"chapala": {"look": "chapala", "at": [-4.3, -1.6], "face": "angada"},
+				"laghu": {"look": "runner", "at": [-3.7, -0.6], "face": "angada"},
+				"mainda": {"look": "runner", "tint": "f0d890", "at": [-0.2, -3.9], "face": "angada"},
+				"dvivida": {"look": "runner", "tint": "f0d890", "at": [-2.9, -3.6], "face": "angada"}
+			},
+			"shots": [
+				{
+					"from": [0.6, 3.2, -11],
+					"at": [0, 1.0, 8],
+					"to": [0.4, 2.2, -8.6],
+					"till": [0, 1.2, 8],
+					"fov": 46,
+					"secs": 4.6,
+					"sky": ["evening", "clear"],
+					"do": {"angada": {"clip": "Walk", "from": [-3.0, 0, 1.2], "go": [1.6, 0, 1.2], "over": 4.4, "steps": true, "face": [6, 1.2]}}
+				},
+				{
+					"from": ["nila", 0.8, 1.5, 2.0],
+					"to": ["nila", 0.72, 1.5, 1.82],
+					"at": ["nila", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "nila",
+					"says": ["Nila", "He said one month. He said that whoever comes back later will die."],
+					"secs": 5.8,
+					"do": {"angada": {"clip": "Idle", "face": "nila"}}
+				},
+				{
+					"from": ["angada", -0.8, 1.5, 2.3],
+					"to": ["angada", -0.72, 1.5, 2.1199999999999997],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "Then I'm not going back. He never wanted me. He made me crown prince because Rama told him to."],
+					"secs": 7.8,
+					"do": {"angada": {"clip": "Talk_Loud"}}
+				},
+				{
+					"from": ["hanuman", -0.8, 1.62, 2.0],
+					"to": ["hanuman", -0.72, 1.62, 1.82],
+					"at": ["hanuman", 0, 1.58, 0],
+					"fov": 34,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "That is not true, Angada."],
+					"secs": 3.2
+				},
+				{
+					"from": ["hanuman", 0.62, 1.8, -1.3],
+					"at": ["angada", 0, 1.44, 0],
+					"fov": 36,
+					"speaker": "angada",
+					"says": ["Angada", "He shut his own brother in a cave! He took my mother! He even forgot his promise to Rama!"],
+					"secs": 7.8,
+					"do": {"angada": {"clip": "Talk_Loud"}}
+				},
+				{
+					"from": ["angada", 0.8, 1.5, 1.9],
+					"to": ["angada", 0.72, 1.5, 1.72],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "And I'm supposed to trust him?"],
+					"secs": 3.5,
+					"do": {"angada": {"clip": "Talk_1"}}
+				},
+				{
+					"from": [5.4, 1.8, 1.6],
+					"at": [-1.5, 1.2, -2.6],
+					"to": [4.8, 1.8, 1.9],
+					"till": [-1.5, 1.2, -2.6],
+					"fov": 42,
+					"secs": 3.4,
+					"do": {"dvivida": {"face": [-9, -12]}, "angada": {"clip": "Idle"}}
+				},
+				{
+					"from": ["nila", -0.8, 1.5, 2.0],
+					"to": ["nila", -0.72, 1.5, 1.82],
+					"at": ["nila", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "nila",
+					"says": ["Nila", "We could go back to the golden cave. There's food in there, and water. Nobody would ever find us."],
+					"secs": 7.8,
+					"do": {"nila": {"clip": "Talk_1"}, "dvivida": {"face": "angada"}}
+				},
+				{
+					"from": ["angada", -0.8, 1.5, 2.1],
+					"to": ["angada", -0.72, 1.5, 1.9200000000000002],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "Yes. Why not? Whoever wants to come with me can come."],
+					"secs": 5.1,
+					"do": {
+						"angada": {"clip": "Talk_1"},
+						"nila": {"go": [-1.2, 0, 0.0], "steps": true, "clip": "Walk", "then": "Idle", "over": 2.6, "face": "angada"},
+						"mainda": {"go": [0.9, 0, -0.9], "steps": true, "clip": "Walk", "then": "Idle", "over": 3.0, "face": "angada"},
+						"dvivida": {"go": [-2.2, 0, -0.6], "steps": true, "clip": "Walk", "then": "Idle", "over": 3.4, "face": "angada"}
+					}
+				},
+				{
+					"from": ["hanuman", 0.8, 1.62, 2.2],
+					"to": ["hanuman", 0.72, 1.62, 2.02],
+					"at": ["hanuman", 0, 1.58, 0],
+					"fov": 34,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "Nila, you have two small daughters at home."],
+					"secs": 4.1,
+					"do": {
+						"hanuman": {"face": "nila", "clip": "Talk_1"},
+						"nila": {"face": "hanuman", "clip": "Idle"},
+						"mainda": {"face": "hanuman", "clip": "Idle"},
+						"dvivida": {"clip": "Idle"}
+					}
+				},
+				{
+					"from": ["hanuman", -0.62, 1.8, -1.3],
+					"at": ["mainda", 0, 1.44, 0],
+					"fov": 36,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "Mainda, your mother cannot see any more, and she knows your step."],
+					"secs": 5.5,
+					"do": {
+						"hanuman": {"face": "mainda"},
+						"nila": {"bend": 0.16},
+						"mainda": {"go": [0.5, 0, -2.3], "steps": true, "clip": "Walk", "then": "Idle", "over": 2.4, "wait": 1.4, "face": "hanuman"}
+					}
+				},
+				{
+					"from": ["nila", 0.8, 1.5, 1.9],
+					"to": ["nila", 0.72, 1.5, 1.72],
+					"at": ["nila", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "How long could you sit in a cave and not think of them?"],
+					"secs": 5.8,
+					"do": {"nila": {"bend": 0.2, "face": [-1.4, -5]}}
+				},
+				{
+					"from": [-4.4, 1.7, 2.6],
+					"at": [1.0, 1.25, -1.6],
+					"to": [-3.9, 1.65, 2.8],
+					"till": [1.0, 1.25, -1.6],
+					"fov": 42,
+					"says": ["Hanuman", "They would leave you, Angada. They would go home one by one, at night, because they were ashamed to tell you."],
+					"secs": 8.4,
+					"speaker": "hanuman",
+					"do": {
+						"hanuman": {"face": "angada", "clip": "Talk_Ask"},
+						"dvivida": {"go": [-2.7, 0, -3.2], "steps": true, "clip": "Walk", "then": "Idle", "over": 3.0, "wait": 1.6, "face": "hanuman"}
+					}
+				},
+				{
+					"from": ["hanuman", -0.8, 1.62, 1.9],
+					"to": ["hanuman", -0.72, 1.62, 1.72],
+					"at": ["hanuman", 0, 1.58, 0],
+					"fov": 34,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "And then you would be alone in there, and afraid of every sound."],
+					"secs": 5.8,
+					"do": {
+						"hanuman": {"clip": "Idle"},
+						"nila": {"go": [-1.9, 0, -2.6], "steps": true, "clip": "Walk", "then": "Idle", "over": 2.8, "face": "angada", "bend": 0.0}
+					}
+				},
+				{
+					"from": ["angada", 0.8, 1.5, 2.0],
+					"to": ["angada", 0.72, 1.5, 1.82],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "Nobody could get into that cave."],
+					"secs": 3.5,
+					"do": {"angada": {"clip": "Idle"}}
+				},
+				{
+					"from": ["angada", -0.62, 1.68, -1.3],
+					"at": ["hanuman", 0, 1.56, 0],
+					"fov": 36,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "You have seen Lakshmana draw his bow. He would open that hill as one opens a leaf."],
+					"secs": 7.1,
+					"do": {"hanuman": {"clip": "Talk_2"}}
+				},
+				{
+					"from": [0.2, 2.6, 8.4],
+					"at": [0, 0.9, -2],
+					"to": [0.2, 2.9, 9.4],
+					"till": [0, 0.9, -2],
+					"fov": 42,
+					"secs": 3.6,
+					"do": {"hanuman": {"clip": "Idle"}}
+				},
+				{
+					"from": ["hanuman", 0.8, 1.62, 2.0],
+					"to": ["hanuman", 0.72, 1.62, 1.82],
+					"at": ["hanuman", 0, 1.58, 0],
+					"fov": 34,
+					"speaker": "hanuman",
+					"says": [
+						"Hanuman",
+						"Your uncle has made many mistakes, and he is ashamed of them. But he has no son, and I believe that he would give his life for you."
+					],
+					"secs": 10.7,
+					"do": {"hanuman": {"clip": "Talk_1"}}
+				},
+				{
+					"from": [-3.2, 1.6, -0.6],
+					"at": [0.8, 1.3, -0.7],
+					"to": [-2.9, 1.6, -0.6],
+					"till": [0.8, 1.3, -0.7],
+					"fov": 36,
+					"says": ["Hanuman", "Come home with me. I will stand next to you when you tell him."],
+					"secs": 6.1,
+					"speaker": "hanuman",
+					"do": {"hanuman": {"go": [0.55, 0, -0.75], "steps": true, "clip": "Walk", "then": "Give", "over": 2.6, "face": "angada"}}
+				},
+				{
+					"from": ["angada", -0.8, 1.5, 1.9],
+					"to": ["angada", -0.72, 1.5, 1.72],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "You all go. I'm staying here."],
+					"secs": 3.5,
+					"do": {"angada": {"clip": "Idle", "bend": 0.12}}
+				},
+				{
+					"from": [1.6, 1.1, -3.2],
+					"at": [0, 0.8, 3.0],
+					"to": [1.3, 1.1, -2.8],
+					"till": [0, 0.8, 3.0],
+					"fov": 42,
+					"says": ["Angada", "I won't eat, and I won't drink. Tell my mother that I'm sorry."],
+					"secs": 5.8,
+					"speaker": "angada",
+					"do": {"angada": {"face": [0, 9], "clip": "Sit_Down", "bend": 0.0}, "hanuman": {"clip": "Idle"}},
+					"cues": [[2.6, "angada", {"clip": "Sit"}]]
+				},
+				{
+					"from": ["hanuman", -0.8, 1.62, 1.9],
+					"to": ["hanuman", -0.72, 1.62, 1.72],
+					"at": ["hanuman", 0, 1.58, 0],
+					"fov": 34,
+					"secs": 3.4,
+					"do": {"hanuman": {"clip": "Idle", "bend": 0.12, "face": "angada"}}
+				},
+				{
+					"from": [0.4, 3.0, -10.5],
+					"at": [0, 0.6, 7],
+					"to": [0.4, 3.6, -12.5],
+					"till": [0, 0.6, 7],
+					"fov": 44,
+					"secs": 8.0,
+					"do": {
+						"hanuman": {"go": [2.4, 0, -3.6], "steps": true, "clip": "Walk", "then": "Sit", "over": 3.4, "bend": 0.0, "face": [0, 9]},
+						"jambavan": {"go": [1.7, 0, 0.3], "steps": true, "clip": "Walk", "then": "Sit", "over": 2.4, "face": [0, 9]},
+						"mainda": {"face": [0, 9], "clip": "Sit_Down", "wait": 1.5},
+						"dvivida": {"face": [0, 9]},
+						"nila": {"face": [0, 9]},
+						"chapala": {"face": [0, 9]},
+						"laghu": {"face": [0, 9]}
+					},
+					"cues": [
+						[1.5, "mainda", {"clip": "Sit"}],
+						[2.6, "dvivida", {"clip": "Sit_Down"}],
+						[3.6, "nila", {"clip": "Sit_Down"}],
+						[3.9, "dvivida", {"clip": "Sit"}],
+						[4.9, "nila", {"clip": "Sit"}],
+						[5.0, "laghu", {"clip": "Sit_Down"}],
+						[5.4, "chapala", {"clip": "Sit_Down"}],
+						[6.3, "laghu", {"clip": "Sit"}],
+						[6.7, "chapala", {"clip": "Sit"}]
+					]
+				}
+			],
+			"turn": 90,
+			"at": [12, 0],
+			"clear": [[12, 0, 9]]
+		},
+		{
+			"type": "scene",
+			"id": "night",
+			"title": "In the Night",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "Sit down with the others",
+			"area": [12, 0, 9],
+			"entry": [12, 0],
+			"after": "road_end",
+			"main": true,
+			"cast": {
+				"angada": {"at": [0, 0.6], "face": [0, 9], "clip": "Sit"},
+				"jambavan": {"look": "jambavan", "at": [1.45, 0.35], "face": [0.6, 9], "clip": "Sit"},
+				"hanuman": {"look": "hanuman", "at": [3.8, -4.6], "face": [0, 9], "clip": "Sit"},
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [-1.8, -3.4], "fallen": 1},
+				"mainda": {"look": "runner", "tint": "f0d890", "at": [0.4, -5.0], "fallen": 1},
+				"dvivida": {"look": "runner", "tint": "f0d890", "at": [-3.6, -4.4], "fallen": 1},
+				"chapala": {"look": "chapala", "at": [-5.6, -1.6], "face": [0, 9], "clip": "Sit"},
+				"laghu": {"look": "runner", "at": [-4.7, -1.8], "fallen": 1}
+			},
+			"shots": [
+				{
+					"from": [0.7, 1.5, -4.6],
+					"at": [0.7, 0.9, 6],
+					"to": [0.7, 1.3, -3.9],
+					"till": [0.7, 0.9, 6],
+					"fov": 44,
+					"secs": 9.0,
+					"sky": ["night", "clear"]
+				},
+				{
+					"from": [-2.6, 0.9, 2.6],
+					"at": [0, 0.75, 0.6],
+					"to": [-2.4, 0.9, 2.3],
+					"till": [0, 0.75, 0.6],
+					"fov": 34,
+					"secs": 6.0,
+					"waits": "Tell him"
+				},
+				{
+					"from": ["angada", 0.8, 0.8400000000000001, 1.8],
+					"to": ["angada", 0.72, 0.8400000000000001, 1.62],
+					"at": ["angada", 0, 0.8, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "Jambavan. Are you awake?"],
+					"secs": 3.0,
+					"do": {"angada": {"clip": "Sit_Talk"}}
+				},
+				{
+					"from": ["jambavan", 0.8, 0.9520000000000001, 2.1],
+					"to": ["jambavan", 0.72, 0.9520000000000001, 1.9200000000000002],
+					"at": ["jambavan", 0, 0.912, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "I'm old, and I'm sitting on a stone. Of course I'm awake."],
+					"secs": 5.5
+				},
+				{
+					"from": ["angada", -0.8, 0.8400000000000001, 1.7],
+					"to": ["angada", -0.72, 0.8400000000000001, 1.52],
+					"at": ["angada", 0, 0.8, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I knew he was going to die."],
+					"secs": 4.4,
+					"do": {"angada": {"clip": "Sit_Low"}}
+				},
+				{
+					"from": ["jambavan", -0.8, 0.9520000000000001, 2.0],
+					"to": ["jambavan", -0.72, 0.9520000000000001, 1.82],
+					"at": ["jambavan", 0, 0.912, 0],
+					"fov": 34,
+					"secs": 2.8,
+					"do": {"jambavan": {"face": "angada", "turns": 1.6}}
+				},
+				{
+					"from": ["jambavan", -0.62, 1.1320000000000001, -1.5],
+					"at": ["angada", 0, 0.78, 0],
+					"fov": 36,
+					"speaker": "angada",
+					"says": ["Angada", "I was on that hill. I saw Rama put one arrow through seven trees and through the mountain."],
+					"secs": 7.4,
+					"do": {"angada": {"clip": "Sit_Talk"}}
+				},
+				{
+					"from": ["angada", 0.8, 0.8400000000000001, 1.8],
+					"to": ["angada", 0.72, 0.8400000000000001, 1.62],
+					"at": ["angada", 0, 0.8, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I ran home to tell my father. He asked me if the man was any good. And I said: yes. He's good."],
+					"secs": 8.8,
+					"do": {"angada": {"clip": "Sit_Low"}}
+				},
+				{
+					"from": ["jambavan", -0.8, 0.9520000000000001, 2.0],
+					"to": ["jambavan", -0.72, 0.9520000000000001, 1.82],
+					"at": ["jambavan", 0, 0.912, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "And the seven trees?"],
+					"secs": 3.0
+				},
+				{
+					"from": ["angada", -0.8, 0.8400000000000001, 1.7],
+					"to": ["angada", -0.72, 0.8400000000000001, 1.52],
+					"at": ["angada", 0, 0.8, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I didn't say it. I didn't want him to think I was afraid. Then he went out."],
+					"secs": 7.1,
+					"do": {"angada": {"clip": "Sit_Low"}}
+				},
+				{
+					"from": [0.6, 1.0, 4.2],
+					"at": [0.6, 0.75, 0],
+					"to": [0.6, 1.0, 3.8],
+					"till": [0.6, 0.75, 0],
+					"fov": 34,
+					"says": ["Angada", "My mother asked me if there was anything I hadn't told him, and I said no. And I told Chapala I'd warned him."],
+					"secs": 9.1,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Sit_Talk"}}
+				},
+				{"from": [0.7, 2.0, -3.6], "at": [0.7, 0.6, 9], "to": [0.7, 2.0, -3.6], "till": [0.7, 0.6, 9], "fov": 44, "secs": 4.4},
+				{
+					"from": ["angada", 0.8, 0.8400000000000001, 1.6],
+					"to": ["angada", 0.72, 0.8400000000000001, 1.4200000000000002],
+					"at": ["angada", 0, 0.8, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "It wasn't Sugriva, and it wasn't Rama. I could have stopped him, and I didn't."],
+					"secs": 6.5
+				},
+				{
+					"from": ["angada", -0.8, 0.8400000000000001, 1.6],
+					"to": ["angada", -0.72, 0.8400000000000001, 1.4200000000000002],
+					"at": ["angada", 0, 0.8, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I've been angry with everybody else for so long, and then I broke that boy's leg."],
+					"secs": 6.8,
+					"do": {"angada": {"clip": "Sit_Low"}}
+				},
+				{"from": [-3.4, 1.0, 2.4], "at": [0.7, 0.75, 0.4], "to": [-3.0, 1.0, 2.6], "till": [0.7, 0.75, 0.4], "fov": 34, "secs": 5.0},
+				{
+					"from": ["angada", 0.8, 0.8400000000000001, 1.7],
+					"to": ["angada", 0.72, 0.8400000000000001, 1.52],
+					"at": ["angada", 0, 0.8, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "Would he have stayed at home, if I'd told him?"],
+					"secs": 4.8,
+					"do": {"angada": {"face": "jambavan", "clip": "Sit_Talk"}}
+				},
+				{
+					"from": ["jambavan", -0.8, 0.9520000000000001, 2.0],
+					"to": ["jambavan", -0.72, 0.9520000000000001, 1.82],
+					"at": ["jambavan", 0, 0.912, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "I don't know. He was as stubborn as a mule. Perhaps he'd have gone all the same."],
+					"secs": 7.1
+				},
+				{
+					"from": ["angada", 0.62, 1.02, -1.4],
+					"at": ["jambavan", 0, 0.8920000000000001, 0],
+					"fov": 36,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "You'll never know, Angada. That's the hard part, and I can't take it from you."],
+					"secs": 6.5
+				},
+				{
+					"from": ["jambavan", 0.8, 0.9520000000000001, 2.1],
+					"to": ["jambavan", 0.72, 0.9520000000000001, 1.9200000000000002],
+					"at": ["jambavan", 0, 0.912, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": [
+						"Jambavan",
+						"I'll tell you something now, and it isn't a story. I was your father's oldest friend, and I was there on the day when he drove his brother out."
+					],
+					"secs": 11.1,
+					"do": {"jambavan": {"face": [1.0, 9], "turns": 1.5}, "angada": {"clip": "Sit_Hear"}}
+				},
+				{
+					"from": ["jambavan", -0.8, 0.9520000000000001, 1.9],
+					"to": ["jambavan", -0.72, 0.9520000000000001, 1.72],
+					"at": ["jambavan", 0, 0.912, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "He looked at me, and I could see he wanted somebody to stop him. Do you know what I did? I told him a story."],
+					"secs": 9.8
+				},
+				{
+					"from": [0.7, 1.2, -3.4],
+					"at": [0.7, 0.8, 6],
+					"to": [0.7, 1.2, -3.0],
+					"till": [0.7, 0.8, 6],
+					"fov": 40,
+					"says": ["Jambavan", "So I know what it's like to say too little. That makes two of us."],
+					"secs": 7.0,
+					"speaker": "jambavan"
+				},
+				{
+					"from": ["jambavan", 0.8, 0.9520000000000001, 2.0],
+					"to": ["jambavan", 0.72, 0.9520000000000001, 1.82],
+					"at": ["jambavan", 0, 0.912, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "I never told you how it ended. That day when your father lost."],
+					"secs": 5.8,
+					"sky": ["before_dawn", "clear"],
+					"dark": true
+				},
+				{
+					"from": ["angada", -0.8, 0.8400000000000001, 1.8],
+					"to": ["angada", -0.72, 0.8400000000000001, 1.62],
+					"at": ["angada", 0, 0.8, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "You always said it was a long story."],
+					"secs": 4.1,
+					"do": {"angada": {"clip": "Sit_Talk"}}
+				},
+				{
+					"from": ["jambavan", -0.8, 0.9520000000000001, 2.1],
+					"to": ["jambavan", -0.72, 0.9520000000000001, 1.9200000000000002],
+					"at": ["jambavan", 0, 0.912, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "It's a short one. I was the man he was fighting. He had me up in the air, and the whole city was shouting."],
+					"secs": 9.4,
+					"do": {"angada": {"face": "jambavan"}}
+				},
+				{
+					"from": ["angada", 0.62, 1.02, -1.4],
+					"at": ["jambavan", 0, 0.8920000000000001, 0],
+					"fov": 36,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "And then somewhere behind the crowd a small child fell off a wall and began to cry. It was you. You were three."],
+					"secs": 9.1
+				},
+				{
+					"from": ["jambavan", 0.8, 0.9520000000000001, 2.0],
+					"to": ["jambavan", 0.72, 0.9520000000000001, 1.82],
+					"at": ["jambavan", 0, 0.912, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "He turned his head. That was all I needed. I put him flat on his back, in front of everybody."],
+					"secs": 8.1,
+					"do": {"jambavan": {"face": "angada"}}
+				},
+				{
+					"from": ["angada", 0.8, 0.8400000000000001, 1.7],
+					"to": ["angada", 0.72, 0.8400000000000001, 1.52],
+					"at": ["angada", 0, 0.8, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "He didn't even look at me. He ran through all those people, and picked you up. He'd forgotten there was a fight."],
+					"secs": 8.8,
+					"do": {"angada": {"clip": "Sit_Hear"}}
+				},
+				{
+					"from": ["angada", 0.8, 0.8400000000000001, 1.5],
+					"to": ["angada", 0.72, 0.8400000000000001, 1.32],
+					"at": ["angada", 0, 0.8, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "He never told me that."],
+					"secs": 3.2
+				},
+				{
+					"from": ["jambavan", -0.8, 0.9520000000000001, 2.0],
+					"to": ["jambavan", -0.72, 0.9520000000000001, 1.82],
+					"at": ["jambavan", 0, 0.912, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": [
+						"Jambavan",
+						"No. They laughed at him. The next morning he took you into the training yard, and taught you that thing he always said."
+					],
+					"secs": 9.1
+				},
+				{
+					"from": [-2.8, 1.0, 2.9],
+					"at": [0.8, 0.8, 0.3],
+					"to": [-2.4, 1.0, 3.0],
+					"till": [0.8, 0.8, 0.3],
+					"fov": 34,
+					"says": ["Jambavan", "If somebody can move you, you've already lost. I think he was telling it to himself."],
+					"secs": 6.8,
+					"speaker": "jambavan"
+				},
+				{
+					"from": ["jambavan", 0.8, 0.9520000000000001, 2.0],
+					"to": ["jambavan", 0.72, 0.9520000000000001, 1.82],
+					"at": ["jambavan", 0, 0.912, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "I beat Vali, you see. I'm the only one who ever did. I've never bragged about it, and you know what I'm like."],
+					"secs": 9.1,
+					"sky": ["first_light", "clear", 1.0]
+				},
+				{
+					"from": ["angada", -0.8, 0.8400000000000001, 1.7],
+					"to": ["angada", -0.72, 0.8400000000000001, 1.52],
+					"at": ["angada", 0, 0.8, 0],
+					"fov": 34,
+					"secs": 3.6,
+					"do": {"angada": {"clip": "Sit_Low"}}
+				},
+				{
+					"from": [0.7, 1.4, -3.4],
+					"at": [0.7, 0.8, 7],
+					"to": [0.7, 1.8, -4.6],
+					"till": [0.7, 0.8, 7],
+					"fov": 42,
+					"secs": 6.5,
+					"do": {"jambavan": {"face": "angada", "hands": {"L": {"at": ["angada", "DEF-shoulder.R", -0.05, 0.1, -0.06], "firm": 0.9}}}}
+				}
+			],
+			"turn": 90,
+			"at": [12, 0],
+			"clear": [[12, 0, 9]]
+		},
+		{
+			"type": "scene",
+			"id": "morning",
+			"title": "In the Morning",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "Go to Chapala",
+			"area": [12.8, 5.2, 2.2],
+			"entry": [12, 0],
+			"after": "night",
+			"main": true,
+			"cast": {
+				"angada": {"at": [-5.0, 0.2], "face": "chapala"},
+				"chapala": {"look": "chapala", "at": [-6.3, 1.6], "face": [-6, 9], "clip": "Sit"},
+				"laghu": {"look": "runner", "at": [-7.4, 1.0], "face": [-6, 9], "clip": "Sit"},
+				"jambavan": {"look": "jambavan", "at": [1.6, 1.4], "face": "angada", "clip": "Sit"},
+				"hanuman": {"look": "hanuman", "at": [0.6, -2.6], "face": "angada", "clip": "Sit"},
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [-1.8, -2.8], "face": "angada", "clip": "Sit"},
+				"mainda": {"look": "runner", "tint": "f0d890", "at": [-0.6, -0.6], "face": "angada", "clip": "Sit"},
+				"dvivida": {"look": "runner", "tint": "f0d890", "at": [-3.8, -3.4], "face": "angada", "clip": "Sit"}
+			},
+			"shots": [
+				{
+					"from": [-3.0, 1.5, 3.4],
+					"at": [-5.8, 1.1, 0.8],
+					"to": [-3.2, 1.5, 3.0],
+					"till": [-5.8, 1.1, 0.8],
+					"fov": 38,
+					"says": ["Angada", "Chapala. You asked me on the mango hill whether I'd told my father about the seven trees."],
+					"secs": 7.1,
+					"speaker": "angada",
+					"sky": ["sunrise", "clear"]
+				},
+				{
+					"from": ["angada", 0.8, 1.5, 1.9],
+					"to": ["angada", 0.72, 1.5, 1.72],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I said yes. It wasn't true."],
+					"secs": 4.2
+				},
+				{
+					"from": ["chapala", -0.8, 0.8400000000000001, 1.9],
+					"to": ["chapala", -0.72, 0.8400000000000001, 1.72],
+					"at": ["chapala", 0, 0.8, 0],
+					"fov": 34,
+					"speaker": "chapala",
+					"says": ["Chapala", "I know."],
+					"secs": 3.2,
+					"do": {"chapala": {"face": "angada", "turns": 3.0}}
+				},
+				{
+					"from": ["angada", 0.8, 1.5, 1.8],
+					"to": ["angada", 0.72, 1.5, 1.62],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "You know?"],
+					"secs": 2.8
+				},
+				{
+					"from": ["angada", 0.62, 1.68, -1.2],
+					"at": ["chapala", 0, 0.78, 0],
+					"fov": 36,
+					"speaker": "chapala",
+					"says": ["Chapala", "I've known you since you were four, and you walked away so fast. I thought you'd tell me when you could."],
+					"secs": 8.4,
+					"do": {"chapala": {"clip": "Sit_Talk"}}
+				},
+				{
+					"from": [-8.2, 1.9, 3.2],
+					"at": [-2.6, 0.9, -0.9],
+					"to": [-7.8, 1.9, 3.0],
+					"till": [-2.6, 0.9, -0.9],
+					"fov": 44,
+					"says": ["Angada", "I want all of you to hear it. I could have warned my father, and I didn't."],
+					"secs": 7.1,
+					"speaker": "angada",
+					"do": {"angada": {"face": [0, -1.4], "turns": 2.5, "clip": "Talk_1"}, "chapala": {"clip": "Sit"}}
+				},
+				{
+					"from": ["angada", -0.8, 1.5, 2.0],
+					"to": ["angada", -0.72, 1.5, 1.82],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "Since then I've blamed the king, and Hanuman, and Rama."],
+					"secs": 4.8,
+					"do": {"angada": {"clip": "Idle"}}
+				},
+				{
+					"from": ["hanuman", 0.62, 1.0872000000000002, -1.6],
+					"at": ["angada", 0, 1.44, 0],
+					"fov": 36,
+					"speaker": "angada",
+					"says": [
+						"Angada",
+						"You trusted me, and I led you into that forest with all that in my head. Hanuman, everything you said yesterday was right."
+					],
+					"secs": 9.1,
+					"do": {"angada": {"face": "hanuman"}}
+				},
+				{
+					"from": ["hanuman", 0.8, 0.9072000000000001, 2.0],
+					"to": ["hanuman", 0.72, 0.9072000000000001, 1.82],
+					"at": ["hanuman", 0, 0.8672000000000001, 0],
+					"fov": 34,
+					"secs": 3.4,
+					"do": {"hanuman": {"clip": "Sit_Low"}}
+				},
+				{
+					"from": [-5.0, 1.3, 3.6],
+					"at": [-6.8, 0.8, 0.8],
+					"to": [-5.2, 1.2, 3.4],
+					"till": [-6.8, 0.8, 0.8],
+					"fov": 38,
+					"secs": 4.6,
+					"do": {
+						"angada": {"go": [-6.5, 0, 0.15], "steps": true, "clip": "Walk", "then": "Knees", "over": 2.6, "face": "laghu"},
+						"laghu": {"face": "angada"}
+					}
+				},
+				{
+					"from": [-6.9, 1.25, 2.4],
+					"at": ["angada", 0, 0.95, 0],
+					"fov": 34,
+					"says": ["Angada", "I hurt you, Laghu. You came to help me, and I hurt you. You didn't do anything wrong. I'm sorry."],
+					"secs": 8.1,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Knees", "face": "laghu"}}
+				},
+				{
+					"from": ["laghu", 0.4, 0.95, -0.9],
+					"at": ["angada", 0, 0.95, 0],
+					"fov": 36,
+					"says": ["Angada", "I don't know how to make it good again."],
+					"secs": 4.5,
+					"speaker": "angada"
+				},
+				{
+					"from": ["laghu", -0.8, 0.644, 1.6],
+					"to": ["laghu", -0.72, 0.644, 1.4200000000000002],
+					"at": ["laghu", 0, 0.604, 0],
+					"fov": 34,
+					"secs": 4.6
+				},
+				{
+					"from": ["laghu", -0.8, 0.644, 1.5],
+					"to": ["laghu", -0.72, 0.644, 1.32],
+					"at": ["laghu", 0, 0.604, 0],
+					"fov": 34,
+					"speaker": "laghu",
+					"says": ["Laghu", "You can't. It hurts when I walk."],
+					"secs": 4.0
+				},
+				{
+					"from": ["laghu", -0.4, 0.95, -0.9],
+					"at": ["angada", 0, 0.95, 0],
+					"fov": 34,
+					"says": ["Angada", "I know."],
+					"secs": 2.8,
+					"speaker": "angada"
+				},
+				{
+					"from": ["laghu", 0.8, 0.644, 1.6],
+					"to": ["laghu", 0.72, 0.644, 1.4200000000000002],
+					"at": ["laghu", 0, 0.604, 0],
+					"fov": 34,
+					"speaker": "laghu",
+					"says": ["Laghu", "I'm still angry with you."],
+					"secs": 3.6
+				},
+				{
+					"from": ["laghu", 0.4, 0.95, -0.9],
+					"at": ["angada", 0, 0.95, 0],
+					"fov": 32,
+					"says": ["Angada", "Yes."],
+					"secs": 2.8,
+					"speaker": "angada"
+				},
+				{
+					"from": [-6.0, 1.2, 3.0],
+					"at": [-6.9, 0.85, 0.6],
+					"to": [-6.1, 1.15, 2.8],
+					"till": [-6.9, 0.85, 0.6],
+					"fov": 36,
+					"says": ["Laghu", "But you can't just sit here either. Get up."],
+					"secs": 4.5,
+					"speaker": "laghu",
+					"do": {"laghu": {"clip": "Sit_Up", "face": "angada"}},
+					"cues": [[1.3, "laghu", {"clip": "Give"}]]
+				},
+				{
+					"from": [-6.1, 1.15, 2.8],
+					"at": [-6.9, 0.9, 0.6],
+					"to": [-6.1, 1.15, 2.8],
+					"till": [-6.9, 0.9, 0.6],
+					"fov": 34,
+					"secs": 3.0,
+					"waits": "Take his hand"
+				},
+				{
+					"from": [-5.2, 1.3, 3.4],
+					"at": [-6.9, 1.0, 0.6],
+					"to": [-4.6, 1.8, 4.6],
+					"till": [-6.9, 1.0, 0.6],
+					"fov": 40,
+					"secs": 4.6,
+					"do": {"angada": {"clip": "Knees_Up"}, "laghu": {"clip": "Give"}},
+					"cues": [[1.2, "angada", {"clip": "Idle"}], [1.8, "laghu", {"clip": "Idle"}]]
+				}
+			],
+			"turn": 90,
+			"at": [12, 0],
+			"clear": [[12, 0, 9]]
+		},
+		{
+			"type": "scene",
+			"id": "voice",
+			"title": "The Voice from the Cliff",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "Go to the foot of the cliff",
+			"area": [4, 30, 5.0],
+			"entry": [4, 30],
+			"after": "morning",
+			"main": true,
+			"cast": {
+				"angada": {"at": [0, 0], "face": [-3, 14]},
+				"laghu": {"look": "runner", "at": [1.5, -0.6], "face": [-3, 14]},
+				"jambavan": {"look": "jambavan", "at": [-1.8, -0.9], "face": [-3, 14]},
+				"chapala": {"look": "chapala", "at": [2.7, -1.5], "face": [-3, 14]},
+				"hanuman": {"look": "hanuman", "at": [-3.4, -1.8], "face": [-3, 14]},
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [0.6, -2.4], "face": [-3, 14]}
+			},
+			"shots": [
+				{
+					"from": [5.0, 1.5, -5.6],
+					"at": [-0.6, 2.4, 1],
+					"to": [4.6, 1.5, -5.0],
+					"till": [-0.6, 2.4, 1],
+					"fov": 44,
+					"says": ["Sampati", "All that meat on my beach. The gods are good to an old bird."],
+					"secs": 6.1,
+					"speaker": ""
+				},
+				{"from": [-6, 13, 18], "at": [-17.5, 22.0, 64], "to": [-7, 14, 24], "fov": 34, "secs": 3.6},
+				{
+					"from": ["jambavan", -0.8, 1.7, 2.3],
+					"to": ["jambavan", -0.72, 1.7, 2.1199999999999997],
+					"at": ["jambavan", 0, 1.66, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "Wonderful. We needn't even starve."],
+					"secs": 3.2,
+					"do": {"jambavan": {"eyes": [-6, 10, 20]}, "laghu": {"eyes": [-6, 10, 20]}}
+				},
+				{
+					"from": ["laghu", 0.8, 1.15, 2.0],
+					"to": ["laghu", 0.72, 1.15, 1.82],
+					"at": ["laghu", 0, 1.1099999999999999, 0],
+					"fov": 34,
+					"speaker": "laghu",
+					"says": ["Laghu", "Jatayu wouldn't have eaten us! Jatayu tried to help her!"],
+					"secs": 4.8,
+					"do": {"laghu": {"clip": "Talk_Loud"}}
+				},
+				{
+					"from": [-8, 16, 34],
+					"at": [-17.5, 22.4, 64],
+					"to": [-9, 17, 40],
+					"fov": 26,
+					"says": ["Sampati", "Who said that name? That's my little brother."],
+					"secs": 5.0,
+					"speaker": ""
+				}
+			],
+			"turn": 0.0,
+			"at": [4, 30],
+			"clear": [[4, 30, 4]]
+		},
+		{
+			"type": "scene",
+			"id": "brother",
+			"title": "Sampati",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "Climb to the voice on the ledge",
+			"area": [-14, 95, 5],
+			"entry": [-14, 95],
+			"after": "voice",
+			"main": true,
+			"cast": {
+				"sampati": {"look": "vulture", "tint": "9a8f88", "size": 1.5, "at": [0, 0], "face": "angada", "pose": ["grow", 0.0, 0.0]},
+				"angada": {"at": [0.4, -3.0], "face": "sampati"}
+			},
+			"shots": [
+				{
+					"from": [3.6, 1.0, -5.0],
+					"at": [0, 1.5, 0],
+					"to": [3.0, 1.0, -4.6],
+					"till": [0, 1.5, 0],
+					"fov": 44,
+					"secs": 3.6,
+					"do": {"sampati": {"pose": ["grow", 0.0, 0.02]}}
+				},
+				{
+					"from": ["angada", 0.8, 1.5, 2.1],
+					"to": ["angada", 0.72, 1.5, 1.9200000000000002],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "He fought Ravana to save Sita. He was alone, and he couldn't win. Rama told my uncle about it."],
+					"secs": 7.8,
+					"do": {"sampati": {"pose": ["grow", 0.0, 0.02]}, "angada": {"clip": "Talk_1"}}
+				},
+				{
+					"from": ["sampati", 1.6, 2.6, -2.6],
+					"at": ["angada", 0, 1.4, 0],
+					"fov": 40,
+					"says": [
+						"Angada",
+						"He stayed alive until Rama came, so that he could tell him who it was. Rama held him in his arms, and lit his fire, as a son does."
+					],
+					"secs": 11.1,
+					"speaker": "angada",
+					"do": {"sampati": {"pose": ["grow", 0.0, 0.02]}, "angada": {"clip": "Idle"}}
+				},
+				{
+					"from": ["sampati", 1.3, 1.5, 3.3000000000000003],
+					"at": ["sampati", 0, 1.35, 0.3],
+					"fov": 34,
+					"secs": 4.0,
+					"do": {"sampati": {"pose": ["grow", 0.0, 0.02]}}
+				},
+				{
+					"from": ["sampati", -1.3, 1.5, 3.3000000000000003],
+					"at": ["sampati", 0, 1.35, 0.3],
+					"fov": 34,
+					"says": ["Sampati", "We flew up to the sun once, when we were young and stupid. He got too hot, and I held my wings over him."],
+					"secs": 9.4,
+					"speaker": "sampati",
+					"do": {"sampati": {"pose": ["grow", 0.0, 0.02]}}
+				},
+				{
+					"from": [-4.6, 1.8, -1.4],
+					"at": [0, 1.4, 0.2],
+					"to": [-4.2, 1.8, -1.6],
+					"till": [0, 1.4, 0.2],
+					"fov": 40,
+					"says": ["Sampati", "That's how I lost them. I've been sitting on this rock ever since, and I thought: at least he's still flying."],
+					"secs": 8.4,
+					"speaker": "sampati",
+					"do": {"sampati": {"pose": ["grow", 0.0, 0.02]}}
+				},
+				{
+					"from": ["sampati", 1.3, 1.5, 3.3000000000000003],
+					"at": ["sampati", 0, 1.35, 0.3],
+					"fov": 34,
+					"says": ["Sampati", "Will you take me down to the water? I'd like to do what one does for a brother."],
+					"secs": 7.4,
+					"speaker": "sampati",
+					"do": {"sampati": {"pose": ["grow", 0.0, 0.02]}}
+				}
+			],
+			"turn": 0,
+			"at": [-14, 96.0],
 			"clear": [[-14, 95, 6]]
 		},
 		{
-			"type": "reach",
-			"id": "top",
-			"title": "Top",
+			"type": "solve",
+			"id": "down",
+			"title": "Down to the Sea",
 			"kicker": "CHAPTER SEVEN",
-			"goal": "Climb to the top",
-			"area": [14, 167, 8],
-			"entry": [14, 167],
-			"after": "ledge",
+			"goal": "Carry Sampati down to the sea",
+			"area": [22, 17, 4],
+			"entry": [-14, 93.5],
+			"after": "brother",
 			"main": true,
+			"done": {"title": "Down by the water", "lore": ""},
+			"intro": "With him in his arms he can neither jump nor climb. The way down has to be made.",
+			"clear": [[-14, 95, 6]]
+		},
+		{
+			"type": "fight",
+			"id": "raiders",
+			"title": "An Easy Meal",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "Keep them away from Sampati",
+			"area": [25, 20, 6],
+			"entry": [25, 20],
+			"after": "down",
+			"main": true,
+			"guards": [
+				{"kind": "warrior", "at": [10, 8]},
+				{"kind": "scout", "at": [7, 13]},
+				{"kind": "scout", "at": [14, 6]},
+				{"kind": "warrior", "at": [5, 18]},
+				{"kind": "archer", "at": [3, 11]}
+			],
+			"late": true,
+			"intro": "They saw the old bird on the beach, and nobody but one vanara with him.",
+			"clear": [[25, 20, 8.0]],
+			"mix": false
+		},
+		{
+			"type": "scene",
+			"id": "sees",
+			"title": "What He Can See",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "Bring Sampati to the water's edge",
+			"area": [25, 20, 6],
+			"entry": [25, 20],
+			"after": "raiders",
+			"main": true,
+			"cast": {
+				"sampati": {"look": "vulture", "tint": "9a8f88", "size": 1.5, "at": [0, 1.2], "face": [0, 9], "pose": ["grow", 0.0, 0.0]},
+				"angada": {"at": [-2.4, 0.3], "face": "sampati"},
+				"laghu": {"look": "runner", "at": [2.5, -1.4], "face": "sampati"},
+				"chapala": {"look": "chapala", "at": [3.6, -1.9], "face": "sampati"},
+				"hanuman": {"look": "hanuman", "at": [-3.8, -1.5], "face": "sampati"},
+				"jambavan": {"look": "jambavan", "at": [0.9, -3.4], "face": "sampati"},
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [-1.4, -3.6], "face": "sampati"}
+			},
+			"shots": [
+				{
+					"from": [5.0, 1.2, 3.4],
+					"at": [-0.5, 0.9, 1.2],
+					"to": [4.5, 1.2, 3.0],
+					"till": [-0.5, 0.9, 1.2],
+					"fov": 40,
+					"secs": 4.6,
+					"do": {"sampati": {"clip": "Fixing_Kneeling"}, "angada": {"bend": 0.2}},
+					"fx": [[1.4, "splash", [0, 0.1, 3.0], 0.6], [3.0, "splash", [0, 0.1, 3.0], 0.6]]
+				},
+				{
+					"from": ["sampati", 1.7, 1.5, 3.2],
+					"at": ["sampati", 0, 1.35, 0.3],
+					"fov": 34,
+					"says": ["Sampati", "I can't fight him for you. But I've still got my eyes. He flew over me that day, and she was calling for Rama."],
+					"secs": 9.4,
+					"speaker": "sampati",
+					"do": {"sampati": {"pose": ["grow", 0.0, 0.02]}, "angada": {"bend": 0.0}}
+				},
+				{
+					"from": ["laghu", -0.8, 1.15, 1.9],
+					"to": ["laghu", -0.72, 1.15, 1.72],
+					"at": ["laghu", 0, 1.1099999999999999, 0],
+					"fov": 34,
+					"speaker": "laghu",
+					"says": ["Laghu", "That was her!"],
+					"secs": 2.8,
+					"do": {"laghu": {"clip": "Talk_Loud"}}
+				},
+				{
+					"from": [0.4, 2.2, -6.6],
+					"at": [0, 1.6, 9],
+					"to": [0.4, 2.0, -5.8],
+					"till": [0, 1.6, 9],
+					"fov": 44,
+					"says": ["Sampati", "Be quiet now, all of you, and let me look."],
+					"secs": 4.8,
+					"speaker": "sampati",
+					"do": {"laghu": {"clip": "Idle"}, "sampati": {"pose": ["grow", 0.0, 0.02]}}
+				},
+				{
+					"from": ["sampati", -1.9, 1.4, 3.0],
+					"at": ["sampati", 0, 1.35, 0.3],
+					"fov": 32,
+					"says": ["Sampati", "There's an island, a hundred leagues out. There's a city on a mountain, all gold."],
+					"secs": 6.5,
+					"speaker": "sampati",
+					"do": {"sampati": {"pose": ["grow", 0.0, 0.02]}}
+				},
+				{
+					"from": [-1.6, 1.9, -0.8],
+					"at": [0.4, 2.0, 30],
+					"to": [-1.4, 2.0, -0.2],
+					"till": [0.4, 2.0, 30],
+					"fov": 40,
+					"says": ["Sampati", "Behind it there's a garden with red flowers. A woman in a yellow dress is sitting under a tree."],
+					"secs": 7.8,
+					"speaker": "sampati",
+					"do": {"sampati": {"pose": ["grow", 0.0, 0.02]}}
+				},
+				{
+					"from": ["sampati", 1.2, 1.5, 2.9],
+					"at": ["sampati", 0, 1.4, 0.3],
+					"fov": 28,
+					"says": ["Sampati", "She's very thin. She's alive."],
+					"secs": 5.0,
+					"speaker": "sampati",
+					"do": {"sampati": {"pose": ["grow", 0.0, 0.02]}}
+				},
+				{
+					"from": [0.0, 1.5, 4.6],
+					"at": [0, 1.0, -3.0],
+					"to": [0, 1.5, 4.0],
+					"till": [0, 1.0, -3.0],
+					"fov": 44,
+					"secs": 5.0,
+					"do": {"nila": {"clip": "Sit_Down"}, "jambavan": {"bend": 0.15}},
+					"cues": [[1.6, "nila", {"clip": "Sit"}]]
+				},
+				{
+					"from": ["laghu", 0.8, 1.15, 1.8],
+					"to": ["laghu", 0.72, 1.15, 1.62],
+					"at": ["laghu", 0, 1.1099999999999999, 0],
+					"fov": 34,
+					"speaker": "laghu",
+					"says": ["Laghu", "King of the birds. Your back."],
+					"secs": 3.6
+				},
+				{
+					"from": [-0.6, 0.7, -4.6],
+					"at": [0, 2.0, 1.2],
+					"to": [-0.5, 0.6, -4.0],
+					"till": [0, 2.4, 1.2],
+					"fov": 50,
+					"secs": 5.2,
+					"do": {"sampati": {"pose": ["grow", 0.4, 4.5]}, "angada": {"eyes": [0, 2.4, 1]}, "laghu": {"eyes": [0, 2.4, 1]}},
+					"fx": [[0.6, "sound:wind", 0.0, 0.9], [2.6, "sound:conch", -8.0, 1.0], [2.8, "petals"]]
+				},
+				{
+					"from": ["sampati", -1.8, 1.6, 4.2],
+					"at": ["sampati", 0, 1.6, 0],
+					"fov": 42,
+					"says": ["Sampati", "An old holy man told me they'd grow again, if I waited for the friends of Rama. I'd stopped believing it."],
+					"secs": 8.4,
+					"speaker": "sampati",
+					"do": {"sampati": {"clip": "spread"}}
+				},
+				{
+					"from": [-0.4, 0.8, -5.6],
+					"at": [0, 2.4, 1],
+					"to": [-0.6, 0.9, -6.8],
+					"till": [0, 9.0, 24],
+					"fov": 54,
+					"secs": 5.0,
+					"do": {
+						"sampati": {"clip": "flap", "face": [0, 20], "go": [0, 11, 32], "over": 5.0},
+						"angada": {"eyes": [0, 8, 20]},
+						"laghu": {"eyes": [0, 8, 20]}
+					},
+					"fx": [[0.1, "dust", [0, 0.2, 1.2], 2.6], [0.2, "sound:wind", 4.0, 0.8]]
+				},
+				{
+					"from": [-0.6, 2.3, -9.0],
+					"at": [0, 5.0, 14],
+					"to": [-0.6, 2.9, -10.5],
+					"till": [4, 12.0, 20],
+					"fov": 50,
+					"secs": 5.6,
+					"do": {"sampati": {"clip": "glide", "go": [16, 34, 90], "over": 5.6, "ease": false}}
+				}
+			],
+			"turn": 90,
+			"at": [25, 20],
+			"clear": [[25, 20, 6]]
+		},
+		{
+			"type": "scene",
+			"id": "leagues",
+			"title": "A Hundred Leagues",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "Go to the others at the surf",
+			"area": [28, 6, 6],
+			"entry": [28, 6],
+			"after": "sees",
+			"main": true,
+			"cast": {
+				"jambavan": {"look": "jambavan", "at": [0, 0], "face": [0, -5]},
+				"angada": {"at": [-1.6, -2.2], "face": "jambavan"},
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [0.4, -3.0], "face": "jambavan"},
+				"mainda": {"look": "runner", "tint": "f0d890", "at": [1.8, -2.6], "face": "jambavan"},
+				"dvivida": {"look": "runner", "tint": "f0d890", "at": [2.9, -1.4], "face": "jambavan"},
+				"laghu": {"look": "runner", "at": [-3.0, -1.6], "face": "jambavan"},
+				"chapala": {"look": "chapala", "at": [-3.9, -0.8], "face": "jambavan"},
+				"hanuman": {"look": "hanuman", "at": [8.5, 1.2], "face": [8, 9], "clip": "Sit"}
+			},
+			"shots": [
+				{
+					"from": ["jambavan", 1.4, 1.8, 2.8],
+					"at": ["jambavan", 0, 1.6, 0],
+					"fov": 38,
+					"says": ["Jambavan", "Who can jump that far? Tell the truth, please. It's a long way to swim."],
+					"secs": 6.5,
+					"speaker": "jambavan",
+					"do": {"jambavan": {"clip": "Talk_1"}}
+				},
+				{
+					"from": ["nila", 0.8, 1.5, 2.0],
+					"to": ["nila", 0.72, 1.5, 1.82],
+					"at": ["nila", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "nila",
+					"says": ["Nila", "Fifty leagues."],
+					"secs": 2.8
+				},
+				{
+					"from": ["mainda", -0.8, 1.5, 2.0],
+					"to": ["mainda", -0.72, 1.5, 1.82],
+					"at": ["mainda", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "mainda",
+					"says": ["Mainda", "Sixty."],
+					"secs": 2.6
+				},
+				{
+					"from": ["dvivida", -0.8, 1.5, 2.0],
+					"to": ["dvivida", -0.72, 1.5, 1.82],
+					"at": ["dvivida", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "dvivida",
+					"says": ["Dvivida", "Seventy."],
+					"secs": 2.6
+				},
+				{
+					"from": [-3.6, 1.6, -4.8],
+					"at": [0.4, 1.4, 0.4],
+					"to": [-3.2, 1.6, -4.4],
+					"till": [0.4, 1.4, 0.4],
+					"fov": 42,
+					"says": ["Jambavan", "When I was young I walked round the whole earth in a day. Today I could do ninety, and ninety isn't enough."],
+					"secs": 8.8,
+					"speaker": "jambavan",
+					"do": {"jambavan": {"clip": "Idle"}}
+				},
+				{
+					"from": ["angada", 0.8, 1.5, 2.0],
+					"to": ["angada", 0.72, 1.5, 1.82],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I could get there. I don't know if I could get back."],
+					"secs": 5.5,
+					"do": {"angada": {"face": [0, 12], "turns": 1.5}}
+				}
+			],
+			"turn": 90,
+			"at": [28, 6],
+			"clear": [[28, 6, 5]]
+		},
+		{
+			"type": "solve",
+			"id": "surf",
+			"title": "The Rocks in the Surf",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "Try it: from rock to rock, as far out as they go",
+			"area": [31, 9, 5],
+			"entry": [31, 9],
+			"after": "leagues",
+			"main": true,
+			"clear": [[28, 6, 5]]
+		},
+		{
+			"type": "scene",
+			"id": "fetched",
+			"title": "The Last Rock",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "The last rock",
+			"area": [72.5, 14.5, 90],
+			"entry": [28, 6],
+			"after": "surf",
+			"main": true,
+			"cast": {
+				"jambavan": {"look": "jambavan", "at": [0, 0], "face": [0, 30]},
+				"angada": {"at": [-8.5, 0, 44.5], "face": [0, 0]},
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [0.4, -3.0], "face": [0, 30]},
+				"mainda": {"look": "runner", "tint": "f0d890", "at": [1.8, -2.6], "face": [0, 30]},
+				"dvivida": {"look": "runner", "tint": "f0d890", "at": [2.9, -1.4], "face": [0, 30]},
+				"laghu": {"look": "runner", "at": [-3.0, -1.6], "face": [0, 30]},
+				"chapala": {"look": "chapala", "at": [-3.9, -0.8], "face": [0, 30]},
+				"hanuman": {"look": "hanuman", "at": [8.5, 1.2], "face": [8, 9], "clip": "Sit"}
+			},
+			"shots": [
+				{
+					"from": [-13.5, 4.4, 37.0],
+					"at": [-8.5, 3.2, 44.5],
+					"to": [-12.9, 4.0, 37.9],
+					"fov": 44,
+					"secs": 4.0,
+					"do": {"angada": {"go": [-8.2, 1.45, 44.5], "over": 0.01}}
+				},
+				{
+					"from": [6.4, 1.6, -3.2],
+					"at": ["hanuman", 0, 1.3, 0],
+					"fov": 40,
+					"secs": 1.8,
+					"do": {"hanuman": {"clip": "Idle", "face": [-8.5, 44.5]}}
+				},
+				{
+					"from": [3.5, 2.4, -5.5],
+					"at": [6, 3.5, 6],
+					"to": [3.0, 2.8, -6.0],
+					"till": [-8.5, 4.0, 44.5],
+					"fov": 50,
+					"secs": 2.6,
+					"do": {"hanuman": {"clip": "Leap_Fly", "go": [-9.1, 1.45, 43.7], "over": 2.5}},
+					"fx": [[0.1, "dust", [8.5, 0.1, 1.2], 2.0], [0.1, "sound:wind", 0.0, 1.0]]
+				},
+				{
+					"from": [-4.9, 5.0, 39.3],
+					"at": [-8.5, 4.2, 44.5],
+					"fov": 40,
+					"secs": 2.6,
+					"do": {"hanuman": {"clip": "Give", "face": "angada"}, "angada": {"face": "hanuman"}}
+				},
+				{
+					"from": [-4.5, 2.2, -4.0],
+					"at": [-8.5, 4.0, 44.5],
+					"till": [0, 1.4, 2.0],
+					"fov": 48,
+					"secs": 2.8,
+					"do": {
+						"hanuman": {"clip": "Leap_Fly", "go": [1.4, 0.02, 2.4], "over": 2.5, "face": [0, -4]},
+						"angada": {"clip": "Leap_Fly", "go": [0.2, 0.02, 2.4], "over": 2.5, "face": [0, -4]}
+					},
+					"fx": [[2.5, "dust", [0.8, 0.1, 2.4], 1.6], [2.5, "sound:slam", -6.0, 1.0]]
+				},
+				{
+					"from": [2.4, 1.5, -3.6],
+					"at": [1.0, 1.3, 2.4],
+					"to": [2.0, 1.5, -3.2],
+					"till": [1.0, 1.3, 2.4],
+					"fov": 40,
+					"secs": 4.4,
+					"do": {
+						"angada": {"clip": "Idle", "face": "hanuman"},
+						"hanuman": {"clip": "Walk", "steps": true, "then": "Sit", "go": [8.5, 0, 1.2], "over": 5.4, "face": [8.4, 1.2]}
+					}
+				},
+				{
+					"from": ["jambavan", 0.8, 1.7, 2.2],
+					"to": ["jambavan", 0.72, 1.7, 2.02],
+					"at": ["jambavan", 0, 1.66, 0],
+					"fov": 34,
+					"secs": 3.0,
+					"do": {"jambavan": {"face": "hanuman"}, "hanuman": {"clip": "Sit", "face": [8, 9]}}
+				},
+				{
+					"from": ["angada", 0.62, 1.68, -1.6],
+					"at": ["jambavan", 0, 1.64, 0],
+					"fov": 36,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "No, Angada."],
+					"secs": 3.0,
+					"do": {"jambavan": {"face": "angada"}, "angada": {"face": "jambavan"}}
+				},
+				{
+					"from": ["angada", -0.8, 1.5, 1.9],
+					"to": ["angada", -0.72, 1.5, 1.72],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I'd have got there."],
+					"secs": 3.0
+				},
+				{
+					"from": ["jambavan", -0.8, 1.7, 2.2],
+					"to": ["jambavan", -0.72, 1.7, 2.02],
+					"at": ["jambavan", 0, 1.66, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "I know you would. But look at them. Yesterday they sat down to die, because you sat down."],
+					"secs": 7.4,
+					"do": {"jambavan": {"clip": "Talk_1"}}
+				},
+				{
+					"from": [-1.2, 1.8, 5.4],
+					"at": [0.2, 1.1, -2.0],
+					"to": [-0.8, 1.8, 5.0],
+					"till": [0.2, 1.1, -2.0],
+					"fov": 44,
+					"says": ["Jambavan", "They'll get up if you get up. We can't send that away over the sea."],
+					"secs": 6.5,
+					"speaker": "jambavan",
+					"do": {
+						"jambavan": {"clip": "Idle"},
+						"angada": {"face": [0.5, -3]},
+						"nila": {"face": "angada"},
+						"mainda": {"face": "angada"},
+						"dvivida": {"face": "angada"},
+						"laghu": {"face": "angada"},
+						"chapala": {"face": "angada"}
+					}
+				},
+				{"from": ["angada", 0.8, 1.5, 1.8], "to": ["angada", 0.72, 1.5, 1.62], "at": ["angada", 0, 1.46, 0], "fov": 34, "secs": 4.0},
+				{
+					"from": ["angada", 0.8, 1.5, 1.7],
+					"to": ["angada", 0.72, 1.5, 1.52],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "Then who's going?"],
+					"secs": 3.2,
+					"do": {"angada": {"face": "jambavan"}}
+				},
+				{
+					"from": [-1.2, 1.8, -1.6],
+					"at": ["hanuman", 0, 0.8, 0],
+					"to": [0.2, 1.7, -1.2],
+					"fov": 34,
+					"secs": 4.6,
+					"do": {"jambavan": {"face": "hanuman", "clip": "Point"}, "angada": {"face": "hanuman"}}
+				}
+			],
+			"turn": 90,
+			"at": [28, 6],
+			"clear": [[28, 6, 5]]
+		},
+		{
+			"type": "scene",
+			"id": "remembers",
+			"title": "Hanuman Remembers",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "Go to Hanuman",
+			"area": [28, 6, 7],
+			"entry": [28, 6],
+			"after": "fetched",
+			"main": true,
+			"cast": {
+				"hanuman": {"look": "hanuman", "at": [0, 0], "face": [0, 9], "clip": "Sit"},
+				"jambavan": {"look": "jambavan", "at": [1.5, -1.0], "face": "hanuman"},
+				"angada": {"at": [6.0, -4.0], "face": "hanuman"},
+				"laghu": {"look": "runner", "at": [7.2, -3.4], "face": "hanuman"},
+				"chapala": {"look": "chapala", "at": [8.0, -4.2], "face": "hanuman"},
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [6.6, -5.4], "face": "hanuman"},
+				"mainda": {"look": "runner", "tint": "f0d890", "at": [8.8, -5.2], "face": "hanuman"}
+			},
+			"shots": [
+				{
+					"from": [4.4, 1.6, -3.4],
+					"at": [0.6, 0.9, 0.6],
+					"to": [4.0, 1.6, -3.0],
+					"till": [0.6, 0.9, 0.6],
+					"fov": 40,
+					"says": ["Jambavan", "Why are you sitting over here, and not saying anything?"],
+					"secs": 4.8,
+					"speaker": "jambavan"
+				},
+				{
+					"from": ["hanuman", -0.8, 0.9072000000000001, 1.9],
+					"to": ["hanuman", -0.72, 0.9072000000000001, 1.72],
+					"at": ["hanuman", 0, 0.8672000000000001, 0],
+					"fov": 34,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "You asked who can do it. I did not want to stand in the way of those who can."],
+					"secs": 7.8,
+					"do": {"hanuman": {"clip": "Sit_Talk"}}
+				},
+				{
+					"from": ["jambavan", 0.8, 1.7, 2.2],
+					"to": ["jambavan", 0.72, 1.7, 2.02],
+					"at": ["jambavan", 0, 1.66, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "How far out was that rock just now?"],
+					"secs": 4.1
+				},
+				{
+					"from": ["hanuman", 0.8, 0.9072000000000001, 1.8],
+					"to": ["hanuman", 0.72, 0.9072000000000001, 1.62],
+					"at": ["hanuman", 0, 0.8672000000000001, 0],
+					"fov": 34,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "I did not look. He could not get back."],
+					"secs": 4.5,
+					"do": {"hanuman": {"face": "jambavan", "turns": 2.0}}
+				},
+				{
+					"from": ["hanuman", 0.62, 1.0872000000000002, -1.5],
+					"at": ["jambavan", 0, 1.64, 0],
+					"fov": 36,
+					"speaker": "jambavan",
+					"says": [
+						"Jambavan",
+						"No. Hanuman, when you were a small child you saw the sun come up, and you thought it was a fruit. Do you remember what you did?"
+					],
+					"secs": 10.4,
+					"do": {"jambavan": {"clip": "Talk_1"}}
+				},
+				{
+					"from": ["hanuman", -0.8, 0.9072000000000001, 1.7],
+					"to": ["hanuman", -0.72, 0.9072000000000001, 1.52],
+					"at": ["hanuman", 0, 0.8672000000000001, 0],
+					"fov": 34,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "No."],
+					"secs": 3.0,
+					"do": {"hanuman": {"clip": "Sit_Hear"}}
+				},
+				{
+					"from": ["jambavan", -0.8, 1.7, 2.1],
+					"to": ["jambavan", -0.72, 1.7, 1.9200000000000002],
+					"at": ["jambavan", 0, 1.66, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": [
+						"Jambavan",
+						"You jumped. You nearly got it, too. You're the son of the Wind, Hanuman, and nobody has ever been as strong as you."
+					],
+					"secs": 9.1
+				},
+				{
+					"from": ["hanuman", 0.8, 0.9072000000000001, 1.6],
+					"to": ["hanuman", 0.72, 0.9072000000000001, 1.4200000000000002],
+					"at": ["hanuman", 0, 0.8672000000000001, 0],
+					"fov": 34,
+					"secs": 3.4,
+					"do": {"hanuman": {"eyes": ["jambavan", 0, 1.7, 0]}}
+				},
+				{
+					"from": [-2.8, 1.2, 2.8],
+					"at": [0.7, 1.0, -0.3],
+					"to": [-2.4, 1.2, 2.6],
+					"till": [0.7, 1.0, -0.3],
+					"fov": 38,
+					"says": [
+						"Jambavan",
+						"You were too small to know it, and you gave the holy men no peace. So they made you forget it, until somebody would need it, and remind you."
+					],
+					"secs": 11.1,
+					"speaker": "jambavan",
+					"do": {"jambavan": {"clip": "Idle"}}
+				},
+				{
+					"from": ["hanuman", -0.8, 0.9072000000000001, 1.6],
+					"to": ["hanuman", -0.72, 0.9072000000000001, 1.4200000000000002],
+					"at": ["hanuman", 0, 0.8672000000000001, 0],
+					"fov": 34,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "Why did nobody tell me before?"],
+					"secs": 3.5,
+					"do": {"hanuman": {"clip": "Sit_Low"}}
+				},
+				{
+					"from": ["jambavan", 0.8, 1.7, 2.0],
+					"to": ["jambavan", 0.72, 1.7, 1.82],
+					"at": ["jambavan", 0, 1.66, 0],
+					"fov": 34,
+					"speaker": "jambavan",
+					"says": [
+						"Jambavan",
+						"Because it wasn't needed before. Now it is. There's a woman over there who's waiting, and there's nobody else in the whole world who can do this."
+					],
+					"secs": 10.4
+				},
+				{
+					"from": ["hanuman", -0.62, 1.0872000000000002, -1.5],
+					"at": ["jambavan", 0, 1.64, 0],
+					"fov": 36,
+					"speaker": "jambavan",
+					"says": ["Jambavan", "Stand up, my friend."],
+					"secs": 3.6
+				},
+				{
+					"from": [2.6, 0.8, 4.4],
+					"at": [0, 1.0, 0],
+					"to": [2.6, 0.7, 5.0],
+					"till": [0, 1.6, 0],
+					"fov": 42,
+					"secs": 3.0,
+					"do": {
+						"hanuman": {"clip": "Sit_Up", "face": [0, 9], "eyes": null},
+						"jambavan": {"go": [3.4, 0, -2.6], "steps": true, "clip": "Walk", "then": "Idle", "over": 2.6, "wait": 0.3, "face": "hanuman"}
+					},
+					"cues": [[1.3, "hanuman", {"clip": "Idle"}]]
+				},
+				{
+					"from": [3.4, 0.7, 7.0],
+					"at": [0, 1.7, 0],
+					"to": [5.4, 0.8, 16.0],
+					"till": [0, 8.0, 0],
+					"fov": 50,
+					"secs": 6.5,
+					"do": {"hanuman": {"grow": 7.0}},
+					"fx": [
+						[0.2, "sound:wind", 2.0, 0.6],
+						[0.4, "quake", 0.4],
+						[1.0, "splash", [0, 0, 7], 3.0],
+						[2.2, "splash", [-4, 0, 9], 4.0],
+						[2.4, "sound:conch", -4.0, 0.7],
+						[3.4, "splash", [5, 0, 10], 4.0],
+						[4.0, "quake", 0.5]
+					]
+				},
+				{
+					"from": [6.6, 1.0, -9.5],
+					"at": [4.0, 3.0, 0],
+					"to": [7.2, 0.9, -11.0],
+					"till": [2.4, 6.0, 0],
+					"fov": 58,
+					"secs": 4.6,
+					"do": {
+						"angada": {"eyes": [0, 11, 0]},
+						"laghu": {"eyes": [0, 11, 0]},
+						"chapala": {"eyes": [0, 11, 0]},
+						"nila": {"eyes": [0, 11, 0]},
+						"mainda": {"eyes": [0, 11, 0]},
+						"jambavan": {"eyes": [0, 11, 0]}
+					}
+				},
+				{
+					"from": [5.5, 7.0, 17.0],
+					"at": [0, 10.6, 0],
+					"to": [4.4, 7.6, 15.0],
+					"fov": 34,
+					"says": ["Hanuman", "I will go to her. And I will come back."],
+					"secs": 6.0,
+					"speaker": "hanuman",
+					"do": {"hanuman": {"clip": "Idle_1"}}
+				}
+			],
+			"turn": 90,
+			"at": [28, -2],
+			"clear": [[28, 6, 5]]
+		},
+		{
+			"type": "solve",
+			"id": "off",
+			"title": "Off the Mountain",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "Bring the hermit and the child down to the ledge",
+			"area": [10.0, 107.0, 9],
+			"entry": [-12, 95],
+			"after": "remembers",
+			"main": true,
+			"done": {"title": "Safe", "lore": "Chapala and Laghu take them on down."},
+			"intro": "Mahendra cracks under Hanuman's feet, and somebody still lives up there.",
+			"clear": [[-14, 95, 6]]
+		},
+		{
+			"type": "scene",
+			"id": "farewell",
+			"title": "The Summit",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "Climb to Hanuman on the summit",
+			"area": [14, 167, 6.5],
+			"entry": [14, 167],
+			"after": "off",
+			"main": true,
+			"cast": {"hanuman": {"look": "hanuman", "at": [0, 2.0], "face": "angada", "size": 5.0}, "angada": {"at": [-0.6, -5.2], "face": "hanuman"}},
+			"shots": [
+				{
+					"from": [-3.6, 0.7, -9.5],
+					"at": [0, 4.4, 2],
+					"to": [-3.0, 0.6, -8.8],
+					"fov": 58,
+					"secs": 4.4,
+					"do": {"angada": {"eyes": [0, 8, 2]}},
+					"fx": [[0.6, "quake", 0.4], [0.7, "dust", [3, 0.1, 1], 2.0]]
+				},
+				{
+					"from": ["hanuman", 0.75, 1.35, 2.4],
+					"at": ["hanuman", 0, 1.58, 0],
+					"fov": 36,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "Is everybody off the mountain?"],
+					"secs": 4.4,
+					"do": {"hanuman": {"clip": "Kneel_Down"}},
+					"cues": [[1.4, "hanuman", {"clip": "Kneel"}]]
+				},
+				{
+					"from": ["angada", 0.8, 1.5, 2.2],
+					"to": ["angada", 0.72, 1.5, 2.02],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "Everybody."],
+					"secs": 3.0,
+					"do": {"angada": {"eyes": [0, 5, 2]}}
+				},
+				{
+					"from": ["hanuman", -0.75, 1.35, 2.4],
+					"at": ["hanuman", 0, 1.58, 0],
+					"fov": 36,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "Thank you. I would not like to begin by hurting someone."],
+					"secs": 5.4
+				},
+				{"from": ["angada", 0.5, 1.7, -1.4], "at": ["hanuman", 0, 1.1, 0.2], "to": ["angada", 0.4, 1.8, -1.2], "fov": 44, "secs": 3.8},
+				{
+					"from": ["angada", -0.8, 1.5, 2.0],
+					"to": ["angada", -0.72, 1.5, 1.82],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "On that field, when he gave it to you, I thought it should have been me."],
+					"secs": 6.0,
+					"do": {"angada": {"clip": "Talk_1"}}
+				},
+				{
+					"from": ["hanuman", 0.75, 1.35, 2.4],
+					"at": ["hanuman", 0, 1.58, 0],
+					"fov": 36,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "I know."],
+					"secs": 3.4
+				},
+				{
+					"from": ["angada", 0.8, 1.5, 1.9],
+					"to": ["angada", 0.72, 1.5, 1.72],
+					"at": ["angada", 0, 1.46, 0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I don't think so any more. What do we do until you're back?"],
+					"secs": 5.6,
+					"do": {"angada": {"clip": "Idle"}}
+				},
+				{
+					"from": [-6.4, 2.2, -6.6],
+					"at": [-0.2, 3.0, 0],
+					"to": [-6.0, 2.2, -6.2],
+					"fov": 50,
+					"says": ["Hanuman", "What you did for the old man just now. Keep them safe. It is harder than flying."],
+					"secs": 7.0,
+					"speaker": "hanuman"
+				},
+				{
+					"from": [-3.2, 1.0, -10.5],
+					"at": [0, 5.0, 2],
+					"to": [-3.0, 0.9, -11.5],
+					"fov": 56,
+					"secs": 4.0,
+					"do": {"hanuman": {"clip": "Kneel_Up", "face": [0, 30], "turns": 1.6}},
+					"cues": [[1.6, "hanuman", {"clip": "Idle"}]]
+				},
+				{
+					"from": ["hanuman", 1.5, 1.2, 2.6],
+					"at": ["hanuman", 0, 1.5, 0],
+					"to": ["hanuman", 1.3, 1.25, 2.4],
+					"fov": 38,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "I will fly as an arrow flies from Rama's bow."],
+					"secs": 6.0,
+					"do": {"hanuman": {"clip": "Talk_3"}}
+				}
+			],
+			"turn": 90,
+			"at": [14, 167],
+			"clear": [[14, 167, 8]]
+		},
+		{
+			"type": "solve",
+			"id": "leap",
+			"title": "The Leap",
+			"kicker": "CHAPTER SEVEN",
+			"goal": "Leap over the sea",
+			"area": [14, 167, 8],
+			"entry": [14, 165],
+			"after": "farewell",
+			"main": true,
+			"player": "hanuman",
+			"intro": "A hundred leagues of sea. He thinks of Rama.",
 			"clear": [[14, 167, 8]]
 		}
 	],
+	"lamps": [
+		{"id": "camp", "name": "The End of the Road", "at": [7, -5], "wake": [9.0, -4.8]},
+		{"id": "ledge", "name": "Sampati's Ledge", "at": [-10, 92], "wake": [-12.0, 92.2]},
+		{"id": "summit", "name": "Below the Summit", "at": [23.5, 157.5], "wake": [21.5, 157.7]}
+	],
+	"buildings": [["hut", 4.8, 114.6, 2.6, 0.8]],
 	"palms": [
 		[33.5, -2.2],
 		[19.6, 177.6],
@@ -71,15 +1836,15 @@
 		[36.0, 8.5],
 		[2.0, 165.7],
 		[23.3, -0.7],
+		[36.2, 24.8],
+		[23.2, 31.9],
 		[17.4, -9.6],
 		[16.8, 32.7],
 		[2.0, 169.8],
 		[11.2, 177.2],
 		[20.9, 7.1],
 		[27.0, 155.0],
-		[26.5, -3.5],
-		[31.9, 27.9],
-		[-23.4, 97.6]
+		[26.5, -3.5]
 	],
 	"animals": [
 		{"kind": "macaque", "at": [-1.2, 21.4]},
@@ -94,6 +1859,10 @@
 		{"kind": "kite", "at": [14, 167], "up": -1}
 	],
 	"camps": [],
+	"hazards": [
+		{"kind": "rocks", "when": ["done:remembers", "!done:off"], "area": [10.0, 107.0, 13], "every": 3.4, "r": 1.6, "dmg": 9},
+		{"kind": "rocks", "when": ["done:off", "!done:farewell"], "area": [21, 136, 14], "every": 2.4, "r": 1.7, "dmg": 9}
+	],
 	"places": [{"id": "start", "name": "The start", "what": "The month is over, and Sita is not found. Here the land ends."}],
 	"mounts": [
 		{"at": [-8, 98], "wide": 46, "high": 25, "flat": 15, "step": 6.2, "to": [8, 100], "rough": 0.7},
@@ -125,10 +1894,10 @@
 			"way": [
 				[-14, 95, 21, 6],
 				[-4, 101, 23.5, 3.6],
-				[30, 115, 23.5, 3.6],
-				[37, 119, 25, 4],
-				[36, 129, 30, 3.2],
-				[24, 137, 36, 3.2],
+				[24, 113, 23.5, 3.6],
+				[29, 118, 25.5, 4],
+				[28.5, 128, 31, 3.2],
+				[21, 136, 36, 3.2],
 				[12, 143, 42, 3.2],
 				[17, 151, 48, 3.2],
 				[24, 158, 54, 3.4],
@@ -136,7 +1905,7 @@
 			],
 			"bank": 1.8
 		},
-		{"way": [[13.0, 108.0, 23.5, 4.5], [10.0, 114.0, 23.8, 5]], "bank": 2.5}
+		{"way": [[10.0, 107.0, 23.5, 4.5], [7.0, 113.0, 23.8, 5]], "bank": 2.5}
 	],
 	"extras": [
 		{
@@ -170,28 +1939,164 @@
 			"id": "hermitage",
 			"at": [0, 0],
 			"clefts": [
-				{"at": [2.94, 103.86], "yaw": 67.62, "wide": 5.4, "half": 6.5, "floor": 13},
-				{"at": [22.35, 111.85], "yaw": 67.62, "wide": 3.8000000000000003, "half": 6.5, "floor": 15}
+				{"at": [1.51, 103.36], "yaw": 66.8, "wide": 5.4, "half": 6.5, "floor": 13},
+				{"at": [16.68, 109.86], "yaw": 66.8, "wide": 3.8000000000000003, "half": 6.5, "floor": 15}
 			],
 			"slabs": [
 				{
 					"id": "fourth",
 					"kind": "slide",
-					"at": [22.35, 111.85],
-					"yaw": -112.38,
+					"at": [16.68, 109.86],
+					"yaw": -113.2,
 					"long": 7.6,
 					"wide": 2.8,
 					"thick": 0.6,
 					"level": 23.62,
-					"way": 21.0
+					"way": 16.5
 				}
 			]
+		},
+		{"do": "undertow", "id": "sea", "at": [0, 0], "until": ["done:farewell"]},
+		{
+			"do": "bird_on_ledge",
+			"id": "bird",
+			"at": [-14, 95],
+			"yaw": 170,
+			"until": ["done:brother"],
+			"who": "sampati",
+			"look": "vulture",
+			"size": 1.5
+		},
+		{
+			"do": "bearer",
+			"id": "sampati",
+			"at": [-14, 96],
+			"when": ["done:brother"],
+			"why": "He carries Sampati",
+			"opens": ["down"],
+			"folk": [
+				{
+					"id": "sampati",
+					"look": "vulture",
+					"tint": "9a8f88",
+					"name": "Sampati",
+					"size": 1.0,
+					"at": [-14, 96],
+					"yaw": 180,
+					"to": [22, 17],
+					"near": 2.6,
+					"sits": "still:grow",
+					"lift": "Take Sampati in your arms",
+					"whom": "Sampati",
+					"says": "Slowly, boy. I've fallen off one sky already.",
+					"there": "Salt. I can smell it. Set me down a moment."
+				}
+			]
+		},
+		{
+			"do": "feather",
+			"id": "feather",
+			"at": [-1.5, 121],
+			"when": ["done:brother"],
+			"carried": "sampati",
+			"name": "Sampati",
+			"says": "That's one of his. He used to drop them everywhere.",
+			"up": 0
+		},
+		{
+			"do": "breaking_stones",
+			"id": "stones",
+			"at": [40, 10],
+			"stones": [[40, 10, 2.2, 1.2], [46.5, 13.5, 2.0, 1.6], [53, 10, 1.9, 2.2], [59.5, 14, 1.8, 2.7], [66, 10.5, 1.8, 3.2], [72.5, 14.5, 2.4, 3.8]],
+			"back": [30, 9],
+			"when": ["done:leagues"],
+			"opens": ["surf"]
+		},
+		{
+			"do": "giant",
+			"id": "tall",
+			"at": [14, 168],
+			"yaw": 90,
+			"size": 5.0,
+			"who": "hanuman",
+			"when": ["done:remembers"],
+			"until": ["done:leap"],
+			"hides": ["farewell"],
+			"quakes": ["!done:farewell"]
+		},
+		{
+			"do": "bearer",
+			"id": "people",
+			"at": [10.0, 107.0],
+			"when": ["done:remembers"],
+			"why": "He has somebody in his arms",
+			"opens": ["off"],
+			"folk": [
+				{
+					"id": "child",
+					"look": "runner",
+					"who": "child",
+					"name": "The child",
+					"size": 1.0,
+					"heavy": false,
+					"at": [25.6, 114.6],
+					"yaw": 220,
+					"to": [-12.0, 95.5],
+					"near": 3.0,
+					"sits": "Sit",
+					"lift": "Lift the child",
+					"whom": "the child",
+					"says": "Is that big man angry with us?",
+					"there": "Grandfather is still up there!"
+				},
+				{
+					"id": "hermit",
+					"look": "runner",
+					"who": "hermit",
+					"name": "The hermit",
+					"heavy": true,
+					"at": [8.4, 111.0],
+					"yaw": 200,
+					"to": [-15.5, 96.0],
+					"near": 3.0,
+					"sits": "Sit",
+					"lift": "Lift the old man",
+					"says": "Take the child first. I'm old, I've seen mountains fall.",
+					"there": "Forty years I've sat on that mountain. I never saw it move."
+				}
+			]
+		},
+		{
+			"do": "great_leap",
+			"id": "flight",
+			"at": [14, 167],
+			"yaw": 90,
+			"who": "hanuman",
+			"when": ["done:farewell"],
+			"size": 5.0,
+			"opens": ["leap"],
+			"says": {
+				"sea": [],
+				"mainaka": [["Mainaka", "Rest on me for a while. Your father helped me once.", 6.0]],
+				"touched": [["Hanuman", "Thank you. I will rest when it is done.", 5.0]],
+				"surasa": [["", "", 2.6], ["Surasa", "Nobody gets past without going through my mouth.", 5.5]],
+				"small": [["Surasa", "Grow as you like, little one. I can always open wider.", 5.0]],
+				"through": [["Hanuman", "I have been in your mouth, Mother. May I go now?", 5.0], ["Surasa", "Go, go! And bring her home to him!", 5.0]],
+				"evening": []
+			}
 		}
 	],
 	"land": {"middle": [-6, 70], "half": [40, 118]},
 	"land_look": {"water": "sea", "level": -1.9, "bed": -7.0, "deep": [0.01, 0.055, 0.085], "shallow": [0.05, 0.2, 0.2], "side": "x", "sand": 0.35},
 	"country": {"hills": 1.0, "places": []},
 	"stacks": [[58, -14, 3.2, 4], [82, 34, 5, 8], [70, 44, 3.4, 5], [96, -10, 4, 6], [52, 40, 2.6, 2.2]],
+	"ending": {
+		"title": "HANUMAN'S LEAP",
+		"text": "In the evening light he sees a city of gold.",
+		"page": "Hanuman's Leap",
+		"kicker": "Hanuman's Leap",
+		"says": "In the evening light he sees a city of gold."
+	},
 	"meadows": [[12, 0, 9], [4, 30, 4], [25, 20, 6], [28, 6, 5], [-14, 95, 6], [14, 167, 8]],
 	"story": "rw_hanumans_leap"
 }
