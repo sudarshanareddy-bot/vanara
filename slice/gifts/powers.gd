@@ -245,7 +245,19 @@ func _plan(h: SliceHero) -> void:
 	aim.ok = true
 	why = ""
 	aim.prey = []
+	var by := _taken()
+	if by:
+		by.plan_power(self, h)
+		return
 	call("_plan_" + now(), h)
+
+
+## A mechanic of this level (slice/extras) may do a power in its own way: takes_power(id), then plan_, show_ and cast_power.
+func _taken() -> SliceExtra:
+	for x in lv.extras:
+		if x.has_method("takes_power") and x.takes_power(now()):
+			return x
+	return null
 
 
 func _cast(h: SliceHero) -> void:
@@ -257,7 +269,8 @@ func _cast(h: SliceHero) -> void:
 	SliceGodFx.sign_of(h, id, col(id))
 	SliceKeys.feel(id if SliceKeys.FEEL.has(id) else "wave")
 	var prey := aim.prey.duplicate()
-	var loud: bool = call("_cast_" + id, h)
+	var by := _taken()
+	var loud: bool = by.cast_power(self, h) if by else call("_cast_" + id, h)
 	for d in prey: # a boss who has something of his own to say about it
 		if is_instance_valid(d) and not d.dead and d.has_method("on_gift"):
 			var to: Vector3 = (d.position - h.position) * Vector3(1, 0, 1)
@@ -309,7 +322,11 @@ func tick(dt: float) -> void:
 		_plan(h)
 		aim.reach(REACH[now()])
 		aim.lines([])
-		call("_show_" + now(), h)
+		var by := _taken()
+		if by:
+			by.show_power(self, h)
+		else:
+			call("_show_" + now(), h)
 		aim.touch(aim.prey, Color(1.0, 0.62, 0.12))
 		aim.show_pointer()
 

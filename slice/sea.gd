@@ -12,7 +12,9 @@ const HALF := 2.7
 
 var lv: SliceLevel
 var t := 0.0
+var half := HALF ## half as wide as it opens
 var lane := {} ## {at, ahead, side, from, to, age, stay}
+var shut_from_end := false
 var _off := PackedFloat32Array()
 var _mats: Array[ShaderMaterial] = []
 var _banks: MeshInstance3D
@@ -207,7 +209,10 @@ func lift(x: float, z: float) -> float:
 
 # ------------------------------------------------------------------ it opens
 ## It draws back to both sides of the line from `at` on, for so many metres and seconds.
-func part(at: Vector3, ahead: Vector3, reach: float, stay: float) -> void:
+## `wide`: half the width. It shuts from `at` on; with shut_from_end = true from its far end back to him.
+func part(at: Vector3, ahead: Vector3, reach: float, stay: float, wide := HALF) -> void:
+	half = wide
+	shut_from_end = false
 	lane = {"at": Vector2(at.x, at.z), "ahead": Vector2(ahead.x, ahead.z).normalized(), "from": 0.0, "to": reach, "age": 0.0, "stay": stay}
 
 
@@ -216,7 +221,7 @@ func gap(m: float) -> float:
 	if lane.is_empty():
 		return 0.0
 	var on := maxf(m, 0.0)
-	return HALF * smoothstep(0.0, 0.5, lane.age - on / 26.0) * (1.0 - smoothstep(0.0, 0.9, lane.age - lane.stay - on / 9.0)) * smoothstep(-1.6, 0.0, m) * (1.0 - smoothstep(lane.to - 2.4, lane.to, m))
+	return half * smoothstep(0.0, 0.5, lane.age - on / 26.0) * (1.0 - smoothstep(0.0, 0.9, lane.age - lane.stay - (lane.to - on if shut_from_end else on) / 9.0)) * smoothstep(-1.6, 0.0, m) * (1.0 - smoothstep(lane.to - 2.4, lane.to, m))
 
 
 ## Does he stand on the bed of the sea here, between the two banks?
@@ -247,4 +252,6 @@ func _process(dt: float) -> void:
 		q.set_shader_parameter("t", t)
 		q.set_shader_parameter("lane", where)
 		q.set_shader_parameter("lane_m", m)
+		q.set_shader_parameter("lane_half", half)
+		q.set_shader_parameter("lane_back", 1.0 if shut_from_end else 0.0)
 	_mats[1].set_shader_parameter("water", SliceCountry.WATER)
