@@ -12,20 +12,21 @@ OFF = ["camp:boss"]
 
 
 # the hunt: a round under the crowns, and trees over every place where the runner stops for breath
-HUNT = [["k_peepal", 1.5, 21, 9], ["k_mango", 17, 24, 9], ["k_mango", 18, 32, 9], ["k_banyan", 26, 25, 9.5], ["k_mango", 28, 35, 9], ["k_peepal", 39.5, 36, 9.5],
-        ["k_mango", 36, 44, 9], ["k_mango", 27, 46, 9], ["k_mango", 21, 39, 8.5], ["k_peepal", 17, 48, 9], ["k_mango", 9, 44, 9], ["k_mango", 8, 35, 8.5], ["k_banyan", 4, 28, 9]]
+HUNT = [["k_peepal", -1, 22.5, 9], ["k_mango", 17, 24, 9], ["k_mango", 18, 32, 9], ["k_banyan", 26, 25, 9.5], ["k_mango", 28, 35, 9], ["k_peepal", 39.5, 36, 9.5],
+        ["k_mango", 36, 44, 9], ["k_mango", 27, 46, 9], ["k_mango", 21, 39, 8.5], ["k_mango", 17, 48, 9], ["k_mango", 9, 44, 9], ["k_mango", 8, 35, 8.5], ["k_banyan", 4, 28, 9]]
 ROUND = [[9, 21], [15.5, 30.2], [25, 31], [36.2, 41.2], [26.2, 44], [10.6, 42], [4.5, 33]]
 OUT = [["k_banyan", 60.5, 99.5, 17], ["k_peepal", 51, 96, 8.5]] # out of the gorge again, for whoever fell off the bones
 trees = []
-fell = [["k_mango", 27, 56, 8.5], ["k_mango", 43, 58, 8.5], ["k_mango", 30, 66, 8], ["k_peepal", 39, 68, 10], ["k_mango", 24, 63, 8]]
-trees += HUNT + [["k_mango", 18, 57, 8.5], ["k_peepal", 47, 67, 9]]
-trees += away(tree_road(MID[:3]), [(84, 131), (74, 131), (94, 131), (84, 122), (76, 122), (92, 122)], 9)
+# none of them between the camera (south-west, above) and the path: tools/check.sh sight:rw_forbidden_hill
+fell = [["k_mango", 23, 57, 8.5], ["k_mango", 43, 58, 8.5], ["k_mango", 30, 66, 8], ["k_mango", 41.5, 66, 9], ["k_mango", 24, 63, 8]]
+trees += HUNT + [["k_peepal", 47, 67, 9]]
+trees += away(away(tree_road(MID[:3]), [(84, 131), (74, 131), (94, 131), (84, 122), (76, 122), (92, 122)], 9), [(73, 112)], 2) # the last one hid the scout at the end of the bones
 burn = []
 for i, (x, z, dx, dz, w) in enumerate(along(MID[2:], 8.0)):
-    s = 2.6 if i % 2 else -2.6
+    s = -3.2 # all on the far side of the pass: on the near side they hid him and the scouts from the camera
     burn.append(["k_mango", round(x - dz * s, 1), round(z + dx * s, 1), 8.0])
 burn = [b for b in burn if b[2] < 178 or abs(b[1] - 46) > 22]
-court = [["k_banyan", 46, 229, 9.5]] + [["k_mango", round(46 + 11.5 * math.cos(a), 1), round(229 + 11.5 * math.sin(a), 1), 8.0] for a in [i * math.tau / 8 + math.tau / 16 for i in range(8)]]
+court = [["k_banyan", 46, 229, 9.5]] + [["k_mango", round(46 + 11.5 * math.cos(a), 1), round(229 + 11.5 * math.sin(a), 1), 8.0] for a in [i * math.tau / 8 + math.tau / 16 for i in (0, 1, 2, 3, 4, 4.5, 6, 7)]] # the sixth stands aside: it stood before the way in
 
 def spout(s, side):
     """A stone lion beside the pass, s metres up it."""
@@ -101,8 +102,8 @@ d = {
         {"type": "chase", "id": "torch", "title": "One of Those Who Burned the Grove", "goal": "Catch him from the trees", "area": [20, 32, 20], "after": "meet", "main": True, "kind": "scout", "at": [10, 19],
             "path": ROUND, "rests": [1, 3, 4, 5], "rest": 7.0, "pace": 4.7, "blows": 4, "says": ""},
         {"type": "fight", "id": "cutters", "title": "The Woodcutters", "goal": "Drive the woodcutters out", "area": [35, 61, 15], "after": "torch", "main": True, "guards": [
-            {"kind": "warrior", "at": [28.3, 54.4], "looks": [0, 90]}, {"kind": "scout", "at": [41.6, 56.2], "looks": [90, 180]}, {"kind": "warrior", "at": [35, 60], "lookout": True},
-            {"kind": "brute", "at": [30.6, 64.3], "strolls": False}, {"kind": "warrior", "at": [27, 66], "looks": [270, 200]}, {"kind": "scout", "at": [37.8, 66]}]},
+            {"kind": "warrior", "at": [20.8, 56], "looks": [0, 90]}, {"kind": "scout", "at": [41.6, 56.2], "looks": [90, 180]}, {"kind": "warrior", "at": [35, 60], "lookout": True},
+            {"kind": "brute", "at": [30.6, 64.3], "strolls": False}, {"kind": "warrior", "at": [21.5, 63], "looks": [270, 200]}, {"kind": "scout", "at": [40.6, 65]}]},
         {"type": "fight", "id": "axe_men", "title": "The Axe Men", "goal": "Fight off the axe men", "area": [38, 64, 24], "after": "cutters", "late": True, "awake": True, "main": True, "guards": [
             {"kind": "brute", "at": [49, 86]}, {"kind": "warrior", "at": [51, 88]}, {"kind": "archer", "at": [53, 90]}, {"kind": "warrior", "at": [48.5, 88.5]}, {"kind": "brute", "at": [52, 91]}]},
         {"type": "reach", "id": "crossing", "title": "The Bones", "goal": "Cross the gorge before the bones break", "area": [73, 117, 5], "after": "axe_men", "main": True, "guards": [
