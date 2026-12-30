@@ -68,7 +68,7 @@ d = {
     "extras": [
         {"do": "wind", "id": "wind"},
         {"do": "chasm", "id": "cuts", "cuts": [
-            {**across(BRIDGE, D0, 34), "wide": 10.2, "floor": -8, "end": -9, "back": True}, {**across(TIP, D1, 34), "wide": 11, "floor": -3, "end": -4, "back": True},
+            {**across(BRIDGE, D0, 34), "wide": 8.6, "floor": -8, "end": -9, "back": True}, {**across(TIP, D1, 34), "wide": 11, "floor": -3, "end": -4, "back": True},
             {**across(WHEEL, D2, 36), "wide": 11, "floor": 1, "end": 0, "back": True}, {**across(SLING, D3, 38), "wide": 11, "floor": 8, "end": 6, "back": True}]},
         {"do": "grove", "id": "snare_trees", "trees": snare, "axes": ["snarers"]},
         {"do": "wind_speaks", "id": "vayu", "at": [22, 44], "r": 9, "when": ["done:cages"], "gives": True, "step": 1, "opens": ["wind_given"], "lines":

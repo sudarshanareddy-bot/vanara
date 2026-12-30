@@ -93,7 +93,7 @@ func _march() -> void:
 	press("s_interact", false)
 	t._check("vayu" in lv.gifts.have, "he opens his hand and has the wind")
 	t._check(await until(func(): return done("wind_given"), 12.0), "Vayu has spoken")
-	await leap(Vector3(38.7, 0, 63.3), Vector3(16, 0, 23).normalized())
+	await leap(Vector3(39.1, 0, 63.9), Vector3(16, 0, 23).normalized())
 	t._check(h.position.z > 73.5 and h.position.y > lv.height_at(51, 81) - 1.5, "over the cut bridge with the wind (%s)" % h.position)
 	await hear("old_bear", bears.walkers[0].v.position + Vector3(-1.5, 0, 1.5))
 	await wait(2.0)
@@ -112,7 +112,7 @@ func _march() -> void:
 	var blows := 0
 	if "trace" in OS.get_cmdline_user_args():
 		await wait(0.5)
-		_drift()
+		pass
 	while bears.all_at() < 6 and blows < 9:
 		await blow(Vector3(80.2, 0, 154.6))
 		blows += 1
@@ -154,7 +154,3 @@ func _march() -> void:
 	t._check(await until(func(): return done("fires"), 70.0), "fires on the hills, and the end")
 
 
-func _drift() -> void:
-	for i in 24:
-		print("    DRIFT ", h.position, " ", h.act if "act" in h else "", " ", h.mover.state, " ", h.mover.vel, " ", h.cur_name if "cur_name" in h else "")
-		await t.get_tree().create_timer(0.1).timeout
