@@ -73,6 +73,7 @@ func _solid(x: float, z: float, hx: float, hz: float, y0: float, y1: float) -> O
 func begin() -> void:
 	yaw = deg_to_rad(d.yaw)
 	rotation.y = yaw
+	position.y += float(d.get("up", 0.0)) # on a gallery (extra twin_gallery)
 	call("_begin_" + d.kind)
 
 
@@ -118,6 +119,8 @@ func pressed() -> bool:
 
 func _tick_plate(dt: float) -> void:
 	var by_ := pressed()
+	if is_instance_valid(lv.gifts.twin) and stands_on(lv.gifts.twin.position):
+		lv.gifts.set("_twin_t", maxf(float(lv.gifts.get("_twin_t")), 9.0)) # he does not grow tired of waiting
 	if by_ and not _was:
 		lv.audio.play_at("click", position, 3.0, 0.55)
 		SliceBits.of(lv).wave(position + Vector3(0, 0.15, 0), 2.6, Color(2.2, 1.5, 0.6), 0.5, true)
@@ -381,7 +384,7 @@ func _begin_door() -> void:
 	for i in d.bars.size():
 		var b := Node3D.new()
 		add_child(b)
-		b.position = Vector3(0, 1.75 + i * 1.8, 0.35)
+		b.position = Vector3(0, 1.6 + i * _step(), 0.35)
 		m.box("bronze", Vector3(0, -0.17, 0), Vector3(w + 1.2, 0.34, 0.3))
 		for k in 7:
 			m.turned("gold", Vector3((w + 0.6) * (k / 6.0 - 0.5), -0.1, 0.16), [[0.13, 0], [0.16, 0.1], [0.13, 0.2]], 10)
@@ -417,6 +420,11 @@ func show_bar(i: int) -> void:
 	_look_bar = i
 
 
+## From one bar to the next.
+func _step() -> float:
+	return 3.9 / maxf(d.bars.size() - 1.0, 1.0)
+
+
 func free_() -> bool:
 	return d.bars.all(func(n): return lv.is_done(n))
 
@@ -436,7 +444,7 @@ func _tick_door(dt: float) -> void:
 		if open and b.off < 1.0 and (_look < 2.2 or i != _look_bar):
 			if b.off == 0.0:
 				lv.audio.play_at("slam", position, 2.0, 0.45)
-				SliceFx.burst(lv, out(Vector3(0, 1.75 + i * 1.8, 0.9)), "dust", Vector3.UP, 1.2)
+				SliceFx.burst(lv, out(Vector3(0, 1.6 + i * _step(), 0.9)), "dust", Vector3.UP, 1.2)
 			b.off = move_toward(b.off, 1.0, dt * 0.8)
 			b.n.position.x = (float(d.wide) + 1.3) * smoothstep(0.0, 1.0, b.off)
 	if on:

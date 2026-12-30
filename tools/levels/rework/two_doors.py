@@ -59,6 +59,29 @@ works("shrine", "as3", a(13, 3), held=["a3"])
 works("wheel", "aw2", a(13, 3.7), opens=["waiting"])
 L.step("solve", "waiting", "The Court of Waiting", 2, "Turn both wheels in the first court", area=list(A) + [16], entry=list(a(-6, -8)), clear=[list(A) + [15]],
        intro="Send the twin where somebody has to stay.", done=("The first bar is free", "He does not grow tired of waiting."))
+# ------------------------------------------------ the two galleries: one above, one below, hand over hand
+G = (-19, 54)  # its middle; one comes in at z 34 and out at z 74
+
+
+def place(u): return (G[0], G[1] - 20 + u)
+
+
+L.extra("twin_gallery", "gallery", G, yaw=90, gates=[
+    {"u": 21, "storey": 1, "held": ["pl1", "gw"], "vein": [[10, 4.35, 10, 7.0], [10, 7.0, 21, 7.0], [21, 7.0, 21, 11.5]]},
+    {"u": 21, "storey": 0, "held": ["pu1", "gw"], "vein": [[24.5, 8.3, 24.5, 11.0], [24.5, 11.0, 21.6, 11.0], [21.6, 11.0, 21.6, 4.4]]},
+    {"u": 29.5, "storey": 1, "held": ["pl2", "gw"], "vein": [[27, 4.35, 27, 7.0], [27, 7.0, 29.5, 7.0], [29.5, 7.0, 29.5, 11.5]]},
+    {"u": 36, "storey": 1, "held": ["gw"], "vein": [[33, 9.8, 36, 9.8]]}])
+works("plate", "pl1", place(10), yaw=90, up=4.2)
+works("plate", "pu1", place(24.5), yaw=90, up=8.2)
+works("plate", "pl2", place(27), yaw=90, up=4.2)
+works("wheel", "gw", place(33), yaw=90, up=8.2, opens=["galleries"])
+L.view("stage", G, (21, 3), yaw=-90, shows=26, tall=14, high=2.0, off=["climb"], why="The carved stone is polished smooth")
+L.d["limits"] = [{"at": list(G), "half": [21, 6], "yaw": 90, "off": ["climb"], "why": "The carved stone is polished smooth"}]
+L.d["keeps"] = [{"id": "galleries", "at": [r1(q) for q in place(33)]}]
+L.climb((0, 34, 1.2, 4), (-19, 33, 1.6, 4), trail=2.2)
+L.climb((-19, 75, 1.8, 4), (0, 78, 3.0, 4), trail=2.2)
+L.step("solve", "galleries", "The Galleries of the Twins", 2, "Pass through both galleries and turn the wheel at their end", area=[G[0], G[1], 21], entry=[-19, 33], clear=[[G[0] + 3, G[1], 8]],
+       intro="One above, one below. Neither gets through without the other.", done=("The second bar is free", "One opened the way, the other went. Then the other way round."))
 # ------------------------------------------------ the second: they change places
 works("wheel", "bt1", b(-16, 4), secs=3.0)
 works("shrine", "bs1", b(8, 8), held=["bt1"])
@@ -69,7 +92,7 @@ works("wheel", "bt2", b(17, -5), secs=3.4)
 works("shrine", "bs3", b(12, -4), held=["bu"])
 works("wheel", "bw2", b(12, -3.3), opens=["changing"])
 L.step("solve", "changing", "The Court of Changing", 3, "Turn both great wheels in the second court", area=list(B) + [16], entry=list(b(-4, -9)), clear=[list(B) + [15]],
-       intro="Some doors do not stay open long enough for one who runs. Be there already.", done=("The second bar is free", "There, and back again, in one breath."))
+       intro="Some doors do not stay open long enough for one who runs. Be there already.", done=("The third bar is free", "There, and back again, in one breath."))
 # ------------------------------------------------ the third: one blow, struck by two
 works("gong", "g1", c(-9, 7), **{"with": "g2"}, opens=["moment"])
 works("gong", "g2", c(5, 7), **{"with": "g1"}, opens=["moment"])
@@ -78,9 +101,9 @@ works("gong", "g3", c(-10.6, -4), **{"with": "g4"}, opens=["moment"])
 works("shrine", "cs", c(11, -1), held=["ct"])
 works("gong", "g4", c(11, -0.2), **{"with": "g3"}, opens=["moment"])
 L.step("solve", "moment", "The Court of One Moment", 3, "Let the gongs sound together", area=list(C) + [16], entry=list(c(0, -9)), clear=[list(C) + [15]],
-       intro="Now he strikes when you strike.", done=("The third bar is free", "Two strokes, and only one sound."))
+       intro="Now he strikes when you strike.", done=("The last bar is free", "Two strokes, and only one sound."))
 # ------------------------------------------------ the great door
-works("door", "great", (0, 129), yaw=180, bars=["waiting", "changing", "moment"], opens=["door"])
+works("door", "great", (0, 129), yaw=180, bars=["waiting", "galleries", "changing", "moment"], opens=["door"])
 L.fight("guards", "They Come Out of the Rocks", 4, "brute archer warrior archer brute", "Defeat the guards of the door", late=True, intro="They go for whoever is nearer. Let that be him, and come from behind.")
 L.step("solve", "door", "The Great Door", 4, "Open the great door together", area=[0, 125, 7], entry=[0, 118], intro="Two halves. One for each of you.")
 L.way.append((0, 121, 0))
@@ -101,6 +124,6 @@ L.extra("twin_grows", "grows", steps=[
     {"when": ["done:waiting"], "to": 2, "title": "Change places", "says": "Call him once more while he is there, and you stand where he stood."},
     {"when": ["done:changing"], "to": 3, "title": "One blow, struck by two", "says": "When you strike, he strikes. Wherever he is."}])
 L.card("chyavana", "The Old Man Made Young", "Later tradition", "Rigveda 1.116 and Mahabharata, Vana Parva", "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same.", "kishkindha", [0.5, 0.5, 0.6], when=["done:waiting"])
-L.d["buildings"] += [["lamp_tower", -9, 14, 0, 1.0], ["lamp_tower", 9, 14, 0, 1.0], ["lion_seated", -5.5, 32, 3.14, 1.0], ["lion_seated", 5.5, 32, 3.14, 1.0], ["pillar_yali", -7, 100, 0, 1.0], ["pillar_yali", 7, 100, 0, 1.0], ["mandapa", -14, 24, 1.57, 0.9]]
+L.d["buildings"] += [["lamp_tower", -9, 14, 0, 1.0], ["lamp_tower", 9, 14, 0, 1.0], ["lion_seated", -5.5, 32, 3.14, 1.0], ["lion_seated", 5.5, 32, 3.14, 1.0], ["pillar_yali", -7, 100, 0, 1.0], ["pillar_yali", 7, 100, 0, 1.0], ["mandapa", 14, 22, -1.57, 0.9]]
 L.ending("The Door Made for Two", "It opens as lightly as a leaf, when two people push.")
 L.done()

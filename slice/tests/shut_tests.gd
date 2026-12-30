@@ -73,7 +73,7 @@ func _way(gates: Array) -> void:
 func _floating(t) -> void:
 	var up: Array = lv.pieces.list.filter(func(p): return p.d.get("up", 0.0) > 0.0 and p.has("box")).map(func(p): return p.box) if lv.pieces else []
 	var n := 0
-	var inner: Array = lv.extras.filter(func(x): return "held" in x).map(func(x): return x.held)
+	var inner: Array = lv.extras.filter(func(x): return "held" in x and x.held is Array).map(func(x): return x.held)
 	for b: SliceWorld.Box in w.boxes:
 		if inner.any(func(l): return b in l):
 			continue

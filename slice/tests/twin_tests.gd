@@ -150,7 +150,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		for id in ["t_closed", "watch", "altar"]:
 			await _do(_m(id))
 		t._check("ashvins" in lv.gifts.have, "the altar lends him the twin")
-	for c in [["1", "waiting", _first], ["2", "changing", _second], ["3", "moment", _third], ["4", "guards", _last]]:
+	for c in [["1", "waiting", _first], ["g", "galleries", _galleries], ["2", "changing", _second], ["3", "moment", _third], ["4", "guards", _last]]:
 		if court == c[0]:
 			await _ahead(c[1])
 			await _put(_m(c[1])._at(_m(c[1]).d.entry) if c[0] != "4" else Vector3(0, 0, 100))
@@ -184,6 +184,46 @@ func _first() -> void:
 	t._check(_x("aw2").on and _m("waiting").done, "the second wheel is turned: the first court is done")
 	await t._frames(30)
 	t._check(lv.gifts.grown("ashvins") == 2, "the twin has learned to change places")
+
+
+## Along the galleries: over the fallen drums he jumps.
+func _along(x: SliceExtra, u: float, storey: int) -> void:
+	for i in 500:
+		var now: float = 20.0 - (h.position - x.position).rotated(Vector3.UP, -x.yaw).x
+		if absf(now - u) < 0.35 and absf(h.position.y - x.position.y - [4.2, 8.2][storey]) < 0.6:
+			break
+		_steer(x.out(x.at_(u, 0)))
+		if h.mover.state == "ground" and now > 13.2 and now < 18.6 and absf(u - now) > 1.0 and (storey == 1 or now < 16.2 or u < now):
+			await _press("s_jump", 14)
+		await t._frames(2)
+	_stop()
+	await t._frames(10)
+	t._check(absf(20.0 - (h.position - x.position).rotated(Vector3.UP, -x.yaw).x - u) < 1.2, "he comes to %.0f m on storey %d (is at %s)" % [u, storey, h.position - x.position])
+
+
+func _galleries() -> void:
+	var g := _x("gallery")
+	await _line(g.out(g.at_(-1.0)), 0.6)
+	for i in 200:
+		if h.position.y > g.position.y + 4.0:
+			break
+		_steer(g.out(g.at_(8.0)))
+		await t._frames(2)
+	_stop()
+	t._check(h.position.y > g.position.y + 4.0, "up the stair")
+	t._check(lv.views.now.get("look") == "stage", "the picture turns to the side")
+	await _send(_x("pl1").position)
+	await t._frames(40)
+	await _along(g, 24.5, 1)
+	await _change()
+	t._check(_x("pu1").on, "the twin stands above, Angada below")
+	await _along(g, 27.0, 0)
+	await _change()
+	t._check(_x("pl2").on, "and changed again")
+	await _along(g, 32.3, 1)
+	await _press("s_interact")
+	await t._frames(5)
+	t._check(_x("gw").on and _m("galleries").done, "the wheel at the end is turned")
 
 
 func _second() -> void:
