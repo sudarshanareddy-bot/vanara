@@ -1,0 +1,36 @@
+# Making a boss
+Rule: each boss asks ONE question that no other boss asks, and a power chapter's boss is the last test of that power, fully grown. Only Vikata slams.
+
+## The parts
+| What | Where |
+|---|---|
+| Numbers of every boss (never edit slice/boss/*.json by hand) | `tools/levels/bosses.py`, then `python3 tools/levels/bosses.py` |
+| Choosing moves, swings, parry, openings, stages, falls | `slice/boss/boss.gd` |
+| Volley, hurl, quake, lanes, copies, pull, summon, guard, looks | `slice/boss/lord.gd` (heading lists them) |
+| Moves with a question: uproot, seize, ride, gallop, stance, spikes, unseen, hew, yields | `slice/boss/arts.gd` (heading lists them), `script="arts"` |
+| Giants that are climbed | `slice/boss/giant.gd` (Kumbhakarna), `beast.gd` (Makara) |
+| Marks on the ground | `slice/boss/mark.gd`: `_mark("ring" / "fan" / "lane", at, yaw, {"far", "arc", "wide"})` |
+
+## A boss of your own
+1. In `bosses.py`: `boss(id, name, intro, hp, [stage(...)], {moves}, look=..., script="arts")`.
+2. A power of his own: `slice/boss/<name>.gd`, `extends SliceArts`, `script="<name>"`. One new move = one line of numbers `{"kind": "x", "near", "far", "every", ...}`, `func _go_x()` starts it and sets a state, `func _on_<state>(dt, to, dist)` runs each frame. End it with `_over()` (no opening) or `open_up(secs, why)` (opening).
+3. In the level: `"boss": {"file": id, ...}`; `"own": {...}` there changes numbers for that level only.
+
+## What a level or a power may call on him (arts.gd)
+- `give_way(secs, words)`: the ground swallows him to the thigh, he stands open.
+- `caught(secs, words)`: something holds him (roots, chains), he stands open.
+- `seen(secs)`: light fell on him while he was unseen.
+- A giant (giant.gd): signals `foot_comes(at, secs)` and `foot_fell(at)`; `sink_in("knee" or "chest", secs)` and `hold_arm(secs)`: his hand comes down, it can be struck and climbed. Signal `knelt`: he is beaten.
+- `break_guard()`, `open_up(secs, why)`, `stage`, `state`. Signals: `hero.parry.met(foe, clean)`, `gifts.used(id, at, dir, r)`.
+- By themselves he feels `gifts.used`: rain fills pits, fire lights bowls, lightning in a pool, sunlight on the unseen. A power of your own that makes rain, fire or light only has to emit it.
+
+## Rules every boss keeps
+- No blow warns less than 0.6 s (part=boss checks every file).
+- White flash = parry (swings only). Red flash and a mark on the ground = get out. Every blow of a swing parried = open 2.2 s.
+- After at most 3 moves comes one that leaves him open: give each stage a move with `open`.
+- There is a second, slower way to win if the player does not find the answer (a guard that heavy blows wear down), never a dead end.
+- Say the question once, in one toast (`_once(id, words)`), as something Angada sees, not as a manual.
+- Easy, Normal, Hard: `slice/difficulty.gd` does it, no numbers of your own.
+
+## Checking
+`tools/check.sh arts boss` (one art: `EXTRA=only=pits tools/check.sh arts`). Fairness: `--slice-boss scene=fair level=<id> skill=usual seeds=1-3 every=9999 quick` headless. Film: `--slice-boss level=<id> scene=moves only=<move> quick every=2`.
