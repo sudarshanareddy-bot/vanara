@@ -1,0 +1,20 @@
+{
+	"about": "Chapter 2, 'The garland', after the player's four steps: Angada gives it to Sugriva. As garland_1 leaves them, on the scene's own ground [x, z]: Vali [0, 0] facing +z, clip Wounded, without the garland, the arrow in his chest; Sugriva [-2.1, 1.9] on both knees facing Vali, clip Knees_Low; Rama [2.7, 2.6] and Lakshmana [3.8, 1.5] standing with their bows (armed), facing Vali; Angada [-0.05, 1.42] facing Vali, on his knees, thing:garland_held in both hands (clip Knees_Hold; standing: Hold).",
+	"at": [0, 0], "turn": 0,
+	"cast": {
+		"rock": {"look": "thing:leaning_rock", "at": [0, 0]},
+		"vali": {"look": "king", "at": [0, 0], "face": [0, 20], "size": 1.07, "clip": "Wounded"},
+		"loop": {"look": "thing:garland_held"}, "shaft": {"look": "thing:shaft"},
+		"rama": {"look": "prince", "at": [2.7, 2.6], "face": "vali", "bow": true},
+		"lakshmana": {"look": "prince", "at": [3.8, 1.5], "face": "vali", "bow": true},
+		"sugriva": {"look": "king", "at": [-2.1, 1.9], "face": [0, 2.0], "clip": "Knees_Low"},
+		"angada": {"look": "runner", "at": [-1.08, 1.95], "face": "sugriva", "clip": "Hold"}
+	},
+	"shots": [
+		{"secs": 6.4, "from": [-1.95, 1.25, 4.7], "to": [-1.85, 1.2, 4.4], "at": [-1.45, 1.15, 1.7], "fov": 40, "heads": ["angada", "sugriva"],
+			"do": {"loop": {"in_hands": ["angada", "both"], "within": 0.01}, "shaft": {"worn": ["vali", "DEF-spine.003", -0.07, 0.02, 0.17, -12, -14]}, "vali": {"eyes": "sugriva"}},
+			"cues": [[0.8, "angada", {"clip": "Give_Low_Out"}], [2.0, "sugriva", {"clip": "Knees_Take", "blend": 0.9}], [3.3, "loop", {"in_hands": ["sugriva", "both"], "within": 0.6}], [4.2, "angada", {"clip": "Give_Low_Back"}], [4.5, "sugriva", {"clip": "Knees_Hold", "blend": 0.8}]]},
+		{"secs": 4.6, "from": [-0.85, 1.35, 3.1], "to": [-0.9, 1.3, 2.95], "at": [-2.05, 1.12, 1.9], "fov": 32, "heads": ["sugriva"],
+			"do": {"angada": {"from": [-0.9, 0, 1.5], "face": "vali", "clip": "Bow_Head_Stay", "blend": 0}, "sugriva": {"clip": "Knees_Hold", "blend": 0}}}
+	]
+}
