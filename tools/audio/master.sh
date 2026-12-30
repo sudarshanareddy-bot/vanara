@@ -14,6 +14,8 @@ conch|1 Conch|-16|2
 bells|2 Temple bells|-18|4
 rest|3 Veena and flute at rest|-18|0
 battle|5 Battle|-13|3
+drums|9 Drums of battle (after Echoes of Battle Drums)|-14|3
+war|10 War (after War Epic)|-13|2
 angada|6 Angada's theme|-16|0
 foot|7 Nobody can lift his foot|-14|1
 rakshasas|8 Rakshasas - small, big, boss|-15|0

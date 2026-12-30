@@ -65,7 +65,7 @@ def angada():
 def foot():
     """Nobody can lift Angada's foot. Raga Nattai, the raga of courage that opens a concert. A slow, free veena; then with every
     16 beats one more rakshasa has failed and more joins in; the tabla takes over the pace, and all end together on a tihai."""
-    b = 60 / 80; o = 11.5; m = Mix(o + 64 * b + 9); drone(m, o + 64 * b + 5); at = lambda c, x=0: o + (c * 8 + x) * b
+    b = 60 / 80; o = 11.5; m = Mix(o + 80 * b + 9); drone(m, o + 80 * b + 5); at = lambda c, x=0: o + (c * 8 + x) * b
     for t, s in ((1.0, [(0, 1.7, 1), (5, .4, .7), (3, 1.7, 0), (0, 1.6, 0)]), (6.6, [(-5, .4, .7), (-1, .5, .75), (0, .8, 0), (4, .3, .7), (5, .4, 0), (3, .9, 0), (0, 1.6, .9)])):
         play(m, line(s), t, 1, SA, dark=.6, shake=1.3); play(m, line(s), t + .01, .6, SA / 2, dark=1)
     for t in (1.0, 6.4): m.add('great', nagada(1, 1.4, 6), t, .6)
@@ -77,29 +77,34 @@ def foot():
         play(m, line(hook, 0, b), at(c), 1 if c < 2 else 1.15, SA, dark=.5, shake=1.3); play(m, line(hook, 0, b), at(c) + .01, .7, SA / 2, dark=1)
     blow(m, line([(-1, .5, .7), (0, .5, 0), (-5, .5, .7), (-1, .5, .75), (0, 1, 0)], 5, b), at(2), .7); blow(m, line(hook, 0, b), at(3), .8)
     play(m, line(A, 0, b), at(4), 1.2); play(m, line(A, 0, b), at(4) + .01, .6, SA / 2); blow(m, line(A[5:], 8, b), at(4), .8)
-    play(m, line(tanam(B) + T3 + [(12, 1.2, 1), (0, 5, 0)], 0, b), at(6), 1.4, tail=4); play(m, line(B + T3 + [(0, 6, 1)], 0, b), at(6) + .01, .8, SA / 2, dark=.6, tail=4)
-    blow(m, line(B + T3, 0, b), at(6), 1.15)
-    for c in range(8):   # drums: war drums mark the ground, mridangam walks, tabla sets the pace
+    # the whole hall: theme again at full height, before the end
+    full = [n for n in A]; play(m, line(tanam(full), 0, b), at(6), 1.35); play(m, line(full, 0, b), at(6) + .01, .7, SA / 2, dark=.6); play(m, line(full, 0, b), at(6) + .012, .4, SA * 2, shake=.6); blow(m, line(full, 0, b), at(6), 1)
+    for x, d, s_, g in ((at(4), 3, 0, .6), (at(6), 3.4, 0, .9), (at(8), 3.4, 0, 1), (at(10), 5, 0, 1.1)): m.add('conch', horn(hz(s_, SA * 2), d, .95, .16, .5, .1, fall=.04), x, g, .55)
+    play(m, line(tanam(B) + T3 + [(12, 1.2, 1), (0, 5, 0)], 0, b), at(8), 1.4, tail=4); play(m, line(B + T3 + [(0, 6, 1)], 0, b), at(8) + .01, .8, SA / 2, dark=.6, tail=4)
+    blow(m, line(B + T3, 0, b), at(8), 1.15)
+    for c in range(10):   # drums: war drums mark the ground, mridangam walks, tabla sets the pace
         m.add('great', nagada(1.1, 1.35, 6), at(c), .6 + .06 * c); m.add('great', nagada(.8, 1.2, 5), at(c, 4 if c > 1 else 5), .55 + .06 * c)
-        if c >= 4: m.add('great', nagada(.75, 1.1, 4), at(c, 2.75), .8); m.add('great', nagada(.75, 1.1, 4), at(c, 6.75), .8)
+        if c >= 4:
+            for x in ((2.75, 6.75) if c < 6 else (.75, 1.5, 2.5, 3, 4.75, 5.5, 6.5, 7)):
+                if not (c == 9 and x > 4.9): m.add('great', nagada(.8, 1.1, 4), at(c, x), .8)
         for h in (0, 4):
             if c in (2, 3): bols(m, 'drum', 'Tham - nam - dhim - nam tham - nam Chap - dhim - nam nam', at(c, h), b / 4, .8)
             if c in (4, 5): bols(m, 'tabla', ('Dha - ti ti dha ge tin - Ta ke ti ti dha ge dhin -', 'Dha ti ti dha ge ti dhin - Ta ti ti dha ge ge+ge dhin na+ke'.replace('na', 'ta'))[h // 4], at(c, h), b / 4, .9)
-            if c in (6, 7) and not (c == 7 and h == 4): bols(m, 'tabla', ('Dha ti+ti dha+ge ti+ti Dhin ge+ti ta+ke ti+ti Dha ti+ti ta+ke dha+ti Dhin dha+ge ti+ti ta+ke', 'Ta+ti ti+dha ti+ti dha+ge Dhin ti+ti dha+ge tin+ta Dha+dha ti+ti dha+ge dhin+ta Dhin+ge ti+ti ta+ge ge+ge')[h // 4], at(c, h), b / 4, 1.05)
+            if c >= 6 and not (c == 9 and h == 4): bols(m, 'tabla', ('Dha ti+ti dha+ge ti+ti Dhin ge+ti ta+ke ti+ti Dha ti+ti ta+ke dha+ti Dhin dha+ge ti+ti ta+ke', 'Ta+ti ti+dha ti+ti dha+ge Dhin ti+ti dha+ge tin+ta Dha+dha ti+ti dha+ge dhin+ta Dhin+ge ti+ti ta+ge ge+ge')[h // 4], at(c, h), b / 4, 1.05)
             if c >= 2: m.add('ting', manjira(.5, closed=c >= 4), at(c, h), 1, .7)
         if c >= 2:
             for q, g in ((.5, 1), (1, .9), (1.5, .6 if c < 6 else .9)) + (((2, .6),) if c >= 6 else ()): m.add('voices', voices(SA * q, 8 * b + .8, 'm' if c < 4 else 'o' if c < 6 else 'a', 6, .8, .9, g * (.5 + .08 * c)), at(c) - .2)
-    bols(m, 'tabla', 'Dha+ti ti+ti Dhin+ta ke+ge', at(7, 4), b / 4, 1.05)
+    bols(m, 'tabla', 'Dha+ti ti+ti Dhin+ta ke+ge', at(9, 4), b / 4, 1.05)
     for r in range(3):
-        bols(m, 'tabla', 'Dha+ti Dha+ti Dha -', at(7, 5 + r), b / 4, 1.2)
-        for x, v in ((0, .7), (.25, .75), (.5, 1)): m.add('great', nagada(v, 1.15, 5), at(7, 5 + r + x))
-    m.add('great', nagada(1.3, 1.5, 8), at(8), 1.3); bols(m, 'tabla', 'Dha', at(8), 1, 1.3); m.add('ting', bell(SA, 7, 1), at(8), .5)
-    return finish(m.render({'veena': (-15, .32), 'flute': (-20, .5), 'great': (-19, .4), 'drum': (-23, .2), 'tabla': (-19.5, .16), 'ting': (-36, .7), 'voices': (-27, .8), 'tanpura': (-29, .4)}), f'{OUT}/foot.wav', drive=1.6, fade=5)
+        bols(m, 'tabla', 'Dha+ti Dha+ti Dha -', at(9, 5 + r), b / 4, 1.2)
+        for x, v in ((0, .7), (.25, .75), (.5, 1)): m.add('great', nagada(v, 1.15, 5), at(9, 5 + r + x))
+    m.add('great', nagada(1.3, 1.5, 8), at(10), 1.3); bols(m, 'tabla', 'Dha', at(10), 1, 1.3); m.add('ting', bell(SA, 7, 1), at(10), .5)
+    return finish(m.render({'veena': (-15, .32), 'flute': (-20, .5), 'great': (-19, .4), 'drum': (-23, .2), 'tabla': (-19.5, .16), 'ting': (-36, .7), 'voices': (-25, .8), 'conch': (-22, .8), 'tanpura': (-29, .4)}), f'{OUT}/foot.wav', drive=1.6, fade=5)
 
 def battle():
     """Battle. Raga Shanmukhapriya (0 2 3 6 7 8 10), 150 beats a minute, tabla in running sixteenths from the first instant.
-    1 attack | 2 flute rides over it | 3 question and answer, veena against tabla, faster and faster | 4 all together, tihai. Loops."""
-    q = 60 / 150 / 4; bars = 36; m = Mix(bars * 16 * q, True); at = lambda bar, st=0: (bar * 16 + st) * q
+    1 attack | 2 flute rides over it | 3 question and answer, veena against tabla, faster and faster | 4 a held breath: conch, one drum, a roll that swells | 5 all together, tihai. Loops."""
+    q = 60 / 150 / 4; bars = 40; m = Mix(bars * 16 * q, True); at = lambda bar, st=0: (bar * 16 + st) * q
     def run(bar, notes, st=0, v=.8, g=1.0, high=False, lowg=.55):
         n = [(i * q, q, s, v * (1.25 if i % 4 == 0 else .85)) for i, s in enumerate(notes) if s is not None]
         # a rest lets the string before it ring on
@@ -112,10 +117,10 @@ def battle():
     c1 = [7, _, 7, 8, 7, _, 10, 12, _, 10, 8, _, 7, 8, 7, 6]; c2 = [12, 12, 10, 12, 14, 12, 10, 8, 10, 10, 8, 10, 8, 7, 6, 3]
     c3 = [12, 14, 15, 14, 12, 14, 12, 10, 12, 10, 8, 10, 8, 7, 8, 6]; c4 = [0, 2, 3, 2, 3, 6, 7, 6, 7, 8, 10, 8, 10, 12, 14, 15]
     stop = {7: 8, 15: 8}     # bar: step from which everybody is silent and one veena run leaps back in
-    plan = {**dict(enumerate([a1, a2, a1, a3, a1, a2, a4, a3])), **{8 + i: x for i, x in enumerate([a1, a2, c1, a2, a1, c1, c2, a4])}, **{24 + i: x for i, x in enumerate([c1, c2, c1, c4, c3, c2, c3, c4, c2, a4])}}
+    plan = {**dict(enumerate([a1, a2, a1, a3, a1, a2, a4, a3])), **{8 + i: x for i, x in enumerate([a1, a2, c1, a2, a1, c1, c2, a4])}, **{28 + i: x for i, x in enumerate([c1, c2, c1, c4, c3, c2, c3, c4, c2, a4])}}
     for bar, n in plan.items():
         if bar in stop: run(bar, n[:stop[bar]]); run(bar, [_, _, _, _, 3, 6, 8, 10] if bar == 7 else [_, _, _, _, 8, 7, 3, 2], 8, 1, 1.1, True)
-        else: run(bar, n, v=.9, high=bar >= 24, lowg=.6)
+        else: run(bar, n, v=.9, high=bar >= 28, lowg=.6)
     # question and answer: whole bars, half bars, quarter bars
     ask = [(16, 0, a3), (18, 0, a4), (20, 0, a3[:8]), (21, 0, c2[:8]), (22, 0, c3[:4]), (22, 8, c3[4:8]), (23, 0, a4[:4]), (23, 8, [6, 7, 8, 10])]
     for bar, st, n in ask:
@@ -123,13 +128,13 @@ def battle():
     r16 = 'Dha+ti ti+ti Dha+ti ti+ta Dha+ge ti+ti ta+ke ti+ti Dhin+ti ti+ti dha+ge dha+ti Dha+ti dha+ge dhin+ta ke+ge'.split()
     for bar, st, n in ((17, 0, r16), (19, 0, r16[8:] + r16[:8]), (20, 8, r16[:8]), (21, 8, r16[8:]), (22, 4, r16[:4]), (22, 12, r16[4:8]), (23, 4, r16[8:12]), (23, 12, 'Dha+ti Dha+ti Dha+dha Dha+dha'.split())): bols(m, 'tabla', ' '.join(n), at(bar, st), q, 1.25)
     g1 = 'Dha ti ti dha ti ti Dha ge Ta ti ti dha ge dha dhin ta'; g2 = 'Dha ti dha ge Dhin ti ta ke Dha ti+ti dha ge Dhin ta ti+ti ta+ke'; g3 = 'Dha ti+ti dha ge dhin ti+ti Dha ge Dha ti+ti dha ti+ti Dhin ge+ge dha+ti ti+ta'
-    for bar in list(range(16)) + list(range(24, 34)):
-        end = stop.get(bar, 16); S4 = bar >= 24
+    for bar in list(range(16)) + list(range(28, 38)):
+        end = stop.get(bar, 16); S4 = bar >= 28
         bols(m, 'tabla', ' '.join((g3 if S4 or bar % 4 == 3 else (g1, g2)[bar % 2]).split()[:end]), at(bar), q, 1.1)
         for st, v in ((0, 1.1), (3, .7), (6, .85), (8, .95), (11, .7), (14, .85)):
             if st < end:
                 x = nagada(v, 1.05 if st else 1.25, 5); x = x * np.exp(-T(1.7)[:x.shape[1]] / .22); m.add('great', x, at(bar, st)); m.add('dhol', dhol(v), at(bar, st) + J(.003), 1, .4)
-        if bar % 4 == 3 or bar == 33:
+        if bar % 4 == 3 or bar == 37:
             for i in range(8): 
                 if 8 + i < end: m.add('great', nagada(.5 + .07 * i, .8, 3), at(bar, 8 + i))
         for st in (4, 12):
@@ -140,17 +145,25 @@ def battle():
           (12, 4, 1), (10, 2, 0), (8, 2, 0), (10, 4, .95), (8, 2, 0), (7, 2, 0), (6, 2, .9), (7, 2, 0), (8, 2, 0), (10, 2, 0), (12, 8, 1), (15, 6, 1), (14, 2, 0), (12, 8, .95), (None, 8, 0)]
     blow(m, line(fl, 0, q), at(8))
     fh = [(12, 6, 1), (14, 2, 0), (15, 6, 1), (14, 2, 0), (12, 4, .95), (10, 4, 0), (12, 8, 1), (7, 4, .9), (8, 4, 0), (10, 4, .95), (12, 4, 0), (14, 6, 1), (15, 2, 0), (14, 8, 0), (19, 8, 1), (18, 4, .95), (15, 4, 0), (14, 8, 1), (12, 8, 0)]
-    blow(m, line(fh + fh[:-5], 0, q), at(24), 1.15)
-    for bar in (24, 26, 28, 30, 32):
+    blow(m, line(fh + fh[:-5], 0, q), at(28), 1.15)
+    for bar in (28, 30, 32, 34, 36):
         for f, g in ((.5, 1), (1, 1), (1.5, .8), (2, .4)): m.add('voices', voices(SA * f, 32 * q + .4, 'a', 6, .2, .4, g), at(bar) - .05)
+    # the held breath
+    hold = [(0, q * 6, 0, 1), (6 * q, q * 6, 0, .8), (12 * q, q * 4, -2, .8)]
+    for k in range(4):
+        x = nagada(1.2, 1.45, 7); m.add('great', x, at(24 + k), 1.2)
+        for ba, g in ((SA / 2, 1), (SA, .6)): play(m, hold if k % 2 == 0 else [(0, q * 6, 3, 1), (6 * q, q * 6, 2, .8), (12 * q, q * 4, 0, .8)], at(24 + k), g, ba, dark=.8, tail=.3)
+    for at_, d, s, g in ((at(24, 2), 2.4, 0, 1), (at(26, 0), 2.9, 7, .8), (at(0), 1.5, 0, .7), (at(28), 2.2, 0, .9)): m.add('conch', horn(hz(s, SA * 2), d, .95, .12, .45, .1, fall=.04), at_, g, .5)
+    for i in range(32):
+        m.add('great', nagada(.15 + .028 * i, .85, 3), at(26, i) + J(.003)); bols(m, 'tabla', 'ti+ti' if i % 4 else 'Dha+ti', at(26, i), q, .3 + .028 * i)
     for r in range(3):   # tihai: the last stroke of the third time is the first beat of the loop
         for st, s, v in ((0, 0, 1), (1, 2, .7), (2, 3, .8), (3, 6, .8), (4, 7, 1), (6, 10, .9), (8, 12, 1.1)):
-            x = 34 * 16 + r * 12 + st
+            x = 38 * 16 + r * 12 + st
             if x >= bars * 16: continue
             for ba, g in ((SA, 1), (SA / 2, .6), (SA * 2, .5)): play(m, [(0, (4 if st == 8 else 1.5) * q, s, v)], x * q, g, ba, tail=.2)
             m.add('great', nagada(v * 1.1, 1.15, 6), x * q); m.add('dhol', dhol(v), x * q); bols(m, 'tabla', 'Dha+ti' if st % 2 == 0 else 'ti+ti', x * q, q, 1.2)
             m.add('flute', bansuri([(.05, (4 if st == 8 else 1.2) * q, s, .9, 0)], 1), x * q - .05, 1, .6) if st in (0, 4, 8) else None
-    return finish(m.render({'veena': (-17.5, .12), 'tabla': (-14, .08), 'great': (-15.5, .14), 'dhol': (-22, .12), 'ting': (-32, .4), 'flute': (-18.5, .3), 'voices': (-27, .5)}), f'{OUT}/battle.wav', loop=True, drive=2.0, peak=.9)
+    return finish(m.render({'veena': (-15.5, .1), 'tabla': (-14.5, .08), 'great': (-16, .14), 'dhol': (-22, .12), 'ting': (-32, .4), 'flute': (-18.5, .3), 'voices': (-25, .5), 'conch': (-21, .7)}), f'{OUT}/battle.wav', loop=True, drive=2.0, peak=.9)
 
 ALL = dict(battle=battle, rest=rest, angada=angada, foot=foot)
 if __name__ == '__main__':

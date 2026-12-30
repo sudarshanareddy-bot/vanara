@@ -96,3 +96,12 @@ From two museums' open collections. The Smithsonian's are [CC0](https://creative
 | slice/assets/story/angada.jpg | Manaku of Guler, about 1725 | The Monkey Leader Angada Steals Ravana's Crown from His Fortress, The Metropolitan Museum of Art, 19.24.2, Rogers Fund, 1919 |
 
 Chapala and the vanara scouts were modelled for this game with tools/rakshasa/vanaras.py, on the CC0 MakeHuman body.
+
+## Music models
+
+All music is made from code in `tools/audio/`, without recordings. Two pieces follow the speed, shape and (for the second) the outline of the tune of these tracks, which Reddy sent as models on 30 December 2026 and says are free to use. No sound of either is in the game or in this repository.
+
+| Our piece | Model | Source |
+|---|---|---|
+| Drums of battle | Echoes Of Battle Drums | StockTune, stocktune.com (AI-made, declared public domain by the site's terms) |
+| War | War Epic, atlasaudio, 647988 | link and licence still to be confirmed |
