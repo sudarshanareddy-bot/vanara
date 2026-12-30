@@ -55,6 +55,7 @@ func run(from: Node, level: SliceLevel) -> void:
 				Input.action_release(a)
 		t._check(m.done, "%s: step \"%s\" (%s) can be done (%.0f s)" % [lv.plan.id, m.id, m.d.type, lv.elapsed - began])
 		if not m.done:
+			print("  he stands at %s, entered: %s, left: %s" % [h.position.snappedf(0.1), m.entered, m.foes().filter(func(q): return is_instance_valid(q) and not q.dead).map(func(q): return [q.kind, q.position.snappedf(0.1)]) if m.has_method("foes") else ""])
 			print("    he is at %s, step at %s, talk %s, hero input %s, mover %s" % [h.position, m.d.area, lv.story.talk.get("id", "-"), h.input_enabled, h.mover.state])
 			m.entered = true
 			m._finish()
@@ -198,6 +199,8 @@ func _talk_on() -> void:
 func _slay() -> void:
 	for f in lv.demons:
 		if is_instance_valid(f) and not f.dead and f != lv.boss and f.position.distance_to(h.position) < 16.0:
+			if "shield_left" in f: # one blow is no way through a shield, and this is not about the fight
+				f.shield_left = 0
 			f.take_hit(99999.0, h.position)
 
 

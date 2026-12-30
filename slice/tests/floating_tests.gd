@@ -28,6 +28,13 @@ var _big: Array[Dictionary] = [] ## the land, hills, the roof of a cave
 func run(tests: Node, lv: SliceLevel) -> void:
 	_lv = lv
 	await tests._frames(30)
+	for i in 4: # a scene the level begins with may play on a set of its own, high above the land
+		for m in lv.missions:
+			if m is SliceSceneStep and m.entered and not m.done:
+				if is_instance_valid(m._scene):
+					m._scene.stop()
+				m.done = true
+		await tests._frames(12)
 	var lamp := MeshInstance3D.new() # one that hangs for certain: is it found?
 	lamp.mesh = BoxMesh.new()
 	lamp.name = "TheTestsOwnBox"

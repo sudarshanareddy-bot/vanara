@@ -440,7 +440,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `ui_shots.gd` 10: Pictures of every screen, sign and hint, as the player sees them.
 - `ui_tests.gd` 14: Checks the menus, the buttons and the lessons through real key, mouse and pad events: -- --slice-tests part=ui
 - `views_tests.gd` 7: Level builder 4 (part=views): the three kinds of camera area, placed in the builder and played with the keys: ...
-- `walk_tests.gd` 40: A robot that plays any level from its first step to its last, whatever the steps are (part=walk level=<id>).
+- `walk_tests.gd` 41: A robot that plays any level from its first step to its last, whatever the steps are (part=walk level=<id>).
 - `well_tests.gd` 3: part=well level=rw_forbidden_hill: the stepwell is solved as a player would, and the short cuts are tried.
 - `wildlife_sheet.gd` 4: Contact sheet of how every animal moves, to eyeball it: a row is one way of moving, from left to right ...
 - `wildlife_shots.gd` 2: Review shots of the jungle animals in the real level (shots/slice/wl_*.png).
