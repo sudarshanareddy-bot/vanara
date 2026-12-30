@@ -58,6 +58,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/mood_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=fx" in only: # pictures of effects, best with level=test_fx
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/fx_film.gd").new().run(self, lv)
+		return _done()
 	if "part=aim" in only: # a gamepad and the powers of the gods; best with level=playground
 		await main._begin()
 		await _frames(5)
