@@ -17,7 +17,7 @@ level = {
     "extras": [
         {"do": "terraces", "id": "rock", "at": [0, 0], "steps": [[40, 9], [58, 19], [76, 30], [94, 40]],
          "half": [15, 14, 15, 17, 30], "sides": 15, "back": 13, "shut": True, "long": 300, "knolls": [[-9, 86, 3.6, 3.6], [-14.2, 47.5, 2.6, 5.6]]},
-        {"do": "living_wall", "id": "fall",
+        {"do": "living_wall", "id": "fall", "bare": [[0, 49.5, 5.5], [0.5, 31, 4.5]],
          "bowls": [
              {"id": "a", "at": [0, 46], "r": 3.0},
              {"id": "b", "at": [-1, 65], "r": 3.3},

@@ -6,6 +6,7 @@ extends RefCounted
 ##   wait secs       let the game run                       run x,y secs   hold the stick (right, up on the screen)
 ##   lead x,z x,z .. the walking rain (step 3 of Varuna) goes along these places, he behind it
 ##   jump            press jump (twice: double)             up secs        climb: hold up and jump now and then
+##   until <gd>      wait until it is true ("until lv.played != null": a scene has begun)
 ##   shot name       a picture, shots/script/<tag>_<name>   say            where he is, and what the extras report()
 ##   free x,y,z x,y,z  a camera of its own: from, at        usual          the game's camera again
 ##   is <gd>         a check: an expression that must be true; it knows lv, h, w and x (the extras by id)
@@ -134,6 +135,13 @@ func _do(o: String) -> void:
 			await t._frames(2)
 		"shot":
 			await _shoot(rest)
+		"until": # an expression becomes true (60 seconds at most)
+			var e := Expression.new()
+			e.parse(rest, ["lv", "h", "w"])
+			for i in 3600:
+				if e.execute([lv, h, lv.world], self) == true:
+					break
+				await t.get_tree().process_frame
 		"free":
 			var a := _nums(rest.get_slice(" ", 0))
 			var b := _nums(rest.get_slice(" ", 1))
@@ -197,7 +205,7 @@ func _shoot(name: String) -> void:
 	if not draws:
 		return
 	RenderingServer.render_loop_enabled = true
-	await t._frames(5)
+	await t._frames(3)
 	await RenderingServer.frame_post_draw
 	t.get_viewport().get_texture().get_image().save_jpg("res://shots/script/%s_%s.jpg" % [tag, name], 0.9)
 	RenderingServer.render_loop_enabled = false

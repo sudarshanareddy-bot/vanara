@@ -4,7 +4,14 @@ import json, os
 OUT = os.path.join(os.path.dirname(__file__), "../../../slice/stories/scenes/")
 
 
+LIFT, BACK = 0.0, 1.0  # the cameras of a whole scene: so much higher, so much farther from what they look at
+
+
 def shot(secs, frm, at, to=None, till=None, fov=36, who=None, says=None, do=None, cues=None, fx=None, **k):
+    to, till = to or frm, till or at
+    away = lambda c, a: [round(a[0] + (c[0] - a[0]) * BACK, 3), round(a[1] + (c[1] - a[1]) * BACK + LIFT, 3), round(a[2] + (c[2] - a[2]) * BACK, 3)]
+    frm, to = away(frm, at), away(to, till)
+    at, till = [at[0], round(at[1] + LIFT, 3), at[2]], [till[0], round(till[1] + LIFT, 3), till[2]]
     s = {"secs": secs, "from": frm, "to": to or frm, "at": at, "till": till or at, "fov": fov, **k}
     if who:
         s["speaker"] = who.lower()
@@ -26,6 +33,7 @@ def write(name, about, scene):
 
 
 # ---------------------------------------------------------------- the foot of the dry fall, morning, everybody in the shade
+LIFT, BACK = 0.24, 1.35
 drinks_last = write("fw_drinks_last", "Chapter 5, The Falling Water: A leader drinks last", {
     "at": [0, 28.5], "turn": 0,
     "cast": {
@@ -34,7 +42,7 @@ drinks_last = write("fw_drinks_last", "Chapter 5, The Falling Water: A leader dr
         "chapala": {"look": "chapala", "at": [-1.75, 0.9], "face": "hanuman"},
         "hanuman": {"look": "hanuman", "at": [0.75, 1.55], "face": "chapala"},
         "jambavan": {"look": "jambavan", "at": [-3.9, 0.9], "face": [0, -1.2], "clip": "Sit"},
-        "rock": {"look": "prop:stone", "at": [-4.5, 1.25], "size": 2.6},
+        "rock": {"look": "prop:stone", "at": [-4.75, 2.0], "size": 2.2},
         "skin": {"look": "prop:skin", "at": [0.0, 1.0, 1.2]}},
     "shots": [
         shot(4.6, [1.9, 1.7, -5.2], [-0.9, 0.9, 1.0], to=[1.5, 1.6, -4.7], fov=40, do={
@@ -46,10 +54,10 @@ drinks_last = write("fw_drinks_last", "Chapter 5, The Falling Water: A leader dr
             "chapala": {"from": [-1.75, 0, 0.9], "face": "angada", "clip": "Idle"}, "hanuman": {"clip": "Idle", "blend": 0.0},
             "skin": held("angada", 0.05, 0.0, 0.05), "angada": {"face": [0.0, -3.0], "clip": "Skin_Look", "blend": 0.0}, "laghu": {"face": "angada", "clip": "Idle"}},
              cues=[[3.0, "angada", {"face": "laghu", "turns": 3.0}], [4.3, "angada", {"clip": "Skin_Give", "blend": 0.3}], [5.0, "laghu", {"clip": "Take_Out", "blend": 0.3}]]),
-        shot(3.6, [-0.75, 1.62, 0.75], [0.9, 0.98, -0.65], to=[-0.68, 1.6, 0.65], fov=32, who="Laghu", says="You haven't had any.", do={
+        shot(3.6, [-0.75, 1.25, -1.45], [0.62, 1.12, -0.5], to=[-0.68, 1.25, -1.35], fov=34, who="Laghu", says="You haven't had any.", do={
             "angada": {"from": [-0.1, 0, 0.0], "face": "laghu", "clip": "Skin_Give", "blend": 0.0, "pose": ["Skin_Give", 1.6, 5.0]}, "skin": held("laghu", 0.03, -0.02, 0.05),
             "laghu": {"from": [0.78, 0, -0.55], "face": "angada", "clip": "Skin_Ask", "blend": 0.0}}),
-        shot(3.4, [1.45, 1.1, -1.35], [-0.05, 1.42, 0.0], to=[1.4, 1.12, -1.25], fov=32, who="Angada", says="I had mine this morning.", do={
+        shot(3.4, [0.72, 1.2, -1.55], [-0.05, 1.42, 0.0], to=[0.68, 1.22, -1.45], fov=34, who="Angada", says="I had mine this morning.", do={
             "angada": {"face": "laghu", "clip": "Idle", "blend": 0.0, "pose": []}}),
         shot(5.6, [0.6, 1.5, -1.9], [-1.65, 1.3, 0.85], to=[0.7, 1.45, -2.0], till=[-1.2, 1.15, 0.7], fov=36, do={
             "laghu": {"clip": "Drink", "from": [1.3, 0, -0.5], "face": [2.0, 1.0], "blend": 0.0}, "skin": {"show": False},
@@ -62,10 +70,10 @@ drinks_last = write("fw_drinks_last", "Chapter 5, The Falling Water: A leader dr
              cues=[[4.0, "says", "Jambavan", "In the great drought we"]]),
         shot(3.4, [-3.1, 0.95, -0.95], [-1.45, 0.78, 0.7], to=[-3.0, 0.95, -0.85], fov=32, who="Angada", says="I'm not leaving anybody here.", do={
             "angada": {"face": "jambavan", "clip": "Sit_Talk", "blend": 0.0}, "jambavan": {"clip": "Sit_Hear"}}),
-        shot(5.6, [-0.75, 1.5, -0.95], [0.75, 1.52, 1.55], to=[-0.65, 1.5, -0.75], fov=34, who="Hanuman", says="The rain fell all around us, and the ground had swallowed it before we could bend down.", do={
-            "hanuman": {"face": [-0.6, -0.6], "clip": "Talk_2", "blend": 0.0}, "laghu": {"from": [2.3, 0, -0.6], "face": "hanuman", "clip": "Idle", "blend": 0.0}}),
-        shot(3.6, [-0.6, 1.5, -0.6], [0.75, 1.52, 1.55], to=[-0.55, 1.5, -0.5], fov=30, who="Hanuman", says="It needs to run over stone.", ease=False, do={
-            "hanuman": {"clip": "Talk_3", "blend": 0.0}}),
+        shot(5.6, [-0.15, 1.35, -0.75], [0.6, 1.45, 1.5], to=[-0.1, 1.35, -0.6], fov=34, who="Hanuman", says="The rain fell all around us, and the ground had swallowed it before we could bend down.", do={
+            "hanuman": {"face": "angada", "clip": "Talk_2", "blend": 0.0}, "laghu": {"from": [2.3, 0, -0.6], "face": "hanuman", "clip": "Idle", "blend": 0.0}}),
+        shot(3.6, [-0.1, 1.35, -0.6], [0.6, 1.5, 1.5], to=[-0.05, 1.35, -0.5], fov=29, who="Hanuman", says="It needs to run over stone.", ease=False, do={
+            "hanuman": {"clip": "Talk_1", "blend": 0.0}}),
         shot(5.6, [-2.5, 0.75, -2.6], [-1.0, 1.6, 1.0], to=[-2.5, 0.75, -2.9], till=[0.6, 5.6, 9.0], fov=44, do={
             "angada": {"from": [-1.1, 0, 0.3], "face": [0.0, 12.0], "clip": "Look_Up", "blend": 0.0}, "chapala": {"clip": "Idle"}})]})
 
@@ -77,14 +85,15 @@ IN = [1.25, 0.1, -2.75]
 wall = [0.5, 1.15, -6.6]
 push = lambda t: [t, "angada", {"clip": "Push_Soft", "blend": 0.12}]
 over = lambda t, clip="Topple": [t, "laghu", {"clip": clip, "blend": 0.06, "go": SAT, "over": 0.85, "ease": True}]
+LIFT, BACK = 0.12, 1.3
 stand_still = write("fw_stand_still", "Chapter 5, The Falling Water: Stand still. The next level turns on it", {
     "at": [0, 50.5], "turn": 0,
     "cast": {
         "angada": {"look": "runner", "at": [-1.6, 0.4], "face": "laghu"},
         "laghu": {"look": "runner", "at": [0.7, -2.6], "face": [0, 0], "clip": "Splash_About"}},
     "shots": [
-        shot(6.0, [-3.6, 1.7, 1.9], [0.2, 0.55, -2.4], to=[-3.2, 1.6, 1.4], fov=38, who="Laghu", do={
-            "laghu": {"from": [0.7, 0, -2.6], "face": [-1.6, 0.4], "clip": "Splash_About", "blend": 0.0}, "angada": {"from": [-1.7, 0, 0.7], "face": "laghu", "clip": "Idle", "blend": 0.0}},
+        shot(6.0, [-2.9, 1.5, 0.9], [0.25, 0.6, -2.4], to=[-2.6, 1.4, 0.6], fov=36, who="Laghu", do={
+            "laghu": {"from": [0.7, 0, -2.6], "face": [-1.6, 0.4], "clip": "Splash_About", "blend": 0.0}, "angada": {"from": [-0.7, 0, 0.55], "face": "laghu", "clip": "Idle", "blend": 0.0}},
              cues=[[1.9, "laghu", {"clip": "Talk_1", "face": "angada"}], [2.0, "says", "Laghu", "Chapala says that your father could stand so still that nobody could push him over."]],
              fx=[[0.35, "splash", [0.5, -0.1, -2.3], 0.5], [1.75, "splash", [0.9, -0.1, -2.3], 0.6]]),
         shot(2.8, [-0.9, 1.35, -0.65], [0.62, 0.85, -2.5], fov=32, who="Laghu", says="Can you do that?", do={
@@ -120,16 +129,17 @@ stand_still = write("fw_stand_still", "Chapter 5, The Falling Water: Stand still
         shot(3.4, [-1.0, 1.25, -1.3], [0.45, 0.88, -2.45], to=[-0.9, 1.2, -1.45], fov=32, who="Laghu", says="I'm standing! Did you see that?", do={
             "angada": {"clip": "Idle", "face": "laghu", "blend": 0.0}, "laghu": {"from": [0.55, 0, -2.45], "face": "angada", "clip": "Cheer", "blend": 0.0}},
              fx=[[0.7, "splash", [0.6, -0.1, -2.45], 0.4]]),
-        shot(6.0, [1.45, 0.95, -3.75], [-0.38, 1.22, -2.42], to=[1.35, 0.98, -3.6], fov=32, who="Angada", says="I saw it. My father used to say that if somebody can move you, you've already lost.", do={
+        shot(6.0, [1.35, 1.05, -1.15], [-0.38, 1.22, -2.42], to=[1.25, 1.07, -1.25], fov=32, who="Angada", says="I saw it. My father used to say that if somebody can move you, you've already lost.", do={
             "angada": {"from": A, "face": "laghu", "clip": "Hall_Wait", "blend": 0.0}, "laghu": {"from": [0.62, 0, -2.45], "clip": "Idle", "blend": 0.0}}),
         shot(2.4, [-1.05, 1.3, -1.45], [0.58, 0.88, -2.45], fov=28, who="Laghu", says="Always?", do={"laghu": {"clip": "Talk_Ask", "blend": 0.0}}),
-        shot(6.4, [1.15, 1.02, -3.55], [-0.38, 1.24, -2.42], to=[0.95, 1.06, -3.3], fov=30, who="Angada", do={
+        shot(6.4, [1.05, 1.08, -1.15], [-0.38, 1.24, -2.42], to=[0.8, 1.1, -1.35], fov=30, who="Angada", do={
             "angada": {"clip": "Closes", "blend": 0.0}, "laghu": {"clip": "Idle", "blend": 0.0}}, cues=[[3.4, "says", "Angada", "That's what he used to say."]]),
         shot(4.4, [3.2, 1.75, 1.9], [-0.1, 0.8, -2.0], to=[3.5, 1.9, 2.3], fov=38, who="Angada", says="Come on, we've got two more basins to fill.", do={
             "angada": {"from": A, "face": [-0.9, 5.0], "go": [-1.0, 0, 0.6], "over": 3.2, "wait": 0.9, "steps": True, "clip": "Walk", "then": "Idle", "blend": 0.0},
             "laghu": {"from": [0.62, 0, -2.45], "face": "angada", "go": [0.1, 0, -0.5], "over": 2.0, "wait": 2.0, "steps": True, "clip": "Walk", "then": "Idle", "blend": 0.0}})]})
 
 # ---------------------------------------------------------------- the pool at the foot, everything green, evening
+LIFT, BACK = 0.12, 1.25
 they_drink = write("fw_they_drink", "Chapter 5, The Falling Water: They drink", {
     "at": [0, 32.0], "turn": 0,
     "cast": {

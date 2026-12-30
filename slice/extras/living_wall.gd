@@ -5,6 +5,7 @@ extends SliceExtra
 ##   lips:  {"id", "from": [bowls], "needs": how many of them must run, "over": [x, z] at the edge, "foot": [x, z],
 ##           "fills": bowl below, "wide", "vines", "plug": a boulder shuts it, and dead roots lie under it; "plug_on": it
 ##           lies in the groove from this bowl instead, and shuts only that one; "opens"}
+##   bare:  [[x, z, r]]: no plant grows there (a scene is played, and tufts would stand before the picture)
 ## A bowl runs over the first of its lips that is not shut. Whatever he does, nothing can be spoilt: water sinks, vines dry.
 
 const BOWL := {"id": "", "at": [0, 0], "r": 3.0, "deep": 0.95, "holds": -1.0, "opens": []}
@@ -24,7 +25,7 @@ var _hum := 0.0
 
 
 func first() -> Dictionary:
-	return {"bowls": [], "lips": [], "dries": 20.0, "all": true}
+	return {"bowls": [], "lips": [], "dries": 20.0, "all": true, "bare": []}
 
 
 # ------------------------------------------------------------------ the shape of the rock
@@ -120,13 +121,15 @@ func _groove(w: SliceWorld, a: Vector2, b: Vector2, y: float, from: float, deep 
 
 func keeps_clear(x: float, z: float) -> bool:
 	var p := Vector2(x, z)
-	return bowls.values().any(func(b): return p.distance_to(b.c) < b.r + 1.6) \
+	return d.bare.any(func(q): return p.distance_to(Vector2(q[0], q[1])) < q[2]) \
+		or bowls.values().any(func(b): return p.distance_to(b.c) < b.r + 1.6) \
 		or lips.values().any(func(l): return Geometry2D.get_closest_point_to_segment(p, l.edge - Vector2(l.out.x, l.out.z) * 3.0, l.base + Vector2(l.out.x, l.out.z) * 3.0).distance_to(p) < l.wide + 1.6)
 
 
 func no_grass(x: float, z: float) -> bool:
 	var p := Vector2(x, z)
-	return bowls.values().any(func(b): return p.distance_to(b.c) < b.r * 1.12) \
+	return d.bare.any(func(q): return p.distance_to(Vector2(q[0], q[1])) < q[2]) \
+		or bowls.values().any(func(b): return p.distance_to(b.c) < b.r * 1.12) \
 		or lips.values().any(func(l): return p.distance_to(l.hollow.c) < l.hollow.r * 1.12 or Geometry2D.get_closest_point_to_segment(p, l.bend, l.base).distance_to(p) < l.wide * 0.65 + 0.8 \
 			or l.from.any(func(i): return Geometry2D.get_closest_point_to_segment(p, bowls[i].c, l.bend).distance_to(p) < 1.0) \
 			or l.fills != "" and Geometry2D.get_closest_point_to_segment(p, l.hollow.c, bowls[l.fills].c).distance_to(p) < 1.0)
