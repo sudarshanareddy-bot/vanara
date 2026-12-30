@@ -760,7 +760,7 @@ func _dress() -> void:
 			if realm.thin > 0.0 and SliceRealm.luck(px, pz) < realm.thin or realm.walls > 0.0 and e > -1.0:
 				continue
 			var y := height_at(px, pz)
-			if y < realm.sand - 0.5:
+			if y < realm.sand - 0.5 or plan.d.town and y < SliceWorld.WATER: # the bed of a city's river
 				continue
 			var pos := Vector3(px, y - 0.05, pz)
 			if e > SliceCountry.HILLS - 1.0:

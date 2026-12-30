@@ -30,6 +30,12 @@ func _ready() -> void:
 			print("z %4d " % z, " ".join(PackedStringArray(range(q[0], q[2] + 1, q[4]).map(func(x): return "%5.1f" % lv.height_at(x, z)))))
 		get_tree().quit()
 		return
+	if o.has("quick"): # quick=1: Medium without its costly smoothing, for looking at a place without a graphics card
+		lv.apply_quality(1)
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		lv.env.volumetric_fog_enabled = false
+		RenderingServer.directional_shadow_atlas_set_size(1024, true)
+	print("LOOK loaded after %.0f s" % (Time.get_ticks_msec() * 0.001))
 	var own := Camera3D.new()
 	own.fov = 45.0
 	own.far = 1300.0
@@ -45,6 +51,12 @@ func _ready() -> void:
 				if i == int(o.wait) - 4:
 					RenderingServer.render_loop_enabled = true
 				lv.hero.mover.put(at) if lv.hero.mover.has_method("put") else lv.hero.set("position", at)
+				if i == int(o.wait) - 6:
+					for x in lv.extras: # lamps that take their time to catch
+						if x.has_method("settle"):
+							x.settle()
+							if "tell" in OS.get_cmdline_user_args() and x.has_method("tell"):
+								print("LOOK ", x.tell())
 				if i == 3 and cam == "usual":
 					lv.views.snap() # the picture of the camera area he stands in
 				if cam != "usual":
@@ -58,6 +70,8 @@ func _ready() -> void:
 				await get_tree().process_frame
 			print("LOOK %s %s: %.0f s, %d triangles, %d draws" % [spot, cam, Time.get_ticks_msec() * 0.001, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 			main.hud.visible = o.get("hud", "") != ""
+			if DisplayServer.get_name() == "headless":
+				continue
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("res://shots/look%s/%02d_%s.jpg" % [o.to, n, cam], 0.88)
 			n += 1

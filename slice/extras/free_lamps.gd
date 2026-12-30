@@ -19,7 +19,7 @@ void vertex() {
 	vec3 mid = MODEL_MATRIX[3].xyz;
 	float far = distance(mid, CAMERA_POSITION_WORLD);
 	float beat = 0.9 + 0.1 * sin(TIME * 7.0 + c.y * 40.0) * sin(TIME * 4.3 + c.y * 17.0);
-	float size = c.z * c.x * beat * (1.0 + far * 0.012);
+	float size = c.z * c.x * beat * (1.0 + far * 0.022);
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = mix(INV_VIEW_MATRIX[1].xyz, vec3(0.0, 1.0, 0.0), mirror);
 	if (mirror > 0.5) mid.y = 2.0 * water - mid.y;
@@ -41,7 +41,7 @@ void fragment() {
 	}
 	float k = texture(tex, clamp(uv, 0.0, 1.0)).a;
 	float core = smoothstep(0.55, 0.95, k);
-	ALBEDO = mix(vec3(1.0, 0.42, 0.10), vec3(1.0, 0.86, 0.55), core) * (k * k * 0.75 + core * 1.1) * night * a * step(0.01, c.x);
+	ALBEDO = mix(vec3(1.0, 0.42, 0.10), vec3(1.0, 0.86, 0.55), core) * (k * k * 1.3 + core * 2.4) * night * a * step(0.01, c.x);
 }
 """
 const LIGHTS := 7 ## so many real lights follow him; the rest only glow
@@ -185,6 +185,26 @@ func _process(dt: float) -> void:
 					was.r = _k[i]
 					m.set_instance_custom_data(i, was)
 		_shine()
+
+
+## As it will be when he has stood here a while (pictures).
+func settle() -> void:
+	_night = 1.0 if burns() else 0.0
+	for turn in 40:
+		_wake()
+	for i in _k.size():
+		_wait[i] = 0.0
+		_k[i] = _to[i]
+		for m in _mesh:
+			var was := m.get_instance_custom_data(i)
+			was.r = _k[i]
+			m.set_instance_custom_data(i, was)
+	for turn in 40:
+		_shine()
+
+
+func tell() -> String:
+	return "lamps: burns %s, night %.1f, %d of %d lit" % [burns(), _night, Array(_k).filter(func(v): return v > 0.5).size(), _k.size()]
 
 
 ## The city answers: roofs ahead of him wake by themselves.

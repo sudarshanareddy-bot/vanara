@@ -113,14 +113,13 @@ chats.append({"at": [5.0, 43.0], "near": 6.0, "when": EVE, "lines": [["nila", "Y
 # Rama and Sita stand at the top of the steps of the hall and look at the lamps
 one("rama", 18.6, 49.4, -90); one("sita", 18.6, 50.6, -90); one("lakshmana", 19.6, 47.2, -90)
 # Laghu counts
-leads.append({"id": "laghu", "who": ["laghu_lame", "chapala"], "way": [[1.5, 37], [0.5, 44], [-6, 50], [-28.4, 50]], "when": EVE,
+leads.append({"id": "laghu", "who": ["laghu_lame", "chapala"], "way": [[1.5, 37], [0.5, 44], [-6, 50], [-24, 49], [-28.3, 46.9]], "when": EVE,
               "lines": [[0.5, "laghu_lame", "Four thousand and twelve. Four thousand and thirteen.", 4.2], [5, "chapala", "What are you doing?", 2.2], [8, "laghu_lame", "I'm counting them.", 2.4], [37.0, "laghu_lame", "I give up.", 3.0]]})
 things = [["well", *WELL, 25, 1.0], ["oven", *OVEN, 1.0], ["throne", 28.55, 50, 90, 1.0], ["sweets", 9.6, 45.6, 250, 1.0], ["sweets", 4.4, 32.6, -90, 0.9]]
 things += [["flag", s * 5.6, z, 0 if s > 0 else 180, 1.0] for z in (-45, -53, -61, -69) for s in (-1, 1)] + [["flag", 15.0, 44.8, 90, 1.0], ["flag", 15.0, 55.2, 90, 1.0]]
 garlands = []
 for z in (-24, -15.6, -7.2, 3.6, 12, 20.4, 28.8): # from balcony to balcony
-    garlands.append([-5.2, 4.9, z + 1, 5.2, 4.9, z + 1])
-    garlands.append([-5.2, 4.3, z - 2.2, 5.2, 4.6, z - 1.4])
+    garlands.append([-5.2, 6.9, z + 1, 5.2, 6.9, z + 1])
 garlands += [[-3.15, 5.0, -36.9, 3.15, 5.0, -36.9]]
 
 
@@ -141,14 +140,14 @@ d = {"id": "rw_home_4", "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVE
      "lines": [{"do": "river", "wide": 43, "deep": 2.8, "way": [[-62, -190, 100], [-55, -60, 100], [-54, 0, 100], [-54, 60, 100], [-54, 120, 100], [-62, 210, 130]]}],
      "courts": [[7, 26, 37.2, 62], [-99, 50, 21, 54]],
      "trail": [[0, -90, 0, 50, HALF], [0, 50, 0, 50, 10], [0, 50, -30, 50, 7], [-27, 16, -27, 84, 3.2], [0, 50, 18, 50, 8]],
-     "sky": {"time": "day", "weather": "clear", "changes": [{"after": "sandals", "time": "dusk"}, {"after": "street", "time": "night"}, {"after": "river", "time": "morning"}]},
+     "sky": {"time": "day", "weather": "clear", "changes": [{"after": "sandals", "time": "lamplight"}, {"after": "river", "time": "morning"}]},
      "buildings": b,
      "garlands": garlands,
      "views": [behind([0, -68], [9, 22], 0, 12, 7, 2.2),  # the gate grows before him
                behind([0, -33], [6, 13], 0, 8, 5, 1.7),  # through it, the camera too
                behind([0, 10], [8, 30], 0, 12, 9, 2.2),
-               behind([-20, 50], [8, 13], 270, 14, 9, 2.2)],
-     "extras": [{"do": "free_lamps", "id": "lamps", "at": [0, 0], "low": low, "when": ["done:sandals"], "all": ["done:street"], "day": ["done:river"], "bank": -36},
+               behind([-24.5, 50], [13.5, 13], 270, 12, 4, 1.9)],
+     "extras": [{"do": "free_lamps", "id": "lamps", "at": [0, 0], "low": low, "when": ["done:sandals"], "all": ["done:street"], "day": ["done:river"], "bank": -36, "lit": 0.3},
                 {"do": "city_ground", "id": "ground", "at": [0, 0], "flat": [[-30, -36, 56, 92, 0.0, 14], [-124, -30, -78, 112, 0.0, 10]],
                  "river_steps": [[-30, 14, 86, -1, -5.0], [-78, -2, 102, 1, -5.0]]},
                 {"do": "city_things", "id": "things", "at": [0, 0], "things": things},

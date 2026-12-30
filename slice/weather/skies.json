@@ -19,6 +19,12 @@
 			"fog": [0.94, 0.78, 0.62], "fog_thick": 0.0026, "mist": 0.004, "mist_col": [1.0, 0.84, 0.66],
 			"colour": 1.2, "contrast": 1.09, "sight": 1.0, "night": 0.0, "petals": 1.0, "pollen": 1.0, "fireflies": 0.0, "halo": 1.0
 		},
+		"lamplight": {
+			"name": "Lamplight", "dome": 1.0, "top": [0.07, 0.10, 0.27], "sun": [0.62, 0.68, 1.0], "power": 0.62, "high": 34, "from": 128,
+			"sky": 1.05, "own": 0.85, "shade": [0.46, 0.52, 0.86], "back": 0.25,
+			"fog": [0.46, 0.34, 0.44], "fog_thick": 0.003, "mist": 0.004, "mist_col": [0.62, 0.52, 0.72],
+			"colour": 1.16, "contrast": 1.06, "sight": 0.85, "night": 0.75, "petals": 0.5, "pollen": 0.0, "fireflies": 0.0, "halo": 1.8
+		},
 		"dusk": {
 			"name": "Dusk", "dome": 1.0, "top": [0.24, 0.25, 0.5], "sun": [1.0, 0.77, 0.64], "power": 1.5, "high": 26, "from": 118,
 			"sky": 1.35, "own": 0.75, "shade": [0.68, 0.72, 0.90], "back": 0.55,

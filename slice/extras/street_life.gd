@@ -105,7 +105,7 @@ func _process(dt: float) -> void:
 				p.node.visible = not hidden or not _in_the_way(p.node.global_position)
 	_due -= dt
 	if _due <= 0.0:
-		_due = 0.4
+		_due = 0.15
 		_who_is_near()
 	if hidden:
 		_hold()
@@ -114,6 +114,16 @@ func _process(dt: float) -> void:
 		if p.node:
 			_live(p, dt)
 	_hold()
+
+
+## Everybody who should be here is here (pictures).
+func settle() -> void:
+	for i in MOST + 2:
+		_who_is_near()
+
+
+func tell() -> String:
+	return "people: %s" % [_all.filter(func(p): return p.node).map(func(p): return "%s %s" % [p.d.who, p.node.anim.current_animation])]
 
 
 func _who_is_near() -> void:
