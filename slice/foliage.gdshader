@@ -18,6 +18,7 @@ uniform float keeps = 0.0; // how much of its colour it keeps when the land sick
 uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a random number; 2: branches, whose every corner knows the heart of the wood beside it
 uniform float stirs = 0.0; // leaves and twigs of tall plants: how much the wind moves them
 uniform float limb = 0.0; // wood of a tree: CUSTOM0 = the middle of the limb there, and how high above the foot
+uniform float shed = 0.0; // a felled tree: how many of its leaves are gone, 0 to 1
 uniform float bows = 0.0; // low leafy plants bend when they are brushed against: how far their leaves reach, metres
 global uniform vec3 hero_chest;
 global uniform float hero_room; // how wide they fold open
@@ -63,9 +64,10 @@ void vertex() {
 			over = max(over, branch || limb > 0.5 ? 1.0 - smoothstep(0.0, 1.5, past) : step(past, 0.0));
 		}
 		// the trunk stays, and all the wood of the tree he sits in; higher up the limbs go with the leaves
-		float limbs = smoothstep(1.9, 2.25, limb > 0.5 ? CUSTOM0.w * length(MODEL_MATRIX[1].xyz) : mid.y - MODEL_MATRIX[3].y) * (1.0 - mine);
+		float limbs = smoothstep(1.6, 2.5, limb > 0.5 ? CUSTOM0.w * length(MODEL_MATRIX[1].xyz) : mid.y - MODEL_MATRIX[3].y) * (1.0 - mine);
 		if (branch) over = smoothstep(0.0, 0.7, over) * max(limbs, smoothstep(0.05, 1.1, CUSTOM0.w)); // a branch thins out to a point, like a twig, and never ends in a stump
 		if (limb > 0.5) over *= limbs;
+		if (shed > 0.0 && limb < 0.5) over = max(over, branch ? shed : step(own, shed));
 		VERTEX = mix(VERTEX, CUSTOM0.xyz, over);
 		gone = over;
 	}

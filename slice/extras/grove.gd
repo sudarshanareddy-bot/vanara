@@ -91,6 +91,7 @@ func bite(t: Dictionary, from: Vector3, enough: int) -> bool:
 	t.shake = 0.5
 	SliceBits.of(lv).throw("shard", 14, t.at + Vector3(0, 1.3, 0) + (from - t.at).normalized() * t.r, {"spread": 60.0, "speed": [1.5, 4.0], "round": 0.6, "fall": 12.0, "life": [0.5, 0.9], "size": [0.05, 0.16], "colours": [Color(0.72, 0.52, 0.30), Color(0.55, 0.36, 0.2)]})
 	lv.audio.play_at("click", t.at, 2.0, 0.6)
+	lv.rustle(t.at + Vector3(0, t.tall * 0.6, 0), 2.0) # every stroke shakes leaves out of the crown
 	if t.cut < enough:
 		return false
 	fell(t, t.at - from)
@@ -123,6 +124,18 @@ func _lies(t: Dictionary) -> void:
 	t.lean = PI * 0.5 - atan2(b.y - a.y, flat)
 	t.log = lv.world.add_limb(a, b, t.r, t.r * 0.6)
 	t.node.basis = Basis(Vector3.UP.cross(t.way).normalized(), t.lean)
+	_shed(t, 1.0)
+
+
+## A felled tree loses its leaves and twigs, or they would lie over the fight like a hedge.
+func _shed(t: Dictionary, much: float) -> void:
+	for m in t.node.get_children():
+		if m is MeshInstance3D:
+			for i in m.mesh.get_surface_count():
+				if m.get_surface_override_material(i) == null: # from now on a paint of its own: the others keep their leaves
+					m.set_surface_override_material(i, m.mesh.surface_get_material(i).duplicate())
+				if m.get_surface_override_material(i) is ShaderMaterial:
+					m.get_surface_override_material(i).set_shader_parameter("shed", much)
 
 
 func tick(dt: float) -> void:
@@ -132,6 +145,9 @@ func tick(dt: float) -> void:
 			t.down = minf(t.down + dt, SECS)
 			var k: float = t.down / SECS
 			t.node.basis = Basis(Vector3.UP.cross(t.way).normalized(), PI * 0.5 * k * k * k)
+			_shed(t, smoothstep(0.35, 1.0, k))
+			if int(was * 4.0) != int(t.down * 4.0): # and as it falls they fly off it
+				lv.rustle(t.at + t.node.basis * Vector3(0, t.tall * 0.65, 0), 2.0)
 			if t.down >= SECS and was < SECS:
 				_lies(t)
 				_lands(t)

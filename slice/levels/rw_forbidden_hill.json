@@ -3116,7 +3116,7 @@
  ],
  "boss": {
   "takes": 150,
-  "file": "feller",
+  "file": "feller", "leafy": true,
   "at": [
    46,
    229

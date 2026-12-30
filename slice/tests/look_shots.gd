@@ -29,6 +29,12 @@ func _ready() -> void:
 	own.fov = 45.0
 	own.far = 1300.0
 	add_child(own)
+	if o.has("boss"): # boss=1: the fight with the boss of this level has begun
+		lv.arena.told["intro"] = true
+		lv.hero.mover.put(lv.ground([float(o.at.get_slice(",", 0)), float(o.at.get_slice(",", 1))])) if lv.hero.mover.has_method("put") else lv.hero.set("position", lv.ground([float(o.at.get_slice(",", 0)), float(o.at.get_slice(",", 1))]))
+		lv._start_boss()
+		lv.plan.d.sky = {"time": o.get("hour", "sunrise"), "weather": "clear", "changes": []}
+		lv.weather.show_now(o.get("hour", "sunrise"), "clear")
 	var n := 0
 	for spot in o.at.split(";"):
 		var at := lv.ground([float(spot.get_slice(",", 0)), float(spot.get_slice(",", 1))])
