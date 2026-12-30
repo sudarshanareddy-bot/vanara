@@ -104,7 +104,7 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	_curtain()
 	if lv.events:
 		lv.events.settle()
-	if not d.cast.values().any(func(c): return c.get("look", "") == "angada"): # his double plays him, or he is not there at all
+	if not d.cast.values().any(func(c): return c.get("look", "") in ["player", lv.hero.me.who]): # his double plays him, or he is not there at all
 		_hide(lv.hero)
 	for id in d.cast:
 		_enter(id, d.cast[id])
@@ -136,7 +136,7 @@ func _hide(n: Variant) -> void:
 func _enter(id: String, c: Dictionary) -> void:
 	var look: String = c.look if c.has("look") else id
 	var fig: Node3D
-	if look == "angada":
+	if look in ["player", lv.hero.me.who]:
 		fig = lv.hero
 	elif look.begins_with("chariot:"):
 		fig = SliceChariot.new(look.get_slice(":", 1))
@@ -154,7 +154,7 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig = _peak()
 	else:
 		fig = SliceVanara.new()
-	if look != "angada":
+	if fig != lv.hero:
 		var on_: Node3D = self
 		if c.has("rides"):
 			on_ = figs[c.rides].deck
@@ -811,7 +811,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			SliceFace.of(f.skel).mood = float(n.get("mood", 0.0))
 		if f is SliceVanara and f.eyes:
 			var e: Variant = n.get("eyes")
-			f.eyes.at = _where(e if e is Array else [e, 0.0, 1.6, 0.0]) if e != null else Vector3.INF
+			f.eyes.at = (_where(e) if e is Array else _bone(e, "DEF-head") + Vector3.UP * 0.10 if figs[e] is SliceActor else (figs[e] as Node3D).global_position) if e != null else Vector3.INF
 			if e != null: # and what he shoots at
 				f.skel.set_meta("aim_at", f.eyes.at)
 			f.eyes.speaks = d.shots[_i].has("says") and d.shots[_i].get("speaker", "") == id
@@ -1074,7 +1074,7 @@ func _clear() -> void:
 	h._hands_free(false)
 	if h.shadow:
 		h.shadow.visible = true
-	h.position = lv.world.collide(h.position if d.cast.has("angada") else _spot, 0.5).p
+	h.position = lv.world.collide(h.position if d.cast.has(lv.hero.me.who) else _spot, 0.5).p
 	h.mover.place(h.position)
 	lv.hud.scene(false)
 	lv.hud.say("", "", 0.0)
