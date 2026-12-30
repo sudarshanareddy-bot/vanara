@@ -24,6 +24,7 @@ extends Node
 ##   --slice-story   save pictures of talks, films and leaves of lore
 ##   --slice-mood   film the land sickening near rakshasas, and healing
 ##   --slice-sky   save pictures of every hour and weather
+##   --slice-plants   film what plants do when touched (tests/plant_shots.gd)
 ##   --slice-look   pictures of any level from any place (tests/look_shots.gd)
 ##   --slice-map   draw the level from above as a plan
 ##   --slice-print   write down where everything stands, to compare versions
@@ -42,8 +43,8 @@ var menu: SliceMenu
 var film: SliceFilm
 var paused := false
 var _played := false ## this land has been played in: whoever goes on gets a new one
-var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
-	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": 2, "dead_zone": 1, "difficulty": 1, "camera": 0.5}
+var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "calm": true, "flashes": true, "quality": 1, "fps": false,
+	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": 2, "dead_zone": 1, "aim_speed": 0.5, "aim_invert": false, "difficulty": 1, "camera": 0.5}
 var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
@@ -211,6 +212,9 @@ func _ready() -> void:
 	if "--slice-autoplay" in args:
 		add_child(load("res://slice/tests/autoplay.gd").new())
 		return
+	if "--slice-plants" in args:
+		add_child(load("res://slice/tests/plant_shots.gd").new())
+		return
 	if "--slice-look" in args:
 		add_child(load("res://slice/tests/look_shots.gd").new())
 		return
@@ -342,6 +346,7 @@ func edit(id: String, only_play := false) -> void:
 	for i in 3:
 		await get_tree().process_frame
 	get_tree().paused = false
+	level.audio.score.leave(get_tree().root)
 	get_tree().reload_current_scene()
 
 
@@ -354,6 +359,7 @@ func open_level(id: String, place := "") -> void:
 		await get_tree().process_frame
 	get_tree().paused = false
 	Engine.time_scale = 1.0
+	level.audio.score.leave(get_tree().root)
 	get_tree().reload_current_scene()
 
 
@@ -420,8 +426,7 @@ func leave() -> void:
 		level.mode = "title"
 		hud.visible = false # with whatever stood on it, words or the death of the hero; every way back builds it anew
 		level.story.box.visible = false
-		level.audio.set_combat(false)
-		level.audio.combat_level = 0.0
+		level.audio.score.hush()
 		menu.title()
 		get_tree().paused = true # the land behind it stands still and makes no sound
 		_pointer()
@@ -430,6 +435,7 @@ func leave() -> void:
 	for i in 3: # the page must be seen before the work begins
 		await get_tree().process_frame
 	get_tree().paused = false
+	level.audio.score.leave(get_tree().root)
 	get_tree().reload_current_scene()
 
 
@@ -499,7 +505,7 @@ func _load_settings() -> void:
 		return
 	for k in settings:
 		settings[k] = c.get_value("s", k, settings[k])
-	SliceKeys.custom = c.get_value("keys", "custom", {})
+	SliceKeys.take_back(c.get_value("keys", "layouts", {}), c.get_value("keys", "custom", {}))
 	SliceCoach.learned = c.get_value("coach", "learned", {})
 
 
@@ -509,7 +515,7 @@ func save_settings() -> void:
 	var c := ConfigFile.new()
 	for k in settings:
 		c.set_value("s", k, settings[k])
-	c.set_value("keys", "custom", SliceKeys.custom)
+	c.set_value("keys", "layouts", SliceKeys.to_keep())
 	c.set_value("coach", "learned", SliceCoach.learned)
 	SliceScribe.later("settings", _put.bind(c.encode_to_text())) # in the middle of play: a disk may be slow
 
@@ -532,12 +538,15 @@ func _apply_settings() -> void:
 			AudioServer.set_bus_volume_db(i, linear_to_db(maxf(settings[pair[1]], 0.0001)))
 	SliceCoach.enabled = settings.hints
 	SliceWeather.flashes = settings.flashes
+	SliceViews.calm = settings.calm
 	SliceHero.hold_crouch = settings.hold_crouch
 	SliceDifficulty.level = clampi(int(settings.difficulty), 0, 2)
 	if settings.vibration is bool: # kept by an older version: on or off
 		settings.vibration = 2 if settings.vibration else 0
 	SliceKeys.strength = [0.0, 0.45, 0.75, 1.0][int(settings.vibration)]
 	SliceLevel.set_own_dist(settings.camera)
+	SliceKeys.aim_speed = pow(2.5, settings.aim_speed * 2.0 - 1.0) # 50 is as it always was; 0.4 to 2.5 times
+	SliceKeys.aim_up = -1.0 if settings.aim_invert else 1.0
 	var zone: float = [0.12, 0.2, 0.32][int(settings.dead_zone)]
 	if not is_equal_approx(zone, SliceKeys.dead_zone):
 		SliceKeys.dead_zone = zone

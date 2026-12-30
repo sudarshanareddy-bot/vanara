@@ -405,16 +405,6 @@ func _kneels(f: SliceActor, k: float) -> void:
 	l.aim("hand.L", o + b * Vector3(0.13, thigh + 0.2, thigh * 0.72), 0.9, b * Vector3(1.0, 0.0, -0.3))
 
 
-## Does he kneel with both hands before himself? Then he holds them joined.
-func _folds(id: String, n: Dictionary) -> bool:
-	if n.get("kneel", 0) <= 0 or n.get("hands", {}).size() < 2:
-		return false
-	for side in n.hands:
-		if not n.hands[side] is Array or n.hands[side][0] is not String or n.hands[side][0] != id:
-			return false
-	return true
-
-
 ## Hands that meet somebody else, by name. In the directions of him who reaches out.
 func _grips(kind: String, who: String) -> Dictionary:
 	match kind:
@@ -451,6 +441,15 @@ func _carried(f: Node3D, n: Dictionary, dt: float) -> void:
 	n.came[1] += dt
 	var k_ := smoothstep(0.0, float(n.get("within", 0.35)), n.came[1])
 	f.global_transform = to if k_ >= 1.0 else Transform3D(to.basis, (n.came[0] as Transform3D).origin.lerp(to.origin, k_))
+
+## Does he kneel with both hands before himself? Then he holds them joined.
+func _folds(id: String, n: Dictionary) -> bool:
+	if n.get("kneel", 0) <= 0 or n.get("hands", {}).size() < 2:
+		return false
+	for side in n.hands:
+		if not n.hands[side] is Array or n.hands[side][0] is not String or n.hands[side][0] != id:
+			return false
+	return true
 
 
 ## Where a joint is once every hand and foot has been put in its place.

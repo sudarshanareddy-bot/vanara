@@ -1,6 +1,7 @@
 class_name SliceMover
 extends RefCounted
-## How Angada gets about: running, jumping, climbing anything, swimming.
+## How Angada gets about: running, jumping, climbing rock and masonry, leaping from tree to tree, swimming.
+## No tree is climbed: one jump brings him to its top (vault).
 ## Works in small fixed steps so a slow computer moves him the same way.
 
 const SPEED := 5.6
@@ -10,7 +11,7 @@ const DOUBLE := 10.0
 var leap := 1.0 ## blessings: his second jump, and how far a tail swing flings him
 var swing := 1.0
 const CLIMB := 3.6
-const LEAP_UP := 10.0 ## speed of a bound up a trunk
+const LEAP_UP := 10.0 ## speed of a bound up a wall
 const SWIM := 3.8
 const HOLD := 0.3 ## how far his middle stays off the bark
 const HIPS := 1.0 ## from his soles to his hips
@@ -534,9 +535,10 @@ func _air(h: float, stick: Vector3) -> void:
 		if out.length() > 0.45: # deep in the wood, let go from a swing: he slides out, and is not thrown
 			hit.p = to + out.normalized() * 0.12
 		to = Vector3(hit.p.x, to.y, hit.p.z)
-		if can_grab and hit.limb and hit.limb.perch and hit.limb.perch.gives() and stick.dot(-hit.n) > 0.25 and _clear_to(hit.limb.perch):
+		var seat: SliceWorld.Perch = hit.limb.perch if hit.limb else hit.box.seat if hit.box else null
+		if can_grab and not no_trees and not laden and seat and seat.gives() and stick.dot(-hit.n) > 0.25 and _clear_to(seat):
 			pos = to
-			vault(hit.limb.perch) # a leap at a trunk ends in its crown
+			vault(seat) # a leap at a trunk ends in its crown
 			return
 		if can_grab and hit.limb == null and (stick.dot(-hit.n) > 0.25 or vel.dot(-hit.n) > 2.5) and _take_hold(hit, stick, to):
 			return
@@ -605,7 +607,7 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 	else:
 		pos = Vector3(hit.p.x, pos.y, hit.p.z)
 	var b: SliceWorld.Box = hit.box
-	if b == null or b.pushed and state == "ground":
+	if b == null or b.seat or b.pushed and state == "ground":
 		return false
 	_box = b
 	_n = hit.n
@@ -626,7 +628,7 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 ## A tower's foot is too narrow to stand on, the wall goes on above it: he
 ## reaches over the moulding and takes hold of that wall.
 func _past_the_foot(wall: SliceWorld.Box, stick: Vector3) -> bool:
-	if wall.y1 - pos.y < 1.25 or wall.y0 - pos.y > 1.6:
+	if wall.seat or wall.y1 - pos.y < 1.25 or wall.y0 - pos.y > 1.6:
 		return false
 	var q := wall.local(pos).abs() - wall.h
 	if maxf(q.x, q.y) > HOLD + 0.6 or not _round_the_eave(wall):
@@ -786,7 +788,7 @@ func _stand() -> void:
 		perch = f.get("perch")
 
 
-## Pulls himself up onto a ledge or the end of a branch.
+## Pulls himself up onto a ledge.
 func _haul(to: Vector3) -> void:
 	_hoist = [pos, to]
 	_hoist_t = 0.0
@@ -849,8 +851,12 @@ func _swim(h: float, stick: Vector3) -> void:
 # ------------------------------------------------------------------ the tail
 ## The branch he can best hook his tail round from here, or {}.
 func find_bough(stick := Vector3.ZERO) -> Dictionary:
-	var best := {}
-	var least := INF
+	return _best_bough(_hang_places(stick))
+
+
+## Every place on a limb within his reach: [the least it can cost, point, radius, limb].
+func _hang_places(stick: Vector3) -> Array:
+	var tries := []
 	var seen := {}
 	if perch: # down through the leaves, to the lowest bough that bears him and has air beneath it
 		for l: SliceWorld.Limb in perch.limbs:
@@ -860,11 +866,9 @@ func find_bough(stick := Vector3.ZERO) -> Dictionary:
 				var p := l.at(l.length * k)
 				var r := l.r(l.length * k)
 				var out := (p - perch.top) * Vector3(1, 0, 1)
-				var cost := p.y - perch.foot.y - out.dot(stick) * 0.8 + _crowded(p, r)
-				if r < 0.42 and cost < least and _room_to_hang(p, r):
-					least = cost
-					best = {"p": p, "r": r, "axis": l.dir, "limb": l}
-		return best
+				if r < 0.42:
+					tries.append([p.y - perch.foot.y - out.dot(stick) * 0.8, p, r, l])
+		return tries
 	# from the ground he springs up to it, in the air he snatches at what is above
 	var low := -2.2
 	var high := 0.6
@@ -878,7 +882,7 @@ func find_bough(stick := Vector3.ZERO) -> Dictionary:
 		high = 3.6
 		wide = 2.6
 	elif state != "ground":
-		return {}
+		return []
 	var lead := pos + stick * 0.8 + (Vector3(vel.x, 0, vel.z) * 0.12 if state == "air" else Vector3.ZERO)
 	for i in [-1, 0, 1]:
 		for j in [-1, 0, 1]:
@@ -896,14 +900,47 @@ func find_bough(stick := Vector3.ZERO) -> Dictionary:
 					var flat := Vector2(p.x - lead.x, p.z - lead.z).length()
 					if dy < low or dy > high or flat > wide or l.r(t) > 0.42:
 						continue
-					var cost := flat + absf(dy) * 0.25
-					if cost < least:
-						cost += _crowded(p, l.r(t))
-					if cost >= least or not _room_to_hang(p, l.r(t)):
-						continue
-					least = cost
-					best = {"p": p, "r": l.r(t), "axis": l.dir, "limb": l}
+					tries.append([flat + absf(dy) * 0.25, p, l.r(t), l])
+	return tries
+
+
+## Feeling for clear air is dear (a great crown has 370 places), so the likeliest are tried
+## first, and it ends where no other can be better.
+func _best_bough(tries: Array) -> Dictionary:
+	tries.sort_custom(func(a, b): return a[0] < b[0])
+	var best := {}
+	var least := INF
+	for q in tries:
+		if q[0] >= least:
+			break
+		var cost: float = q[0] + _crowded(q[1], q[2])
+		if cost < least and _room_to_hang(q[1], q[2]):
+			least = cost
+			best = {"p": q[1], "r": q[2], "axis": q[3].dir, "limb": q[3]}
 	return best
+
+
+var _hint_of: Object ## the perch or limb the hint was last asked for
+var _hint_left := [] ## places there not felt for yet
+var _hint := false
+
+
+## May he hang by his tail from where he sits or stands? For the hint, which asks in every
+## picture: a few places are felt for each time, until one will do. (Feeling for all of them
+## each time took 0.1 s a picture in a great tree: fights fell to 9 pictures a second.)
+func can_hang() -> bool:
+	var seat: Object = perch if perch else floor_limb
+	if seat != _hint_of:
+		_hint_of = seat
+		_hint = false
+		_hint_left = _hang_places(Vector3.ZERO)
+		_hint_left.sort_custom(func(a, b): return a[0] > b[0])
+	for i in 6:
+		if _hint or _hint_left.is_empty():
+			break
+		var q: Array = _hint_left.pop_back()
+		_hint = _room_to_hang(q[1], q[2])
+	return _hint
 
 
 ## Is there clear air for a body under this branch?
@@ -1027,7 +1064,7 @@ func _drop_from_bough() -> void:
 	_no_grab = 0.35
 
 
-## Back up onto the branch he hangs from.
+## Back up into the tree he hangs from. One that is broken or burning takes nobody: he lets go.
 func climb_back() -> void:
 	if state != "hang" or _in < 1.0:
 		return
@@ -1036,15 +1073,7 @@ func climb_back() -> void:
 		pos = pos + up * HIPS - Vector3(0, HIPS, 0)
 		up = Vector3.UP
 		return vault(to)
-	var p: Vector3 = bough.p
-	var top := p + Vector3(0, bough.r, 0)
-	_n = -face
-	pos = pos + up * HIPS - Vector3(0, HIPS, 0)
-	up = Vector3.UP
-	bough = {}
-	aim_at = Vector3.INF
-	_held = Vector3.ZERO
-	_haul(top)
+	let_go()
 
 
 func leave_perch() -> void:

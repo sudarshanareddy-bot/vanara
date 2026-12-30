@@ -1,0 +1,49 @@
+# Tabla alone. The theme is the main stroke pattern of "Echoes of Battle Drums": X . . X . . o . o . X . X . . .
+instrument: tabla
+taal: teental
+speed: 68
+loud: 0.8
+Ge--- Tun--- Ge--- NaNa-Na  | Ge--Ge --Na- Tun--- TeTeKeTe
+loud: 0.9
+Ge--Ge --Na- Tin--- Ge---   | Ge-Tun- --TeTe Ge-Na- TiRaKiTa
+# the theme, open and closed
+speed: 76>80
+loud: 1
+Dha!--Dha --Ge- Na-Dha- Dhin--- | Dha!--Dha --Ge- Na-Dha- Dhin-TeTe
+khali: Dha!--Dha --Ge- Na-Dha- Dhin--- 
+Dha!--Dha --Ge- Na-Dha- Dhin-NaKe
+# first variation
+speed: 82>92
+Dha!-TeDha -TeGe- Na-DhaGe Dhin-NaKe | Dha!-TeDha -TeGe- NaTeDhaGe TunNaKeTe
+khali: Dha!-TeDha -TeGe- Na-DhaGe Dhin-NaKe
+Dha!-TeDha -TeGe- NaTeDhaGe DhinNaGeNa
+# second: no empty places left
+speed: 94>106
+DhaTeTeDha TeTeGeTe NaTeDhaGe DhinTeNaKe | DhaTeTeDha TeTeDhaTe TeDhaGeNa TunNaKeTe  x2
+khali: DhaTeTeDha TeTeGeTe NaTeDhaGe DhinTeNaKe
+khali: DhaTeTeDha TeTeDhaTe TeDhaGeNa TunNaKeTe
+DhaTeTeDha TeTeGeTe NaTeDhaGe DhinTeNaKe | DhaTeTeDha TeTeDhaTe TeDhaGeNa DhinNaGeNa
+# third: tirakita between the strokes
+speed: 104>114
+Dha!-TiRaKiTaDha- TiRaKiTaGe-TiRa KiTaDha-TiRaKiTa Dhin-NaGeTiRaKiTa  x2
+khali: Dha!-TiRaKiTaDha- TiRaKiTaGe-TiRa KiTaDha-TiRaKiTa Dhin-NaGeTiRaKiTa  x2
+Dha!-TiRaKiTaDha- TiRaKiTaDha-TiRa KiTaDha-TiRaKiTa Dhin-NaGeTiRaKiTa  x2
+DhaTeTeDha TeTeDhaTe TeDhaTeTe DhaTiRaKiTa  x2
+# the emptiness before the charge: the left hand alone
+speed: 104
+loud: 0.75
+Ge------- Tun--- Ge--Ge ----  | Ge--- --Ge- Ge-Ge- GeGeGeGe
+# the charge, at the full speed of the model
+speed: 140
+loud: 1.1
+Dha!TeTeDha! TeTeGeTe Na!TeDha!Te Dhin!TeTaKe  x4
+speed: 140>152
+DhaTeTeTeDhaTeTeTe DhaTeTeDha TeTeDhaTeTeTeDhaTe Dhin!TeTaKe  x2
+khali: DhaTeTeTeDhaTeTeTe DhaTeTeDha TeTeDhaTeTeTeDhaTe Dhin!TeTaKe
+DhaTeTeTeDhaTeTeTe Dha!TeTeDha! TeTeDhaTeTeTeDhaTe Dhin!TeTaKe
+Dha!-TiRaKiTaDha!- TiRaKiTaGe-TiRa KiTaDha!-TiRaKiTa Dhin!-NaGeTiRaKiTa  x4
+# tihai: three times the same, the last stroke is sam
+speed: 146
+loud: 1.2
+Dha!TeTeDha! TeTeGeNa Dha!---  Dha!TeTeDha! TeTeGeNa Dha!---  Dha!TeTeDha! TeTeGeNa
+Dha!

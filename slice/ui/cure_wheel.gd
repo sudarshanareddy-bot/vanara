@@ -1,7 +1,8 @@
 class_name SliceCureWheel
 extends SliceWheel
 ## The same wheel for medicine: a quick press takes the chosen one, holding
-## the button chooses another (and takes nothing).
+## the button chooses another (and takes nothing). Holding it on without
+## pointing at anything: he sits down and meditates (devotion/meditation.gd).
 
 
 func button() -> String:
@@ -22,6 +23,14 @@ func choose(id: String) -> void:
 
 func tap() -> void:
 	hud.level.bag.use()
+
+
+func holds() -> bool:
+	return true
+
+
+func long_hold() -> void:
+	hud.level.devotion.calm.ask(hud.level.hero)
 
 
 func numbers() -> bool:

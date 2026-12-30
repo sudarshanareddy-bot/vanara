@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless -s res://tools/pose_check.gd -- chapala,laghu [all]      without names: everybody in slice/anim/people
 ## all: also what is made for the ground (sitting, kneeling), where feet may leave it.
 
-const LOW := ["Sit", "Bench", "Knee", "Feet", "Hug_Low", "Wounded", "Bear", "Lift", "Crouch"]
+const LOW := ["Sit", "Bench", "Knee", "Feet", "Hug_Low", "Wounded", "Bear", "Lift", "Crouch", "Borne"]
 
 
 func _init() -> void:

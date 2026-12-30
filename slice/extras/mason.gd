@@ -207,8 +207,8 @@ func tower(foot: Vector3, wide: float, deep: float, storeys := 3, what := "stone
 		y += h + 0.1
 		k *= 0.74
 	var r := minf(wide, deep) * k * 0.55
-	turned("pale", foot + Vector3(0, y, 0), [[r * 0.7, 0], [r * 1.15, r * 0.35], [r * 1.15, r * 0.6], [r * 0.5, r * 0.95]], 20, 0.0, 0.1)
-	turned("gold", foot + Vector3(0, y + r * 0.95, 0), [[r * 0.2, 0], [r * 0.45, r * 0.3], [r * 0.4, r * 0.5], [r * 0.14, r * 0.62], [r * 0.2, r * 0.7], [0.0, r * 1.2]], 12)
+	turned("pale", foot + Vector3(0, y, 0), [[r * 0.7, 0], [r * 1.15, r * 0.35], [r * 1.15, r * 0.6], [r * 0.5, r * 0.95], [0.0, r * 0.95]], 20, 0.0, 0.1)
+	turned("gold", foot + Vector3(0, y + r * 0.88, 0), [[r * 0.2, 0], [r * 0.45, r * 0.3], [r * 0.4, r * 0.5], [r * 0.14, r * 0.62], [r * 0.2, r * 0.7], [0.0, r * 1.2]], 12)
 	return self
 
 

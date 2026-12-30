@@ -236,3 +236,7 @@ func again() -> void:
 	for q in _spouts:
 		q.used = false
 		q.t = 0.0
+
+
+func offers() -> String:
+	return "race with the fire" if going and not on else ""

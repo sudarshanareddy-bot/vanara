@@ -75,7 +75,7 @@ func grant(id: String, tell := true) -> void:
 	at = have.find(id)
 	wait[id] = 0.0
 	if tell:
-		lv.hud.toast("[s_gift]  " + book()[id].does)
+		lv.hud.toast("[s_gift]  " + does(id))
 
 
 ## This gift and no other: when the gods stand by and hand him one after another.
@@ -85,7 +85,7 @@ func lend(id: String) -> void:
 	at = 0
 	wait[id] = 0.0
 	lv.audio.play("bell", -6.0)
-	lv.hud.toast("%s %s you a hand.   [s_gift]  %s" % [book()[id].god, "lend" if String(book()[id].god).ends_with("Ashvins") else "lends", book()[id].does])
+	lv.hud.toast("%s %s you a hand.   [s_gift]  %s" % [book()[id].god, "lend" if String(book()[id].god).ends_with("Ashvins") else "lends", does(id)])
 
 
 func now() -> String:
@@ -96,6 +96,14 @@ func now() -> String:
 
 func col(id := now()) -> Color:
 	return SliceRealm.col(book()[id].col) if id != "" else Color.WHITE
+
+
+## What the gift does, in the words of this moment: the twin of a level that lets him grow is first only called back,
+## then changes places, and strikes with him only at the end.
+func does(id: String) -> String:
+	if id == "ashvins" and lv.plan.d.grown.has("ashvins") and grown(id) < 3:
+		return "A golden twin stands here. Again: " + ("call him back" if grown(id) < 2 else "change places")
+	return str(book()[id].does)
 
 
 ## 0 just used, 1 ready.
@@ -216,7 +224,7 @@ func _pad_start() -> void:
 func _pad_change(step: int) -> void:
 	at = posmod(at + step, have.size())
 	lv.audio.play("click", -6.0)
-	lv.hud.toast(title(now()) + ".  " + (SlicePlayground.does(now()) if self is SlicePowers and SlicePlayground.DOES.has(now()) else str(book()[now()].does)))
+	lv.hud.toast(title(now()) + ".  " + (SlicePlayground.does(now()) if self is SlicePowers and SlicePlayground.DOES.has(now()) and not lv.plan.d.grown.has(now()) else does(now())))
 	_hide_aim()
 	pad.far = maxf(span(), 1.0)
 	pad.off = pad.off.limit_length(pad.far)
@@ -303,6 +311,8 @@ func lure_hit(_dmg: float) -> void:
 
 # ------------------------------------------------------------------ the button
 func buttons(h: SliceHero, dt: float) -> void:
+	if lv.extras.any(func(x: SliceExtra) -> bool: return x.own_power(h, dt)):
+		return
 	if have.is_empty():
 		return
 	if SliceKeys.pad:
@@ -321,7 +331,7 @@ func buttons(h: SliceHero, dt: float) -> void:
 		_hold_t = -1.0
 		at = (at + 1) % have.size()
 		lv.audio.play("click", -6.0)
-		lv.hud.toast(title(now()) + ".  " + book()[now()].does)
+		lv.hud.toast(title(now()) + ".  " + does(now()))
 
 
 func use(h: SliceHero) -> bool:
@@ -518,7 +528,12 @@ func _use_ashvins(h: SliceHero, _dir: Vector3) -> float:
 		SliceRakshasa.hold(v.skel, mace, "R")
 		mace.material_overlay = _gilt()
 	var beside := h.forward().cross(Vector3.UP) * (1.0 if randf() < 0.5 else -1.0)
-	var to: Vector3 = lv.world.collide(h.position + beside * 1.9, 0.5).p
+	var to := h.position
+	for i in 8: # a step at a time, so that he never comes out behind a wall
+		var next: Vector3 = lv.world.walk(to, to + beside * 0.24, 0.5).p
+		if lv.views.on_line() or absf(lv.world.floor_at(next + Vector3(0, 0.1, 0), 0.6, false).y - h.position.y) > 0.8:
+			break # nor off the edge of what they stand on
+		to = next
 	if absf(to.y - h.position.y) < 0.8:
 		v.create_tween().tween_property(v, "position", to, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_twin_t = 24.0
@@ -732,6 +747,7 @@ func _use_vishvakarma(h: SliceHero, dir: Vector3) -> float:
 func _unmake(m: Dictionary) -> void:
 	_made.erase(m)
 	lv.world.boxes.erase(m.box)
+	lv.world.raised.erase(m.box)
 	if is_instance_valid(m.node):
 		SliceFx.burst(lv, m.node.position, "water" if m.leaf else "dust", Vector3.UP, 0.6)
 		m.node.queue_free()

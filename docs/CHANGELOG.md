@@ -7,6 +7,90 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - A STRANGER IN THE PALACE: nine scenes, CHAPTER 4: ten, written by `tools/stage/ch3.py` and `ch4.py`. The March of the Bears plays its opening, the old bear and the forgotten guard as scenes; `kit.py staged()` puts a scene into a level.
 - Everybody in a scene turns with weight, no jerk of the head; feet stop when the walk is over; animals near a scene step aside.
 - Sita, carried off by Ravana, reaches for the forest and calls.
+## 0.55.0 "First Feel 4", 30 December: the joined build after Reddy's third play
+Joined on `claude/project-thread-olkydo` from First Feel 3 (957788ab), each with its own entry below or in its branch's notes:
+- the remade bodies, 69 people and both bows (`mrpd9g` a241c90); Rama, Lakshmana and Rama as king keep First Feel 3's bodies.
+- soft, moving leaves (`13pbbw` 8bb8f8ae); meditation with the Om (`m5bau5` 25bec32); The Hall of Two Doors made clear (`7c2t4a` cba6b2e); dark nights with firelight and shadows (`l0tbwy` cae605b).
+- HOW-TO-PLAY.txt: meditation and a short "New in First Feel 4".
+- F9 (Reddy, 30 Dec: "make some other key the shortcut for screenshot"): `notes.gd` `snap()` keeps a note with picture and place but no words at once; the game does not stop. F8 as before. Check: `ui`.
+- From the PC film: High graphics draws fire shadows as Medium does; the twin's hint says what the button does at that moment (`gifts.gd` `does()`); its word gives way to the strip of moves; no hint while the talk camera flies back; a lesson told twice stays away (`coach.gd`).
+
+## In 0.55.0: meditation with the Om (branch `claude/project-thread-m5bau5`)
+Reddy: focus builds by meditation and heals him; "just an animated icon over his head", torso size, its light on the surroundings.
+- ONE PIECE for every level: `devotion/meditation.gd` (`lv.devotion.calm`). Hold the medicine button (`s_heal`): he sits cross-legged. Quiet: lotus +10 and health +12 a second. Enemies near: only the focus he has becomes health (1.25 focus for 1 health), from 5 focus up; a blow ends it; whole again, he gets up by himself. Numbers at the top of the file.
+- THE OM: `devotion/om_sign.gd`, drawn by `tools/make_om.py` from the Om of the game's font Eczar as carved gold. Faces the camera always (never mirrored), never on the ground, brighter as the lotus fills, with a warm light on him and the land.
+- BUTTON: a short press is medicine as before. Held 0.55 s without pointing: meditation. Held and pointed (stick or mouse): the medicine wheel as before (`ui/wheel.gd` holds(), long_hold()). My choice: he need not keep holding; stick, jump, dodge, a blow or the button again ends it.
+- LAMPS (`lamp.gd`): resting at a diya seats him before it; health and focus fill in about three seconds, the journey is saved, the Om sound is heard as wired before. The first lighting still heals at once.
+- RAMA IS NOT YET HIS GOD before chapter 8: `SliceDevotion.rama_known`, `plain()`, `lore_of()`. Before it: no name on the standing stones ("Sit in silence"), no letters in the shield ("Shield of stillness"), no name under "fallen", and the lore lines about praying his name are hidden.
+- After the coordinator's look: bolder strokes; the light is a sixth by day and full at night and in caves (sky value "night"); the camera comes nearer and lower while he sits (`level.om_view`); his weapon lies farther from his knee (`arsenal.gd` lay_down). The model has no eyelids: his head is lowered. The Bhakti step "The Name" reads "Stillness" before chapter 8; lore notes that name Rama open from chapter 2.
+- Checks: `tools/check.sh bhakti save fight`. Films: `--slice-bhakti scene=om,omnight quick`.
+
+## In 0.55.0: dark nights, firelight and shadows (branch `claude/project-thread-l0tbwy`)
+Reddy, 30 Dec, playing First Feel 3: "the night needs to be much darker and there should be fire and shadows ray traced".
+- NIGHT is about four times darker (`skies.json`, "night"): moon 1.45 to 0.42, sky light 1.4 to 0.42, the haze nearly black, Angada's own glow 2.2 to 1.3. The moon on the edges of people (`weather.gd` EDGE) stays. Other hours are unchanged.
+- FIRE is the light of the night (`flicker_light.gd`): every flame turns orange-gold at night, shines more than twice as bright and 85% farther. The nearest fires to Angada throw soft shadows, and the light wanders with the flame so the shadows move; they fade in and out, never pop (`weather.gd` `_shade_fires`).
+- GRAPHICS (`level.gd` `apply_quality`): Low 1 fire with shadows, still; Medium 3, moving; High 3, drawn as on Medium (measured on the RTX 2060 among five fires: five finer, softer shadows 46 fps, three 37 against First Feel 3's 58; as Medium about 60); before that: finer, softer far from the foot.
+- RAY TRACING: Godot 4.8 has none ready for shadows or light (its own class list names it only in `RenderingDevice`, raw building blocks). My choice: ordinary real-time shadows, softened.
+- Check `sky`: night may be dark now ("dark but never black"); "lightless" is left out like the caves (it failed before).
+- NOT MEASURED: speed on Reddy's card. Not seen: night in rain, the other night levels, a controller.
+
+## Calm camera (30 Dec, after First Feel 3; not in a build yet)
+- Reddy: the camera was nauseating. Every flight of the picture is now paced by its size and eased; big turns and far shots are a short cut through black; no shake on ordinary blows; setting "Calm camera" (on). The Hall of Two Doors keeps one direction on road and courts (9 turns became 1). Rules: MAKING-LEVELS.md "A calm camera"; check `camera:<level id>`; `tools/camera_plan.py`.
+- Mended: a side-view stage dragged Angada back when he was set down elsewhere while the picture closed (`views.gd hold`). My choice: in The Hall of Two Doors the gates and the bars of the great door are told by words and sound. About 10 black cuts became 2. A boss's great moment cuts and never swings; Angada never leaves the picture; the hall beside the road moved to the other side, where its roof hides nobody.
+
+## After 0.54.0: stone legs and whole crowns (branch `claude/project-thread-syscd7`, on muyp7r 37c692e)
+- The curse on The Forbidden Hill (`slice/extras/stone_feet.gd`): the stone on his legs was a light grey that came out white, like cloth. Now grey-brown rock in pieces with dark cracks, a little moss and a jagged edge; it leaves piece by piece with falling shards. Colours in that shader are linear: keep them dark. The pattern is measured from him and turned with him ("here", "turn").
+- Tree crowns that open before the camera (`slice/foliage.gdshader`): wood is no longer pulled to its middle (limbs half inside the opening became grey torn shreds). Limbs, bark and branches keep their shape and thin out as fine points; they reach wider than leaves ("wide"), and when the stem just above the part that stays is in the opening, all wood of that tree goes (function `opened`). Dead stems (`_dead_tree`) have no leaf data and never fold.
+
+## After 0.54.0: plants that answer (branch `claude/project-thread-muyp7r`, on 13pbbw 8bb8f8ae)
+Reddy, 30 Dec: "same treatment for vegetation and also its interactions with the physics with the objects in the game", and: the bending once caused the "fish lens".
+- THE RULE, kept: a plant moves only when something really touches it, the way that thing moves, and each plant in its own time. Nothing is pushed away round anybody, nothing travels with him, the ground and the picture are never bent. Checked on film (walking, stopping, turning in the grass of The Forbidden Hill, play camera and long lens): no disc, no ring.
+- GRASS: broader, softer blades (`meadow.gd`), and it moves in the same gusts as the trees (`grass.gdshader` uses `gust_at`), each clump a little late.
+- BUSHES, FERNS, low plants: lit as one round soft thing, dark at the heart (`foliage.gdshader`, the `bows` part). TALL plants (banana, monstera, shrubs) now give a little at a touch too (`stiff`).
+- WHO TOUCHES (`level.gd _tick_brush`): Angada, rakshasas, companions, animals. A landing from a height treads the grass flat under his feet only.
+- BLOWS (`level.gd _blow_in_plants`): a swing sweeps the plants along with the stroke, a blow on the ground presses them flat, a line blow parts them; a few leaves fly where there is green.
+- WHAT LASTS (`brush.gd press`, `scorch`; second small map, half-metre squares, 15 m round him): under a thrown or rolling stone, a fallen rakshasa, a felled tree, plants lie flat and pale, then rise in 14 s; where fire burnt they are black and shrunk for some 40 s. Rain weighs grass and leaves down. Vayu's wind bent them already.
+- LOW graphics: every plant asks one square of the map instead of five (`brush.plain`).
+- Film it: `--slice-plants level=<id> at=x,z scene=walk,blow,stone,gust,fire [close]` (`slice/tests/plant_shots.gd`).
+- My choices: grass height unchanged, so enemies and warnings on the ground stay as easy to see as before; no ring in the grass at a landing.
+- Not done: creepers and reeds have no shapes of their own in the game yet (they are drawn as other low plants); palms move as trees. Speed on Reddy's PC not measured.
+
+## 0.54.0 "First Feel 3", 30 December: everything from Reddy's second play
+- RUN: the hand-made run `Bound_Run` is out again, Angada runs with `Jog_Fwd` as in v0.51 (`hero.gd`). JUMP: arms nearly straight in the air (`forge.gd` AIR, AIR_FOLD).
+- **The remade characters of 30 December are in**: 69 bodies (clean jewellery that follows one bone, folded shoulder cloths, firm elbows, the bear in Jambavan's style) and both new bows, whose string now runs 17.5 cm behind the grip. Rama, Lakshmana and Rama as king keep the bodies of First Feel 3. Bharata, Trijata, the old rakshasa mother and a human child have bodies and cards (joined from 8t5gml). Everybody's movements were made again.
+- THE FORBIDDEN HILL: reworked, and nothing throws him back (`stone_feet.gd`; check `thrown:<level id>`). While somebody speaks the curse waits, and the strip of moves is hidden (`limits.gd`).
+- Joined: trees and takedowns (5bfrj3 e8422811), the hill (sjblej 8856c375), Mahaparshva and the Tree-Feller (vo1vp1 cd6872e3). Their own entries follow.
+
+## In 0.54.0: trees and takedowns made simple (branch `claude/project-thread-5bfrj3`)
+Reddy: no climbing of trees, only jumping on, from tree to tree, and hanging for takedowns; the takedown is offered only when an enemy is underneath.
+- NO TREE IS CLIMBED. The dead stems and banyans in two boss rings were still climbed as walls: now one jump puts him on top (`Box.seat`, Perch kind "stump"). A leap at a trunk no longer gets round `"limits": ["trees"]`, nor works with a load in his arms.
+- UNDERNEATH (`hero.gd` UNDER): 2.7 m aside from a bough, up to 4 m under a wide crown (before: 6 m). Only then the red lotus, his shape through the leaves (`prey_outline.gdshader`), a window in the crown, and the words, which name both buttons.
+- THE DROP: the camera goes down under the leaves with him (`level.gd` _drop_spot) and there is less dust.
+- [Hang] from a perch takes the bough on the side of the nearest guard who has not seen him.
+- Checks: `trunks:<level id>` (runs and leaps at up to 60 trees), `drops:mango_groves`. Film: `--slice-moves scene=hunt level=playground fps=60 every=9`.
+
+## 0.53.0 "First Feel 2", 30 December: Angada's arms, and controls to try out
+Reddy, in the first minute of First Feel 1: "the animations are broken ... angadas arms are messed up".
+- WHAT IT WAS: the tool that makes our movements (`slice/anim/forge.gd`) put the fist where a pose asked and let the elbow go anywhere. In a run the chest leans, so "elbow back" became "elbow up": at ear height, folded shut. Nearly everybody ran so (257 faults in 50 characters).
+- Now an elbow has limits (`SliceForge.ARMS`): how far it folds, how high it stands over the shoulder while the hand hangs; walking and running stricter. Angada's folds less, because his stiff gold guards swallowed the elbow. All movements made again; the run's hands swing lower.
+- Angada's arms and weapon are kept out of his body in blows, as everybody else's already were (`SliceClear`).
+- The heavy blow is lifted a little farther from the shoulder, so that both hands stay on the mace.
+- Checks: `tools/arms_check.gd` (every clip, also in a finished game), `tools/check.sh arms:playground` (in play).
+- With it: the layouts for keys and controller, below.
+
+## Part of 0.53.0: trying out controls (branch `claude/project-thread-f5swpd`)
+Reddy: "make the controls remappable ... i want to be able to test out controls". Changing buttons existed; new is what makes trying quick.
+- LAYOUTS, top of Settings, Buttons (the controller's also on its own page): keyboard Standard, Keys strike (J, K, L), My own; controller Standard, Face buttons strike, Triggers strike, My own. Each remembers what is changed in it. Data: `LAYOUTS` in `slice/ui/keys.gd`.
+- A button that is taken: the row says whose it is, pressing it again swaps the two; one that cannot be had says why. Moves that share a button (standing, crouched) move together when they must.
+- Right stick: speed when aiming a god's power, and up and down turned over.
+- With a controller in hand a row changes the controller's button at once, not the key.
+- Checks: `tools/check.sh ui pad aim:playground` (every button on every move in every layout).
+
+## Not in a build yet, 30 December: The Lightless Cave, new from scratch
+Reddy: "build it all"; no way round, nothing floats, the power is the puzzle.
+- One light, five people: carry the small sun, leave it, call it back. Stone lotuses open in it, creatures turn to stone in it and serve as stairs and weights, the others walk only where it shines. Level `rw_c2_25_cave`, recipe `tools/levels/rework/rw_c2_25_cave.py`, parts in `slice/extras/` (halls, small_sun, stone_lotus, dark_ones, party, temple_door, last_water, flag, ornaments, carved).
+- My choices: a fall costs 4 life and puts him back at the edge; the rock cannot be climbed here; seven ghouls in the long hall.
+- Checks: `tools/check.sh plan:rw_c2_25_cave shut:rw_c2_25_cave floating:rw_c2_25_cave`; a robot plays it: `tools/golden/par.sh rw_c2_25_cave "" "do=careless stage=0 seed=1"` (stages 0 to 4). Pictures: `tools/golden/tour.sh rw_c2_25_cave "u,v;u,v"`.
 
 ## Not in a build yet, 30 December: effects (branch `claude/project-thread-thobwz`)
 Reddy, 30 Dec: "pay attention to effects animations (not just for angada) throughout the game". How and with what calls: `docs/EFFECTS.md`; film any of them with `part=fx`.

@@ -499,4 +499,12 @@ func _in_flood(b: SliceBoss) -> void:
 		var away := _flat(h.position - b.position)
 		await s._frame(away.cross(Vector3.UP))
 		return
+	if _pillar.boxes[0].seat and h.mover.grounded() and _flat_far(_pillar.at) < 3.2: # a tree: one jump
+		await s._press("s_jump", 2, _flat((_pillar.at as Vector3) - h.position))
+		await s._wait(0.7)
+		return
 	await s._frame(_flat((_pillar.at as Vector3) - h.position))
+
+
+func _flat_far(at: Vector3) -> float:
+	return Vector2(at.x - h.position.x, at.z - h.position.z).length()

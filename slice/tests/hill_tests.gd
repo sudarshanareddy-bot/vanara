@@ -1,7 +1,7 @@
 class_name HillTests
 extends RefCounted
 ## part=hill level=rw_forbidden_hill: the burning pass, the gate tower, the altar and the Tree-Feller, as a player meets
-## them. EXTRA=only=fire|tower|altar|feller takes one of them.
+## them. EXTRA=only=under|gorge|fire|tower|altar|feller takes one of them.
 
 var t
 var lv: SliceLevel
@@ -15,7 +15,7 @@ static func run(tests, level: SliceLevel) -> void:
 	me.h = level.hero
 	me.h.max_hp = 9999.0
 	me.h.hp = 9999.0
-	var only := "fire tower altar feller"
+	var only := "under gorge fire tower altar feller"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("only="):
 			only = a.substr(5)
@@ -23,7 +23,7 @@ static func run(tests, level: SliceLevel) -> void:
 		if d.group != "pass" or not "fire" in only:
 			d.queue_free()
 			level.demons.erase(d)
-	for q in ["fire", "tower", "altar", "feller"]:
+	for q in ["under", "gorge", "fire", "tower", "altar", "feller"]:
 		if q in only:
 			await me.call("_" + q)
 
@@ -50,6 +50,90 @@ func _until(secs: float, ok: Callable) -> bool:
 			return true
 		await t._frames(1)
 	return ok.call()
+
+
+# ------------------------------------------------------------------ takedowns from above
+## Each place where the runner gets his breath back, and each guard of the camp but the lookout, lies right under a tree he can sit in.
+func _under() -> void:
+	var spots := {}
+	for q in lv.plan.d.tasks:
+		if q.id == "torch":
+			for i in q.rests:
+				spots["rest %d" % i] = q.path[i]
+		elif q.id == "cutters":
+			for i in q.guards.size():
+				if not q.guards[i].get("lookout", false): # he stands in the open: the one who has to be fought
+					spots["%s %d" % [q.guards[i].kind, i]] = q.guards[i].at
+	for k in spots:
+		var p: Vector3 = lv.ground([spots[k][0], spots[k][1]])
+		var best: SliceWorld.Perch = null
+		var spare := -INF
+		for q: SliceWorld.Perch in lv.world.near_perches(p, 14.0):
+			var flat := Vector2(q.top.x - p.x, q.top.z - p.z).length()
+			var left: float = minf(clampf(q.wide, h.UNDER.x, h.UNDER.y), 1.6 + q.top.y - p.y) - flat
+			if left > spare and q.top.y - p.y > 1.8:
+				spare = left
+				best = q
+		t._check(spare > 0.4, "%s at %s stands under a tree (%.1f m to spare; crown over %.1f, %.1f, %.1f m up)" % [k, spots[k], spare, best.top.x if best else 0.0, best.top.z if best else 0.0, best.top.y - p.y if best else 0.0])
+
+
+# ------------------------------------------------------------------ the bones
+func _towards(p: Vector3) -> void:
+	var dir: Vector3 = ((p - h.position) * Vector3(1, 0, 1)).normalized()
+	for a in ["s_left", "s_right", "s_up", "s_down"]:
+		Input.action_release(a)
+	var r := dir.dot(lv.views.right())
+	var u := dir.dot(lv.views.ahead())
+	Input.action_press("s_right" if r > 0.0 else "s_left", absf(r))
+	Input.action_press("s_up" if u > 0.0 else "s_down", absf(u))
+
+
+## Whoever falls off the bones comes up again by two trees; whoever runs on gets over, and may try again.
+func _gorge() -> void:
+	for m in lv.missions:
+		if m.id in ["ambush", "meet", "torch", "cutters", "axe_men"]:
+			m.done = true
+	var trees: Array = _x("way_out").trees
+	_put(lv.ground([trees[0].at.x + 3.5, trees[0].at.z + 1.0]) + Vector3(0, 0.1, 0))
+	await t._frames(30)
+	t._check(h.position.y < 6.0, "he lies in the gorge (%.1f m up)" % h.position.y)
+	for q in trees:
+		_towards(q.at)
+		await _press("s_jump")
+		await _until(3.0, func(): return h.mover.perch == q.perch)
+		t._check(h.mover.perch == q.perch, "a leap into the tree at %s (he is %s)" % [q.at.round(), h.position.round()])
+		await t._frames(20)
+	for i in 40:
+		_towards(lv.ground([53, 91]))
+		if i == 3:
+			await _press("s_jump")
+		await t._frames(3)
+	for a in ["s_left", "s_right", "s_up", "s_down"]:
+		Input.action_release(a)
+	await t._frames(60)
+	t._check(h.position.y > 13.0 and h.mover.perch == null, "and he stands at the edge again (%s)" % h.position.round())
+	var b := _x("bones")
+	_put(lv.ground([54.5, 93.5]) + Vector3(0, 0.1, 0))
+	var far: Vector3 = lv.ground([71.5, 113.5])
+	var stops: Array = [b.spine[0].limb.a] + b.spine.map(func(v): return v.limb.b) + [far]
+	var at := 0
+	if "log" in OS.get_cmdline_user_args():
+		print("    ", stops.map(func(q): return "%.1f/%.1f/%.1f(%.1f)" % [q.x, q.y, q.z, lv.height_at(q.x, q.z)]))
+	for i in 400:
+		while at < stops.size() - 1 and Vector2(stops[at].x - h.position.x, stops[at].z - h.position.z).length() < 0.7:
+			at += 1
+		_towards(stops[at])
+		await t._frames(2)
+		if i % 12 == 0 and "log" in OS.get_cmdline_user_args():
+			var fl: Dictionary = lv.world.floor_at(h.position + Vector3(0, 0.5, 0), 0.6)
+			print("    at %d floor %s %.1f, " % [at, fl.kind, fl.y], "%s %s %s limb %d" % [h.position.snapped(Vector3.ONE * 0.1), h.mover.state, h.mover.floor_kind, b.spine.map(func(v): return v.limb).find(h.mover.floor_limb)])
+		if h.position.distance_to(far) < 2.5:
+			break
+	for a in ["s_left", "s_right", "s_up", "s_down"]:
+		Input.action_release(a)
+	t._check(h.position.distance_to(far) < 3.5, "who runs on gets over the bones (%s)" % h.position.round())
+	await t._frames(90)
+	t._check(b.spine.filter(func(v): return v.down >= 0.0).size() >= 5, "and they break behind him (%d)" % b.spine.filter(func(v): return v.down >= 0.0).size())
 
 
 # ------------------------------------------------------------------ the fire
@@ -117,7 +201,7 @@ func _tower() -> void:
 	_put(Vector3(w.position.x, w._base + 0.1, w.position.z - 1.0))
 	await t._frames(60)
 	t._check(lv.views.now.get("look", "") == "stage", "it is seen from the side")
-	for q in [[Vector2(-2, 0), Vector2(-6, 1)], [Vector2(-4.4, 1), Vector2(0, 2)], [Vector2(1.4, 2), Vector2(6, 3)], [Vector2(4.4, 3), Vector2(0.5, 4)], [Vector2(0, 4), Vector2(-5, 5)], [Vector2(-5.5, 5), Vector2(-9.4, 5)], [Vector2(-9.4, 5), Vector2(-1.5, 6)]]:
+	for q in [[Vector2(-2, 0), Vector2(-6, 1)], [Vector2(-4.4, 1), Vector2(0, 2)], [Vector2(1.4, 2), Vector2(6, 3)], [Vector2(4.4, 3), Vector2(0.5, 4)], [Vector2(0, 4), Vector2(-5, 5)], [Vector2(-4.0, 5), Vector2(-9.2, 5)], [Vector2(-9.4, 5), Vector2(-1.5, 6)]]:
 		for l in w.ledges:
 			if l.t >= 0.0:
 				l.t = 99.0 # whole again: each leap is tried by itself

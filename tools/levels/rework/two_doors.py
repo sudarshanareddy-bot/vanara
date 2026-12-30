@@ -25,9 +25,14 @@ for x, z, r in (A + (13,), B + (13,), C + (13,)):
 L.d["land_look"] = {"paved": 1.0, "grass": 0.75}
 
 # ------------------------------------------------ cameras
-L.view("behind", (0, 58), (7.5, 56), yaw=0, shows=20, tilt=15)
+# One direction for the whole valley, the usual one: road and courts differ only in height. The road's strip reaches the courts, so the picture goes straight from one to the other.
+L.view("behind", (2, 58), (17, 56), yaw=45, lies=0, shows=20, tilt=15)
 for m in (A, B, C):
     L.view("above", m, (21, 14.5), yaw=45, tilt=57, shows=41, cut=False, line=False, secs=1.4)
+
+L.extra("twin_court", "courtA", A, wall=[-17, 17], sides=[[-1, -6, 12], [1, 0, 12]])
+L.extra("twin_court", "courtB", B, wall=[-17, 17], sides=[[-1, -6, 12]])
+L.extra("twin_court", "courtC", C, wall=[-5, 17], sides=[[1, -8, 12], [-1, -8, 6]])
 
 # ------------------------------------------------ the keeper, the altar
 L.lamp("steps", "The Steps of the Twins", 0, 4, 1)
@@ -42,7 +47,7 @@ elder: Is it true, what they're saying? That the king nearly killed his brother 
 angada: Sugriva came to our gate and wanted a fight. He got one.
 elder: They used to play in here when they were boys. Those two could open every door in the place.
 """, goal="Speak with the old keeper", dx=1.5, dz=4)
-L.fight("watch", "Those Who Shut the Door", 1, "warrior scout scout", "Defeat the rakshasas before the altar")
+L.fight("watch", "Those Who Shut the Door", 1, "warrior scout scout", "Defeat the rakshasas before the altar", late=True)
 L.step("gift", "altar", "The Altar of the Twins", 1, "Pray to the Ashvins", gives="ashvins", area=L.at(1, 0, 3) + [4])
 
 # ------------------------------------------------ the first court: he stands and holds
@@ -59,7 +64,31 @@ works("shrine", "as3", a(13, 3), held=["a3"])
 works("wheel", "aw2", a(13, 3.7), opens=["waiting"])
 L.step("solve", "waiting", "The Court of Waiting", 2, "Turn both wheels in the first court", area=list(A) + [16], entry=list(a(-6, -8)), clear=[list(A) + [15]],
        intro="Send the twin where somebody has to stay.", done=("The first bar is free", "He does not grow tired of waiting."))
+# ------------------------------------------------ the two galleries: one above, one below, hand over hand
+G = (-19, 54)  # its middle; one comes in at z 34 and out at z 74
+
+
+def place(u): return (G[0], G[1] - 20 + u)
+
+
+L.extra("twin_gallery", "gallery", G, yaw=90, gates=[
+    {"u": 21, "storey": 1, "held": ["pl1", "gw"], "vein": [[10, 4.35, 10, 7.0], [10, 7.0, 21, 7.0], [21, 7.0, 21, 11.5]]},
+    {"u": 21, "storey": 0, "held": ["pu1", "gw"], "vein": [[24.5, 8.3, 24.5, 11.0], [24.5, 11.0, 21.6, 11.0], [21.6, 11.0, 21.6, 4.4]]},
+    {"u": 29.5, "storey": 1, "held": ["pl2", "gw"], "vein": [[27, 4.35, 27, 7.0], [27, 7.0, 29.5, 7.0], [29.5, 7.0, 29.5, 11.5]]},
+    {"u": 36, "storey": 1, "held": ["gw"], "vein": [[33, 9.8, 36, 9.8]]}])
+works("plate", "pl1", place(10), yaw=90, up=4.2)
+works("plate", "pu1", place(24.5), yaw=90, up=8.2)
+works("plate", "pl2", place(27), yaw=90, up=4.2)
+works("wheel", "gw", place(33), yaw=90, up=8.2, opens=["galleries"])
+L.view("stage", G, (21, 3), yaw=-90, shows=26, tall=14, high=2.0, off=["climb"], why="The carved stone is polished smooth")
+L.d["limits"] = [{"at": list(G), "half": [21, 6], "yaw": 90, "off": ["climb"], "why": "The carved stone is polished smooth"}]
+L.d["keeps"] = [{"id": "galleries", "at": [r1(q) for q in place(33)]}]
+L.climb((0, 34, 1.2, 4), (-19, 33, 1.6, 4), trail=2.2)
+L.climb((-19, 75, 1.8, 4), (0, 78, 3.0, 4), trail=2.2)
+L.step("solve", "galleries", "The Galleries of the Twins", 2, "Pass through both galleries and turn the wheel at their end", area=[G[0], G[1], 21], entry=[-19, 33], clear=[[G[0] + 3, G[1], 8]],
+       intro="One above, one below. Neither gets through without the other.", done=("The second bar is free", "One opened the way, the other went. Then the other way round."))
 # ------------------------------------------------ the second: they change places
+L.extra("twin_cart", "cart", b(-1.5, -5.5), to=list(b(4.5, -5.5)), high=2.6)
 works("wheel", "bt1", b(-16, 4), secs=3.0)
 works("shrine", "bs1", b(8, 8), held=["bt1"])
 works("wheel", "bw1", b(8, 8.7), opens=["changing"])
@@ -69,18 +98,29 @@ works("wheel", "bt2", b(17, -5), secs=3.4)
 works("shrine", "bs3", b(12, -4), held=["bu"])
 works("wheel", "bw2", b(12, -3.3), opens=["changing"])
 L.step("solve", "changing", "The Court of Changing", 3, "Turn both great wheels in the second court", area=list(B) + [16], entry=list(b(-4, -9)), clear=[list(B) + [15]],
-       intro="Some doors do not stay open long enough for one who runs. Be there already.", done=("The second bar is free", "There, and back again, in one breath."))
+       intro="Some doors do not stay open long enough for one who runs. Be there already. And what is too heavy for one, two can push.", done=("The third bar is free", "There, and back again, in one breath."))
 # ------------------------------------------------ the third: one blow, struck by two
 works("gong", "g1", c(-9, 7), **{"with": "g2"}, opens=["moment"])
-works("gong", "g2", c(5, 7), **{"with": "g1"}, opens=["moment"])
+works("plate", "cp", c(-6, 4.4))
+works("stand", "cb", c(5.5, 7), wide=4.6, high=4.4)
+works("gong", "g2", c(5.5, 7.6), up=4.4, **{"with": "g1"}, opens=["moment"])
+L.d["pieces"].append({"kind": "lift", "id": "lift", "at": [r1(q) for q in c(1.6, 7)], "yaw": 45, "wide": 2.6, "deep": 2.6, "high": 4.1, "secs": 2.2, "stay": 1.0, "when": ["extra:cp"]})
 works("wheel", "ct", c(-14, -4), secs=3.0)
 works("gong", "g3", c(-10.6, -4), **{"with": "g4"}, opens=["moment"])
 works("shrine", "cs", c(11, -1), held=["ct"])
 works("gong", "g4", c(11, -0.2), **{"with": "g3"}, opens=["moment"])
 L.step("solve", "moment", "The Court of One Moment", 3, "Let the gongs sound together", area=list(C) + [16], entry=list(c(0, -9)), clear=[list(C) + [15]],
-       intro="Now he strikes when you strike.", done=("The third bar is free", "Two strokes, and only one sound."))
+       intro="Now he strikes when you strike.", done=("The last bar is free", "Two strokes, and only one sound."))
+# ------------------------------------------------ one court at a time: bronze bars stand round what is not yet his to enter
+def ring(m): s = screen(m); q = [s(-19.2, -14.5), s(19.2, -14.5), s(19.2, 15.3), s(-19.2, 15.3)]; return [list(q[i]) + list(q[(i + 1) % 4]) for i in range(4)]
+
+
+L.extra("twin_bars", "barsG", (-15.6, 33.2), runs=[[-22.6, 31.6, -15.6, 31.6], [-22.6, 31.6, -22.6, 34.2], [-15.6, 31.6, -15.6, 41.2], [-15.6, 41.2, -17.4, 41.2]], when=["done:waiting"], why="This gate stays shut until the first court is solved.")
+L.extra("twin_bars", "barsB", b(14.5, -14.5), runs=ring(B), when=["done:galleries"], why="This gate stays shut until the galleries are passed.")
+L.extra("twin_bars", "barsC", c(-15.3, 15.3), runs=ring(C), when=["done:changing"], why="This gate stays shut until the second court is solved.")
+L.d["keeps"] += [{"id": "changing", "at": list(B)}, {"id": "moment", "at": list(C)}]
 # ------------------------------------------------ the great door
-works("door", "great", (0, 129), yaw=180, bars=["waiting", "changing", "moment"], opens=["door"])
+works("door", "great", (0, 129), yaw=180, bars=["waiting", "galleries", "changing", "moment"], opens=["door"])
 L.fight("guards", "They Come Out of the Rocks", 4, "brute archer warrior archer brute", "Defeat the guards of the door", late=True, intro="They go for whoever is nearer. Let that be him, and come from behind.")
 L.step("solve", "door", "The Great Door", 4, "Open the great door together", area=[0, 125, 7], entry=[0, 118], intro="Two halves. One for each of you.")
 L.way.append((0, 121, 0))
@@ -98,9 +138,16 @@ chapala: And the seven trees?
 angada: I'll tell him tonight.
 """, goal="Speak with Laghu", dx=-1.2, dz=1.2)
 L.extra("twin_grows", "grows", steps=[
-    {"when": ["done:waiting"], "to": 2, "title": "Change places", "says": "Call him once more while he is there, and you stand where he stood."},
-    {"when": ["done:changing"], "to": 3, "title": "One blow, struck by two", "says": "When you strike, he strikes. Wherever he is."}])
+    {"when": ["done:waiting"], "to": 2, "title": "The twin has learned to change places", "says": "Call him a second time while he stands there. Now he does not come back: you and he change places."},
+    {"when": ["done:changing"], "to": 3, "title": "The twin has learned to strike with you", "says": "Whenever you strike, he strikes at the same moment, wherever he stands."}],
+    hints=[
+    {"until": ["extra:aw1"], "near": list(A) + [19], "says": ["The bars sink while somebody stands on the lotus plate. Somebody has to stay there.", "Aim at the lotus plate and send the twin to it. While he stands on it, walk into the open shrine and turn the wheel."]},
+    {"when": ["extra:aw1"], "until": ["done:waiting"], "near": list(A) + [19], "says": ["The second wheel is behind two doors. Each plate opens one of them.", "Stand on the plate in the middle. From there send the twin into the open shrine, onto the plate inside. Then go to the last shrine and turn the wheel."]},
+    {"until": ["extra:bw1"], "near": list(B) + [19], "says": ["A wheel in the open holds its door only for a moment, and a line of light shows which door. Nobody runs that fast, but the twin can stand there already.", "Send the twin to stand before the bars of the shrine at the back. Turn the wheel on the left, then call him a second time: you change places and stand before the open door."]},
+    {"when": ["extra:bw1"], "until": ["extra:cart"], "near": list(B) + [19], "says": ["The cart is too heavy for one. It has two handles.", "Take one handle and send the twin to the other. Pushed to its end, the cart is the step up to the ledge."]},
+    {"when": ["extra:bw1", "extra:cart"], "until": ["done:changing"], "near": list(B) + [19], "says": ["The wheel on the ledge opens the shrine below. The wheel inside that shrine opens the one on the ledge.", "Leave the twin before the bars of the lower shrine. Climb over the cart, turn the wheel on the ledge and change places. Go in, turn the wheel inside, and change places again."]},
+    {"until": ["done:moment"], "near": list(C) + [19], "says": ["Two gongs that belong together must sound in the same moment. When you strike, the twin strikes too.", "Send the twin to stand before one gong. Go to the other gong of the pair and strike it."]}])
 L.card("chyavana", "The Old Man Made Young", "Later tradition", "Rigveda 1.116 and Mahabharata, Vana Parva", "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same.", "kishkindha", [0.5, 0.5, 0.6], when=["done:waiting"])
-L.d["buildings"] += [["lamp_tower", -9, 14, 0, 1.0], ["lamp_tower", 9, 14, 0, 1.0], ["lion_seated", -5.5, 32, 3.14, 1.0], ["lion_seated", 5.5, 32, 3.14, 1.0], ["pillar_yali", -7, 100, 0, 1.0], ["pillar_yali", 7, 100, 0, 1.0], ["mandapa", -14, 24, 1.57, 0.9]]
+L.d["buildings"] += [["lamp_tower", -9, 14, 0, 1.0], ["lamp_tower", 9, 14, 0, 1.0], ["lion_seated", -5.5, 32, 3.14, 1.0], ["lion_seated", 5.5, 32, 3.14, 1.0], ["pillar_yali", -7, 100, 0, 1.0], ["pillar_yali", 7, 100, 0, 1.0], ["mandapa", -19, 14, 1.57, 0.9]]
 L.ending("The Door Made for Two", "It opens as lightly as a leaf, when two people push.")
 L.done()

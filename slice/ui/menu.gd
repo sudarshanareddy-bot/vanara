@@ -46,7 +46,7 @@ const MOVES := [
 		["[s_trap]", "Set a trap of your own. Hold: choose which"],
 	]],
 	["Healing and making", [
-		["[s_heal]", "Take medicine. Hold: choose which"],
+		["[s_heal]", "Take medicine. Hold: sit down and meditate. Hold and point: choose a medicine"],
 		["[s_interact]", "Shake or cut a tree for fruit, wood and herbs"],
 		["[s_bag]", "Your satchel: make medicine and weapons"],
 		["[s_interact]", "Light a diya, or rest at one: heals you and saves"],
@@ -62,6 +62,8 @@ var _first: Control
 var _tab := 0
 var _tabs: Array = []
 var _waits: SliceRow
+var _asked := "" ## a button that is taken: pressed a second time, the two change places
+var _squeezed := "" ## a trigger or stick that has not been let go since it was taken for a press
 var _map_rest := 0.0 ## where the list of steps on the map page ends
 var _scroll: ScrollContainer
 var _quiet := 0.0
@@ -435,7 +437,7 @@ func moves(back: Callable) -> void:
 			r.draw.connect(func():
 				var w := SliceUi.line_width(m[0], SliceUi.body_font(), 21)
 				SliceUi.draw_line(r, Vector2(150 - w, 22), m[0], SliceUi.body_font(), 21, SliceUi.INK)
-				SliceUi.draw_line(r, Vector2(170, 22), m[1], SliceUi.body_font(), 22, SliceUi.INK))
+				SliceUi.draw_line(r, Vector2(170, 22), SliceDevotion.plain(m[1]), SliceUi.body_font(), 22, SliceUi.INK))
 			r.add_to_group("shows_buttons")
 			v.add_child(r)
 	if not back.is_valid():
@@ -577,22 +579,26 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 			box.add_child(SliceRow.make("head", "Comfort"))
 			put.call("choice", "Text size", "text", ["Normal", "Large", "Largest"])
 			put.call("choice", "Crouch button", "hold_crouch", ["Press once", "Hold down"])
+			put.call("choice", "Calm camera (slow turns, no shake)", "calm", ["Off", "On"])
 			put.call("choice", "Camera shake on heavy hits", "shake", ["Off", "On"])
 			put.call("choice", "Lightning flashes", "flashes", ["Off", "On"])
 		1:
-			box.add_child(SliceRow.make("note", "Choose a move, then press its new button. If another move has that button, the two change places."))
+			_layout_row(box, false)
+			_layout_row(box, true)
+			box.add_child(SliceRow.make("note", "Every layout remembers what you change in it, so you can go back and forth between them."))
+			box.add_child(SliceRow.make("head", "Change a button"))
+			box.add_child(SliceRow.make("note", "Choose a move, then press its new button. %s leaves it as it was." % ("Menu" if SliceKeys.pad else "Esc")))
 			for a in SliceKeys.ACTIONS:
 				if not a[4]:
 					continue
-				var r := SliceRow.make("keys", a[1], a[0])
+				var r := SliceRow.make("keys", SliceDevotion.plain(a[1]), a[0])
+				r.part = 1 if SliceKeys.pad else 0
 				r.on_press = _wait_for.bind(r)
 				box.add_child(r)
-			var reset := SliceRow.make("go", "Restore the original buttons")
+			var reset := SliceRow.make("go", "Restore the original buttons of these two layouts")
 			reset.on_press = func():
-				SliceKeys.reset()
-				main.save_settings()
-				for r in box.get_children():
-					r.queue_redraw()
+				SliceKeys.restore()
+				_new_buttons(box)
 			box.add_child(reset)
 		2:
 			put.call("choice", "Display", "fullscreen", ["Windowed", "Full screen"])
@@ -606,26 +612,51 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 			put.call("slider", "Music", "music")
 			put.call("slider", "Effects", "effects")
 		4:
+			_layout_row(box, true)
 			box.add_child(SlicePadPage.new())
 			put.call("choice", "Vibration", "vibration", ["Off", "Gentle", "Normal", "Strong"])
 			put.call("choice", "Stick dead zone", "dead_zone", ["Small", "Normal", "Large"])
+			put.call("slider", "Right stick speed when aiming", "aim_speed")
+			put.call("choice", "Right stick up and down", "aim_invert", ["Normal", "Turned over"])
 			box.add_child(SliceRow.make("note", "Change any button under Buttons. A drifting stick needs a larger dead zone."))
 
 
+## Choosing among the ready-made layouts (SliceKeys.LAYOUTS).
+func _layout_row(box: VBoxContainer, on_pad: bool) -> void:
+	var kind := "pad" if on_pad else "kb"
+	var r := SliceRow.make("choice", "Controller layout" if on_pad else "Keyboard and mouse layout", SliceKeys.slot[kind], SliceKeys.LAYOUTS[kind].map(func(l): return l.name))
+	r.changed.connect(func(n: int):
+		SliceKeys.choose(n, on_pad)
+		_new_buttons(box))
+	box.add_child(r)
+
+
+func _new_buttons(box: Control) -> void:
+	main.save_settings()
+	get_tree().call_group("shows_buttons", "queue_redraw")
+	for q in box.get_children():
+		q.queue_redraw()
+
+
 func _wait_for(r: SliceRow) -> void:
-	if r.part == 1 and r.value.begins_with("s_weapon") and SliceKeys.bound(r.value, true) == "":
-		pass # the pad uses the wheel, but may have a button too
 	_waits = r
+	_asked = ""
+	_squeezed = ""
 	r.waiting = true
 	r.add_to_group("menu_waits")
 	_quiet = 0.25
 
 
-## The next button pressed becomes the new one. Esc or Start leaves it as it was.
+## The next button pressed becomes the new one. If another move has it, the
+## row says which, and the same button once more makes the two change places. Esc or Start leaves it as it was.
 func _catch(ev: InputEvent) -> void:
 	if ev is InputEventMouseMotion:
 		return
 	get_viewport().set_input_as_handled()
+	if _squeezed != "" and ev is InputEventJoypadMotion and ev.axis == int(_squeezed.substr(2).left(-1)):
+		if absf(ev.axis_value) < 0.3:
+			_squeezed = ""
+		return
 	if _quiet > 0.0:
 		return
 	var out: bool = ev is InputEventKey and ev.pressed and ev.physical_keycode == KEY_ESCAPE or ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START
@@ -633,11 +664,20 @@ func _catch(ev: InputEvent) -> void:
 	if not out and code == "":
 		return
 	if code != "":
-		if SliceKeys.rebind(_waits.value, code, _waits.part == 1) == "no":
+		var p := SliceKeys.plan(_waits.value, code, _waits.part == 1)
+		if p.has("no") or not p.with.is_empty() and _asked != code:
+			_asked = "" if p.has("no") else code
+			_squeezed = code if code.begins_with("a:") else ""
+			_waits.warn = p.no + " Press another." if p.has("no") else "%s %s it. Press again to swap." % [" and ".join(p.with.map(SliceKeys.title)), "has" if p.with.size() == 1 else "have"]
+			_waits.queue_redraw()
+			tick_sound()
 			return
+		SliceKeys.rebind(_waits.value, code, _waits.part == 1)
 		main.save_settings()
+		get_tree().call_group("shows_buttons", "queue_redraw")
 		press_sound()
 	var r := _waits
+	r.warn = ""
 	r.waiting = false
 	r.remove_from_group("menu_waits")
 	for q in r.get_parent().get_children():

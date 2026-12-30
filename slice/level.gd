@@ -12,6 +12,8 @@ const CAM_WING := 24.0
 const CAM_PITCH := 49.0
 const CAM_BOSS := 42.0
 const CAM_SURVEY := 44.0 ## before a camp that has not noticed him
+const CALM_TILT := 32.0 ## degrees a second the usual camera tilts at most with "Calm camera" on
+const CALM_AIM := 34.0 ## and the picture as a whole, whatever moves the camera: a hill it must rise over, a leap off a lookout
 const CAM_DIST := 12.1 ## 15% farther back than before v0.24
 ## The player's own camera distance (Settings, Picture): 1 = the usual one. The angle stays the same.
 const CAM_NEAR := 0.7
@@ -85,6 +87,7 @@ var wheel_open := false ## he is choosing a weapon: time nearly stops
 var shake_enabled := true
 var elapsed := 0.0
 var cam_dist := CAM_DIST
+var om_view := 0.0 ## 1: he sits in meditation, the camera has come nearer and lower (devotion/meditation.gd)
 var _kick := Vector3.ZERO
 var _cam_pos := Vector3.ZERO
 var _cam_focus := Vector3.ZERO
@@ -407,8 +410,15 @@ func apply_quality(q: int) -> void:
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][q], true)
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
 	RenderingServer.environment_set_volumetric_fog_volume_size(64 if q < 2 else 96, 48 if q < 2 else 64)
+	# firelight: how many fires throw shadows, how soft, and whether the flame's wandering moves them
+	SliceWeather.casters = [1, 3, 3][q] # High had 5: with five fires near, 60 fps fell to 46 on the RTX 2060
+	FlickerLight.sway = [0.0, 1.0, 1.0][q]
+	FlickerLight.soft = [0.0, 0.0, 0.0][q] # High as Medium: soft, finer fire shadows gave 37 fps among five fires on the RTX 2060 (First Feel 3: 58)
+	FlickerLight.cube = false
+	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW][q])
 	var vp := get_viewport()
 	if vp:
+		vp.positional_shadow_atlas_size = [2048, 4096, 4096][q]
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 1 else Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = [0.6, 1.0, 1.0][q]
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q < 1 else Viewport.SCREEN_SPACE_AA_DISABLED
@@ -809,7 +819,10 @@ func _dress() -> void:
 			else:
 				var t := _tree_for(pz, s, size, rng) if r < 0.09 else []
 				if not t.is_empty() and d > t[2] * 0.45 and _room_for_tree(px, pz, t[2]):
-					_grow(t[0], pos, t[1], yaw, t[2])
+					if _covers_the_way(px, pz, t[2] * 0.5): # its room stays taken, so that the rest of the jungle grows as before
+						_tree_spots.append(Vector3(px, pz, t[2]))
+					else:
+						_grow(t[0], pos, t[1], yaw, t[2])
 				elif r < 0.17:
 					# by the path they stay low: tall leaves there always mean a place to hide
 					_mm_add(_tall_plant(wet, rng), pos, 1.3 + size * 1.1 if d > DEEP else 0.7 + size * 0.45, yaw)
@@ -1141,6 +1154,21 @@ func _hides_somebody(x: float, z: float, crown := 1.0) -> bool:
 	return false
 
 
+## Reddy, 30 December: "too many trees on the way up and the monsters were tough to spot". The camera looks
+## from the south-west and from above: a wild tree up to 8 m on that side of a path, or of the ground of a
+## fight, stands in front of him. The far side stays as lush as it was. Trees a level's file names are not asked.
+func _covers_the_way(x: float, z: float, crown: float) -> bool:
+	for n in range(1, int(9.0 + crown * 0.5)):
+		if plan.trail_dist(Vector2(x + n * 0.7071, z + n * 0.7071)) < crown * 0.8:
+			return true
+	for m in missions:
+		if m.d.type == "fight" and m.d.get("area") is Array and m.d.area.size() >= 3:
+			var r := minf(float(m.d.area[2]), 9.0)
+			if Vector2(x - m.d.area[0] + 2.8, z - m.d.area[1] + 2.8).length() < r * 0.75 + 4.0:
+				return true
+	return false
+
+
 func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 	if _hides_somebody(x, z, gap * 0.5):
 		return false
@@ -1296,6 +1324,7 @@ func _mm_load(name: String) -> void:
 			for i in g.size():
 				var xf := _rel_xform(inst, g[i])
 				parts.append([g[i].mesh, xf])
+				_places[g[i].mesh] = xf
 				var bb: AABB = xf * g[i].mesh.get_aabb()
 				box = bb if i == 0 else box.merge(bb)
 			var off := Transform3D(Basis(), -Vector3(box.get_center().x, box.position.y, box.get_center().z))
@@ -1324,6 +1353,7 @@ const LUSH := ["flower_gazania", "shrub_sorrel_01", "calathea_orbifolia_01", "k_
 const DEEP := 7.0 ## this far from every path the jungle grows tall, and hides him
 const HIDING := ["k_monstera1", "k_monstera2", "k_monstera3", "shrub_04", "pachira_aquatica_01"] ## big enough to crouch under
 var _clear := {}
+var _places := {} ## mesh -> where it sits in its model, before the model is put on its feet
 
 
 ## The same plant, drawn so that it opens up in front of Angada.
@@ -1332,7 +1362,8 @@ func _see_through(mesh: Mesh, name: String, wood: Mesh = null) -> Mesh:
 	if _clear.has(mesh):
 		return _clear[mesh]
 	var tall := name in TREES or name in TALL # the rest are too low to hide him
-	var out := _with_leaf_middles(mesh, wood) if tall else mesh.duplicate() as ArrayMesh
+	var out := _with_leaf_middles(mesh, wood, name) if tall else mesh.duplicate() as ArrayMesh
+	var painted: Dictionary = SliceLeaves.KINDS.get(name, {})
 	for i in out.get_surface_count():
 		var m := out.surface_get_material(i) as BaseMaterial3D
 		if m == null:
@@ -1348,25 +1379,81 @@ func _see_through(mesh: Mesh, name: String, wood: Mesh = null) -> Mesh:
 		sm.set_shader_parameter("tint", m.albedo_color * (BARKS.get(name, Color.WHITE) if name in CAST and not leafy else TINTS.get(name, Color(0.6, 0.76, 0.5) if leafy else Color.WHITE) if ours else Color.WHITE if name in LITTLE else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
 		if leafy and not name in LITTLE:
 			sm.set_shader_parameter("tint", sm.get_shader_parameter("tint") * SliceRealm.col(plan.realm.leaf))
+		if leafy and not painted.is_empty():
+			sm.set_shader_parameter("albedo_tex", load(SliceLeaves.PICTURES % painted.picture))
+			sm.set_shader_parameter("normal_tex", null)
+			sm.set_shader_parameter("orm_tex", null)
+			sm.set_shader_parameter("tint", painted.tint * SliceRealm.col(plan.realm.leaf))
+		sm.set_shader_parameter("stirs", 1.0 if tall and _folds(m) else 0.0)
+		sm.set_shader_parameter("limb", 1.0 if _is_limb(m, name) else 0.0)
 		sm.set_shader_parameter("dry", float(plan.realm.dry) if leafy else 0.0)
-		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
+		sm.set_shader_parameter("cut", 0.0 if not leafy else maxf(m.alpha_scissor_threshold, 0.3) if painted.is_empty() else 0.3)
 		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
-		sm.set_shader_parameter("bows", _reach(out) if leafy and not tall else 0.0)
+		sm.set_shader_parameter("bows", _reach(out) if leafy and not name in TREES else 0.0)
+		sm.set_shader_parameter("stiff", 0.4 if tall else 1.0) # a banana or a tall shrub gives a little, a fern a lot
 		sm.set_shader_parameter("keeps", 0.65 if name == "k_ixora" else 0.0) # its red still says "hide here"
 		out.surface_set_material(i, sm)
 	_clear[mesh] = out
 	return out
 
 
-## Everybody near him who goes through the plants stirs them.
+## Everybody near him who goes through the plants stirs them: he, rakshasas, companions, animals.
+## Only where a body is, and the way that body goes: never round anybody (the "fisheye lens" of v0.39).
+var _aloft := 0.0 ## how far he has fallen since he left the ground
 func _tick_brush(dt: float) -> void:
 	var at := hero.position
+	brush.plain = quality < 1
 	if at.y - height_at(at.x, at.z) < 0.9:
 		brush.touch(at, hero.vel, 0.34, 0.6 if hero.crouching else 1.0)
+		if _aloft > 1.2: # he came down on it: trodden flat under his feet, no more
+			brush.press(at, 0.45, clampf(_aloft * 0.25, 0.4, 0.9))
+		_aloft = 0.0
+	else:
+		_aloft = maxf(_aloft, 0.0) + maxf(-hero.vel.y, 0.0) * dt
 	for d in demons:
-		if is_instance_valid(d) and d.visible and d.position.distance_squared_to(at) < 40.0 and d.position.y - height_at(d.position.x, d.position.z) < 0.9:
+		if is_instance_valid(d) and d.visible and d.position.distance_squared_to(at) < 58.0 and d.position.y - height_at(d.position.x, d.position.z) < 0.9:
 			brush.touch(d.position, d.vel, d.radius * 0.75, 1.0)
+	for a in allies.bodies() if allies else []:
+		if a.position.distance_squared_to(at) < 58.0 and a.position.y - height_at(a.position.x, a.position.z) < 0.9:
+			brush.touch(a.position, a.position - a.get_meta("trod", a.position), 0.3, 0.8)
+		a.set_meta("trod", a.position)
+	for w in wildlife:
+		if is_instance_valid(w) and w.visible and w.position.distance_squared_to(at) < 58.0 and w.position.y - height_at(w.position.x, w.position.z) < 0.6:
+			brush.touch(w.position, w.vel, 0.3, 0.7)
 	brush.tick(dt, at)
+
+
+## A blow of his goes through whatever grows there: swept along with the stroke, flat under a blow on the ground,
+## and where there is green a few leaves are torn off.
+func _blow_in_plants(h: SliceHero, c: Dictionary) -> void:
+	var at := h.global_position
+	if at.y - height_at(at.x, at.z) > 1.2 or not c.shape in ["arc", "line", "slam", "ring"]:
+		return
+	var ahead := h.forward()
+	var reach := minf(float(c.get("range", 2.0)), 4.5)
+	var hard: bool = c.get("effect", "") != "" or float(c.get("dmg", 0.0)) >= 22.0
+	var mid := atan2(ahead.x, ahead.z)
+	var fly: Vector3 = h.arsenal.way() if h.arsenal else Vector3.ZERO
+	var turn := signf(fly.dot(Vector3(ahead.z, 0, -ahead.x)))
+	if turn == 0.0:
+		turn = 1.0
+	var where := at + ahead * minf(reach * 0.7, 1.6)
+	match c.shape:
+		"arc":
+			var half := deg_to_rad(float(c.get("arc", 120.0))) * 0.5
+			brush.sweep(at, mid - half * turn, mid + half * turn, reach, 1.0 if hard else 0.8)
+		"ring":
+			brush.sweep(at, mid, mid + TAU * turn, reach, 1.0)
+			where = at
+		"line":
+			for i in int(reach / 0.4) + 1:
+				brush.touch(at + ahead * (0.5 + i * 0.4), ahead * 8.0, maxf(float(c.get("width", 0.8)) * 0.5, 0.3), 1.0)
+		"slam":
+			where = at + ahead * 1.3
+			brush.press(where, minf(reach * 0.55, 2.2), 1.0, 0.4)
+	if SliceTread.ground(self, where) == "grass" or world.cover_at(where.x, where.z):
+		SliceBits.of(self).throw("leaf", 12 if hard else 4, where + Vector3(0, 0.35, 0), {"dir": (fly if fly != Vector3.ZERO else ahead) * 0.8 + Vector3.UP, "spread": 55.0, "speed": [1.2, 4.2 if hard else 2.6], "round": 0.5,
+			"fall": 5.0, "drag": 1.8, "life": [0.6, 1.3], "size": [0.09, 0.17], "spin": 3.0, "colours": [Color(0.36, 0.56, 0.14), Color(0.24, 0.42, 0.10), Color(0.5, 0.58, 0.2)]})
 
 
 ## How far a plant's leaves reach from its root.
@@ -1380,18 +1467,30 @@ func _folds(m: BaseMaterial3D) -> bool:
 	return m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.resource_name.ends_with("branches")
 
 
+## The solid wood of a tree: where a fight or he himself is seen through a crown, its limbs go with the leaves.
+func _is_limb(m: BaseMaterial3D, name: String) -> bool:
+	return m != null and name in TREES and not _folds(m)
+
+
 const BRANCH_LENGTH := 0.8 ## as cut by tools/prepare_plants.py
 
 
 ## Copies a plant's mesh, telling every corner of a leaf where that leaf's
 ## middle is. Keeps the simpler far-away versions of the mesh.
-func _with_leaf_middles(mesh: ArrayMesh, wood: Mesh = null) -> ArrayMesh:
+func _with_leaf_middles(mesh: ArrayMesh, wood: Mesh = null, name := "") -> ArrayMesh:
 	var out := ArrayMesh.new()
 	for s in mesh.get_surface_count():
 		var m := mesh.surface_get_material(s) as BaseMaterial3D
 		var arrays := mesh.surface_get_arrays(s)
+		var leafy := m != null and m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+		var hung := leafy and name in SliceLeaves.KINDS
+		if hung:
+			arrays = SliceLeaves.hung(arrays, name)
 		var vs: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var flags := 0
+		if _is_limb(m, name):
+			arrays[Mesh.ARRAY_CUSTOM0] = SliceLeaves.marrow(vs, _wood(name), (_places.get(mesh, Transform3D()) as Transform3D).affine_inverse())
+			flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 		if m and _folds(m):
 			var ix: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			var root := PackedInt32Array(range(vs.size()))
@@ -1455,9 +1554,11 @@ func _with_leaf_middles(mesh: ArrayMesh, wood: Mesh = null) -> ArrayMesh:
 				mids[i * 4 + 2] = c.z
 				mids[i * 4 + 3] = fposmod(root[i] * 0.618034, 1.0) if heart.is_empty() else grown[i]
 			arrays[Mesh.ARRAY_CUSTOM0] = mids
+			if leafy:
+				SliceLeaves.soften(arrays, mids)
 			flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 		var lods := {}
-		for l in RenderingServer.mesh_get_surface(mesh.get_rid(), s).get("lods", []):
+		for l in [] if hung else RenderingServer.mesh_get_surface(mesh.get_rid(), s).get("lods", []):
 			var raw: PackedByteArray = l.index_data
 			var list := PackedInt32Array()
 			if vs.size() <= 65536:
@@ -2211,9 +2312,11 @@ func _look_ahead(dt: float) -> Vector3:
 
 
 func _cam_target(focus: Vector3) -> Vector3:
-	var p := deg_to_rad(cam_pitch)
-	var back := Vector3(-1, 0, -1).normalized() * cam_dist * cos(p)
-	return focus + back + Vector3(0, cam_dist * sin(p), 0)
+	var near := smoothstep(0.0, 1.0, om_view)
+	var p := deg_to_rad(cam_pitch) - 0.2 * near
+	var far := cam_dist * lerpf(1.0, 0.62, near)
+	var back := Vector3(-1, 0, -1).normalized() * far * cos(p)
+	return focus + back + Vector3(0, far * sin(p), 0)
 
 
 ## Is the way from the camera to him clear of rock at this angle?
@@ -2356,19 +2459,48 @@ func _over_a_fight(dt: float, focus: Vector3) -> void:
 	# and the leaves over the two of them draw back like a curtain
 	if arena.up():
 		_open = 0.0
+		if plan.boss.leafy and boss and is_instance_valid(boss): # trees stand in his ground: they keep their leaves, but for those before the two
+			var gap := boss.position.distance_to(hero.position) # not the camera's focus: that hangs between the two already
+			var mid := (hero.position + boss.position) * 0.5
+			_open_at = mid if _open_at.distance_to(mid) > 25.0 else _open_at.lerp(mid, clampf(dt * 3.0, 0, 1))
+			RenderingServer.global_shader_parameter_set("fight_ring", Vector4(_open_at.x, arena.centre.y, _open_at.z, 1.2 + maxf(0.0, gap * 0.5 - 2.5)))
 		return
 	var crown := foe != Vector3.INF and foe.distance_to(focus) < 9.0
+	var prey := Vector3.INF
+	if not crown and canopy.prey_at() != Vector3.INF: # a small window in the leaves, over the guard he could drop on
+		prey = canopy.prey_at()
+		_open_at = prey if _open <= 0.0 else _open_at.lerp(prey, clampf(dt * 8.0, 0, 1))
 	if crown and _open <= 0.0:
 		_open_at = focus
 	if crown:
 		_open_at = _open_at.lerp((focus + foe) * 0.5, clampf(dt * 3.0, 0, 1))
 	var was := _open
-	_open = move_toward(_open, 1.0 if crown else 0.0, dt * (1.6 if crown else 0.7))
+	var wide := 1.0 if crown else 0.22 if prey != Vector3.INF else 0.0
+	_open = move_toward(_open, wide, dt * (1.6 if wide > _open else 0.7))
 	if _open > 0.0 or was > 0.0:
 		RenderingServer.global_shader_parameter_set("fight_ring", Vector4(_open_at.x, _open_at.y, _open_at.z, _open * 1.2))
 
 
 var _pitch_want := 0.0
+
+
+var _downward := 0.0 ## how far the picture leans towards the guard under his tree, 0 to 1
+var _fell_on := Vector3.INF ## where he drops, or has just dropped, on somebody out of a tree
+var _fell_t := 0.0
+
+
+## A point over the place where he comes down on somebody, for as long as the picture stays under the leaves there.
+func _drop_spot(dt: float) -> Vector3:
+	var k := hero.takedown
+	if k.get("drop", false) and k.get("home") and is_instance_valid(k.d):
+		if _fell_t <= 0.0:
+			_fell_on = k.at + Vector3(0, 4.6, 0)
+		_fell_t = 0.8
+	else:
+		_fell_t -= dt
+		if hero.mover.state == "vault" or _in_a_fight() or Vector2(hero.position.x - _fell_on.x, hero.position.z - _fell_on.z).length() > 3.0:
+			_fell_t = 0.0
+	return _fell_on if _fell_t > 0.0 else Vector3.INF
 
 
 func _tick_camera(dt: float) -> void:
@@ -2383,23 +2515,35 @@ func _tick_camera(dt: float) -> void:
 	_over_a_fight(dt, focus)
 	if _beneath.x > 0.0:
 		want = _beneath.x
+	var pitch_was := cam_pitch
 	cam_pitch = lerpf(cam_pitch, want, clampf(dt * ((40.0 if world.in_stone(cam.global_position) else 14.0) if want > cam_pitch else 3.0), 0, 1))
+	if SliceViews.calm and not world.in_stone(cam.global_position): # a calm camera never tilts with a jerk, not even for a cliff
+		cam_pitch = clampf(cam_pitch, pitch_was - CALM_TILT * dt, pitch_was + CALM_TILT * dt)
 	# under a bough near the ground the camera ducks beneath the leaves
-	var ducks: bool = hero.mover.state == "hang" and hero.mover.bough.p.y - height_at(focus.x, focus.z) < 6.0
-	_duck = move_toward(_duck, 1.0 if ducks else 0.0, dt / maxf(Engine.time_scale, 0.1) * (3.0 if canopy.up() else 1.8))
+	# and it goes down with him when he drops on somebody: from above a crown hides them both
+	var over := _drop_spot(dt)
+	if hero.mover.state == "hang" and hero.mover.bough.p.y - height_at(focus.x, focus.z) < 6.0:
+		over = hero.mover.bough.p
+	var ducks := over != Vector3.INF
+	_duck = move_toward(_duck, 1.0 if ducks else 0.0, dt / maxf(Engine.time_scale, 0.1) * (3.0 if canopy.up() or not hero.takedown.is_empty() else 1.8))
 	var low := smoothstep(0.0, 1.0, _duck)
 	if ducks:
-		if _duck_for != hero.mover.bough.p:
-			_duck_for = hero.mover.bough.p
+		if _duck_for != over:
+			_duck_for = over
 			_duck_view = _clear_view(_duck_for)
+		if hero.mover.state != "hang": # on the two of them, not on the trunk
+			focus = Vector3(over.x, focus.y, over.z)
 		var floor_y := height_at(focus.x, focus.z)
-		focus.y = floor_y + (hero.mover.bough.p.y - floor_y) * 0.5 - 0.9
+		focus.y = floor_y + (over.y - floor_y) * 0.5 - 0.9
+	_downward = move_toward(_downward, 1.0 if hero.mover.perch and canopy.prey_at() != Vector3.INF else 0.0, dt * 2.0)
+	if _downward > 0.0 and canopy._prey_at != Vector3.INF: # both of them in the picture: him, and the guard underneath
+		focus = focus.lerp(canopy._prey_at, 0.55 * smoothstep(0.0, 1.0, _downward))
 	if hero.mover.state == "vault": # the picture rises ahead of him, out of the leaves
 		focus.y = lerpf(focus.y, hero.mover.bound_for.top.y, 0.75)
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
 	var off: bool = hero.mover.on_climb() or high > 2.5
-	if _clock < _close_until:
+	if _clock < _close_until and not SliceViews.calm:
 		# leans in for a finisher or a silent kill
 		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(_pace_was, 0.03) * 6.0, 0, 1))
 	else:
@@ -2428,6 +2572,7 @@ func _tick_camera(dt: float) -> void:
 			_cam_pos.y = maxf(_cam_pos.y, height_at(_cam_pos.x + o.x, _cam_pos.z + o.y) + 1.2)
 	cam.global_position = _cam_pos + _kick
 	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0 + wide * SliceLookouts.LIFT + mouth_view * 1.6, 0))
+	_calm_aim(dt, low)
 	# the leaves open wider where he stands on a bough or hangs from it
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
 	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.5 if _in_a_fight() else 1.0)), clampf(dt * 5.0, 0, 1))
@@ -2440,6 +2585,21 @@ func _tick_camera(dt: float) -> void:
 	views.lean(cam, dt)
 	story.lean(cam)
 	_lean_shot(dt)
+
+
+var _aim_tilt := INF
+
+
+## With a calm camera he may slip from the middle of the picture for a moment; it follows him evenly instead of jerking
+## after him. The farther he slips, the quicker it follows, so that he never leaves it.
+func _calm_aim(dt: float, low: float) -> void:
+	var tilt := cam.rotation.x
+	var off := absf(tilt - _aim_tilt)
+	if not SliceViews.calm or _aim_tilt == INF or off > deg_to_rad(25.0): # set down somewhere else: at once
+		_aim_tilt = tilt
+		return
+	_aim_tilt = move_toward(_aim_tilt, tilt, maxf(deg_to_rad(lerpf(CALM_AIM * (1.5 if arena.up() else 1.0), 200.0, low)), off * 3.5) * dt)
+	cam.rotation.x = _aim_tilt
 
 
 # ------------------------------------------------------------------ a camera of its own for a great moment
@@ -2455,27 +2615,42 @@ var _shot_pace := 1.6
 func frame_shot(from: Vector3, at: Vector3, fov := 40.0, follow := 1.0, pace := 1.6) -> void:
 	from = _free_eye(from, at)
 	var want := Transform3D(Basis(), from).looking_at(at)
-	_shot = want if _shot_k <= 0.0 else _shot.interpolate_with(want, clampf(follow, 0.0, 1.0))
+	_shot = want if _shot_k <= 0.0 or _eye_jump else _shot.interpolate_with(want, clampf(follow, 0.0, 1.0))
+	_eye_jump = false
 	_shot_fov = fov
 	_shot_new = 3
 	_shot_pace = pace
 
 
-## The nearest place for the camera from which nothing solid stands before `at`:
-## a little round, to whichever side it was free last, or closer.
+## The nearest place for the camera from which nothing solid stands before `at`: a little round. During one shot it keeps
+## the side it chose; only when something has stood in the way for a while does it look for another one, and cuts there.
 func _free_eye(from: Vector3, at: Vector3) -> Vector3:
 	var off := from - at
-	var side := off.cross(Vector3.UP).normalized() * 0.35
+	if _shot_k <= 0.0 and _shot_way == 0:
+		_eye_turn = INF
+	if _eye_turn != INF:
+		_eye_shut = 0 if _eye_free(at, off.rotated(Vector3.UP, _eye_turn)) else _eye_shut + 1
+		if _eye_shut < EYE_WAITS:
+			return at + off.rotated(Vector3.UP, _eye_turn)
+	_eye_shut = 0
 	for turn in [0.0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.4, -1.4]:
-		var to := off.rotated(Vector3.UP, turn * _eye_side)
-		if world.sees(at, at + to) and world.sees(at + side, at + to + side) and world.sees(at - side, at + to - side):
-			if turn != 0.0:
-				_eye_side = signf(turn) * _eye_side
-			return at + to
-	return from
+		if _eye_free(at, off.rotated(Vector3.UP, turn)):
+			_eye_jump = _eye_turn != INF and absf(turn - _eye_turn) > 0.4
+			_eye_turn = turn
+			return at + off.rotated(Vector3.UP, turn)
+	_eye_turn = 0.0 if _eye_turn == INF else _eye_turn
+	return at + off.rotated(Vector3.UP, _eye_turn)
 
 
-var _eye_side := 1.0
+func _eye_free(at: Vector3, to: Vector3) -> bool:
+	var side := to.cross(Vector3.UP).normalized() * 0.35
+	return world.sees(at, at + to) and world.sees(at + side, at + to + side) and world.sees(at - side, at + to - side)
+
+
+const EYE_WAITS := 40 ## frames
+var _eye_turn := INF ## radians the shot of this moment is turned from where it was asked for
+var _eye_shut := 0
+var _eye_jump := false
 
 
 ## The same, at once: a cut instead of a flight.
@@ -2485,10 +2660,47 @@ func cut_shot(from: Vector3, at: Vector3) -> void:
 	_shot_k = 1.0
 
 
+var _shot_way := 0 ## with a calm camera a shot of something far away is not flown to: 1 the picture closes, 2 it shows the shot, 3 it closes again
+var _shot_dip := 0.0
+
+
 func _lean_shot(dt: float) -> void:
 	_shot_new -= 1
 	var was := _shot_k
-	_shot_k = move_toward(_shot_k, 1.0 if _shot_new > 0 else 0.0, dt / maxf(Engine.time_scale, 0.1) * _shot_pace)
+	var real := dt / maxf(Engine.time_scale, 0.1)
+	var pace := _shot_pace
+	var calm: bool = SliceViews.calm and not in_scene() and is_instance_valid(hud) and hud.has_method("fade_to")
+	if calm and pace < 50.0: # a short flight takes the time its turn asks for
+		pace = minf(pace, SliceViews.TURN * 1.3 / maxf(rad_to_deg(_shot.basis.z.angle_to(cam.global_basis.z)), 1.0))
+	_shot_k = move_toward(_shot_k, 1.0 if _shot_new > 0 else 0.0, real * pace)
+	_shot_dip -= real
+	var apart := _shot.origin.distance_to(cam.global_position) > 18.0 or _shot.basis.z.angle_to(cam.global_basis.z) > deg_to_rad(40.0)
+	if _shot_way == 0 and _shot_new > 0 and calm and apart and (was <= 0.0 and _shot_pace > 3.0 or was >= 1.0):
+		_shot_way = 2 # a blow, a boss who rises: a cut, as in a film, not a swing round the two of them; and back through black
+	elif _shot_way == 0 and was <= 0.0 and _shot_new > 0 and calm and apart:
+		_shot_way = 1
+		_shot_dip = SliceViews.DIP
+		hud.fade_to(1.0, SliceViews.DIP)
+	if _shot_way == 1:
+		_shot_k = 0.0
+		if _shot_dip <= 0.0:
+			_shot_way = 2
+			_shot_k = 1.0
+			was = 1.0
+			hud.fade_to(0.0, SliceViews.DIP * 1.6)
+	elif _shot_way == 2 and _shot_new <= 0:
+		_shot_way = 3
+		_shot_dip = SliceViews.DIP
+		hud.fade_to(1.0, SliceViews.DIP)
+	if _shot_way >= 2:
+		_shot_k = 1.0
+		if _shot_way == 3 and _shot_dip <= 0.0:
+			_shot_way = 0
+			_shot_k = 0.0
+			views.settle()
+			_aim_tilt = INF
+			if not in_scene():
+				hud.fade_to(0.0, SliceViews.DIP * 1.6)
 	if _shot_k <= 0.0:
 		if was > 0.0:
 			cam.fov = 40.0
@@ -2542,7 +2754,7 @@ func kick(amount: float, feel := "quake") -> void:
 		SliceKeys.feel("quake", clampf(amount * 1.6, 0.25, 1.0))
 	elif feel != "" and feel != "quake":
 		SliceKeys.feel(feel)
-	if not shake_enabled:
+	if not shake_enabled or SliceViews.calm or amount < 0.2: # an ordinary blow never moves the picture
 		return
 	_kick += Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)).normalized() * amount
 
@@ -2734,7 +2946,11 @@ func _start_boss() -> void:
 	var book := plan.boss_book()
 	var v: SliceBoss = load("res://slice/boss/%s.gd" % book.get("script", "lord")).new()
 	v.dress_as(book)
-	boss = _spawn("brute", plan.boss_at + Vector3(0, 0, 4), "boss", false, v)
+	var place := Vector3(0, 0, 4)
+	if plan.boss.leafy: # a great tree stands in the middle: he waits beside it in the open, not under its crown
+		var to := (hero.position - plan.boss_at) * Vector3(1, 0, 1)
+		place = (to.normalized() if to.length() > 0.5 else Vector3.BACK).rotated(Vector3.UP, 0.9) * 7.6
+	boss = _spawn("brute", plan.boss_at + place, "boss", false, v)
 	v.prepare(plan.boss_book(), arena, arena.reached)
 	boss.died.connect(func(_b): _on_boss_dead())
 	var first: bool = not arena.told.has("intro") and arena.reached == 0
@@ -2864,6 +3080,7 @@ func _end_card() -> void:
 	hud.story("", plan.d.ending.get("title", plan.title), plan.d.ending.get("text", ""))
 	get_tree().create_timer(7.0, false, false, true).timeout.connect(func(): # not while the title is up
 		mode = "done"
+		audio.score.om()
 		finished.emit({"time": elapsed, "kills": hero.kills, "deaths": hero.deaths}))
 
 
@@ -2918,6 +3135,7 @@ func _respawn() -> void:
 func hero_strike(h: SliceHero, c: Dictionary) -> void:
 	var slam: bool = c.shape == "slam"
 	var ahead := h.forward()
+	_blow_in_plants(h, c)
 	var center := h.global_position + (ahead * 1.3 if slam else Vector3.ZERO)
 	var any := false
 	var killed := false
@@ -3659,6 +3877,7 @@ func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 	hero.kills += 1
 	hero.bhakti = minf(hero.max_bhakti, hero.bhakti + 8.0)
 	var big := 2.4 if d.kind == "brute" else 1.5 if d.heavy() else 1.0
+	brush.press(d.global_position + push.normalized() * Vector3(0.5, 0, 0.5), 0.55 * big, 1.0, 3.0) # where he falls the plants lie flat
 	if not d.quiet and d.visible: # one who is spared or slips away does not bleed
 		SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), "ichor", (push.normalized() + Vector3.UP).normalized(), 1.4 * big)
 	if d.visible:

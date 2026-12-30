@@ -7,6 +7,9 @@ uniform float swell = 1.0;          // 0: a lagoon, no waves come in
 uniform vec4 lane = vec4(0.0);      // where he parts it: a place, and which way he goes
 uniform vec4 lane_m = vec4(0.0, 0.0, 99.0, 0.0); // from this metre to that, how long ago, how wide
 
+uniform float lane_half = 2.7;        // half as wide as it opens
+uniform float lane_back = 0.0;        // 1: it shuts from its far end
+
 const float LONG = 10.0; // metres from wave to wave
 const float SECS = 5.2;  // seconds from wave to wave
 
@@ -29,7 +32,7 @@ float shape(float f) { return f > 0.8 ? smoothstep(0.8, 1.0, f) : 1.0 - smoothst
 // half the width of the opening in the water, so many metres along his way
 float gap(float m) {
 	float late = lane_m.z - max(m - lane_m.x, 0.0) / 26.0;
-	float shut = lane_m.z - lane_m.w - max(m - lane_m.x, 0.0) / 9.0;
-	return 2.7 * smoothstep(0.0, 0.5, late) * (1.0 - smoothstep(0.0, 0.9, shut)) * smoothstep(-1.6, 0.0, m - lane_m.x) * smoothstep(lane_m.y, lane_m.y - 2.4, m);
+	float shut = lane_m.z - lane_m.w - max(mix(m - lane_m.x, lane_m.y - m, lane_back), 0.0) / 9.0;
+	return lane_half * smoothstep(0.0, 0.5, late) * (1.0 - smoothstep(0.0, 0.9, shut)) * smoothstep(-1.6, 0.0, m - lane_m.x) * smoothstep(lane_m.y, lane_m.y - 2.4, m);
 }
 vec2 on_lane(vec2 p) { vec2 q = p - lane.xy; return vec2(dot(q, lane.zw), dot(q, vec2(lane.w, -lane.z))); }

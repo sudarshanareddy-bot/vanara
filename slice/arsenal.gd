@@ -121,7 +121,7 @@ func lay_down(yes: bool, h: SliceHero) -> void:
 		h.get_parent().add_child(_laid)
 		var ahead := h.forward()
 		var right := ahead.cross(Vector3.UP).normalized()
-		var at := h.global_position + right * 0.72 - ahead * 0.35
+		var at := h.global_position + right * 1.15 - ahead * 0.05 # well clear of his knee and hand: one must see that he has laid it down
 		if h.get_parent().has_method("height_at"):
 			at.y = maxf(h.get_parent().height_at(at.x, at.z), h.global_position.y - 0.3)
 		at.y += 0.14 if held == "gada" else 0.05

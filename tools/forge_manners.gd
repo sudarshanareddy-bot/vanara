@@ -45,6 +45,7 @@ func _init() -> void:
 					forge.weapon = [held[0], held[1] * size, held[2] * size]
 		var lib := AnimationLibrary.new()
 		var clips := SliceManners.of(w)
+		forge.joints = SliceForge.JOINTS if SliceManners.life(w).get("joints", false) else {}
 		if not foe: # (a rakshasa is measured all round by SliceClear)
 			SliceTrunk.fit(v, clips)
 			forge.trunk = SliceTrunk.trunk(v)
@@ -60,7 +61,8 @@ func _init() -> void:
 			var held_back := forge.weapon
 			if n in ["Bow_Ride", "Bow_Loose"]: # the sword is away while he shoots
 				forge.weapon = []
-			var a := forge.make(c.at, loop, 0.14 if n in ["Boss_Slam", "Boss_Stuck"] else 0.06 if n in ["Boss_Hew", "Overhead_Slam", "Boss_Spent", "Fixing_Kneeling"] else 0.0, not foe and not c.has("pace") and not "Blow" in n)
+			forge.limit(n, w == "angada")
+			var a := forge.make(c.at, loop, 0.14 if n in ["Boss_Slam", "Boss_Stuck"] else 0.06 if n in ["Boss_Hew", "Overhead_Slam", "Boss_Spent", "Fixing_Kneeling"] else 0.0, -1.0 if c.has("pace") or "Blow" in n else 0.28 if foe else 0.0)
 			forge.weapon = held_back
 			for t in a.get_track_count(): # the game makes the way of the hips longer for a taller body; ours is measured already
 				if a.track_get_type(t) == Animation.TYPE_POSITION_3D:

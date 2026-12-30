@@ -215,6 +215,21 @@ static func own(name: String, p: Dictionary, change := Callable()) -> Dictionary
 	return r
 
 
+## For own() and boss(): a broad one, whose free arm must not stand up behind him like a wing when the chest goes round.
+static func broad(ch: String, v: Array, _t: float) -> Array:
+	return [0.50, minf(v[1], -0.46), 0.12] + v.slice(3) if ch == "lh" and v[0] > 0.3 and v[2] < 0.1 else v
+
+
+## The lunge with an axe: no fist can point a shaft along its own arm, so the arm goes in low and the head of the axe leads.
+static func axe_lunge(p: Dictionary) -> Dictionary:
+	return own("Boss_Lunge", p, func(ch: String, v: Array, t: float) -> Array:
+		if ch == "rw" and t > 0.0:
+			return [0.02, 0.42, 0.90, 1.0]
+		if ch == "rh" and t > 0.0:
+			return [minf(v[0], -0.14), v[1] - 0.26, v[2] * 0.86, 1.0]
+		return broad(ch, v, t))
+
+
 # ------------------------------------------------------------------ what a blow does to him
 ## heavy: 0 a light one, thrown about; 1 one who hardly moves.
 static func struck(p: Dictionary, heavy: float, head := false) -> Dictionary:

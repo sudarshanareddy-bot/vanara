@@ -4,7 +4,8 @@
   "tara": [
    {
     "when": [
-     "!said:border"
+     "!said:border",
+     "done:ambush"
     ],
     "at": [
      2.4,
@@ -19,7 +20,8 @@
    "id": "border",
    "who": "tara",
    "when": [
-    "!said:border"
+    "!said:border",
+    "done:ambush"
    ],
    "lines": [
     [

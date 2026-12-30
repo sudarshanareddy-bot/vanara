@@ -13,7 +13,10 @@ func _initialize() -> void:
 	var lv := SliceLevel.new() # only for how it loads and tints plants
 	RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
 	RenderingServer.global_shader_parameter_add("hero_room", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0)
+	RenderingServer.global_shader_parameter_add("crown_at", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4())
+	RenderingServer.global_shader_parameter_add("crown_give", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4())
 	SliceMood.declare()
+	lv.plan = SlicePlan.open("playground")
 	var vp := SubViewport.new()
 	vp.size = Vector2i(S, S) * 2
 	vp.transparent_bg = true

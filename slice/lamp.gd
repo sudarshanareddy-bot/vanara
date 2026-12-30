@@ -39,7 +39,7 @@ func reach(p: Vector3) -> bool:
 func wanted(h: SliceHero) -> bool:
 	if not lit:
 		return true
-	if h.hp >= h.max_hp and h.salves >= h.max_salves and lv.checkpoint.is_equal_approx(at):
+	if h.hp >= h.max_hp and h.bhakti >= h.max_bhakti and h.salves >= h.max_salves and lv.checkpoint.is_equal_approx(at):
 		return false
 	return not _chased(h)
 
@@ -89,22 +89,32 @@ func kindle(quiet := false) -> void:
 	SliceFx.burst(lv, position + Vector3(0, 0.5 if great else 1.0, 0), "gold", Vector3.UP, 1.6 if great else 1.0)
 	lv.audio.play("ignite", -4.0)
 	lv.audio.play("bell", -2.0, 0.0)
+	lv.audio.score.om(position)
 	h.bhakti = h.max_bhakti if great else minf(h.max_bhakti, h.bhakti + 25.0)
 	lv.devotion.deed("lamp", id)
+	h.hp = h.max_hp # the first light heals at once; then he sits down before it
 	_restore(h)
 	lv.hud.toast("%s. You will wake here if you fall" % title)
 
 
 func rest(h: SliceHero) -> void:
 	lv.audio.play("bell", -8.0, 0.0)
-	SliceFx.burst(lv, h.position + Vector3(0, 1.0, 0), "gold", Vector3.UP, 0.7)
+	lv.audio.score.om(position)
 	_restore(h)
 
 
+## He sits down before it: health and focus fill as he sits (devotion/meditation.gd),
+## the salves at once, and the journey is saved here.
 func _restore(h: SliceHero) -> void:
-	h.hp = h.max_hp
 	h.salves = h.max_salves
 	lv.checkpoint = at
+	var to := (position - h.position) * Vector3(1, 0, 1)
+	if lv.devotion.calm.why_not(h) != "":
+		h.hp = h.max_hp # he cannot sit just now: nothing is kept from him
+		return
+	if to.length() > 0.1:
+		h.facing = atan2(to.x, to.z)
+	lv.devotion.calm.sit(h, self)
 
 
 const FLAME := """

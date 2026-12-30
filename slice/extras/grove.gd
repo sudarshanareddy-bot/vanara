@@ -1,6 +1,8 @@
 extends SliceExtra
 ## Trees that can fall: each stands on its own, he sits in it, and an axe, a fire or a boss brings it down for good.
 ## "trees": [[kind, x, z, metres, turn], ...]. "axes": camps whose brutes cut the tree he sits in ("blows" strokes),
+## "when": facts; before they are true nobody can leap into these trees (or a tree would lead past a gate).
+## "drops": [[number of the tree, seconds after the level begins, x, z], ...] it falls by itself that way, for all to see,
 ## "after": seconds he may sit in peace. A felled tree lies where it fell and can be run along.
 
 const SECS := 1.5 ## a tree falls
@@ -11,7 +13,7 @@ var _stub: ShaderMaterial
 
 
 func first() -> Dictionary:
-	return {"trees": [], "axes": [], "blows": 4, "after": 2.0, "every": 0.9}
+	return {"trees": [], "axes": [], "blows": 4, "after": 2.0, "every": 0.9, "drops": [], "when": []}
 
 
 func keeps_clear(x: float, z: float) -> bool:
@@ -21,6 +23,20 @@ func keeps_clear(x: float, z: float) -> bool:
 func begin() -> void:
 	for q in d.trees:
 		_stand(q)
+	_bar(not d.when.is_empty())
+
+
+var _barred := false
+
+func _bar(yes: bool) -> void:
+	_barred = yes
+	for t in trees:
+		if t.perch and t.down < 0.0:
+			t.perch.closed = yes
+
+
+func stands_open() -> void:
+	_bar(false)
 
 
 func _stand(q: Array) -> void:
@@ -75,6 +91,7 @@ func bite(t: Dictionary, from: Vector3, enough: int) -> bool:
 	t.shake = 0.5
 	SliceBits.of(lv).throw("shard", 14, t.at + Vector3(0, 1.3, 0) + (from - t.at).normalized() * t.r, {"spread": 60.0, "speed": [1.5, 4.0], "round": 0.6, "fall": 12.0, "life": [0.5, 0.9], "size": [0.05, 0.16], "colours": [Color(0.72, 0.52, 0.30), Color(0.55, 0.36, 0.2)]})
 	lv.audio.play_at("click", t.at, 2.0, 0.6)
+	lv.rustle(t.at + Vector3(0, t.tall * 0.6, 0), 2.0) # every stroke shakes leaves out of the crown
 	if t.cut < enough:
 		return false
 	fell(t, t.at - from)
@@ -106,7 +123,21 @@ func _lies(t: Dictionary) -> void:
 	var flat := Vector2(b.x - a.x, b.z - a.z).length()
 	t.lean = PI * 0.5 - atan2(b.y - a.y, flat)
 	t.log = lv.world.add_limb(a, b, t.r, t.r * 0.6)
+	for i in int(long / 0.5) + 1: # what grew where it fell lies flat under it, the crown's place too
+		lv.brush.press(a.lerp(b, i * 0.5 / long), t.r + 0.3 + 1.2 * smoothstep(0.55, 1.0, i * 0.5 / long), 1.0, 600.0)
 	t.node.basis = Basis(Vector3.UP.cross(t.way).normalized(), t.lean)
+	_shed(t, 1.0)
+
+
+## A felled tree loses its leaves and twigs, or they would lie over the fight like a hedge.
+func _shed(t: Dictionary, much: float) -> void:
+	for m in t.node.get_children():
+		if m is MeshInstance3D:
+			for i in m.mesh.get_surface_count():
+				if m.get_surface_override_material(i) == null: # from now on a paint of its own: the others keep their leaves
+					m.set_surface_override_material(i, m.mesh.surface_get_material(i).duplicate())
+				if m.get_surface_override_material(i) is ShaderMaterial:
+					m.get_surface_override_material(i).set_shader_parameter("shed", much)
 
 
 func tick(dt: float) -> void:
@@ -116,6 +147,9 @@ func tick(dt: float) -> void:
 			t.down = minf(t.down + dt, SECS)
 			var k: float = t.down / SECS
 			t.node.basis = Basis(Vector3.UP.cross(t.way).normalized(), PI * 0.5 * k * k * k)
+			_shed(t, smoothstep(0.35, 1.0, k))
+			if int(was * 4.0) != int(t.down * 4.0): # and as it falls they fly off it
+				lv.rustle(t.at + t.node.basis * Vector3(0, t.tall * 0.65, 0), 2.0)
 			if t.down >= SECS and was < SECS:
 				_lies(t)
 				_lands(t)
@@ -123,6 +157,12 @@ func tick(dt: float) -> void:
 			t.shake = maxf(0.0, t.shake - dt)
 			t.node.rotation.z = sin(t.shake * 40.0) * 0.02 * t.shake
 	_axes(dt)
+	if _barred and lv.story.holds(d.when):
+		_bar(false)
+	for q in d.drops:
+		var t: Dictionary = trees[int(q[0])]
+		if lv.elapsed > float(q[1]) and lv.elapsed < float(q[1]) + 60.0 and t.down < 0.0:
+			fell(t, Vector3(q[2], 0, q[3]))
 
 
 ## It strikes whoever stands where it falls.
@@ -156,6 +196,10 @@ func _axes(dt: float) -> void:
 			e.play_action("Sword_Attack", 1.0, 0.1)
 			bite(t, e.position, d.blows)
 			return
+
+
+func offers() -> String:
+	return "his tree is cut down" if his().get("cut", 0) > 0 else ""
 
 
 func again() -> void: # he woke at a lamp: what fell has not fallen, so that nobody can be left without a way

@@ -31,6 +31,9 @@ What stays returns a node: move it, and call `end()` to let it go out. A callbac
 `xvfb-run godot --rendering-driver vulkan --resolution 480x270 --fixed-fps 24 -- --blocky old-world --slice-tests level=test_fx part=fx one=vayu,whirl step=3 night`
 lays twelve pictures on one sheet in /tmp/fx. A name is a function `_do_<name>` in slice/tests/fx_film.gd.
 
+## Meditation (`devotion/om_sign.gd`)
+- The golden Om over his head: only while he meditates, of itself (`lv.devotion.calm`). Never place an Om on the ground or behind him. Picture from `tools/make_om.py`.
+
 ## A gift comes, grows, goes home (`gifts/gift_light.gd`, `gifts/mace_lines.gd`)
 Each god in his own way, as the script tells it; quiet, no signs in the air, no fanfare.
 - In a scene: `[seconds, "god:come", place, 1, "vayu"]` (place = over his hands; for ocean and vishvakarma the ground), `"god:grow"`, `"god:home"` (place = where the gift goes to: the cloud, the lamp, the water). They last until the shot ends.

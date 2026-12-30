@@ -57,6 +57,7 @@ func begin() -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = st.commit()
 	m.material_override = stone
+	m.top_level = true # its places are those of the land
 	add_child(m)
 
 
