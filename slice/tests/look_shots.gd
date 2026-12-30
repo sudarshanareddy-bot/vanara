@@ -62,6 +62,8 @@ func _ready() -> void:
 						own.look_at_from_position(at - to * float(o.back) + Vector3(0, float(o.back) * 0.55, 0), at)
 					own.make_current()
 				await get_tree().process_frame
+			if o.has("boss"):
+				print("LOOK he %.1v %s, boss %.1v, open at %.1v, camera %.1v" % [lv.hero.position, lv.hero.mover.state, lv.boss.position, lv._open_at, lv.cam.position])
 			main.hud.visible = o.get("hud", "") != ""
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("res://shots/look%s/%02d_%s.jpg" % [o.to, n, cam.get_slice(":", 0) if not ":" in cam else "own"], 0.88)

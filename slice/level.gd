@@ -2381,10 +2381,10 @@ func _over_a_fight(dt: float, focus: Vector3) -> void:
 	if arena.up():
 		_open = 0.0
 		if plan.boss.leafy and boss and is_instance_valid(boss): # trees stand in his ground: they keep their leaves, but for those before the two
-			var gap := boss.position.distance_to(focus)
-			var mid := (focus + boss.position) * 0.5
+			var gap := boss.position.distance_to(hero.position) # not the camera's focus: that hangs between the two already
+			var mid := (hero.position + boss.position) * 0.5
 			_open_at = mid if _open_at.distance_to(mid) > 25.0 else _open_at.lerp(mid, clampf(dt * 3.0, 0, 1))
-			RenderingServer.global_shader_parameter_set("fight_ring", Vector4(_open_at.x, arena.centre.y, _open_at.z, 1.2 + maxf(0.0, gap * 0.5 - 4.0)))
+			RenderingServer.global_shader_parameter_set("fight_ring", Vector4(_open_at.x, arena.centre.y, _open_at.z, 1.2 + maxf(0.0, gap * 0.5 - 2.5)))
 		return
 	var crown := foe != Vector3.INF and foe.distance_to(focus) < 9.0
 	var prey := Vector3.INF

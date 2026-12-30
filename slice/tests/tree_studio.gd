@@ -4,7 +4,7 @@ extends Node3D
 ## fight: the leaves between the camera and the first tree's foot open, as over a fight. land: he drops onto the first tree.
 ## Pictures: shots/trees/<tag>_%03d.jpg ; prints how many triangles and draw calls one picture took.
 
-const EYES := {"play": [Vector3(0, 13.5, 17), Vector3(0, 3.5, 0)], "under": [Vector3(0, 1.8, 13), Vector3(0, 4.6, 0)], "perch": [Vector3(-9, 12, 9), Vector3(0, 7, 0)], "close": [Vector3(0, 7, 9), Vector3(0, 5.5, 0)]}
+const EYES := {"play": [Vector3(0, 13.5, 17), Vector3(0, 3.5, 0)], "under": [Vector3(0, 1.8, 13), Vector3(0, 4.6, 0)], "perch": [Vector3(-9, 12, 9), Vector3(0, 7, 0)], "foot": [Vector3(0, 3.0, 10), Vector3(0, 2.6, 0)], "close": [Vector3(0, 7, 9), Vector3(0, 5.5, 0)]}
 
 
 func _ready() -> void:
@@ -38,7 +38,7 @@ func _ready() -> void:
 			tree.add_child(mi)
 	var first := Vector3(-(kinds.size() - 1) * 0.5 * float(o.gap), 0, 0)
 	var eye: Array = EYES[o.cam]
-	var shift := first if o.cam in ["perch", "close"] or o.has("fight") else Vector3.ZERO
+	var shift := first if o.cam in ["perch", "close", "foot"] or o.has("fight") else Vector3.ZERO
 	var cam := Camera3D.new()
 	cam.fov = 45
 	add_child(cam)
@@ -47,6 +47,8 @@ func _ready() -> void:
 	if o.has("fight"): # he stands behind the first tree
 		RenderingServer.global_shader_parameter_set("fight_ring", Vector4(first.x, 0, first.z - 3.0, 1.2))
 		RenderingServer.global_shader_parameter_set("hero_chest", first + Vector3(0, 1.1, -3.0))
+	if o.has("behind"): # he stands close behind the first tree, and there is no fight
+		RenderingServer.global_shader_parameter_set("hero_chest", first + Vector3(0, 1.1, -float(o.behind)))
 	RenderingServer.render_loop_enabled = true
 	var give := Vector3.ZERO
 	var speed := Vector3.ZERO

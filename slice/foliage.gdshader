@@ -55,10 +55,14 @@ void vertex() {
 		if (mid.y < crown_at.y + 0.3) over *= 1.0 - mine; // what is lower than his feet hides nothing
 		// the camera goes up and down through the crown with him: no leaf fills the picture
 		if (crown_at.w > 0.0) over = max(over, 1.0 - smoothstep(3.0, 4.2, length(mid - eye) + own * 0.8));
-		if (fight_ring.w > 0.0 && mid.y > fight_ring.y + 1.2 && eye.y > mid.y + 0.05) {
-			vec3 to = mid - eye;
-			// a tree in front of the fight opens from its lower boughs to its top, or a cap of leaves would hang in the air
-			if (dot(MODEL_MATRIX[3].xz - fight_ring.xz, eye.xz - fight_ring.xz) > 0.0) to.y = min(mid.y, max(MODEL_MATRIX[3].y + 3.5, fight_ring.y + 1.3)) - eye.y;
+		// a tree in front of the fight opens from its lower boughs to its top, or a cap of leaves would hang in the
+		// air; and wood goes only where the leaves over it go too, or they would hang on nothing
+		float crown = MODEL_MATRIX[3].y + 3.5;
+		bool before = dot(MODEL_MATRIX[3].xz - fight_ring.xz, eye.xz - fight_ring.xz) > 0.0;
+		float y = before ? min(mid.y, max(crown, fight_ring.y + 1.3)) : mid.y;
+		if (branch || limb > 0.5) y = max(y, crown);
+		if (fight_ring.w > 0.0 && mid.y > fight_ring.y + 1.2 && eye.y > max(mid.y, y) + 0.05) {
+			vec3 to = vec3(mid.x, y, mid.z) - eye;
 			vec2 lands = eye.xz + to.xz * (eye.y - fight_ring.y - 1.0) / -to.y; // what this leaf would hide
 			float past = length(lands - fight_ring.xz) - fight_ring.w - min(fight_ring.w, 1.0) * (5.0 + own * 1.5);
 			over = max(over, branch || limb > 0.5 ? 1.0 - smoothstep(0.0, 1.5, past) : step(past, 0.0));
