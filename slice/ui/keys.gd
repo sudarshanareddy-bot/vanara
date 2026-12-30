@@ -17,6 +17,7 @@ const ACTIONS := [
 	["s_dodge", "Dodge, or let go", "k:4194325", "b:1", true],
 	["s_attack", "Light attack", "m:1", "b:10", true],
 	["s_heavy", "Heavy attack", "m:2", "a:5+", true],
+	["s_parry", "Parry", "k:90", "b:9", true],
 	["s_interact", "Interact, finish, take down", "k:69", "b:3", true],
 	["s_hang", "Hang by the tail", "k:67", "b:7", true],
 	["s_lock", "Lock on to an enemy", "", "b:8", true],
@@ -162,7 +163,7 @@ static func rebind(action: String, code: String, on_pad: bool) -> String:
 		return "no"
 	var moved := ""
 	for a in ACTIONS:
-		if on_pad and (a[0].begins_with("s_pick") or [LOW, TREE, HELD].any(func(q): return q.get(action, "") == a[0] or q.get(a[0], "") == action)):
+		if on_pad and may_share(action, a[0]):
 			continue # one standing, one crouched (and so on): they may share
 		if a[0] != action and bound(a[0], on_pad) == code:
 			if not a[4] or old == "": # it would be left with nothing
@@ -185,6 +186,11 @@ static func hit(ev: InputEvent, action: String, again := false) -> bool:
 	if ev is InputEventJoypadMotion:
 		return Input.is_action_just_pressed_by_event(action, ev)
 	return ev.is_action_pressed(action, again)
+
+
+## May these two stand on one pad button, because they are never wanted at the same moment?
+static func may_share(a: String, b: String) -> bool:
+	return a.begins_with("s_pick") or b.begins_with("s_pick") or [LOW, TREE, HELD].any(func(q): return q.get(a, "") == b or q.get(b, "") == a)
 
 
 ## Do two moves share a pad button, one standing and one crouched?
@@ -285,6 +291,8 @@ static func beat() -> void:
 
 static func still() -> void:
 	_beats.clear()
+	_beat_end = 0
+	_weight = 0
 	for d in Input.get_connected_joypads():
 		Input.stop_joy_vibration(d)
 
@@ -308,7 +316,7 @@ static func notice(ev: InputEvent) -> bool:
 		if Time.get_ticks_msec() - _nudged_at > 400:
 			_nudged = 0.0
 			_nudged_at = Time.get_ticks_msec()
-		_nudged += ev.relative.length()
+		_nudged += ev.screen_relative.length()
 		pad = _nudged < 60.0
 	return was != pad
 

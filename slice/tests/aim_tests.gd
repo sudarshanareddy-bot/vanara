@@ -31,11 +31,15 @@ func _stand(x: float, z: float, look := Vector3.BACK) -> void:
 	lv.gifts.clear()
 	h.mover.place(lv.ground([x, z]) + Vector3(0, 0.1, 0))
 	h.position = h.mover.pos
-	h.facing = atan2(look.x, look.z)
 	h.bhakti = 0.0
 	await _calm(0.3)
-	h.facing = atan2(look.x, look.z)
+	_look(look.normalized())
 	await t._frames(2)
+
+
+func _look(way: Vector3) -> void:
+	h.facing = atan2(way.x, way.z)
+	h.mover.face = way
 
 
 func _own(id: String) -> void:
@@ -125,12 +129,17 @@ func _quick() -> void:
 		var goes := g._quick_spot(h)
 		var room := 2.0 if id == "ashvins" else 0.6
 		t._check(g.pad.what == "foe" and _flat(goes, near.position) < room, "%s: a quick press goes to the nearest foe (%s, %.1f m off)" % [id, g.pad.what, _flat(goes, near.position)])
-		h.facing = PI # his back to both
-		var behind := _dummy(h.position + Vector3(0, 0, -5.6))
+		var way := Vector3.FORWARD
+		for i in range(-8, 9): # level ground on the other side
+			var w := Vector3.FORWARD.rotated(Vector3.UP, i * 0.12)
+			if absf(lv.height_at(h.position.x + w.x * 5.6, h.position.z + w.z * 5.6) - h.position.y) < 1.0:
+				way = w
+		_look(way) # his back to both
+		var behind := _dummy(h.position + way * 5.6)
 		await t._frames(1)
-		h.facing = PI
+		_look(way)
 		goes = g._quick_spot(h)
-		t._check(_flat(goes, behind.position) < room, "%s: of two as near, to the one he faces" % id)
+		t._check(_flat(goes, behind.position) < room, "%s: of two as near, to the one he faces (%s; he %s, looks %s; behind %s %s, near %s)" % [id, goes, h.position, h.forward(), behind.position, behind.state, near.position])
 		var hp: float = behind.hp
 		await _tap()
 		await t._frames(70)

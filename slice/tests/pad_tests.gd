@@ -80,7 +80,7 @@ func _calm(secs := 1.6) -> void:
 
 
 func _layout() -> void:
-	var want := {"s_attack": "RB", "s_heavy": "RT", "s_dodge": "B", "s_jump": "A", "s_interact": "Y", "s_heal": "X", "s_crouch": "L3", "s_power": "D-pad up", "s_gift": "LT", "s_shield": "D-pad left", "s_ally": "D-pad down", "s_hang": "L3", "s_lock": "R3", "s_wheel": "D-pad right", "s_bag": "View", "s_map": "View", "s_pause": "Menu", "s_call": "crouched, D-pad down", "s_trap": "crouched, D-pad left"}
+	var want := {"s_attack": "RB", "s_heavy": "RT", "s_dodge": "B", "s_jump": "A", "s_interact": "Y", "s_heal": "X", "s_crouch": "L3", "s_power": "D-pad up", "s_gift": "LT", "s_shield": "D-pad left", "s_ally": "D-pad down", "s_hang": "L3", "s_lock": "R3", "s_wheel": "D-pad right", "s_bag": "hold View", "s_map": "View", "s_pause": "Menu", "s_call": "crouched, D-pad down", "s_trap": "crouched, D-pad left"}
 	SliceKeys.style = "xbox"
 	for a in want:
 		t._check(SliceKeys.words(a, true) == want[a], "%s is on %s (%s)" % [SliceKeys.title(a), want[a], SliceKeys.words(a, true)])
@@ -300,13 +300,13 @@ func _leaks() -> void:
 	t._check(not main.paused and h.mover.state == "ground" and h.position.y - high < 0.2, "Resume with A goes on without a jump")
 	await _calm(0.4)
 	var m := InputEventMouseMotion.new()
-	m.relative = Vector2(9, 4)
+	m.screen_relative = Vector2(9, 4)
 	Input.parse_input_event(m)
 	await t._frames(3)
-	t._check(SliceKeys.pad, "a small knock of the mouse does not take the pad away")
+	t._check(SliceKeys.pad, "a small knock of the mouse does not take the pad away (%s)" % SliceKeys._nudged)
 	for i in 12:
 		var e := InputEventMouseMotion.new()
-		e.relative = Vector2(9, 4)
+		e.screen_relative = Vector2(9, 4)
 		Input.parse_input_event(e)
 		await t._frames(1)
 	t._check(not SliceKeys.pad, "a real movement gives him the mouse")
