@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cgsofj55sgolh"
+path="res://.godot/imported/statue_guardian.obj-ddb7f4f5a4d1a6a2156b2b20e4d78021.mesh"
+
+[deps]
+
+files=["res://.godot/imported/statue_guardian.obj-ddb7f4f5a4d1a6a2156b2b20e4d78021.mesh"]
+
+source_file="res://slice/assets/env/carved/statue_guardian.obj"
+dest_files=["res://.godot/imported/statue_guardian.obj-ddb7f4f5a4d1a6a2156b2b20e4d78021.mesh", "res://.godot/imported/statue_guardian.obj-ddb7f4f5a4d1a6a2156b2b20e4d78021.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

@@ -24,6 +24,9 @@ var state := "ground" ## ground, air, vault, wall, cliff, hoist, swim, hang, fly
 var perch: SliceWorld.Perch ## what he sits on, or null
 var slick := false ## bare rock that breaks off in his hand: he cannot even hold on (tied is set too)
 var slipped := 0.0 ## seconds since it last did so, counted down from 0.3
+var no_double := false ## this place gives him one jump only (limits.gd),
+var no_trees := false ## or no leap into a tree
+var refused := "" ## the move he has just tried in vain: double, trees, climb
 var tied := false ## a camera area holds the picture: no cliff and no wall is climbed, only ledges and perches
 var pos := Vector3.ZERO
 var vel := Vector3.ZERO
@@ -108,15 +111,16 @@ func tick(dt: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool,
 const LEAP_AT := 5.0 ## so near its trunk he leaps into a tree
 const LEAP_ON := 12.0 ## and so far from one perch to the next
 var bound_for: SliceWorld.Perch ## while he flies there
+var asking := false ## only asks whether there is a tree
 var _arc := {} ## that flight: from, to, up (seconds), all (seconds), v (speed up), g
 var _arc_t := 0.0
 var _through := false ## he has let himself fall out of a tree: no bough catches him before the ground
-var spin := 0.0 ## somersaults in that flight
+var far_leap := false ## that flight is a long one, from one crown to another
 
 
 ## The perch a jump that way would bring him to, or null.
 func perch_ahead(stick: Vector3) -> SliceWorld.Perch:
-	if state == "vault" or on_climb() or state in ["swim", "hang", "hoist", "fly"] or laden or plunging or diving:
+	if no_trees and not asking or state == "vault" or on_climb() or state in ["swim", "hang", "hoist", "fly"] or laden or plunging or diving:
 		return null
 	if perch == null and floor_limb and floor_limb.perch and state == "ground" and floor_kind in ["limb", "perch"]:
 		return floor_limb.perch # on a bough among the leaves: out at the top
@@ -145,7 +149,28 @@ func perch_ahead(stick: Vector3) -> SliceWorld.Perch:
 		if cost < least and _clear_to(p):
 			least = cost
 			best = p
+	# the tree he has just dropped out of takes him back, wherever he looks; only a stick
+	# held towards another tree brings him there
+	if home() and (best == null or not held):
+		return _home
 	return best
+
+
+var _home: SliceWorld.Perch ## the tree he dropped out of on somebody
+var _home_t := 0.0
+const HOME_FOR := 4.0 ## seconds
+
+
+func way_home(p: SliceWorld.Perch) -> void:
+	_home = p
+	_home_t = HOME_FOR
+
+
+## The tree he can go straight back up into after a drop, if there is one.
+func home() -> SliceWorld.Perch:
+	if _home == null or _home_t <= 0.0 or perch or state != "ground" or not _home.gives():
+		return null
+	return _home if ((_home.top - pos) * Vector3(1, 0, 1)).length() < 10.0 and _clear_to(_home) else null
 
 
 func _arc_to(p: SliceWorld.Perch) -> Dictionary:
@@ -179,7 +204,7 @@ func _clear_to(p: SliceWorld.Perch) -> bool:
 func vault(p: SliceWorld.Perch) -> void:
 	_arc = _arc_to(p)
 	_arc_t = 0.0
-	spin = 1.0 if perch and Vector2(p.top.x - pos.x, p.top.z - pos.z).length() > 5.0 else 0.0
+	far_leap = perch != null and Vector2(p.top.x - pos.x, p.top.z - pos.z).length() > 5.0
 	var out := (p.top - pos) * Vector3(1, 0, 1)
 	if out.length() > 0.3:
 		face = out.normalized()
@@ -204,9 +229,9 @@ func _vault(h: float) -> void:
 	var was := pos
 	pos = _on_arc(_arc, _arc_t)
 	vel = (pos - was) / h
-	# one turn forwards about his middle, done before he comes down
+	# laid forward in the air like a leaping monkey, upright again before his feet arrive
 	var k: float = _arc_t / _arc.all
-	var turn := Quaternion(Vector3.UP.cross(face).normalized(), TAU * spin * smoothstep(0.16, 0.8, k))
+	var turn := Quaternion(Vector3.UP.cross(face).normalized(), 0.75 * smoothstep(0.04, 0.26, k) * (1.0 - smoothstep(0.42, 0.82, k)) if far_leap else 0.0)
 	up = turn * Vector3.UP
 	chest = turn * face
 	if k >= 1.0:
@@ -226,6 +251,7 @@ func _sit(p: SliceWorld.Perch) -> void:
 
 func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool) -> void:
 	_no_grab = maxf(0.0, _no_grab - h)
+	_home_t = maxf(0.0, _home_t - h)
 	_coyote = maxf(0.0, _coyote - h)
 	_buffer = maxf(0.0, _buffer - h)
 	if _held != Vector3.ZERO and (stick.length() < 0.3 or stick.normalized().dot(_held) < 0.7):
@@ -374,6 +400,11 @@ func press_jump() -> void:
 
 ## Returns true when a jump, double jump or leap from a climb began.
 func jump(stick: Vector3) -> bool:
+	if no_trees:
+		asking = true
+		if perch_ahead(stick):
+			refused = "trees"
+		asking = false
 	var tree := perch_ahead(stick)
 	if tree:
 		vault(tree)
@@ -388,6 +419,10 @@ func jump(stick: Vector3) -> bool:
 			if _coyote > 0.0:
 				_leave(stick * AIR_SPEED, JUMP, "jump")
 				return true
+			if jumps_left > 0 and no_double:
+				refused = "double"
+				_buffer = 0.0
+				return false
 			if jumps_left > 0:
 				jumps_left -= 1
 				var flat := stick * AIR_SPEED if stick.length() > 0.2 else Vector3(vel.x, 0, vel.z)
@@ -529,6 +564,8 @@ func _air(h: float, stick: Vector3) -> void:
 				_grab_cliff(stick)
 			else:
 				# slide off the face until he can hold on again
+				if tied and stick != Vector3.ZERO:
+					refused = "climb"
 				if slick and stick != Vector3.ZERO:
 					slipped = 0.3
 				var out := Vector3(-g.x, 0, -g.y).normalized()
@@ -580,6 +617,7 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 		_haul(top)
 		return true
 	if tied:
+		refused = "climb"
 		return false
 	_start_climb("wall", stick)
 	return true
@@ -713,6 +751,7 @@ func _on_cliff(h: float, stick: Vector3, screen: Vector2) -> void:
 		return
 	if slick:
 		slipped = 0.3
+		refused = "climb"
 		return let_go(3.0)
 	var g := world.grad(pos.x, pos.z)
 	var steep := g.length()
@@ -821,7 +860,7 @@ func find_bough(stick := Vector3.ZERO) -> Dictionary:
 				var p := l.at(l.length * k)
 				var r := l.r(l.length * k)
 				var out := (p - perch.top) * Vector3(1, 0, 1)
-				var cost := p.y - perch.foot.y - out.dot(stick) * 0.8
+				var cost := p.y - perch.foot.y - out.dot(stick) * 0.8 + _crowded(p, r)
 				if r < 0.42 and cost < least and _room_to_hang(p, r):
 					least = cost
 					best = {"p": p, "r": r, "axis": l.dir, "limb": l}
@@ -858,6 +897,8 @@ func find_bough(stick := Vector3.ZERO) -> Dictionary:
 					if dy < low or dy > high or flat > wide or l.r(t) > 0.42:
 						continue
 					var cost := flat + absf(dy) * 0.25
+					if cost < least:
+						cost += _crowded(p, l.r(t))
 					if cost >= least or not _room_to_hang(p, l.r(t)):
 						continue
 					least = cost
@@ -874,6 +915,17 @@ func _room_to_hang(p: Vector3, r: float) -> bool:
 		if world.clear_wood(q, 0.2).distance_to(q) > 0.14 or world.in_stone(q):
 			return false
 	return true
+
+
+## How gladly he hangs elsewhere: by a thick limb the hook of his tail lies on top of it, and
+## close to a trunk his legs and his cloth go into the bark.
+func _crowded(p: Vector3, r: float) -> float:
+	var worse := maxf(r - 0.12, 0.0) * 14.0
+	for down in [r + 0.3, r + 0.8, r + 1.5]:
+		var q := p - Vector3(0, down, 0)
+		var off := world.clear_wood(q, 0.55) - q
+		worse += Vector2(off.x, off.z).length() * 16.0
+	return worse
 
 
 func hang(stick: Vector3) -> bool:
@@ -1003,6 +1055,14 @@ func leave_perch() -> void:
 
 
 ## Drops from where he is onto this spot.
+## While he drops on somebody who walks: so that he comes down on him and not where he stood.
+func steer_dive(p: Vector3) -> void:
+	var fall := maxf(pos.y - p.y - 1.0, 0.1)
+	var t := (vel.y + sqrt(vel.y * vel.y + 2.0 * 34.0 * fall)) / 34.0
+	var want := Vector3((p.x - pos.x) / maxf(t, 0.06), 0, (p.z - pos.z) / maxf(t, 0.06)).limit_length(13.0)
+	vel = Vector3(want.x, vel.y, want.z)
+
+
 func dive_at(p: Vector3) -> void:
 	_no_grab = 1.0
 	var fall := maxf(pos.y - p.y - 1.4, 0.3)

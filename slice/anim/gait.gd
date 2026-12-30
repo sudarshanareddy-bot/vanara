@@ -14,6 +14,8 @@ const KEYS := 24
 ## twist: hips turning with the step           chest: turning against them   tilt: the free side of the hips sinks
 ## lean: forward   bend: the chest over the hips   nod: where he looks (down +)   late: how much arms and chest come after, 0..0.2
 ## arm: [out, up, fore, swing, lift] of the hands from the shoulders   re, le: elbows
+## left, right: what is different for that leg alone (a lame one); right_at: when the right foot comes down, 0.5 is even
+## also: a function (share of the round, moment) that has the last word
 const PLAIN := {"pace": 1.4, "round": 1.1, "carry": 0.62, "wide": 0.10, "out": 8.0, "lift": 0.08, "kick": 25.0, "strike": 18.0, "push": 42.0,
 	"front": 0.5, "low": 0.035, "bob": 0.018, "roll": 0.022, "twist": 7.0, "chest": 6.0, "tilt": 3.0, "lean": 3.0, "bend": 2.0, "nod": 2.0, "late": 0.05,
 	"arm": [0.33, -0.56, 0.06, 0.20, 0.05], "re": [-0.7, -0.2, -0.8], "le": [0.7, -0.2, -0.8], "op": [0.7, 0.7], "with": {}}
@@ -29,8 +31,9 @@ static func make(how: Dictionary) -> Dictionary:
 	for i in KEYS:
 		var u := float(i) / KEYS
 		var m := {}
-		m.lf = _foot(p, u, step, 1.0)
-		m.rf = _foot(p, u + 0.5, step, -1.0)
+		m.lf = _foot(p, u, step, 1.0) if not p.has("left") else _foot(p.merged(p.left, true), u, p.pace * t * float(p.left.get("carry", p.carry)), 1.0)
+		var ru: float = u + 1.0 - float(p.get("right_at", 0.5))
+		m.rf = _foot(p, ru, step, -1.0) if not p.has("right") else _foot(p.merged(p.right, true), ru, p.pace * t * float(p.right.get("carry", p.carry)), -1.0)
 		# a walker is highest over the standing foot, a runner lowest
 		var bob := cos(2.0 * TAU * (u - mid)) * (-1.0 if run else 1.0)
 		var over := cos(TAU * (u - mid)) # +1 while the left foot carries
@@ -49,6 +52,8 @@ static func make(how: Dictionary) -> Dictionary:
 			m.merge({"re": p.re, "le": p.le, "op": p.op, "free": [1.0], "rk": [-0.18, 0, 1], "lk": [0.18, 0, 1]})
 		for c in p.with: # a hand that does something else: [value] or a function of the round
 			m[c] = p.with[c].call(u) if p.with[c] is Callable else p.with[c]
+		if p.has("also"):
+			p.also.call(u, m)
 		at.append([u * t, m])
 	return {"loop": t, "at": at, "pace": p.pace}
 

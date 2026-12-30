@@ -472,7 +472,7 @@ func _go_seize() -> void:
 	_t2 = 0.0
 	move_name = "pull"
 	_set_state("seize")
-	_attack_clip("Boss_Cast")
+	_attack_clip(own_or("Ground_Reach", "Boss_Cast"))
 	action_left = 9.0
 	level.audio.play_at("roar", position, -4.0, 0.55)
 	level.hud.toast(move.get("says", "She reaches for your shadow! Keep a fire between you and her"))
@@ -491,7 +491,7 @@ func _go_seize() -> void:
 
 
 func _on_seize(dt: float, to: Vector3, dist: float) -> void:
-	_hold_clip("Boss_Cast", 1.3)
+	_hold_clip(own_or("Ground_Reach", "Boss_Cast"), 1.3)
 	turn_towards(to, dt, 5.0)
 	var h: SliceHero = level.hero
 	var way := _shadow_way(to) # to runs from her to him, so -to is her side
@@ -511,7 +511,7 @@ func _on_seize(dt: float, to: Vector3, dist: float) -> void:
 		if _light > 0.45:
 			var f := _fire_by(h.position)
 			SliceBits.of(level).throw("glow", 40, position + forward() * 1.4 + Vector3(0, tall() * 0.5, 0), {"spread": 90.0, "speed": [2.0, 7.0], "fall": 4.0, "life": [0.4, 0.9], "size": [0.06, 0.12], "colours": [Color(3.0, 1.5, 0.35), Color(3.0, 2.4, 1.2)]})
-			level.hud.toast("Her hand closes on the light and burns! Strike!")
+			level.hud.toast("The hand closes on the light and burns! Strike!")
 			stop_action()
 			if not guard.is_empty():
 				broken = maxf(broken, 5.0)
@@ -572,13 +572,25 @@ func _on_ride(dt: float, _to: Vector3, _dist: float) -> void:
 		level.audio.play_at("roar", position, -4.0, 0.9)
 
 
+## On the chariot he is an archer: the sword is away.
+func _stands_as() -> String:
+	if chariot and anim.has_animation("Bow_Ride"):
+		if arms.has("R"):
+			arms.R.visible = false
+		return "Bow_Ride"
+	return super()
+
+
 ## One arrow, at where he will be; it can be struck back.
 func _looses(much: float, turn := 0.0) -> void:
 	var from := position + Vector3(0, 1.0 + tall() * 0.72 if chariot else tall() * 0.72, 0)
 	var h: SliceHero = level.hero
 	var at: Vector3 = h.position + Vector3(0, 0.95, 0) + h.vel * Vector3(1, 0, 1) * 0.3
 	at = from + (at - from).rotated(Vector3.UP, turn)
-	play_action("Boss_Throw", 1.8, 0.08)
+	if anim.has_animation("Bow_Loose"):
+		play_action("Bow_Loose", 1.0, 0.03)
+	else:
+		play_action("Boss_Throw", 1.8, 0.08)
 	level.loose_arrow(from + (at - from).normalized() * 0.9, at, float(move.dmg) * much)
 	SliceParry.glint(self)
 	level.audio.play_at("swing1", position, -2.0, 1.5)
@@ -631,6 +643,8 @@ func _thrown_down() -> void:
 
 
 func _turn_stage() -> void:
+	if arms.has("R"):
+		arms.R.visible = true
 	if chariot:
 		var at := chariot.global_position
 		chariot.queue_free()
@@ -698,14 +712,14 @@ func _go_stance() -> void:
 	_glint = true
 	wind = float(move.get("last", 2.4))
 	_set_state("stance")
-	_attack_clip("Boss_Call")
+	_attack_clip(own_or("Mirror_Still", "Boss_Call"))
 	action_left = 9.0
 	level.audio.play_at("bell", position, 0.0, 0.8)
 	_once("stance", "He stands like a mirror. Do not strike him now")
 
 
 func _on_stance(dt: float, to: Vector3, _dist: float) -> void:
-	_hold_clip("Boss_Call", 0.9)
+	_hold_clip(own_or("Mirror_Still", "Boss_Call"), 0.9)
 	turn_towards(to, dt, 3.0)
 	_flare(0.6 + 0.4 * sin(st_t * 9.0))
 	if fmod(st_t, 0.12) < dt:

@@ -229,6 +229,8 @@ proper comes after Vali's fall, when Rama waits out the rains on Prasravana hill
 
 ### Companions (`allies`)
 
+Laghu is a child of about ten (`"child": true` in `slice/allies/ally.gd`): in a fight he stays behind Angada, watches, warns and now and then uses his sling; no enemy and no arrow goes for him. Never plan a fight that needs him.
+
 `{"who": "chapala", "when": ["said:meet"]}` joins as soon as the story has got
 that far (the same facts as in a story file; several lines for one companion:
 whichever comes first). With `"at": [x,z]` and `"yaw"` they stand there and wait
@@ -266,6 +268,11 @@ stones nearby. Never one where he wakes, or in the middle of a talk.
 The land asks for the power, the power grows in three steps through the chapter (same button, larger effect), each step opens a new way to solve things, and the biggest puzzle and the boss need all three. The player should think "of course, that fits". One god's power at a time. The steps for every chapter: /mnt/project-files/rework/the-split.md.
 In the file: `"grown": {"vayu": 2}`; in code `lv.gifts.grown("vayu")` tells the step and `lv.gifts.grow("vayu", 3)` raises it. What a step does beyond the usual power lives in the level's extras (`gifted(...)`).
 
+Things that move, two or three kinds for each power, met alone, then together, then in the main puzzle: /mnt/project-files/rework/movable-things.md (Reddy, 30 December).
+
+### Things worth finding off the road (extra `find`)
+`{"do": "find", "id": "swing", "at": [x, z], "what": "swing" | "mace" | a prop, "tip": "Touch the swing", "says": his words, "tells": a quiet line, "smoke": true, "up": metres over the plain, "gives": {"petals": 1}}`. No arrow points to it: put something odd where he sees it from a treetop. What it gives stays with him for good (petals, dive, mend ...: `value()` in slice/devotion/devotion.gd). One or two a level, each says something about him or his people.
+
 ### Mountains (`mounts`, `climbs`)
 `mounts`: `{"at": [x, z], "to": [x, z] (a ridge; leave out for a single peak), "wide": metres from the middle to the foot, "high": up to about 60, "flat": radius of the top, "step": height of one terrace (0 = a smooth slope), "rough"}`.
 `climbs`: ways cut into it, `{"way": [[x, z, height, half width], ...], "bank": 2.5}`. On a climb the ground has exactly the height written there, counted from the plain. Beside it the mountain is what it is: a cliff above him, a drop below.
@@ -276,6 +283,23 @@ In the file: `"grown": {"vayu": 2}`; in code `lv.gifts.grown("vayu")` tells the 
 - From the usual camera nobody sees a mountain. Give the first sight of it a camera area with `"look": "behind"`.
 - Check: `tools/check.sh mountain:<level id>` (heights, slope, a way for rakshasas to the top). Pictures: `godot --rendering-driver vulkan -- --slice-look level=<id> "at=0,0;20,44" cam=usual,low,far` saves to shots/look. Example: slice/levels/test_mountain.json.
 
+### The shortest way to a level (Reddy, 30 December: use the level builder, save tokens)
+The builder and the game read the same file: from one short plan in JSON the game makes the land, roads, water, jungle, camps and steps by itself. So write no code for them.
+1. A recipe of 60 to 150 lines, `tools/levels/rework/<name>.py` (`from kit import *`: tree_road, ring, trail, away, write), makes `slice/levels/rw_<name>.json`. Worked example: forbidden_hill.py.
+2. What the plan gives for nothing: `mounts`, `climbs`, `shape` (ground), `lines` (roads and rivers along points), `ponds`, `plants` (one stroke `{"mix": "jungle|light|river|mango|open|clear", "all": true}` or along a `way`), `buildings`, tasks with `guards`, `pieces`, `views`, `lamps`, `sky`, `animals`. Every key and example values: `slice/plan.gd` FIRST; what the builder puts there: `slice/editor/things.gd` add().
+3. `tools/try.sh <name>` runs recipe and checks in one step and (plan: can it be reached; shut: no way round; floating: nothing hangs or is buried) prints a few lines; with `"at=x,z;x,z"` also a sheet of pictures. Look at one sheet per round, not at single pictures.
+4. Hand-made on top, and only these: the great buildings, the main puzzle, the boss, the scenes (extras and their files). Do not build with plain "block" pieces what a visitor sees.
+5. Enemies: read docs/ENEMIES.md first. A fight thought out by hand: `"mix": false`. No health or damage numbers for growth.
+6. No two levels alike: other land, other light, another first picture. Do not copy a neighbour's recipe and move numbers. Do not redo what is already good.
+
+### Treetops in the play (Reddy, 30 December: "use that tree hopping mechanic smartly")
+Trees are a road and a way of fighting that only a vanara has. Only where it suits the place, each time with another twist.
+- A camp from above: 5 to 8 crowns in a ring 8 to 11 m apart, one of them over the guard who walks alone. He looks down, waits, drops, is up again unseen. A guard who looks up on his round and an archer who shoots him off his perch are the answer to it; a camp that has felled its trees must be taken another way.
+- Goals: follow somebody through the crowns without being seen, cross above a patrol, reach a prisoner from above.
+- The best finds lie on ways only a vanara can take: a crown that stands a little too high, reached from one certain tree.
+- Example: The Forbidden Hill, the woodcutters. Six trees stand in the camp (extra `grove`, `"axes": ["cutters"]`). Sitting is safe for two seconds, then a brute comes and cuts his tree in four blows; it falls away from the axe, onto whoever stands there. So he lures them under it.
+- Perches: reach from the ground 5 m, from crown to crown 12 m, up to 9 m higher. Where a leap must not lead past a gate, no tree within 14 m of it (`tools/check.sh shut:`).
+
 ### Gates and fights that cannot be passed by (`tall`, `when`, `slick`)
 - Gate and door: `"tall": 7` (a double jump rises 3.9 m; from 4 on it gives no hold and no tree grows near) and `"when": ["camp:bones"]`, facts that open it besides levers. `"keeps": [x, z]`: a place behind it, for the check.
 - `"slick": true` on a mount, or `"slick": [{"at", "to", "wide", "until": [facts]}]`: loose rock that breaks off in his hand. Ledges, trees and perches still hold. Show why (shale, polished stone, thorns). An extra can say it per place: `rock_holds(p)` -1 breaks, 1 holds in spite of all (a vine), 0 as always.
@@ -283,6 +307,18 @@ In the file: `"grown": {"vayu": 2}`; in code `lv.gifts.grown("vayu")` tells the 
 - `tools/check.sh shut:<level id>`: searches with run, double jump, climbing and perches what he reaches while all is shut, prints the way round if there is one, checks that every step can be reached when all is open, and lists what stands in the air. God's powers are not tried: think of those yourself.
 - `lift`: a pillar that rises (`wide deep high secs stay when`) with whoever stands on it; opened like a gate, or by his weight if nothing opens it.
 - Pieces with an `id` are kept in the save: levers, mirrors, water, gates.
+
+### Which moves he has here (`limits`): no puzzle can be passed by (Reddy, 30 December)
+Reddy: "Make sure player can't circumvent the levels using Angada's movement or treehopping or climbing or dashing." In open country everything is free. In a puzzle, a gate's throat or a side view the place takes what would spoil it.
+- `"limits": [{"at": [x, z], "wide": 14 (or "half": [across, deep], "yaw"; or no place: the whole level), "off": ["double", "dash", "climb", "trees", "power"], "why": "The rock is wet and smooth here", "when": [facts], "until": [facts]}]`. A camera area can carry `"off"` and `"why"` itself; it always takes climbing unless it says `"climb": true`.
+- The strip at the foot of the screen shows by itself which moves he has, with the right buttons, while he crosses the first tenth of the place, and again for a moment when he tries one that is off. Nothing to write for it but `why`: one short, plain sentence.
+- Every limit needs a reason one can see in the place: wet smooth stone, no trees, a low roof, a load in his arms. Take as little as possible, never two reasons at once, and solve it with the land first. A dash is never taken in a fight.
+- Say with `"keeps": [{"id": "dam", "at": [x, z]}]` which places nobody may reach before the puzzle is solved. `tools/check.sh shut:<level id>` tries run, jump, double jump, dash, climbing, treetops and the power of the level (its rough reach; a raised stone and a double jump make 7.5 m) and prints the way round. A level is finished only when it finds none.
+- In code: `lv.limits.has("double")`, `lv.limits.off_at(place)`. slice/limits.gd.
+
+### A boss in the middle of a level, ledges on a wall
+- `"boss": {..., "when": [facts]}`: he comes once these are true and Angada is near, and the level goes on when he falls; from then on `"camp:boss"` is true and a step may say `"after": "boss"`. His own moves: docs/BOSSES.md.
+- Extra `gate_tower`: a temple front climbed from ledge to ledge in the side view (`ledges` `[u, floor, half width, "" | "cracked" | "head"]`, `throws`). Extra `fire_climb`: a fire that climbs behind him. An extra with `steps()` (places to stand) is climbed by the search robot too.
 
 ### The side view (`"look": "stage"`, use this one, never "side")
 `{"look": "stage", "at": [x, z], "half": [length / 2, 3], "yaw": the way the camera looks, "shows": 20, "tall": 8}`. He and all who fight there stand on one line. One comes in and out only at its two ends; crossing it does not turn the picture. The picture goes along with him. Nothing tall grows between it and the camera. No free climbing.
@@ -299,6 +335,11 @@ What only one level needs goes into its own file `slice/extras/<name>.gd`, which
 Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant()` and `keeps_clear(x, z)` (before the jungle grows), `begin()` (build), `tick(dt)`, `gifted(what, from, dir, reach)` (a god's power was used), `struck(hero, move)`, `again()` (he woke at a lamp), `memory()` and `recall()` (the save).
 `finish()` says its part is done: what it `opens` hears of it (gates, doors, a step `solve` with that id), and `"extra:<id>"` is a fact for any `when`. Examples: slice/extras/stone_feet.gd.
 
+### Sita's ashoka grove (one place, used in chapters 3, 7, 8, 9 and 10)
+- In a scene: `"set": "ashoka_grove:<hour>"`, hour day, evening, night, first_light or morning. It is a room of its own with its own sky, so it can be shown from the middle of any level. Places are metres from the foot of the great simshapa tree.
+- In a level he walks through: `"extras": [{"do": "ashoka_grove", "id": "grove", "at": [x, z], "turn": 0, "lamps": 1, "room": 37}]` in realm `garden`; 72 m square, real trees to sit in, walls and gate. `lv.extras` ... `.grove.lit = 0..1` dims the lamps.
+- Where things are (`PLACES` in `slice/theatre/ashoka_grove.gd`): Sita's seat `[1.5, 0, -1.9]`, the bark to lean on `[0.55, 0, -1.25]`, whoever speaks with her `[0, 0, -5]`, gate `[0, 0, -31]`, lotus tank `[14, 0, 3]`, pavilion `[0, 0, 23]`. Everything within 6 m of the tree is free. Good cameras: from `[-3, 1.5, -6]` to Sita; the first sight of the place from `[2, 2.6, -19]` to `[0, 3.2, 0]`.
+
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the
 usual values: `FIRST` in `slice/pieces.gd`.
@@ -311,6 +352,33 @@ usual values: `FIRST` in `slice/pieces.gd`.
 - `views`: `{"look": "side", "at", "half": [across, deep], "yaw": where the camera looks, "shows", "tilt", "high", "line", "follow", "cut", "secs", "when": facts}`; `slice/views.gd`.
   side = 2D, still, he keeps to the line through `at`; above = like a map; behind = low, moves along. `cut`: all before the area is cut away, like a room cut open.
 - In code: `lv.pieces.of(id)`, `.is_on(id)`, `.asked(id)`; `lv.views.right()` and `.ahead()` say what the keys mean. Check: `tools/check.sh pieces`.
+
+### Ornate buildings (`slice/ornate*.gd`)
+Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the front looks to -z at turn 0. Options for all: `stone` (sandstone, pale, granite, red, lanka = white marble and gold, marble, dark, cave, bronze, wood), `up` (metres above the ground), `y` (exact height), `solid` false (looks only: you set the boxes).
+
+| kind | options (usual value) | what it is |
+|---|---|---|
+| `pillared_hall` | bays [3, 2] of 4 m, high 5, floors 1, roof, open (no front pillars) | hall of carved pillars |
+| `tower_front` | wide 18, door 6, floors 6, gaps | gate tower to climb from the front: ledges 3 m apart on one line (z = 0), a gap left and right in turn, figures under parasols between; the top at 24 m |
+| `stepwell` | wide 26, deep 6, floors 6, shaft 6, missing [[floor, -1 or 1]], spouts [[floor, side]], crown | cut open towards -z; y = 0 is the basin, 3.2 m a floor. Dig the hole yourself |
+| `rock_front` | wide 16, high 10, door [4, 5] | temple front against a cliff; the way in is 3 m deep |
+| `carved_wall`, `rail`, `stair` | long 4 / long 4 / wide 4, high 2 | walls, balustrades, steps up towards +z |
+| `town_house` | wide 8, deep 8, floors 2, high 3.4, seed 1..n | house with hanging balconies, lattices, parapet |
+| `palace_front` | wide 34, deep 9, floors 3 | the king's house |
+| `ghat` | long 8, steps 10, rise 0.28, run 0.62 | river steps down towards -z from y = 0, no seam side by side |
+| `river_pavilion` | wide 3.6, high 3 | small domed roof on pillars |
+| `statue` | high 3, who guardian, guardian2, maiden, maiden2, vanara, king | figure under a parasol he can stand on |
+| `pillar_tall`, `lotus_open`, `lotus_bud` | high 5 / wide 2 | |
+
+- In code: `SliceOrnate.cut(kind, options)` gives the carver: `.mesh()`, `.solids`, `.lamps` (places for small lamps), `.perches`, `.mouths` (where a spout spits). Material: `SliceOrnate.stone(stone, lv)`.
+- The figures of a building are nodes of their own in the group `stone_figure`, metas `top` and `cracked`, so that a level can let the cracked ones fall.
+- New shapes: SliceCarver (`ring` a moulding round a rectangle, `turned` a pillar, `strip`, `face`, `put` turns any mesh to stone) with the carved bands figures, elephants, geese, vine, kudu, petals, diamonds, jali, beads, dentils. Look at them alone: `slice/tests/look_studio.tscn -- show=tower`.
+
+### Falls, pools, bowls (`slice/water.gd`)
+- `SliceWater.fall(lip, way, high, wide)`: a node; `lip` on the very edge of the cliff, `run` 0 to 1 turns it on and off. It brings spray, a boil at its foot and wet rock.
+- `SliceWater.pool(wide)`: a level sheet the ground cuts; move it up and down. `SliceWater.bowl(wide, rock_material, seed)`: a rock bowl with `level` 0 to 1.
+- `SliceWater.stream(points, wide)` with `mat("stream.gdshader", "spring")` (set `long` and `full`): a brook along points; `over_land(lv, from, to)` finds them.
+- Living and dead rock: `rock_alive` on any granite material or the ground: 0 dead grey shale, 1 as usual, 2 wet and mossy; `rock_life` (x, z, radius) makes it live inside a circle only.
 
 ### The sea, moving water, dangers, goods
 - Sea in any kind of land: `land_look` with `water` sea or isle, `level`, `bed`, `sand` 0.35 (beach) or `cliff` true, `side` "-x", "x", "z", "-z"
@@ -383,6 +451,13 @@ reads `level.plan.d.<key>`, and in `slice/editor/things.gd` a line in `TOOLS`, i
   while it is planted moves every tree after it. After touching `level.gd`,
   compare: `godot --headless -- --slice-print to=/tmp/a.txt` before and after;
   the two files must be the same.
+
+## Nothing floats, nothing sinks
+Run `tools/check.sh floating:<level id>` (20 seconds) after every change to a level's things, and mend every line it prints:
+- `HANGS`: a piece touches neither the ground nor anything that does. `BURIED`: a whole thing lies under the earth. `FEET`: somebody's soles are not on the floor.
+- `NO FLOOR` (told, never a failure): he can stand there, but nothing fitting is drawn. Look at those inside your level, not at the far hills.
+- What is meant to hang (a god's light, a floating stone of a story) gets `set_meta("hangs", true)` on itself or on what holds it.
+- Feet: `SliceSoles` sets everybody's soles on what is drawn, from 0.35 m above to 1.1 m below the solid floor (`drawn.gd`). A solid block should still end where its picture ends; for the models in `slice/assets/build` run `godot --headless -s tools/fit_blocks.gd -- only=<kind>`.
 
 ## Bhakti, blessings and powers
 

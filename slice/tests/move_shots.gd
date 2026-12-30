@@ -199,6 +199,52 @@ func _until_perched() -> void:
 			return
 
 
+## level=playground: up into the trees over the camp, down on one guard, up again, on to the
+## next tree, down on the captain, then a blow that throws him out of his seat.
+func _drop() -> void:
+	h.invuln = 0.0
+	var trees := lv.world.near_perches(Vector3(38, 6, 34), 24.0).filter(func(q): return q.kind != "dead")
+	var tree := func(p: Vector3) -> SliceWorld.Perch:
+		var best: SliceWorld.Perch = null
+		for q in trees:
+			if best == null or Vector2(q.top.x - p.x, q.top.z - p.z).length() < Vector2(best.top.x - p.x, best.top.z - p.z).length():
+				best = q
+		return best
+	var camp := lv.demons.filter(func(d): return is_instance_valid(d) and d.group == "forest")
+	print("drop: ", trees.size(), " trees, ", camp.size(), " guards")
+	for d in camp: # two are enough to see how it looks
+		if camp.find(d) not in [0, 3]:
+			d.queue_free()
+			lv.demons.erase(d)
+	camp[3].process_mode = Node.PROCESS_MODE_DISABLED
+	for one in [camp[0], camp[3]]:
+		var p: SliceWorld.Perch = tree.call(one.position)
+		var way: Vector3 = (one.position - p.foot) * Vector3(1, 0, 1)
+		one.position = p.foot + way.normalized() * 3.4
+		one.position.y = lv.world.height(one.position.x, one.position.z)
+		one.stand_guard()
+		await _at(p.foot - way.normalized() * 3.6)
+		await _hold(way, 0.2)
+		await _leap(way)
+		await _until_perched()
+		await _wait(1.2)
+		one.process_mode = Node.PROCESS_MODE_INHERIT
+		one.aware = 0.0
+		one.stand_guard()
+		await _wait(0.3)
+		print("drop: prey ", h._silent_prey().size(), " tip ", lv.tip)
+		await _tap("s_interact")
+		await _wait(1.25)
+		print("drop: ", h.mover.state, " ", h.action, " home ", h.mover.home() != null, " far ", (h.position - p.foot).length(), " takedown ", h.takedown.size())
+		await _leap(Vector3.ZERO)
+		await _until_perched()
+		print("drop: ", one.state if is_instance_valid(one) else "gone", ", up again: ", h.mover.perch == p, " ", h.mover.state, " ", h.action)
+		await _wait(0.8)
+	h.invuln = 0.0
+	h.take_hit(20.0, h.position + Vector3(6, 0, 0))
+	await _wait(2.0)
+
+
 func _ambush() -> void:
 	# from the tree beside the first camp, down onto the rakshasas
 	var l := _tree_near(Vector3(-8.5, 0, 18.0))

@@ -96,13 +96,13 @@ boss("indrajit", "Indrajit, Son of Ravana", "He bound the king of the gods in ch
       "step": step(16), "hunt": step(13, 3, "", 10), "lanes": lanes(3, 16, 1.5), "lanes5": lanes(5, 15, 1.5, spread=0.4, open=2.4)},
      look={"body": "sorcerer", "right": "khadga", "left": "bow", "tall": 2.5, "radius": 0.6, "tints": ["c8a060"]}, scale=1.25, speed=4.2, script="arts", adorn=["crown"], end="smoke", last="You fight well by daylight, son of Vali. Now fight what no eye has ever seen.",
      about="Angada wrecks Indrajit's chariot on the first day and kills his horses and driver (Yuddha Kanda 43 and 44).")
-boss("vajradamshtra", "Vajradamshtra, Diamond Tusk", "He wore a dead woman's face, and cursed a holy man for sport. His teeth are diamonds, and his laughter is like falling stones.", 3400,
+boss("vajradamshtra", "Vajradamshtra, Diamond Tusk", "He wore a dead woman's face, and cursed a holy man for sport. His teeth are diamonds, and his laughter is like falling stones.", 3000,
      [stage(1.0, {"cut": 4, "grow": 5, "shards": 2}, "cut"), stage(0.66, {"cut": 3, "rush": 4, "shards": 3, "grow": 5}, "rush", says="The broken crystal grows again, and sharper"),
       stage(0.33, {"cut3": 4, "rush": 4, "shards9": 3, "grow8": 5}, "shards9", quick=1.15, says="He tears the crystals out of his own flesh")],
      {"cut": swing((0.95, 170, 4.4, 20), (0.7, 170, 4.4, 18)), "cut3": swing((0.85, 170, 4.4, 17), (0.6, 170, 4.4, 16), (0.95, 360, 4.6, 21), tired=1.4), "grow": spikes(19), "grow8": spikes(18, 8, 0.8, open=2.4),
       "shards": volley("jewel", 6, 13, 1.5, open=2.0), "shards9": volley("jewel", 9, 12, 1.5, each=0.2, open=2.4), "rush": rush(1.15, 23)},
      look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.4, "tints": ["9aa6b8"]}, scale=0.95, adorn=["crystals", "crown"],
-     script="arts", guard={"share": 0.12, "by": ["dive", "stone"], "times": 2, "secs": 9, "says": "The diamond cracks! Strike!", "hint": "No blow from the front can cut him. Come down on him from above"},
+     script="arts", guard={"share": 0.2, "by": ["dive", "stone"], "times": 2, "secs": 9, "says": "The diamond cracks! Strike!", "hint": "No blow from the front can cut him. Come down on him from above"},
      last="The hermit... so it was he... who sent you...", about="Killed by Angada in a sword duel, Yuddha Kanda 54.")
 boss("kumbhakarna", "Kumbhakarna", "He told Ravana that this war was wrong. He came to die in it, for he would not leave his brother alone.", 4000,
      [stage(1.0, {"palm": 5, "stomp": 3, "quake": 3, "trample": 3}, "palm", pause=(1.0, 1.5)), stage(0.75, {"palm2": 5, "trample": 4, "stomp": 2, "rocks": 4}, "rocks", pause=(0.9, 1.3), says="He has felt you. He tears at his own shoulder to reach you"),
@@ -124,10 +124,10 @@ boss("narantaka", "Narantaka", "A lance of fire, a horse as swift as thought, an
       "rush": rush(1.1, 21), "spear": volley("arrow", 5, 13, 1.4, open=2.2), "quake": quake(2, 14, open=2.0)},
      look={"body": "warrior", "right": "spear", "left": "", "tall": 3.0, "radius": 0.9, "tints": ["b05a48"]}, scale=1.35, speed=4.4, script="arts", adorn=["horse", "crown"], last="Without... a weapon...",
      about="Yuddha Kanda 69: his lance breaks on Angada's chest, Angada kills the horse and then the rider with his fist.")
-boss("indrajit2", "Indrajit, Unseen", "He stands by the black altar, and laughs, and his voice comes from every side. When his rite is done, no one can ever kill him.", 3600,
+boss("indrajit2", "Indrajit, Unseen", "He stands by the black altar, and laughs, and his voice comes from every side. When his rite is done, no one can ever kill him.", 3000,
      [stage(1.0, {"veil": 6, "snakes": 3, "cut": 4}, "veil"), stage(0.7, {"veil": 5, "ghosts": 6, "snakes": 3, "cut": 3}, "ghosts", says="He speaks one word, and there are four of him"),
       stage(0.36, {"veil6": 5, "arrows14": 4, "ghosts5": 4, "hunt": 3, "cut3": 4}, "arrows14", quick=1.18, says="The fire on the altar dies. For the first time in his life he is afraid")],
-     {"arrows": volley("arrow", 8, 12, 1.4), "arrows14": volley("arrow", 15, 11, 1.4, each=0.18, open=2.6), "veil": unseen(17), "veil6": unseen(16, 6, 0.85, every=14), "snakes": lanes(3, 17, 1.6), "lanes": lanes(4, 16, 1.5, spread=0.45), "lanes5": lanes(6, 15, 1.5, spread=0.36, open=2.6),
+     {"arrows": volley("arrow", 8, 12, 1.4), "arrows14": volley("arrow", 15, 11, 1.4, each=0.18, open=2.6), "veil": unseen(13), "veil6": unseen(12, 6, 0.9, every=14), "snakes": lanes(3, 17, 1.6), "lanes": lanes(4, 16, 1.5, spread=0.45), "lanes5": lanes(6, 15, 1.5, spread=0.36, open=2.6),
       "hunt": step(12, 3, "", 9), "cut": swing((0.75, 150, 4.0, 18), (0.62, 150, 4.0, 16)), "cut3": swing((0.7, 150, 4.0, 16), (0.62, 150, 4.0, 15), (0.85, 360, 4.2, 19), tired=1.3),
       "ghosts": copies(3, "Only one of them casts a shadow. Sunlight burns the others", burst=2.6, dmg=12), "ghosts5": copies(5, "Five lies and one truth", burst=2.6, dmg=13)},
      look={"body": "sorcerer", "right": "khadga", "left": "bow", "tall": 2.5, "radius": 0.6, "tints": ["8f86b0"]}, scale=1.25, speed=4.4, script="arts", adorn=["crown"], smoky=True,
@@ -190,6 +190,18 @@ def tough(b, dmg=1.2, hp=1.12, pause=0.72, opens=0.88):
 
 
 # whose body each has in flat planes (slice/poly/cast), and who is a woman
+# ---------------------------------------------------------------- chapter 1, The Forbidden Hill
+boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground.", 2300,
+     [stage(1.0, {"cut": 4, "trunk": 2}, "cut"),
+      stage(0.70, {"cut": 3, "trunk": 5, "trunks": 3}, "trunks", says="He sweeps the trees away. Five are left", calls=True),
+      stage(0.42, {"cut": 3, "trunk": 3}, "cut", says="One more tree, boy. Then you'll have to stand on the ground, and your father's curse will do the rest.", calls=True),
+      stage(0.20, {"three": 9}, "three", says="The water runs out over the ground, and the ground holds him")],
+     {"cut": swing((1.0, 170, 4.4, 17), (0.75, 170, 4.4, 15)), "three": swing((1.05, 170, 4.4, 16), (0.85, 170, 4.4, 14), (1.1, 360, 4.6, 18), far=40.0, tired=1.2),
+      "trunk": hurl("timber", 1, 16, 2.3), "trunks": hurl("timber", 2, 14, 2.3, every=8, open=2.4),
+      "fell": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.0, "stuck": 2.0, "strokes": 2, "every": 2.0},
+      "last": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.2, "stuck": 2.4, "strokes": 3}},
+     look={"body": "vikata", "right": "parashu", "left": "", "tall": 3.9, "tints": ["8a7a5c"]}, scale=1.1, script="feller", wall="dust", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
+     last="The ground... it should have taken you...", about="Side story: captain of the woodcutters on Rishyamuka.")
 POLY = {"asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
