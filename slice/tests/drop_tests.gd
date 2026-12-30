@@ -61,7 +61,10 @@ func _sit(p: SliceWorld.Perch) -> void:
 
 func _drop(p: SliceWorld.Perch, kind: String) -> void:
 	await _sit(p)
-	var at := p.foot + Vector3(0.6, 0, 2.5)
+	# counted from his seat, as the game does: the top of a tree may lean metres away from its foot
+	var over := Vector3(p.top.x, 0, p.top.z)
+	var in_ := (p.foot - p.top) * Vector3(1, 0, 1)
+	var at := over + (in_.normalized() * 2.57 if in_.length() > 0.5 else Vector3(0.6, 0, 2.5))
 	at.y = lv.world.height(at.x, at.z)
 	var d := lv._spawn("captain" if kind == "big" else "grunt", at, "t", false)
 	d.looks = [0.0]
@@ -70,7 +73,7 @@ func _drop(p: SliceWorld.Perch, kind: String) -> void:
 		d.max_hp = 400.0
 		d.hp = 400.0
 	if kind == "grunt": # a little way off he is not underneath: no mark, no words
-		d.position = p.foot + Vector3(0, 0, 5.2)
+		d.position = over + (at - over).normalized() * 5.2
 		d.position.y = lv.world.height(d.position.x, d.position.z)
 		await _wait(0.4)
 		t._check(h._silent_prey().is_empty() and not lv.canopy._prey.visible and not "takedown" in lv.tip, "5.2 m aside: nothing is offered (%s)" % lv.tip)
