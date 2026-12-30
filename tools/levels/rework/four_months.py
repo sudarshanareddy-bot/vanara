@@ -75,7 +75,7 @@ for i, (x, z) in enumerate(((0, 0), (62, 58), (124, 120))):
 
 cast, shots = S.grass()
 L.scene("grass", "The blade of grass", 0, cast, shots, goal="Lanka", r=30, set="ashoka_grove:day")
-cast, shots = S.blankets(0)
+cast, shots = S.blankets()
 L.scene("blankets", "The blankets", 0, cast, shots, goal="The palace of Kishkindha", r=30, back=[0, 0])
 d["tasks"][-1]["at"] = PALACE
 L.step("reach", "way_up", "The Rain Road", 2, "Go up to Rama's cave", r=5)

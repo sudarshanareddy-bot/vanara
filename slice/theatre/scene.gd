@@ -55,6 +55,7 @@ var _petals: CPUParticles3D
 var _cam: Array = []
 var _far := 0.0
 var _bolt: SliceWonderStay
+var _alone := OS.get_cmdline_user_args().has("watch") ## a test looks on: no one is there to press a button
 var room: Node3D ## the set, if it is not played on the land
 
 
@@ -757,7 +758,7 @@ func _process(real: float) -> void:
 		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
 			pressed = pressed or Input.is_action_just_pressed(a)
 	if s.has("asks"): # only he himself can do it: the picture waits for that button
-		pressed = _t > 0.8 and (Input.is_action_just_pressed(s.asks[0]) or Input.is_action_just_pressed("s_interact"))
+		pressed = _t > 0.8 and (_alone or Input.is_action_just_pressed(s.asks[0]) or Input.is_action_just_pressed("s_interact"))
 		lv.hud.prompt("[%s]  %s" % s.asks if _t > 0.8 and not pressed else "")
 		if pressed:
 			_next()

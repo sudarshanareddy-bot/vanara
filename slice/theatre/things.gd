@@ -60,7 +60,7 @@ static func _dam_stone(n: Node3D) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = st.commit()
 	var grey := StandardMaterial3D.new()
-	grey.albedo_color = Color(0.40, 0.37, 0.33)
+	grey.albedo_color = Color(0.36, 0.31, 0.25)
 	grey.roughness = 0.8
 	grey.vertex_color_use_as_albedo = true
 	m.material_override = grey

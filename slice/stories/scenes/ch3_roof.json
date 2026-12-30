@@ -1,0 +1,9 @@
+{"about": "Chapter 3, 'The light he carries': the terrace beside the bell tower, which stands 6 m off at +x.", "at": [0, 0], "turn": 0, "cast": {"angada": {"look": "runner", "at": [0.0, 0.0], "face": [6.0, 5.0], "holds": "mace", "clip": "Mace_Low"}},
+"shots": [
+{"secs": 4.4, "from": [-3.4, 1.0, -3.8], "to": [-3.0, 0.9, -3.3], "at": [3.4, 6.5, 3.4], "fov": 58, "do": {"angada": {"clip": "Mace_Low"}}, "fx": [[1.4, "strike", [6.0, 14.0, 5.0], 0.9], [1.4, "flash", [0, 0, 0], 0.4], [1.5, "sound:bell", -6.0, 0.72]]},
+{"secs": 3.2, "from": [0.828, 1.97, 2.252], "to": [0.771, 1.97, 2.095], "at": [0.0, 1.89, 0.0], "fov": 36, "do": {"angada": {"clip": "Mace_Low", "eyes": [6.0, 14.0, 5.0]}}, "fx": [[1.7, "flash", [0, 0, 0], 0.3], [1.8, "sound:bell", -9.0, 0.8]]},
+{"secs": 5.0, "from": [0.892, 1.17, 3.073], "to": [0.83, 1.17, 2.858], "at": [0.0, 1.89, 0.0], "fov": 42, "asks": ["s_gift", "Lift up the mace"]},
+{"secs": 5.4, "from": [0.948, 0.77, 3.265], "to": [0.882, 0.77, 3.037], "at": [0.0, 2.34, 0.0], "fov": 48, "do": {"angada": {"clip": "Mace_Up"}}, "fx": [[1.2, "strike", ["angada", -0.35, 2.9, 0.0], 1.0], [1.2, "flash", [0, 0, 0], 0.6], [1.25, "held_bolt", "angada"], [1.4, "sound:bell", -8.0, 0.72]]},
+{"secs": 5.6, "from": [2.3, 1.97, -0.008], "to": [2.139, 1.97, -0.007], "at": [0.0, 2.19, 0.0], "fov": 40, "do": {"angada": {"clip": "Mace_Up_Stay"}}, "says": ["Indra", "It will stay with you now, until you step into the water."]},
+{"secs": 4.6, "from": [-3.0, 2.6, -4.6], "to": [-2.7, 2.5, -4.1], "at": [0.5, 1.2, 5.0], "fov": 48, "do": {"angada": {"clip": "Charge_Held"}}, "says": ["Chapala", "It's still in there. Angada, please don't touch anybody."]}
+]}
