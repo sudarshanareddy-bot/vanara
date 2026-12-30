@@ -170,6 +170,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/winding_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=floating" in only: # with level=<id>: does anything hang in the air or lie buried?
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/floating_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=soak" in only: # with level=<id>: a monkey at the buttons, and is anything where nothing can be?
 		await main._begin()
 		await _frames(5)
