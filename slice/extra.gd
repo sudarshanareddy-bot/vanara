@@ -30,6 +30,11 @@ func keeps_clear(_x: float, _z: float) -> bool:
 	return false
 
 
+## Can he climb here? 1: yes, whatever else says no (a vine on dead rock). -1: no, it breaks off in his hand. 0: as always.
+func rock_holds(_p: Vector3) -> int:
+	return 0
+
+
 ## Everything is there, Angada too. Build it here; lv.world.add_box, add_limb and add_perch make it solid.
 func begin() -> void:
 	pass
@@ -52,11 +57,6 @@ func struck(_h: SliceHero, _c: Dictionary) -> void:
 
 ## Is the button for the god's power this extra's own just now? Then it answers the press here and says true.
 func own_power(_h: SliceHero, _dt: float) -> bool:
-	return false
-
-
-## Is the rock he stands before too smooth to climb? Only ledges and perches hold him then (mover.tied).
-func slick(_p: Vector3) -> bool:
 	return false
 
 

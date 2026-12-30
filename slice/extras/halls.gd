@@ -81,8 +81,8 @@ func keeps_clear(x: float, z: float) -> bool:
 	return floor_near(Vector2(x, z)).x < 1.5
 
 
-func slick(_p: Vector3) -> bool:
-	return not d.climb
+func rock_holds(_p: Vector3) -> int:
+	return 0 if d.climb else -1
 
 
 func in_pit(p: Vector3) -> bool:

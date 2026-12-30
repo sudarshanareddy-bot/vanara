@@ -1,0 +1,182 @@
+{
+ "format": 1,
+ "id": "test_parts",
+ "name": "Test parts",
+ "intro": "",
+ "chapter": -1,
+ "seed": 7,
+ "realm": "hills",
+ "land": {
+  "middle": [
+   0,
+   45
+  ],
+  "half": [
+   45,
+   60
+  ]
+ },
+ "start": [
+  0,
+  0
+ ],
+ "trail": [
+  [
+   0,
+   0,
+   0,
+   90,
+   2.6
+  ]
+ ],
+ "mounts": [
+  {
+   "at": [
+    -88,
+    30
+   ],
+   "to": [
+    -27,
+    30
+   ],
+   "wide": 17,
+   "high": 26,
+   "flat": 10,
+   "step": 0,
+   "slick": true,
+   "rough": 0
+  },
+  {
+   "at": [
+    88,
+    30
+   ],
+   "to": [
+    27,
+    30
+   ],
+   "wide": 17,
+   "high": 26,
+   "flat": 10,
+   "step": 0,
+   "slick": true,
+   "rough": 0
+  }
+ ],
+ "climbs": [],
+ "country": {
+  "hills": 0.3
+ },
+ "pieces": [
+  {
+   "kind": "gate",
+   "id": "gate",
+   "at": [
+    0,
+    30
+   ],
+   "yaw": 0,
+   "wide": 8,
+   "tall": 7,
+   "when": [
+    "camp:guards"
+   ],
+   "keeps": [
+    0,
+    50
+   ]
+  },
+  {
+   "kind": "lever",
+   "id": "lever",
+   "at": [
+    5,
+    5
+   ]
+  },
+  {
+   "kind": "lift",
+   "id": "lift",
+   "at": [
+    -10,
+    8
+   ],
+   "high": 8,
+   "yaw": 0
+  },
+  {
+   "kind": "block",
+   "at": [
+    -8.2,
+    30
+   ],
+   "yaw": 0,
+   "wide": 7,
+   "deep": 3,
+   "high": 18,
+   "up": -6
+  },
+  {
+   "kind": "block",
+   "at": [
+    8.2,
+    30
+   ],
+   "yaw": 0,
+   "wide": 7,
+   "deep": 3,
+   "high": 18,
+   "up": -6
+  }
+ ],
+ "camps": [
+  {
+   "id": "guards",
+   "at": [
+    0,
+    18
+   ],
+   "burnt": 0,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      0,
+      18
+     ]
+    }
+   ]
+  }
+ ],
+ "views": [
+  {
+   "at": [
+    0,
+    62
+   ],
+   "half": [
+    16,
+    3
+   ],
+   "yaw": 0,
+   "look": "stage"
+  }
+ ],
+ "tasks": [
+  {
+   "type": "reach",
+   "id": "end",
+   "title": "The end",
+   "goal": "Go on",
+   "area": [
+    0,
+    88,
+    4
+   ],
+   "main": true
+  }
+ ],
+ "land_look": {
+  "water": "none"
+ }
+}
