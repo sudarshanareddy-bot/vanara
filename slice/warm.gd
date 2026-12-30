@@ -186,6 +186,8 @@ func _effects() -> void:
 	var quad := QuadMesh.new()
 	_show(quad, SliceFx.ring_mat(Color.BLACK))
 	_show(quad, SliceStreak.paint())
+	_show(quad, SliceGoldArc.paint())
+	_show(SliceBlaze.shape(), SliceBlaze.paint())
 	_show(quad, SliceStealthView.fan_mat())
 	_show(quad, SliceNameShield.dome_mat())
 	for shape in ["ring", "fan", "lane"]:

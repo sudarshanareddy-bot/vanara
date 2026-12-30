@@ -78,6 +78,7 @@ var look: AngadaLook
 var _last_facing := 0.0
 var mover: SliceMover
 var parry := SliceParry.new(self) ## turns a blow aside (parry.gd)
+const MACES := ["gada", "club", "hammer"] ## a leaping strike with these has poses of its own
 var _dive_streak := 0.0 ## how long the streak of a leaping strike still hangs in the air once he is down
 var land_lock := 0.0 ## a heavy landing roots him for a moment
 var shadow: MeshInstance3D ## shows where he will come down
@@ -628,9 +629,13 @@ func _show(what: String, v: float) -> void:
 				stop_action()
 		"slam":
 			anim.speed_scale = 1.0
-			play_action("Overhead_Slam", 1.5, 0.04)
-			anim.seek(0.86, true)
-			action_left = 0.5
+			if weapon in MACES:
+				play_action("Gada_Crash", 1.0, 0.02)
+				action_left = 0.62
+			else:
+				play_action("Overhead_Slam", 1.5, 0.04)
+				anim.seek(0.86, true)
+				action_left = 0.5
 			land_lock = 0.32
 			var power := clampf(0.9 + v * 0.09, 1.0, 2.0)
 			level.hero_strike(self, {"shape": "slam", "dive": true, "dmg": 24.0 + minf(v, 14.0) * 2.2, "range": 2.6 + power * 0.9, "power": 1.8, "poise": 20.0 + v * 2.0, "effect": "down"})
@@ -646,7 +651,9 @@ func _animate(move: Vector3, dt: float) -> void:
 	_hands_free(climb or level.loose.busy() or level.traps.setting() or action == "Fixing_Kneeling") # who kneels to work with his hands lays the club aside
 	if mover.plunging:
 		# hangs with the gada raised, and brings it down as he lands
-		if action == "Overhead_Slam" and anim.current_animation_position > 0.55:
+		if action == "Gada_Dive":
+			action_left = 9.0
+		elif action == "Overhead_Slam" and anim.current_animation_position > 0.55:
 			anim.seek(0.55, true)
 			action_left = 9.0
 		return
@@ -810,7 +817,11 @@ func start_attack(heavy := false) -> void:
 			if to.length() > 0.2:
 				aim = to.normalized()
 				facing = atan2(aim.x, aim.z)
-			play_action("Overhead_Slam", 2.6, 0.06)
+			if weapon in MACES:
+				play_action("Gada_Dive", 1.0, 0.06)
+				arsenal.trail_glow = 1.8
+			else:
+				play_action("Overhead_Slam", 2.6, 0.06)
 			action_left = 9.0
 			arsenal_trail(true)
 			_dive_streak = 0.12
@@ -1011,7 +1022,8 @@ func _step_attack(h: float) -> void:
 	if holding:
 		lunge = Vector3.ZERO
 	if arsenal:
-		arsenal_trail(ct > mv.hit - 0.13 and ct < mv.hit + 0.16, mv.get("limb", false))
+		arsenal.trail_glow = mv.get("glow", 1.0) + charge * 0.3
+		arsenal_trail(ct > mv.hit - (0.13 if not mv.has("spin") else 0.2) and ct < mv.hit + 0.14, mv.get("limb", false))
 		arsenal.whirl = 1.0 if weapon == "sling" and ct < mv.hit and move_id != "f_round" else 0.0
 	if mv.has("spin"):
 		var sp: Array = mv.spin

@@ -104,6 +104,53 @@ func _gada() -> void:
 	await _wait(0.6)
 
 
+## Every blow of the gada, one after the other, against men who stand still.
+## at=<degrees round him>: where the near camera stands; blows=four,over,turn,rise,rush,dive
+func _mace() -> void:
+	var at := 90.0
+	var which := "four,over,turn,rise,rush,dive"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("at="):
+			at = float(a.substr(3))
+		if a.begins_with("blows="):
+			which = a.substr(6)
+	for one in which.split(","):
+		await _spot(Vector3(0, 0, 3))
+		seed(3)
+		far_off = 5.2
+		var way := Vector3(sin(PI * 0.25), 0, cos(PI * 0.25))
+		look_at_side = (way.rotated(Vector3.UP, deg_to_rad(at)) + Vector3(0, 0.22, 0)).normalized()
+		foe = _foe(h.position + way * (5.0 if one in ["rush", "dive"] else 2.3), 900.0)
+		h.facing = PI * 0.25
+		await _wait(0.35)
+		print("frame %d: %s" % [n, one])
+		match one:
+			"four":
+				for i in 4:
+					await _press("s_attack", 2)
+					await _wait(0.27)
+				await _wait(0.9)
+			"over":
+				await _press("s_heavy", 2)
+				await _wait(1.4)
+			"turn", "rise":
+				for i in (1 if one == "turn" else 2):
+					await _press("s_attack", 2)
+					await _wait(0.2)
+				await _press("s_heavy", 2)
+				await _wait(1.2)
+			"rush":
+				await _press("s_dodge", 2)
+				await _wait(0.12)
+				await _press("s_attack", 2)
+				await _wait(1.1)
+			"dive":
+				await _press("s_jump", 2)
+				await _wait(0.3)
+				await _press("s_attack", 2)
+				await _wait(1.5)
+
+
 ## One warrior strikes, Angada turns it aside and finishes him.
 func _parry() -> void:
 	await _spot()
