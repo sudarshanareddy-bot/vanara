@@ -46,7 +46,8 @@ func see() -> void:
 		for j in ["DEF-foot.L", "DEF-foot.R", "DEF-toe.L", "DEF-toe.R", "DEF-hand.L", "DEF-hand.R", "DEF-spine.003", "DEF-hips", "DEF-head"]:
 			var at: int = f.skel.find_bone(j)
 			if at >= 0:
-				b[j] = f.skel.global_transform * f.skel.get_bone_global_pose(at)
+				s._bone(id, j) # what is drawn, after hands and feet have been put in their places
+				b[j] = (f.skel.get_node("At_" + String(j).validate_node_name()) as Node3D).global_transform
 		here[id] = b
 		var clip := String(f._clip).trim_prefix("Arms_")
 		var hips: Vector3 = b.get("DEF-hips", b["DEF-spine.003"]).origin

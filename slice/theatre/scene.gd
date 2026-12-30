@@ -772,8 +772,14 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		if not free and not n.has("falls") and not room:
 			at.y = lv.world.floor_at(Vector3(at.x, _mid.y + 3.0, at.z), 0.0, false).y
 		n.speed = Vector2(at.x - f.global_position.x, at.z - f.global_position.z).length() / maxf(dt, 0.001) if gone < secs else 0.0
+		if n.get("steps", false):
+			n.way = Vector3(to.x - n.start.x, 0, to.z - n.start.z)
 		f.global_position = at
-	if n.has("face"):
+	if f is SliceActor and n.get("steps", false) and float(n.get("speed", 0.0)) > 0.12 and (n.way as Vector3).length() > 0.05 and absf(wrapf(atan2(n.way.x, n.way.z) - f.global_rotation.y, -PI, PI)) < 1.75: # nobody walks sideways: he turns to the other one when he is there
+		f.global_rotation.y = lerp_angle(f.global_rotation.y, atan2(n.way.x, n.way.z), clampf(dt * maxf(6.0, float(n.get("turns", 6.0))), 0, 1))
+		if f is SliceVanara:
+			f.facing = f.rotation.y
+	elif n.has("face"):
 		_look(f, n.face, clampf(dt * float(n.get("turns", 5.0)), 0, 1))
 	if n.has("grow"): # he takes his true size
 		if not n.has("small"):
@@ -820,6 +826,13 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 				n.clip = after
 				n.blend = 0.35
 			f.play_clip(clip, float(n.get("blend", 0.3)), rate)
+		var feet: SliceSteps = SliceSteps.on_feet(f.skel) if f is SliceVanara else null
+		if feet: # who stands or kneels lifts his feet to turn
+			var c_: String = n.clip
+			feet.hold = not (n.get("steps", false) and float(n.get("speed", 0.0)) > 0.1) and not (n.has("go") and not n.get("steps", false)) and not n.has("in_arms") and n.get("kneel", 0) == 0 and float(n.get("fallen", 0.0)) < 0.5 and not n.has("lies") and (n.get("pose", []) as Array).is_empty() \
+				and not ["Sit", "Bench", "Leap", "Climb", "Carried", "Jog", "Walk", "Charge", "Fall", "Swim", "Wounded", "Dance", "Drum", "Veena"].any(func(w): return c_.begins_with(w) and not (n.get("steps", false) and n.has("then")))
+			if _t < 0.06:
+				feet.forget()
 		var l := SliceLimbs.on(f.skel)
 		if n.get("kneel", 0) > 0:
 			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * 1.4)
