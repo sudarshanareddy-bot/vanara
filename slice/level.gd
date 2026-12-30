@@ -2956,7 +2956,11 @@ func _start_boss() -> void:
 	var book := plan.boss_book()
 	var v: SliceBoss = load("res://slice/boss/%s.gd" % book.get("script", "lord")).new()
 	v.dress_as(book)
-	boss = _spawn("brute", plan.boss_at + Vector3(0, 0, 4), "boss", false, v)
+	var place := Vector3(0, 0, 4)
+	if plan.boss.leafy: # a great tree stands in the middle: he waits beside it in the open, not under its crown
+		var to := (hero.position - plan.boss_at) * Vector3(1, 0, 1)
+		place = (to.normalized() if to.length() > 0.5 else Vector3.BACK).rotated(Vector3.UP, 0.9) * 7.6
+	boss = _spawn("brute", plan.boss_at + place, "boss", false, v)
 	v.prepare(plan.boss_book(), arena, arena.reached)
 	boss.died.connect(func(_b): _on_boss_dead())
 	var first: bool = not arena.told.has("intro") and arena.reached == 0

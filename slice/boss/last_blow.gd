@@ -42,6 +42,26 @@ func _ready() -> void:
 	var there := _free(mid, mid - _side * far) + (0.6 if (lv.cam.global_position - mid).dot(_side) <= 0.0 else 0.0)
 	if there > here:
 		_side = -_side
+	if SliceViews.calm:
+		_way = _calm_way(mid, far)
+
+
+var _way := Vector3.ZERO ## calm camera: where the eye stands, seen from the two; zero: the old film with its cuts
+
+
+## The side the player looks from anyway, turned only as far as it takes to see them beside each other.
+func _calm_way(mid: Vector3, far: float) -> Vector3:
+	var usual := Vector3(-0.7071, 0, -0.7071)
+	var best := -INF
+	var way := usual
+	for o in [0.0, 0.3, -0.3, 0.55, -0.55, 0.75, -0.75]:
+		var w := usual.rotated(Vector3.UP, o)
+		var beside := minf(absf(w.cross(_line).y), 0.6) / 0.6
+		var good := beside + _free(mid, mid + w * far) - absf(o) * 0.35
+		if good > best:
+			best = good
+			way = w
+	return way
 
 
 ## He has fallen off its neck and stands close under it: the picture cuts to the two of
@@ -108,7 +128,14 @@ func _process(dt: float) -> void:
 	var from: Vector3
 	var at: Vector3
 	var fov := 46.0
-	if _fell < FALL:
+	if _way != Vector3.ZERO: # one shot from first to last: lower and nearer than in the fight, then slowly over to the victor
+		var k := smoothstep(0.0, 4.0, _t)
+		var last := smoothstep(FALL, LONG, _fell)
+		var back := (tall * 1.2 + 5.0) * lerpf(1.0, 0.85, k) * lerpf(1.0, 0.8, last)
+		at = h.lerp(b, lerpf(0.5, 0.25, last)) + Vector3(0, lerpf(minf(tall * 0.42, 2.4), 1.3, last), 0)
+		from = at + _way * back + Vector3(0, back * 0.45, 0)
+		fov = 42.0
+	elif _fell < FALL:
 		var k := clampf(_t / 2.0, 0.0, 1.0) - 0.6 * maxf(_fell, 0.0) / FALL
 		var mid := h.lerp(b, 0.5)
 		from = mid + _side * (tall * lerpf(1.25, 0.95, k) + 2.0) - _line * lerpf(1.6, 0.7, k) + Vector3(0, 0.55 + tall * 0.1, 0)
