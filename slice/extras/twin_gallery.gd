@@ -2,7 +2,9 @@ extends SliceExtra
 ## Two carved galleries one above the other in a temple front, for a side view (views "stage"): bronze leaves that slide
 ## into the wall bar both of them, and what opens them stands on the other storey.
 ##   {"do": "twin_gallery", "id", "at": [x, z] its middle, "yaw": where its front looks, "gates": [{"u": metres from its
-##    beginning, "storey": 0 | 1, "held": [extras that open it]}]}
+##    beginning, "storey": 0 | 1, "held": [extras that open it], "back": false = it does not give way to somebody who
+##    stands behind it}], "flip": true = its beginning is at the other end (a mirror image), "base": height of its ground}
+## He comes in by the broad steps at its beginning, from the front or from the end: lamps stand on them.
 ## Other extras are put on its floors with "up": LOW or HIGH. place(u) in tools/levels/rework/two_doors.py counts like u here.
 
 const LONG := 40.0
@@ -13,34 +15,43 @@ const BACK := -1.7 ## the wall behind him
 const FRONT := 1.5
 const HOLE := [14.0, 19.0] ## where the upper floor is broken away
 const DEAD := 30.5 ## here the lower gallery ends
+const RUN := 0.35 ## depth of a step of the flight before the front
+const STEPS := 12
 
 var yaw := 0.0
+var flip := false
 var _gates: Array = []
 
 
 func first() -> Dictionary:
-	return {"yaw": 90.0, "gates": []}
+	return {"yaw": 90.0, "gates": [], "flip": false}
 
 
 func keeps_clear(x: float, z: float) -> bool:
 	var q := Vector2(x - d.at[0], z - d.at[1]).rotated(deg_to_rad(d.yaw))
-	return absf(q.x) < LONG * 0.5 + 3.0 and q.y > -7.0 and q.y < 12.0
+	return absf(q.x) < LONG * 0.5 + 4.0 and q.y > -7.0 and q.y < 12.0
 
 
 func shape(w: SliceWorld) -> void:
 	var row := w.wide + 1
-	var y := w.heights[(int(d.at[1]) - w.z0) * row + int(d.at[0]) - w.x0]
+	var y: float = float(d.base) if d.has("base") else w.heights[(int(d.at[1]) - w.z0) * row + int(d.at[0]) - w.x0]
 	for j in range(maxi(0, int(d.at[1]) - w.z0 - 28), mini(w.deep, int(d.at[1]) - w.z0 + 28) + 1):
 		for i in range(maxi(0, int(d.at[0]) - w.x0 - 28), mini(w.wide, int(d.at[0]) - w.x0 + 28) + 1):
 			var q := Vector2(w.x0 + i - d.at[0], w.z0 + j - d.at[1]).rotated(deg_to_rad(d.yaw)) # as SliceWorld.Box.local
-			var far := maxf(absf(q.x) - LONG * 0.5 - 1.0, maxf(-4.0 - q.y, q.y - 4.0))
+			var far := maxf(absf(q.x) - LONG * 0.5 - 1.0, maxf(-4.0 - q.y, q.y - (FRONT + STEPS * RUN + 0.6)))
 			var k := j * row + i
 			w.heights[k] = lerpf(y, w.heights[k], smoothstep(0.0, 4.0, far))
 
 
 ## u: metres from the beginning.
 func at_(u: float, y := 0.0, z := 0.0) -> Vector3:
-	return Vector3(LONG * 0.5 - u, y, z)
+	return Vector3((u - LONG * 0.5) if flip else (LONG * 0.5 - u), y, z)
+
+
+## How many metres from its beginning a place in the land lies.
+func u_of(p: Vector3) -> float:
+	var x := (p - position).rotated(Vector3.UP, -yaw).x
+	return LONG * 0.5 + (x if flip else -x)
 
 
 func out(v: Vector3) -> Vector3:
@@ -61,10 +72,19 @@ func _block(m: SliceMason, what: String, u0: float, u1: float, y0: float, y1: fl
 func begin() -> void:
 	yaw = deg_to_rad(d.yaw)
 	rotation.y = yaw
+	flip = d.flip
 	var m := SliceMason.new()
-	# the stair
-	for i in 12:
-		_block(m, "stone" if i % 2 else "pale", i * 0.5, 6.0, i * 0.35, (i + 1) * 0.35, BACK, FRONT)
+	# the stair: broad steps that come down to the front as well, so that it is seen and entered from where he arrives
+	for i in STEPS:
+		_block(m, "stone" if i % 2 else "pale", i * 0.5, 6.0, i * 0.35 - (0.6 if i == 0 else 0.0), (i + 1) * 0.35, BACK, FRONT + (STEPS - i) * RUN)
+	var lamps := [at_(-0.45, 0, BACK + 0.4), at_(-0.45, 0, FRONT + STEPS * RUN + 0.45), at_(6.0, 0, FRONT + STEPS * RUN + 0.45)]
+	for i in 3: # the cheek of the flight, in three falls, a lamp on each
+		var z1 := FRONT + (STEPS - i * 4) * RUN
+		var top := (STEPS - i * 4) * 0.35 * 0.72 + 0.5
+		_block(m, "deep", 6.0, 6.7, -0.6, top, FRONT, z1)
+		m.box("pale", at_(6.35, top, (FRONT + z1) * 0.5), Vector3(0.86, 0.14, z1 - FRONT + 0.08))
+	for q: Vector3 in lamps:
+		_lamp(m, q)
 	# the high base with its mouldings, and the wall
 	_block(m, "stone", 6.0, 39.0, -1.0, LOW, BACK - 1.6, FRONT)
 	_block(m, "deep", 0.0, 39.0, 0.0, ROOF + 1.6, BACK - 1.8, BACK)
@@ -148,6 +168,25 @@ func begin() -> void:
 		_begin_gate(g)
 
 
+## A stone lamp post with a flame of its own: it shows the way in from far off.
+func _lamp(m: SliceMason, foot: Vector3) -> void:
+	_solid_at(foot, 0.3, 2.3)
+	m.turned("stone", foot + Vector3(0, -0.6, 0), [[0.34, 0], [0.34, 0.75], [0.2, 0.95], [0.15, 2.3], [0.3, 2.5], [0.36, 2.62], [0.0, 2.62]], 8)
+	m.box("glow", foot + Vector3(0, 2.02, 0), Vector3(0.3, 0.42, 0.3))
+	m.turned("pale", foot + Vector3(0, 2.44, 0), [[0.34, 0], [0.4, 0.06], [0.1, 0.34], [0.0, 0.5]], 8)
+	var l := OmniLight3D.new()
+	l.position = foot + Vector3(0, 2.5, 0)
+	l.light_color = Color(1.0, 0.7, 0.36)
+	l.light_energy = 2.4
+	l.omni_range = 8.0
+	add_child(l)
+
+
+func _solid_at(foot: Vector3, half: float, tall: float) -> void:
+	var c := out(foot)
+	lv.world.add_box(Vector2(c.x, c.z), Vector2(half, half), yaw, position.y - 0.6, position.y + tall)
+
+
 ## One of the twins, half a man high.
 func _youth(m: SliceMason, foot: Vector3) -> void:
 	m.turned("pale", foot, [[0.2, 0], [0.22, 0.08], [0.14, 0.12]], 10)
@@ -200,8 +239,8 @@ func tick(dt: float) -> void:
 		for q in [lv.hero.position] + ([lv.gifts.twin.position] if is_instance_valid(lv.gifts.twin) else []):
 			if absf(q.y - line.y) > 2.0:
 				continue
-			var beyond: float = -(q - line).rotated(Vector3.UP, -yaw).x # metres past it
-			if absf(beyond) < 0.75 and g.open > 0.3 or beyond > 0.0 and beyond < 1.8: # never closes on somebody; from behind it gives way
+			var beyond: float = u_of(q) - float(g.d.u) # metres past it
+			if absf(beyond) < 0.75 and g.open > 0.3 or beyond > 0.0 and beyond < 1.8 and g.d.get("back", true): # never closes on somebody; from behind it gives way
 				want = true
 		if want != g.was:
 			g.was = want

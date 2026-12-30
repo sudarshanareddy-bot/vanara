@@ -43,7 +43,7 @@ var menu: SliceMenu
 var film: SliceFilm
 var paused := false
 var _played := false ## this land has been played in: whoever goes on gets a new one
-var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "calm": true, "flashes": true, "quality": 1, "fps": false,
+var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "calm": true, "free_look": true, "flashes": true, "quality": 1, "fps": false,
 	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": 2, "dead_zone": 1, "aim_speed": 0.5, "aim_invert": false, "difficulty": 1, "camera": 0.5}
 var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
@@ -536,6 +536,7 @@ func _apply_settings() -> void:
 	SliceCoach.enabled = settings.hints
 	SliceWeather.flashes = settings.flashes
 	SliceViews.calm = settings.calm
+	SliceGaze.on = settings.free_look
 	SliceHero.hold_crouch = settings.hold_crouch
 	SliceDifficulty.level = clampi(int(settings.difficulty), 0, 2)
 	if settings.vibration is bool: # kept by an older version: on or off

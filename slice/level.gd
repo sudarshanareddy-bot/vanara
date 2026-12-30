@@ -247,6 +247,12 @@ func _ready() -> void:
 	views = SliceViews.new()
 	add_child(views)
 	views.setup(self)
+	gaze = SliceGaze.new()
+	add_child(gaze)
+	gaze.setup(self)
+	veil = SliceVeil.new()
+	add_child(veil)
+	veil.setup(self)
 	limits = SliceLimits.new()
 	limits.setup(self)
 	lookouts = SliceLookouts.new()
@@ -2585,8 +2591,12 @@ func _tick_camera(dt: float) -> void:
 	views.lean(cam, dt)
 	story.lean(cam)
 	_lean_shot(dt)
+	if _shot_k <= 0.0:
+		gaze.lean(cam, dt) # the player's own small turn, last of all
 
 
+var gaze: SliceGaze
+var veil: SliceVeil
 var _aim_tilt := INF
 
 

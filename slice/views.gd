@@ -95,11 +95,11 @@ static func right_of(v: Dictionary) -> Vector3:
 
 ## What "right" and "up" on the screen mean in the land.
 func right() -> Vector3:
-	return Vector3(-0.70710678, 0, 0.70710678).rotated(Vector3.UP, turn)
+	return Vector3(-0.70710678, 0, 0.70710678).rotated(Vector3.UP, turn + (lv.gaze.turn if lv.gaze else 0.0))
 
 
 func ahead() -> Vector3:
-	return Vector3(0.70710678, 0, 0.70710678).rotated(Vector3.UP, turn)
+	return Vector3(0.70710678, 0, 0.70710678).rotated(Vector3.UP, turn + (lv.gaze.turn if lv.gaze else 0.0))
 
 
 ## "lies": degrees the area itself is turned, when that is not the way its camera looks: a road that runs north, seen

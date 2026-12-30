@@ -207,7 +207,7 @@ func _first() -> void:
 ## Along the galleries: over the fallen drums he jumps.
 func _along(x: SliceExtra, u: float, storey: int) -> void:
 	for i in 500:
-		var now: float = 20.0 - (h.position - x.position).rotated(Vector3.UP, -x.yaw).x
+		var now: float = x.u_of(h.position)
 		if absf(now - u) < 0.35 and absf(h.position.y - x.position.y - [4.2, 8.2][storey]) < 0.6:
 			break
 		_steer(x.out(x.at_(u, 0)))
@@ -216,7 +216,14 @@ func _along(x: SliceExtra, u: float, storey: int) -> void:
 		await t._frames(2)
 	_stop()
 	await t._frames(10)
-	t._check(absf(20.0 - (h.position - x.position).rotated(Vector3.UP, -x.yaw).x - u) < 1.2, "he comes to %.0f m on storey %d (is at %s)" % [u, storey, h.position - x.position])
+	t._check(absf(x.u_of(h.position) - u) < 1.2, "he comes to %.0f m on storey %d (is at %s)" % [u, storey, h.position - x.position])
+
+
+## The foot of the galleries' stair: what the first bars stand round.
+func _stair() -> Vector3:
+	var g := _x("gallery")
+	var q: Vector3 = g.out(g.at_(3.0, 0.0, 2.5))
+	return lv.ground([q.x, q.z])
 
 
 func _galleries() -> void:
@@ -374,7 +381,7 @@ func _barred() -> void:
 	for c in [["barsC", "moment", "changing"], ["barsB", "changing", "galleries"], ["barsG", "galleries", "waiting"]]:
 		var x := _x(c[0])
 		var m := _m(c[1])
-		var mid := m._at(m.d.area) if c[0] != "barsG" else lv.ground([-19.0, 33.2])
+		var mid := m._at(m.d.area) if c[0] != "barsG" else _stair()
 		var before := x.position + (x.position - mid).normalized() * 8.0
 		before = lv.ground([before.x, before.z])
 		var from: Array = [before]
@@ -416,7 +423,7 @@ func _barred() -> void:
 	for c in [["barsG", "galleries"], ["barsB", "changing"], ["barsC", "moment"]]:
 		var x := _x(c[0])
 		var m := _m(c[1])
-		var mid := m._at(m.d.area) if c[0] != "barsG" else lv.ground([-19.0, 33.2])
+		var mid := m._at(m.d.area) if c[0] != "barsG" else _stair()
 		await _put(lv.ground([0.0, 60.0]))
 		await _ahead(c[1])
 		await t._frames(420)
