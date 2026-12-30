@@ -263,6 +263,8 @@ func _seat() -> void:
 	await _wait(1.5)
 	for i in 5:
 		await _round("seat%d" % i, TAU * i / 5.0 + 0.4, 2.6)
+	if "sit" in OS.get_cmdline_user_args():
+		return
 	await _tap("s_hang")
 	await _wait(1.6)
 	for i in 3:
@@ -292,7 +294,7 @@ func _seat() -> void:
 
 
 func _round(name_: String, a: float, far: float) -> void:
-	var mid := h.position + Vector3(0, 0.75, 0)
+	var mid := h.position + Vector3(0, -1.0 if h.mover.state == "hang" else 0.75, 0)
 	var cam := Camera3D.new()
 	lv.add_child(cam)
 	cam.look_at_from_position(mid + Vector3(sin(a) * far, far * 0.28, cos(a) * far), mid)
