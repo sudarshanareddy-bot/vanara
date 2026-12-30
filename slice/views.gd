@@ -9,7 +9,7 @@ extends Node
 
 const FOV := 30.0
 const WIDE := 0.9527 ## metres across the picture for each metre of distance, at FOV and 16 : 9
-const FIRST := {"at": [0, 0], "half": [15.0, 5.0], "yaw": 45.0, "look": "side", "shows": 0.0, "tilt": 8.0, "high": 5.0, "secs": 1.2, "line": true, "follow": false, "cut": true, "when": []} ## when: facts (story.gd) that must hold
+const FIRST := {"at": [0, 0], "half": [15.0, 5.0], "yaw": 45.0, "look": "side", "shows": 0.0, "tilt": 8.0, "high": 5.0, "secs": 1.2, "line": true, "follow": false, "cut": true, "climb": false, "when": []} ## climb: he may climb cliffs and walls in it; when: facts (story.gd) that must hold
 const LOOKS := {
 	"side": {"says": "From the side, 2D", "tilt": 8.0, "high": 5.0, "line": true, "follow": false, "cut": true, "shows": 0.0},
 	"above": {"says": "From above, like a map", "tilt": 76.0, "high": 0.0, "line": false, "follow": false, "cut": true, "shows": 0.0},

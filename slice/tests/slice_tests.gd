@@ -93,6 +93,9 @@ func _ready() -> void:
 	if "part=falling" in only:
 		await load("res://slice/tests/falling_tests.gd").new().run(self, lv)
 		return
+	if "part=script" in only: # orders written on the command line: slice/tests/script_tests.gd
+		await load("res://slice/tests/script_tests.gd").new().run(self, lv)
+		return
 	if "part=beasts" in only:
 		await load("res://slice/tests/beasts_tests.gd").new().run(self, lv)
 		return

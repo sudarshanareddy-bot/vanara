@@ -1,0 +1,369 @@
+{
+ "format": 1,
+ "id": "rw_falling_water",
+ "name": "The Falling Water",
+ "chapter": -1,
+ "gift": "varuna",
+ "realm": "cursed",
+ "seed": 63,
+ "intro": "",
+ "goal": "Bring the water back",
+ "source": "Side story",
+ "land": {
+  "middle": [
+   0,
+   130
+  ],
+  "half": [
+   44,
+   158
+  ]
+ },
+ "start": [
+  0,
+  6
+ ],
+ "trail": [
+  [
+   0,
+   0,
+   0,
+   34,
+   5
+  ],
+  [
+   0,
+   46,
+   0,
+   54,
+   6
+  ],
+  [
+   0,
+   64,
+   0,
+   73,
+   6
+  ],
+  [
+   0,
+   82,
+   0,
+   90,
+   6
+  ],
+  [
+   0,
+   100,
+   0,
+   124,
+   6
+  ]
+ ],
+ "sky": {
+  "time": "day",
+  "weather": "clouds",
+  "changes": []
+ },
+ "extras": [
+  {
+   "do": "terraces",
+   "id": "rock",
+   "at": [
+    0,
+    0
+   ],
+   "steps": [
+    [
+     40,
+     9
+    ],
+    [
+     58,
+     19
+    ],
+    [
+     76,
+     30
+    ],
+    [
+     94,
+     40
+    ]
+   ],
+   "half": [
+    15,
+    14,
+    15,
+    17,
+    26
+   ],
+   "sides": 15,
+   "back": 20,
+   "long": 275,
+   "knolls": [
+    [
+     -9,
+     86,
+     3.6,
+     3.6
+    ]
+   ]
+  },
+  {
+   "do": "living_wall",
+   "id": "fall",
+   "bowls": [
+    {
+     "id": "a",
+     "at": [
+      0,
+      46
+     ],
+     "r": 3.0
+    },
+    {
+     "id": "b",
+     "at": [
+      -1,
+      65
+     ],
+     "r": 3.3
+    },
+    {
+     "id": "c",
+     "at": [
+      4,
+      83.5
+     ],
+     "r": 3.0,
+     "holds": 10
+    },
+    {
+     "id": "c2",
+     "at": [
+      -9,
+      86
+     ],
+     "r": 2.3
+    },
+    {
+     "id": "l",
+     "at": [
+      -11,
+      101
+     ],
+     "r": 2.8,
+     "holds": 14
+    },
+    {
+     "id": "r",
+     "at": [
+      11,
+      101
+     ],
+     "r": 2.8
+    }
+   ],
+   "lips": [
+    {
+     "id": "la",
+     "from": [
+      "a"
+     ],
+     "over": [
+      0,
+      41
+     ],
+     "foot": [
+      0,
+      36
+     ]
+    },
+    {
+     "id": "lb2",
+     "from": [
+      "b"
+     ],
+     "over": [
+      9,
+      59.5
+     ],
+     "foot": [
+      9,
+      54
+     ],
+     "plug": true,
+     "fills": "a"
+    },
+    {
+     "id": "lb1",
+     "from": [
+      "b"
+     ],
+     "over": [
+      -9,
+      59.5
+     ],
+     "foot": [
+      -9,
+      54
+     ],
+     "vines": false
+    },
+    {
+     "id": "lc",
+     "from": [
+      "c"
+     ],
+     "over": [
+      4,
+      77.5
+     ],
+     "foot": [
+      4,
+      72
+     ],
+     "fills": "b"
+    },
+    {
+     "id": "lc2",
+     "from": [
+      "c2"
+     ],
+     "over": [
+      -5.5,
+      85
+     ],
+     "foot": [
+      -2,
+      84.4
+     ],
+     "fills": "c",
+     "vines": false,
+     "wide": 1.1
+    },
+    {
+     "id": "m",
+     "from": [
+      "l",
+      "r"
+     ],
+     "needs": 2,
+     "over": [
+      0,
+      95.5
+     ],
+     "foot": [
+      0,
+      90
+     ],
+     "plug": true,
+     "plug_on": "r",
+     "wide": 1.8
+    }
+   ]
+  }
+ ],
+ "views": [
+  {
+   "look": "side",
+   "at": [
+    0,
+    32
+   ],
+   "half": [
+    22,
+    8.5
+   ],
+   "yaw": 0,
+   "shows": 37,
+   "tilt": 33,
+   "high": 6.4,
+   "line": false,
+   "follow": true,
+   "cut": false,
+   "climb": true,
+   "secs": 1.4
+  },
+  {
+   "look": "side",
+   "at": [
+    0,
+    50
+   ],
+   "half": [
+    22,
+    8.5
+   ],
+   "yaw": 0,
+   "shows": 37,
+   "tilt": 33,
+   "high": 6.4,
+   "line": false,
+   "follow": true,
+   "cut": false,
+   "climb": true,
+   "secs": 1.4
+  },
+  {
+   "look": "side",
+   "at": [
+    0,
+    68
+   ],
+   "half": [
+    22,
+    8.5
+   ],
+   "yaw": 0,
+   "shows": 37,
+   "tilt": 33,
+   "high": 6.4,
+   "line": false,
+   "follow": true,
+   "cut": false,
+   "climb": true,
+   "secs": 1.4
+  },
+  {
+   "look": "side",
+   "at": [
+    0,
+    86.5
+   ],
+   "half": [
+    22,
+    8.5
+   ],
+   "yaw": 0,
+   "shows": 37,
+   "tilt": 33,
+   "high": 6.4,
+   "line": false,
+   "follow": true,
+   "cut": false,
+   "climb": true,
+   "secs": 1.4
+  }
+ ],
+ "tasks": [
+  {
+   "type": "reach",
+   "id": "up1",
+   "title": "The first bowl",
+   "goal": "Find a way up",
+   "area": [
+    0,
+    47,
+    4
+   ],
+   "entry": [
+    0,
+    30
+   ],
+   "main": true,
+   "up": 9
+  }
+ ]
+}

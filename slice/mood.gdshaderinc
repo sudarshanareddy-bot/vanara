@@ -10,6 +10,16 @@ global uniform vec4 blight_4;
 // is 0..1, wind (1 = a mild day), night 0..1.
 global uniform vec4 weather;
 
+// Where water has brought life back to a dead land (life.gd): 0 as it was, 1 green. Its edge is uneven.
+global uniform sampler2D life_map : filter_linear, repeat_disable;
+global uniform vec4 life_box; // corner x, z and 1 / metres
+
+float alive(vec2 p) {
+	if (life_box.z <= 0.0) return 0.0;
+	vec2 q = p + vec2(sin(p.y * 0.9) + sin(p.y * 2.3 + p.x), sin(p.x * 1.1) + sin(p.x * 2.1 - p.y)) * 0.28;
+	return textureLod(life_map, (q - life_box.xy) * life_box.zw, 0.0).r;
+}
+
 float blight_one(vec2 p, vec4 b) {
 	if (b.z <= 0.1) return 0.0;
 	float d = distance(p, b.xy);

@@ -690,6 +690,9 @@ void fragment() {
 	// fine speckle turns to static at this height, so the photos only shade a painted colour
 	float g_lum = dot(texture(ga, uv, 1.2).rgb, vec3(0.33));
 	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum)) * mix(1.0, g_lum * 2.6, bare);
+	float live = alive(wp.xz); // a dead land that has water again
+	green = mix(green, mix(vec3(0.045, 0.105, 0.018), vec3(0.13, 0.20, 0.035), smoothstep(0.3, 0.7, m)) * mix(0.55, 1.1, smoothstep(0.03, 0.3, g_lum)), live);
+	path *= 1.0 - 0.85 * smoothstep(0.25, 0.75, live + (texture(mask, wp.xz * 0.17).r - 0.5) * 0.9);
 	vec3 pt = texture(pa, uv * 0.6, 1.0).rgb;
 	vec3 earth = mix(vec3(dot(pt, vec3(0.33))) * vec3(1.35, 0.72, 0.42), pt, 0.45) * mix(0.62, 0.95, smoothstep(0.3, 0.7, texture(mask, wp.xz * 0.075).r));
 	earth *= earth_tint;
@@ -754,6 +757,11 @@ void fragment() {
 	if (slope > 0.01) {
 		vec3 face = normalize(wn);
 		vec3 rock = drained(granite(wp, face, mask, moss), sick * 0.5, vec3(0.98, 0.95, 0.92));
+		if (live > 0.01) { // moss and small ferns take hold of wet rock, first in its seams and on its shelves
+			float hold = texture(mask, vec2(wp.x + wp.z, wp.y) * 0.13).r * 0.6 + texture(mask, wp.zy * 0.31 + wp.x * 0.1).r * 0.4;
+			float clad = smoothstep(0.62, 0.42, hold + 0.35 * (1.0 - live) - 0.12 * face.y) * live;
+			rock = mix(rock * mix(1.0, 0.72, live), mix(vec3(0.030, 0.075, 0.012), vec3(0.115, 0.185, 0.030), texture(mask, vec2(wp.x - wp.z, wp.y) * 0.45).r) * mix(0.6, 1.5, dot(rock, vec3(1.2))), clad * 0.88);
+		}
 		// earth and roots gather in the seams at its foot and shoulder
 		rock *= mix(0.55, 1.0, smoothstep(0.15, 0.7, slope));
 		a = mix(a, rock, slope);
@@ -2817,7 +2825,7 @@ func _goal() -> String:
 ## Is this task done, or this camp broken?
 func is_done(id: String) -> bool:
 	var m := _mission(id)
-	return m.done if m else id in camps_broken or extras.any(func(x): return x.id == id and x.on)
+	return m.done if m else id in camps_broken or extras.any(func(x): return x.has_done(id))
 
 
 ## Everything that must be done before the end.

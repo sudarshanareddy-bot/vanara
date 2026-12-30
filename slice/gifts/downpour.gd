@@ -217,8 +217,11 @@ static func _drape(lv: SliceLevel, at: Vector3, r: float) -> ArrayMesh:
 			var y := lv.height_at(at.x + x, at.z + z)
 			st.append(Vector3(x, (y if y > SliceCountry.WATER + 0.05 else y - 0.5) + 0.07, z)) # no mud floats on water
 			uv.append(Vector2(x, z))
-			if i < n and j < n:
-				var k := j * (n + 1) + i
+	for j in n:
+		for i in n:
+			var k := j * (n + 1) + i
+			var ys := [st[k].y, st[k + 1].y, st[k + n + 1].y, st[k + n + 2].y]
+			if ys.max() - ys.min() < r / n * 2.4: # mud lies on the land, it does not hang down a cliff
 				ix.append_array([k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1])
 	return SliceAim._mesh(st, uv, ix)
 

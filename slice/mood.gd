@@ -41,6 +41,7 @@ static func declare() -> void:
 	if _known:
 		return
 	_known = true
+	SliceLife.declare()
 	for i in 5:
 		RenderingServer.global_shader_parameter_add("blight_%d" % i, RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, 0, 0, -9))
 	RenderingServer.global_shader_parameter_add("fight_ring", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, 0, 0, 0)) # middle and radius of a boss's ground
