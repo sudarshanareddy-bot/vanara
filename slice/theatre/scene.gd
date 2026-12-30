@@ -645,6 +645,24 @@ func _cues(s: Dictionary) -> void:
 			_now[c[1]].since = _t
 
 
+## What somebody goes on with once `clip` has run to its end; "" as long as it has not. However few
+## pictures a second there are: the end itself may fall between two of them.
+func _follows(f: SliceActor, clip: String, goes: bool) -> String:
+	if String(f._clip).trim_prefix("Arms_") != clip or not f.anim.has_animation(f._clip):
+		return ""
+	var a := f.anim.get_animation(f._clip)
+	if a.loop_mode != Animation.LOOP_NONE or (f.anim.is_playing() and f.anim.current_animation_position < a.length - 0.02):
+		return ""
+	if a.has_meta("then"):
+		return String(a.get_meta("then"))
+	if goes or clip.contains("Talk") or clip.contains("Hear"): # he may say more in the same way
+		return ""
+	for way in ["Knees_Sunk", "Knees", "Kneel", "Feet", "Sit", "Bench", "Wounded"]: # a gesture is made once
+		if clip.begins_with(way + "_") and f.anim.has_animation(way):
+			return way
+	return "Idle"
+
+
 ## How far along somebody is who gathers speed, walks and stops again.
 static func _strode(t: float, secs: float, soft: Array) -> float:
 	var a := maxf(float(soft[0]), 0.001)
@@ -789,11 +807,12 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 				elif n.has("then") and _t > float(n.get("since", 0.0)) + 0.3:
 					clip = n.then
 					rate = 1.0
-			f.play_clip(clip, float(n.get("blend", 0.3)), rate)
-			var a_: Animation = f.anim.get_animation(f.anim.current_animation) if f.anim.current_animation != "" else null
-			if a_ and a_.has_meta("then") and f.anim.current_animation_position >= a_.length - 0.02 and String(f.anim.current_animation).trim_prefix("Arms_") == clip:
-				n.clip = String(a_.get_meta("then"))
+			var after := _follows(f, clip, n.has("go"))
+			if after != "": # not once more from the start: he would get up only to kneel down again
+				clip = after
+				n.clip = after
 				n.blend = 0.35
+			f.play_clip(clip, float(n.get("blend", 0.3)), rate)
 		var l := SliceLimbs.on(f.skel)
 		if n.get("kneel", 0) > 0:
 			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * 1.4)
