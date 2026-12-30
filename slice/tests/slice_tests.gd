@@ -23,6 +23,10 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/fight_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=crowns" in only:
+		await main._begin()
+		await load("res://slice/tests/crown_probe.gd").new().run(self, lv)
+		return _done()
 	if "part=played" in only:
 		await main._begin()
 		await _frames(5)

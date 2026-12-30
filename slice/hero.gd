@@ -495,7 +495,7 @@ func tick(dt: float) -> void:
 		skel.remove_meta("aim_at")
 	if stride: # whoever shoots or throws while he goes somewhere, walks there
 		var free: bool = mover.grounded() and dodge_t <= 0.0 and land_lock <= 0.0 and move.length() > 0.1 and finishing.is_empty()
-		stride.walk(dt, want, free and (mv.get("shape", "") == "shot" if attacking() else action != "" and not action in ["Leap_Land", "Land_Hero", "Leap_Up", "Air_Roll", "Run_Stop"]))
+		stride.walk(dt, want, free and (mv.get("shape", "") == "shot" if attacking() else action != "" and not action in ["Leap_Land", "Land_Hero", "Leap_Up", "Air_Leap", "Run_Stop"]))
 	mover.tick(dt, want, move, screen, dodge_t > 0.0 or attacking() or land_lock > 0.0 or not uproot.is_empty() or not gather.is_empty(), Input.is_action_pressed("s_jump"))
 	for e in mover.events:
 		_show(e[0], e[1])
@@ -640,16 +640,6 @@ func jump(move: Vector3) -> void:
 		level.grove.spring(hold, -mover.vel * Vector3(1, 0, 1))
 
 
-## Once over in the air, rolled up tight: 1 forwards, -1 backwards.
-func _flip(way: float) -> void:
-	play_action("Air_Roll", 1.0, 0.04)
-	_turn_way = way
-	_turn_t = 0.0
-
-
-const TURN := 0.42 ## seconds that takes
-var _turn_way := 0.0 ## 0: he does not turn over
-var _turn_t := 0.0
 var _lean := Vector2.ZERO ## into a bend, and forward or back as he gains or loses speed (radians)
 var _plain := Basis() ## how he would stand without either
 
@@ -665,7 +655,7 @@ func _show(what: String, v: float) -> void:
 			_end_attack()
 			crouch(false)
 			dodge_t = 0.0
-			play_action("Vault_Roll" if mover.spin > 0.0 else "Vault_Up", 1.0 / maxf(v, 0.1), 0.06)
+			play_action("Vault_Across" if mover.far_leap else "Vault_Up", 1.0 / maxf(v, 0.1), 0.06)
 			action_left = v
 			level.audio.play_at("swing2", global_position, -7.0, 0.95)
 			level.canopy.leave(mover)
@@ -674,7 +664,7 @@ func _show(what: String, v: float) -> void:
 			SliceKeys.feel("tree")
 			level.canopy.land(mover)
 		"double":
-			_flip(1.0)
+			play_action("Air_Leap", 1.0, 0.05)
 			level.audio.play_at("swing2", global_position, -8.0, 1.25)
 			SliceFx.burst(level, mover.pos + Vector3(0, 0.3, 0), "gold", Vector3.DOWN, 0.5)
 		"grab", "bound":
@@ -696,7 +686,7 @@ func _show(what: String, v: float) -> void:
 			level.rustle(v_pos())
 			SliceFx.burst(level, v_pos() + Vector3(0, -0.2, 0), "leaves", Vector3.DOWN, 0.35)
 		"fling":
-			_flip(-1.0 if v > 6.0 else 1.0)
+			play_action("Air_Leap", 1.0, 0.08)
 			level.audio.play_at("swing2", global_position, -7.0, 1.1)
 		"hoist":
 			play_action("Leap_Up", 1.4, 0.08)
@@ -765,7 +755,7 @@ func _animate(move: Vector3, dt: float) -> void:
 				return
 			if move.length() > 0.1 and land_lock <= 0.0:
 				turn_towards(move, dt, 16.0)
-				if action in ["Leap_Land", "Land_Hero", "Leap_Up", "Air_Roll", "Run_Stop"]:
+				if action in ["Leap_Land", "Land_Hero", "Leap_Up", "Air_Leap", "Run_Stop"]:
 					stop_action()
 				if crouching:
 					play_clip("Crouch_Fwd", 0.2, 1.7 * move.length())
@@ -816,12 +806,6 @@ var _plain_set := false
 
 ## The body's own play on top of where it points: the turn of a second jump, and leaning into the run.
 func _swayed(b: Basis, dt: float) -> Basis:
-	if _turn_way != 0.0:
-		_turn_t += dt
-		if _turn_t >= TURN or mover.state != "air" or mover.plunging or attacking():
-			_turn_way = 0.0
-		else:
-			return Basis(b.x, _turn_way * TAU * smoothstep(0.0, 1.0, _turn_t / TURN)) * b
 	var want := Vector2.ZERO
 	if mover.grounded() and mover.perch == null and not attacking() and dodge_t <= 0.0 and dt > 0.0:
 		var pace := clampf(_going.length() / SPEED, 0.0, 1.2)

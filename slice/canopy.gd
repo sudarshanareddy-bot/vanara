@@ -86,6 +86,7 @@ func tick(dt: float) -> void:
 	RenderingServer.global_shader_parameter_set("crown_give", Vector4(_give.x, _give.y, _give.z, closed))
 	if m.perch and m.perch == _tree: # his body goes with it
 		lv.hero.position = m.perch.top + _give
+		SliceRoost.grip(lv.hero, 1.0) # after the crown gave way under him, or he hangs over the bark
 		lv.hero._shown = lv.hero.position
 	_show(m, dt)
 

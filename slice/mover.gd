@@ -109,7 +109,7 @@ var bound_for: SliceWorld.Perch ## while he flies there
 var _arc := {} ## that flight: from, to, up (seconds), all (seconds), v (speed up), g
 var _arc_t := 0.0
 var _through := false ## he has let himself fall out of a tree: no bough catches him before the ground
-var spin := 0.0 ## somersaults in that flight
+var far_leap := false ## that flight is a long one, from one crown to another
 
 
 ## The perch a jump that way would bring him to, or null.
@@ -177,7 +177,7 @@ func _clear_to(p: SliceWorld.Perch) -> bool:
 func vault(p: SliceWorld.Perch) -> void:
 	_arc = _arc_to(p)
 	_arc_t = 0.0
-	spin = 1.0 if perch and Vector2(p.top.x - pos.x, p.top.z - pos.z).length() > 5.0 else 0.0
+	far_leap = perch != null and Vector2(p.top.x - pos.x, p.top.z - pos.z).length() > 5.0
 	var out := (p.top - pos) * Vector3(1, 0, 1)
 	if out.length() > 0.3:
 		face = out.normalized()
@@ -202,9 +202,9 @@ func _vault(h: float) -> void:
 	var was := pos
 	pos = _on_arc(_arc, _arc_t)
 	vel = (pos - was) / h
-	# one turn forwards about his middle, done before he comes down
+	# laid forward in the air like a leaping monkey, upright again before his feet arrive
 	var k: float = _arc_t / _arc.all
-	var turn := Quaternion(Vector3.UP.cross(face).normalized(), TAU * spin * smoothstep(0.16, 0.8, k))
+	var turn := Quaternion(Vector3.UP.cross(face).normalized(), 0.75 * smoothstep(0.04, 0.26, k) * (1.0 - smoothstep(0.42, 0.82, k)) if far_leap else 0.0)
 	up = turn * Vector3.UP
 	chest = turn * face
 	if k >= 1.0:
