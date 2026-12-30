@@ -182,7 +182,7 @@ func _fly(dt: float, h: SliceHero, m: SliceMover) -> void:
 		if absf(s.x) < 0.2 and s.y < 0.3:
 			var to := _core - m.pos
 			var side := wrapf(atan2(to.x, to.z) - heading, -PI, PI)
-			heading += clampf(side, -1.0, 1.0) * TURN * dt if Vector2(to.x, to.z).length() > 1.4 else TURN * 0.7 * dt
+			heading += (clampf(side, -1.0, 1.0) * 3.4 if Vector2(to.x, to.z).length() > 1.2 else 2.6) * dt
 	_rise = move_toward(_rise, want, dt * (13.0 if lift > 0.0 else 7.0))
 	var way := Vector3(sin(heading), 0, cos(heading))
 	m.lift = 0.5

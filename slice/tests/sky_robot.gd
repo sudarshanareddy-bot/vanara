@@ -116,8 +116,14 @@ func fly(to: String, dive := false) -> void:
 		h.facing = atan2(goal.x - h.position.x, goal.z - h.position.z)
 		await _spread()
 	var low := INF
+	var g := Vector2(x.d.great.at[0], x.d.great.at[1])
 	for i in 2400:
 		await w.t._frames(1)
+		if i == 45 or i == 130:
+			await w._shoot("fly_%s_%d" % [to, i])
+		if i < 120 and x.wings.spread and Vector2(h.position.x, h.position.z).distance_to(g) < 14.0: # first out from beside the great tower
+			_stick(Vector2.ZERO)
+			continue
 		var v := goal - h.position
 		var far := Vector2(v.x, v.z).length()
 		low = minf(low, h.position.y)
@@ -171,6 +177,7 @@ func _knock(p: Vector3) -> void:
 		await w.t._frames(1)
 	w._stop()
 	h.facing = atan2(p.x - h.position.x, p.z - h.position.z)
+	await w._shoot("knock")
 	await w._press("s_attack")
 	await w.t._frames(50)
 
@@ -211,6 +218,8 @@ func _ride(v: String, high: float) -> void:
 	for i in 1500:
 		if h.position.y > high:
 			break
+		if i == 70:
+			await w._shoot("ride_" + v)
 		await w.t._frames(1)
 	w.t._check(h.position.y > high, "the warm air of %s carries him to %.0f m (now %.0f)" % [v, high, h.position.y])
 
@@ -227,8 +236,11 @@ func _dive(nth: int) -> void:
 		await w.t._frames(1)
 	_stick(Vector2.ZERO)
 	var from := h.position.y
+	await w._shoot("above_%d" % nth)
 	await w._press("s_dodge")
 	for i in 200:
+		if i == 22:
+			await w._shoot("dive_%d" % nth)
 		if x._great.hits >= nth or not x.wings.folded:
 			break
 		c = x.crown()
