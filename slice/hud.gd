@@ -317,7 +317,7 @@ func _words_over(real: float) -> bool:
 		return _over
 	if not _over:
 		SliceUi.pin(say_box, Control.PRESET_TOP_LEFT, Vector2.ZERO, Vector2(WORDS, 0))
-	var high := say_box.get_combined_minimum_size().y
+	var high := minf(say_box.get_combined_minimum_size().y, 220.0) # before the words are laid out it is as tall as the screen
 	var to := Vector2(clampf(s.x - WORDS * 0.5, 24.0, all.x - WORDS - 24.0), maxf(s.y - high - 44.0, 24.0))
 	if to.y < 400.0: # the small map and the goals are there
 		to.x = minf(to.x, all.x - 440.0 - WORDS)
@@ -1195,6 +1195,8 @@ func say(who: String, what: String, secs := 6.0, by: Node3D = null) -> void:
 			if not _in_scene: # no wider than the words
 				wide = minf(wide, maxf(_words_wide(_say_who), _words_wide(_say_what)))
 			if _in_scene: # they stand on the black bar
+				return
+			if say_box.size.y > 260.0: # in the frame in which new words come it is still as tall as the screen; it is drawn again once it has its size
 				return
 			SliceUi.veil(say_box, Rect2(Vector2((say_box.size.x - wide) * 0.5 - 60, -8), Vector2(wide + 120, say_box.size.y + 16)), 0.5 if _in_scene else 0.7))
 		root.add_child(say_box)

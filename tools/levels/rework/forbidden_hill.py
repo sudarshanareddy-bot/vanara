@@ -1,12 +1,13 @@
 """The Forbidden Hill, chapter 1, made anew. Writes slice/levels/rw_forbidden_hill.json and its story.
 Plan: Story, page "The Forbidden Hill". Run: python3 tools/levels/rework/forbidden_hill.py"""
 from kit import *
-from forbidden_hill_peak import EPILOGUE
+from forbidden_hill_peak import EPILOGUE, THINGS, TREES
 
 # the way up: x, z, metres above the plain, half its width
 LOW = [[0, 0, 0.5, 6], [4, 16, 2, 8], [16, 36, 8, 11], [34, 62, 12, 15], [46, 82, 14, 5], [53, 92, 16, 6]]
 MID = [[71, 114, 20, 6], [84, 128, 22, 16], [83, 150, 27, 5.5], [68, 168, 36, 5.5], [54, 184, 44, 6], [46, 197, 46, 8]]
-TOP = [[46, 211, 66, 11], [46, 227, 66, 18], [40, 248, 68, 6], [32, 262, 72, 10]]
+TOP = [[46, 211, 66, 11], [46, 227, 66, 18], [40, 248, 68, 6], [34, 262, 72, 12]]
+RIDGE = [[34, 262, 72, 12], [18, 260.5, 72, 7], [-6, 260.5, 72, 7]]
 OFF = ["camp:boss"]
 
 
@@ -51,16 +52,18 @@ d = {
         {"at": [46, 82], "to": [84, 132], "wide": 44, "high": 20, "flat": 14, "step": 7},
         {"at": [80, 152], "to": [50, 190], "wide": 60, "high": 40, "flat": 10, "step": 8},
         {"at": [44, 226], "to": [30, 262], "wide": 64, "high": 66, "flat": 22, "step": 9},
+        {"at": [-26, 264], "to": [-24, 250], "wide": 26, "high": 92, "flat": 4, "step": 9, "rough": 1.4},
         {"at": [95, 175], "to": [90, 215], "wide": 40, "high": 62, "flat": 6, "step": 9, "rough": 1.4},
         {"at": [60, 73.5], "to": [130, 25], "wide": 12, "high": 40, "flat": 6, "step": 0, "rough": 0.4},
         {"at": [34.5, 91.5], "to": [-52, 152], "wide": 12, "high": 40, "flat": 6, "step": 0, "rough": 0.4},
         {"at": [36, 124], "to": [88, 80], "wide": 15, "high": -20, "flat": 7, "step": 0},
     )],
-    "climbs": [{"way": LOW, "bank": 2.5}, {"way": MID, "bank": 2.5}, {"way": TOP, "bank": 2.5}],
+    "climbs": [{"way": LOW, "bank": 2.5}, {"way": MID, "bank": 2.5}, {"way": TOP, "bank": 2.5}, {"way": RIDGE, "bank": 2.5}],
     "trees": trees,
     "epilogue": EPILOGUE,
     "extras": [
-        {"do": "grove", "id": "sala", "trees": [["k_peepal", 16 + i * 4.6, 275, 11.0, 40 * i] for i in range(7)]},
+        {"do": "grove", "id": "sala", "trees": TREES},
+        {"do": "stage_things", "id": "peak_things", "things": THINGS},
         {"do": "stone_feet", "id": "curse", "until": OFF},
         {"do": "grove", "id": "camp_trees", "trees": fell, "axes": ["cutters"]},
         {"do": "pilgrim_steps", "id": "camp_steps", "way": [[39.5, 71.5], [46.5, 82.8], [53.5, 92.5]]},
@@ -69,7 +72,7 @@ d = {
         {"do": "grove", "id": "pass_trees", "trees": burn},
         {"do": "fire_climb", "id": "fire", "way": [w[:2] for w in MID[2:]], "wide": 6, "grove": "pass_trees", "lighters": ["pass"], "spouts": [spout(20, 5.2), spout(40, -5.4)], "says": "They have set the pass on fire"},
         {"do": "gate_tower", "id": "tower", "at": [46, 204], "low": 46, "throws": 4.2, "ledges": [
-            [-6, 1, 2.0, ""], [0, 2, 1.7, "cracked"], [6, 3, 2.0, ""], [0.5, 4, 1.0, "head"], [-5, 5, 1.6, "cracked"], [-9.0, 5, 1.8, ""], [3.4, 6, 6.6, ""], [10.0, 4, 1.0, ""]]},
+            [-6, 1, 2.0, ""], [0, 2, 1.7, "cracked"], [6, 3, 2.0, ""], [0.5, 4, 1.0, "head"], [-5, 5, 1.6, "cracked"], [-9.2, 5, 2.1, ""], [3.4, 6, 6.6, ""], [10.0, 4, 1.0, ""]]},
         {"do": "find", "id": "swing", "at": [12.5, 33], "yaw": 40, "what": "swing", "tip": "Touch the swing", "near": 2.6, "says": "People lived here. Where did they all go?", "gives": {"petals": 1}},
         {"do": "find", "id": "small_mace", "at": [36, 203.1], "up": 59.32, "what": "mace", "smoke": True, "tip": "Pick it up", "tells": "He puts it back exactly where it lay", "gives": {"dive": 0.25}},
         {"do": "altar", "id": "altar", "at": [46, 216.5], "roots": [46, 227], "far": 17, "opens": ["washed"], "needs": ["done:water"], "says": "There. That's all I can do."},
@@ -87,7 +90,8 @@ d = {
     "tasks": [
         {"type": "fight", "id": "cutters", "title": "The Woodcutters", "goal": "Drive the woodcutters out", "area": [35, 61, 15], "main": True, "guards": [
             {"kind": "warrior", "at": [26, 50]}, {"kind": "brute", "at": [36, 57]}, {"kind": "brute", "at": [31, 63]},
-            {"kind": "warrior", "at": [39, 62]}, {"kind": "warrior", "at": [28, 60]}]},
+            {"kind": "warrior", "at": [39, 62]}, {"kind": "warrior", "at": [28, 60]}],
+            "more": [[2, [["archer", 41.5, 75.5], ["archer", 45.5, 73.5], ["brute", 43.5, 74.5], ["warrior", 40, 73], ["warrior", 45, 71]], "More of them come from the stockade"]]},
         {"type": "reach", "id": "crossing", "title": "The Bones", "goal": "Cross the gorge", "area": [73, 117, 5], "after": "cutters", "main": True},
         {"type": "solve", "id": "water", "title": "The Stepwell", "goal": "Bring the pot of water up from the well", "area": [84, 129, 9], "entry": [84, 126], "after": "crossing", "main": True},
         {"type": "reach", "id": "pass", "title": "The Burning Pass", "goal": "Up the pass, faster than the fire", "area": [47, 194, 6], "after": "water", "main": True, "guards": [
