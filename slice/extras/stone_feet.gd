@@ -65,6 +65,8 @@ func pace() -> float:
 
 
 func tick(dt: float) -> void:
+	if not lv.story.talk.is_empty(): # the curse waits while somebody speaks
+		return
 	var m: SliceMover = lv.hero.mover
 	_held = maxf(_held - dt, 0.0)
 	var flies: bool = m.state in ["air", "vault"]
