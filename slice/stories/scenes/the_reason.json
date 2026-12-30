@@ -13,7 +13,7 @@
 	},
 	"shots": [
 		{"secs": 3.0, "from": [4.3, 1.75, 4.7], "to": [4.0, 1.75, 4.5], "at": [-2.2, 1.25, 2.5], "fov": 42,
-			"do": {"garland": {"worn": ["vali", "DEF-neck", 0, -0.02, 0]}, "shaft": {"worn": ["vali", "DEF-spine.003", -0.07, 0.02, 0.17, -12, -14]},
+			"do": {"garland": {"worn": ["vali", "DEF-spine.003", 0, 0.20900000631809235, -0.0]}, "shaft": {"worn": ["vali", "DEF-spine.003", -0.07, 0.02, 0.17, -12, -14]},
 				"angada": {"from": [-10.5, 0, 3.5], "face": [10, 0, 3.2], "go": [-0.1, 0, 3.2], "over": 2.4, "steps": true, "soft": [0, 0.25], "clip": "Charge", "then": "Charge_Held"},
 				"rama": {"eyes": "angada"}, "lakshmana": {"eyes": "angada"}},
 			"cues": [[1.0, "lakshmana", {"clip": "Guard", "blend": 0.1}], [2.35, "angada", {"clip": "Charge_Stop", "blend": 0.12}]]},

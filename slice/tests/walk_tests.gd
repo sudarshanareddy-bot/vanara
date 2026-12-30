@@ -807,6 +807,7 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	print("SCENE begins at picture ", Engine.get_process_frames())
 	var due := {}
 	var tries := 0
+	RenderingServer.render_loop_enabled = not draw # between two pictures nothing is drawn: that is most of the time
 	while not ended[0] and tries < 60 * 240:
 		tries += 1
 		await t.get_tree().process_frame
@@ -826,10 +827,13 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 			if not due.has(key) and s._t >= secs * (q + 0.5) / each:
 				due[key] = true
 				_small(false)
-				for i in 2:
+				RenderingServer.render_loop_enabled = true
+				for i in 3:
 					await RenderingServer.frame_post_draw
 				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [name_ if name_ != "" else String(lv.plan.id), key], 0.88)
 				_small(true)
+				RenderingServer.render_loop_enabled = false
+	RenderingServer.render_loop_enabled = true
 	t._check(ended[0], "%s: the scene comes to its end" % lv.plan.id)
 	t._check(h.input_enabled and not h.mounted and h.visible, "%s: and he is on his own feet again" % lv.plan.id)
 
