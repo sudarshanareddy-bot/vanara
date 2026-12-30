@@ -1,0 +1,407 @@
+{
+	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "rw_serpent_towers",
+	"name": "The Serpent Towers",
+	"kicker": "CHAPTER FIVE",
+	"intro": "Two nights they have lain bound. Then a wind comes from the sea.",
+	"number": 69,
+	"chapter": 5,
+	"source": "Valmiki's Ramayana, Yuddha Kanda 50, and a side story",
+	"goal": "Stay with Rama and Lakshmana",
+	"seed": 169,
+	"realm": "field",
+	"start": [0, -12],
+	"trail": [
+		[0, 0, 0, 0, 3.2],
+		[5.9, -0.1, 5.9, -1.7, 1.6],
+		[-0.4, -4.4, -2.0, -3.6, 1.8],
+		[-1.4, 2.9, 0.7, 3.0, 2.0],
+		[0, 0, -2, -22, 3.2],
+		[-2, -22, -2, -22, 2.9],
+		[2.3, -19.3, 4.4, -20.1, 2.3],
+		[-0.1, -26.3, -2.0, -26.6, 2.0],
+		[-4.8, -21.6, -4.8, -19.4, 2.2]
+	],
+	"sky": {"time": "morning", "weather": "clear", "changes": []},
+	"tasks": [
+		{
+			"type": "scene",
+			"id": "arrive",
+			"title": "Out of the Sun",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Go to Rama and Lakshmana",
+			"area": [0.0, 0.0, 9],
+			"entry": [0, 0],
+			"main": true,
+			"cast": {
+				"garuda": {"look": "garuda", "at": [5, 36, 98], "face": [0, 0], "clip": "flap"},
+				"rama": {"look": "prince", "tint": "9db2c8", "at": [-0.95, -2.0], "face": [-0.95, -9], "fallen": 1},
+				"lakshmana": {"look": "prince", "at": [0.95, -2.0], "face": [0.95, -9], "fallen": 1},
+				"snakes": {"look": "prop:bonds", "at": [-0.95, -0.95], "face": [-0.95, 9]},
+				"snakes2": {"look": "prop:bonds", "at": [0.95, -0.95], "face": [0.95, 9]},
+				"one": {"look": "prop:slither", "at": [-1.7, -0.6], "face": [-9, -2.0], "hidden": true},
+				"two": {"look": "prop:slither", "at": [1.7, -1.0], "face": [9, -3.0], "hidden": true},
+				"three": {"look": "prop:slither", "at": [0.1, -2.2], "face": [1.5, -12], "hidden": true},
+				"four": {"look": "prop:slither", "at": [-0.2, -1.4], "face": [-4, -10], "hidden": true},
+				"angada": {"at": [-3.0, -3.2], "face": [0, 0]},
+				"vibhishana": {"look": "prince", "tint": "6a86a0", "at": [3.0, -2.4], "face": [0, 0]},
+				"sugriva": {"look": "king", "tint": "f2d2a4", "at": [-3.8, -0.6], "face": [0, 0]},
+				"jambavan": {"look": "jambavan", "at": [4.2, 0.2], "face": [0, 0]}
+			},
+			"shots": [
+				{
+					"secs": 3.6,
+					"from": [-1.7, 1.5, -4.6],
+					"at": [-0.4, 0.3, -1.0],
+					"to": [-1.2, 1.35, -4.2],
+					"says": ["Sugriva", "The night is over, and they do not wake."],
+					"fov": 44,
+					"sky": ["sunrise", "clear"],
+					"do": {
+						"rama": {"hands": {"L": ["rama", 0.38, 0.13, -0.95], "R": ["rama", -0.38, 0.13, -0.95]}},
+						"lakshmana": {"hands": {"L": ["lakshmana", 0.38, 0.13, -0.95], "R": ["lakshmana", -0.38, 0.13, -0.95]}},
+						"angada": {"kneel": 1, "bend": 0.4}
+					},
+					"fx": [[1.6, "sound:wind", -4.0, 0.7]]
+				},
+				{
+					"secs": 5.0,
+					"from": [0.4, 0.55, -6.2],
+					"at": [0.5, 2.2, 6],
+					"to": [0.4, 0.6, -5.6],
+					"till": [1.0, 13, 32],
+					"says": ["Vibhishana", "The wind! Look to the sun!"],
+					"fov": 52,
+					"do": {
+						"rama": {"hands": {"L": ["rama", 0.38, 0.13, -0.95], "R": ["rama", -0.38, 0.13, -0.95]}},
+						"lakshmana": {"hands": {"L": ["lakshmana", 0.38, 0.13, -0.95], "R": ["lakshmana", -0.38, 0.13, -0.95]}},
+						"garuda": {"clip": "flap", "go": [1.6, 13, 32], "over": 5.0, "ease": false},
+						"angada": {"kneel": 0, "eyes": [2, 12, 40]},
+						"vibhishana": {"eyes": [2, 12, 40]}
+					},
+					"fx": [
+						[0.1, "sound:wind", 2.0, 0.9],
+						[0.8, "leaves", [0, 1.2, 1], 2.4],
+						[1.8, "dust", [-3, 0.3, 3], 2.4],
+						[2.6, "leaves", [1, 1.5, -2], 2.4],
+						[3.2, "sound:conch", -10.0, 0.8]
+					]
+				},
+				{
+					"secs": 3.4,
+					"from": [-0.9, 0.9, -6.6],
+					"at": [0.4, 7.5, 12],
+					"to": [-0.8, 0.9, -6.0],
+					"till": [0, 2.6, 2.4],
+					"fov": 54,
+					"do": {
+						"rama": {"hands": {"L": ["rama", 0.38, 0.13, -0.95], "R": ["rama", -0.38, 0.13, -0.95]}},
+						"lakshmana": {"hands": {"L": ["lakshmana", 0.38, 0.13, -0.95], "R": ["lakshmana", -0.38, 0.13, -0.95]}},
+						"garuda": {"clip": "flap", "go": [0, 0.02, 2.4], "over": 2.9},
+						"angada": {"eyes": [0, 3, 2.6]},
+						"vibhishana": {"eyes": [0, 3, 2.6]},
+						"sugriva": {"eyes": [0, 3, 2.6]}
+					},
+					"fx": [
+						[2.2, "dust", [0, 0.2, 2.9], 3.0],
+						[2.5, "sound:slam", -6.0, 0.6],
+						[2.7, "dust", [1.5, 0.2, 2.0], 2.4],
+						[2.8, "leaves", [0, 1, 1.5], 2.0]
+					]
+				},
+				{
+					"secs": 4.0,
+					"from": [0.2, 0.75, -6.0],
+					"at": [0, 1.65, 0.5],
+					"to": [0.2, 0.7, -5.5],
+					"till": [0, 2.1, 2.0],
+					"says": ["", "The serpents that had bound the sons of Dasharatha saw him, and fled."],
+					"fov": 54,
+					"do": {
+						"rama": {"hands": {"L": ["rama", 0.38, 0.13, -0.95], "R": ["rama", -0.38, 0.13, -0.95]}},
+						"lakshmana": {"hands": {"L": ["lakshmana", 0.38, 0.13, -0.95], "R": ["lakshmana", -0.38, 0.13, -0.95]}},
+						"garuda": {"clip": "spread"},
+						"snakes": {"show": false},
+						"snakes2": {"show": false},
+						"angada": {"eyes": [0, 3, 2.6]},
+						"vibhishana": {"eyes": [0, 3, 2.6]},
+						"sugriva": {"eyes": [0, 3, 2.6]},
+						"one": {"show": true, "go": [-15, 0, -2.6], "over": 7.0, "ease": false},
+						"two": {"show": true, "go": [15, 0, -4.0], "over": 7.0, "ease": false},
+						"three": {"show": true, "go": [2.6, 0, -15], "over": 6.5, "ease": false},
+						"four": {"show": true, "go": [-5, 0, -14], "over": 7.0, "ease": false}
+					},
+					"fx": [[0.1, "sound:ignite", -8.0, 0.6]]
+				},
+				{
+					"secs": 5.0,
+					"from": [3.1, 1.15, -1.4],
+					"at": [0, 0.75, 0.1],
+					"to": [2.8, 1.05, -1.6],
+					"says": ["", "He bent over them and touched their faces, and every wound was closed."],
+					"fov": 42,
+					"do": {
+						"rama": {"hands": {"L": ["rama", 0.38, 0.13, -0.95], "R": ["rama", -0.38, 0.13, -0.95]}},
+						"lakshmana": {"hands": {"L": ["lakshmana", 0.38, 0.13, -0.95], "R": ["lakshmana", -0.38, 0.13, -0.95]}},
+						"garuda": {"clip": "bow"},
+						"one": {"show": false},
+						"two": {"show": false},
+						"three": {"show": false},
+						"four": {"show": false}
+					},
+					"fx": [
+						[1.0, "sound:bell", -6.0, 0.8],
+						[1.2, "gold", [-0.95, 0.35, -0.3], 0.8],
+						[1.9, "gold", [0.95, 0.35, -0.3], 0.8],
+						[2.0, "sound:bell", -6.0, 1.0]
+					]
+				},
+				{
+					"secs": 4.6,
+					"from": [-3.0, 1.3, -6.1],
+					"at": [0, 1.6, -0.8],
+					"to": [-2.7, 1.4, -5.6],
+					"till": [0, 1.9, 0],
+					"fov": 48,
+					"do": {
+						"garuda": {"clip": "Idle"},
+						"rama": {"fallen": 0, "hands": {}},
+						"lakshmana": {"fallen": 0, "hands": {}},
+						"vibhishana": {"eyes": [0, 1.7, -2]},
+						"angada": {"eyes": [0, 1.7, -2]}
+					},
+					"fx": [[2.6, "petals"]]
+				},
+				{
+					"secs": 5.0,
+					"from": [-2.2, 1.75, 0.7],
+					"at": ["rama", 0, 1.72, 0],
+					"to": [-2.0, 1.75, 0.45],
+					"says": ["Rama", "I do not know you. But when I look at you, I am as glad as if my father had come. Who are you?"],
+					"fov": 34,
+					"speaker": "rama",
+					"do": {"rama": {"face": [0, 3], "eyes": [0, 4.0, 2.4]}, "lakshmana": {"face": [0, 3], "eyes": [0, 4.0, 2.4]}}
+				},
+				{
+					"secs": 6.6,
+					"from": [1.9, 2.0, -1.6],
+					"at": ["garuda", 0, 1.62, 0.5],
+					"to": [1.6, 2.1, -1.2],
+					"says": ["Garuda", "Garuda. Your friend. I am as near to you as your own breath. Do not ask today how that can be."],
+					"fov": 40,
+					"do": {"garuda": {"clip": "Idle"}}
+				},
+				{
+					"secs": 6.4,
+					"from": [-3.9, 1.95, -4.7],
+					"at": ["garuda", 0, 1.35, 0.3],
+					"to": [-3.7, 1.95, -4.4],
+					"says": [
+						"Garuda",
+						"The old one who fought for her in the forest was my brother's son. And you, son of Vali, sat with his brother and gave him water. Come here."
+					],
+					"fov": 42,
+					"do": {"garuda": {"clip": "spread", "face": "angada"}, "angada": {"face": "garuda", "eyes": [0, 3.6, 2.4]}}
+				}
+			],
+			"turn": 205,
+			"at": [0, 0],
+			"clear": [[0, 0, 9]]
+		},
+		{
+			"type": "gift",
+			"id": "garuda",
+			"title": "The Feather",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Look to the sky",
+			"area": [0, -4, 5],
+			"entry": [0, -6.4],
+			"after": "arrive",
+			"main": true,
+			"done": {"title": "Garuda's wings", "lore": "One feather, as long as an arm. It becomes light, and lies on his back."},
+			"gives": "garuda",
+			"says": "The serpents come from up there. Children of my people are up there too. I can carry you, or you can fly.",
+			"clear": [[0, 0, 10]]
+		},
+		{
+			"type": "solve",
+			"id": "t1",
+			"title": "The First Tower",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Drive the serpents out of the tower",
+			"area": [46, 104, 9.0],
+			"entry": [46, 104],
+			"after": "garuda",
+			"main": true,
+			"done": {"title": "The first tower is empty", "lore": "They fear his wings. They fear nothing else."},
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "t2",
+			"title": "The Nest",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Bring the young eagles down to safety",
+			"area": [70, 86, 9.0],
+			"entry": [70, 86],
+			"after": "t1",
+			"main": true,
+			"done": {"title": "Two are safe", "lore": "They did not even look round for the third."},
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "t3",
+			"title": "The Smallest One",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Ride the warm air up to the highest roof",
+			"area": [80, 40, 9.0],
+			"entry": [80, 40],
+			"after": "t2",
+			"main": true,
+			"done": {"title": "Higher than any of its kin", "lore": "It screamed with joy the whole way."},
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "t4",
+			"title": "Straight Down",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Strike the great serpent from above",
+			"area": [140, 108, 9.0],
+			"entry": [140, 108],
+			"after": "t3",
+			"main": true,
+			"done": {"title": "The sky is clean", "lore": "The tower has stood for a thousand years. It falls in one breath."},
+			"clear": []
+		},
+		{
+			"type": "talk",
+			"id": "t_nights",
+			"title": "Two Nights",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Go to Lakshmana",
+			"area": [-2, -22, 9],
+			"entry": [-2, -22],
+			"after": "t4",
+			"main": true,
+			"say": "nights",
+			"clear": [[-2, -22, 9]]
+		}
+	],
+	"lamps": [{"id": "field", "name": "Where the Brothers Lay", "at": [6, -5], "wake": [4.0, -4.8]}],
+	"camps": [],
+	"folk": [
+		{"at": [1.7, 1.4], "yaw": 25, "look": "prince", "tint": "7f93a8", "lies": true, "bound": true, "when": ["!entered:arrive"]},
+		{"at": [0.0, 2.2], "yaw": 25, "look": "prince", "who": "lakshmana", "lies": true, "bound": true, "when": ["!entered:arrive"]},
+		{"at": [-1.7, 3.4], "yaw": 145, "look": "vibhishana", "who": "vibhishana", "when": ["!entered:arrive"]},
+		{"at": [3.7, -1.1], "yaw": 295, "look": "king", "tint": "f2d2a4", "when": ["!entered:arrive"]},
+		{"at": [-3.9, 1.6], "yaw": 115, "look": "jambavan", "who": "jambavan", "when": ["!entered:arrive"]}
+	],
+	"places": [{"id": "start", "name": "The start", "what": "Two nights they have lain bound. Then a wind comes from the sea."}],
+	"land": {"middle": [60, 50], "half": [130, 110]},
+	"extras": [
+		{"do": "flag", "id": "first_tower", "at": [46, 104], "opens": ["t1"], "up": 33.0},
+		{"do": "flag", "id": "bigger_ones", "at": [70, 86], "opens": ["t2"], "up": 29.0},
+		{"do": "flag", "id": "smallest", "at": [80, 40], "opens": ["t3"], "up": 57.0},
+		{"do": "flag", "id": "fallen", "at": [140, 108], "opens": ["t4"], "up": 62},
+		{"do": "wings", "id": "wings", "under": 9.0},
+		{
+			"do": "sky_towers",
+			"id": "sky",
+			"start": "a",
+			"clouds": 7.0,
+			"tops": [
+				{"id": "a", "at": [0, 60], "r": 8.0, "top": 40},
+				{"id": "b", "at": [20, 88], "r": 7.5, "top": 36},
+				{"id": "c", "at": [46, 104], "r": 9.0, "top": 32},
+				{"id": "nest", "at": [70, 86], "r": 8.5, "top": 28},
+				{"id": "safe", "at": [60, 56], "r": 8.0, "top": 22},
+				{"id": "k1", "at": [96, 92], "r": 8.0, "top": 22},
+				{"id": "k2", "at": [104, 64], "r": 8.0, "top": 36},
+				{"id": "high", "at": [80, 40], "r": 8.0, "top": 56},
+				{"id": "g1", "at": [112, 84], "r": 7.5, "top": 40},
+				{"id": "g2", "at": [166, 92], "r": 7.5, "top": 30},
+				{"id": "g3", "at": [150, 128], "r": 9.0, "top": 22},
+				{"id": "great", "at": [140, 108], "r": 9.0, "top": 52}
+			],
+			"holes": [
+				{"id": "h1", "on": "b", "off": [4.0, 2.5], "grate": true},
+				{"id": "h2", "on": "c", "off": [-5.2, 1.0], "grate": true},
+				{"id": "h3", "on": "c", "off": [1.0, 5.6]},
+				{"id": "h4", "on": "c", "off": [5.6, -1.5]},
+				{"id": "h5", "on": "nest", "off": [5.0, -3.0], "grate": true},
+				{"id": "h6", "on": "nest", "off": [-5.4, 1.0]},
+				{"id": "h7", "on": "g3", "off": [5.6, 2.0], "grate": true},
+				{"id": "h8", "on": "g3", "off": [-5.4, 3.0]}
+			],
+			"posts": [{"on": "c", "off": [3.2, -4.4], "falls": [5.6, -1.5]}],
+			"snakes": [
+				{"id": "s1", "on": "b", "off": [0.5, 0.5]},
+				{"id": "s2", "on": "c", "off": [-1.8, 2.2]},
+				{"id": "s3", "on": "c", "off": [2.2, 1.6]},
+				{"id": "s4", "on": "nest", "off": [0.5, -3.4]},
+				{"id": "s5", "on": "g3", "off": [0, -0.5]}
+			],
+			"vents": [
+				{"id": "v1", "on": "k1", "off": [0, 0], "r": 4.4, "top": 48, "lid": "pull", "fire": "kitchen"},
+				{"id": "v2", "on": "k2", "off": [0, 0], "r": 4.4, "top": 74, "lid": "open", "fire": "kitchen"},
+				{"id": "v3", "on": "g1", "off": [0, 0], "r": 4.6, "top": 94, "lid": "open"},
+				{"id": "v4", "on": "g2", "off": [0, 0], "r": 4.6, "top": 94, "lid": "stone"},
+				{"id": "v5", "on": "g3", "off": [0, 0], "r": 4.6, "top": 94, "lid": "pull", "coil": "s5"}
+			],
+			"nest": {"on": "nest", "off": [0, 3.2], "young": 3, "down": "safe", "up": "high", "flag_down": "bigger_ones", "flag_up": "smallest"},
+			"great": {"at": [140, 108], "top": 52, "tails": ["v3", "v4"], "from": ["extra:smallest"], "opens_flag": "fallen"},
+			"goals": {"first_tower": {"snakes": ["s1", "s2", "s3"]}},
+			"moves": [
+				{"from": "ground", "when": ["done:garuda", "!extra:fallen"], "to": "a", "secs": 1.2},
+				{"from": "safe", "when": ["extra:bigger_ones", "!extra:smallest"], "to": "nest", "secs": 2.5, "says": "One is still up there. Come."},
+				{"from": "sky", "when": ["extra:fallen"], "to": [-2, -28], "secs": 3.0}
+			]
+		}
+	],
+	"ending": {
+		"title": "TWO NIGHTS",
+		"text": "In Lanka the drums of victory have fallen silent.",
+		"page": "Two Nights",
+		"kicker": "The Serpent Towers",
+		"says": "In Lanka the drums of victory have fallen silent."
+	},
+	"meadows": [[0, 0, 10], [-2, -22, 9]],
+	"litter": [
+		["arrows", -5.9, -15.3, 85],
+		["arrows", -17.2, -26.0, 252],
+		["chariot", -7.5, -5.2, 202],
+		["black_banner", -11.5, -0.1, 150],
+		["arrows", 6.4, -0.4, 108],
+		["wreck", -11.1, -30.8, 326],
+		["fire", 8.0, 7.9, 67],
+		["banner", 6.9, -11.5, 83],
+		["arrows", 0.4, -25.6, 78],
+		["arrows", 6.7, -30.8, 126]
+	],
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["lanka_tower", -22, -34, -0.8, 2.2],
+					["lanka_temple", 16, -52, -0.7, 2.0],
+					["palace_tower", -50, -10, -0.9, 2.0],
+					["palace_tower", -4, -20, -0.8, 1.7],
+					["lanka_gate", 36, -28, -0.8, 1.8],
+					["lanka_tower", -44, -44, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "rw_serpent_towers"
+}

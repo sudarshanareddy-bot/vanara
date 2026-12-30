@@ -262,6 +262,9 @@ func _do(m: SliceTask) -> void:
 				_slay_all(m.foes())
 				m._finish()
 			return
+	for x in lv.extras: # a mechanic of one level may know how its own riddle is solved
+		if x.has_method("robot") and await x.robot(self, m):
+			return
 	match m.d.type:
 		"reach":
 			await _go(m._at(m.d.area))
