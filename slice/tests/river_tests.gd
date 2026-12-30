@@ -6,7 +6,7 @@ var b: SliceRiverBoat
 
 
 func _parts() -> Array:
-	return ["play", "begin", "chain", "isle", "weir", "fog", "lower", "narrows", "alone", "rail", "keep"]
+	return ["play", "begin", "chain", "isle", "weir", "fog", "lower", "narrows", "alone", "rail", "keep", "brawl"]
 
 
 func run(from: Node, level: SliceLevel) -> void:
@@ -273,6 +273,64 @@ func _alone() -> void:
 	await sail_to(488.0, 9.0)
 	await hold(mill("wheel_f"), func(): return b.gates[3].on, 9.0)
 	t._check(not b.gates[3].on, "and speed does not either (s %.1f)" % b.s)
+
+
+## A plain fight on each weir, with his mace alone: do they come to him, stay on the stones, and can he win?
+func _brawl() -> void:
+	for q in [["fight_c", 309.4, 318.0, 8.5], ["fight_e", 457.6, 466.0, 9.0]]:
+		await _start(q[1])
+		lv.stand_at(b._way.at(q[2], q[3] + 2.0))
+		h._shown = h.position
+		await wait(0.5)
+		var m := task(q[0])
+		var foes := lv.demons.filter(func(e): return is_instance_valid(e) and not e.dead and e.position.distance_to(b._way.at(q[2], 0.0)) < 26.0)
+		h.hp = h.max_hp
+		var low := 1.0
+		var wet := 0
+		var secs := 0.0
+		var falls0: int = lv.falls
+		var gone := {}
+		while secs < 75.0 and not m.done:
+			for i in foes.size():
+				if not gone.has(i) and (not is_instance_valid(foes[i]) or foes[i].dead):
+					gone[i] = true
+					if is_instance_valid(foes[i]):
+						var u: Vector3 = foes[i].position - b._way.at(q[2], 0.0)
+						print("    %s falls after %.0f s at s %.1f l %.1f y %.1f" % [foes[i].kind, secs, u.dot(b._way.ahead(q[2])), u.dot(b._way.right(q[2])), foes[i].position.y])
+			var near: SliceDemon = null
+			for e in foes:
+				if is_instance_valid(e) and not e.dead and (near == null or e.position.distance_to(h.position) < near.position.distance_to(h.position)):
+					near = e
+			if near == null:
+				await wait(0.5)
+				secs += 0.5
+				continue
+			var to := near.position - h.position
+			_stick(Vector3(to.x, 0, to.z).normalized() if Vector2(to.x, to.z).length() > 1.9 else Vector3.ZERO)
+			if b.aboard and h.mover.grounded(): # back over to the stones
+				for k in 2: # a double leap, as anybody would
+					press("s_jump")
+					await wait(0.3)
+					press("s_jump", false)
+					await wait(0.05)
+				await wait(0.4)
+				secs += 1.1
+				continue
+			point(near.position)
+			press("s_attack")
+			await wait(0.08)
+			press("s_attack", false)
+			await wait(0.2)
+			secs += 0.28
+			low = minf(low, h.hp / h.max_hp)
+			wet += int(h.mover.state == "swim")
+		_stick(Vector3.ZERO)
+		print("  %s: %.0f s, %d of %d left, he lost %.1f of his health bar, falls %d, times in the water %d" % [q[0], secs, foes.filter(func(e): return is_instance_valid(e) and not e.dead).size(), foes.size(), (1.0 - low) * h.max_hp / (100.0 * float(h.me.health)), lv.falls - falls0, wet])
+		for e in foes:
+			if is_instance_valid(e) and not e.dead:
+				var v: Vector3 = e.position - b._way.at(q[2], 0.0)
+				print("    %s %s at s %.1f l %.1f y %.1f, %s" % [e.kind, e.state, v.dot(b._way.ahead(q[2])), v.dot(b._way.right(q[2])), e.position.y, e.hp])
+		t._check(m.done, "%s can be won" % q[0])
 
 
 ## What is saved comes back, and who wakes at a lamp is put on deck again.

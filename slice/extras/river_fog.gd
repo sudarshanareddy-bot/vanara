@@ -12,16 +12,22 @@ uniform vec3 col : source_color = vec3(0.74, 0.78, 0.77);
 uniform vec3 boat = vec3(0.0);
 varying float much;
 varying float luck;
+varying float world_y;
+uniform float water = 0.0;
 void vertex() {
 	luck = INSTANCE_CUSTOM.g;
 	vec3 at = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-	float from = length((at - boat).xz);
-	much = INSTANCE_CUSTOM.r * smoothstep(3.0, 11.0, from);
+	// nothing hides the boat: none on her, none between her and the eye
+	vec2 to = CAMERA_POSITION_WORLD.xz - boat.xz;
+	float along = clamp(dot(at.xz - boat.xz, to) / max(dot(to, to), 0.01), 0.0, 1.0);
+	float from = length(at.xz - boat.xz - to * along);
+	much = INSTANCE_CUSTOM.r * smoothstep(5.0, 13.0, from);
 	float eye = length(at - CAMERA_POSITION_WORLD);
 	much *= smoothstep(4.0, 13.0, eye);
 	mat4 m = mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 	float s = length(MODEL_MATRIX[0].xyz) * (1.0 + 0.5 * (1.0 - INSTANCE_CUSTOM.r));
 	MODELVIEW_MATRIX = VIEW_MATRIX * m * mat4(vec4(s, 0, 0, 0), vec4(0, s * 0.62, 0, 0), vec4(0, 0, s, 0), vec4(0, 0, 0, 1));
+	world_y = (INV_VIEW_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).y;
 	VERTEX.x += sin(TIME * 0.21 + luck * 40.0) * 0.12;
 }
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
@@ -35,6 +41,7 @@ void fragment() {
 	float d = texture(depth_tex, SCREEN_UV).r;
 	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
 	a *= smoothstep(0.0, 2.6, VERTEX.z - v.z / v.w); // it does not end in a line on water and rock
+	a *= smoothstep(water - 0.1, water + 1.3, world_y); // nor on the water, which the depth does not know
 	ALBEDO = col * (0.80 + 0.26 * n + 0.10 * (1.0 - UV.y));
 	ALPHA = a * much * 0.5;
 }
@@ -88,6 +95,8 @@ func begin() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = SliceWind._shader(PUFF)
 	_mat.set_shader_parameter("noise", SliceRakshasa.noise())
+	_mat.set_shader_parameter("water", SliceWorld.WATER)
+	_mat.render_priority = 3 # after the water, or it shows only over rock and shore
 	n.material_override = _mat
 	add_child(n)
 
