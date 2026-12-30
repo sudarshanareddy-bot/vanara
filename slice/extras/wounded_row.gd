@@ -6,6 +6,7 @@ extends Node3D
 const PACE := 1.3
 const WIDE := 1.4 ## between two who walk
 const CLOSE := 0.85 ## between two who wait
+const PRESSED := 0.7 ## and behind a wall, under arrows: so all eight fit behind one
 const TOES := 0.3
 
 var road: SliceExtra
@@ -82,6 +83,10 @@ func _free(s: float, to: float) -> String:
 	return ""
 
 
+func _shot_at(s: float) -> bool:
+	return road.d.fire.any(func(f): return s > f.from - 1.0 and s < f.to + 1.0)
+
+
 func tick(dt: float) -> void:
 	_quiet -= dt
 	var before := front()
@@ -91,7 +96,7 @@ func tick(dt: float) -> void:
 		var most: float = float(road.d.goal)
 		if i > 0:
 			var ahead: Dictionary = men[i - 1]
-			most = ahead.s - (WIDE if ahead.go and ahead.still <= 0.0 else CLOSE)
+			most = ahead.s - (WIDE if ahead.go and ahead.still <= 0.0 else PRESSED if _shot_at(ahead.s) else CLOSE)
 		var what := ""
 		if to > most:
 			to = maxf(m.s, minf(to, most))

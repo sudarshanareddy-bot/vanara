@@ -278,7 +278,7 @@ func _course(s0: float, s1: float, y: float) -> void:
 		var half := (b - a) * 0.5
 		var c := SliceCarver.new()
 		c.ring([[0.0, -down], [0.0, -1.1], [0.1, -1.0], [0.1, -0.88], [0.0, -0.8], [0.0, -0.32, "elephants"], [0.1, -0.24], [0.1, -0.04], [0.06, 0.0]], float(d.wide) - 0.1, half - 0.1, Vector3.ZERO, true)
-		c.slab(Vector3.ZERO, float(d.wide) - 0.04, half - 0.04, true)
+		_pave(c, half, s0 + s1, [a if i > 0 and is_equal_approx(a, g.s) else -INF, b if i < legs.size() - 1 and is_equal_approx(b, g.s + g.long) else INF], (a + b) * 0.5)
 		_put(c, n)
 		lv.world.add_box(p, Vector2(float(d.wide), half), n.rotation.y, y - down, y)
 	for i in range(1, legs.size()): # a round bastion where the road turns
@@ -289,10 +289,44 @@ func _course(s0: float, s1: float, y: float) -> void:
 			n.position = at(s, 0.0, y)
 			var r := float(d.wide) + 0.35
 			var c := SliceCarver.new()
-			c.turned([[r, -down], [r, -1.1], [r + 0.1, -1.0], [r + 0.1, -0.88], [r, -0.8], [r, -0.32, "elephants"], [r + 0.1, -0.24], [r + 0.1, 0.0], [0.02, 0.012]], 24)
+			c.turned([[r, -down], [r, -1.1], [r + 0.1, -1.0], [r + 0.1, -0.88], [r, -0.8], [r, -0.32, "elephants"], [r + 0.1, -0.24], [r + 0.1, 0.0]], 24)
+			for ring in [[0.0, 0.95], [1.0, 1.95], [2.0, r + 0.1]]: # a wheel of flagstones
+				var many := 1 if ring[0] == 0.0 else 8 if ring[0] < 1.5 else 14
+				for k in many if ring[0] > 0.0 else 6:
+					var n_ := many if ring[0] > 0.0 else 6
+					var a0 := TAU * k / n_ + 0.03 / maxf(ring[0], 0.4)
+					var a1 := TAU * (k + 1) / n_ - 0.03 / maxf(ring[0], 0.4)
+					var q := [Vector3(sin(a0) * ring[0], 0.02, cos(a0) * ring[0]), Vector3(sin(a0) * ring[1], 0.02, cos(a0) * ring[1]), Vector3(sin(a1) * ring[1], 0.02, cos(a1) * ring[1]), Vector3(sin(a1) * ring[0], 0.02, cos(a1) * ring[0])]
+					c.face(q[0], q[1], q[2], q[3], "", true, 0.86 + 0.14 * fposmod(k * 0.37, 1.0), 1.0)
+			c.turned([[r + 0.1, -0.03], [0.02, -0.028]], 24)
 			_put(c, n)
 			for k in 3:
 				lv.world.add_box(Vector2(n.position.x, n.position.z), Vector2(r * 0.95, r * 0.42), PI * k / 3.0, y - down, y + 0.01)
+
+
+## Flagstones in courses with worn joints, and a kerb of longer stones; here and there one is missing or has sunk.
+func _pave(c: SliceCarver, half: float, seed_: float, turns: Array, mid: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(seed_ * 10.0) + 3
+	var w := float(d.wide)
+	c.slab(Vector3(0, -0.07, 0), w - 0.04, half - 0.04, true)
+	var rows := maxi(1, roundi(half * 2.0 / 1.05))
+	var long := half * 2.0 / rows
+	for r in rows:
+		var z := -half + long * r
+		var x := -w + 0.52
+		while x < w - 0.53:
+			var wide := minf(rng.randf_range(0.7, 1.3), w - 0.52 - x)
+			if w - 0.52 - x - wide < 0.35:
+				wide = w - 0.52 - x
+			var y := rng.randf_range(-0.022, 0.0)
+			var tone := rng.randf_range(0.78, 1.0)
+			c.face(Vector3(x + 0.02, y, z + long - 0.02), Vector3(x + wide - 0.02, y, z + long - 0.02), Vector3(x + wide - 0.02, y, z + 0.02), Vector3(x + 0.02, y, z + 0.02), "", true, tone, tone)
+			x += wide
+		for s in [-1.0, 1.0]: # the kerb, a hand higher
+			var here := mid + z + long * 0.5
+			if here - turns[0] > w and turns[1] - here > w and rng.randf() < 0.9: # none across the wheel of a bastion
+				c.box(Vector3(s * (w - 0.27), -0.06, z + long * 0.5), Vector3(0.44, 0.06 + rng.randf_range(0.10, 0.15), long - 0.05), "")
 
 
 ## What the rakshasas have built across the road.
@@ -545,14 +579,14 @@ func _archers(dt: float) -> void:
 	_arrow -= dt
 	if _arrow > 0.0:
 		return
-	_arrow = randf_range(0.35, 0.7)
+	_arrow = randf_range(0.45, 0.9)
 	var h := lv.hero.position
 	var q := where(h)
 	for f in d.fire:
 		var a: Array = f.at[randi() % f.at.size()]
 		var from := Vector3(a[0], a[1], a[2])
 		if q.x > f.from - 1.0 and q.x < f.to + 1.0 and absf(q.y) < 6.0 and not roofed(q.x):
-			lv.loose_arrow(from, h + Vector3(0, 1.0, 0), 7.0)
+			lv.loose_arrow(from, h + Vector3(0, 1.0, 0), 6.0)
 		elif row.front() > f.from - 3.0 and row.back() < f.to and absf(q.x - f.from) < 60.0: # at the people, whom the wall keeps
 			var s: float = clampf(row.front() + randf_range(-5.0, 2.5), f.from + 0.4, f.to - 0.4)
 			lv.loose_arrow(from, at(s, 0.0, maxf(floor_of(s), base) + 1.0), 7.0)

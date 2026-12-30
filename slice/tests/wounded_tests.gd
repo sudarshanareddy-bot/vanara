@@ -40,7 +40,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 				road._open(c)
 		row.wake_at(from)
 	for q in [[0, _ledges], [40, _gap.bind(46.0, [0, 0, 0, 0, 0, 0], "six stones, five of them his")], [66, _gap.bind(68.0, [0, 0, 0, 1, 2], "five, and up to the far side")],
-			[88, _slab], [120, _viaduct], [156, _boulders], [180, _arrows], [211, _last]]:
+			[88, _slab], [120, _viaduct], [156, _boulders], [181, _arrows], [211, _last]]:
 		if q[0] >= from and q[0] < to:
 			await q[1].call()
 	if to > 300.0:
@@ -73,7 +73,7 @@ func _stand(s: float, l := -1.6) -> void:
 ## True when it stands there.
 func _raise(s: float, high: int, l := 0.0, wall := false, from := INF) -> bool:
 	if from < INF:
-		_stand(from, l if wall and absf(l) > 1.0 else -1.6)
+		_stand(from, (l if absf(l) > 1.0 else 1.2) if wall else -1.6) # behind his own wall
 		await t._frames(5)
 	var n: int = g.stones().size()
 	var before := g.stones()
@@ -185,11 +185,11 @@ func _boulders() -> void:
 	t._check(row.why == "boulder" and row.front() < 164.0, "they wait for the boulders (%.1f)" % row.front())
 	var c: Dictionary = road.chutes[0]
 	await _raise(163.5, 0, -1.0, true, 158.0)
-	var got := await _until(func(): return c.broken, 25.0)
+	var got := await _until(func(): return c.broken, 8.0)
 	if got < 0.0:
 		g.clear()
 		await _raise(164.5, 0, -1.0, true, 169.0)
-		got = await _until(func(): return c.broken, 25.0)
+		got = await _until(func(): return c.broken, 8.0)
 	t._check(got > 0.0, "a boulder that a wall turns breaks their barrier (%.0f s)" % got)
 	await _raise(164.0, 0, 2.0, true, 160.0)
 	var up := await _until(func(): return row.back() > 166.0, 40.0)
@@ -204,6 +204,8 @@ func _arrows() -> void:
 	var tries := 0
 	var began := lv.elapsed
 	while k < 4 and tries < 300:
+		if k >= 2: # whoever takes a wall before they have come past it has to set it again
+			await _until(func(): return row.back() > 182.0 + 5.7 * (k - 1), 20.0)
 		tries += 1
 		if await _raise(182.0 + 5.7 * (k + 0.5), 0, 0.0, true, 182.0 + 5.7 * k - 3.0):
 			k += 1
