@@ -6,7 +6,7 @@ extends Control
 ## A camera area ("views") may have "off" and "why" too; it always takes climbing unless it says "climb": true.
 ## Nothing here knows who the player is. A dodge in a fight is never taken away.
 
-const ALL := [["jump", "[s_jump]  Jump"], ["double", "[s_jump][s_jump]  Double jump"], ["dash", "[s_dodge]  Dash"], ["climb", "Climb"], ["trees", "Leap to a tree"], ["power", "[s_gift]  God's gift"]]
+const ALL := [["jump", "[s_jump]  Jump"], ["double", "[s_jump][s_jump]  Double jump"], ["dash", "[s_dodge]  Dash"], ["climb", "Climb"], ["trees", "Leap to a tree"], ["strike", "[s_attack]  Strike"], ["power", "[s_gift]  God's gift"]]
 const FIRST := {"at": [], "half": [], "yaw": 0.0, "wide": 0.0, "off": [], "why": "", "when": [], "until": []}
 const SECS := [6.0, 25.0] ## shown at least and at most, when he comes into such a place
 const SHARE := 0.1 ## or while he crosses the first tenth of it
@@ -137,6 +137,8 @@ func _draw() -> void:
 	var f := SliceUi.body_font()
 	var mine := []
 	for q in ALL:
+		if q[0] == "strike" and has("strike"):
+			continue
 		if q[0] == "power" and (lv.gifts == null or lv.gifts.have.is_empty()):
 			continue
 		if q[0] == "trees" and has("trees") and lv.world.perches.is_empty():

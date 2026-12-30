@@ -13,7 +13,7 @@ level that has been worked on by hand goes into KEEP in make.py.
 import json, math, os, random
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "slice")
-CHAPTER = {1: "CHAPTER ONE", 2: "CHAPTER TWO", 3: "CHAPTER THREE", 4: "CHAPTER FOUR", 5: "CHAPTER FIVE", 6: "CHAPTER SIX"}
+CHAPTER = {1: "CHAPTER ONE", 2: "CHAPTER TWO", 3: "CHAPTER THREE", 4: "CHAPTER FOUR", 5: "CHAPTER FIVE", 6: "CHAPTER SIX", 7: "CHAPTER SEVEN", 8: "CHAPTER EIGHT", 9: "CHAPTER NINE", 10: "CHAPTER TEN", 11: "CHAPTER ELEVEN"}
 CITY = [["gopuram", -22, -34, -0.8, 2.0], ["tower_b", 16, -52, -0.7, 2.0], ["tower_a", -50, -10, -0.9, 2.2], ["hall", -40, -40, -0.8, 1.7], ["tower_c", 2, -22, -0.8, 2.0], ["stone_temple", 34, -30, -0.8, 1.9]]
 GOLD_CITY = [["lanka_tower", -22, -34, -0.8, 2.2], ["lanka_temple", 16, -52, -0.7, 2.0], ["palace_tower", -50, -10, -0.9, 2.0], ["palace_tower", -4, -20, -0.8, 1.7], ["lanka_gate", 36, -28, -0.8, 1.8], ["lanka_tower", -44, -44, -0.8, 1.7]]
 KISHKINDHA = {"name": "Kishkindha", "kind": "city", "at": [250, 190], "r": 95, "h": 54, "note": "The cave city of the vanaras", "builds": CITY, "map": [-0.52, -0.44]}

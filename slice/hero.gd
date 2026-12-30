@@ -58,6 +58,7 @@ var heal_left := 0.0
 var invuln := 0.0
 var power_cd := 0.0
 var input_enabled := true
+var bears: SliceExtra = null ## somebody lies in his arms: extras/bearer.gd says how he goes with them
 var flying := false ## wings carry him: tasks/flight.gd reads the buttons
 var mounted := false ## somebody else moves him: standing firm, climbing a giant
 var mace_head: MeshInstance3D
@@ -474,7 +475,7 @@ func tick(dt: float) -> void:
 		if gather.is_empty() and (move.length() > 0.4 or attacking() or dodge_t > 0.0):
 			PolyStance.rise(skel)
 		move = Vector3.ZERO
-	var want: Vector3 = move * SPEED * float(me.speed) * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace()
+	var want: Vector3 = move * SPEED * float(me.speed) * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace() * (bears.pace() if bears else 1.0)
 	if dodge_t > 0.0:
 		dodge_t -= dt
 		want = dodge_dir * (14.0 * maxf(dodge_t, 0.0) / 0.45 + 5.0)
@@ -630,6 +631,8 @@ func _wave_button(dt: float) -> void:
 func jump(move: Vector3) -> void:
 	if dead:
 		return
+	if level.limits and not level.limits.has("jump"):
+		return level.limits.tried("jump")
 	if dodge_t > 0.0 and mover.grounded():
 		# straight out of a dodge: a long, low leap
 		dodge_t = 0.0
@@ -766,7 +769,7 @@ func _show(what: String, v: float) -> void:
 
 func _animate(move: Vector3, dt: float) -> void:
 	var climb := mover.on_climb() or mover.state in ["hoist", "swim", "fly"] or mover.state == "hang" and not (weapon in SliceMoves.SHOOTS and attacking())
-	_hands_free(climb or level.loose.busy() or level.traps.setting() or action == "Fixing_Kneeling") # who kneels to work with his hands lays the club aside
+	_hands_free(climb or bears != null or level.loose.busy() or level.traps.setting() or action == "Fixing_Kneeling") # who kneels to work with his hands lays the club aside
 	if mover.plunging:
 		# hangs with the gada raised, and brings it down as he lands
 		if action == "Gada_Dive":
@@ -795,6 +798,9 @@ func _animate(move: Vector3, dt: float) -> void:
 				if crouching:
 					play_clip("Crouch_Fwd", 0.2, 1.7 * move.length())
 					return
+				if bears:
+					play_clip("Bear_Walk", 0.3, clampf(vel.length() / 0.95, 0.7, 2.1))
+					return
 				var pace: float = SPEED / 3.6 * move.length() * SliceMoves.KIT[weapon].speed
 				if tread and tread.depth > 0.4 and level.loose.held == null:
 					play_clip("Wade", 0.22, clampf(vel.length() / 1.7, 0.7, 1.9))
@@ -813,7 +819,7 @@ func _animate(move: Vector3, dt: float) -> void:
 					if move.length() > 0.6:
 						level.noise(global_position, SliceSenses.STEP)
 			else:
-				play_clip("Crouch_Idle" if crouching or mover.floor_kind in ["limb", "perch"] else _stand(), 0.2)
+				play_clip("Bear" if bears else "Crouch_Idle" if crouching or mover.floor_kind in ["limb", "perch"] else _stand(), 0.2)
 		"air":
 			if move.length() > 0.1:
 				turn_towards(move, dt, 9.0)
@@ -933,7 +939,7 @@ func _tick_tail(dt: float) -> void:
 
 ## Light or heavy. In the air it is a dive; hanging or perched, the sling still works.
 func start_attack(heavy := false) -> void:
-	if not me.fights or level.loose.held or parry.keeps(heavy):
+	if not me.fights or level.loose.held or bears or parry.keeps(heavy):
 		return
 	if finished():
 		_end_attack()
@@ -1369,7 +1375,7 @@ func drop_palm(next := "gada") -> void:
 
 # ------------------------------------------------------------------ what E does
 func _near_things() -> void:
-	if attacking():
+	if attacking() or bears:
 		return
 	if level.loose.held:
 		level.tip = "[s_interact]  Set down" if level.loose.held.d.has("arms") else "[s_attack]  Throw      [s_interact]  Set it down"
@@ -1408,6 +1414,8 @@ func _near_things() -> void:
 
 ## True when E was used up here.
 func _act() -> bool:
+	if bears:
+		return true
 	if attacking() and not hit_done:
 		_finish_wish = 0.45 # once this blow has landed
 		return false
@@ -1817,7 +1825,7 @@ func _tick_takedown(dt: float) -> void:
 
 
 func dodge(dir: Vector3) -> void:
-	if dead:
+	if dead or bears:
 		return
 	if mover.on_climb() or mover.state == "hang":
 		mover.let_go()

@@ -653,7 +653,7 @@ func _free(p: Vector3, r: float) -> bool:
 
 func _tick_held(dt: float) -> void:
 	_after -= dt
-	lv.hero.mover.laden = held != null
+	lv.hero.mover.laden = held != null or lv.hero.bears != null
 	if held == null:
 		return
 	var h := lv.hero
