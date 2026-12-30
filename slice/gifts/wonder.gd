@@ -190,9 +190,9 @@ static func held_bolt(lv: SliceLevel, on: Node3D, at: Variant = Vector3.ZERO) ->
 	n.every(0.055, func() -> void:
 		var p := n.global_position
 		var a := Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized() * 0.34
-		SliceBolt.strike(lv, p + a, p + a.rotated(Vector3.UP, randf_range(1.2, 2.6)) * 1.1, 0.035, 0.14, 1)
+		SliceBolt.strike(lv, p + a, p + a.rotated(Vector3.UP, randf_range(1.2, 2.6)) * 1.1, 0.13, 0.16, 1)
 		if randf() < 0.12: # it seeks the ground
-			SliceBolt.strike(lv, p, _on_land(lv, p + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)), 0.05), 0.045, 0.16, 1)
+			SliceBolt.strike(lv, p, _on_land(lv, p + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)), 0.05), 0.12, 0.18, 1)
 		SliceBits.of(lv).throw("glow", 1, p, {"spread": 180.0, "speed": [0.6, 2.4], "fall": 6.0, "life": [0.2, 0.5], "size": [0.02, 0.045], "long": 1.5, "colours": [BOLT * 1.5]}))
 	return n
 
@@ -202,7 +202,7 @@ static func held_bolt(lv: SliceLevel, on: Node3D, at: Variant = Vector3.ZERO) ->
 static func daybreak(lv: SliceLevel, at: Vector3, r: float) -> void:
 	var s := SliceFlow.new()
 	for i in 14: # rays that open like a flower, lying low over the ground
-		var a := TAU * (i + randf_range(-0.25, 0.25)) / 14.0
+		var a := TAU * (i + randf_range(-0.25, 0.25)) / 22.0
 		var d := Vector3(cos(a), 0, sin(a))
 		var way := PackedVector3Array()
 		var far := r * (1.0 if i % 2 == 0 else 0.68)
@@ -220,7 +220,7 @@ static func daybreak(lv: SliceLevel, at: Vector3, r: float) -> void:
 
 ## Step 3. Light that shows what is real runs outward from `at` over the ground. Call what it uncovers when it arrives: seconds = distance / 9.
 static func truth(lv: SliceLevel, at: Vector3, r: float) -> void:
-	SliceGround.spread(lv, at, r, SUN, r / 9.0, 1.6)
+	SliceGround.spread(lv, at, r, Color(1.5, 1.05, 0.45), r / 9.0, 0.9, 0.10, true)
 	light(lv, at + Vector3(0, 2.0, 0), Color(1.0, 0.8, 0.5), 5.0, r * 1.6, r / 9.0 + 1.2, 0.25)
 	later(lv, 0.15, func() -> void:
 		SliceBits.of(lv).throw("glow", 80, at + Vector3(0, 0.2, 0), {"spread": 25.0, "speed": [0.3, 1.2], "round": r * 0.9, "high": 0.6, "fall": -0.5, "drag": 0.8, "life": [0.9, 2.2], "size": [0.025, 0.055], "delay": r / 9.0, "colours": [SUN * 1.5, Color(1.9, 1.6, 1.0)]}))
@@ -391,10 +391,18 @@ static func warm_air(lv: SliceLevel, at: Vector3, r := 2.5, high := 14.0) -> Sli
 	var n := SliceWonderStay.new()
 	n.begin(lv, at)
 	var s := SliceFlow.new()
-	for i in 9:
-		var y := randf_range(0.0, high * 0.5)
-		s.coil(r * randf_range(0.5, 1.0), y, r * randf_range(0.5, 1.0), minf(high, y + high * randf_range(0.4, 0.6)), randf_range(0.5, 1.0), randf() * TAU, randf_range(0.05, 0.10))
-	n.flows.append(s.lay(n, at, Color(1.1, 0.92, 0.62), 0.0, {"loops": 0.42, "tail": 0.6, "dark": 0.6, "much": 0.5, "torn": 0.8}))
+	for i in 22: # it climbs in long threads side by side, swaying a little, never across one another
+		var a := TAU * (i + randf_range(-0.25, 0.25)) / 22.0
+		var low := randf_range(0.0, 0.35) * high
+		var long := randf_range(0.4, 0.6) * high
+		var out := r * randf_range(0.55, 1.0)
+		var way := PackedVector3Array()
+		for k in 18:
+			var u := k / 17.0
+			var y := low + long * u
+			way.append(Vector3(cos(a + 0.05 * y), 0, sin(a + 0.05 * y)) * (out + 0.03 * y) + Vector3(0.12 * sin(y * 1.1 + a), y, 0.12 * cos(y * 0.9 + a)))
+		s.line(way, randf_range(0.018, 0.034), randf())
+	n.flows.append(s.lay(n, at, Color(1.1, 0.92, 0.62), 0.0, {"loops": 0.6, "tail": 0.7, "dark": 0.6, "much": 0.6, "torn": 0.5}))
 	n.every(0.16, func() -> void:
 		SliceBits.of(lv).throw("leaf", 1, n.global_position, {"dir": Vector3.UP, "spread": 8.0, "speed": [3.5, 6.0], "round": r, "fall": -1.2, "drag": 0.5, "life": [1.4, 2.6], "size": [0.09, 0.17], "spin": 1.0, "colours": LEAVES}))
 	return n

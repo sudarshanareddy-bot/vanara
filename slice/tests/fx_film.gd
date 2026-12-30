@@ -1,5 +1,5 @@
 extends RefCounted
-## Films effects on a small yard and lays the pictures on one sheet: part=fx level=test_fx one=vayu,indra [step=3] [night] [every=2] [many=12] [from=0] [near] [out=/tmp/fx]
+## Films effects on a small yard and lays the pictures on one sheet: part=fx level=test_fx one=vayu,indra [step=3] [night] [every=2] [many=12] [from=0] [near|low|mace] [out=/tmp/fx]
 ## Run it with a screen and --fixed-fps 24. A name is a function _do_<name> here. The camera is the game's own; "near" goes to a third of the way.
 
 var t: Node
@@ -38,7 +38,10 @@ func run(test: Node, level: SliceLevel) -> void:
 	var every := int(arg("every", "2"))
 	for one in arg("one", "vayu").split(","):
 		await clear(Vector2(0, 14))
-		await call("_do_" + one)
+		if one.get_slice("_", 0) in ["come", "grow", "home"]:
+			_gift(one.get_slice("_", 0), one.get_slice("_", 1))
+		else:
+			await call("_do_" + one)
 		var eye := Camera3D.new()
 		eye.fov = lv.cam.fov
 		eye.attributes = lv.cam.attributes
@@ -47,6 +50,13 @@ func run(test: Node, level: SliceLevel) -> void:
 		eye.global_transform = lv.cam.global_transform
 		if "near" in words:
 			eye.global_position = lv.cam.global_position.lerp(h.position + Vector3(0, 1.2, 0), 0.5)
+		if "low" in words: # as a scene sees it: before him, at the height of his chest
+			var f := Vector3(sin(h.facing), 0, cos(h.facing))
+			eye.fov = 45.0
+			eye.look_at_from_position(h.position + f.rotated(Vector3.UP, 0.5) * 4.2 + Vector3(0, 1.7, 0), h.position + f * 0.5 + Vector3(0, 1.25, 0))
+		if "mace" in words:
+			eye.fov = 30.0
+			eye.look_at_from_position(h.arsenal.hot_end() + Vector3(0.9, 0.4, 0.9), h.arsenal.hot_end())
 		eye.make_current()
 		await t._frames(int(arg("from", "0")))
 		var sheet: Image = null
@@ -229,3 +239,22 @@ func _do_twin() -> void:
 func _do_same() -> void:
 	foe("grunt", 4, 17)
 	SliceWonder.same_moment(lv, h.position, lv.ground([4, 17]))
+
+
+# ------------------------------------------------------------------ a gift comes, grows, goes home: one=come_vayu, home_agni, grow_indra
+func _gift(what: String, id: String) -> void:
+	h.facing = PI * 0.15
+	var hand := h.position + Vector3(0.7, 1.1, 0.7)
+	match what:
+		"come":
+			SliceGiftLight.come(lv, id, hand, 4.0)
+		"grow":
+			SliceGiftLight.grow(lv, id)
+		"home":
+			SliceGiftLight.home(lv, id, h.arsenal.hot_end(), h.position + Vector3(4, 0.6, 3) if id in ["agni", "ocean"] else Vector3.INF)
+
+
+func _do_lines() -> void:
+	SliceMaceLines.of(h).light("all", 1.0, 0.1)
+	for id in SliceGiftLight.ORDER:
+		SliceMaceLines.of(h).cut(id)

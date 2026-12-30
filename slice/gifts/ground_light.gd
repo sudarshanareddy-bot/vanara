@@ -11,6 +11,7 @@ uniform vec3 tint = vec3(1.4, 0.8, 0.25);
 uniform float r = 6.0;
 uniform float front = 0.0; // 0 to 1
 uniform float gone = 0.0;
+uniform bool fine = false; // a thin bright line, and a glow that follows it
 uniform float body = 0.2;  // how much of it stays behind the front
 void fragment() {
 	float d = length(UV);
@@ -20,6 +21,12 @@ void fragment() {
 	float line = smoothstep(0.0, 0.10, in_by) * smoothstep(1.1, 0.12, in_by);
 	float veins = 1.0 - smoothstep(0.02, 0.10, abs(a - b)); // it lies in fine threads
 	float inside = smoothstep(0.0, 0.3, in_by);
+	if (fine) {
+		in_by = r * front - d + (a - 0.5) * 0.7;
+		line = max(smoothstep(0.0, 0.05, in_by) * smoothstep(0.20, 0.08, in_by), smoothstep(-0.05, 0.05, in_by) * smoothstep(1.5, 0.0, in_by) * 0.30);
+		veins = 0.0;
+		inside = smoothstep(0.0, 0.3, in_by) * smoothstep(4.0, 0.5, in_by);
+	}
 	float hot = line * smoothstep(1.0, 0.75, front) + veins * inside * body * 2.0;
 	ALBEDO = mix(tint * 0.6, tint, clamp(hot, 0.0, 1.0));
 	ALPHA = clamp(hot * 0.85 + inside * body * 0.7, 0.0, 0.9) * (1.0 - gone) * smoothstep(r, r * 0.86, d);
@@ -38,13 +45,14 @@ static func paint() -> ShaderMaterial:
 
 
 ## runs: seconds until it is r metres wide. stays: seconds until it has sunk away after that.
-static func spread(lv: SliceLevel, at: Vector3, r: float, tint: Color, runs := 0.6, stays := 1.0, body := 0.2) -> MeshInstance3D:
+static func spread(lv: SliceLevel, at: Vector3, r: float, tint: Color, runs := 0.6, stays := 1.0, body := 0.2, fine := false) -> MeshInstance3D:
 	var m := paint()
 	m.render_priority = -1
 	m.set_shader_parameter("noise", SliceArena._smoke())
 	m.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 	m.set_shader_parameter("r", r)
 	m.set_shader_parameter("body", body)
+	m.set_shader_parameter("fine", fine)
 	var n := SliceGlory.put(lv, SliceDownpour._drape(lv, at, r), m)
 	n.global_position = Vector3(at.x, 0, at.z)
 	var tw := n.create_tween()
