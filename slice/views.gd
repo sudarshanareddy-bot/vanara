@@ -7,11 +7,16 @@ extends Node
 ##  "look", "shows": metres across the picture (0: all of the area), "tilt": degrees down, "high": metres above the
 ##  ground of the middle of the picture, "secs": how long the change takes, "line": he keeps to one line, "follow", "cut"}
 
+## The look "stage" is the one for 2D stretches: close, he and his enemies on one line, no way in or out but its two ends,
+## nothing grows between it and the camera, and the picture goes along inside it ("tall": how high he may get in it).
+
 const FOV := 30.0
 const WIDE := 0.9527 ## metres across the picture for each metre of distance, at FOV and 16 : 9
-const FIRST := {"at": [0, 0], "half": [15.0, 5.0], "yaw": 45.0, "look": "side", "shows": 0.0, "tilt": 8.0, "high": 5.0, "secs": 1.2, "line": true, "follow": false, "cut": true, "when": []} ## when: facts (story.gd) that must hold
+const FIRST := {"at": [0, 0], "half": [15.0, 5.0], "yaw": 45.0, "look": "side", "shows": 0.0, "tilt": 8.0, "high": 5.0, "secs": 1.2, "line": true, "follow": false, "cut": true, "when": [], "climb": false} ## when: facts (story.gd) that must hold
 const LOOKS := {
 	"side": {"says": "From the side, 2D", "tilt": 8.0, "high": 5.0, "line": true, "follow": false, "cut": true, "shows": 0.0},
+	"stage": {"says": "From the side, close, like a stage", "tilt": 9.0, "high": 2.6, "line": true, "follow": true, "cut": false, "shows": 20.0, "tall": 8.0, "ends": 3.0},
+	"wall": {"says": "Square to a wall, up it with him", "tilt": 10.0, "high": 2.0, "line": false, "follow": true, "cut": false, "shows": 18.0, "climb": true},
 	"above": {"says": "From above, like a map", "tilt": 76.0, "high": 0.0, "line": false, "follow": false, "cut": true, "shows": 0.0},
 	"behind": {"says": "Low behind him", "tilt": 18.0, "high": 2.0, "line": false, "follow": true, "cut": false, "shows": 16.0},
 }
@@ -30,6 +35,7 @@ var list: Array = []
 var now := {} ## the area he is in
 var turn := 0.0 ## how far the keys are turned from the usual picture, in radians
 var _k := 0.0
+var _by_hand := false ## he was put here (a lamp, a save), not walked in
 var _shown := {} ## the area whose picture is on the screen, also while it fades
 var _orb := [] ## the picture as it flies: what it looks at, yaw, pitch, how far away
 var _fresh := 9.0 ## seconds since the last change
@@ -42,7 +48,25 @@ var _pressed := Vector2.ZERO
 
 func setup(level: SliceLevel) -> void:
 	lv = level
-	list = lv.plan.d.views.map(func(v): return SlicePlan.filled(v, FIRST))
+	list = all_of(lv.plan)
+
+
+## The areas of a level, with what each leaves out. A stage gets the numbers of its kind.
+static func all_of(plan: SlicePlan) -> Array:
+	return plan.d.views.map(func(v): return SlicePlan.filled(SlicePlan.filled(v, LOOKS[v.look]) if v.get("look", "") in ["stage", "wall"] else v, FIRST))
+
+
+## Does this place lie between a stage and its camera? Nothing tall grows there.
+static func before_stage(plan: SlicePlan, x: float, z: float) -> bool:
+	for v: Dictionary in plan.d.views:
+		if v.get("look", "") == "stage":
+			var a := deg_to_rad(float(v.yaw))
+			var way := Vector2(sin(a), cos(a))
+			var off := Vector2(x - v.at[0], z - v.at[1])
+			var deep := off.dot(way)
+			if deep < float(v.half[1]) and deep > -26.0 and absf(off.dot(way.orthogonal())) < float(v.half[0]) + 8.0:
+				return true
+	return false
 
 
 static func ahead_of(v: Dictionary) -> Vector3:
@@ -96,6 +120,8 @@ func _pick() -> Dictionary:
 	for v in list:
 		if not v.when.is_empty() and not lv.story.holds(v.when):
 			continue
+		if v.look == "stage" and not _by_hand and now.is_empty() and float(v.half[0]) - absf((p - Vector3(v.at[0], 0, v.at[1])).dot(right_of(v))) > float(v.ends) + DEEP:
+			continue # one comes onto a stage from its left or its right end, never through the picture
 		if not now.is_empty(): # out of one and into the one beside it: straight over, not by way of the usual picture
 			if inside(v, p, EDGE):
 				return v
@@ -110,6 +136,28 @@ static func _within(v: Dictionary, p: Vector3, by: float) -> bool:
 	var a := float(v.half[0])
 	var b := float(v.half[1])
 	return absf(off.dot(right_of(v))) < a - minf(by, a * 0.35) and absf(off.dot(ahead_of(v))) < b - minf(by, b * 0.35)
+
+
+## No free climbing in a camera area, but where it says "climb": true.
+func ties() -> bool:
+	return not now.is_empty() and not now.climb
+
+
+## A stage is as deep as one line: he and whoever fights him there stand on it, so that what looks as if it met does meet.
+func hold(dt: float) -> void:
+	if now.is_empty() or now.look != "stage" or lv.hero.mounted:
+		return
+	var way := ahead_of(now)
+	var mid := Vector3(now.at[0], 0, now.at[1])
+	var h := lv.hero
+	var off := (h.mover.pos - mid).dot(way)
+	var by := off * (1.0 - exp(-dt * 9.0)) if absf(off) > 0.02 else off
+	h.mover.pos -= way * by
+	h.mover.vel -= way * h.mover.vel.dot(way)
+	h.position -= way * by
+	for d in lv.demons + lv.allies.bodies():
+		if is_instance_valid(d) and not d.dead and inside(now, d.position, 1.0):
+			d.position -= way * (d.position - mid).dot(way) * (1.0 - exp(-dt * 6.0))
 
 
 ## The keys change their meaning when he lets go of them or pushes another way, never under his thumb.
@@ -130,9 +178,15 @@ static func picture(level: SliceLevel, v: Dictionary, on := Vector3.INF) -> Dict
 	var shows: float = v.shows if v.shows > 0.0 else maxf(v.half[0], (v.half[1] + ROOM) * sin(a) * 16.0 / 9.0) * 2.0 # all of it, from side to side and from top to bottom
 	var far := shows / WIDE
 	var mid := level.ground(v.at) if not v.follow or on == Vector3.INF else on
+	if v.look == "stage" and on != Vector3.INF: # he moves in a quiet picture; it goes along when he nears its side and stops at the stage's ends
+		var floor_ := level.ground(v.at)
+		var room := maxf(float(v.half[0]) - shows * 0.5 + 2.0, 0.0)
+		var side := right_of(v)
+		mid = floor_ + side * clampf((on - floor_).dot(side), -room, room)
+		mid.y = floor_.y + clampf(on.y - floor_.y, 0.0, maxf(float(v.tall) - shows * 0.28, 0.0))
 	mid.y += v.high
 	var way := ahead_of(v)
-	if v.follow and v.line and on != Vector3.INF: # it runs along the line with him, and does not sway
+	if v.follow and v.line and v.look != "stage" and on != Vector3.INF: # it runs along the line with him, and does not sway
 		mid -= way * (on - Vector3(v.at[0], 0, v.at[1])).dot(way)
 	var eye := mid - way * cos(a) * far + Vector3(0, sin(a) * far, 0)
 	var near := maxf(0.5, far - float(v.half[1]) * cos(a) - ROOF * sin(a) - 0.5) if v.cut else 0.5
@@ -276,7 +330,9 @@ func snap() -> void:
 		lv.cam.fov = 40.0
 	if list.is_empty():
 		return
+	_by_hand = true
 	now = _pick()
+	_by_hand = false
 	if not now.is_empty():
 		_k = 0.999
 		_shown = now

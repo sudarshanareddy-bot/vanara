@@ -65,8 +65,9 @@ const FIRST := {
 	"bed": {"to": [], "wide": 3.0, "stay": -1.0, "pace": 6.0, "thirsty": false}, ## pace: metres a second the water runs
 	"root": {"to": [], "high": 4.0, "stay": -1.0},
 	"smoke": {"wide": 6.0, "deep": 3.0, "stay": 25.0},
-	"gate": {"wide": 4.0, "stay": 0.0},
-	"door": {"wide": 3.0, "stay": 0.0},
+	"gate": {"wide": 4.0, "stay": 0.0, "tall": 2.8, "when": []}, ## tall: from 6 on he cannot leap over it. when: facts that open it ("camp:bones")
+	"door": {"wide": 3.0, "stay": 0.0, "tall": 2.8, "when": []},
+	"lift": {"wide": 4.0, "deep": 4.0, "high": 8.0, "secs": 5.0, "stay": 0.0, "when": []}, ## a pillar that rises "high" metres with whoever stands on it. Nothing opens it: his weight does
 	"block": {"wide": 4.0, "deep": 4.0, "high": 1.0, "up": 0.0, "roof": false},
 	"boat": {"to": []},
 	"chest": {"holds": {"hardwood": 2, "rope": 2, "iron": 1}},
@@ -77,8 +78,8 @@ const FIRST := {
 	"cave": {"wide": 13.5, "high": 9.5, "door": 6.0, "tall": 5.0, "walls": true},
 }
 const ALL := {"id": "", "kind": "", "at": [0, 0], "yaw": 180.0, "opens": [], "needs": "all"}
-const SIGNS := ["plate", "lever", "sunstone", "pillar", "mill", "fire", "spring", "basin", "bed", "bay", "beast"] ## these can open others
-const OPENED := ["gate", "door", "fire", "spring", "chest", "basin", "bed", "root"] ## these can be opened by others
+const SIGNS := ["plate", "lever", "sunstone", "pillar", "mill", "fire", "spring", "basin", "bed", "bay", "beast", "lift"] ## these can open others
+const OPENED := ["gate", "door", "fire", "spring", "chest", "basin", "bed", "root", "lift"] ## these can be opened by others
 const PILLAR_R := 2.8 ## so near lightning must strike a bronze pillar
 
 
@@ -164,7 +165,7 @@ func missing(id: String) -> Array:
 
 ## Does something open this? Then nobody else can.
 func bound(p: Dictionary) -> bool:
-	return _from.has(p.id)
+	return _from.has(p.id) or not p.d.get("when", []).is_empty()
 
 
 func _solid_box(p: Dictionary, half: Vector2, y0: float, y1: float, off := Vector3.ZERO) -> Object:
@@ -526,15 +527,15 @@ func _make_gate(p: Dictionary, frame: Node3D, d: Dictionary) -> void:
 	var gate := _posts(p, frame, d)
 	var wide: float = d.wide
 	for i in int(wide / 0.42) + 1:
-		_part(gate, _box(0.16, 2.8, 0.16), _solid(WOOD), Vector3(-wide * 0.5 + 0.1 + i * 0.42, 1.4, 0))
-	for y in [0.6, 2.1]:
+		_part(gate, _box(0.16, d.tall, 0.16), _solid(WOOD), Vector3(-wide * 0.5 + 0.1 + i * 0.42, d.tall * 0.5, 0))
+	for y in [0.6, d.tall - 0.7] if d.tall < 4.0 else [0.6, d.tall * 0.5, d.tall - 0.7]:
 		_part(gate, _box(wide, 0.18, 0.24), _solid(BRONZE.darkened(0.2), 0.7, 0.4), Vector3(0, y, 0))
 
 
 ## The same of one great stone.
 func _make_door(p: Dictionary, frame: Node3D, d: Dictionary) -> void:
 	var gate := _posts(p, frame, d)
-	_part(gate, _box(d.wide, 2.9, 0.42), _solid(ROCK.darkened(0.12)), Vector3(0, 1.45, 0))
+	_part(gate, _box(d.wide, d.tall + 0.1, 0.42), _solid(ROCK.darkened(0.12)), Vector3(0, d.tall * 0.5 + 0.05, 0))
 	for s in [-1.0, 1.0]:
 		_part(gate, _rod(0.5, 0.06, 0.5, 20), _solid(BRONZE.darkened(0.15), 0.7, 0.4), Vector3(0, 1.6, s * 0.22), Vector3(PI / 2, 0, 0))
 
@@ -542,15 +543,92 @@ func _make_door(p: Dictionary, frame: Node3D, d: Dictionary) -> void:
 func _posts(p: Dictionary, frame: Node3D, d: Dictionary) -> Node3D:
 	for s in [-1.0, 1.0]:
 		var x: float = s * (d.wide * 0.5 + 0.35)
-		_part(frame, _box(0.7, 3.6, 0.8), _solid(ROCK), Vector3(x, 1.6, 0))
-		_part(frame, _box(0.9, 0.25, 1.0), _solid(BRONZE, 0.7, 0.4), Vector3(x, 3.45, 0))
-		_solid_box(p, Vector2(0.35, 0.4), -1.0, 3.4, Vector3(x, 0, 0))
+		_part(frame, _box(0.7, d.tall + 0.8, 0.8), _solid(ROCK), Vector3(x, d.tall * 0.5 + 0.2, 0))
+		_part(frame, _box(0.9, 0.25, 1.0), _solid(BRONZE, 0.7, 0.4), Vector3(x, d.tall + 0.65, 0))
+		_solid_box(p, Vector2(0.35, 0.4), -1.0, d.tall + 0.6, Vector3(x, 0, 0))
 	var gate := Node3D.new()
 	frame.add_child(gate)
 	p.gate = gate
 	p.up = 0.0
-	p.box = _solid_box(p, Vector2(d.wide * 0.5, 0.25), -1.0, 2.8)
+	p.box = _solid_box(p, Vector2(d.wide * 0.5, 0.25), -1.0, d.tall)
 	return gate
+
+
+## A tall gate that is shut gives no hold: who could climb it would never need to open it.
+func smooth(at: Vector3) -> bool:
+	for p in list:
+		if p.kind in ["gate", "door"] and p.d.tall >= 4.0 and p.up < 0.6 and at.distance_to(Vector3(p.at.x, at.y, p.at.z)) < p.d.wide * 0.5 + 5.5:
+			return true
+	return false
+
+
+## No tree so near a tall gate that he could leap over it from its crown.
+static func no_trees(plan: SlicePlan, x: float, z: float) -> bool:
+	return plan.d.pieces.any(func(q): return q.get("tall", 0.0) >= 4.0 and Vector2(x - q.at[0], z - q.at[1]).length() < q.get("wide", 4.0) * 0.5 + 12.0)
+
+
+## A square pillar that comes out of the earth and carries whoever stands on it.
+func _make_lift(p: Dictionary, n: Node3D, d: Dictionary) -> void:
+	var up := Node3D.new()
+	n.add_child(up)
+	p.node = up
+	p.up = 0.0
+	p.top = p.at.y + 0.3
+	_part(up, _box(d.wide, d.high + 1.0, d.deep), _solid(ROCK), Vector3(0, 0.3 - (d.high + 1.0) * 0.5, 0))
+	_part(up, _box(d.wide + 0.3, 0.3, d.deep + 0.3), _solid(BRONZE, 0.7, 0.4), Vector3(0, 0.12, 0))
+	p.box = _solid_box(p, Vector2(d.wide, d.deep) * 0.5, -1.0, 0.3)
+
+
+func _tick_lift(p: Dictionary, dt: float) -> void:
+	var on := [lv.hero] + lv.allies.bodies() + lv.demons
+	on = on.filter(func(a): return is_instance_valid(a) and absf(a.position.y - p.top) < 0.35 and absf(p.box.local(a.position).x) < p.d.wide * 0.5 and absf(p.box.local(a.position).y) < p.d.deep * 0.5)
+	_hold(p, p.asked if bound(p) else lv.hero in on and lv.hero.mover.state == "ground", dt)
+	var want := 1.0 if p.on else 0.0
+	if p.up != want and (p.up == 0.0 or p.up == 1.0):
+		lv.audio.play_at("slam", p.at, -4.0, 0.6)
+	p.up = move_toward(p.up, want, dt / maxf(p.d.secs, 0.5))
+	var top: float = p.at.y + 0.3 + p.d.high * smoothstep(0.0, 1.0, p.up)
+	for a in on: # they go up and down with it, and leap off it as from any ground
+		if a == lv.hero:
+			if a.mover.state != "ground":
+				continue
+			a.mover.pos.y = top
+		a.position.y = top
+	p.top = top
+	p.box.y1 = top
+	p.node.position.y = top - p.at.y - 0.3
+
+
+## What a save keeps of every piece that has a name: a lever stays pulled, a mirror turned, a gate open.
+const KEPT := ["held", "pulled", "yaw", "lid", "clean", "back", "goes", "full", "cap", "grown", "up", "lit", "charge", "empty"]
+
+
+func memory() -> Dictionary:
+	var out := {}
+	for p in list:
+		if p.id != "":
+			var m := {"burns": p.get("burns", false)}
+			for k in KEPT:
+				if p.has(k) and (p[k] is bool or p[k] is float or p[k] is int):
+					m[k] = clampf(p[k], -1e9, 1e9) if p[k] is float else p[k] # a file cannot hold "for ever"
+			out[p.id] = m
+	return out
+
+
+func recall(m: Dictionary) -> void:
+	for id in m:
+		var p := of(id)
+		if p.is_empty() or not m[id] is Dictionary:
+			continue
+		for k in KEPT:
+			if m[id].has(k) and p.has(k):
+				p[k] = m[id][k]
+		if p.kind == "fire" and m[id].get("burns", false) != p.burns:
+			if p.burns:
+				p.burns = false
+				p.flame.queue_free()
+			else:
+				_kindle(p, true)
 
 
 ## A block of cut stone to stand on, on the ground or hanging above it.
@@ -846,7 +924,7 @@ func _process(dt: float) -> void:
 		lv.weather.hold = ["dark", "clear", 1.4] if dark else ["cave", "clear", 1.4] if under else []
 	for p in list: # first who has done his part, then what that opens
 		if p.kind in OPENED and bound(p):
-			p.asked = asked(p.id, p.d.needs)
+			p.asked = (not _from.has(p.id) or asked(p.id, p.d.needs)) and lv.story.holds(p.d.get("when", []))
 	for p in list:
 		if has_method("_tick_" + p.kind):
 			call("_tick_" + p.kind, p, dt)
@@ -1100,8 +1178,8 @@ func _tick_gate(p: Dictionary, dt: float) -> void:
 	if p.on and not was:
 		lv.audio.play_at("slam", p.at, -4.0, 0.6)
 	p.up = move_toward(p.up, 1.0 if p.on else 0.0, dt * (0.7 if p.on else 0.25))
-	p.gate.position.y = -3.0 * p.up
-	p.box.y1 = p.at.y + 2.8 - 3.0 * p.up
+	p.gate.position.y = -(p.d.tall + 0.2) * p.up
+	p.box.y1 = p.at.y + p.d.tall - (p.d.tall + 0.2) * p.up
 
 
 func _tick_door(p: Dictionary, dt: float) -> void:
