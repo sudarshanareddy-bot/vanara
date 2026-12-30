@@ -14,7 +14,7 @@ OFF = ["camp:boss"]
 # the hunt: a round under the crowns, and trees over every place where the runner stops for breath
 HUNT = [["k_mango", 6, 11, 8.5], ["k_peepal", 1.5, 21, 9], ["k_mango", 17, 24, 9], ["k_mango", 18, 32, 9], ["k_banyan", 26, 25, 9.5], ["k_mango", 28, 35, 9], ["k_peepal", 39.5, 36, 9.5],
         ["k_mango", 36, 44, 9], ["k_mango", 27, 46, 9], ["k_mango", 21, 39, 8.5], ["k_peepal", 17, 48, 9], ["k_mango", 9, 44, 9], ["k_mango", 8, 35, 8.5], ["k_banyan", 4, 28, 9]]
-ROUND = [[9, 21], [14.5, 28.5], [25, 31], [36.5, 39.5], [24.5, 42.5], [12.5, 41], [4.5, 33]]
+ROUND = [[9, 21], [15.5, 30.2], [25, 31], [36.2, 41.2], [26.2, 44], [10.6, 42], [4.5, 33]]
 OUT = [["k_banyan", 60.5, 99.5, 17], ["k_peepal", 51, 96, 8.5]] # out of the gorge again, for whoever fell off the bones
 trees = []
 fell = [["k_mango", 27, 56, 8.5], ["k_peepal", 35, 53, 10], ["k_mango", 43, 58, 8.5], ["k_mango", 30, 66, 8], ["k_peepal", 39, 68, 10], ["k_mango", 24, 63, 8]]
@@ -101,8 +101,8 @@ d = {
         {"type": "chase", "id": "torch", "title": "One of Those Who Burned the Grove", "goal": "Catch him from the trees", "area": [20, 32, 20], "after": "ambush", "main": True, "kind": "scout", "at": [10, 19],
             "path": ROUND, "rests": [1, 3, 4, 5], "rest": 7.0, "pace": 4.7, "blows": 4, "says": ""},
         {"type": "fight", "id": "cutters", "title": "The Woodcutters", "goal": "Drive the woodcutters out", "area": [35, 61, 15], "after": "torch", "main": True, "guards": [
-            {"kind": "warrior", "at": [28.5, 52.5], "looks": [0, 90]}, {"kind": "scout", "at": [39.5, 54.5], "looks": [90, 180]}, {"kind": "warrior", "at": [35, 60], "lookout": True},
-            {"kind": "brute", "at": [31, 62], "strolls": False}, {"kind": "warrior", "at": [27, 66], "looks": [270, 200]}, {"kind": "brute", "at": [41, 63.5], "strolls": False}, {"kind": "scout", "at": [35.5, 70]}]},
+            {"kind": "warrior", "at": [28.3, 54.4], "looks": [0, 90]}, {"kind": "scout", "at": [39.5, 54.5], "looks": [90, 180]}, {"kind": "warrior", "at": [35, 60], "lookout": True},
+            {"kind": "brute", "at": [30.6, 64.3], "strolls": False}, {"kind": "warrior", "at": [27, 66], "looks": [270, 200]}, {"kind": "brute", "at": [41, 63.5], "strolls": False}, {"kind": "scout", "at": [37.8, 66]}]},
         {"type": "fight", "id": "axe_men", "title": "The Axe Men", "goal": "Fight off the axe men", "area": [38, 64, 24], "after": "cutters", "late": True, "awake": True, "main": True, "guards": [
             {"kind": "brute", "at": [49, 86]}, {"kind": "warrior", "at": [51, 88]}, {"kind": "archer", "at": [53, 90]}, {"kind": "warrior", "at": [48.5, 88.5]}, {"kind": "brute", "at": [52, 91]}]},
         {"type": "reach", "id": "crossing", "title": "The Bones", "goal": "Cross the gorge before the bones break", "area": [73, 117, 5], "after": "axe_men", "main": True, "guards": [

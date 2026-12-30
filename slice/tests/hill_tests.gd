@@ -1,7 +1,7 @@
 class_name HillTests
 extends RefCounted
 ## part=hill level=rw_forbidden_hill: the burning pass, the gate tower, the altar and the Tree-Feller, as a player meets
-## them. EXTRA=only=gorge|fire|tower|altar|feller takes one of them.
+## them. EXTRA=only=under|gorge|fire|tower|altar|feller takes one of them.
 
 var t
 var lv: SliceLevel
@@ -15,7 +15,7 @@ static func run(tests, level: SliceLevel) -> void:
 	me.h = level.hero
 	me.h.max_hp = 9999.0
 	me.h.hp = 9999.0
-	var only := "gorge fire tower altar feller"
+	var only := "under gorge fire tower altar feller"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("only="):
 			only = a.substr(5)
@@ -23,7 +23,7 @@ static func run(tests, level: SliceLevel) -> void:
 		if d.group != "pass" or not "fire" in only:
 			d.queue_free()
 			level.demons.erase(d)
-	for q in ["gorge", "fire", "tower", "altar", "feller"]:
+	for q in ["under", "gorge", "fire", "tower", "altar", "feller"]:
 		if q in only:
 			await me.call("_" + q)
 
@@ -50,6 +50,31 @@ func _until(secs: float, ok: Callable) -> bool:
 			return true
 		await t._frames(1)
 	return ok.call()
+
+
+# ------------------------------------------------------------------ takedowns from above
+## Each place where the runner gets his breath back, and each guard of the camp but the lookout, lies right under a tree he can sit in.
+func _under() -> void:
+	var spots := {}
+	for q in lv.plan.d.tasks:
+		if q.id == "torch":
+			for i in q.rests:
+				spots["rest %d" % i] = q.path[i]
+		elif q.id == "cutters":
+			for i in q.guards.size():
+				if not q.guards[i].get("lookout", false): # he stands in the open: the one who has to be fought
+					spots["%s %d" % [q.guards[i].kind, i]] = q.guards[i].at
+	for k in spots:
+		var p: Vector3 = lv.ground([spots[k][0], spots[k][1]])
+		var best: SliceWorld.Perch = null
+		var spare := -INF
+		for q: SliceWorld.Perch in lv.world.near_perches(p, 14.0):
+			var flat := Vector2(q.top.x - p.x, q.top.z - p.z).length()
+			var left: float = minf(clampf(q.wide, h.UNDER.x, h.UNDER.y), 1.6 + q.top.y - p.y) - flat
+			if left > spare and q.top.y - p.y > 1.8:
+				spare = left
+				best = q
+		t._check(spare > 0.4, "%s at %s stands under a tree (%.1f m to spare; crown over %.1f, %.1f, %.1f m up)" % [k, spots[k], spare, best.top.x if best else 0.0, best.top.z if best else 0.0, best.top.y - p.y if best else 0.0])
 
 
 # ------------------------------------------------------------------ the bones
