@@ -10,17 +10,21 @@ extends RefCounted
 ## not name goes straight from the one before to the one after. Metres and degrees, for a
 ## man of 1.8 m who looks along +Z; his left is +X.
 ##   hip  [x, y, z]      the hips, from where they are when he stands straight
-##   hr   [turn, lean, tilt]   turn: + to his left; lean: + forward; tilt: + to his right side down
+##   hr   [turn, lean, tilt]   turn: + to his left; lean: + forward; tilt: + to his left (his head goes to +X)
 ##   cr   [turn, bend, tilt]   the chest, from the hips
-##   look [turn, down]   where the face points (it does not follow the chest)
+##   look [turn, down, tilt]   where the face points (it does not follow the chest); tilt: + to his left shoulder
 ##   rh   [x, y, z]      right fist, from the middle of the shoulders, turning with the chest
 ##   rw   [x, y, z]      where the weapon points, likewise
 ##        a fourth number of 1: not turning with the chest (to keep a point on its mark);
 ##        of 2 (rh only): from where his shoulders are when he stands, whatever he does (a staff on the ground)
 ##   lh   [x, y, z]      left fist, likewise
+##        a fourth number: as rh. Both hands: 3 is like 2, but the height counts from the ground
+##   lw   [x, y, z, 0..1, 0..1]   the left fist holds a shaft of its own (a walking stick): where it points,
+##        whether it turns with the chest (as rw), and how much it holds
 ##   on   [0..1, m]      the left hand holds the shaft, so many metres from the right one
 ##   re, le              which way the elbows point
-##   rf, lf  [x, z, turn, up, heel]   a foot: where it stands, how high it is lifted, heel up (degrees)
+##   rf, lf  [x, z, turn, up, heel]   a foot: where it stands, how high it is lifted, heel up (degrees; past 90 he kneels on the back of his foot)
+##   rt, lt  [0..1]      the foot does not stand but hangs from its shin; then x, z and up are the place of the ankle (sitting, lying)
 ##   op   [right, left]  0 the fist is closed, 1 the hand hangs open
 ##   rk, lk              which way the knees point
 ## For people's own manners (slice/anim/manners.gd), whose hands are mostly empty:
@@ -29,12 +33,12 @@ extends RefCounted
 ##        looks, and how much of that it does; turning with the chest
 
 const REST := {
-	"hip": [0.0, -0.05, 0.0], "hr": [0.0, 4.0, 0.0], "cr": [0.0, 6.0, 0.0], "look": [0.0, 4.0],
-	"rh": [-0.30, -0.34, 0.24, 0.0], "rw": [-0.15, 0.55, 0.80, 0.0], "lh": [0.32, -0.36, 0.20], "on": [0.0, 0.3],
+	"hip": [0.0, -0.05, 0.0], "hr": [0.0, 4.0, 0.0], "cr": [0.0, 6.0, 0.0], "look": [0.0, 4.0, 0.0],
+	"rh": [-0.30, -0.34, 0.24, 0.0], "rw": [-0.15, 0.55, 0.80, 0.0], "lh": [0.32, -0.36, 0.20, 0.0], "lw": [0.0, 1.0, 0.0, 1.0, 0.0], "on": [0.0, 0.3],
 	"re": [-0.7, -0.6, -0.5], "le": [0.7, -0.6, -0.5],
 	"op": [0.0, 0.0],
 	"free": [0.0], "ra": [0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0], "la": [0.0, 0.0, 1.0, -1.0, 0.0, 0.0, 0.0],
-	"rf": [-0.17, -0.12, -28.0, 0.0, 0.0], "lf": [0.15, 0.16, 12.0, 0.0, 0.0], "rk": [-0.35, 0.0, 1.0], "lk": [0.25, 0.0, 1.0],
+	"rf": [-0.17, -0.12, -28.0, 0.0, 0.0], "lf": [0.15, 0.16, 12.0, 0.0, 0.0], "rk": [-0.35, 0.0, 1.0], "lk": [0.25, 0.0, 1.0], "rt": [0.0], "lt": [0.0],
 }
 const FPS := 60.0
 
@@ -43,6 +47,8 @@ var life := {} ## what never stops in a living body: {"breath": seconds of one, 
 var _mid := Vector3(0, 1.441, -0.03) ## between the shoulders
 var _ball := Vector3(0, 0.015, 0.13) ## the ball of the foot, from the place a foot is given
 var _ankle := Vector3(0, 0.089, -0.15) ## and the ankle, from the ball
+
+var trunk := {} ## the shape of his chest and belly (slice/anim/trunk.gd): then no empty hand goes into it
 
 var sk: Skeleton3D
 var prefix := ""
@@ -98,7 +104,7 @@ func _live(v: Dictionary, t: float) -> void:
 	v.hip[1] += b * 0.003 * deep
 	for h in ["rh", "lh"]: # the shoulders rise, the hands a little later
 		var late := sin(TAU * t / float(life.get("breath", 3.6)) - 0.7)
-		if h == "rh" and v.rh[3] > 1.0:
+		if v[h][3] > 1.0:
 			continue
 		v[h][1] += late * 0.007 * deep
 		v[h][0] += late * 0.005 * deep * (1.0 if h == "lh" else -1.0)
@@ -165,10 +171,35 @@ static func _channels(moments: Array, loop := 0.0) -> Dictionary:
 	return out
 
 
+## A hand that is counted from the shoulders in one moment and from the ground in another would swing wide between the two:
+## then all its moments are counted from the ground.
+func _same_ground(moments: Array, loop: float) -> Array:
+	var out := moments
+	for c in ["rh", "lh"]:
+		var ground := moments.filter(func(m): return m[1].has(c) and m[1][c].size() > 3 and m[1][c][3] > 2.5).size()
+		if ground == 0 or ground == moments.filter(func(m): return m[1].has(c)).size():
+			continue
+		var ch := _channels(moments, loop)
+		if out == moments:
+			out = moments.duplicate(true)
+		for m in out:
+			var h: Array = m[1].get(c, [])
+			if h.is_empty() or h.size() > 3 and h[3] > 2.5:
+				continue
+			var v := {}
+			for k in ch:
+				v[k] = ch[k].map(func(part): return _through(part, m[0]))
+			var c3 := sk.find_bone("DEF-spine.003")
+			var at := _hand_at(v[c], pose(v)[c3] * (_rest[c3].affine_inverse() * _mid), _turn(v.hr[0], v.hr[1], v.hr[2]) * _turn(v.cr[0], v.cr[1], v.cr[2]))
+			m[1][c] = [at.x - _mid.x, at.y, at.z - _mid.z, 3.0]
+	return out
+
+
 # ------------------------------------------------------------------ one clip
 ## loop: seconds, for a clip that goes round; then the last moment is not repeated.
-func make(moments: Array, loop := 0.0) -> Animation:
-	var ch := _channels(moments, loop)
+## steps: a foot that stands elsewhere in the next moment is lifted on its way there, one after the other.
+func make(moments: Array, loop := 0.0, steps_ := false) -> Animation:
+	var ch := _channels(_same_ground(moments, loop), loop)
 	var a := Animation.new()
 	a.length = loop if loop > 0.0 else moments[-1][0]
 	var tracks := {}
@@ -191,6 +222,8 @@ func make(moments: Array, loop := 0.0) -> Animation:
 			for part in ch[c]:
 				q.append(_through(part, t))
 			v[c] = q
+		if steps_:
+			_step(v, moments, t, loop)
 		_live(v, t)
 		var g := pose(v)
 		for i in tracks:
@@ -203,6 +236,30 @@ func make(moments: Array, loop := 0.0) -> Animation:
 		var root := g[sk.get_bone_parent(hips)]
 		a.position_track_insert_key(ht, t, root.affine_inverse() * g[hips].origin)
 	return a
+
+
+static func _step(v: Dictionary, moments: Array, t: float, loop: float) -> void:
+	var go := {}
+	for c in ["lf", "rf"]:
+		var had := moments.filter(func(m): return m[1].has(c))
+		for i in had.size() - (0 if loop > 0.0 else 1):
+			var from: float = had[i][0]
+			var to: float = had[i + 1][0] if i + 1 < had.size() else had[0][0] + loop
+			var a: Array = had[i][1][c]
+			var b: Array = had[(i + 1) % had.size()][1][c]
+			var far := Vector2(b[0] - a[0], b[1] - a[1]).length()
+			if t < from or t > to or to - from < 0.01 or far < 0.035 or a[3] > 0.02 or b[3] > 0.02 or a[4] > 60.0 or b[4] > 60.0:
+				continue
+			go[c] = [(t - from) / (to - from), a, b, far]
+	for c in go:
+		var u: float = go[c][0]
+		if go.size() > 1: # never both at once
+			u = clampf(u * 2.0 - (0.0 if c == "lf" else 1.0), 0.0, 1.0)
+		var w := smoothstep(0.0, 1.0, u)
+		for k in 5:
+			v[c][k] = lerpf(go[c][1][k], go[c][2][k], w)
+		v[c][3] += sin(PI * u) * minf(0.4 * go[c][3], 0.07)
+		v[c][4] += sin(PI * minf(u * 1.4, 1.0)) * 10.0
 
 
 static func _v(a: Array) -> Vector3:
@@ -221,7 +278,7 @@ func pose(v: Dictionary) -> Array[Transform3D]:
 	var hr := _turn(v.hr[0], v.hr[1], v.hr[2])
 	var cr := _turn(v.cr[0], v.cr[1], v.cr[2])
 	var chest := hr * cr
-	var look := Basis(Vector3.UP, deg_to_rad(v.look[0])) * Basis(Vector3.RIGHT, deg_to_rad(v.look[1]))
+	var look := _turn(v.look[0], v.look[1], v.look[2])
 	var part := {
 		"DEF-hips": hr,
 		"DEF-spine.001": hr * Basis(Quaternion.IDENTITY.slerp(cr.get_rotation_quaternion(), 0.30)),
@@ -242,22 +299,26 @@ func pose(v: Dictionary) -> Array[Transform3D]:
 	# the arms, from the middle of the shoulders
 	var c3 := sk.find_bone("DEF-spine.003")
 	var mid := g[c3] * (_rest[c3].affine_inverse() * _mid)
-	var rh := mid.lerp(_mid, clampf(v.rh[3] - 1.0, 0.0, 1.0)) + (chest * _v(v.rh)).lerp(_v(v.rh), clampf(v.rh[3], 0.0, 1.0))
+	var rh := _hand_at(v.rh, mid, chest)
 	var rw := (chest * _v(v.rw).normalized()).lerp(_v(v.rw).normalized(), clampf(v.rw[3], 0.0, 1.0)).normalized()
-	var lh := mid + chest * _v(v.lh)
+	var lh := _hand_at(v.lh, mid, chest)
+	var lw := (chest * _v(v.lw).normalized()).lerp(_v(v.lw).normalized(), clampf(v.lw[3], 0.0, 1.0)).normalized()
 	var on: float = clampf(v.on[0], 0.0, 1.0)
+	if not trunk.is_empty():
+		rh = rh.lerp(_outside(rh, g, chest, hr), clampf(v.free[0], 0.0, 1.0))
+		lh = lh.lerp(_outside(lh, g, chest, hr), 1.0 - clampf(v.lw[4], 0.0, 1.0))
 	_arm(g, set_turn, "R", rh, rw, 1.0 - clampf(v.free[0], 0.0, 1.0), chest * _v(v.re), chest, v.ra)
 	var right := g[sk.find_bone("DEF-hand.R")]
 	var fist_at := _palm(right, "R")
-	_arm(g, set_turn, "L", lh.lerp(fist_at + rw * float(v.on[1]), on), rw, on, chest * _v(v.le), chest, v.la)
+	_arm(g, set_turn, "L", lh.lerp(fist_at + rw * float(v.on[1]), on), lw if v.lw[4] > 0.0 else rw, maxf(on, clampf(v.lw[4], 0.0, 1.0)), chest * _v(v.le), chest, v.la)
 	for s in ["R", "L"]:
-		_leg(g, set_turn, s, v["rf" if s == "R" else "lf"], _v(v["rk" if s == "R" else "lk"]))
+		_leg(g, set_turn, s, v["rf" if s == "R" else "lf"], _v(v["rk" if s == "R" else "lk"]), clampf(v["rt" if s == "R" else "lt"][0], 0.0, 1.0))
 	for i in sk.get_bone_count(): # fingers, toes
 		if g[i] == Transform3D():
 			var p := sk.get_bone_parent(i)
 			g[i] = g[p] * sk.get_bone_rest(i)
 			var n := sk.get_bone_name(i)
-			var f := n.trim_suffix(".L") + ".R"
+			var f := n.trim_suffix(".L").trim_suffix(".R") + ".R"
 			if _fist.has(f):
 				var q: Quaternion = _fist[f]
 				if n.ends_with(".L"): # the other hand is its mirror
@@ -265,6 +326,36 @@ func pose(v: Dictionary) -> Array[Transform3D]:
 				q = q.slerp(sk.get_bone_rest(i).basis.get_rotation_quaternion(), clampf(v.op[1 if n.ends_with(".L") else 0], 0.0, 1.0))
 				g[i].basis = g[p].basis.orthonormalized() * Basis(q)
 	return g
+
+
+## The same place, or the nearest one before his body if it is inside it.
+func _outside(p: Vector3, g: Array[Transform3D], chest: Basis, hr: Basis) -> Vector3:
+	var c3 := sk.find_bone("DEF-spine.003")
+	var hips := sk.find_bone("DEF-hips")
+	var q := chest.inverse() * (p - g[c3].origin)
+	var up := (hr.inverse() * (p - g[hips].origin)) + _rest[hips].origin - _rest[c3].origin # the belly goes with the hips
+	var low := smoothstep(-0.18, -0.30, q.y)
+	q = q.lerp(up, low)
+	var at := q.y / 0.05
+	var a: Array = trunk.get(int(floor(at)), [])
+	var b: Array = trunk.get(int(floor(at)) + 1, [])
+	if a.is_empty() or b.is_empty():
+		return p
+	var f := at - floorf(at)
+	const HAND := 0.040 # half as thick as a hand, and a little air
+	var wide := lerpf(a[0], b[0], f) + HAND
+	var deep := (lerpf(a[1], b[1], f) if q.z > 0.0 else lerpf(a[2], b[2], f)) + HAND
+	var r := sqrt(pow(q.x / wide, 2.0) + pow(q.z / deep, 2.0))
+	if r >= 1.0 or r < 0.05:
+		return p
+	var out := Vector3(q.x / r, q.y, q.z / r) - q
+	return p + (chest * out).lerp(hr * out, low)
+
+
+## Where a fist is meant to be: see rh above for the fourth number.
+func _hand_at(h: Array, mid: Vector3, chest: Basis) -> Vector3:
+	var from := mid.lerp(_mid, clampf(h[3] - 1.0, 0.0, 1.0)).lerp(Vector3(_mid.x, 0.0, _mid.z), clampf(h[3] - 2.0, 0.0, 1.0))
+	return from + (chest * _v(h)).lerp(_v(h), clampf(h[3], 0.0, 1.0))
 
 
 ## The middle of the closed fist.
@@ -347,7 +438,7 @@ func _hinge(y: Vector3, x: Vector3, chest: Basis) -> Basis:
 	return Basis(x, y, x.cross(y))
 
 
-func _leg(g: Array[Transform3D], set_turn: Callable, s: String, foot: Array, knee: Vector3) -> void:
+func _leg(g: Array[Transform3D], set_turn: Callable, s: String, foot: Array, knee: Vector3, hangs := 0.0, once := true) -> void:
 	var th := sk.find_bone("DEF-thigh." + s)
 	var sh := sk.find_bone("DEF-shin." + s)
 	var fo := sk.find_bone("DEF-foot." + s)
@@ -358,7 +449,7 @@ func _leg(g: Array[Transform3D], set_turn: Callable, s: String, foot: Array, kne
 	var heel := deg_to_rad(foot[4])
 	var ball := Vector3(foot[0], float(foot[3]), foot[1]) + yaw * _ball
 	var sole := yaw * Basis(Vector3.RIGHT, heel)
-	var ankle := ball + sole * _ankle
+	var ankle := (ball + sole * _ankle).lerp(Vector3(foot[0], foot[3], foot[1]), hangs)
 	var l1 := _rest[th].origin.distance_to(_rest[sh].origin)
 	var l2 := _rest[sh].origin.distance_to(_rest[fo].origin)
 	var way := ankle - a
@@ -375,6 +466,19 @@ func _leg(g: Array[Transform3D], set_turn: Callable, s: String, foot: Array, kne
 		x = out.cross(u) * -1.0
 	g[th] = Transform3D(_hinge(u, x, Basis()), a)
 	g[sh] = Transform3D(_hinge(f, x, Basis()), kn)
-	g[fo] = Transform3D(sole * _rest[fo].basis.orthonormalized(), a + dir * d)
+	var stands := (sole * _rest[fo].basis.orthonormalized()).get_rotation_quaternion()
+	if hangs > 0.0: # and a little stretched, as a foot is that carries nothing
+		var free := g[sh].basis * _rest[sh].basis.orthonormalized().inverse() * Basis(Vector3.RIGHT, 0.45) * _rest[fo].basis.orthonormalized()
+		stands = stands.slerp(free.get_rotation_quaternion(), hangs)
+	g[fo] = Transform3D(Basis(stands), a + dir * d)
 	var to := sk.find_bone("DEF-toe." + s) # the toes stay on the ground when the heel comes up
-	g[to] = Transform3D(yaw * Basis(Vector3.RIGHT, minf(heel, 0.0)) * _rest[to].basis.orthonormalized(), g[fo] * (_rest[fo].affine_inverse() * _rest[to].origin))
+	var toes := minf(heel, 0.0) if foot[4] < 90.0 else heel * smoothstep(90.0, 135.0, foot[4])
+	var toe_turn := (yaw * Basis(Vector3.RIGHT, toes) * _rest[to].basis.orthonormalized()).get_rotation_quaternion()
+	if hangs > 0.0:
+		toe_turn = toe_turn.slerp((g[fo].basis * _rest[fo].basis.orthonormalized().inverse() * _rest[to].basis.orthonormalized()).get_rotation_quaternion(), hangs)
+	g[to] = Transform3D(Basis(toe_turn), g[fo] * (_rest[fo].affine_inverse() * _rest[to].origin))
+	var under := _rest[to].origin.y - g[to].origin.y
+	if hangs > 0.0:
+		under = maxf(under, _rest[fo].origin.y * 0.75 - g[fo].origin.y)
+	if once and under > 0.004: # no foot goes through the ground
+		_leg(g, set_turn, s, [foot[0], foot[1], foot[2], foot[3] + under, foot[4]], knee, hangs, false)
