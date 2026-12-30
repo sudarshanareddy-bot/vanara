@@ -72,7 +72,9 @@ static func _model(kind: String) -> String:
 	return DRAWN.get(kind, kind.replace("lanka_house", "house"))
 
 
-static func blocks(kind: String) -> Array:
+static func blocks(kind: String, more := {}) -> Array:
+	if SliceOrnate.KINDS.has(kind):
+		return SliceOrnate.cut(kind, more).solids
 	if kind in KINDS:
 		return KINDS[kind].blocks
 	if not _blocks.has(kind):
@@ -84,7 +86,9 @@ static func blocks(kind: String) -> Array:
 static func footings(places: Array) -> Array:
 	var feet := []
 	for p in places:
-		var b: Array = blocks(p[0])[0]
+		var b: Array = blocks(p[0], p[5] if p.size() > 5 and p[5] is Dictionary else {})[0]
+		if p.size() > 5 and p[5] is Dictionary and (p[5].has("y") or p[5].has("up")):
+			continue # it stands on something else, or in the air
 		var f: Vector2 = KINDS[p[0]].flat if p[0] in KINDS else Vector2(absf(b[0]) + b[2] + 0.5, absf(b[1]) + b[3] + 0.5)
 		feet.append([p[1], p[2], f.x * p[4], f.y * p[4], p[3]])
 	return feet
@@ -106,6 +110,9 @@ static func crowds(feet: Array, x: float, z: float, room := 2.5) -> bool:
 
 func build(lv: SliceLevel) -> void:
 	for p in lv.plan.d.buildings:
+		if SliceOrnate.KINDS.has(p[0]):
+			SliceOrnate.raise(self, lv, p)
+			continue
 		_raise(lv, p[0], Vector2(p[1], p[2]), p[3], p[4])
 
 

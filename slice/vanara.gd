@@ -37,6 +37,10 @@ var stride := 3.6 ## metres a second at which his feet do not slide in "Jog_Fwd"
 var _furs: Array[MeshInstance3D] = []
 var _tail: Node3D
 var _layers := 0
+var manner := "" ## whose own way of moving he has (slice/anim/manners.gd); "": everybody's
+var armed := false ## holds his weapon: then he stands, walks and runs with it
+var _now_and_then := 6.0 ## seconds until he does something of his own while he stands
+var _asked := "" ## what the game last asked him to play
 var wakeful := false ## one whose steps are felt even when nobody sees him
 var dozing := false
 var bare: bool: ## a person: no fur, no tail
@@ -273,6 +277,63 @@ static func tail_mesh() -> ArrayMesh:
 
 ## Nobody sees him: his body rests, while he goes on with what he does. The bones of a
 ## crowd cost more time than everything else in a big camp.
+const COMMON := {"Walk": 1.4, "Walk_Formal": 1.4, "Jog_Fwd": 3.6, "Polearm_Run": 3.6} ## metres a second at which everybody's feet do not slide
+const ARMED := {"Idle": "Arms_Idle", "Walk": "Arms_Walk", "Walk_Formal": "Arms_Walk", "Jog_Fwd": "Arms_Run"}
+
+
+## The game asks for the clips everybody has; who has manners of his own gives his.
+func play_clip(key: String, blend := 0.2, speed := 1.0) -> void:
+	if manner == "" or anim == null:
+		return super(key, blend, speed)
+	_asked = key
+	if action != "" and action_left > 0.0 and _own_time():
+		if key in ["Idle", "Polearm_Idle"]:
+			return
+		stop_action() # he goes, or lifts his weapon: no time for that now
+		blend = maxf(blend, 0.25)
+	var n: String = {"Polearm_Idle": "Idle", "Polearm_Run": "Jog_Fwd"}.get(key, key)
+	if armed and ARMED.has(n) and anim.has_animation(ARMED[n]):
+		n = ARMED[n]
+	if anim.has_animation(n) and anim.get_animation(n).has_meta("pace"): # his steps are as long as they are
+		speed *= float(COMMON.get(key, 1.4)) / float(anim.get_animation(n).get_meta("pace"))
+	super(n, blend, speed)
+
+
+## How fast a walk or run must play so that his feet do not slide at so many metres a second (for play_clip).
+func stride_rate(key: String, speed: float) -> float:
+	var big: float = model.global_basis.y.length() if model else 1.0
+	return speed / (float(COMMON.get(key, 1.4)) * big)
+
+
+## His gestures want an empty hand, and he has a weapon in it.
+func _full_hands() -> bool:
+	return armed and anim.has_animation("Arms_Walk")
+
+
+## Is he at something that only passes the time or goes with words?
+func _own_time() -> bool:
+	return action.begins_with("Idle_") or action.begins_with("Talk_") or action.begins_with("Hear_")
+
+
+## One of his own small doings: "Idle", "Talk", "Hear". `like`: "Ask", "Loud", or "" for any.
+func gesture(kind: String, like := "") -> bool:
+	if manner == "" or anim == null or action != "" and not _own_time() or _full_hands():
+		return false
+	var n := "%s_%s" % [kind, like]
+	if not anim.has_animation(n):
+		var them := []
+		for i in range(1, 6):
+			if anim.has_animation("%s_%d" % [kind, i]) and "%s_%d" % [kind, i] != get_meta("last_" + kind, ""):
+				them.append("%s_%d" % [kind, i])
+		if them.is_empty():
+			return false
+		n = them.pick_random()
+	set_meta("last_" + kind, n)
+	play_action(n, randf_range(0.94, 1.06), 0.35)
+	_now_and_then = randf_range(6.0, 13.0)
+	return true
+
+
 func _doze() -> void:
 	var cam := get_viewport().get_camera_3d()
 	var off := not wakeful and cam != null and action == "" and _path.is_empty() and cam.global_position.distance_squared_to(global_position) > 200.0 \
@@ -291,6 +352,10 @@ func _process(dt: float) -> void:
 		action_left -= dt
 		if action_left <= 0.0:
 			action = ""
+	elif manner != "" and _asked == "Idle": # nobody stands like a post
+		_now_and_then -= dt
+		if _now_and_then <= 0.0:
+			gesture("Idle")
 	if _tail and _tail.is_inside_tree():
 		# the tail grows from the hips but hangs as weight tells it to
 		var hips := (_tail.get_parent() as Node3D).global_transform
