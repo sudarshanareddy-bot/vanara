@@ -128,7 +128,7 @@ CR = [0.0, 0.02, 1.72]  # the crack
 L.step("scene", "squirrel", "The Smallest One", SHOAL2, "Look at the loose stone", area=[0, 127, 12], at=[X, Z], floor=True, clear=[],
        cast=kit.players({
            "rama": {"at": [2.9, -0.7], "face": [0, 1.6], "unarmed": True}, "bear": {"at": [1.5, 1.9], "face": [-9, 1.7]},
-           "angada": {"look": "runner", "at": [3.9, 1.5], "face": [0, 1.6], "clip": "Load"}, "jambavan": {"at": [5.0, 0.9], "face": [0, 1.6]},
+           "angada": {"look": "runner", "at": [3.9, 1.5], "face": [0, 1.6], "clip": "Load"}, "jambavan": {"at": [5.0, 2.2], "face": [0, 1.6]},
            "rock": {"look": "thing:load_rock", "at": [3.80, 1.86, 1.20]}, "low": {"look": "thing:flat_stone", "at": [0.86, 0, 0.04]}, "sq": {"look": "thing:squirrel", "at": [0.5, 0, -7.2], "size": 1.25}}),
        shots=[
            shot(4.4, [1.0, 0.32, -7.9], [0.42, 0.1, -7.0], to=[0.9, 0.32, -7.8], till=[0.3, 0.1, -5.8], fov=34, do={"sq": {"clip": "Shake"}, "angada": {"clip": "Load"}},
@@ -141,11 +141,11 @@ L.step("scene", "squirrel", "The Smallest One", SHOAL2, "Look at the loose stone
                 cues=[[1.6, "sq", {"clip": "Shake"}], [3.2, "sq", {"face": [0, 0, -9], "go": [0.3, 0, -3.4], "over": 1.9, "ease": False}]], fx=[[1.7, "sand", CR, 0.4]]),
            shot(3.6, [-0.4, 1.7, 0.4], [1.6, 1.62, 1.9], to=[-0.3, 1.7, 0.5], fov=36, says=("Bear", "That's only a bit of sand, my lord."), speaker="bear", do={"bear": {"clip": "Talk_1", "face": "rama", "eyes": "rama"}, "sq": {"show": False}}),
            shot(7.0, [0.9, 1.6, 1.0], [2.8, 1.58, -0.7], to=[1.1, 1.6, 0.8], fov=32, says=("Rama", "Yes. It has carried as much as it can."), speaker="rama", do={"rama": {"clip": "Idle", "eyes": "bear"}}, cues=[[3.6, "says", "Rama", "You and I have not done more than that."]]),
-           shot(6.6, [-1.75, 0.8, -1.15], [0.8, 0.78, 0.1], to=[-1.25, 0.72, -0.9], till=[0.8, 0.62, 0.1], fov=42, do={"rama": {"from": [1.35, 0, 0.1], "face": [-2, 0, 0.5], "clip": "Kneel_Down", "blend": 0, "eyes": "sq"}, "sq": {"show": True, "from": [-1.5, 0, 1.2], "go": [0.5, 0, 0.06], "over": 1.5, "wait": 1.4, "face": "rama", "ease": False}, "bear": {"from": [2.9, 0, 2.3], "face": "sq"}},
+           shot(6.6, [-1.7, 0.8, -1.25], [0.8, 0.70, 0.1], to=[-1.15, 0.66, -1.0], till=[0.75, 0.52, 0.1], fov=46, do={"rama": {"from": [1.35, 0, 0.1], "face": [-2, 0, 0.5], "clip": "Kneel_Down", "blend": 0, "eyes": "sq"}, "sq": {"show": True, "from": [-1.5, 0, 1.2], "go": [0.5, 0, 0.06], "over": 1.5, "wait": 1.4, "face": "rama", "ease": False}, "bear": {"from": [2.9, 0, 2.3], "face": "sq"}},
                 cues=[[2.4, "rama", {"clip": "Small_Friend", "blend": 0.8}], [3.6, "sq", {"go": [0.70, TOP, 0.05], "over": 0.35, "face": "rama"}]]),
-           shot(6.4, [0.18, 0.92, -0.72], [0.84, 0.30, 0.05], to=[0.24, 0.86, -0.64], fov=34, do={"rama": {"clip": "Small_Stroke", "blend": 0.5}, "sq": {"from": [0.86, TOP, 0.035], "face": [9, 0, 0.0], "clip": "Low"}}, cues=[[2.4, "sq", {"clip": "Stripes"}]]),
-           shot(5.6, [-0.95, 0.62, -0.95], [0.8, 0.66, 0.1], to=[-0.85, 0.62, -0.88], fov=42, says=("Rama", "Thank you, my little friend."), speaker="rama", do={"rama": {"clip": "Small_Friend", "blend": 0.5, "eyes": "sq"}, "sq": {"from": [0.70, TOP, 0.05], "face": "rama", "clip": "Idle"}}),
-           shot(4.4, [1.9, 1.62, 0.7], [4.0, 1.5, 1.35], to=[2.1, 1.62, 0.75], fov=38, do={"angada": {"clip": "Load", "eyes": "rama"}, "jambavan": {"face": "angada", "eyes": "angada"}, "rama": {"from": [1.35, 0, -1.6]}}),
+           shot(7.4, [0.05, 0.95, -0.78], [0.82, 0.26, 0.03], to=[0.10, 0.9, -0.72], till=[0.70, 0.20, -0.03], fov=36, do={"rama": {"clip": "Small_Stroke", "blend": 0.5}, "sq": {"from": [0.86, TOP, 0.035], "face": [9, 0, 0.0], "clip": "Low"}}, cues=[[2.4, "sq", {"clip": "Stripes"}], [4.7, "sq", {"clip": "Idle", "go": [0.52, 0, -0.14], "over": 0.5, "face": [9, 0, 3]}], [5.0, "rama", {"clip": "Small_Friend", "blend": 0.6}]]),
+           shot(5.6, [-0.85, 0.5, -1.0], [0.75, 0.56, 0.1], to=[-0.75, 0.5, -0.94], fov=50, heads=[], says=("Rama", "Thank you, my little friend."), speaker="rama", do={"rama": {"clip": "Small_Friend", "blend": 0.5, "eyes": "sq"}, "sq": {"from": [0.46, 0, -0.14], "face": "rama", "clip": "Idle"}}),
+           shot(4.4, [1.9, 1.62, 0.7], [4.0, 1.5, 1.35], to=[2.1, 1.62, 0.75], fov=38, do={"angada": {"clip": "Load", "eyes": "rama"}, "jambavan": {"from": [4.9, 0, 2.35], "face": "angada", "eyes": "angada"}, "bear": {"from": [0.6, 0, 3.4]}, "sq": {"show": False}, "rama": {"from": [1.35, 0, -1.6]}}),
        ])
 L.stand("rama", SHOAL2, 3.0, 4.6, face=(-3.4, 134), there=True)
 L.stand("jambavan", SHOAL2, 5.4, 3.4, face=(0, 134), there=True)

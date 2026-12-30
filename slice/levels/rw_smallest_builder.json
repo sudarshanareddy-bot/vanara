@@ -436,7 +436,7 @@
 				"rama": {"look": "prince", "tint": "9db2c8", "at": [2.9, -0.7], "face": [0, 1.6], "unarmed": true},
 				"bear": {"look": "jambavan", "tint": "c8a080", "at": [1.5, 1.9], "face": [-9, 1.7]},
 				"angada": {"look": "runner", "at": [3.9, 1.5], "face": [0, 1.6], "clip": "Load"},
-				"jambavan": {"look": "jambavan", "at": [5.0, 0.9], "face": [0, 1.6]},
+				"jambavan": {"look": "jambavan", "at": [5.0, 2.2], "face": [0, 1.6]},
 				"rock": {"look": "thing:load_rock", "at": [3.8, 1.86, 1.2]},
 				"low": {"look": "thing:flat_stone", "at": [0.86, 0, 0.04]},
 				"sq": {"look": "thing:squirrel", "at": [0.5, 0, -7.2], "size": 1.25}
@@ -517,11 +517,11 @@
 				},
 				{
 					"secs": 6.6,
-					"from": [-1.75, 0.8, -1.15],
-					"at": [0.8, 0.78, 0.1],
-					"to": [-1.25, 0.72, -0.9],
-					"till": [0.8, 0.62, 0.1],
-					"fov": 42,
+					"from": [-1.7, 0.8, -1.25],
+					"at": [0.8, 0.7, 0.1],
+					"to": [-1.15, 0.66, -1.0],
+					"till": [0.75, 0.52, 0.1],
+					"fov": 46,
 					"do": {
 						"rama": {"from": [1.35, 0, 0.1], "face": [-2, 0, 0.5], "clip": "Kneel_Down", "blend": 0, "eyes": "sq"},
 						"sq": {"show": true, "from": [-1.5, 0, 1.2], "go": [0.5, 0, 0.06], "over": 1.5, "wait": 1.4, "face": "rama", "ease": false},
@@ -530,26 +530,29 @@
 					"cues": [[2.4, "rama", {"clip": "Small_Friend", "blend": 0.8}], [3.6, "sq", {"go": [0.7, 0.205, 0.05], "over": 0.35, "face": "rama"}]]
 				},
 				{
-					"secs": 6.4,
-					"from": [0.18, 0.92, -0.72],
-					"at": [0.84, 0.3, 0.05],
-					"to": [0.24, 0.86, -0.64],
-					"fov": 34,
+					"secs": 7.4,
+					"from": [0.05, 0.95, -0.78],
+					"at": [0.82, 0.26, 0.03],
+					"to": [0.1, 0.9, -0.72],
+					"till": [0.7, 0.2, -0.03],
+					"fov": 36,
 					"do": {"rama": {"clip": "Small_Stroke", "blend": 0.5}, "sq": {"from": [0.86, 0.205, 0.035], "face": [9, 0, 0.0], "clip": "Low"}},
-					"cues": [[2.4, "sq", {"clip": "Stripes"}]]
+					"cues": [
+						[2.4, "sq", {"clip": "Stripes"}],
+						[4.7, "sq", {"clip": "Idle", "go": [0.52, 0, -0.14], "over": 0.5, "face": [9, 0, 3]}],
+						[5.0, "rama", {"clip": "Small_Friend", "blend": 0.6}]
+					]
 				},
 				{
 					"secs": 5.6,
-					"from": [-0.95, 0.62, -0.95],
-					"at": [0.8, 0.66, 0.1],
-					"to": [-0.85, 0.62, -0.88],
+					"from": [-0.85, 0.5, -1.0],
+					"at": [0.75, 0.56, 0.1],
+					"to": [-0.75, 0.5, -0.94],
 					"says": ["Rama", "Thank you, my little friend."],
-					"fov": 42,
+					"fov": 50,
+					"heads": [],
 					"speaker": "rama",
-					"do": {
-						"rama": {"clip": "Small_Friend", "blend": 0.5, "eyes": "sq"},
-						"sq": {"from": [0.7, 0.205, 0.05], "face": "rama", "clip": "Idle"}
-					}
+					"do": {"rama": {"clip": "Small_Friend", "blend": 0.5, "eyes": "sq"}, "sq": {"from": [0.46, 0, -0.14], "face": "rama", "clip": "Idle"}}
 				},
 				{
 					"secs": 4.4,
@@ -557,7 +560,13 @@
 					"at": [4.0, 1.5, 1.35],
 					"to": [2.1, 1.62, 0.75],
 					"fov": 38,
-					"do": {"angada": {"clip": "Load", "eyes": "rama"}, "jambavan": {"face": "angada", "eyes": "angada"}, "rama": {"from": [1.35, 0, -1.6]}}
+					"do": {
+						"angada": {"clip": "Load", "eyes": "rama"},
+						"jambavan": {"from": [4.9, 0, 2.35], "face": "angada", "eyes": "angada"},
+						"bear": {"from": [0.6, 0, 3.4]},
+						"sq": {"show": false},
+						"rama": {"from": [1.35, 0, -1.6]}
+					}
 				}
 			]
 		},
