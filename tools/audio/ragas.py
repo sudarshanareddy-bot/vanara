@@ -76,7 +76,7 @@ def foot():
     for c in range(4):   # the low veena alone, then with its octave and the flute's answer
         play(m, line(hook, 0, b), at(c), 1 if c < 2 else 1.15, SA, dark=.5, shake=1.3); play(m, line(hook, 0, b), at(c) + .01, .7, SA / 2, dark=1)
     blow(m, line([(-1, .5, .7), (0, .5, 0), (-5, .5, .7), (-1, .5, .75), (0, 1, 0)], 5, b), at(2), .7); blow(m, line(hook, 0, b), at(3), .8)
-    play(m, line(A, 0, b), at(4), 1.2); play(m, line(A, 0, b), at(4) + .01, .6, SA / 2); blow(m, line(A[6:], 8, b), at(4), .8)
+    play(m, line(A, 0, b), at(4), 1.2); play(m, line(A, 0, b), at(4) + .01, .6, SA / 2); blow(m, line(A[5:], 8, b), at(4), .8)
     play(m, line(tanam(B) + T3 + [(12, 1.2, 1), (0, 5, 0)], 0, b), at(6), 1.4, tail=4); play(m, line(B + T3 + [(0, 6, 1)], 0, b), at(6) + .01, .8, SA / 2, dark=.6, tail=4)
     blow(m, line(B + T3, 0, b), at(6), 1.15)
     for c in range(8):   # drums: war drums mark the ground, mridangam walks, tabla sets the pace
