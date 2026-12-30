@@ -28,24 +28,956 @@
 	"sky": {"time": "morning", "weather": "clear", "changes": []},
 	"tasks": [
 		{
+			"type": "scene",
+			"id": "spear",
+			"title": "Lakshmana",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Go to Lakshmana",
+			"area": [0, 0, 7],
+			"entry": [0, 0],
+			"main": true,
+			"cast": {
+				"lakshmana": {"look": "prince", "at": [0.0, 1.0], "face": [0.0, 9.0], "fallen": 1, "bed": 0.03},
+				"rama": {"look": "prince", "at": [-0.5, -0.3], "face": [9.0, -0.3], "clip": "Spear_Grip"},
+				"sushena": {"look": "runner", "at": [1.5, -2.9], "face": [0.0, 0.0]},
+				"angada": {"look": "runner", "at": [2.7, 3.2], "face": [9.0, 14.0], "holds": "mace"},
+				"hanuman": {"look": "hanuman", "at": [0.8, 3.2], "face": [0.0, 0.0]},
+				"vibhishana": {"look": "runner", "at": [-1.7, 2.1], "face": [0.0, 0.0]},
+				"spear": {"look": "thing:spear_of_ravana", "at": [0.0, -0.32], "face": [0.0, 9.0]},
+				"held": {"look": "thing:spear_held", "hidden": true},
+				"head_": {"look": "thing:spear_head", "hidden": true},
+				"butt": {"look": "thing:spear_butt", "hidden": true},
+				"peak": {"look": "peak", "at": [-13.0, -15.0], "face": [0.0, 0.0], "hidden": true}
+			},
+			"shots": [
+				{
+					"secs": 5.2,
+					"from": [4.3, 1.5, -0.9],
+					"to": [3.6, 1.3, -0.7],
+					"at": [-0.1, 0.72, 0.3],
+					"fov": 44,
+					"do": {
+						"lakshmana": {"shut": true},
+						"rama": {"eyes": "lakshmana"},
+						"sushena": {"eyes": "lakshmana"},
+						"hanuman": {"eyes": "lakshmana"},
+						"vibhishana": {"eyes": "lakshmana", "clip": "Bow_Head"}
+					},
+					"heads": [],
+					"fx": [
+						[0.6, "sound:swing1", -10.0, 1.4],
+						[1.2, "dust", [-2.6, 0.1, 3.4], 0.8],
+						[2.4, "dust", [3.4, 0.1, 2.6], 0.8],
+						[4.0, "dust", [-3.0, 0.1, -0.6], 0.8]
+					]
+				},
+				{
+					"secs": 4.6,
+					"from": [1.9, 1.05, 0.9],
+					"to": [1.7, 1.05, 0.75],
+					"at": [-0.3, 0.92, -0.32],
+					"fov": 36,
+					"do": {"spear": {"show": false}, "held": {"show": true, "fist": ["rama", "R"]}, "rama": {"clip": "Spear_Draw", "eyes": null}},
+					"heads": ["rama"],
+					"fx": [
+						[1.0, "sparks", ["rama", -0.22, 1.12, -0.1], 0.5],
+						[1.02, "sound:hit1", -8.0, 1.3],
+						[2.7, "sparks", ["rama", 0.18, 1.15, -0.14], 0.5],
+						[2.72, "sound:hit1", -8.0, 1.2]
+					]
+				},
+				{
+					"secs": 2.6,
+					"from": [1.5, 1.15, -1.5],
+					"to": [1.4, 1.15, -1.4],
+					"at": [-0.35, 0.98, -0.3],
+					"fov": 36,
+					"do": {"rama": {"clip": "Spear_Break", "blend": 0}},
+					"cues": [
+						[0.6, "held", {"show": false}],
+						[0.6, "head_", {"show": true, "fist": ["rama", "R"]}],
+						[0.6, "butt", {"show": true, "fist": ["rama", "L"]}]
+					],
+					"heads": ["rama"],
+					"fx": [[0.6, "sound:wood", -2.0, 0.8], [0.62, "dust", [-0.05, 0.95, -0.3], 0.3]]
+				},
+				{
+					"secs": 5.6,
+					"from": [0.75, 1.15, 0.95],
+					"to": [0.65, 1.15, 0.85],
+					"at": [-0.45, 1.24, -0.3],
+					"fov": 34,
+					"speaker": "rama",
+					"says": ["Rama", "Stay with him, all of you. Sushena. Tell me."],
+					"do": {
+						"head_": {"show": false},
+						"butt": {"show": false},
+						"rama": {"clip": "Knees", "eyes": "sushena"},
+						"sushena": {"from": [0.72, 0.0, -0.62], "face": [-0.1, -0.35], "clip": "Knees", "eyes": "lakshmana"}
+					},
+					"fx": [[1.6, "sparks", ["rama", 0.2, 1.1, -0.12], 0.5], [1.62, "sound:hit1", -8.0, 1.3]]
+				},
+				{
+					"secs": 6.0,
+					"from": [-0.15, 1.05, 0.75],
+					"to": [-0.08, 1.05, 0.68],
+					"at": [0.7, 1.02, -0.62],
+					"fov": 34,
+					"speaker": "sushena",
+					"says": ["Sushena", "He's breathing. His face hasn't changed. Hanuman, you know the way."],
+					"do": {"sushena": {"clip": "Knees_Talk"}, "rama": {"eyes": "lakshmana"}},
+					"cues": [[3.4, "sushena", {"clip": "Knees", "eyes": "hanuman"}]]
+				},
+				{
+					"secs": 3.2,
+					"from": [-0.4, 0.7, -2.4],
+					"to": [-0.4, 0.7, -2.4],
+					"at": ["hanuman", 0, 1.0, 0],
+					"fov": 54,
+					"do": {
+						"hanuman": {"face": [-20.0, -90.0], "from": [0.8, 1.4, 3.2], "go": [-6.0, 22.0, -16.0], "over": 3.1, "clip": "Leap_Fly", "blend": 0}
+					},
+					"heads": [],
+					"fx": [[0.02, "dust", [0.8, 0.1, 3.2], 2.4], [0.03, "quake", [0.8, 0, 3.2], 0.5]]
+				},
+				{
+					"secs": 7.6,
+					"from": [1.15, 1.05, 0.55],
+					"to": [1.0, 1.05, 0.45],
+					"at": [-0.42, 1.1, -0.3],
+					"fov": 34,
+					"speaker": "rama",
+					"says": ["Rama", "I would give Lanka and everything in it for him. What is a victory to me, if he does not see it?"],
+					"do": {"hanuman": {"show": false}, "rama": {"clip": "Knees_Low", "eyes": "lakshmana"}}
+				},
+				{
+					"secs": 6.4,
+					"from": [1.35, 1.45, 2.1],
+					"to": [1.3, 1.4, 1.9],
+					"at": [1.5, 1.15, -0.75],
+					"fov": 36,
+					"speaker": "angada",
+					"do": {
+						"angada": {"from": [1.95, 0.0, -0.95], "face": "sushena", "eyes": "sushena", "clip": "Kneel", "armed": false},
+						"sushena": {"clip": "Knees", "eyes": "lakshmana"}
+					},
+					"cues": [[1.3, "says", "Angada", "Grandfather. When the herbs come. Is there one for Laghu?"]],
+					"heads": ["angada", "sushena"]
+				},
+				{
+					"secs": 3.8,
+					"from": [-0.35, 0.95, 0.35],
+					"to": [-0.28, 0.95, 0.3],
+					"at": [0.74, 1.14, -0.62],
+					"fov": 30,
+					"cues": [[1.7, "sushena", {"face": [3.0, -1.2], "eyes": "angada", "turns": 2.0}]],
+					"heads": ["sushena"]
+				},
+				{
+					"secs": 5.0,
+					"from": [3.235, 1.484, -0.404],
+					"to": [3.161, 1.484, -0.384],
+					"at": [0.759, 1.139, -0.896],
+					"fov": 34,
+					"speaker": "sushena",
+					"says": ["Sushena", "They only wake somebody who's still breathing, my boy."]
+				},
+				{
+					"secs": 4.0,
+					"from": [1.0, 1.35, 0.35],
+					"to": [1.05, 1.34, 0.25],
+					"at": [1.9, 1.2, -0.95],
+					"fov": 30,
+					"cues": [[1.5, "angada", {"clip": "Kneel", "eyes": [1.6, 0.1, -0.3], "mood": 0.7}]],
+					"heads": ["angada"]
+				},
+				{
+					"secs": 4.6,
+					"from": [5.0, 1.5, 6.4],
+					"to": [4.6, 1.5, 5.9],
+					"at": [-2.5, 2.6, -5.0],
+					"fov": 46,
+					"do": {
+						"peak": {"show": true},
+						"hanuman": {"from": [-4.4, 0, -5.6], "face": [0.0, 0.0], "show": true, "clip": "Idle", "eyes": "lakshmana"},
+						"vibhishana": {"clip": "Idle"},
+						"angada": {"from": [2.3, 0.0, 0.3], "face": "lakshmana", "clip": "Idle", "eyes": "lakshmana", "mood": 0.0},
+						"rama": {
+							"from": [-0.52, 0.0, -0.38],
+							"clip": "Knees_Hold",
+							"eyes": "lakshmana",
+							"hands": {"R": ["lakshmana", "DEF-hand.R", 0.0, 0.05, 0.0], "L": ["lakshmana", "DEF-hand.R", 0.02, 0.09, 0.05]}
+						},
+						"sushena": {"face": [-0.1, -0.35], "clip": "Knees_Hold", "eyes": "lakshmana"}
+					},
+					"heads": [],
+					"sky": ["evening", "clear", 0.0]
+				},
+				{
+					"secs": 5.4,
+					"from": [0.42, 0.85, 0.1],
+					"to": [0.38, 0.8, 0.05],
+					"at": [0.0, 0.22, -0.66],
+					"fov": 34,
+					"cues": [[1.9, "lakshmana", {"shut": false, "eyes": "rama"}]],
+					"heads": []
+				},
+				{
+					"secs": 5.0,
+					"from": [0.55, 0.62, 0.2],
+					"to": [0.5, 0.6, 0.16],
+					"at": [0.0, 0.26, -0.62],
+					"fov": 34,
+					"speaker": "lakshmana",
+					"says": ["Lakshmana", "Why are you sitting here? You've got a promise to keep."],
+					"heads": []
+				},
+				{
+					"secs": 4.0,
+					"from": [0.75, 0.92, 0.35],
+					"to": [0.66, 0.92, 0.28],
+					"at": [-0.46, 1.18, -0.36],
+					"fov": 30,
+					"do": {"rama": {"clip": "Knees_Hold"}},
+					"heads": ["rama"]
+				},
+				{
+					"secs": 5.0,
+					"from": [2.6, 1.3, 2.6],
+					"to": [2.5, 1.35, 2.4],
+					"at": [-0.35, 1.25, -0.35],
+					"fov": 40,
+					"speaker": "rama",
+					"do": {"rama": {"clip": "Knees_Up", "hands": {}}, "angada": {"from": [3.4, 0.0, 0.0]}},
+					"cues": [[2.3, "rama", {"clip": "Idle", "eyes": [6, 2, 30]}], [2.4, "says", "Rama", "Yes. I have."]],
+					"heads": ["rama"]
+				}
+			],
+			"turn": 0,
+			"at": [0, 0],
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "gold",
+			"title": "The Chariot of the Gods",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Follow Rama to the field",
+			"area": [2, 21, 6],
+			"entry": [2, 21],
+			"after": "spear",
+			"main": true,
+			"cast": {
+				"rama": {"look": "prince", "at": [0.0, 0.0], "face": [0.0, 30.0], "bow": true},
+				"lakshmana": {"look": "prince", "at": [-1.5, -1.1], "face": [0.0, 30.0], "bow": true},
+				"angada": {"look": "runner", "at": [-2.6, -2.2], "face": [0.0, 30.0], "holds": "mace"},
+				"r0": {"look": "runner", "at": [-4.75, -5.0], "face": [-2.85, 30.0], "tint": "c0a070"},
+				"r1": {"look": "chapala", "at": [-2.85, -5.0], "face": [-1.71, 30.0], "tint": "a0b090"},
+				"r2": {"look": "runner", "at": [-0.95, -5.0], "face": [-0.57, 30.0], "tint": "b8a0c8"},
+				"r3": {"look": "runner", "at": [0.95, -5.0], "face": [0.57, 30.0], "tint": "f0d890"},
+				"r4": {"look": "chapala", "at": [2.85, -5.0], "face": [1.71, 30.0], "tint": "c0a070"},
+				"r5": {"look": "runner", "at": [4.75, -5.0], "face": [2.85, 30.0], "tint": "a0b090"},
+				"r6": {"look": "runner", "at": [-4.25, -7.0], "face": [-2.55, 30.0], "tint": "b8a0c8"},
+				"r7": {"look": "chapala", "at": [-2.35, -7.0], "face": [-1.41, 30.0], "tint": "f0d890"},
+				"r8": {"look": "runner", "at": [-0.45, -7.0], "face": [-0.27, 30.0], "tint": "c0a070"},
+				"r9": {"look": "runner", "at": [1.45, -7.0], "face": [0.87, 30.0], "tint": "a0b090"},
+				"r10": {"look": "chapala", "at": [3.35, -7.0], "face": [2.01, 30.0], "tint": "b8a0c8"},
+				"r11": {"look": "runner", "at": [5.25, -7.0], "face": [3.15, 30.0], "tint": "f0d890"},
+				"gold": {"look": "chariot:indra", "at": [3.0, 2.6], "face": [3.0, 90.0], "hidden": true},
+				"matali": {"look": "prince", "who": "matali", "rides": "gold", "at": [-0.45, 0.42]}
+			},
+			"shots": [
+				{
+					"secs": 4.0,
+					"from": [1.2, 1.1, 5.2],
+					"to": [1.1, 1.1, 4.9],
+					"at": [-0.5, 1.75, -1.5],
+					"till": [-0.3, 2.0, -1.5],
+					"fov": 42,
+					"do": {"gold": {"show": false}, "matali": {"show": false}},
+					"cues": [[1.4, "rama", {"eyes": [2.6, 14, 8]}], [1.4, "lakshmana", {"eyes": [2.6, 14, 8]}], [1.4, "angada", {"eyes": [2.6, 14, 8]}]],
+					"heads": [],
+					"fx": [[1.2, "shaft", [3.0, 0, 2.6], 1.6, null]]
+				},
+				{
+					"secs": 5.4,
+					"from": [-3.4, 1.0, 8.6],
+					"to": [-3.1, 1.1, 8.2],
+					"at": [2.0, 8.0, -9.0],
+					"till": [2.2, 1.6, 1.4],
+					"fov": 52,
+					"do": {
+						"gold": {"show": true, "from": [3.0, 13.0, -21.0], "go": [3.0, 0, 2.6], "over": 4.4, "ease": true},
+						"matali": {"show": true},
+						"rama": {"eyes": "matali"},
+						"lakshmana": {"eyes": "matali"},
+						"angada": {"eyes": "matali"}
+					},
+					"heads": [],
+					"fx": [
+						[0.1, "shaft", [3.0, 0, 2.6], 3.0, null],
+						[4.1, "dust", [3.0, 0.1, 3.6], 1.6],
+						[4.2, "dust", [3.0, 0.1, 1.4000000000000001], 1.6]
+					]
+				},
+				{
+					"secs": 5.8,
+					"from": [0.9, 1.7, 3.9],
+					"to": [1.1, 1.75, 3.8],
+					"at": ["matali", 0, 1.62, 0],
+					"fov": 38,
+					"speaker": "matali",
+					"says": ["Matali", "Indra sends you this. You have been fighting on foot for long enough."],
+					"do": {"matali": {"eyes": "rama", "clip": "Idle"}},
+					"heads": ["matali"]
+				},
+				{
+					"secs": 4.6,
+					"from": [1.6, 1.5, -3.2],
+					"to": [2.6, 1.5, -3.4],
+					"at": ["rama", 0, 1.35, 0],
+					"fov": 42,
+					"do": {
+						"rama": {
+							"from": [0.7, 0.0, -0.5],
+							"go": [5.2, 0.0, -0.5],
+							"over": 4.85,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [27.7, -0.5],
+							"armed": false,
+							"hands": {"L": ["rama", 0.035, 1.3, 0.3], "R": ["rama", -0.035, 1.3, 0.3]},
+							"eyes": "gold"
+						},
+						"lakshmana": {"from": [-2.0, 0.0, 0.6], "face": "rama", "eyes": "rama"},
+						"angada": {"from": [-3.0, 0.0, 0.2], "face": "rama", "eyes": "rama"}
+					},
+					"heads": ["rama"]
+				},
+				{
+					"secs": 4.2,
+					"from": [4.6, 1.5, 9.9],
+					"to": [3.2, 1.5, 9.9],
+					"at": ["rama", 0, 1.3, 0],
+					"fov": 44,
+					"do": {
+						"rama": {
+							"from": [4.4, 0.0, 8.3],
+							"go": [0.7, 0.0, 8.3],
+							"over": 4.05,
+							"steps": true,
+							"soft": [0, 0.4],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [-17.8, 8.3],
+							"hands": {"L": ["rama", 0.035, 1.3, 0.3], "R": ["rama", -0.035, 1.3, 0.3]},
+							"blend": 0
+						}
+					},
+					"heads": ["rama"]
+				},
+				{
+					"secs": 3.8,
+					"from": [-0.7, 1.5, 3.4],
+					"to": [-0.5, 1.5, 3.2],
+					"at": ["rama", 0, 1.4, 0],
+					"fov": 36,
+					"do": {"rama": {"from": [0.8, 0.0, 0.6], "face": [3.0, 0.9], "hands": {}, "clip": "Namaste", "blend": 0.4, "eyes": "gold"}},
+					"heads": ["rama"]
+				},
+				{
+					"secs": 6.8,
+					"from": [-2.261, 2.01, -0.237],
+					"to": [-2.192, 2.01, -0.203],
+					"at": [0.874, 1.9, 0.256],
+					"fov": 34,
+					"speaker": "rama",
+					"says": ["Rama", "When I face him, ten of his guards will come from behind. I would like you to stand there."],
+					"do": {
+						"rama": {"face": "angada", "clip": "Talk_1", "eyes": "angada"},
+						"angada": {"from": [-1.0, 0.0, -0.3], "face": "rama", "eyes": "rama"},
+						"lakshmana": {"from": [-3.4, 0.0, 1.6]}
+					}
+				},
+				{
+					"secs": 2.6,
+					"from": [0.125, 1.97, 0.975],
+					"to": [0.046, 1.97, 0.885],
+					"at": [-1.0, 1.89, -0.3],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "At your back?"],
+					"do": {"rama": {"clip": "Idle"}}
+				},
+				{
+					"secs": 2.2,
+					"from": [-0.895, 2.0, 0.465],
+					"to": [-0.776, 2.0, 0.474],
+					"at": [0.8, 1.92, 0.6],
+					"fov": 34,
+					"speaker": "rama",
+					"says": ["Rama", "Yes."]
+				},
+				{
+					"secs": 4.0,
+					"from": [-0.027, 1.97, 0.97],
+					"to": [-0.096, 1.97, 0.882],
+					"at": [-1.0, 1.89, -0.3],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I came to your cave with this in my hand."],
+					"cues": [[0.6, "angada", {"eyes": ["angada", -0.4, 0.9, 0.5]}], [2.6, "angada", {"eyes": "rama"}]]
+				},
+				{
+					"secs": 5.0,
+					"from": [-1.377, 2.01, -2.205],
+					"to": [-1.307, 2.01, -2.174],
+					"at": [-0.54, 1.9, 0.06],
+					"fov": 34,
+					"speaker": "rama",
+					"says": ["Rama", "Yes. And you put it down, and sat beside me."],
+					"do": {"rama": {"from": [-0.35, 0.0, -0.02], "clip": "Shoulder"}}
+				},
+				{
+					"secs": 3.0,
+					"from": [0.7, 2.0, 3.9],
+					"to": [0.9, 2.1, 3.8],
+					"at": [3.0, 2.2, 2.1],
+					"fov": 36,
+					"do": {
+						"rama": {
+							"face": [3.0, 60.0],
+							"from": [3.0, 0.35, 0.6000000000000001],
+							"go": [3.35, 1.0, 2.3000000000000003],
+							"over": 1.5,
+							"clip": "Walk",
+							"then": "Idle",
+							"armed": true,
+							"eyes": null
+						}
+					},
+					"heads": ["rama"]
+				},
+				{
+					"secs": 9.4,
+					"from": [1.5, 2.15, 0.35],
+					"to": [1.6, 2.2, 0.5],
+					"at": [3.3, 2.72, 2.3],
+					"fov": 36,
+					"speaker": "rama",
+					"says": [
+						"Rama",
+						"When I sat by the sea, Laghu brought me a cup of water every evening. He thought that I did not notice. We will think of him today, you and I."
+					],
+					"do": {
+						"rama": {"face": [0.2, -0.6], "clip": "Idle", "eyes": "angada"},
+						"angada": {"from": [0.4, 0.0, -0.9], "face": "gold", "eyes": "rama"}
+					},
+					"heads": ["rama"]
+				},
+				{
+					"secs": 3.6,
+					"from": [1.35, 2.0, 0.6],
+					"to": [1.25, 1.98, 0.45],
+					"at": [0.4, 1.86, -0.9],
+					"fov": 30,
+					"do": {"angada": {"mood": 0.6}},
+					"heads": ["angada"]
+				},
+				{
+					"secs": 7.0,
+					"from": [-0.4, 2.15, -2.9],
+					"to": [-0.5, 2.25, -3.4],
+					"at": [3.0, 2.3, 2.6],
+					"till": [3.0, 2.0, 16.6],
+					"fov": 42,
+					"do": {"rama": {"face": [3.0, 90.0], "eyes": null, "turns": 3.0}},
+					"cues": [
+						[1.8, "gold", {"go": [3.0, 0, 28.6], "over": 5.6, "ease": true}],
+						[1.8, "rama", {"go": [3.35, 1.0, 28.3], "over": 5.6, "ease": true}]
+					],
+					"heads": [],
+					"fx": [[2.2, "dust", [3.0, 0.1, 1.6], 1.4], [2.9, "dust", [3.0, 0.1, 2.6], 1.4]]
+				}
+			],
+			"turn": 0,
+			"at": [2, 21],
+			"clear": []
+		},
+		{
 			"type": "reach",
 			"id": "stand",
 			"title": "At Rama's Back",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Go to your place at Rama's back",
-			"area": [4, 22, 5],
-			"entry": [4, 22],
+			"area": [2, 31, 5],
+			"entry": [2, 31],
+			"after": "gold",
 			"main": true,
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "fathers",
+			"title": "Nine Fathers",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Wait for the ten guards",
+			"area": [0, 42, 8],
+			"entry": [0, 42],
+			"after": "stand",
+			"main": true,
+			"cast": {
+				"angada": {"look": "runner", "at": [0.0, 0.0], "face": [0.0, 30.0], "holds": "mace"},
+				"lines": {"look": "thing:nine_lines", "at": [-0.1, 0.12], "face": [-0.1, 40.0], "hidden": true},
+				"g0": {"look": "general", "at": [-12.15, 24.0], "face": [-12.15, 0.0], "who": "r_ten", "mask": 0, "size": 1.35, "holds": "khadga"},
+				"g1": {"look": "general", "at": [-9.45, 24.0], "face": [-9.45, 0.0], "who": "r_ten", "mask": 1, "size": 1.35, "holds": "khadga"},
+				"g2": {"look": "general", "at": [-6.75, 24.0], "face": [-6.75, 0.0], "who": "r_ten", "mask": 2, "size": 1.35, "holds": "khadga"},
+				"g3": {"look": "general", "at": [-4.05, 24.0], "face": [-4.05, 0.0], "who": "r_ten", "mask": 3, "size": 1.35, "holds": "khadga"},
+				"g4": {"look": "general", "at": [-1.35, 24.0], "face": [-1.35, 0.0], "who": "r_ten", "mask": 4, "size": 1.35, "holds": "khadga"},
+				"g5": {"look": "general", "at": [1.35, 24.0], "face": [1.35, 0.0], "who": "r_ten", "mask": 5, "size": 1.35, "holds": "khadga"},
+				"g6": {"look": "general", "at": [4.05, 24.0], "face": [4.05, 0.0], "who": "r_ten", "mask": 6, "size": 1.35, "holds": "khadga"},
+				"g7": {"look": "general", "at": [6.75, 24.0], "face": [6.75, 0.0], "who": "r_ten", "mask": 7, "size": 1.35, "holds": "khadga"},
+				"g8": {"look": "general", "at": [9.45, 24.0], "face": [9.45, 0.0], "who": "r_ten", "mask": 8, "size": 1.35, "holds": "khadga"},
+				"g9": {"look": "general", "at": [12.15, 24.0], "face": [12.15, 0.0], "who": "r_ten", "mask": 9, "size": 1.35, "holds": "khadga"},
+				"one": {
+					"look": "general",
+					"at": [0.0, 11.0],
+					"face": [0.0, 0.0],
+					"who": "r_ten",
+					"mask": -1,
+					"size": 1.6,
+					"holds": "khadga",
+					"hidden": true
+				}
+			},
+			"shots": [
+				{
+					"secs": 6.4,
+					"from": [1.7, 1.5, -3.4],
+					"to": [1.2, 1.35, -2.6],
+					"at": [0.0, 1.7, 6.0],
+					"fov": 50,
+					"do": {
+						"g0": {
+							"go": [-12.15, 0.0, 14.025],
+							"over": 6.22,
+							"steps": true,
+							"soft": [0, 0.5],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [-2.43, -20.0],
+							"blend": 0
+						},
+						"g1": {
+							"go": [-9.45, 0.0, 13.225],
+							"over": 6.69,
+							"steps": true,
+							"soft": [0, 0.5],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [-1.89, -20.0],
+							"blend": 0
+						},
+						"g2": {
+							"go": [-6.75, 0.0, 12.625],
+							"over": 7.04,
+							"steps": true,
+							"soft": [0, 0.5],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [-1.35, -20.0],
+							"blend": 0
+						},
+						"g3": {
+							"go": [-4.05, 0.0, 12.225],
+							"over": 7.28,
+							"steps": true,
+							"soft": [0, 0.5],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [-0.81, -20.0],
+							"blend": 0
+						},
+						"g4": {
+							"go": [-1.35, 0.0, 12.025],
+							"over": 7.39,
+							"steps": true,
+							"soft": [0, 0.5],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [-0.27, -20.0],
+							"blend": 0
+						},
+						"g5": {
+							"go": [1.35, 0.0, 12.025],
+							"over": 7.39,
+							"steps": true,
+							"soft": [0, 0.5],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [0.27, -20.0],
+							"blend": 0
+						},
+						"g6": {
+							"go": [4.05, 0.0, 12.225],
+							"over": 7.28,
+							"steps": true,
+							"soft": [0, 0.5],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [0.81, -20.0],
+							"blend": 0
+						},
+						"g7": {
+							"go": [6.75, 0.0, 12.625],
+							"over": 7.04,
+							"steps": true,
+							"soft": [0, 0.5],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [1.35, -20.0],
+							"blend": 0
+						},
+						"g8": {
+							"go": [9.45, 0.0, 13.225],
+							"over": 6.69,
+							"steps": true,
+							"soft": [0, 0.5],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [1.89, -20.0],
+							"blend": 0
+						},
+						"g9": {
+							"go": [12.15, 0.0, 14.025],
+							"over": 6.22,
+							"steps": true,
+							"soft": [0, 0.5],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [2.43, -20.0],
+							"blend": 0
+						},
+						"angada": {"clip": "Sword_Idle"}
+					},
+					"heads": [],
+					"fx": [
+						[0.1, "dust", [-9, 0.6, 19], 3.0],
+						[0.2, "dust", [0, 0.6, 20], 3.0],
+						[0.3, "dust", [8, 0.6, 19], 3.0],
+						[1.2, "dust", [-5, 0.6, 17], 3.0],
+						[1.3, "dust", [5, 0.6, 17], 3.0],
+						[2.4, "dust", [-10, 0.6, 15], 3.0],
+						[2.5, "dust", [1, 0.6, 15], 3.0],
+						[2.6, "dust", [10, 0.6, 15], 3.0],
+						[0.8, "quake", [0, 0, 16], 0.5],
+						[2.0, "quake", [0, 0, 15], 0.6],
+						[3.2, "quake", [0, 0, 14], 0.7]
+					]
+				},
+				{
+					"secs": 3.8,
+					"from": [-7.5, 1.1, 8.0],
+					"to": [-5.2, 1.1, 8.0],
+					"at": [0.5, 2.7, 13.0],
+					"fov": 44,
+					"do": {
+						"g0": {"from": [-12.15, 0.0, 14.025], "face": [0.0, 0.0], "clip": "Idle"},
+						"g1": {"from": [-9.45, 0.0, 13.225], "face": [0.0, 0.0], "clip": "Idle"},
+						"g2": {"from": [-6.75, 0.0, 12.625], "face": [0.0, 0.0], "clip": "Idle"},
+						"g3": {"from": [-4.05, 0.0, 12.225], "face": [0.0, 0.0], "clip": "Idle"},
+						"g4": {"from": [-1.35, 0.0, 12.025], "face": [0.0, 0.0], "clip": "Idle"},
+						"g5": {"from": [1.35, 0.0, 12.025], "face": [0.0, 0.0], "clip": "Idle"},
+						"g6": {"from": [4.05, 0.0, 12.225], "face": [0.0, 0.0], "clip": "Idle"},
+						"g7": {"from": [6.75, 0.0, 12.625], "face": [0.0, 0.0], "clip": "Idle"},
+						"g8": {"from": [9.45, 0.0, 13.225], "face": [0.0, 0.0], "clip": "Idle"},
+						"g9": {"from": [12.15, 0.0, 14.025], "face": [0.0, 0.0], "clip": "Idle"}
+					},
+					"heads": [],
+					"fx": [[0.1, "dust", [-4, 0.6, 15], 3.0], [0.8, "dust", [4, 0.6, 15], 3.0]]
+				},
+				{
+					"secs": 3.6,
+					"from": [-0.65, 1.97, 1.785],
+					"to": [-0.604, 1.97, 1.66],
+					"at": [0.0, 1.89, 0.0],
+					"fov": 34,
+					"do": {"angada": {"clip": "Idle", "eyes": [0, 2.8, 12]}},
+					"cues": [[2.0, "angada", {"eyes": ["angada", 0.0, 0.3, 0.8]}]]
+				},
+				{
+					"secs": 4.2,
+					"from": [2.3, 1.0, 2.4],
+					"to": [2.1, 0.95, 2.1],
+					"at": [0.0, 0.75, 0.2],
+					"fov": 38,
+					"do": {"angada": {"clip": "Kneel_Down"}},
+					"cues": [[1.6, "angada", {"clip": "Kneel_Lay"}], [3.0, "angada", {"armed": false}], [3.0, "lines", {"show": true}]],
+					"heads": []
+				},
+				{
+					"secs": 8.6,
+					"from": [-0.95, 1.05, 1.9],
+					"to": [-0.85, 1.04, 1.75],
+					"at": [0.0, 1.22, 0.0],
+					"fov": 32,
+					"speaker": "angada",
+					"says": ["Angada", "Your sons are lying behind me. They're tired, and so am I. Once more. Please."],
+					"do": {"angada": {"clip": "Kneel", "eyes": [0.0, 0.1, 0.9]}, "lines": {"show": true}}
+				},
+				{"secs": 3.2, "from": [0.3, 0.98, 1.62], "to": [0.24, 0.92, 1.54], "at": [-0.1, 0.22, 0.8], "fov": 36, "heads": []},
+				{
+					"secs": 7.2,
+					"from": [0.1, 0.78, 1.34],
+					"to": [0.02, 0.7, 1.24],
+					"at": [-0.1, 0.24, 0.81],
+					"fov": 34,
+					"cues": [[0.8, "lines", {"lines": 9, "every": 0.62}]],
+					"heads": []
+				},
+				{
+					"secs": 3.4,
+					"from": [-0.8, 1.0, 1.6],
+					"to": [-0.74, 1.0, 1.5],
+					"at": [0.0, 1.22, 0.0],
+					"fov": 32,
+					"cues": [[1.2, "angada", {"eyes": [0, 2.8, 12]}]],
+					"heads": ["angada"]
+				},
+				{
+					"secs": 5.0,
+					"from": [1.5, 1.0, -2.8],
+					"to": [1.7, 1.2, -3.1],
+					"at": [0.0, 2.0, 8.0],
+					"fov": 48,
+					"do": {
+						"lines": {"show": false},
+						"angada": {"clip": "Kneel_Up", "armed": true},
+						"g0": {"go": [-1.458, 0, 11.4], "over": 2.4, "steps": true, "clip": "Walk", "then": "Idle", "soft": [0.3, 0.3]},
+						"g1": {"go": [-1.1340000000000001, 0, 11.4], "over": 2.4, "steps": true, "clip": "Walk", "then": "Idle", "soft": [0.3, 0.3]},
+						"g2": {"go": [-0.8099999999999999, 0, 11.4], "over": 2.4, "steps": true, "clip": "Walk", "then": "Idle", "soft": [0.3, 0.3]},
+						"g3": {"go": [-0.48600000000000004, 0, 11.4], "over": 2.4, "steps": true, "clip": "Walk", "then": "Idle", "soft": [0.3, 0.3]},
+						"g4": {"go": [-0.162, 0, 11.4], "over": 2.4, "steps": true, "clip": "Walk", "then": "Idle", "soft": [0.3, 0.3]},
+						"g5": {"go": [0.162, 0, 11.4], "over": 2.4, "steps": true, "clip": "Walk", "then": "Idle", "soft": [0.3, 0.3]},
+						"g6": {"go": [0.48600000000000004, 0, 11.4], "over": 2.4, "steps": true, "clip": "Walk", "then": "Idle", "soft": [0.3, 0.3]},
+						"g7": {"go": [0.8099999999999999, 0, 11.4], "over": 2.4, "steps": true, "clip": "Walk", "then": "Idle", "soft": [0.3, 0.3]},
+						"g8": {"go": [1.1340000000000001, 0, 11.4], "over": 2.4, "steps": true, "clip": "Walk", "then": "Idle", "soft": [0.3, 0.3]},
+						"g9": {"go": [1.458, 0, 11.4], "over": 2.4, "steps": true, "clip": "Walk", "then": "Idle", "soft": [0.3, 0.3]}
+					},
+					"cues": [
+						[1.6, "angada", {"clip": "Sword_Idle"}],
+						[2.3, "g0", {"show": false}],
+						[2.3, "g1", {"show": false}],
+						[2.3, "g2", {"show": false}],
+						[2.3, "g3", {"show": false}],
+						[2.3, "g4", {"show": false}],
+						[2.3, "g5", {"show": false}],
+						[2.3, "g6", {"show": false}],
+						[2.3, "g7", {"show": false}],
+						[2.3, "g8", {"show": false}],
+						[2.3, "g9", {"show": false}],
+						[2.3, "one", {"show": true}]
+					],
+					"heads": [],
+					"fx": [
+						[1.5, "dust", [-2.4, 0.8, 10.2], 4.0],
+						[1.5, "dust", [-2.4, 2.6, 10.2], 4.0],
+						[1.5, "dust", [0, 0.8, 10.2], 4.0],
+						[1.5, "dust", [0, 2.6, 10.2], 4.0],
+						[1.5, "dust", [2.4, 0.8, 10.2], 4.0],
+						[1.5, "dust", [2.4, 2.6, 10.2], 4.0],
+						[1.8, "dust", [-2.4, 0.8, 10.2], 4.0],
+						[1.8, "dust", [-2.4, 2.6, 10.2], 4.0],
+						[1.8, "dust", [0, 0.8, 10.2], 4.0],
+						[1.8, "dust", [0, 2.6, 10.2], 4.0],
+						[1.8, "dust", [2.4, 0.8, 10.2], 4.0],
+						[1.8, "dust", [2.4, 2.6, 10.2], 4.0],
+						[2.1, "dust", [-2.4, 0.8, 10.2], 4.0],
+						[2.1, "dust", [-2.4, 2.6, 10.2], 4.0],
+						[2.1, "dust", [0, 0.8, 10.2], 4.0],
+						[2.1, "dust", [0, 2.6, 10.2], 4.0],
+						[2.1, "dust", [2.4, 0.8, 10.2], 4.0],
+						[2.1, "dust", [2.4, 2.6, 10.2], 4.0],
+						[2.3, "dust", [-2.4, 0.8, 10.2], 4.0],
+						[2.3, "dust", [-2.4, 2.6, 10.2], 4.0],
+						[2.3, "dust", [0, 0.8, 10.2], 4.0],
+						[2.3, "dust", [0, 2.6, 10.2], 4.0],
+						[2.3, "dust", [2.4, 0.8, 10.2], 4.0],
+						[2.3, "dust", [2.4, 2.6, 10.2], 4.0],
+						[2.3, "quake", [0, 0, 11], 1.2]
+					]
+				},
+				{
+					"secs": 3.8,
+					"from": [-1.4, 0.8, 6.6],
+					"to": [-1.2, 0.8, 7.0],
+					"at": [0.0, 3.0, 11.0],
+					"fov": 44,
+					"do": {
+						"g0": {"show": false},
+						"g1": {"show": false},
+						"g2": {"show": false},
+						"g3": {"show": false},
+						"g4": {"show": false},
+						"g5": {"show": false},
+						"g6": {"show": false},
+						"g7": {"show": false},
+						"g8": {"show": false},
+						"g9": {"show": false},
+						"one": {"show": true, "clip": "Idle"}
+					},
+					"heads": [],
+					"fx": [[0.05, "dust", [-2, 0.6, 13], 3.0], [0.1, "dust", [2, 0.6, 13], 3.0]]
+				}
+			],
+			"turn": 225,
+			"at": [0, 42],
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "face",
+			"title": "The Tenth Face",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Go to him",
+			"area": [0, 46, 16],
+			"entry": [0, 46],
+			"after": "boss",
+			"main": true,
+			"cast": {
+				"angada": {"look": "runner", "at": [0.0, 0.0], "face": [0.0, 9.0]},
+				"tenth": {"look": "king", "at": [0.0, 0.98], "face": [0.0, -9.0], "who": "vali", "gilded": true},
+				"armour": {"look": "thing:empty_armour", "at": [0.0, 0.98], "face": [0.0, -9.0], "hidden": true, "size": 1.02},
+				"face": {"look": "thing:father_mask", "at": [0.0, 0.5], "face": [0.0, -9.0], "hidden": true}
+			},
+			"shots": [
+				{
+					"secs": 3.6,
+					"from": [3.6, 1.4, 0.5],
+					"to": [3.2, 1.4, 0.5],
+					"at": [0.0, 1.5, 0.5],
+					"fov": 36,
+					"do": {"angada": {"eyes": "tenth"}, "tenth": {"eyes": "angada"}},
+					"heads": ["angada", "tenth"]
+				},
+				{
+					"secs": 3.6,
+					"from": [-1.6, 2.11, 2.08],
+					"to": [-1.6, 2.11, 2.003],
+					"at": [0.218, 1.87, 0.187],
+					"fov": 32,
+					"speaker": "angada",
+					"says": ["Angada", "I loved you."]
+				},
+				{"secs": 3.0, "from": [1.6, 2.01, -1.1], "to": [1.6, 2.01, -1.023], "at": [-0.218, 1.97, 0.793], "fov": 32, "heads": ["tenth"]},
+				{
+					"secs": 6.0,
+					"from": [0.53, 1.97, 1.457],
+					"to": [0.493, 1.97, 1.355],
+					"at": [0.0, 1.89, 0.0],
+					"fov": 32,
+					"speaker": "angada",
+					"do": {"tenth": {"show": false}},
+					"cues": [[0.3, "says", "Angada", "You were wrong. And I was wrong too."], [4.0, "says", "Angada", "That's all."]]
+				},
+				{
+					"secs": 3.4,
+					"from": [-1.5, 1.95, -0.35],
+					"to": [-1.35, 1.95, -0.25],
+					"at": [0.0, 1.9, 0.62],
+					"fov": 36,
+					"do": {"tenth": {"show": true}, "angada": {"clip": "Mask_Take"}},
+					"heads": ["tenth"]
+				},
+				{
+					"secs": 3.2,
+					"from": [0.3, 1.95, 1.75],
+					"to": [0.34, 1.97, 1.62],
+					"at": [0.0, 1.92, 0.0],
+					"fov": 34,
+					"do": {
+						"tenth": {"show": false},
+						"face": {"show": true, "in_hands": ["angada", "both", 0, 0.0, 0.05, 180, 0], "within": 0.0},
+						"angada": {"clip": "Mask_Off", "blend": 0, "eyes": null}
+					},
+					"heads": ["angada"]
+				},
+				{
+					"secs": 3.6,
+					"from": [-1.0, 2.35, -0.75],
+					"to": [-0.85, 2.45, -0.55],
+					"at": [0.05, 1.45, 0.9],
+					"fov": 40,
+					"do": {"armour": {"show": true}, "angada": {"clip": "Mask_Hold", "eyes": [0, 1.75, 0.98]}},
+					"heads": []
+				},
+				{
+					"secs": 4.4,
+					"from": [4.3, 1.1, -0.7],
+					"to": [4.0, 1.0, -0.6],
+					"at": [0.0, 1.05, 0.6],
+					"fov": 42,
+					"cues": [[1.5, "armour", {"falls": true}]],
+					"heads": [],
+					"fx": [[2.05, "dust", [0, 0.1, 1.0], 1.4], [2.02, "sound:hit2", -6.0, 0.6], [2.2, "sound:step", 0.0, 0.7]]
+				},
+				{
+					"secs": 4.0,
+					"from": [-0.599, 1.97, 1.483],
+					"to": [-0.557, 1.97, 1.38],
+					"at": [0.0, 1.89, 0.0],
+					"fov": 32,
+					"do": {"angada": {"eyes": "face", "mood": 0.7}},
+					"heads": ["angada"]
+				},
+				{
+					"secs": 5.4,
+					"from": [1.9, 1.05, 1.5],
+					"to": [1.75, 1.0, 1.35],
+					"at": [0.0, 0.75, 0.2],
+					"fov": 36,
+					"do": {"angada": {"clip": "Kneel_Keep"}},
+					"cues": [[0.7, "angada", {"clip": "Kneel_Set"}], [2.8, "face", {"in_hands": null, "from": [0.0, 0.07, 0.74], "tip": -90}]],
+					"heads": ["angada"]
+				},
+				{
+					"secs": 4.2,
+					"from": [0.3, 0.95, 1.45],
+					"to": [0.26, 1.15, 1.4],
+					"at": [0.0, 0.06, 0.76],
+					"fov": 34,
+					"do": {"face": {"in_hands": null, "from": [0.0, 0.07, 0.74], "tip": -90}, "angada": {"clip": "Kneel"}},
+					"heads": [],
+					"fx": [[0.3, "dust", [0.8, 0.02, 1.4], 0.4]]
+				},
+				{
+					"secs": 5.0,
+					"from": [0.9, 1.0, 2.9],
+					"to": [1.0, 1.2, 3.4],
+					"at": [0.3, 2.0, -6.0],
+					"till": [0.2, 3.4, -14.0],
+					"fov": 46,
+					"do": {"angada": {"clip": "Kneel", "eyes": null}},
+					"heads": []
+				}
+			],
+			"turn": 225,
+			"at": [0, 46],
 			"clear": []
 		}
 	],
 	"lamps": [
 		{"id": "tents", "name": "The Tents", "at": [-5.5, 2.5], "wake": [-3.5, 2.7]},
-		{"id": "back", "name": "At Rama's Back", "at": [4, 26], "wake": [6.0, 26.2]}
+		{"id": "back", "name": "At Rama's Back", "at": [7, 29], "wake": [5.0, 29.2]},
+		{"id": "after", "name": "Where the Mask Lies", "at": [-9, 37], "wake": [-7.0, 37.2]}
 	],
+	"buildings": [["split_gate", -10.6, 73.6, 2.36, 1.1], ["round_ruin", 21.9, 29.7, 0.6, 0.8]],
 	"camps": [],
 	"places": [{"id": "start", "name": "The start", "what": "The next morning, on the field before Lanka."}],
 	"grown": {"ashvins": 3, "indra": 3, "vayu": 3, "varuna": 3, "surya": 3, "agni": 3, "ocean": 3, "garuda": 3, "vishvakarma": 3},
+	"mounts": [{"at": [28.3, 55.9], "wide": 15, "high": 5.0, "flat": 8.5, "step": 0, "to": [9.9, 74.3]}],
 	"mix": false,
 	"boss": {
 		"file": "tenfaced",
@@ -54,9 +986,9 @@
 		"burnt": 15.0,
 		"lamp": "back",
 		"goal": "Hold off the ten guards at Rama's back",
-		"when": ["done:stand"]
+		"when": ["done:fathers"]
 	},
-	"duel": [0.0, 46.0],
+	"duel": [0, 46],
 	"ending": {"title": "BRING IT TO AN END", "text": "", "page": "Bring It to an End", "kicker": "Rama and Ravana", "says": "", "quiet": true},
 	"meadows": [[0, 0, 10], [0, 46, 19]],
 	"land": {"middle": [2.0, 23.0], "half": [34, 47.0]},

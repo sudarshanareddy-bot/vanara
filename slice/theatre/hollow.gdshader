@@ -10,9 +10,9 @@ void vertex() {
 void fragment() {
 	float band = smoothstep(0.38, 0.5, abs(fract(p.y * 9.0) - 0.5));
 	float worn = 0.5 + 0.5 * sin(p.x * 23.0 + sin(p.y * 31.0) * 2.0) * sin(p.z * 19.0 + p.y * 13.0);
-	ALBEDO = mix(vec3(0.50, 0.29, 0.07), vec3(0.16, 0.08, 0.03), band * 0.75 + worn * 0.2);
+	ALBEDO = mix(vec3(0.33, 0.18, 0.045), vec3(0.09, 0.045, 0.02), band * 0.75 + worn * 0.2);
 	METALLIC = 0.75;
-	ROUGHNESS = mix(0.36, 0.62, max(band, worn * 0.6));
+	ROUGHNESS = mix(0.42, 0.66, max(band, worn * 0.6));
 	if (!FRONT_FACING) {
 		ALBEDO = vec3(0.012, 0.009, 0.008);
 		METALLIC = 0.0;

@@ -11,7 +11,7 @@ extends SliceArts
 ##   father   the tenth
 ## "pools" in his file: water that stands in the ring from the start, [x, z, radius] from its middle.
 
-const GOLDEN := Color(0.86, 0.58, 0.18)
+const GOLDEN := Color(0.50, 0.31, 0.10)
 
 var _shield: Node3D
 var _flames: Array[Node3D] = []
@@ -25,6 +25,7 @@ var _mace: Node3D
 var _fists := 0 ## how often they have come at him and stopped
 var _fist_t := -1.0
 var _struck_gold := 0
+var _size := 1.0 ## each time his fists stop he is less of a giant: at last he is as tall as Vali was
 
 const TALK := [[0.3, "angada", "No. I didn't.", 2.4], [3.0, "", "I'd still be alive.", 2.8], [6.2, "angada", "I don't know. Maybe you wouldn't have listened to me. You never did.", 5.4]]
 
@@ -290,7 +291,7 @@ static func _gild(of: Array) -> void:
 	var g := StandardMaterial3D.new()
 	g.albedo_color = GOLDEN
 	g.metallic = 0.7
-	g.roughness = 0.38
+	g.roughness = 0.46
 	for m: MeshInstance3D in of:
 		m.material_override = g
 
@@ -409,12 +410,14 @@ func _one_more() -> void:
 func _stops_short(dt: float) -> void:
 	var dist: float = level.hero.position.distance_to(position)
 	if _fist_t < 0.0:
-		if _fists < 2 and dist < [6.0, 4.0][_fists]:
+		if _fists < 2 and dist < [6.0, 4.2][_fists]:
 			_fist_t = 0.0
 			play_action("Boss_Back" if _fists == 1 else "Boss_Cleave", 1.0, 0.2)
 			level.audio.play_at("swing2", position, -4.0, 0.6)
 		return
 	_fist_t += dt
+	if _fist_t > 0.8:
+		_shrink(lerpf(1.0, _true_size(), 0.5 if _fists == 0 else 1.0), dt)
 	action_left = maxf(action_left, 0.2)
 	if _fist_t > 0.62 and _fist_t < 1.5:
 		anim.speed_scale = 0.0
@@ -424,6 +427,16 @@ func _stops_short(dt: float) -> void:
 		play_clip("idle", 0.6)
 		_fists += 1
 		_fist_t = -1.0
+
+
+func _true_size() -> float:
+	return 2.2 / (3.8 * float(plan.get("scale", 1.05)))
+
+
+func _shrink(to: float, dt: float) -> void:
+	var was := _size
+	_size = move_toward(_size, to, dt * 0.42)
+	model.scale *= _size / was
 
 
 ## What follows is a scene of its own (ch10_the_tenth_face): he lifts off the mask.

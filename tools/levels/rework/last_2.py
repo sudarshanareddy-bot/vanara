@@ -21,11 +21,28 @@ def scene(id, title, at, goal, file, turn=0, r=6, **k):
     return L.step("scene", id, title, 0, goal, cast=d["cast"], shots=d["shots"], turn=turn, at=list(at), area=[at[0], at[1], r], entry=list(at), clear=[], **k)
 
 
+MID = (0, 46)
+UP = lambda far, side: (r1(MID[0] + (far - side) * 0.7071), r1(MID[1] + (far + side) * 0.7071))  # away from the usual camera, and across its picture
+
 L.lamp("tents", "The Tents", 0, -5.5, 2.5)
-L.lamp("back", "At Rama's Back", 1, 0, 6)
-# LEFT: the scenes Lakshmana, The chariot of the gods, Nine fathers before the guard, The tenth face after him ("after": "boss")
-L.step("reach", "stand", "At Rama's Back", 1, "Go to your place at Rama's back", area=[4, 22, 5], entry=[4, 22], clear=[])
-L.boss("tenfaced", 2, "Hold off the ten guards at Rama's back", lamp="back", ring=16.0, when=["done:stand"])
-L.d["duel"] = [0.0, 46.0]
+L.lamp("back", "At Rama's Back", 1, 3, 9)
+scene("spear", "Lakshmana", (0, 0), "Go to Lakshmana", "ch10_lakshmana", after=None, r=7)
+scene("gold", "The Chariot of the Gods", (2, 21), "Follow Rama to the field", "ch10_chariot_of_the_gods", r=6)
+L.step("reach", "stand", "At Rama's Back", 1, "Go to your place at Rama's back", area=[2, 31, 5], entry=[2, 31], clear=[])
+scene("fathers", "Nine Fathers", (0, 42), "Wait for the ten guards", "ch10_nine_fathers", turn=225, r=8)
+L.boss("tenfaced", 2, "Hold off the ten guards at Rama's back", lamp="back", ring=16.0, when=["done:fathers"])
+s = scene("face", "The Tenth Face", MID, "Go to him", "ch10_the_tenth_face", turn=225, r=16)
+s["after"] = "boss"
+L.lamp("after", "Where the Mask Lies", 2, -9, -9)
+
+# Rama and Ravana drive on a long ridge behind the ring, where the usual camera sees both of them over the guard's shoulder
+L.d["duel"] = list(MID)
+L.mount(UP(27, -13), 15, 5.0, to=UP(27, 13), flat=8.5, step=0)
+
+# ------------------------------------------------------------------ the field: what a night and a day of war have left of it
+for far, side, kind, yaw, size in [(12, 27, "split_gate", 2.36, 1.1), (4, -27, "round_ruin", 0.6, 0.8)]:
+    x, z = UP(far, side)
+    L.d["buildings"].append([kind, x, z, yaw, size])
+    L.keep.append([x, z, 6])
 L.ending("Bring It to an End", "", quiet=True)
 L.done()

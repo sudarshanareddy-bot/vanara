@@ -98,14 +98,38 @@ static func _armour(n: Node3D) -> void:
 		p.position = at
 		n.add_child(p)
 		_shell(p, rows, s, sides)
-	part.call("Chest", Vector3(0, 1.12, 0), [[0.0, 0.23, 0.17], [0.16, 0.27, 0.19, 0.01], [0.36, 0.34, 0.22, 0.02], [0.52, 0.31, 0.18, 0.0], [0.62, 0.17, 0.13, -0.01], [0.70, 0.125, 0.115, -0.01], [0.73, 0.145, 0.135, -0.01]], 14)
-	part.call("Skirt", Vector3(0, 0.66, 0), [[0.0, 0.36, 0.30], [0.04, 0.35, 0.29], [0.42, 0.25, 0.19], [0.50, 0.25, 0.19]], 14)
+	part.call("Chest", Vector3(0, 1.08, 0), [[0.0, 0.205, 0.155], [0.10, 0.215, 0.165, 0.01], [0.13, 0.235, 0.185, 0.01], [0.16, 0.215, 0.170, 0.01], [0.30, 0.285, 0.205, 0.03], [0.42, 0.315, 0.215, 0.03], [0.52, 0.300, 0.180, 0.0], [0.58, 0.215, 0.145, -0.02], [0.60, 0.150, 0.130, -0.02], [0.67, 0.135, 0.125, -0.02], [0.70, 0.175, 0.160, -0.02], [0.69, 0.180, 0.165, -0.02]], 20)
+	for i in 7: # a skirt of plates that hang over one another
+		var a := TAU * (i + 0.5) / 7.0
+		var p := Node3D.new()
+		p.name = "Plate%d" % i
+		p.position = Vector3(cos(a) * 0.235, 1.06, sin(a) * 0.185)
+		p.rotation.y = PI / 2 - a
+		n.add_child(p)
+		_plate(p, 0.135, 0.40, s)
 	for x in [-1.0, 1.0]:
-		part.call("Shoulder%d" % x, Vector3(0.40 * x, 1.50, 0), [[0.0, 0.15, 0.17], [0.09, 0.13, 0.15], [0.17, 0.08, 0.10], [0.20, 0.03, 0.03]], 10)
-		part.call("Arm%d" % x, Vector3(0.45 * x, 0.92, 0.04), [[0.0, 0.060, 0.060], [0.03, 0.070, 0.070], [0.24, 0.085, 0.085], [0.28, 0.095, 0.095]], 9)
-		part.call("Upper%d" % x, Vector3(0.43 * x, 1.24, 0.0), [[0.0, 0.085, 0.085], [0.24, 0.095, 0.095]], 9)
+		part.call("Shoulder%d" % x, Vector3(0.355 * x, 1.50, 0), [[-0.12, 0.145, 0.165], [-0.03, 0.120, 0.140], [-0.03, 0.150, 0.172], [0.06, 0.120, 0.142], [0.06, 0.142, 0.164], [0.13, 0.095, 0.112], [0.17, 0.03, 0.03]], 14)
+		part.call("Arm%d" % x, Vector3(0.40 * x, 0.94, 0.03), [[0.0, 0.060, 0.060], [0.03, 0.070, 0.070], [0.24, 0.085, 0.085], [0.28, 0.095, 0.095]], 9)
+		part.call("Upper%d" % x, Vector3(0.375 * x, 1.24, 0.0), [[0.0, 0.085, 0.085], [0.24, 0.095, 0.095]], 9)
 		part.call("Leg%d" % x, Vector3(0.17 * x, 0.08, 0.02), [[0.0, 0.085, 0.10], [0.05, 0.075, 0.085], [0.36, 0.105, 0.11], [0.46, 0.11, 0.12], [0.50, 0.09, 0.10]], 10)
 		part.call("Foot%d" % x, Vector3(0.17 * x, 0.0, 0.08), [[0.0, 0.10, 0.18], [0.06, 0.09, 0.16], [0.10, 0.07, 0.08, -0.05]], 10)
+
+
+## One hanging plate, pointed below, bent a little round him.
+static func _plate(on: Node3D, wide: float, long: float, m: Material) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var q := [Vector3(-wide * 0.8, 0, -0.02), Vector3(0, 0, 0.03), Vector3(wide * 0.8, 0, -0.02), Vector3(wide, -long * 0.72, 0.05), Vector3(0, -long, 0.12), Vector3(-wide, -long * 0.72, 0.05)]
+	for t in [[0, 1, 5], [1, 4, 5], [1, 2, 3], [1, 3, 4]]:
+		for k in t:
+			st.add_vertex(q[k])
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = m
+	mi.set_meta("dressed", true)
+	on.add_child(mi)
 
 
 ## It stands a moment longer, and then every piece goes its own way to the ground.
@@ -115,7 +139,7 @@ static func fall(n: Node3D) -> void:
 	for p: Node3D in n.get_children():
 		var high := p.position.y
 		var away := Vector3(p.position.x * 0.9 + dice.randf_range(-0.12, 0.12), 0, dice.randf_range(-0.10, 0.34))
-		var flat := 0.17 if p.name in ["Chest", "Skirt"] else 0.085
+		var flat := 0.17 if p.name == "Chest" else 0.03 if String(p.name).begins_with("Plate") else 0.085
 		var lies := Vector3(dice.randf_range(1.35, 1.6) if high > 0.3 else 0.0, dice.randf_range(-0.6, 0.6), 0)
 		var secs := 0.18 + sqrt(maxf(high, 0.02) * 0.204) # as fast as things fall
 		var tw := p.create_tween()
@@ -150,8 +174,8 @@ static func _signs() -> Array:
 		[[Vector2(-0.40, 0.0), Vector2(0.40, 0.0)]]]
 
 
-const HEAD := Vector3(0, 0.10, 0.62) ## where the mace's head lies, and how thick it is
-const ROUND := 0.150
+const HEAD := Vector3(0, 0.16, 0.69) ## where the mace's head lies, and how thick it is
+const ROUND := 0.186
 
 
 static func _nine(n: Node3D) -> void:
@@ -159,7 +183,7 @@ static func _nine(n: Node3D) -> void:
 	m.set_meta("dressed", true)
 	n.add_child(m)
 	m.rotation = Vector3(PI / 2, 0, 0)
-	m.position.y = 0.10
+	m.position.y = HEAD.y
 	var signs := _signs()
 	for i in signs.size():
 		var out := Vector3((i % 3 - 1) * 0.60, 1.0, (floorf(i / 3.0) - 1.0) * 0.60).normalized()

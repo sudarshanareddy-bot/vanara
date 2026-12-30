@@ -132,11 +132,11 @@ static func of(who: String, stand: Dictionary, all_do: Dictionary, how := {}) ->
 		# ---- the spear: his right hand over the left on the shaft, his back does the work
 		var up_: Dictionary = SliceShared._o(all_do["Knees_Hold"].at[0][1], {"free": [0.0], "op": [0.0, 0.0], "on": [1.0, -0.26]})
 		var grips := _o(up_, {"cr": [0, 12, 0], "hr": [0, 8, 0], "look": [0, 24, 0], "rh": [-0.02, -0.10, 0.46], "rw": [0.0, 1.0, 0.04], "re": [-1.0, -0.3, 0.0], "le": [1.0, -0.3, 0.0]})
-		var out_ := _o(up_, {"cr": [0, -4, 0], "hr": [0, 0, 0], "look": [0, 14, 0], "rh": [-0.04, 0.30, 0.42], "rw": [0.0, 1.0, 0.04], "re": [-1.0, 0.0, 0.0], "le": [1.0, 0.0, 0.0]})
+		var out_ := _o(up_, {"cr": [0, -4, 0], "hr": [0, 0, 0], "look": [0, 14, 0], "rh": [-0.04, 0.08, 0.44], "rw": [0.0, 1.0, 0.04], "re": [-1.0, 0.0, 0.0], "le": [1.0, 0.0, 0.0]})
 		var across := _o(up_, {"cr": [0, 6, 0], "look": [0, 20, 0], "rh": [-0.24, -0.16, 0.40], "rw": [1.0, 0.0, 0.0], "on": [1.0, 0.48], "re": [-0.9, -0.5, 0.0], "le": [0.9, -0.5, 0.0]})
 		var apart := _o(up_, {"cr": [0, 10, 0], "hr": [0, 4, 0], "look": [0, 24, 0], "rh": [-0.32, -0.26, 0.34], "rw": [0.75, -0.6, 0.2], "on": [0.0, 0.0], "lh": [0.32, -0.26, 0.34], "lw": [0.75, 0.6, -0.2, 1.0, 1.0], "re": [-1.0, 0.2, 0.0], "le": [1.0, 0.2, 0.0]})
 		c["Spear_Grip"] = SliceShared._loop(grips, 5.0)
-		c["Spear_Draw"] = {"then": "Spear_Hold", "at": [[0.0, grips], [0.7, _o(grips, {"cr": [0, 15, 0], "rh": [-0.02, -0.12, 0.46]})], [2.0, _o(out_, {"rh": [-0.03, 0.12, 0.44]})], [2.6, out_], [3.8, across]]}
+		c["Spear_Draw"] = {"then": "Spear_Hold", "at": [[0.0, grips], [0.7, _o(grips, {"cr": [0, 15, 0], "rh": [-0.02, -0.12, 0.46]})], [2.0, _o(out_, {"rh": [-0.03, 0.0, 0.45]})], [2.6, out_], [3.8, across]]}
 		c["Spear_Hold"] = SliceShared._loop(across, 5.0)
 		c["Spear_Break"] = {"then": "Spear_Apart", "at": [[0.0, across], [0.5, _o(across, {"rh": [-0.24, -0.06, 0.38], "cr": [0, 0, 0]})], [0.72, apart], [1.6, apart]]}
 		c["Spear_Apart"] = SliceShared._loop(apart, 5.0)

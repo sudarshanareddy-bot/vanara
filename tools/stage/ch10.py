@@ -76,32 +76,32 @@ RED = {"look": "runner"}
 LOW["Spear"] = 0.73
 s = Stage("ch10_lakshmana", "Chapter 10, 'Lakshmana'. The field in the morning, flat for 7 m; the enemy stands towards +z, the tents towards -z.", {
     "lakshmana": (None, 0, 1.0, (0, 9), {"fallen": 1, "bed": 0.03}), "rama": (None, -0.50, -0.30, (9, -0.30), {"clip": "Spear_Grip"}),
-    "sushena": (None, 1.7, -1.5, (0, 0)), "angada": (None, 2.3, 0.7, (9, 14), {"holds": "mace"}), "hanuman": (None, 1.7, 2.5, (0, 0)), "vibhishana": (None, -1.7, 2.1, (0, 0)),
-    "spear": ("thing:spear_of_ravana", 0, -0.32, (0, 9)), "held": "thing:spear_held", "head_": "thing:spear_head", "butt": "thing:spear_butt", "peak": ("peak", -13.0, -15.0, (0, 0), {"hidden": True}),
-    **{"a%d" % i: ("arrow", 0, 0, (0, 9), {"hidden": True}) for i in range(4)}})
+    "sushena": (None, 1.5, -2.9, (0, 0)), "angada": (None, 2.7, 3.2, (9, 14), {"holds": "mace"}), "hanuman": (None, 0.8, 3.2, (0, 0)), "vibhishana": (None, -1.7, 2.1, (0, 0)),
+    "spear": ("thing:spear_of_ravana", 0, -0.32, (0, 9)), "held": "thing:spear_held", "head_": "thing:spear_head", "butt": "thing:spear_butt", "peak": ("peak", -13.0, -15.0, (0, 0), {"hidden": True}),})
 s.h["lakshmana"] = 0.30
+HOLDS = {"R": ["lakshmana", "DEF-hand.R", 0.0, 0.05, 0.0], "L": ["lakshmana", "DEF-hand.R", 0.02, 0.09, 0.05]}
 ARROWS = lambda ts: [[t, "clash", [x + 2.0, 7.0, 16.0], 0.6, [x, 1.0, z]] for t, x, z in ts]
-s.shot(5.2, raw([3.6, 1.5, -3.4], [0.1, 0.75, 0.5], to=[3.0, 1.35, -2.9]), None, {"lakshmana": {"shut": True}, "rama": {"eyes": "lakshmana"}, "sushena": {"eyes": "lakshmana"}, "hanuman": {"eyes": "lakshmana"}, "vibhishana": {"eyes": "lakshmana", "clip": "Bow_Head"}}, fov=44, heads=[],
+s.shot(5.2, raw([4.3, 1.5, -0.9], [-0.1, 0.72, 0.3], to=[3.6, 1.3, -0.7]), None, {"lakshmana": {"shut": True}, "rama": {"eyes": "lakshmana"}, "sushena": {"eyes": "lakshmana"}, "hanuman": {"eyes": "lakshmana"}, "vibhishana": {"eyes": "lakshmana", "clip": "Bow_Head"}}, fov=44, heads=[],
        fx=[[0.6, "sound:swing1", -10.0, 1.4], [1.2, "dust", [-2.6, 0.1, 3.4], 0.8], [2.4, "dust", [3.4, 0.1, 2.6], 0.8], [4.0, "dust", [-3.0, 0.1, -0.6], 0.8]])
 s.shot(4.6, raw([1.9, 1.05, 0.9], [-0.30, 0.92, -0.32], to=[1.7, 1.05, 0.75]), None, {"spear": {"show": False}, "held": {"show": True, "fist": ["rama", "R"]}, "rama": {"clip": "Spear_Draw", "eyes": None}}, fov=36, heads=["rama"],
        fx=[[1.0, "sparks", ["rama", -0.22, 1.12, -0.10], 0.5], [1.02, "sound:hit1", -8.0, 1.3], [2.7, "sparks", ["rama", 0.18, 1.15, -0.14], 0.5], [2.72, "sound:hit1", -8.0, 1.2]])
 s.shot(2.6, raw([1.5, 1.15, -1.5], [-0.35, 0.98, -0.30], to=[1.4, 1.15, -1.4]), None, {"rama": {"clip": "Spear_Break", "blend": 0}}, [(0.60, "held", {"show": False}), (0.60, "head_", {"show": True, "fist": ["rama", "R"]}), (0.60, "butt", {"show": True, "fist": ["rama", "L"]})], fov=36, heads=["rama"], fx=[[0.60, "sound:wood", -2.0, 0.8], [0.62, "dust", [-0.05, 0.95, -0.3], 0.3]])
-s.shot(5.6, on("rama", 28, 1.75), ("rama", "Stay with him, all of you. Sushena. Tell me."), {"head_": {"show": False}, "butt": {"show": False}, "rama": {"clip": "Knees", "eyes": "sushena"}, "sushena": {"at": (0.72, -0.62), "face": (-0.1, -0.35), "clip": "Knees", "eyes": "lakshmana"}}, fov=34,
+s.shot(5.6, raw([0.75, 1.15, 0.95], [-0.45, 1.24, -0.30], to=[0.65, 1.15, 0.85]), ("rama", "Stay with him, all of you. Sushena. Tell me."), {"head_": {"show": False}, "butt": {"show": False}, "rama": {"clip": "Knees", "eyes": "sushena"}, "sushena": {"at": (0.72, -0.62), "face": (-0.1, -0.35), "clip": "Knees", "eyes": "lakshmana"}}, fov=34,
        fx=[[1.6, "sparks", ["rama", 0.20, 1.10, -0.12], 0.5], [1.62, "sound:hit1", -8.0, 1.3]])
-s.shot(6.0, on("sushena", -24, 1.7), ("sushena", "He's breathing. His face hasn't changed. Hanuman, you know the way."), {"sushena": {"clip": "Knees_Talk"}, "rama": {"eyes": "lakshmana"}}, [(3.4, "sushena", {"clip": "Knees", "eyes": "hanuman"})], fov=34)
-s.shot(3.2, raw([-0.6, 0.7, -2.0], [1.7, 1.7, 2.5], till=[1.4, 9.0, 0.0]), None, {"hanuman": {"from": [1.7, 1.2, 2.5], "go": [-4.0, 26.0, -22.0], "over": 2.6, "clip": "Leap_Fly", "blend": 0, "face": (-20, -90)}}, fov=54, heads=[], fx=[[0.02, "dust", [1.7, 0.1, 2.5], 2.4], [0.03, "quake", [1.7, 0, 2.5], 0.5]])
+s.shot(6.0, raw([-0.15, 1.05, 0.75], [0.70, 1.02, -0.62], to=[-0.08, 1.05, 0.68]), ("sushena", "He's breathing. His face hasn't changed. Hanuman, you know the way."), {"sushena": {"clip": "Knees_Talk"}, "rama": {"eyes": "lakshmana"}}, [(3.4, "sushena", {"clip": "Knees", "eyes": "hanuman"})], fov=34)
+s.shot(3.2, raw([-0.4, 0.7, -2.4], ["hanuman", 0, 1.0, 0]), None, {"hanuman": {"from": [0.8, 1.4, 3.2], "go": [-6.0, 22.0, -16.0], "over": 3.1, "clip": "Leap_Fly", "blend": 0, "face": (-20, -90)}}, fov=54, heads=[], fx=[[0.02, "dust", [0.8, 0.1, 3.2], 2.4], [0.03, "quake", [0.8, 0, 3.2], 0.5]])
 s.shot(7.6, raw([1.15, 1.05, 0.55], [-0.42, 1.10, -0.30], to=[1.0, 1.05, 0.45]), ("rama", "I would give Lanka and everything in it for him. What is a victory to me, if he does not see it?"), {"hanuman": {"show": False}, "rama": {"clip": "Knees_Low", "eyes": "lakshmana"}}, fov=34)
 s.shot(6.4, raw([1.35, 1.45, 2.1], [1.5, 1.15, -0.75], to=[1.3, 1.4, 1.9]), [(1.3, "angada", "Grandfather. When the herbs come. Is there one for Laghu?")],
        {"angada": {"at": (1.95, -0.95), "face": "sushena", "eyes": "sushena", "clip": "Kneel", "armed": False}, "sushena": {"clip": "Knees", "eyes": "lakshmana"}}, fov=36, heads=["angada", "sushena"])
 s.shot(3.8, raw([-0.35, 0.95, 0.35], [0.74, 1.14, -0.62], to=[-0.28, 0.95, 0.30]), None, {}, [(1.7, "sushena", {"eyes": "angada", "face": (3.0, -1.2), "turns": 2.0})], fov=30, heads=["sushena"])
 s.shot(5.0, over("angada", "sushena", 1), ("sushena", "They only wake somebody who's still breathing, my boy."), {}, fov=34)
-s.shot(4.0, raw([1.0, 1.35, 0.35], [1.9, 1.32, -0.95], to=[1.05, 1.34, 0.25]), None, {}, [(1.5, "angada", {"clip": "Kneel", "eyes": [1.6, 0.1, -0.3], "mood": 0.7})], fov=30, heads=["angada"])
+s.shot(4.0, raw([1.0, 1.35, 0.35], [1.9, 1.20, -0.95], to=[1.05, 1.34, 0.25]), None, {}, [(1.5, "angada", {"clip": "Kneel", "eyes": [1.6, 0.1, -0.3], "mood": 0.7})], fov=30, heads=["angada"])
 s.shot(4.6, raw([5.0, 1.5, 6.4], [-2.5, 2.6, -5.0], to=[4.6, 1.5, 5.9]), None, {"peak": {"show": True}, "hanuman": {"show": True, "from": [-4.4, 0, -5.6], "at": (-4.4, -5.6), "face": (0, 0), "clip": "Idle", "eyes": "lakshmana"}, "vibhishana": {"clip": "Idle"}, "angada": {"at": (2.3, 0.3), "clip": "Idle", "face": "lakshmana", "eyes": "lakshmana", "mood": 0.0},
-       "rama": {"at": (-0.52, -0.38), "clip": "Knees_Take", "eyes": "lakshmana"}, "sushena": {"clip": "Knees_Hold", "face": (-0.1, -0.35), "eyes": "lakshmana"}}, fov=46, heads=[], sky=["evening", "clear", 0.0])
+       "rama": {"at": (-0.52, -0.38), "clip": "Knees_Hold", "eyes": "lakshmana", "hands": HOLDS}, "sushena": {"clip": "Knees_Hold", "face": (-0.1, -0.35), "eyes": "lakshmana"}}, fov=46, heads=[], sky=["evening", "clear", 0.0])
 s.shot(5.4, raw([0.42, 0.85, 0.10], [0.0, 0.22, -0.66], to=[0.38, 0.80, 0.05]), None, {}, [(1.9, "lakshmana", {"shut": False, "eyes": "rama"})], fov=34, heads=[])
 s.shot(5.0, raw([0.55, 0.62, 0.20], [0.0, 0.26, -0.62], to=[0.50, 0.60, 0.16]), ("lakshmana", "Why are you sitting here? You've got a promise to keep."), {}, fov=34, heads=[])
 s.shot(4.0, raw([0.75, 0.92, 0.35], [-0.46, 1.18, -0.36], to=[0.66, 0.92, 0.28]), None, {"rama": {"clip": "Knees_Hold"}}, fov=30, heads=["rama"])
-s.shot(5.0, raw([2.6, 1.3, 2.6], [-0.35, 1.25, -0.35], to=[2.5, 1.35, 2.4]), [(2.4, "rama", "Yes. I have.")], {"rama": {"clip": "Knees_Up"}, "angada": {"at": (3.4, 0.0)}}, [(2.3, "rama", {"clip": "Idle", "eyes": [6, 2, 30]})], fov=40, heads=["rama"])
+s.shot(5.0, raw([2.6, 1.3, 2.6], [-0.35, 1.25, -0.35], to=[2.5, 1.35, 2.4]), [(2.4, "rama", "Yes. I have.")], {"rama": {"clip": "Knees_Up", "hands": {}}, "angada": {"at": (3.4, 0.0)}}, [(2.3, "rama", {"clip": "Idle", "eyes": [6, 2, 30]})], fov=40, heads=["rama"])
 s.save()
 
 # ------------------------------------------------------------------ The chariot of the gods
@@ -140,7 +140,7 @@ s.save()
 # ------------------------------------------------------------------ Nine fathers: the guards come from +z
 N9 = lambda i: ((i - 4.5) * 2.7, 12.0 + 0.10 * (i - 4.5) ** 2)
 s = Stage("ch10_nine_fathers", "Chapter 10, 'Nine fathers'. The field behind Rama's chariot, flat for 16 m towards +z, from where the guards come.", {
-    "angada": (None, 0, 0, (0, 30), {"holds": "mace"}), "lines": ("thing:nine_lines", 0.02, 0.62, (0.02, 40), {"hidden": True}),
+    "angada": (None, 0, 0, (0, 30), {"holds": "mace"}), "lines": ("thing:nine_lines", -0.10, 0.12, (-0.10, 40), {"hidden": True}),
     **{"g%d" % i: ("general", N9(i)[0], 24.0, (N9(i)[0], 0), {"who": "r_ten", "mask": i, "size": 1.35, "holds": "khadga"}) for i in range(10)},
     "one": ("general", 0, 11.0, (0, 0), {"who": "r_ten", "mask": -1, "size": 1.6, "holds": "khadga", "hidden": True})})
 for i in range(10):
@@ -152,8 +152,8 @@ s.shot(3.8, raw([-7.5, 1.1, 8.0], [0.5, 2.7, 13.0], to=[-5.2, 1.1, 8.0]), None, 
 s.shot(3.6, on("angada", -20, 1.9), None, {"angada": {"clip": "Idle", "eyes": [0, 2.8, 12]}}, [(2.0, "angada", {"eyes": ["angada", 0.0, 0.3, 0.8]})], fov=34)
 s.shot(4.2, raw([2.3, 1.0, 2.4], [0.0, 0.75, 0.2], to=[2.1, 0.95, 2.1]), None, {"angada": {"clip": "Kneel_Down"}}, [(1.6, "angada", {"clip": "Kneel_Lay"}), (3.0, "angada", {"armed": False}), (3.0, "lines", {"show": True})], fov=38, heads=[])
 s.shot(8.6, raw([-0.95, 1.05, 1.9], [0.0, 1.22, 0.0], to=[-0.85, 1.04, 1.75]), ("angada", "Your sons are lying behind me. They're tired, and so am I. Once more. Please."), {"angada": {"clip": "Kneel", "eyes": [0.0, 0.1, 0.9]}, "lines": {"show": True}}, fov=32)
-s.shot(3.2, raw([0.55, 0.75, 1.25], [0.02, 0.12, 0.72], to=[0.50, 0.70, 1.18]), None, {}, fov=36, heads=[])
-s.shot(7.2, raw([0.42, 0.62, 1.12], [0.02, 0.12, 0.70], to=[0.34, 0.54, 1.02]), None, {}, [(0.8, "lines", {"lines": 9, "every": 0.62})], fov=34, heads=[])
+s.shot(3.2, raw([0.30, 0.98, 1.62], [-0.10, 0.22, 0.80], to=[0.24, 0.92, 1.54]), None, {}, fov=36, heads=[])
+s.shot(7.2, raw([0.10, 0.78, 1.34], [-0.10, 0.24, 0.81], to=[0.02, 0.70, 1.24]), None, {}, [(0.8, "lines", {"lines": 9, "every": 0.62})], fov=34, heads=[])
 s.shot(3.4, raw([-0.8, 1.0, 1.6], [0.0, 1.22, 0.0], to=[-0.74, 1.0, 1.5]), None, {}, [(1.2, "angada", {"eyes": [0, 2.8, 12]})], fov=32, heads=["angada"])
 s.shot(5.0, raw([1.5, 1.0, -2.8], [0.0, 2.0, 8.0], to=[1.7, 1.2, -3.1]), None, {"lines": {"show": False}, "angada": {"clip": "Kneel_Up", "armed": True}, **{"g%d" % i: {"go": [N9(i)[0] * 0.12, 0, 11.4], "over": 2.4, "steps": True, "clip": "Walk", "then": "Idle", "soft": [0.3, 0.3]} for i in range(10)}},
        [(2.3, "g%d" % i, {"show": False}) for i in range(10)] + [(2.3, "one", {"show": True})] + [(1.6, "angada", {"clip": "Sword_Idle"})], fov=48, heads=[], fx=[[t, "dust", [x, y, 10.2], 4.0] for t in (1.5, 1.8, 2.1, 2.3) for x in (-2.4, 0, 2.4) for y in (0.8, 2.6)] + [[2.3, "quake", [0, 0, 11], 1.2]])
@@ -170,10 +170,10 @@ s.shot(3.0, over("angada", "tenth", 1), None, {}, fov=32, heads=["tenth"])
 s.shot(6.0, on("angada", 20, 1.55), [(0.3, "angada", "You were wrong. And I was wrong too."), (4.0, "angada", "That's all.")], {"tenth": {"show": False}}, fov=32)
 s.shot(3.4, raw([-1.5, 1.95, -0.35], [0.0, 1.90, 0.62], to=[-1.35, 1.95, -0.25]), None, {"tenth": {"show": True}, "angada": {"clip": "Mask_Take"}}, fov=36, heads=["tenth"])
 s.shot(3.2, raw([0.30, 1.95, 1.75], [0.0, 1.92, 0.0], to=[0.34, 1.97, 1.62]), None, {"tenth": {"show": False}, "face": {"show": True, "in_hands": ["angada", "both", 0, 0.0, 0.05, 180, 0], "within": 0.0}, "angada": {"clip": "Mask_Off", "blend": 0, "eyes": None}}, fov=34, heads=["angada"])
-s.shot(3.6, raw([-0.85, 2.05, -1.35], [0.0, 1.55, 0.98], to=[-0.75, 2.1, -1.2]), None, {"armour": {"show": True}, "angada": {"clip": "Mask_Hold", "eyes": [0, 1.75, 0.98]}}, fov=40, heads=[])
-s.shot(4.4, raw([3.1, 0.7, -0.9], [0, 0.95, 0.7], to=[2.9, 0.65, -0.8]), None, {}, [(1.5, "armour", {"falls": True})], fov=42, heads=[], fx=[[2.05, "dust", [0, 0.1, 1.0], 1.4], [2.02, "sound:hit2", -6.0, 0.6], [2.2, "sound:step", 0.0, 0.7]])
+s.shot(3.6, raw([-1.0, 2.35, -0.75], [0.05, 1.45, 0.90], to=[-0.85, 2.45, -0.55]), None, {"armour": {"show": True}, "angada": {"clip": "Mask_Hold", "eyes": [0, 1.75, 0.98]}}, fov=40, heads=[])
+s.shot(4.4, raw([4.3, 1.1, -0.7], [0, 1.05, 0.6], to=[4.0, 1.0, -0.6]), None, {}, [(1.5, "armour", {"falls": True})], fov=42, heads=[], fx=[[2.05, "dust", [0, 0.1, 1.0], 1.4], [2.02, "sound:hit2", -6.0, 0.6], [2.2, "sound:step", 0.0, 0.7]])
 s.shot(4.0, on("angada", -22, 1.6), None, {"angada": {"eyes": "face", "mood": 0.7}}, fov=32, heads=["angada"])
-s.shot(5.4, raw([1.9, 1.05, 1.5], [0.0, 0.75, 0.2], to=[1.75, 1.0, 1.35]), None, {"angada": {"clip": "Kneel_Keep"}}, [(0.7, "angada", {"clip": "Kneel_Set"}), (2.8, "face", {"in_hands": None, "from": [0.0, 0.07, 0.62], "tip": -90})], fov=36, heads=["angada"])
-s.shot(4.2, raw([0.35, 0.80, 0.15], [0.0, 0.05, 0.62], to=[0.30, 0.95, 0.20]), None, {"face": {"in_hands": None, "from": [0.0, 0.07, 0.62], "tip": -90}, "angada": {"clip": "Kneel"}}, fov=34, heads=[], fx=[[0.3, "dust", [0.8, 0.02, 1.4], 0.4]])
-s.shot(5.0, raw([1.2, 1.25, 2.4], [-3.0, 3.2, -12.0], to=[1.3, 1.3, 2.7], till=[-3.0, 4.2, -16.0]), None, {"angada": {"clip": "Kneel", "eyes": None}}, fov=46, heads=[])
+s.shot(5.4, raw([1.9, 1.05, 1.5], [0.0, 0.75, 0.2], to=[1.75, 1.0, 1.35]), None, {"angada": {"clip": "Kneel_Keep"}}, [(0.7, "angada", {"clip": "Kneel_Set"}), (2.8, "face", {"in_hands": None, "from": [0.0, 0.07, 0.74], "tip": -90})], fov=36, heads=["angada"])
+s.shot(4.2, raw([0.30, 0.95, 1.45], [0.0, 0.06, 0.76], to=[0.26, 1.15, 1.40]), None, {"face": {"in_hands": None, "from": [0.0, 0.07, 0.74], "tip": -90}, "angada": {"clip": "Kneel"}}, fov=34, heads=[], fx=[[0.3, "dust", [0.8, 0.02, 1.4], 0.4]])
+s.shot(5.0, raw([0.9, 1.0, 2.9], [0.3, 2.0, -6.0], to=[1.0, 1.2, 3.4], till=[0.2, 3.4, -14.0]), None, {"angada": {"clip": "Kneel", "eyes": None}}, fov=46, heads=[])
 s.save()

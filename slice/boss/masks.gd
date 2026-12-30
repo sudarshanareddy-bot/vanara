@@ -46,7 +46,7 @@ func _init() -> void:
 	gold.vertex_color_use_as_albedo = true
 	gold.vertex_color_is_srgb = true
 	gold.metallic = 0.7
-	gold.roughness = 0.5
+	gold.roughness = 0.6
 	ring.material_override = gold
 	ring.position = Vector3(0, 0.1, -0.13)
 	ring.name = "Ring"
