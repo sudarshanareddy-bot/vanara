@@ -59,9 +59,9 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `mission.gd` 15: The task "sneak": guards and their beats, hiding places, captives, a war drum.
 - `mood.gd` 14: The jungle is calm and bright, and sickens where rakshasas are: leaves and grass turn ashen, mist creeps in, ...
 - `mountain.gd` 4: Mountains as a kind of land: "mounts" and "climbs" in a level's file.
-- `mover.gd` 36: How Angada gets about: running, jumping, climbing rock and masonry, leaping from tree to tree, swimming.
+- `mover.gd` 37: How Angada gets about: running, jumping, climbing rock and masonry, leaping from tree to tree, swimming.
 - `moveset.gd` 15: Every blow Angada knows.
-- `notes.gd` 12: The note key (F8): stops the game, keeps a picture of what was on the screen and lets the player say in a few ...
+- `notes.gd` 14: The note key (F8): stops the game, keeps a picture of what was on the screen and lets the player say in a few ...
 - `objectives.gd` 6: What there is to do just now, for everything that shows it: the list on the screen, the marks in the world, ...
 - `ornate.gd` 18: Ornate old Indian buildings, of any size: pillared halls, gate tower fronts, stepwells, rock-cut fronts, ...
 - `ornate_fronts.gd` 22: The great fronts he climbs: gate tower, stepwell, rock-cut temple; and the stone figures that stand on them.
@@ -433,9 +433,11 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `sky_shots.gd` 4: Pictures of the hours and weathers from the game camera (shots/sky/).
 - `sky_tests.gd` 5: Checks the hours and weathers, and what they do to the guards.
 - `slice_shots.gd` 2: Saves review screenshots of the dark slice to shots/slice/.
-- `slice_tests.gd` 23: Automated checks for the slice.
+- `slice_tests.gd` 24: Automated checks for the slice.
 - `soak_tests.gd` 8: A monkey at the buttons: it runs, jumps, climbs, strikes, throws and dodges without any plan, in any level, ...
 - `speed_shot.gd` 5: How fast the game draws on one graphics setting, always from the same places, and what each thing costs.
+- `speed_tests.gd` 1: Where in a level does one step of a body cost too much script time? (part=speed level=<id>)
+- `speed_watch.gd` 1: Lists every picture in which one part of the level took too long in script (word "watch" with any robot).
 - `stage.gd` 1: A plain chequered floor (half a metre a square) under an even sun, for looking at people.
 - `stealth_player.gd` 12: A stand-in for a sensible first-time player of the Eight Watchers.
 - `stealth_shots.gd` 6: Films sneaking and the Eight Watchers, seen by the game's own camera.
@@ -457,7 +459,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `trunk_tests.gd` 2: No tree is climbed: he runs and jumps at every trunk from all sides, and his hands never take hold there.
 - `twin_tests.gd` 16: The Hall of Two Doors, solved with the real power and the real buttons (part=twin level=rw_two_doors), and ...
 - `ui_shots.gd` 10: Pictures of every screen, sign and hint, as the player sees them.
-- `ui_tests.gd` 17: Checks the menus, the buttons and the lessons through real key, mouse and pad events: -- --slice-tests part=ui
+- `ui_tests.gd` 18: Checks the menus, the buttons and the lessons through real key, mouse and pad events: -- --slice-tests part=ui
 - `views_tests.gd` 7: Level builder 4 (part=views): the three kinds of camera area, placed in the builder and played with the keys: ...
 - `walk_tests.gd` 40: A robot that plays any level from its first step to its last, whatever the steps are (part=walk level=<id>).
 - `well_tests.gd` 3: part=well level=rw_forbidden_hill: the stepwell is solved as a player would, and the short cuts are tried.
