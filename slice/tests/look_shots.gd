@@ -1,7 +1,7 @@
 extends Node
 ## Pictures of any level from the play camera, from low behind him, or from far above.
 ## to=<name>: into a folder of its own.
-##   godot --rendering-driver vulkan -- --slice-look level=<id> at=x,z;x,z [cam=usual,low,far] [size=960x540] [turn=45] [back=90]
+##   godot --rendering-driver vulkan -- --slice-look level=<id> at=x,z;x,z [cam=usual,low,far] [size=960x540] [turn=45] [back=90] [done=step,step]
 ## Saved as shots/look/<n>_<cam>.jpg
 
 func _ready() -> void:
@@ -18,6 +18,12 @@ func _ready() -> void:
 	main._begin()
 	main.film.process_mode = Node.PROCESS_MODE_DISABLED
 	var lv: SliceLevel = main.level
+	for m in lv.missions: # done=a,b: these steps are over, and the hour is the one that follows them
+		if m.id in o.get("done", "").split(",", false):
+			m.done = true
+	if o.has("done"):
+		var due: Array = lv.weather.due()
+		lv.weather.show_now(due[0], due[1])
 	var own := Camera3D.new()
 	own.fov = 45.0
 	own.far = 1300.0
