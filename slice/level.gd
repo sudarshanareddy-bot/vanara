@@ -204,6 +204,7 @@ func _ready() -> void:
 	traps = SliceTraps.new()
 	add_child(traps)
 	traps.setup(self)
+	treewatch.setup(self)
 	loose = SliceLoose.new()
 	add_child(loose)
 	loose.setup(self)
@@ -2185,6 +2186,8 @@ func _process(dt: float) -> void:
 		if is_instance_valid(d):
 			nth += 1
 			_wakes(d, dt, nth % 4 == _turn)
+	if not rest:
+		treewatch.tick(dt)
 	SlicePace.lap("rakshasas")
 	if not rest:
 		allies.tick(dt)
@@ -2801,6 +2804,12 @@ func reinforce(g: String, wake_now := true) -> void:
 func fit(d: SliceDemon, q: Dictionary) -> void:
 	if q.has("sees"):
 		d.senses = SliceSenses.seeing(d.kind, q.sees)
+	if q.has("lookout"):
+		d.may_look = q.lookout
+		if q.lookout:
+			treewatch.lookout(d)
+	if q.has("strolls"):
+		d.strolls = q.strolls
 	d.max_hp *= float(q.get("health", 1.0))
 	d.hp = d.max_hp
 	d.dmg *= float(q.get("damage", 1.0))
@@ -2817,7 +2826,9 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDem
 	d.home = d.position
 	var to_hero := hero.global_position - d.position
 	d.facing = atan2(to_hero.x, to_hero.z)
-	d.setup(self, kind)
+	d.setup(self, SliceRanks.mixed(self, kind, p, g))
+	if g != "boss":
+		SliceRanks.strengthen(d)
 	if g != "boss" and not plan.d.might.is_empty(): # all of this level's, also those who come in waves
 		fit(d, plan.d.might)
 	d.group = g
@@ -2978,6 +2989,7 @@ func _level_done() -> void:
 
 
 var own_trial: SliceEditorTrial ## set only while a level of one's own is played
+var treewatch := SliceTreeWatch.new() ## who looks up into the trees
 var playground: SlicePlayground ## set only on the powers playground
 var duel: SliceDuel
 
@@ -3295,7 +3307,12 @@ func _mission(g: String) -> SliceTask:
 ## How many may strike at the same time.
 func at_once(g: String) -> int:
 	var m := _mission(g)
-	return m.at_once() if m else 2
+	return maxi(m.at_once() if m else 0, SliceRanks.at_once(self, g))
+
+
+## Another one has drawn back only a moment ago: his turn comes after.
+func just_began(who: SliceDemon) -> bool:
+	return demons.any(func(d): return is_instance_valid(d) and d != who and not d.dead and d.melee() and d.state == "windup" and d.st_t < SliceRanks.apart())
 
 
 ## Where the whole camp is up they brace themselves: light blows do not stop
@@ -3990,7 +4007,7 @@ func loose_arrow(from: Vector3, to: Vector3, dmg: float) -> void:
 	var dir := (to - from).normalized()
 	dir.y += DROP * from.distance_to(to) / SPEED * 0.5
 	b.look_at(from + dir, Vector3.UP, true)
-	bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "dust"})
+	bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "dust", "arrow": true})
 
 
 func _tick_bolts(dt: float) -> void:
@@ -4014,7 +4031,10 @@ func _tick_bolts(dt: float) -> void:
 		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 1.3 and hero.parry.returns(bd):
 			continue
 		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
+			var up: bool = hero.in_crown()
 			hit = hero.take_hit(bd.dmg, b.global_position, bd.fx == "violet")
+			if hit and up and bd.get("arrow", false) and hero.has_method("thrown_off"):
+				hero.call("thrown_off", b.global_position)
 			if hit or hero.invuln > 0.0:
 				hit = true
 		var gp := b.global_position

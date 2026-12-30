@@ -27,7 +27,7 @@ const BOSS := {"file": "vikata", "at": [0, 0], "burnt": 17.0, "ring": 14.6, "wak
 	"calls": "He calls his warband", "calls_none": "He calls, and nobody comes", "returns": []}
 
 ## Rakshasas by the names people use, and what the code calls them.
-const RAKSHASAS := {"warrior": "grunt", "scout": "scout", "archer": "archer", "brute": "bruiser", "sorcerer": "spy", "ghoul": "ghoul", "sparrer": "sparrer"}
+const RAKSHASAS := {"warrior": "grunt", "scout": "scout", "archer": "archer", "brute": "bruiser", "sorcerer": "spy", "ghoul": "ghoul", "sparrer": "sparrer", "shield": "shield", "captain": "captain", "stalker": "stalker"}
 
 static var dir := "user://levels/" ## where the editor keeps levels
 

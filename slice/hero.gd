@@ -11,6 +11,7 @@ const SNEAK := 0.5 ## crouching, he goes at half that
 var crouching := false
 static var hold_crouch := false ## crouches only while the button is held (a setting)
 var hide_t := 0.0 ## how long he has been still enough in the leaves to be gone
+var still_t := 0.0 ## how long he has sat in a tree without moving: treewatch.gd
 var call_cd := 0.0
 var bhakti := 30.0
 var max_bhakti := 100.0

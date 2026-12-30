@@ -140,6 +140,15 @@ func _ready() -> void:
 	if "part=builder" in only:
 		await load("res://slice/tests/builder_tests.gd").new().run(self, lv)
 		return
+	if "part=ranks" in only:
+		await load("res://slice/tests/ranks_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=trial" in only:
+		await load("res://slice/tests/trial_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=treewatch" in only:
+		await load("res://slice/tests/treewatch_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=arts" in only:
 		await load("res://slice/tests/arts_tests.gd").new().run(self, lv)
 		return _done()
