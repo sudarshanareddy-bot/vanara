@@ -54,6 +54,7 @@ ways += [way((5, 51, 26.5, 2.8), (14, 51, 25.5, 2.8))]
 rooms += [room(21.5, 51, 10.5, 9, 25.5)]
 items += [item("pillar", u, 59.0, tall=7.0) for u in (17.5, 25.5)] + [item("pillar", 30.6, 48.5, tall=5.0), item("pillar", 12.6, 44, tall=4.6), item("bowl", 30, 43.6, 0, big=0.8)]
 items += [item("lotus_floor", 22, 50, 0, r=2.1)]
+items += [item("tree", 23.0, 22.9, big=0.85), item("tree", 31.0, 22.7, big=0.7)]  # they stand in the hidden garden
 # carved walls where the eye rests
 items += [item("panel", u, v, size=[w, h, 0.7], carve=c) for u, v, w, h, c in (
     (21.5, 60.0, 5.6, 5.6, "sun"), (-30.4, 21.0, 5.0, 5.2, "lotus"), (-29.6, 59.0, 5.4, 5.4, "lotus"), (-5.0, 24.0, 4.6, 4.8, "vine"), (-27, -4.6, 4.2, 4.2, "lotus"))]

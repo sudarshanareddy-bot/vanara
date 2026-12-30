@@ -308,6 +308,14 @@ void fragment() {
 
 
 ## A person of stone or bronze: a body of the game, held in one moment of a movement.
+## A tree of gold and coloured stone, about 5 m high; big: its size.
+func _tree(n: Node3D, q: Dictionary, _m: ShaderMaterial) -> void:
+	var big := float(q.get("big", 1.0))
+	var c := SliceOrnate.cut("golden_tree", {"high": 5.0 * big, "seed": int(q.get("seed", 1 + absi(int(n.position.x * 7.0)) % 5))})
+	Carved._put(n, c.mesh(), SliceOrnate.stone("gold", lv))
+	_solid(n, Vector2(0.3, 0.3) * big, 3.0 * big)
+
+
 func _figure(n: Node3D, q: Dictionary, _m: ShaderMaterial) -> void:
 	var f := SliceVanara.new()
 	var man: Dictionary = SliceStory.read("people").get(q.get("who", "hermit"), {})

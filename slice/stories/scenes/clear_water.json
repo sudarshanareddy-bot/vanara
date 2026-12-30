@@ -13,7 +13,7 @@
 	"shots": [
 		{"secs": 3.8, "from": [-1.0, 2.6, -3.6], "to": [-0.6, 2.4, -3.3], "at": [4.0, 0.5, 0.2], "fov": 46,
 			"do": {"cup": {"show": false}, "woman3": {"eyes": [5, 0, -0.4]}, "child": {"kneel": 1, "eyes": [3.6, 0, -1.0]}}},
-		{"secs": 3.8, "from": [4.3, 1.5, 1.2], "to": [4.1, 1.5, 1.2], "at": [2.0, 1.4, 1.5], "fov": 36, "speaker": "woman3", "says": ["Old woman", "It's clear! Come and drink, all of you!"],
+		{"secs": 3.8, "from": [0.1, 1.6, 3.0], "to": [0.2, 1.6, 2.9], "at": [1.9, 1.35, 1.4], "fov": 40, "speaker": "woman3", "says": ["Old woman", "It's clear! Come and drink, all of you!"],
 			"do": {"woman3": {"clip": "Talk_1", "face": [-3, 0, 0.6], "eyes": "jambavan"}, "jambavan": {"go": [-0.4, 0, 1.9], "over": 3.6, "steps": true}, "nila": {"go": [0.4, 0, -1.7], "over": 3.6, "steps": true}}},
 		{"secs": 5.6, "from": [0.0, 1.2, -3.0], "to": [0.2, 1.5, -2.9], "at": [4.4, 2.4, 0.4], "fov": 48, "says": ["Surya", "Thank you. I have not been able to look in here for three days."],
 			"do": {"angada": {"clip": "Bow_Head_Stay", "blend": 0.4}, "woman3": {"clip": "Idle", "face": [5, 0, -0.4], "eyes": [5.2, 4, -0.4]}}, "fx": [[0.3, "shaft", [5.2, 0, -0.4], 2.4, "ffd890"]]},

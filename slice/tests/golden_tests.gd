@@ -671,6 +671,8 @@ func _sun_shadows(first: bool) -> void:
 	print("    light ", way_of_light())
 	await snap("h10_shadows")
 	print("    shades: ", lv.demons.filter(func(x): return is_instance_valid(x) and x.group == "shadows").map(func(x): return [x.kind, x.state, x.get_meta("shade", false)]))
+	if o.has("fight"): # fight=1: he really fights, plainly, calling to Laghu for light now and then
+		await _fight_shadows()
 	for k in 60: # the fight itself is tried elsewhere
 		for x in lv.demons:
 			if is_instance_valid(x) and not x.dead and x.group == "shadows":
@@ -679,6 +681,53 @@ func _sun_shadows(first: bool) -> void:
 				break
 		await frames(15)
 	await check(await until(func(): return has("done:shadows"), 10), "the hall is free")
+
+
+func _fight_shadows() -> void:
+	var low: float = h.hp
+	var ray = extra("long_ray")
+	var solid := 0
+	var all := 0
+	var t := 0
+	while t < 150 * 60:
+		var foes: Array = lv.demons.filter(func(x): return is_instance_valid(x) and not x.dead and x.group == "shadows")
+		if foes.is_empty() or h.dead:
+			break
+		foes.sort_custom(func(a, b): return a.position.distance_to(h.position) < b.position.distance_to(h.position))
+		var way: Vector3 = (foes[0].position - h.position) * Vector3(1, 0, 1)
+		if t % 900 < 20 and extra("great_hall")._may_call():
+			await press("s_interact")
+		all += 1
+		if o.has("tell") and all % 40 == 1:
+			print("    light at %.0f s, he %.0f,%.0f,%.0f life %.0f, ray %s, foes %s" % [t / 60.0, (h.position.z - h.position.x) * 0.7071, (h.position.z + h.position.x) * 0.7071, h.position.y, h.hp, ray.path.slice(2).map(func(q): return [int((q.z - q.x) * 0.7071), int((q.z + q.x) * 0.7071), int(q.y)]), foes.map(func(x): return "%s %s %d,%d,%d %s" % [x.kind, x.state, (x.position.z - x.position.x) * 0.7071, (x.position.z + x.position.x) * 0.7071, x.position.y, "dark" if x.get_meta("shade", false) else "body"])])
+		solid += 0 if foes[0].get_meta("shade", false) else 1
+		var blow: Array = foes.filter(func(x): return x.state == "windup" and x.position.distance_to(h.position) < 4.5 and x.st_t > x._windup() - 0.24)
+		if not blow.is_empty() and str(o.fight) == "2": # fight=2: he parries what he sees coming, four times in five
+			await press("s_parry" if randf() < 0.8 else "s_attack")
+			await frames(10)
+			t += 12
+		elif foes[0].get_meta("shade", false) and str(o.fight) == "2" and way.length() < 5.0: # and strikes no smoke: he draws them into the light
+			var line: Array = ray.path
+			var best := Vector3.INF
+			for i in line.size() - 1:
+				var q := Geometry3D.get_closest_point_to_segment(h.position, line[i], line[i + 1])
+				if absf(q.y - h.position.y) < 3.0 and q.distance_to(h.position) < best.distance_to(h.position):
+					best = q
+			if best != Vector3.INF:
+				await go(best.x, best.z, 0.3, 0.6)
+			await frames(6)
+			t += 18
+		elif way.length() > 2.4:
+			await go(foes[0].position.x, foes[0].position.z, 0.4, 2.0)
+			t += 24
+		else:
+			h.rotation.y = atan2(way.x, way.z)
+			await press("s_attack")
+			await frames(14)
+			t += 18
+		low = minf(low, h.hp)
+	var left: int = lv.demons.filter(func(x): return is_instance_valid(x) and not x.dead and x.group == "shadows").size()
+	print("    light in the fight: %d left after %.0f s, life %.0f of %.0f, lowest %.0f, dead %s, the nearest one had a body %d%% of the time" % [left, t / 60.0, h.hp, h.max_hp, low, h.dead, 100 * solid / maxi(all, 1)])
 
 
 func _sun_s_spring(first: bool) -> void:

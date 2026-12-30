@@ -3,7 +3,8 @@ extends SliceExtra
 ## where light falls on them, of the small sun or better of the long ray, they have a body, and keep it for a moment
 ## longer. In the ray itself they stagger, so a mirror turned at the right time is worth more than any blow.
 
-const HOLDS := 2.2 ## seconds he stays solid when the light is gone
+const HOLDS := 7.0 ## seconds he stays solid when the light is gone
+const NEAR := 1.8 ## metres beside the ray where its light still finds him
 const SHADE := """
 shader_type spatial;
 render_mode blend_mix, depth_draw_always, cull_back, shadows_disabled, ambient_light_disabled, specular_disabled;
@@ -55,7 +56,7 @@ func tick(dt: float) -> void:
 			_flesh(x, false)
 		var q: Dictionary = _all[x]
 		var in_ray: bool = ray != null and ray.lit(x.position)
-		if in_ray or sun != null and sun.lit(x.position, -1.0):
+		if in_ray or ray != null and ray.lit(x.position, NEAR) or sun != null and sun.lit(x.position, -1.0):
 			q.t = HOLDS
 		else:
 			q.t -= dt

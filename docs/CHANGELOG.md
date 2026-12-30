@@ -2,6 +2,12 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: The House of the Sun, new from scratch
+- Level `rw_c2_26_sun` (recipe `tools/levels/rework/rw_c2_26_sun.py`): a ring from the black spring up to the sun and back to where it began. One idea, light wants to go on: bronze servants hold the small sun and make a long ray, mirrors on wheels send it on, sun wheels open doors, false walls come apart, black water clears. Laghu waits below at the last mirror and turns it when he is called.
+- New extras: `long_ray` (how to use it: MAKING-LEVELS.md), `shades` (rakshasas without a body until light falls on them; it lasts 7 s after the light is gone), `great_hall`, `bench`, `ray_given`; `dark_ones` can walk a round and stand on plates; ornaments know a golden `tree`. New sky `sun_house`.
+- Two staged talks: `black_water`, `clear_water`.
+- Tried by robots: whole way, careless player, the last fight (`part=golden level=rw_c2_26_sun from=shadows upto=shadows fight=2`: parries and stays near the ray, wins 2 of 3; `fight=1` only hits, loses).
+
 ## Not in a build yet, 30 December: The Lightless Cave, new from scratch
 Reddy: "build it all"; no way round, nothing floats, the power is the puzzle.
 - One light, five people: carry the small sun, leave it, call it back. Stone lotuses open in it, creatures turn to stone in it and serve as stairs and weights, the others walk only where it shines. Level `rw_c2_25_cave`, recipe `tools/levels/rework/rw_c2_25_cave.py`, parts in `slice/extras/` (halls, small_sun, stone_lotus, dark_ones, party, temple_door, last_water, flag, ornaments, carved).
