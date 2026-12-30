@@ -14,9 +14,9 @@
 	"shots": [
 		{"secs": 4.4, "from": [1.9, 1.2, 3.6], "to": [1.7, 1.15, 3.3], "at": [-1.6, 1.0, 1.1], "fov": 40,
 			"do": {"garland": {"worn": ["vali", "DEF-neck", 0, -0.02, 0]}, "shaft": {"worn": ["vali", "DEF-spine.003", -0.07, 0.02, 0.17, -12, -14]}, "vali": {"eyes": "sugriva"},
-				"sugriva": {"from": [-4.6, 0, 2.5], "face": "vali", "go": [-2.1, 0, 1.9], "over": 2.3, "steps": true, "soft": [0.3, 0.5], "clip": "Walk", "then": "Idle"}, "angada": {"from": [1.9, 0, 3.0]}},
+				"sugriva": {"from": [-4.6, 0, 2.5], "face": "vali", "go": [-2.1, 0, 1.9], "over": 2.3, "steps": true, "soft": [0.3, 0.5], "clip": "Walk", "then": "Idle"}, "angada": {"from": [3.3, 0, 1.6]}},
 			"cues": [[2.4, "sugriva", {"clip": "Knees_Down"}]]},
-		{"secs": 6.0, "from": [-0.55, 1.05, 0.75], "to": [-0.65, 1.05, 0.85], "at": [-2.15, 1.12, 1.95], "fov": 34, "speaker": "sugriva", "says": ["Sugriva", "I hated you for years, and I asked him to do this. I'm so sorry."],
+		{"secs": 6.0, "from": [-1.0, 1.1, 2.45], "to": [-1.1, 1.1, 2.35], "at": [-2.1, 1.12, 1.85], "fov": 34, "speaker": "sugriva", "says": ["Sugriva", "I hated you for years, and I asked him to do this. I'm so sorry."],
 			"do": {"sugriva": {"from": [-2.1, 0, 1.9], "face": "vali", "clip": "Knees_Talk", "blend": 0}},
 			"cues": [[4.6, "sugriva", {"clip": "Knees_Low", "blend": 0.7}]]},
 		{"secs": 4.8, "from": [-1.35, 1.0, 2.2], "to": [-1.25, 0.98, 2.05], "at": [0.02, 0.80, 0.0], "fov": 32, "speaker": "vali", "says": ["Vali", "That day at the cave. Did you really think I was dead?"],

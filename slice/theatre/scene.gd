@@ -25,6 +25,7 @@ extends Node3D
 ##                in the cast, holds: "mace" (any weapon of slice/poly/poly_arms.gd in the right hand; "armed": false puts it away), unarmed: true (his bow is not in his hand yet)
 ##                in_arms: id    he is carried across that one's two arms (clips Bear, Bear_Walk)      armed: true or false, he has his bow in the hand or puts it away
 ##                a clip with a way in (slice/anim/shared.gd) goes on by itself: Kneel_Down > Kneel
+##   heads        [ids] whose heads must be whole in the picture, instead of the one who speaks and the one it looks at
 ##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
 
 signal over
@@ -485,7 +486,7 @@ var _light: SliceFaceLight
 ## Whom this picture is about: the one it looks at, and the one who speaks.
 func _about(s: Dictionary) -> Array:
 	var out := []
-	for id in [s.at[0], s.get("till", [0])[0], s.get("speaker", "")]:
+	for id in s.get("heads", [s.at[0], s.get("till", [0])[0], s.get("speaker", "")]):
 		if id is String and figs.has(id) and not id in out and figs[id] is SliceActor and figs[id].visible:
 			out.append(id)
 	return out
@@ -570,8 +571,6 @@ func _next() -> void:
 			_place(f, _where(w.from))
 		_now[id].start = f.global_position
 		_now[id].since = 0.0
-		if w.has("show"):
-			f.visible = w.show
 		if w.has("face") and s.get("cut", true):
 			_look(f, w.face, 1.0)
 		if w.has("act"):
@@ -593,6 +592,8 @@ func _next() -> void:
 
 
 func _told(id: String, w: Dictionary) -> void:
+	if w.has("show"):
+		(figs[id] as Node3D).visible = w.show
 	if w.has("armed"):
 		figs[id].armed = w.armed and d.cast[id].get("bow", false)
 		if figs[id].has_meta("bow"):
