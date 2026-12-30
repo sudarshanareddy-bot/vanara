@@ -3,12 +3,12 @@
 #   [W=360] [T=4x4] [LEVEL=c1_08_duel AT=0,0 LAND=1] tools/stage/look.sh <pictures for each shot> <scene> ...      LAND=1: in the level itself; MORE="shot=3 last=5" only those
 cd "$(dirname "$0")/../.." || exit 2
 [ -f /opt/lavapipe/lvp_icd.json ] && export VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json
-EACH=$1; shift; mkdir -p shots/scene; BARE=bare; [ -n "$LAND" ] && BARE=
+rm -f /tmp/look_run[12].log; EACH=$1; shift; mkdir -p shots/scene; BARE=bare; [ -n "$LAND" ] && BARE=
 A=(); B=(); for f in "$@"; do rm -f shots/scene/${f}_[0-9]*; [ ${#A[@]} -le ${#B[@]} ] && A+=($f) || B+=($f); done
 for run_ in 1 2; do # loading is most of the time: two runs share all the scenes
 	[ $run_ = 1 ] && S=("${A[@]}") || S=("${B[@]}"); [ ${#S[@]} = 0 ] && continue
 	(log=/tmp/look_run$run_.log; : > $log
-	timeout ${MAX:-280} xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver vulkan --fixed-fps 24 --resolution 640x360 -- --blocky old-world --slice-tests part=scene level=${LEVEL:-c1_08_duel} take=words file=$(IFS=,; echo "${S[*]}") each=$EACH at=${AT:-0,0} $BARE watch $MORE >> $log 2>&1 &
+	timeout ${MAX:-280} xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver vulkan --fixed-fps 24 --resolution 640x360 -- --blocky old-world --slice-tests part=scene level=${LEVEL:-c1_08_duel} take=${TAKE:-words} file=$(IFS=,; echo "${S[*]}") each=$EACH at=${AT:-0,0} $BARE watch $MORE >> $log 2>&1 &
 	run=$!
 	while kill -0 $run 2>/dev/null && ! grep -q '^SLICE TESTS' $log; do sleep 1; done
 	sleep 1; kill $run 2>/dev/null # it sometimes hangs when it should close

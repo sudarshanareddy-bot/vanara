@@ -166,7 +166,7 @@
    "step": 6,
    "slick": true,
    "until": [
-    "said:old_bear"
+    "done:t_bear"
    ]
   },
   {
@@ -184,7 +184,7 @@
    "step": 12,
    "slick": true,
    "until": [
-    "said:old_bear"
+    "done:t_bear"
    ]
   },
   {
@@ -202,7 +202,7 @@
    "step": 9,
    "slick": true,
    "until": [
-    "said:old_bear"
+    "done:t_bear"
    ]
   },
   {
@@ -220,7 +220,7 @@
    "step": 9,
    "slick": true,
    "until": [
-    "said:old_bear"
+    "done:t_bear"
    ]
   },
   {
@@ -234,7 +234,7 @@
    "step": 8,
    "slick": true,
    "until": [
-    "said:old_bear"
+    "done:t_bear"
    ]
   },
   {
@@ -253,7 +253,7 @@
    "rough": 0.6,
    "slick": true,
    "until": [
-    "said:old_bear"
+    "done:t_bear"
    ]
   },
   {
@@ -272,7 +272,7 @@
    "rough": 0.6,
    "slick": true,
    "until": [
-    "said:old_bear"
+    "done:t_bear"
    ]
   },
   {
@@ -291,7 +291,7 @@
    "rough": 0.8,
    "slick": true,
    "until": [
-    "said:old_bear"
+    "done:t_bear"
    ]
   },
   {
@@ -310,7 +310,7 @@
    "rough": 1.3,
    "slick": true,
    "until": [
-    "said:old_bear"
+    "done:t_bear"
    ]
   },
   {
@@ -329,7 +329,7 @@
    "rough": 1.3,
    "slick": true,
    "until": [
-    "said:old_bear"
+    "done:t_bear"
    ]
   },
   {
@@ -348,7 +348,7 @@
    "rough": 0.8,
    "slick": true,
    "until": [
-    "said:old_bear"
+    "done:t_bear"
    ]
   }
  ],
@@ -966,7 +966,7 @@
     "8": "log_c"
    },
    "sets_out": [
-    "said:old_bear"
+    "done:t_bear"
    ],
    "holds": {
     "7": "done:walls"
@@ -1409,8 +1409,638 @@
  ],
  "tasks": [
   {
+   "type": "scene",
+   "id": "opening",
+   "title": "The Road below the Cave",
+   "goal": "Go up to Rama",
+   "area": [
+    2,
+    -3,
+    14
+   ],
+   "main": true,
+   "at": [
+    93,
+    251
+   ],
+   "turn": 180,
+   "cast": {
+    "rock": {
+     "look": "thing:seat_rock",
+     "at": [
+      0.55,
+      -0.42
+     ],
+     "face": [
+      0.55,
+      9.0
+     ],
+     "size": 1.12
+    },
+    "rama": {
+     "look": "prince",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "clip": "Bench"
+    },
+    "lakshmana": {
+     "look": "prince",
+     "at": [
+      1.9,
+      -0.9
+     ],
+     "face": [
+      0.6,
+      9.0
+     ],
+     "bow": true
+    },
+    "sugriva": {
+     "look": "king",
+     "at": [
+      -0.6,
+      9.5
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      -1.7,
+      12.0
+     ],
+     "face": [
+      -1.0,
+      0.0
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      -2.7,
+      12.6
+     ],
+     "face": [
+      -1.0,
+      0.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.4,
+     "from": [
+      1.5,
+      1.7,
+      -2.3
+     ],
+     "to": [
+      1.4,
+      1.65,
+      -2.1
+     ],
+     "at": [
+      -0.2,
+      1.2,
+      4.5
+     ],
+     "fov": 44,
+     "do": {
+      "sugriva": {
+       "go": [
+        -0.1,
+        0.0,
+        3.2
+       ],
+       "over": 5.4,
+       "steps": true,
+       "soft": [
+        0,
+        0
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        2.4,
+        -28.3
+       ],
+       "blend": 0
+      },
+      "angada": {
+       "go": [
+        -1.75,
+        0.0,
+        5.2
+       ],
+       "over": 5.4,
+       "steps": true,
+       "soft": [
+        0,
+        0
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -2.0,
+        -28.8
+       ],
+       "blend": 0
+      },
+      "hanuman": {
+       "go": [
+        -2.75,
+        0.0,
+        5.8
+       ],
+       "over": 5.4,
+       "steps": true,
+       "soft": [
+        0,
+        0
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -3.0,
+        -28.2
+       ],
+       "blend": 0
+      },
+      "rama": {
+       "eyes": "sugriva"
+      }
+     },
+     "cues": [
+      [
+       2.6,
+       "rama",
+       {
+        "clip": "Bench_Up"
+       }
+      ]
+     ],
+     "sky": [
+      "morning",
+      "clear"
+     ]
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      -2.9,
+      1.5,
+      1.9
+     ],
+     "to": [
+      -2.75,
+      1.45,
+      1.85
+     ],
+     "at": [
+      0.0,
+      1.18,
+      0.7
+     ],
+     "fov": 44,
+     "speaker": "sugriva",
+     "do": {
+      "rama": {
+       "from": [
+        0.0,
+        0.0,
+        0.1
+       ],
+       "face": "sugriva",
+       "clip": "Idle"
+      },
+      "sugriva": {
+       "go": [
+        0.0,
+        0.0,
+        1.12
+       ],
+       "over": 1.9,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        0.5,
+        -9.28
+       ],
+       "blend": 0
+      },
+      "angada": {
+       "go": [
+        -1.7,
+        0.0,
+        3.0
+       ],
+       "over": 3.0,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -1.45,
+        -8.0
+       ],
+       "blend": 0
+      },
+      "hanuman": {
+       "go": [
+        -2.7,
+        0.0,
+        3.2
+       ],
+       "over": 3.0,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -2.45,
+        -9.8
+       ],
+       "blend": 0
+      }
+     },
+     "cues": [
+      [
+       1.9,
+       "sugriva",
+       {
+        "clip": "Feet_Down"
+       }
+      ],
+      [
+       3.2,
+       "says",
+       "Sugriva",
+       "You waited for me, and I"
+      ],
+      [
+       4.6,
+       "rama",
+       {
+        "clip": "Lift"
+       }
+      ],
+      [
+       5.2,
+       "sugriva",
+       {
+        "clip": "Feet_Up"
+       }
+      ]
+     ],
+     "heads": [
+      "rama"
+     ]
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      2.6,
+      1.99,
+      0.43
+     ],
+     "to": [
+      2.444,
+      1.99,
+      0.43
+     ],
+     "at": [
+      0.0,
+      1.78,
+      0.43
+     ],
+     "fov": 34,
+     "do": {
+      "rama": {
+       "clip": "Hug_Out",
+       "hands": "hug:sugriva"
+      },
+      "sugriva": {
+       "from": [
+        0.0,
+        0.0,
+        0.76
+       ],
+       "face": "rama",
+       "blend": 0,
+       "clip": "Hug_Out",
+       "hands": "hug_low:rama",
+       "eyes": null
+      },
+      "angada": {
+       "face": "rama"
+      },
+      "hanuman": {
+       "face": "rama"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      -1.6,
+      1.96,
+      2.05
+     ],
+     "to": [
+      -1.6,
+      1.96,
+      1.973
+     ],
+     "at": [
+      0.184,
+      1.9,
+      0.267
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "You are here now. Sit down, my friend. You have walked fast."
+     ],
+     "do": {
+      "rama": {
+       "clip": "Shoulders_Out",
+       "hands": "shoulders:sugriva",
+       "eyes": "sugriva"
+      },
+      "sugriva": {
+       "from": [
+        0.0,
+        0.0,
+        0.95
+       ],
+       "clip": "Idle",
+       "hands": {}
+      }
+     },
+     "cues": [
+      [
+       3.6,
+       "rama",
+       {
+        "clip": "Shoulders_Back",
+        "hands": {}
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 5.8,
+     "from": [
+      0.6,
+      1.5,
+      3.0
+     ],
+     "to": [
+      0.6,
+      1.45,
+      2.8
+     ],
+     "at": [
+      0.55,
+      1.1,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "sugriva",
+     "says": [
+      "Sugriva",
+      "They're coming. From every mountain, from every forest. I'll have the whole world searched for her."
+     ],
+     "do": {
+      "rama": {
+       "from": [
+        0.0,
+        0.0,
+        0.05
+       ],
+       "face": [
+        0.2,
+        9.0
+       ],
+       "clip": "Bench",
+       "blend": 0,
+       "eyes": "sugriva"
+      },
+      "sugriva": {
+       "from": [
+        1.1,
+        0.0,
+        0.05
+       ],
+       "face": [
+        0.9,
+        9.0
+       ],
+       "clip": "Bench_Talk",
+       "blend": 0,
+       "eyes": "rama"
+      },
+      "lakshmana": {
+       "from": [
+        2.4,
+        0.0,
+        -1.0
+       ]
+      }
+     }
+    },
+    {
+     "secs": 7.4,
+     "from": [
+      0.564,
+      1.525,
+      1.864
+     ],
+     "to": [
+      0.525,
+      1.525,
+      1.737
+     ],
+     "at": [
+      0.0,
+      1.325,
+      0.05
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "Then I ask only two things. Is she alive? And where is she? When I know that, the rest is mine to do."
+     ],
+     "do": {
+      "rama": {
+       "clip": "Bench_Talk"
+      },
+      "sugriva": {
+       "clip": "Bench"
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      0.35,
+      1.45,
+      -1.35
+     ],
+     "to": [
+      0.35,
+      1.45,
+      -1.35
+     ],
+     "at": [
+      -1.9,
+      1.62,
+      3.0
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "eyes": "sugriva"
+      },
+      "hanuman": {
+       "eyes": "sugriva"
+      },
+      "rama": {
+       "clip": "Bench"
+      }
+     },
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 4.2,
+     "from": [
+      -4.092,
+      2.01,
+      1.847
+     ],
+     "to": [
+      -4.017,
+      2.01,
+      1.832
+     ],
+     "at": [
+      -1.845,
+      1.87,
+      3.262
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "He's not even angry with him."
+     ],
+     "do": {
+      "angada": {
+       "face": "hanuman",
+       "clip": "Talk_2",
+       "eyes": "hanuman"
+      },
+      "hanuman": {
+       "face": "angada",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      -0.935,
+      2.01,
+      1.215
+     ],
+     "to": [
+      -1.011,
+      2.01,
+      1.23
+     ],
+     "at": [
+      -2.466,
+      1.87,
+      3.386
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "No. He was worried about him."
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Talk_2"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      -0.9,
+      1.85,
+      5.2
+     ],
+     "to": [
+      -0.85,
+      1.8,
+      5.0
+     ],
+     "at": [
+      0.2,
+      1.2,
+      0.0
+     ],
+     "fov": 42,
+     "do": {
+      "angada": {
+       "face": "rama",
+       "eyes": "rama"
+      },
+      "hanuman": {
+       "face": "rama",
+       "clip": "Idle",
+       "eyes": "rama"
+      },
+      "sugriva": {
+       "clip": "Bench_Talk"
+      }
+     }
+    }
+   ]
+  },
+  {
    "type": "talk",
    "id": "t_silent",
+   "after": "opening",
    "title": "The Silent Hill",
    "goal": "Speak with Chapala",
    "area": [
@@ -1560,7 +2190,7 @@
    "after": "cages"
   },
   {
-   "type": "talk",
+   "type": "scene",
    "id": "t_bear",
    "title": "The Old Bear",
    "goal": "Look for the bears beyond the cut bridge",
@@ -1570,8 +2200,312 @@
     9
    ],
    "main": true,
+   "at": [
+    59,
+    93
+   ],
+   "turn": -146,
+   "cast": {
+    "rock": {
+     "look": "thing:leaning_rock",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      50.0
+     ]
+    },
+    "jambavan": {
+     "look": "jambavan",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "clip": "Doze"
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.1,
+      7.0
+     ],
+     "face": [
+      0.0,
+      0.0
+     ],
+     "hidden": true
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.2,
+     "from": [
+      -1.9,
+      1.0,
+      2.3
+     ],
+     "to": [
+      -1.8,
+      0.95,
+      2.2
+     ],
+     "at": [
+      0.0,
+      0.85,
+      0.0
+     ],
+     "fov": 34,
+     "do": {
+      "jambavan": {
+       "clip": "Doze",
+       "blend": 0
+      },
+      "angada": {
+       "from": [
+        0.1,
+        3.2,
+        1.95
+       ],
+       "face": "jambavan",
+       "show": true,
+       "clip": "Idle",
+       "go": [
+        0.1,
+        0,
+        1.75
+       ],
+       "wait": 2.6,
+       "over": 0.5,
+       "falls": true
+      }
+     },
+     "fx": [
+      [
+       3.1,
+       "dust",
+       [
+        0.1,
+        0.05,
+        1.75
+       ],
+       0.6
+      ]
+     ]
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      1.5,
+      1.6,
+      2.3
+     ],
+     "to": [
+      1.5,
+      1.6,
+      2.3
+     ],
+     "at": [
+      0.0,
+      1.0,
+      0.1
+     ],
+     "fov": 34,
+     "speaker": "jambavan",
+     "do": {
+      "jambavan": {
+       "clip": "Doze_Wake"
+      },
+      "angada": {
+       "from": [
+        0.1,
+        0.0,
+        1.7
+       ],
+       "clip": "Idle"
+      }
+     },
+     "cues": [
+      [
+       1.2,
+       "jambavan",
+       {
+        "eyes": "angada"
+       }
+      ],
+      [
+       1.6,
+       "says",
+       "Jambavan",
+       "You're standing in my sun."
+      ]
+     ],
+     "heads": [
+      "jambavan"
+     ]
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      -0.7,
+      0.85,
+      -0.2
+     ],
+     "to": [
+      -0.7,
+      0.85,
+      -0.2
+     ],
+     "at": [
+      0.1,
+      1.75,
+      1.7
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "I'm looking for Jambavan, the king of the bears."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_1",
+       "eyes": "jambavan"
+      }
+     }
+    },
+    {
+     "secs": 8.0,
+     "from": [
+      1.35,
+      1.5,
+      1.75
+     ],
+     "to": [
+      1.25,
+      1.45,
+      1.65
+     ],
+     "at": [
+      0.0,
+      1.0,
+      0.05
+     ],
+     "fov": 34,
+     "speaker": "jambavan",
+     "says": [
+      "Jambavan",
+      "You've found him. And you're Vali's boy. Don't tell me, I can see it from the way you came down. Your father never used the path either."
+     ],
+     "do": {
+      "jambavan": {
+       "clip": "Doze_Sit"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     },
+     "heads": [
+      "jambavan"
+     ]
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      -0.7,
+      0.85,
+      -0.2
+     ],
+     "to": [
+      -0.7,
+      0.85,
+      -0.2
+     ],
+     "at": [
+      0.1,
+      1.75,
+      1.7
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "I'm supposed to bring you to the camp."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_2"
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      -2.7,
+      1.4,
+      1.3
+     ],
+     "to": [
+      -2.7,
+      1.4,
+      1.3
+     ],
+     "at": [
+      0.0,
+      1.15,
+      0.6
+     ],
+     "fov": 40,
+     "do": {
+      "jambavan": {
+       "clip": "Doze_Up"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 6.2,
+     "from": [
+      -0.583,
+      2.01,
+      2.85
+     ],
+     "to": [
+      -0.588,
+      2.01,
+      2.773
+     ],
+     "at": [
+      0.283,
+      1.97,
+      0.33
+     ],
+     "fov": 34,
+     "speaker": "jambavan",
+     "says": [
+      "Jambavan",
+      "Good. How? You went over that gap like a squirrel. I weigh as much as a small temple."
+     ],
+     "do": {
+      "jambavan": {
+       "from": [
+        0.0,
+        0.0,
+        0.25
+       ],
+       "clip": "Talk_1"
+      }
+     }
+    }
+   ],
    "after": "wind_given",
-   "say": "old_bear",
    "clear": [
     [
      43,
@@ -1765,150 +2699,131 @@
     248,
     14
    ],
+   "main": true,
    "at": [
     98,
-    249
+    248
    ],
    "turn": 0,
-   "main": true,
-   "after": "beacon",
    "cast": {
     "angada": {
+     "look": "runner",
      "at": [
-      -0.8,
-      0.4
+      0.0,
+      0.0
      ],
      "face": [
-      -0.8,
-      9
+      0.0,
+      9.0
      ]
     },
     "jambavan": {
      "look": "jambavan",
      "at": [
-      0.9,
-      0.1
+      1.25,
+      -0.1
      ],
      "face": [
-      0.9,
-      9
+      0.6,
+      9.0
      ]
     },
     "hanuman": {
      "look": "hanuman",
      "at": [
-      4.6,
-      3.4
+      -1.9,
+      2.3
      ],
      "face": [
-      6,
-      20
+      -1.9,
+      30.0
      ]
     }
    },
    "shots": [
     {
-     "secs": 6.5,
+     "secs": 6.4,
      "from": [
-      0.4,
-      2.4,
-      -7.5
+      0.7,
+      1.9,
+      -3.4
      ],
      "to": [
-      0.3,
-      2.9,
-      -6.4
+      0.6,
+      1.95,
+      -3.1
      ],
      "at": [
-      0,
-      2.2,
-      6
+      0.0,
+      1.9,
+      6.0
      ],
-     "fov": 52,
-     "sky": [
-      "night",
-      "clear"
-     ],
+     "fov": 50,
      "fx": [
       [
-       0.8,
+       0.6,
        "hills",
        [
         0,
         0,
         0
        ],
-       16,
-       20
+       9,
+       5.0
       ]
      ]
     },
     {
-     "secs": 6.0,
+     "secs": 8.2,
      "from": [
-      2.6,
-      1.7,
-      3.0
+      -0.969,
+      2.01,
+      1.683
      ],
      "to": [
-      2.3,
-      1.7,
-      2.8
+      -0.892,
+      2.01,
+      1.676
      ],
      "at": [
-      0.5,
-      1.6,
-      0
+      1.0,
+      1.97,
+      -0.373
      ],
-     "fov": 38,
+     "fov": 34,
      "speaker": "jambavan",
      "says": [
       "Jambavan",
-      "I've seen a good many armies in my life. They always came to take something."
-     ]
+      "I've seen a good many armies in my life. They always came to take something. I've never seen one that came to bring somebody home."
+     ],
+     "do": {
+      "jambavan": {
+       "face": "angada",
+       "clip": "Talk_1"
+      },
+      "angada": {
+       "face": "jambavan"
+      }
+     }
     },
     {
-     "secs": 5.0,
+     "secs": 4.2,
      "from": [
-      2.3,
-      1.7,
-      2.8
+      2.474,
+      2.11,
+      1.407
      ],
      "to": [
-      2.15,
-      1.7,
-      2.7
+      2.397,
+      2.11,
+      1.413
      ],
      "at": [
-      0.5,
-      1.6,
-      0
+      0.203,
+      1.87,
+      -0.309
      ],
-     "fov": 38,
-     "speaker": "jambavan",
-     "says": [
-      "Jambavan",
-      "I've never seen one that came to bring somebody home."
-     ]
-    },
-    {
-     "secs": 4.0,
-     "from": [
-      -2.4,
-      1.6,
-      2.8
-     ],
-     "to": [
-      -2.3,
-      1.6,
-      2.6
-     ],
-     "at": [
-      -0.6,
-      1.5,
-      0.2
-     ],
-     "fov": 36,
+     "fov": 34,
      "speaker": "angada",
      "says": [
       "Angada",
@@ -1916,79 +2831,583 @@
      ],
      "do": {
       "angada": {
-       "eyes": "jambavan"
+       "clip": "Talk_2"
+      },
+      "jambavan": {
+       "clip": "Idle"
       }
      }
     },
     {
-     "secs": 7.0,
+     "secs": 7.4,
      "from": [
-      -0.2,
-      1.9,
-      -3.4
+      -0.969,
+      2.01,
+      1.683
      ],
      "to": [
-      -0.1,
-      2.0,
-      -3.0
+      -0.892,
+      2.01,
+      1.676
      ],
      "at": [
-      0.3,
-      1.7,
-      3
+      1.0,
+      1.97,
+      -0.373
      ],
-     "fov": 44,
+     "fov": 34,
      "speaker": "jambavan",
      "says": [
       "Jambavan",
       "No. Nobody would have blamed them if they'd stayed at home. That's how you can tell that it's the right thing to do."
+     ],
+     "do": {
+      "jambavan": {
+       "clip": "Talk_2"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      -3.1,
+      1.7,
+      0.2
+     ],
+     "to": [
+      -3.1,
+      1.7,
+      0.2
+     ],
+     "at": [
+      -1.7,
+      1.75,
+      4.0
+     ],
+     "fov": 42,
+     "do": {
+      "angada": {
+       "go": [
+        -1.05,
+        0.0,
+        1.95
+       ],
+       "over": 2.6,
+       "steps": true,
+       "soft": [
+        0.2,
+        0.6
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -6.3,
+        11.7
+       ]
+      },
+      "jambavan": {
+       "clip": "Idle"
+      }
+     },
+     "cues": [
+      [
+       2.7,
+       "angada",
+       {
+        "face": "hanuman"
+       }
+      ]
+     ],
+     "heads": [
+      "hanuman"
      ]
     },
     {
-     "secs": 4.2,
+     "secs": 3.8,
      "from": [
-      2.2,
-      1.7,
-      0.6
+      -2.308,
+      2.01,
+      4.198
      ],
      "to": [
-      2.5,
-      1.7,
-      0.9
+      -2.237,
+      2.01,
+      4.169
      ],
      "at": [
-      4.8,
-      1.7,
-      4.0
+      -1.291,
+      1.87,
+      1.831
      ],
-     "fov": 40,
+     "fov": 34,
+     "speaker": "angada",
      "says": [
       "Angada",
       "What are you thinking about?"
-     ]
+     ],
+     "do": {
+      "angada": {
+       "face": "hanuman",
+       "clip": "Talk_Ask"
+      },
+      "hanuman": {
+       "clip": "Idle"
+      }
+     }
     },
     {
-     "secs": 7.0,
+     "secs": 5.2,
      "from": [
-      3.3,
-      1.75,
-      0.9
+      -2.85,
+      1.97,
+      3.945
      ],
      "to": [
-      3.5,
-      1.85,
-      1.3
+      -2.784,
+      1.97,
+      3.83
      ],
      "at": [
-      5.0,
-      1.85,
-      5.0
+      -1.9,
+      1.89,
+      2.3
      ],
-     "fov": 38,
+     "fov": 34,
      "speaker": "hanuman",
      "says": [
       "Hanuman",
       "Whether she can see a fire from where she is."
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Idle",
+       "eyes": [
+        -1.9,
+        1.2,
+        30
+       ]
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      -1.5,
+      1.9,
+      -1.2
+     ],
+     "to": [
+      -1.5,
+      2.1,
+      -1.8
+     ],
+     "at": [
+      -1.45,
+      1.8,
+      6.0
+     ],
+     "fov": 46,
+     "do": {
+      "angada": {
+       "face": [
+        -1.0,
+        30.0
+       ]
+      }
+     },
+     "fx": [
+      [
+       0.3,
+       "hills",
+       [
+        0,
+        0,
+        0
+       ],
+       14,
+       4.0
+      ]
+     ]
+    }
+   ],
+   "after": "beacon"
+  },
+  {
+   "type": "scene",
+   "id": "guard",
+   "title": "The Guard Who Was Forgotten",
+   "goal": "Somebody is standing up there",
+   "area": [
+    131,
+    183,
+    4
+   ],
+   "main": false,
+   "at": [
+    131,
+    183
+   ],
+   "turn": 225,
+   "cast": {
+    "old_guard": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "who": "bear",
+     "holds": "spear"
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.1,
+      4.2
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "spear": {
+     "look": "prop:spear",
+     "at": [
+      -0.5,
+      0.3
+     ],
+     "face": [
+      -0.5,
+      50.3
+     ],
+     "hidden": true
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.0,
+     "from": [
+      -0.75,
+      1.75,
+      -1.4
+     ],
+     "to": [
+      -0.75,
+      1.75,
+      -1.4
+     ],
+     "at": [
+      0.1,
+      1.65,
+      1.6
+     ],
+     "fov": 40,
+     "speaker": "old_guard",
+     "says": [
+      "Old guard",
+      "Halt. Who goes there?"
+     ],
+     "do": {
+      "angada": {
+       "go": [
+        0.05,
+        0.0,
+        1.5
+       ],
+       "over": 2.6,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -0.2,
+        -12.0
+       ],
+       "blend": 0
+      }
+     }
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      1.562,
+      1.7,
+      -1.153
+     ],
+     "to": [
+      1.565,
+      1.7,
+      -1.076
+     ],
+     "at": [
+      -0.32,
+      1.87,
+      1.252
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Angada, from Kishkindha. What are you guarding?"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      -0.653,
+      2.01,
+      2.624
+     ],
+     "to": [
+      -0.656,
+      2.01,
+      2.547
+     ],
+     "at": [
+      0.285,
+      1.52,
+      0.088
+     ],
+     "fov": 34,
+     "speaker": "old_guard",
+     "says": [
+      "Old guard",
+      "The pass. King's order. Nobody gets through until the war is over."
+     ],
+     "do": {
+      "old_guard": {
+       "clip": "Talk_1"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      1.562,
+      1.7,
+      -1.153
+     ],
+     "to": [
+      1.565,
+      1.7,
+      -1.076
+     ],
+     "at": [
+      -0.32,
+      1.87,
+      1.252
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Which war?"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_Ask"
+      },
+      "old_guard": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      2.923,
+      1.825,
+      0.653
+     ],
+     "to": [
+      2.749,
+      1.825,
+      0.659
+     ],
+     "at": [
+      0.025,
+      1.615,
+      0.75
+     ],
+     "fov": 34,
+     "speaker": "old_guard",
+     "says": [
+      "Old guard",
+      "The war against Dundubhi. The one with the horns."
+     ],
+     "do": {
+      "old_guard": {
+       "clip": "Talk_2"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      1.562,
+      1.7,
+      -1.153
+     ],
+     "to": [
+      1.565,
+      1.7,
+      -1.076
+     ],
+     "at": [
+      -0.32,
+      1.87,
+      1.252
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "That was a long time ago. We won. Did nobody come and tell you?"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_2"
+      },
+      "old_guard": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      -0.653,
+      2.01,
+      2.624
+     ],
+     "to": [
+      -0.656,
+      2.01,
+      2.547
+     ],
+     "at": [
+      0.285,
+      1.52,
+      0.088
+     ],
+     "fov": 34,
+     "speaker": "old_guard",
+     "says": [
+      "Old guard",
+      "No. I thought they'd send somebody."
+     ],
+     "do": {
+      "old_guard": {
+       "clip": "Talk_3"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      1.562,
+      1.7,
+      -1.153
+     ],
+     "to": [
+      1.565,
+      1.7,
+      -1.076
+     ],
+     "at": [
+      -0.32,
+      1.87,
+      1.252
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "They have. I'm sorry it took so long. You can go home now."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_1"
+      },
+      "old_guard": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      -2.9,
+      1.5,
+      1.7
+     ],
+     "to": [
+      -2.9,
+      1.5,
+      1.7
+     ],
+     "at": [
+      0.0,
+      1.35,
+      0.6
+     ],
+     "fov": 42,
+     "do": {
+      "angada": {
+       "clip": "Bow_Head"
+      },
+      "old_guard": {
+       "clip": "Low"
+      }
+     },
+     "cues": [
+      [
+       1.3,
+       "old_guard",
+       {
+        "armed": false
+       }
+      ],
+      [
+       1.3,
+       "spear",
+       {
+        "show": true
+       }
+      ],
+      [
+       3.4,
+       "old_guard",
+       {
+        "eyes": "spear"
+       }
+      ]
      ]
     }
    ]

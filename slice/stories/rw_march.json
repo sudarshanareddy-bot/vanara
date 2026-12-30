@@ -20,16 +20,6 @@
     ],
     "yaw": 160
    }
-  ],
-  "elder": [
-   {
-    "when": [],
-    "at": [
-     131,
-     183
-    ],
-    "yaw": 225
-   }
   ]
  },
  "talks": [
@@ -72,79 +62,6 @@
     [
      "angada",
      "I'll go."
-    ]
-   ]
-  },
-  {
-   "id": "old_bear",
-   "who": "jambavan",
-   "when": [
-    "done:wind_given",
-    "!said:old_bear"
-   ],
-   "near": 6,
-   "lines": [
-    [
-     "jambavan",
-     "You're standing in my sun."
-    ],
-    [
-     "angada",
-     "I'm looking for Jambavan, the king of the bears."
-    ],
-    [
-     "jambavan",
-     "You've found him. And you're Vali's boy. Don't tell me, I can see it from the way you came down. Your father never used the path either."
-    ],
-    [
-     "angada",
-     "I'm supposed to bring you to the camp."
-    ],
-    [
-     "jambavan",
-     "Good. How? You went over that gap like a squirrel. I weigh as much as a small temple."
-    ]
-   ]
-  },
-  {
-   "id": "guard",
-   "who": "elder",
-   "when": [
-    "!said:guard"
-   ],
-   "calls": "Halt. Who goes there?",
-   "lines": [
-    [
-     "elder",
-     "Halt. Who goes there?"
-    ],
-    [
-     "angada",
-     "Angada, from Kishkindha. What are you guarding?"
-    ],
-    [
-     "elder",
-     "The pass. King's order. Nobody gets through until the war is over."
-    ],
-    [
-     "angada",
-     "Which war?"
-    ],
-    [
-     "elder",
-     "The war against Dundubhi. The one with the horns."
-    ],
-    [
-     "angada",
-     "That was a long time ago. We won. Did nobody come and tell you?"
-    ],
-    [
-     "elder",
-     "No. I thought they'd send somebody."
-    ],
-    [
-     "angada",
-     "They have. I'm sorry it took so long. You can go home now."
     ]
    ]
   }

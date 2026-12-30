@@ -44,6 +44,8 @@ class Stage:
             if len(c) > 3:
                 e["face"] = r(spots[c[3]] if isinstance(c[3], str) else c[3]) # a place: that other one may not be there yet
                 self.f[i] = c[3]
+            elif look.startswith(("thing:", "prop:")): # turned with the scene, not with the land
+                e["face"] = r((c[1], c[2] + 50))
             e.update(more_)
             self.d["cast"][i] = e
             self.clip[i] = e.get("clip", "Idle")

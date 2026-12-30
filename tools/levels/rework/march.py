@@ -47,7 +47,7 @@ d = {
     "land": {"middle": [58, 122], "half": [86, 150]},
     "sky": {"time": "morning", "weather": "clear", "changes": [{"after": "bridge_c", "time": "evening", "weather": "clear"}, {"after": "summit", "time": "night", "weather": "clear"}]},
     "trail": trail(LOW, half=2.0) + trail(ROAD, half=2.2),
-    "mounts": [{**m, "slick": True, "until": ["said:old_bear"]} for m in (
+    "mounts": [{**m, "slick": True, "until": ["done:t_bear"]} for m in (
         {"at": [22, 44], "to": [51, 81], "wide": 34, "high": 7, "flat": 13, "step": 6},
         {"at": [61, 100], "to": [61, 132], "wide": 30, "high": 12, "flat": 15, "step": 12},
         {"at": [72, 144], "to": [104, 158], "wide": 36, "high": 18, "flat": 15, "step": 9},
@@ -84,7 +84,7 @@ d = {
         {"do": "wind_wheel", "id": "wheel_c", "at": [118.5, 191.5], "yaw": 205},
         {"do": "windfall", "id": "log_c", "how": "sling", "at": edge(SLING, D3, -7.1), "to": edge(SLING, D3, 7.1), "by": "wheel_c", "thick": 0.8, "opens": ["bridge_c"]},
         {"do": "pilgrim_steps", "id": "steps_d", "way": [q[:2] for q in POST], "wide": 2.0},
-        {"do": "bears", "id": "bears", "at": path[0], "many": 7, "path": path, "gaps": {"2": "log_a", "5": "deck_b", "8": "log_c"}, "sets_out": ["said:old_bear"], "holds": {"7": "done:walls"}, "opens": ["summit"],
+        {"do": "bears", "id": "bears", "at": path[0], "many": 7, "path": path, "gaps": {"2": "log_a", "5": "deck_b", "8": "log_c"}, "sets_out": ["done:t_bear"], "holds": {"7": "done:walls"}, "opens": ["summit"],
          "says": {
              "3": J("Do you know which of the tribes snores the loudest?") + A("No.") + J("We do. Put us at the far end of the camp. If you put us in the middle, nobody will follow you by the third day.")
              + A("They're not following me. They're following the king.") + J("Is that so? Then why are you the one who's carrying logs?"),
@@ -104,51 +104,35 @@ d = {
                   ["mandapa_ruin", 63, 148.5, 2.6, 0.7], ["lamp_tower", 88, 250, 0.6, 1.0], ["elephant_stone", 121, 170, 4.0, 0.9]],
     "props": [["embers", 132, 181, 0, 1.0], ["embers", 102.5, 239, 0, 1.0]],
     "tasks": [
-        {"type": "talk", "id": "t_silent", "title": "The Silent Hill", "goal": "Speak with Chapala", "area": [0, 2, 7], "main": True, "say": "silent", "clear": [[0, 2, 12]]},
+        staged("ch4_road_below_cave", "opening", "The Road below the Cave", "Go up to Rama", [2, -3, 14], [93, 251], 180),
+        {"type": "talk", "id": "t_silent", "after": "opening", "title": "The Silent Hill", "goal": "Speak with Chapala", "area": [0, 2, 7], "main": True, "say": "silent", "clear": [[0, 2, 12]]},
         {"type": "fight", "id": "snarers", "title": "The Snare Wood", "goal": "Drive the hunters out of the silent wood", "area": [22, 44, 14], "main": True, "after": "t_silent", "guards": [
             {"kind": "archer", "at": [30, 49]}, {"kind": "warrior", "at": [15, 38], "beat": [[15, 38], [28, 38], [30, 46]]}, {"kind": "brute", "at": [22, 46]}, {"kind": "shield", "at": [19, 48]}, {"kind": "scout", "at": [27, 41], "lookout": True},
             {"kind": "warrior", "at": [24, 52]}]},
         {"type": "marks", "id": "cages", "title": "The Cages", "goal": "Open the cages", "area": [22, 44, 13], "main": True, "after": "snarers", "what": "cage", "inside": ["myna", 3], "by": "blow", "blows": 1,
          "marks": [[17, 44], [23, 49], [28, 45], [24, 38], [18, 39]]},
         {"type": "solve", "id": "wind_given", "title": "Vayu", "goal": "Step into the wind", "area": [22, 44, 9], "entry": [22, 44], "main": True, "after": "cages"},
-        {"type": "talk", "id": "t_bear", "title": "The Old Bear", "goal": "Look for the bears beyond the cut bridge", "area": [59, 93, 9], "main": True, "after": "wind_given", "say": "old_bear", "clear": [[43, 69.5, 13], [60, 111, 9], [82, 152, 11], [113, 193, 10], [98, 246, 15], [59, 93, 11], [33, 57, 10]]},
+        staged("ch4_old_bear", "t_bear", "The Old Bear", "Look for the bears beyond the cut bridge", [59, 93, 9], [59, 93], -146, after="wind_given", clear=[[43, 69.5, 13], [60, 111, 9], [82, 152, 11], [113, 193, 10], [98, 246, 15], [59, 93, 11], [33, 57, 10]]),
         {"type": "solve", "id": "bridge_a", "title": "The Leaning Pine", "goal": "Find a way across that carries bears", "area": [60, 110, 9], "entry": [60, 108], "main": True, "after": "t_bear"},
         {"type": "fight", "id": "walls", "title": "The Walls of the Pass", "goal": "Protect the bears in the pass", "area": [113, 172, 13], "entry": [104, 160], "main": True, "after": "bridge_a", "late": True, "guards": [
             {"kind": "archer", "at": [122, 180]}, {"kind": "archer", "at": [99, 184]}, {"kind": "shield", "at": [116, 180]}, {"kind": "warrior", "at": [109, 181]}, {"kind": "brute", "at": [113, 184]}, {"kind": "stalker", "at": [118, 175]}, {"kind": "captain", "at": [111, 177]}]},
         {"type": "solve", "id": "bridge_c", "title": "The Hanging Trunk", "goal": "Bring the bears over the last gap", "area": [113, 190, 9], "entry": [113, 188], "main": True, "after": "walls"},
         {"type": "solve", "id": "summit", "title": "The Beacon", "goal": "Lead the bears to the top", "area": [98, 244, 14], "entry": [104, 230], "main": True, "after": "bridge_c"},
         {"type": "marks", "id": "beacon", "title": "The Beacon", "goal": "Light the beacon", "area": [98, 248, 12], "main": True, "after": "summit", "what": "campfire", "hold": 1.4, "verb": "Light the beacon", "marks": [[99, 252]], "stays_as": ["-"]},
-        {"type": "scene", "id": "fires", "title": "Fires on the Hills", "goal": "Look out over the land", "area": [98, 248, 14], "at": [98, 249], "turn": 0, "main": True, "after": "beacon",
-         "cast": {"angada": {"at": [-0.8, 0.4], "face": [-0.8, 9]}, "jambavan": {"look": "jambavan", "at": [0.9, 0.1], "face": [0.9, 9]}, "hanuman": {"look": "hanuman", "at": [4.6, 3.4], "face": [6, 20]}},
-         "shots": [
-             {"secs": 6.5, "from": [0.4, 2.4, -7.5], "to": [0.3, 2.9, -6.4], "at": [0, 2.2, 6], "fov": 52, "sky": ["night", "clear"], "fx": [[0.8, "hills", [0, 0, 0], 16, 20]]},
-             {"secs": 6.0, "from": [2.6, 1.7, 3.0], "to": [2.3, 1.7, 2.8], "at": [0.5, 1.6, 0], "fov": 38, "speaker": "jambavan", "says": ["Jambavan", "I've seen a good many armies in my life. They always came to take something."]},
-             {"secs": 5.0, "from": [2.3, 1.7, 2.8], "to": [2.15, 1.7, 2.7], "at": [0.5, 1.6, 0], "fov": 38, "speaker": "jambavan", "says": ["Jambavan", "I've never seen one that came to bring somebody home."]},
-             {"secs": 4.0, "from": [-2.4, 1.6, 2.8], "to": [-2.3, 1.6, 2.6], "at": [-0.6, 1.5, 0.2], "fov": 36, "speaker": "angada", "says": ["Angada", "Most of them don't even know her."], "do": {"angada": {"eyes": "jambavan"}}},
-             {"secs": 7.0, "from": [-0.2, 1.9, -3.4], "to": [-0.1, 2.0, -3.0], "at": [0.3, 1.7, 3], "fov": 44, "speaker": "jambavan", "says": ["Jambavan", "No. Nobody would have blamed them if they'd stayed at home. That's how you can tell that it's the right thing to do."]},
-             {"secs": 4.2, "from": [2.2, 1.7, 0.6], "to": [2.5, 1.7, 0.9], "at": [4.8, 1.7, 4.0], "fov": 40, "says": ["Angada", "What are you thinking about?"]},
-             {"secs": 7.0, "from": [3.3, 1.75, 0.9], "to": [3.5, 1.85, 1.3], "at": [5.0, 1.85, 5.0], "fov": 38, "speaker": "hanuman", "says": ["Hanuman", "Whether she can see a fire from where she is."]}]},
+        staged("ch4_fires", "fires", "Fires on the Hills", "Look out over the land", [98, 248, 14], [98, 248], 0, after="beacon"),
+        staged("ch4_forgotten_guard", "guard", "The Guard Who Was Forgotten", "Somebody is standing up there", [131, 183, 4], [131, 183], 225, main=False),
     ],
     "ending": {"title": "THE MARCH OF THE BEARS", "text": "", "page": "The March of the Bears", "says": ""},
 }
 story = {
     "about": d["name"],
-    "cast": {"chapala": [{"when": [], "at": [1.5, 3.5], "yaw": 200}], "laghu": [{"when": [], "at": [-1.6, 3.4], "yaw": 160}],
-             "elder": [{"when": [], "at": [131, 183], "yaw": 225}]},
+    "cast": {"chapala": [{"when": [], "at": [1.5, 3.5], "yaw": 200}], "laghu": [{"when": [], "at": [-1.6, 3.4], "yaw": 160}]},
     "talks": [
         {"id": "silent", "who": "chapala", "when": ["!said:silent"], "calls": "Angada! The count is wrong.", "lines": [
             ["chapala", "The red ones from the snow mountains are here, and the black ones from the west. They've started an argument about who gets to camp by the river."], ["angada", "And the bears?"],
             ["chapala", "No bears. We sent forty birds to the southern mountains, and not one has come back. Listen."], ["laghu", "I can't hear anything."],
             ["chapala", "That's what I mean. When did you ever stand in a forest and not hear a bird?"], ["angada", "I'll go."],
             ["chapala", "You've been up for two nights, Angada. There are other people who can go."], ["angada", "I'll go."]]},
-        {"id": "old_bear", "who": "jambavan", "when": ["done:wind_given", "!said:old_bear"], "near": 6, "lines": [
-            ["jambavan", "You're standing in my sun."], ["angada", "I'm looking for Jambavan, the king of the bears."],
-            ["jambavan", "You've found him. And you're Vali's boy. Don't tell me, I can see it from the way you came down. Your father never used the path either."],
-            ["angada", "I'm supposed to bring you to the camp."], ["jambavan", "Good. How? You went over that gap like a squirrel. I weigh as much as a small temple."]]},
-        {"id": "guard", "who": "elder", "when": ["!said:guard"], "calls": "Halt. Who goes there?", "lines": [
-            ["elder", "Halt. Who goes there?"], ["angada", "Angada, from Kishkindha. What are you guarding?"], ["elder", "The pass. King's order. Nobody gets through until the war is over."],
-            ["angada", "Which war?"], ["elder", "The war against Dundubhi. The one with the horns."], ["angada", "That was a long time ago. We won. Did nobody come and tell you?"], ["elder", "No. I thought they'd send somebody."],
-            ["angada", "They have. I'm sorry it took so long. You can go home now."]]},
     ],
 }
 if __name__ == "__main__":

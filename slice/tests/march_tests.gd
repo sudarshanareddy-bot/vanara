@@ -75,6 +75,7 @@ func leap(from: Vector3, dir: Vector3) -> void:
 
 func _march() -> void:
 	var bears: SliceBears = extra("bears")
+	t._check(await until(func(): return done("opening"), 75.0), "Rama and Sugriva on the road below the cave")
 	await hear("silent", Vector3(1, 0, 1.5))
 	lv.stand_at(Vector3(14, 0, 28))
 	await wait(1.0)
@@ -97,7 +98,8 @@ func _march() -> void:
 	t._check(await until(func(): return done("wind_given"), 12.0), "Vayu has spoken")
 	await leap(Vector3(39.1, 0, 63.9), Vector3(16, 0, 23).normalized())
 	t._check(h.position.z > 73.5 and h.position.y > lv.height_at(51, 81) - 1.5, "over the cut bridge with the wind (%s)" % h.position)
-	await hear("old_bear", bears.walkers[0].v.position + Vector3(-1.5, 0, 1.5))
+	lv.stand_at(Vector3(57, 0, 91))
+	t._check(await until(func(): return done("t_bear"), 60.0), "Jambavan wakes")
 	await wait(2.0)
 	lv.stand_at(Vector3(62.5, 0, 108))
 	t._check(await until(func(): return bears.reached() == 2, 25.0), "the bears come as far as the gap")

@@ -3,6 +3,7 @@ extends Node3D
 ## A great moment, played on the spot by the people themselves: the arrow of
 ## Brahma, the gift of Rama, the lamps on the river. Any key goes to the next
 ## picture. In a level's file ("epilogue", or a step of type "scene"):
+##   clears       how far from the middle the bears of extras/bears.gd are not seen while it plays (5 m)
 ##   at, turn     the middle [x, z] and which way its own +z points (degrees)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
 ##                 rides: id of a chariot, bow: true, size, who: whose body he has, if not that of his own id}
@@ -87,6 +88,10 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	for n in lv.get_children():
 		if n is SliceMark:
 			_hide(n)
+	for x in lv.extras: # friends who walk with him (extras/bears.gd) stand back where the scene is played
+		for w in x.walkers if "walkers" in x else []:
+			if w.v.position.distance_to(_mid) < float(d.get("clears", 5.0)):
+				_hide(w.v)
 	_hide(lv.duel)
 	for m in lv.missions: # the host of a line that has just reached the wall is not in this picture
 		if m is SliceBattleLine:
