@@ -1,6 +1,6 @@
 class_name SliceCanopy
 extends Node3D
-## The treetops as a road: a golden lotus on the tree a jump would bring Angada to, and crowns
+## The treetops as a road: a lotus of soft light on the tree a jump would bring Angada to, and crowns
 ## that give under his weight, swing back when he leaves and drop their leaves. Where he can
 ## leap is worked out in mover.gd (perch_ahead); where one can sit on a tree, in world.gd.
 
@@ -10,6 +10,7 @@ const DAMP := 5.0
 var lv: SliceLevel
 var next: SliceWorld.Perch ## the marked one
 var _mark: MeshInstance3D
+var _light: ShaderMaterial
 var _k := 0.0
 var _t := 0.0
 var _held := 0.0 ## seconds the marked tree still stays marked when the stick rests
@@ -21,42 +22,18 @@ var _speed := Vector3.ZERO
 func setup(level: SliceLevel) -> void:
 	lv = level
 	_mark = MeshInstance3D.new()
-	_mark.mesh = _lotus()
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.vertex_color_use_as_albedo = true
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.no_depth_test = true
-	m.disable_fog = true
-	_mark.material_override = m
+	var flat := PlaneMesh.new()
+	flat.size = Vector2(2.5, 2.5)
+	_mark.mesh = flat
+	_light = ShaderMaterial.new()
+	_light.shader = preload("res://slice/lotus_mark.gdshader")
+	_mark.material_override = _light
 	_mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mark.visible = false
 	_mark.set_meta("dressed", true)
 	add_child(_mark)
 	RenderingServer.global_shader_parameter_set("crown_at", Vector4())
 	RenderingServer.global_shader_parameter_set("crown_give", Vector4())
-
-
-## Eight petals round an open middle, a line of gold round each.
-static func _lotus() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 8:
-		var turn := Basis(Vector3.UP, TAU * i / 8.0)
-		for ring in [[1.0, Color(0.62, 0.24, 0.02, 0.95)], [0.8, Color(1.0, 0.58, 0.06, 0.95)], [0.42, Color(0.72, 0.10, 0.04, 0.95)]]:
-			var s: float = ring[0]
-			var y := (1.0 - s) * 0.05
-			var line: Array[Vector3] = []
-			for k in 9: # one side out, the other back
-				var u := k / 4.0 if k <= 4 else (8 - k) / 4.0
-				var w := sin(pow(u, 0.75) * PI) * 0.24 * s * (1.0 if k <= 4 else -1.0)
-				line.append(turn * Vector3(w, y, 0.62 + (u - 0.5) * 0.62 * s + 0.06))
-			for k in range(1, 8):
-				for p in [line[0], line[k], line[k + 1]]:
-					st.set_color(ring[1])
-					st.add_vertex(p)
-	return st.commit()
 
 
 ## Is he in the treetops, or on his way there?
@@ -131,6 +108,6 @@ func _show(m: SliceMover, dt: float) -> void:
 	if not _mark.visible:
 		next = null
 		return
-	var size := (1.0 + 0.06 * sin(_t * 5.0)) * lerpf(1.6, 1.0, smoothstep(0.0, 1.0, _k)) * 0.95
-	_mark.global_transform = Transform3D(Basis(Vector3.UP, _t * 0.5).scaled(Vector3.ONE * size), next.top + Vector3(0, 0.25, 0))
-	_mark.transparency = 1.0 - _k
+	var size := (1.0 + 0.03 * sin(_t * 3.0)) * lerpf(1.3, 1.0, smoothstep(0.0, 1.0, _k)) * 0.95
+	_mark.global_transform = Transform3D(Basis(Vector3.UP, _t * 0.25).scaled(Vector3.ONE * size), next.top + Vector3(0, 0.25, 0))
+	_light.set_shader_parameter("shown", smoothstep(0.0, 1.0, _k) * (0.88 + 0.12 * sin(_t * 3.0)))
