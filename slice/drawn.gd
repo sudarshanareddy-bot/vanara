@@ -7,10 +7,12 @@ extends Node
 ## the soles down on what this finds.
 
 const CELL := 4.0
+const UP := 0.35 ## soles are set right within these metres above and below the solid floor
+const DOWN := 1.1
 const FAR := 34.0 ## metres from the camera beyond which nobody sees it
 
 var lv: SliceLevel
-var _cells := {} ## square -> Array of {n, mesh, inv, box}
+var _cells := {} ## square -> Array of {n, mesh, inv, box, up: rock bulges further than steps do}
 var _tm := {} ## mesh id -> TriangleMesh, made when somebody first comes near
 var _made := -1 ## the frame in which one was made: one a frame, so that nothing stutters
 var _t := 0.0
@@ -50,14 +52,15 @@ func _add(n: Node3D, mesh: Mesh, xf: Transform3D) -> void:
 	var wide := maxf(box.size.x, box.size.z)
 	if wide < 0.7 or wide > 60.0 or absf(xf.basis.determinant()) < 1e-7: # a pebble, or the land itself
 		return
-	var d := {"n": n, "mesh": mesh, "inv": xf.affine_inverse(), "xf": xf, "box": box}
+	var rock: Array = lv.tiles.values()
+	var d := {"n": n, "mesh": mesh, "inv": xf.affine_inverse(), "xf": xf, "box": box, "up": 0.45 if n in rock or n.get_parent() is SliceBoulders else 0.0}
 	for i in range(floori(box.position.x / CELL), floori(box.end.x / CELL) + 1):
 		for j in range(floori(box.position.z / CELL), floori(box.end.z / CELL) + 1):
 			_cells.get_or_add(Vector2i(i, j), []).append(d)
 
 
 ## The height drawn at x, z between y + up and y - down; INF if nothing is.
-func top(x: float, z: float, y: float, up := 0.35, down := 0.6) -> float:
+func top(x: float, z: float, y: float, up := UP, down := DOWN) -> float:
 	var w := lv.world
 	var best := w.height(x, z)
 	if w.stony_at(x, z):
@@ -66,7 +69,7 @@ func top(x: float, z: float, y: float, up := 0.35, down := 0.6) -> float:
 		best = -INF
 	for d: Dictionary in _cells.get(Vector2i(floori(x / CELL), floori(z / CELL)), []):
 		var b: AABB = d.box
-		if x < b.position.x or x > b.end.x or z < b.position.z or z > b.end.z or y - down > b.end.y or y + up < b.position.y:
+		if x < b.position.x or x > b.end.x or z < b.position.z or z > b.end.z or y - down > b.end.y or y + up + d.up < b.position.y:
 			continue
 		if not is_instance_valid(d.n) or not (d.n as Node3D).is_visible_in_tree():
 			continue
@@ -78,7 +81,7 @@ func top(x: float, z: float, y: float, up := 0.35, down := 0.6) -> float:
 			_tm[id] = d.mesh.generate_triangle_mesh()
 		if _tm[id] == null:
 			continue
-		var hit: Dictionary = (_tm[id] as TriangleMesh).intersect_segment(d.inv * Vector3(x, y + up, z), d.inv * Vector3(x, y - down, z))
+		var hit: Dictionary = (_tm[id] as TriangleMesh).intersect_segment(d.inv * Vector3(x, y + up + d.up, z), d.inv * Vector3(x, y - down, z))
 		if hit:
 			best = maxf(best, (d.xf * (hit.position as Vector3)).y)
 	return INF if best == -INF else best

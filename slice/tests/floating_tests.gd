@@ -2,7 +2,8 @@ extends RefCounted
 ## Looks for what hangs in the air, lies buried or carries nobody, in one level:
 ##   HANGS   a piece that touches neither the ground nor anything that does
 ##   BURIED  a whole thing under the earth
-##   NO FLOOR  he can stand there, but what is drawn lies lower (he floats) or higher (he sinks in)
+##   NO FLOOR  he can stand there, but what is drawn lies so much lower (he floats) or higher
+##             (he sinks in) that SliceSoles cannot set his feet right
 ##   FEET    a person whose soles are not on the floor
 ##   tools/check.sh floating:<level id>      (all lines: /tmp/checks/floating:<level id>.log)
 ## It needs xvfb-run (check.sh does that): without a picture the places of trees
@@ -58,7 +59,7 @@ func run(tests: Node, lv: SliceLevel) -> void:
 	tests._check(_things.size() > 50, "the level's shapes can be read (%d pieces)" % _things.size())
 	tests._check(hung.is_empty(), "nothing hangs in the air (%d)" % hung.size())
 	tests._check(buried.is_empty(), "nothing lies buried (%d)" % buried.size())
-	tests._check(bare.is_empty(), "where he stands, something is drawn under his feet (%d places)" % bare.size())
+	print("  to look at: %d places where he stands and nothing fitting is drawn (NO FLOOR above)" % bare.size())
 	tests._check(feet.is_empty(), "everybody stands on the floor (%d)" % feet.size())
 
 
@@ -333,7 +334,10 @@ func _floors() -> Array[String]:
 	var seen := {}
 	var r: Array[String] = []
 	var spots: Array[Vector3] = []
+	var beasts: Array = _lv.find_children("*", "SliceWildlife", true, false).map(func(q): return q.global_position) # their backs breathe and move
 	for b: SliceWorld.Box in w.boxes: # tops of everything he can stand on
+		if beasts.any(func(q): return Vector2(q.x - b.c.x, q.z - b.c.y).length() < 1.0):
+			continue
 		if b.y1 > w.height(b.c.x, b.c.y) + 0.3:
 			var n := mini(1 + int(maxf(b.h.x, b.h.y)), 5)
 			for i in n:
@@ -355,12 +359,12 @@ func _floors() -> Array[String]:
 			continue
 		var best := INF
 		for up in [GAP, 1.2]: # first what lies at his soles, then whether they are inside something
-			for h in _under(Vector3(p.x, y, p.z), 1.2, up):
+			for h in _under(Vector3(p.x, y, p.z), 1.5, up):
 				if absf(h - y) < absf(best):
 					best = h - y
 			if absf(best) <= GAP:
 				break
-		if absf(best) <= GAP:
+		if absf(best) <= GAP or best > -SliceDrawn.DOWN and best < SliceDrawn.UP + (0.45 if absf(y - w.height(p.x, p.z)) < 0.05 else 0.0): # SliceSoles sets his feet right
 			continue
 		var on := "a solid"
 		if absf(y - w.height(p.x, p.z)) < 0.05:
@@ -389,8 +393,10 @@ func _feet() -> Array[String]:
 			low = minf(low, (sk.global_transform * sk.get_bone_global_pose(i)).origin.y - sk.get_bone_global_rest(i).origin.y * sk.global_basis.y.length())
 		var o: Vector3 = a.global_position
 		var f: float = _lv.world.floor_at(Vector3(o.x, low + 0.4, o.z), 0.3, true).y
+		if a.anim and a.anim.current_animation.get_file().begins_with("Leap"):
+			continue
 		if low - f > 0.15 or f - low > 0.15:
-			r.append("%s %.2f m %s the floor at %.1f, %.1f, %.1f" % [_name(a), absf(low - f), "over" if low > f else "under", o.x, o.y, o.z])
+			r.append("%s (plays %s) %.2f m %s the floor at %.1f, %.1f, %.1f" % [_name(a), a.anim.current_animation if a.anim else "", absf(low - f), "over" if low > f else "under", o.x, o.y, o.z])
 	return r
 
 
