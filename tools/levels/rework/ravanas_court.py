@@ -51,7 +51,7 @@ def scene(id, title, at, cast, shots, goal, set=None, r=6, turn=0, **k):
 scene("offer", "The Last Offer", (0, -60), {
     "rama": {"look": "prince", "at": [0, 4.2], "face": [0, 40]}, "angada": {"at": [1.2, -3.4], "face": [0, 40]},
     "sugriva": {"look": "king", "at": [-3.0, 0.4], "face": [0, 4]}, "vibhishana": {"look": "prince", "tint": "6a86a0", "at": [2.9, 2.6], "face": [0, 4]},
-    "plate": {"look": "thing:plate"}, "rock": {"look": "thing:seat_log", "at": [-3.9, 1.7], "face": [-3, 4]}}, [
+    "plate": {"look": "thing:meal_plate"}, "rock": {"look": "thing:seat_log", "at": [-3.9, 1.7], "face": [-3, 4]}}, [
     sh([-1.6, 2.6, -4.6], [0.4, 1.6, 12], "Rama: There are a hundred thousand people down there. Most of them have done nothing.", to=[-1.3, 2.4, -3.2], fov=50,
        do={"plate": {"in_hands": ["sugriva", "both"]}, "angada": {"from": [1.2, 0, -3.4], "go": [1.0, 0, 1.6], "over": 3.4, "steps": True, "clip": "Walk", "then": "Idle"}}),
     sh([2.1, 1.7, 0.4], [-0.1, 1.55, 4.2], "Rama: I will ask him once more to give her back. Would you go to him, Angada?", do={"rama": {"face": "angada", "eyes": "angada"}, "angada": {"from": [1.0, 0, 2.2], "face": "rama"}}),
@@ -271,7 +271,7 @@ L.d["limits"].append({"at": [CX, CZ], "half": [15, 15], "yaw": 0, "off": ["doubl
 L.step("reach", "home", "Home", 0, "Out through the gate, home to the fire", area=[2, -66, 5], entry=[2, -66], clear=[])
 scene("plate", "The Plate", (0, -66), {"fire": {"look": "thing:campfire", "at": [0, 0]}, "log": {"look": "thing:seat_log", "at": [1.9, 0.6], "face": [0, 0]}, "log2": {"look": "thing:seat_log", "at": [-1.6, -1.6], "face": [0, 0]},
       "rama": {"look": "prince", "at": [-1.45, -1.45], "face": [0, 0], "clip": "Sit"}, "angada": {"at": [2.0, 3.4], "face": [0, 0]}, "sugriva": {"look": "king", "at": [3.8, -2.0], "face": [1.9, 0.6]},
-      "plate": {"look": "thing:plate"}, "food": {"look": "thing:plate_open", "hidden": True}, "jambavan": {"look": "jambavan", "at": [-4.2, 3.8], "face": [0, 0]}, "laghu": {"look": "runner", "at": [-3.0, 4.2], "face": [0, 0]}}, [
+      "plate": {"look": "thing:meal_plate"}, "food": {"look": "thing:meal_plate_open", "hidden": True}, "jambavan": {"look": "jambavan", "at": [-4.2, 3.8], "face": [0, 0]}, "laghu": {"look": "runner", "at": [-3.0, 4.2], "face": [0, 0]}}, [
     sh([4.6, 2.0, -4.6], [-0.4, 0.9, 0.6], "Rama: Did he listen to you?", fov=46, do={"plate": {"in_hands": ["sugriva", "both"]}, "angada": {"from": [2.0, 0, 3.6], "go": [1.3, 0, 1.9], "over": 2.0, "steps": True, "clip": "Walk", "then": "Idle", "eyes": "rama"}, "sugriva": {"show": False}, "rama": {"eyes": "angada"}}, cues=[[0, "plate", {"show": False}]]),
     sh([-0.7, 1.35, 0.3], [1.3, 1.4, 1.9], "Angada: For a moment. Then somebody laughed.", fov=40),
     sh([0.9, 1.1, 0.9], [-1.4, 0.95, -1.4], "Rama: You told him everything. Nobody can do more. Rest now.", fov=36),

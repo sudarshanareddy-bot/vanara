@@ -8,7 +8,7 @@ extends SliceLimbs
 
 const TRUNK := ["DEF-hips", "DEF-spine.001", "DEF-spine.002", "DEF-spine.003", "DEF-head"]
 const LEGS := ["DEF-thigh.L", "DEF-thigh.R", "DEF-shin.L", "DEF-shin.R"]
-const REST := ["Idle", "Arms_", "Hear_", "Talk_", "Walk", "Jog", "Run", "Sprint", "Crouch", "Bow_Draw", "Climb", "Swim", "Sit", "Leap_", "Freefall", "Polearm_Run", "Polearm_Idle", "Rope", "Tail"] ## clips that never need it begin so
+const REST := ["Idle", "Arms_", "Hear_", "Talk_", "Walk", "Jog", "Run", "Sprint", "Crouch", "Bow_Draw", "Climb", "Swim", "Sit", "Leap_", "Freefall", "Polearm_Run", "Polearm_Idle", "Rope", "Tail", "Side_", "Back_Off", "Notice"] ## clips that never need it begin so
 
 const SEEN := 38.0 ## metres: from farther away nobody sees it
 
@@ -24,6 +24,8 @@ var _ease := {} ## what is smoothed from picture to picture
 var _much := 0.0
 var _clip := ""
 var _rings: Array = []
+var _wall := Transform3D() ## the row of heads, if he has one, and the way back
+var _wall_inv := Transform3D()
 
 
 static func give(sk: Skeleton3D, who_: String) -> SliceClear:
@@ -83,6 +85,8 @@ static func measure(sk: Skeleton3D, name_: String) -> Dictionary:
 		xs.sort()
 		ys.sort()
 		zs.sort()
+		if n == "DEF-head":
+			_row(p, sk, out)
 		var last := xs.size() - 1
 		var lo := int(last * 0.05)
 		var hi := int(last * 0.95)
@@ -102,9 +106,40 @@ static func measure(sk: Skeleton3D, name_: String) -> Dictionary:
 	return out
 
 
+## Ravana's heads stand in a row wider than his shoulders: raised arms and weapons stay in front of it.
+static func _row(points: Array, sk: Skeleton3D, out: Dictionary) -> void:
+	var side: Array = points.filter(func(q: Vector3) -> bool: return absf(q.x) > 0.25)
+	if side.size() < 40:
+		return
+	var box := AABB(side[0], Vector3.ZERO)
+	for q: Vector3 in side:
+		box = box.expand(q)
+	if box.size.x > 0.9:
+		out.row = {"box": box, "rest": sk.get_bone_global_rest(sk.find_bone("DEF-head")).affine_inverse()}
+
+
+## The way out of that row: forward, or down below the chins, whichever is shorter. Behind it is no place for a hand
+## either, or it would have to come through on its way to the blow.
+func _off_row(p: Vector3, r: float) -> Vector3:
+	var l: Vector3 = _wall_inv * p
+	var b: AABB = _m.row.box
+	if absf(l.x) > b.end.x + r or l.y < b.position.y - r or l.y > b.end.y + r or l.z > b.end.z + r or l.z < b.position.z - 0.5:
+		return Vector3.ZERO
+	var fwd := b.end.z + r - l.z
+	var down := l.y - b.position.y + r
+	return _wall.basis * (Vector3(0, 0, fwd) if fwd < down else Vector3(0, -down, 0))
+
+
+## Where the heads are now; before anything is asked of _out().
+func _see_row(sk: Skeleton3D) -> void:
+	if _m.has("row"):
+		_wall = sk.get_bone_global_pose(sk.find_bone("DEF-head")) * (_m.row.rest as Transform3D)
+		_wall_inv = _wall.affine_inverse()
+
+
 ## How to come out of the body from here: the shortest way for a ball of this size; ZERO if it is not inside.
 func _out(p: Vector3, r: float, legs: bool) -> Vector3:
-	var best := Vector3.ZERO
+	var best := _off_row(p, r) if _m.has("row") else Vector3.ZERO
 	for q in _rings:
 		if q.leg and not legs:
 			continue
@@ -172,6 +207,7 @@ func _process_modification_with_delta(dt: float) -> void:
 		q.now = now
 		q.inv = now.affine_inverse()
 		_rings.append(q)
+	_see_row(sk)
 	_clip = clip if on else _clip
 	var right := _held(sk, "R")
 	var left := _held(sk, "L")

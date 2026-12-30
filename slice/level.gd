@@ -280,7 +280,7 @@ func _ready() -> void:
 			(gifts as SlicePowers).spots = pieces
 	for x in extras:
 		add_child(x)
-		x.position = ground(x.d.at)
+		x.position = ground(x.d.at) if x.d.at != [0, 0] else Vector3.ZERO # without a place of its own it counts in the land's metres
 		x.begin()
 	SliceRehearsal.of(self)
 
@@ -3632,27 +3632,12 @@ func ground_impact(pos: Vector3, power: float) -> void:
 func bhakti_wave(pos: Vector3) -> void:
 	audio.play("conch", -2.0, 0.0)
 	SliceFx.burst(self, pos + Vector3(0, 0.6, 0), "gold", Vector3.UP, 1.5)
-	var ring := MeshInstance3D.new()
-	var q := PlaneMesh.new()
-	q.size = Vector2(2, 2)
-	ring.mesh = q
-	var mat := SliceFx.ring_mat(Color(1.0, 0.7, 0.25))
-	ring.material_override = mat
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(ring)
-	ring.global_position = pos + Vector3(0, 0.15, 0)
-	var flash := OmniLight3D.new()
-	flash.light_color = Color(1.0, 0.75, 0.4)
-	flash.light_energy = 8.0
-	flash.omni_range = 14.0
-	add_child(flash)
-	flash.global_position = pos + Vector3(0, 2, 0)
-	var tw := create_tween()
-	tw.tween_property(ring, "scale", Vector3(7.5, 1, 7.5), 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw.parallel().tween_method(func(v): mat.set_shader_parameter("alpha", v), 1.0, 0.0, 0.6)
-	tw.parallel().tween_property(flash, "light_energy", 0.0, 0.7)
-	tw.tween_callback(ring.queue_free)
-	tw.tween_callback(flash.queue_free)
+	SliceGround.spread(self, pos, 7.5, Color(1.5, 1.0, 0.38), 0.5, 0.6, 0.12, true)
+	SliceWonder.light(self, pos + Vector3(0, 2, 0), Color(1.0, 0.75, 0.4), 8.0, 14.0, 0.8, 0.04)
+	var s := SliceFlow.new()
+	for i in 7: # and it rises round him
+		s.coil(1.7, 0.1, 0.9, 2.4, 0.7, TAU * i / 7.0, 0.06, 0.04 * i)
+	s.lay(self, pos, SliceWonder.SUN, 0.9, {"tail": 0.55, "dark": 0.55})
 	if devotion.has("rally"):
 		allies.rally()
 	var any := false
@@ -3775,37 +3760,12 @@ func _tick_orbs(_dt: float) -> void:
 
 
 func spawn_bolt(from: Vector3, to: Vector3, dmg: float) -> void:
-	var b := bolt_look((to - from).normalized())
+	var b := SliceHexBolt.new()
+	b.lv = self
 	add_child(b)
 	b.global_position = from
 	bolts.append({"node": b, "dir": (to - from).normalized(), "life": 3.0, "dmg": dmg, "speed": 9.0, "drop": 0.0, "fx": "violet"})
 
-
-static func bolt_look(way: Vector3) -> Node3D:
-	var b := Node3D.new()
-	var m := life_flame() # a tongue of cold violet fire, its point trailing behind
-	var mat: StandardMaterial3D = m.material_override
-	mat.vertex_color_use_as_albedo = false
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.1, 0.62, 1.5)
-	m.quaternion = Quaternion(Vector3.UP, -way)
-	m.scale = Vector3(1.3, 1.9, 1.3)
-	b.add_child(m)
-	var l := OmniLight3D.new()
-	l.light_color = Color(0.6, 0.25, 1.0)
-	l.light_energy = 2.5
-	l.omni_range = 4.0
-	b.add_child(l)
-	var pm := ParticleProcessMaterial.new()
-	pm.spread = 180
-	pm.initial_velocity_min = 0.1
-	pm.initial_velocity_max = 0.5
-	pm.gravity = Vector3.ZERO
-	pm.color_ramp = SliceFx.ramp([Color(0.7, 0.3, 1, 0.8), Color(0.2, 0.05, 0.3, 0)], [0, 1])
-	var trail := SliceFx.particles(30, 0.5, 0.4, SliceFx.billboard_mat(SliceFx.smoke_tex(), true), pm)
-	trail.local_coords = false
-	b.add_child(trail)
-	return b
 
 
 ## A rock hurled in an arc at someone up a tree.
@@ -3913,7 +3873,10 @@ func _tick_bolts(dt: float) -> void:
 			bolts.erase(bd)
 			continue
 		if hit or bd.life <= 0.0 or stops:
-			SliceFx.burst(self, gp, bd.fx, Vector3.UP, 0.6)
+			if b is SliceHexBolt:
+				SliceHexBolt.breaks(self, gp, b.tint)
+			else:
+				SliceFx.burst(self, gp, bd.fx, Vector3.UP, 0.6)
 			b.queue_free()
 			bolts.erase(bd)
 

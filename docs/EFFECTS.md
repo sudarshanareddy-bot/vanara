@@ -30,3 +30,14 @@ What stays returns a node: move it, and call `end()` to let it go out. A callbac
 ## Looking at them
 `xvfb-run godot --rendering-driver vulkan --resolution 480x270 --fixed-fps 24 -- --blocky old-world --slice-tests level=test_fx part=fx one=vayu,whirl step=3 night`
 lays twelve pictures on one sheet in /tmp/fx. A name is a function `_do_<name>` in slice/tests/fx_film.gd.
+
+## A gift comes, grows, goes home (`gifts/gift_light.gd`, `gifts/mace_lines.gd`)
+Each god in his own way, as the script tells it; quiet, no signs in the air, no fanfare.
+- In a scene: `[seconds, "god:come", place, 1, "vayu"]` (place = over his hands; for ocean and vishvakarma the ground), `"god:grow"`, `"god:home"` (place = where the gift goes to: the cloud, the lamp, the water). They last until the shot ends.
+- In play: `lv.gifts.grow(id, step)` shows it by itself (not when a save is read). `lv.gifts.go_home(id, to)` takes the gift away and leaves its line.
+- The nine lines in the mace: there by chapter, of themselves. `SliceMaceLines.of(hero).light("indra", 1.0)`, or `"all"`; 0.0 puts it out. For Nine fathers: one after the other.
+- Film: `one=come_vayu,grow_indra,home_agni low`; `one=lines mace`.
+
+## Bosses and sorcerers (`boss/dread.gd`)
+Colour: `SliceStreak.of_boss(plan)`; sorcerers `SliceDread.HEX`. `quake` + `shake` (ring on the ground), `lane` (fire, water, snakes, lightning by boss), `drag` (pull; away: storm), `veil` (turns to smoke), `called` (helpers), `false_one`, `comet`, `gathers`; `SliceShadowHand.reach`; `SliceHexBolt`. Only looks: who is hit is decided in lord.gd, arts.gd, demon.gd.
+Film: `one=quake,lanes,spout,snakes,lightning,pull,storm,seize,veil,called,falseone,comet,hex`; the world: `one=burst_dust` (any kind), `bhakti,struck,falls,impact,plunge`.

@@ -149,3 +149,9 @@ func turned_aside(clean: bool, from: Vector3) -> void:
 		if _met >= int(plan.get("met", 3)):
 			hp = 0.0
 			_to_his_knees()
+
+
+## As long as trees stand, a picture of him from close by would only show bark.
+func _portrait(dt: float, low := 0.32) -> void:
+	if stage >= 3:
+		super(dt, low)

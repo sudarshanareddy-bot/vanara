@@ -9,6 +9,20 @@ Chapter 9's first level, made from nothing: `tools/levels/rework/ravanas_court.p
 - THE FOOT (`tasks/foot.gd`, `still`): he wins by doing nothing; striking is the temptation.
 - THE ROOFS (`extras/roofs.gd`): roofs, ledges, hanging lamps that sink, archers in windows, flowers and pavilions; who falls stands on the last roof again. THE BELLS (`extras/alarm_bell.gd`): the rope's peg, and the bell on whoever stands beneath.
 - My choices: the captains' order, the three bells, the clay army on the palace roof, where the fights are.
+## Not in a build yet, 30 December: scenes of chapters 3 and 4 (branch `claude/project-thread-gunebm`)
+
+- A STRANGER IN THE PALACE: nine scenes, CHAPTER 4: ten, written by `tools/stage/ch3.py` and `ch4.py`. The March of the Bears plays its opening, the old bear and the forgotten guard as scenes; `kit.py staged()` puts a scene into a level.
+- Everybody in a scene turns with weight, no jerk of the head; feet stop when the walk is over; animals near a scene step aside.
+- Sita, carried off by Ravana, reaches for the forest and calls.
+
+## Not in a build yet, 30 December: effects (branch `claude/project-thread-thobwz`)
+Reddy, 30 Dec: "pay attention to effects animations (not just for angada) throughout the game". How and with what calls: `docs/EFFECTS.md`; film any of them with `part=fx`.
+- POWERS of the nine gods drawn new in three steps each (`gifts/wonder.gd`): one style, no hoops, no white blots.
+- GIFTS come, grow and go home each in the god's own way (`gifts/gift_light.gd`), no fanfare. NINE LINES stay in the mace (`gifts/mace_lines.gd`).
+- BOSSES (`boss/dread.gd`, `boss/shadow_hand.gd`): the shock ring is torn earth, not an orange hoop; fire lanes, pull, storm, the shadow that is drawn away, false ones, helpers called: each boss in his own colour. The warning on the ground stays charcoal and ember for everybody.
+- SORCERERS: the spell gathers in the hands, flies as a knot of cold fire (`boss/hex_bolt.gd`), breaks on what it meets.
+- WORLD: leaves, chips, stones, ash, embers can be seen from the play camera; a blow shows which way it went; who falls into water throws up a crown.
+- Not checked: speed on Reddy's card (no graphics card in the cloud).
 
 ## Not in a build yet, 30 December: old mistakes mended (branch `claude/project-thread-308zk7`)
 Reddy, 30 Dec: clipping and floating are to be looked after everywhere in the game; in "protect" tasks the others must not stand and watch; the funeral and Hanuman's kneeling must be dignified.
@@ -20,6 +34,9 @@ Reddy, 30 Dec: clipping and floating are to be looked after everywhere in the ga
 - WORDS stand over the speaker's head while he is in the picture (`hud.gd _words_over`), else at the top.
 - NIGHT: moonlight along the edges of rakshasas (`weather.gd _edge`).
 - KUBERA'S gift is gone; his chariot stays in the story of the raiders.
+- AFTER A TALK people walk until head, feet and shadow are out of the picture (`story.gd _go_off`). Before, they were gone while the feet were still seen.
+- NO SPOILERS on the powers page: a gift the story has not brought yet reads "Not found yet", without name or lore (`ui/devotion_page.gd`); what is not in the game is not listed.
+- No tall dark band for one picture when somebody begins to speak (`hud.gd`).
 - `tools/check.sh` knows by itself which level ui, tasks, scene, beasts, doors, playground need; those all pass.
 - My choices: the distances at which friends fight, the edge light, the walk at the funeral.
 
@@ -31,7 +48,14 @@ Reddy, 07:43 UTC: "is there an intermediate build you can drop for me?" Everythi
 - Joined: new Angada, Hanuman and Vali (e59f76b), arcs and effects (73c8460), enemies (09fc924), mountains, limits, carved buildings (706c54a), bosses (5a509dd), any hero (`played.gd`).
 - Checks: `tools/check.sh drops:mango_groves crowns:mango_groves playground:playground`.
 
-## 30 December: enemies and bosses with questions of their own
+## Not in a build yet, 30 December: chapter 4, Vayu's wind and The March of the Bears
+- WIND in three steps (`extras/wind.gd`, first among a level's extras): gust; held on, a steady wind; let go, a whirlwind that stays 12 s. `extras/wind_speaks.gd`: the god's gift without altar, leaves and a voice, he opens his hand.
+- PARTS that wind moves: `wind_wheel`, `windfall` (leaning pine, trunk on a rope), `drawbridge`; `chasm` cuts a gorge ("back": who falls in stands on the edge again); `bears` are too heavy to fly, wait before each gap, cross one by one; `overheard` small lines; `carved` stone, wood, bronze, cloth.
+- LEVEL `rw_march` (recipe `tools/levels/rework/march.py`): snare wood from the treetops, cages, three gaps to be bridged for the bears, ambush in the pass, the forgotten guard (small stair), fires at night. Not yet staged: Rama and Sugriva at the start.
+- Checks: `-- --slice-tests part=own level=rw_march file=march_tests` (plays all of it), `level=rw_test_wind file=wind_tests`, `tools/check.sh shut:rw_march floating:rw_march`.
+- Mended on the way: a "behind" camera area pulled him along a line.
+
+## Not in a build yet, 30 December: enemies and bosses with questions of their own
 Reddy: "build it all"; enemies a real challenge, more than two at once; every boss his own question; "use that tree hopping mechanic smartly in the game for enemy camp takeouts".
 - ENEMIES (`ranks.gd`, `docs/ENEMIES.md`): shield bearer, captain, stalker, a sorcerer's ward; all grow by chapter; 2 to 4 strike at once, never in the same moment; on Normal and Hard a light blow no longer stops a blow that is on its way.
 - CAMPS AND TREES (`treewatch.gd`): nobody looks up but a lookout with torch and beam; sitting still hides; landing rustles; one strolls off alone now and then; arrows throw him down.
@@ -46,6 +70,16 @@ Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to 
 - My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
 
 ## 30 December: trees, camera areas, his movement
+## Not in a build yet, 30 December: the mace, and an arc for every weapon
+Reddy: better attack animations for the mace, and the arc behind it as in the Hanuman trailer; effects for everybody, not only Angada.
+- THE SWINGS (`slice/anim/blows.gd`, Gada_*): deeper wind-up, hips first and the mace last, a follow-through that goes past its end and settles. The third blow is a full turn with the mace (it was a kick; my choice), the fourth he leaps into the air for, the charged one goes higher. A leaping strike has poses of its own (Gada_Dive, Gada_Crash). When each blow lands, its reach and damage are as before.
+- THE ARC (`gold_arc.gd`, drawn by `arsenal.gd`): pale heart, gold, dark rim; it tears into thin lines and is gone in about a quarter of a second. `glow` in moveset.gd says how great it is. Seen edge on, it turns a little towards the eye.
+- GREAT BLOWS (`blaze.gd`): a thin torn ring and five rising blades of light. A struck foe flashes for an instant, sparks fly the way of the weapon.
+- EVERYBODY (`streak.gd`): spear pale and narrow, palm green with leaves, hammer dusty, kicks small. Foes red, each boss his own colour (`BOSSES`), Hanuman orange.
+- Wisps of air at a dodge and a double jump; tapered tails on arrows and stones; a ring and a conch for the Rally Cry; Garuda's feather shows when it turns poison away; thinner smoke round Vikata. With much Bhakti the arc sheds gold.
+- Film: `--slice-fight scene=mace blows=four,over,turn,rise,rush,dive [near at=90] solo`, `scene=extras`. Check: `EXTRA="--blocky old-world" tools/check.sh fight allies`.
+
+## Not in a build yet, 30 December: trees, camera areas, his movement
 Reddy: jump straight onto a tree and from perch to perch like Monkey King; no flicker at a camera border; no climbing while the camera is switched; trees must not look goofy; animations need care.
 - TREES (`world.gd` Perch, `mover.gd` "vault", `canopy.gd`): one jump at a tree puts him on its top, the next jump on the marked tree (12 m). Climbing up trunks is gone; cliffs and ruins stay climbable. [Hang] hangs him by the tail under the crown and brings him back up, an attack dives, a dodge drops him.
 - The marker is a pale, see-through lotus. The crown bends under his weight, its leaves stay whole under him; none fill the screen when he swings back up.
