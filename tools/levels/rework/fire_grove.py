@@ -46,7 +46,7 @@ d = {
         {"do": "grove", "id": "row_trees", "trees": row_trees},
         {"do": "water_rows", "id": "water", "rows": ROWS, "trough": 25, "ends": [53, 87], "far": -16, "rise": 4.2, "pond": [39, 70, 8.5], "grove": "row_trees", "opens": ["rows"]},
         {"do": "fawn", "id": "fawn", "at": [17, 99], "yaw": 115, "doe": [8, 101.5], "says": "There you are. She's waiting for you."}],
-    "allies": [{"who": "chapala", "when": ["done:back"]}],
+    "allies": [{"who": "chapala", "when": ["said:gate"]}],
     "tasks": [
         staged("boy_in_the_tree", "tree", "The Boy in the Tree", [-20, 9], 0, [0, -4, 9], goal="Watch"),
         {"type": "talk", "id": "t_meet", "title": "Chapala", "goal": "Talk to Chapala", "area": [0, 1, 7], "entry": [0, -3], "main": True, "say": "meet", "after": "tree"},
