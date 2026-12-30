@@ -72,7 +72,7 @@ func watched() -> int:
 	return guests.filter(func(g): return g.seen).size()
 
 
-func ready() -> bool:
+func proved() -> bool:
 	return guests.all(func(g): return g.seen and g.heard) and lv.story.holds(d.proof)
 
 
@@ -100,7 +100,7 @@ func tick(dt: float) -> void:
 	_ask()
 	_goal()
 	var talked: bool = guests.all(func(g): return g.heard)
-	_hint = _hint + dt if ready() or talked else 0.0
+	_hint = _hint + dt if proved() or talked else 0.0
 	if _hint > 60.0 and not _hinted and _lines.is_empty() and not d.hint.is_empty() and h.mover.grounded():
 		_hinted = true
 		_lines.append([d.hint[0], d.hint[1], 5.0, h])
@@ -185,9 +185,9 @@ func _ask() -> void:
 	if not _lines.is_empty() or not h.mover.grounded() or not lv.story.talk.is_empty():
 		return
 	for g in guests:
-		if g.state != "home" or g.node.global_position.distance_to(h.position) > 2.7:
+		if g.state != "home" or g.node.global_position.distance_to(h.position) > 3.0:
 			continue
-		var name_it: bool = ready() and g.heard
+		var name_it: bool = proved() and g.heard
 		lv.tip = "[s_interact]  %s" % ("You are the spy" if name_it else "Talk to the %s" % str(g.d.name).to_lower())
 		if Input.is_action_just_pressed("s_interact"):
 			if name_it:

@@ -3,7 +3,7 @@
  "script": "vikarala",
  "name": "Vikarala, the Breaker of Gates",
  "intro": "He came over the wall to fetch the spy. The night is black, and so is he.",
- "hp": 3000,
+ "hp": 2000,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,

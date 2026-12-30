@@ -142,7 +142,7 @@ boss("mahaparshva", "Mahaparshva", "The last general of Lanka. He has sworn to R
 def wall_climb(shots, dmg, radius=2.6, every=17, gap=1.5, **k): return {"kind": "wall", "near": 0, "far": 60.0, "wind": 1.0, "shots": shots, "radius": radius, "dmg": dmg, "gap": gap, "every": every, **k}
 
 
-boss("vikarala", "Vikarala, the Breaker of Gates", "He came over the wall to fetch the spy. The night is black, and so is he.", 2700,
+boss("vikarala", "Vikarala, the Breaker of Gates", "He came over the wall to fetch the spy. The night is black, and so is he.", 1750,
      [stage(1.0, {"club": 5, "rush": 4}, "club", sky=7.0),
       stage(0.66, {"club": 4, "wall": 9, "rush": 3}, "wall", says="He goes where the lightning does not find him", sky=12.0),
       stage(0.33, {"club3": 5, "drag": 5, "rush": 3}, "fells", quick=1.1, says="He tears down every light in the yard")],
