@@ -55,13 +55,14 @@ const BLOWS := {
 
 
 static func all() -> Array:
-	return ["hanuman", "jambavan"]
+	return ["hanuman", "jambavan", "vali", "angada"]
 
 
 static func of(who: String) -> Dictionary:
 	match who:
 		"hanuman": return _hanuman()
 		"jambavan": return _jambavan()
+		"vali", "angada": return SliceStagings.of(who)
 	return {}
 
 
@@ -70,6 +71,8 @@ static func life(who: String) -> Dictionary:
 	return {
 		"hanuman": {"breath": 3.0, "deep": 1.0, "sway": 6.0, "wide": 0.010},
 		"jambavan": {"breath": 4.0, "deep": 1.7, "sway": 8.0, "wide": 0.020},
+		"vali": {"breath": 4.2, "deep": 1.5, "sway": 9.0, "wide": 0.010},
+		"angada": {"breath": 2.7, "deep": 1.2, "sway": 6.0, "wide": 0.010},
 	}.get(who, {})
 
 

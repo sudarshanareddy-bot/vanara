@@ -299,6 +299,12 @@ func play_clip(key: String, blend := 0.2, speed := 1.0) -> void:
 	super(n, blend, speed)
 
 
+## How fast a walk or run must play so that his feet do not slide at so many metres a second (for play_clip).
+func stride_rate(key: String, speed: float) -> float:
+	var big: float = model.global_basis.y.length() if model else 1.0
+	return speed / (float(COMMON.get(key, 1.4)) * big)
+
+
 ## His gestures want an empty hand, and he has a weapon in it.
 func _full_hands() -> bool:
 	return armed and anim.has_animation("Arms_Walk")
