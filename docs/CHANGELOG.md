@@ -2,6 +2,19 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: old mistakes mended (branch `claude/project-thread-308zk7`)
+Reddy, 30 Dec: clipping and floating are to be looked after everywhere in the game; in "protect" tasks the others must not stand and watch; the funeral and Hanuman's kneeling must be dignified.
+- FEET (`drawn.gd`, `anim/soles.gd`): everybody's soles stand on what is really drawn: stairs, roofs, boulders, slopes; the hips sink with the lower foot. Only the picture changes, never where he stands for the game.
+- CHECK `floating:<level id>` finds pieces in the air, buried things and people off the floor. `tools/fit_blocks.gd` fitted the solid shapes of the buildings to their models.
+- The camera never ends inside a hill (the "torn rock" was the hill seen from inside). He no longer runs on the spot against a wall.
+- FRIENDS (`allies/helper.gd`): people of the story, townsfolk and those he escorts fight if they can and step behind him if they cannot; Rama and Lakshmana shoot, and nobody strikes them. `"fights": false` on an escort turns it off.
+- HANUMAN kneels with his hands joined before his face. At a funeral (`level.solemn()`) Angada walks with the fire and carries no mace.
+- WORDS stand over the speaker's head while he is in the picture (`hud.gd _words_over`), else at the top.
+- NIGHT: moonlight along the edges of rakshasas (`weather.gd _edge`).
+- KUBERA'S gift is gone; his chariot stays in the story of the raiders.
+- `tools/check.sh` knows by itself which level ui, tasks, scene, beasts, doors, playground need; those all pass.
+- My choices: the distances at which friends fight, the edge light, the walk at the funeral.
+
 ## Not in a build yet, 30 December: trees, camera areas, his movement
 Reddy: jump straight onto a tree and from perch to perch like Monkey King; no flicker at a camera border; no climbing while the camera is switched; trees must not look goofy; animations need care.
 - TREES (`world.gd` Perch, `mover.gd` "vault", `canopy.gd`): one jump at a tree puts him on its top, the next jump on the marked tree (12 m). Climbing up trunks is gone; cliffs and ruins stay climbable. [Hang] hangs him by the tail under the crown and brings him back up, an attack dives, a dodge drops him.
@@ -11,7 +24,7 @@ Reddy: jump straight onto a tree and from perch to perch like Monkey King; no fl
 - "Valmiki's Ramayana" wherever the epic is meant.
 - My choices: distances (5 m from the ground, 12 m between trees), [Hang] for the tail.
 - Checks: `tools/check.sh moves1 moves2 views`. Films: `--slice-moves scene=perch|ways -- --blocky old-world`.
-- Fail the same way before this round, not mended: checks ui (10 lines), tasks, scene, beasts, doors; the robot cannot finish c1_12_spy, blocky_kishkindha, c2_27, c2_195 (its own check passes), c3_37 and c5_86, nor c5_85 without the polygon people.
+- Fail the same way before this round, not mended: the robot cannot finish c1_12_spy, blocky_kishkindha, c2_27, c2_195 (its own check passes), c3_37 and c5_86, nor c5_85 without the polygon people.
 
 ## Not in a build yet, 30 December: the parry, and difficulty
 Reddy: a parry with the satisfaction of Sekiro's but easy to time, chained attacks, and a difficulty setting.
