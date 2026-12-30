@@ -203,3 +203,167 @@ def blankets(t):
         shot(4.2, [3.2, t + 1.5, -0.2], [1.6, t + 1.65, -0.4], fov=34, speaker="angada", says=(A, "There are rakshasas on the road.")),
         shot(5.6, [-3.6, t + 2.1, 2.4], [1.6, t + 0.9, 0.2], to=[-3.4, t + 2.0, 2.2], fov=46, do={"angada": {"from": [1.6, t, -0.4], "go": [6.6, t, -1.0], "over": 3.6, "steps": True, "clip": "Walk"}, "sugriva": {"from": [-1.0, t, 0.4], "go": [1.5, t, 1.4], "over": 2.6, "steps": True, "clip": "Walk", "then": "Idle", "face": "plate"}}),
     ]
+
+
+# ---------------------------------------------------------------- A Stranger in the Palace
+def under_the_wall():
+    """In the walled yard, at night, in the rain. The north wall runs along +z 12; the stone he sits on lies at (1.5, 8.6)."""
+    A, K = "Angada", "Shuka"
+    spy, man = [0.2, 0, 8.2], [0, 0, 3.6]
+    cast = {
+        "angada": {"look": "runner", "at": [0, -3], "face": [0, 20], "holds": "mace", "clip": "Mace_Low"},
+        "hillman2": {"look": "runner", "at": [0.2, 7.2], "face": [0, 30], "clip": "Idle"},
+        "shuka": {"look": "rakshasa", "at": [0.2, 8.2], "face": "angada", "clip": "Idle", "hidden": True},
+        "seat": {"look": "prop:stone", "at": [1.7, 8.9], "size": 0.62},
+        "parrot": {"look": "parrot", "at": [1.7, 9.0], "hidden": True},
+        "vikarala": {"look": "general", "at": [-3.0, 5.2, 12.2], "face": [0, 0], "clip": "Idle", "hidden": True},
+    }
+    hear = {"angada": {"clip": "Hear_1", "eyes": "shuka"}}
+    return cast, [
+        shot(4.2, [2.6, 2.4, -7.0], [0, 1.6, 7], to=[2.2, 2.2, -5.4], fov=46, do={"angada": {"from": [0, 0, -3], "go": man, "over": 3.6, "steps": True, "clip": "Walk", "then": "Mace_Low", "face": "hillman2"}, "hillman2": {"from": [0.2, 0, 7.2], "go": spy, "over": 1.6, "steps": True, "clip": "Walk", "then": "Idle"}}),
+        shot(4.0, [-1.5, 1.6, 5.4], [0.2, 1.4, 8.2], to=[-1.3, 1.6, 5.8], fov=38, do={"hillman2": {"face": "angada", "turns": 5}}, cues=[[2.0, "hillman2", {"show": False}], [2.0, "shuka", {"show": True}]], fx=[[1.9, "smoke", [0.2, 0.9, 8.2], 0.8], [1.95, "flash", [0, 0, 0], 0.25], [2.0, "sound:slam", -14.0, 0.5]]),
+        shot(3.6, [-1.2, 1.7, 6.6], [0, 1.6, 3.6], fov=36, speaker="angada", says=(A, "You're Shuka. I've got your seal."), do={"angada": {"clip": "Talk_1", "eyes": "shuka"}}),
+        shot(3.4, [1.5, 1.6, 5.6], [0.2, 1.45, 8.2], fov=36, speaker="shuka", says=(K, "I wondered where I'd lost it."), do={"shuka": {"clip": "Idle", "eyes": "angada"}, **hear}),
+        shot(3.2, [-1.0, 1.65, 6.0], [0, 1.6, 3.6], fov=32, speaker="angada", says=(A, "You burned down our forest."), do={"angada": {"clip": "Talk_Loud"}}),
+        shot(6.6, [-1.5, 1.55, 5.7], [0.2, 1.45, 8.2], to=[-1.2, 1.5, 6.1], fov=34, speaker="shuka", says=(K, "I told them where it was. Other people burned it. I used to think that made a difference."), do={"shuka": {"clip": "Bow_Head", "eyes": None}, **hear}),
+        shot(3.0, [1.2, 1.7, 6.4], [0, 1.6, 3.6], fov=34, speaker="angada", says=(A, "Then why do you do it?"), do={"angada": {"clip": "Talk_Ask"}}),
+        shot(3.8, [1.1, 1.55, 6.2], [0.2, 1.45, 8.2], fov=30, speaker="shuka", says=(K, "Because nobody else would have me."), do={"shuka": {"clip": "Idle", "eyes": None}}),
+        shot(4.8, [4.4, 1.9, 4.4], [0.8, 0.9, 7.6], to=[4.1, 1.8, 4.7], fov=44, do={"shuka": {"from": spy, "go": [1.7, 0, 8.25], "over": 1.5, "steps": True, "clip": "Walk", "then": "Bench_Down", "face": "angada"}, "angada": {"clip": "Mace_Low"}}),
+        shot(3.8, [2.6, 1.5, 7.0], [0, 1.6, 3.6], fov=36, speaker="angada", says=(A, "What have you told Ravana about us?"), do={"angada": {"clip": "Talk_1"}, "shuka": {"from": [1.7, 0, 8.25], "clip": "Bench"}}),
+        shot(6.2, [-0.2, 1.35, 5.9], [1.7, 1.0, 8.25], to=[0.0, 1.3, 6.2], fov=34, speaker="shuka", says=(K, "That he can sleep in peace. Your king promised Rama an army as soon as the rain stopped."), do={"shuka": {"clip": "Bench_Talk", "eyes": "angada"}, **hear}),
+        shot(5.0, [3.3, 1.3, 6.3], [1.6, 0.95, 8.2], fov=32, speaker="shuka", says=(K, "It'll stop tonight. Go and look at what your king is doing."), do={"shuka": {"clip": "Bench_Talk"}}, sky=["night", "clouds", 3.0]),
+        shot(3.8, [1.4, 1.5, 6.4], [-0.1, 1.9, 3.4], fov=40, do={"angada": {"face": [-2, -30], "turns": 4, "clip": "Hear_2", "eyes": [-6, 12, -60]}}),
+        shot(6.4, [0.2, 1.3, 6.4], [1.7, 1.05, 8.25], to=[0.4, 1.28, 6.7], fov=30, speaker="shuka", says=(K, "You don't look as if you sleep well either, Angada. What is it that you haven't told anybody?"), do={"shuka": {"clip": "Bench_Talk", "eyes": "angada"}, "angada": {"face": "shuka", "clip": "Hear_1"}}),
+        shot(4.6, [2.8, 1.0, 1.6], [-1.4, 4.4, 11.6], to=[2.6, 0.9, 1.9], fov=56, do={"angada": {"clip": "Mace_Low"}, "vikarala": {"show": True, "from": [-3.0, 3.4, 12.6], "go": [-3.0, 9.0, 12.4], "over": 2.2, "clip": "Idle", "face": [0, 0]}}, fx=[[1.6, "flash", [0, 0, 0], 0.5], [1.7, "sound:slam", -4.0, 0.42], [0.3, "sound:growl0", 0.0, 0.6]]),
+        shot(4.6, [0.8, 1.2, 3.0], [-2.8, 9.6, 12.4], fov=44, speaker="vikarala", says=("Vikarala", "Come, little bird. The king of Lanka is waiting."), do={"vikarala": {"from": [-3.0, 9.0, 12.4], "clip": "Idle"}}, fx=[[0.5, "flash", [0, 0, 0], 0.35]]),
+        shot(4.4, [-1.6, 1.4, 5.0], [1.6, 2.4, 9.0], to=[-1.6, 1.5, 4.7], fov=46, do={"shuka": {"clip": "Bench_Up", "eyes": None}}, cues=[[1.4, "shuka", {"show": False}], [1.4, "parrot", {"show": True, "from": [1.7, 1.2, 8.4], "go": [4.0, 12.0, 18.0], "over": 2.6, "clip": "flap"}]], fx=[[1.35, "leaves", [1.7, 1.1, 8.3], 1.0], [1.35, "sound:swing0", -4.0, 1.3]]),
+        shot(3.0, [3.2, 0.8, -1.0], [-2.0, 3.6, 9.0], fov=54, do={"vikarala": {"from": [-3.0, 9.0, 12.4], "go": [-1.6, 0, 7.4], "over": 0.75, "wait": 0.6, "clip": "Boss_Slam"}, "angada": {"from": [0, 0, 3.0], "face": "vikarala", "clip": "Mace_Low"}}, fx=[[1.35, "quake", [-1.6, 0, 7.4], 0.9]]),
+    ]
+
+
+HALL = "kings_hall"
+
+
+def asleep():
+    """The king's hall by night. He lies on cushions before the throne (0, 6)."""
+    A, U = "Angada", "Sugriva"
+    bed = [0, 0, 6.0]
+    cast = {
+        "angada": {"look": "runner", "at": [0, -8], "face": [0, 0], "clip": "Idle"},
+        "sugriva": {"at": bed, "face": [0, -20], "clip": "Sit"},
+        "cup": {"look": "thing:cup", "at": [0.55, 0.0, 5.55]},
+        "cushion": {"look": "thing:cushions", "at": [0, 0, 6.35]},
+        "maid1": {"look": "chapala", "at": [4.2, 6.6], "face": [0, 5], "clip": "Sit"},
+        "young": {"look": "runner", "at": [-4.3, 6.4], "face": [0, 5], "clip": "Flute"},
+    }
+    return cast, [
+        shot(5.0, [3.0, 2.3, 9.4], [0, 1.2, -2], to=[2.6, 2.1, 9.0], fov=44, do={"angada": {"from": [0, 0, -9], "go": [0.2, 0, 3.6], "over": 6.0, "steps": True, "clip": "Walk", "then": "Idle", "face": "sugriva"}}, cues=[[0.1, "doors", 0.35, 0.1]]),
+        shot(3.4, [1.5, 1.5, 5.6], [0.2, 1.6, 3.7], fov=36, speaker="angada", says=(A, "The rain has stopped."), do={"angada": {"from": [0.2, 0, 3.7], "face": "sugriva", "clip": "Idle", "eyes": "sugriva"}, "young": {"clip": "Idle"}}),
+        shot(4.0, [-1.4, 1.15, 3.7], [0, 0.95, 6.0], fov=36, speaker="sugriva", says=(U, "Angada! Come and sit down! Have you eaten?"), do={"sugriva": {"clip": "Sit_Talk", "eyes": "angada"}}),
+        shot(4.6, [1.3, 1.5, 5.4], [0.2, 1.6, 3.7], to=[1.1, 1.5, 5.2], fov=34, speaker="angada", says=(A, "You promised Rama that you'd send the army when the rain stopped."), do={"angada": {"clip": "Talk_1"}}),
+        shot(6.2, [1.7, 1.15, 3.9], [0, 0.95, 6.0], fov=34, speaker="sugriva", says=(U, "And I will. Tomorrow. Do you know how long I slept on bare rock, up on that hill?"), do={"sugriva": {"clip": "Sit_Talk"}, "angada": {"clip": "Hear_1"}}),
+        shot(3.0, [-3.6, 1.7, 3.4], [0, 0.9, 5.4], fov=42, do={"sugriva": {"clip": "Sit_Low", "eyes": None}}),
+        shot(6.4, [-1.1, 1.0, 4.4], [0, 0.85, 6.0], to=[-0.9, 0.95, 4.6], fov=32, speaker="sugriva", says=(U, "Every night I thought your father was coming. Let me sleep in a bed for one more night."), do={"sugriva": {"clip": "Sit_Low"}}),
+        shot(4.0, [0.9, 1.45, 5.2], [0.2, 1.62, 3.7], fov=32, speaker="angada", says=(A, "She hasn't got a bed."), do={"angada": {"clip": "Hear_2", "eyes": "sugriva"}}),
+        shot(4.4, [-2.2, 1.3, 3.2], [0.1, 0.7, 5.8], to=[-1.9, 1.2, 3.5], fov=38, do={"sugriva": {"clip": "Sit_Low_Stay"}}),
+        shot(5.6, [2.9, 1.2, 3.2], [0.4, 0.7, 5.1], to=[2.6, 1.1, 3.4], fov=38, do={"angada": {"from": [0.6, 0, 4.4], "face": [0.5, 7], "clip": "Kneel_Down", "eyes": [0.55, 0.2, 5.55]}}),
+        shot(4.6, [2.4, 2.6, 9.8], [0, 0.9, 1.0], fov=46, do={"angada": {"from": [0.4, 0, 3.4], "face": [0, -20], "go": [0, 0, -8.5], "over": 7.0, "steps": True, "clip": "Walk"}}),
+    ], HALL
+
+
+def at_the_gate():
+    """The city gate, morning, weeks later. +z: into the city; Lakshmana stands in the opening at (0, 0), looking in (+z); steps at +z 9.
+    The gate stands on the land (stranger.py)."""
+    A, K, T = "Angada", "Lakshmana", "Tara"
+    lak, man = [0, 0, 0], [0, 0, 4.4]
+    cast = {
+        "lakshmana": {"look": "prince", "at": [0, -5], "face": [0, 20], "bow": True, "clip": "Idle"},
+        "angada": {"look": "runner", "at": [0, 12], "face": [0, 0], "clip": "Idle"},
+        "tara": {"look": "queen", "at": [1.8, 13.5], "face": [0, 0], "hidden": True},
+        "messenger": {"look": "runner", "at": [-3.0, 5.0], "face": [-4, 20]}, "maid2": {"look": "chapala", "at": [2.0, 5.0], "face": [4, 20]},
+        "hillman1": {"look": "runner", "at": [3.0, 6.0], "face": [4, 20]}, "mother": {"look": "chapala", "at": [-2.2, 5.0], "face": [-4, 20]},
+    }
+
+    def flee(z, x, w=0.0):
+        return {"go": [x, 0, z], "over": 3.2, "wait": w, "steps": True, "clip": "Jog_Fwd", "face": [x, z + 9]}
+    still = {"lakshmana": {"clip": "Idle", "eyes": "angada"}}
+    return cast, [
+        shot(3.8, [4.6, 1.4, -8.0], [0, 2.6, 1.0], to=[4.0, 1.4, -7.4], fov=52, sky=["morning", "clear", 0.1], do={"lakshmana": {"from": [0, 0, -5], "go": [0, 0, -1.8], "over": 3.4, "steps": True, "clip": "Walk", "then": "Idle"}}, fx=[[2.9, "sound:slam", 0.0, 1.7], [2.9, "flash", [0, 0, 0], 0.08]]),
+        shot(3.6, [-6.0, 2.6, -1.0], [0.4, 1.0, 6.0], fov=50, do={"messenger": flee(15, -4.6), "maid2": flee(15, 4.4, 0.2), "hillman1": flee(14, 5.4), "mother": flee(16, -3.4, 0.3), "lakshmana": {"from": [0, 0, -1.8], "go": lak, "over": 1.6, "steps": True, "clip": "Walk", "then": "Idle"}, "angada": {"from": [0.4, 0, 12.5], "go": [0, 0, 5.6], "over": 3.4, "steps": True, "clip": "Jog_Fwd", "then": "Idle"}}, fx=[[0.2, "sound:slam", -3.0, 1.7]]),
+        shot(4.2, [1.6, 1.9, 7.4], [0, 1.9, 0], to=[1.4, 1.8, 6.9], fov=40, do={"messenger": {"show": False}, "maid2": {"show": False}, "hillman1": {"show": False}, "mother": {"show": False}, "angada": {"from": [0, 0, 5.6], "go": man, "over": 1.6, "steps": True, "clip": "Walk", "then": "Idle", "face": "lakshmana"}}),
+        shot(3.2, [-1.3, 1.6, 2.6], [0, 1.6, 0], fov=36, speaker="lakshmana", says=(K, "Where's the king?"), do={"lakshmana": {"from": lak, "face": "angada", "clip": "Idle", "eyes": "angada"}}),
+        shot(2.8, [1.3, 1.6, 2.2], [0, 1.6, 4.4], fov=36, speaker="angada", says=(A, "He's asleep."), do={"angada": {"from": man, "face": "lakshmana", "clip": "Hear_1", "eyes": "lakshmana"}}),
+        shot(7.4, [-1.1, 1.55, 2.2], [0, 1.6, 0], to=[-0.95, 1.55, 1.9], fov=34, speaker="lakshmana", says=(K, "It hasn't rained for weeks. My brother sits up there every day and looks down this road, and nobody comes."), do={"lakshmana": {"clip": "Talk_1"}}, cues=[[5.4, "says", K, "Go and wake him up."]]),
+        shot(3.2, [1.1, 1.6, 2.4], [0, 1.6, 4.4], fov=34, speaker="angada", says=(A, "What did Rama say?"), do={"angada": {"clip": "Talk_Ask"}}),
+        shot(5.0, [1.2, 1.55, 2.0], [0, 1.6, 0], fov=32, speaker="lakshmana", says=(K, "He asked me to speak gently. I'm trying to."), do={"lakshmana": {"clip": "Hear_2", "eyes": None}}, cues=[[2.6, "lakshmana", {"eyes": "angada"}]]),
+        shot(4.0, [-5.2, 1.7, 2.4], [0, 1.4, 2.6], fov=44, do=still),
+        shot(4.6, [-1.6, 1.7, 2.6], [0.8, 1.5, 8.6], fov=44, speaker="tara", says=(T, "Let me talk to him, Angada."), do={"tara": {"show": True, "from": [1.9, 0, 11.5], "go": [1.25, 0, 5.8], "over": 3.8, "steps": True, "clip": "Walk", "then": "Idle", "face": "angada"}, "angada": {"face": "tara", "turns": 5, "clip": "Idle"}}),
+        shot(3.6, [2.4, 1.6, 6.6], [0, 1.6, 4.4], fov=36, speaker="angada", says=(A, "Mother, he's got his bow in his hand."), do={"angada": {"from": man, "face": "tara", "clip": "Talk_1", "eyes": "tara"}, "tara": {"from": [1.25, 0, 5.8], "clip": "Idle"}}),
+        shot(8.0, [-0.7, 1.55, 4.0], [1.25, 1.45, 5.8], to=[-0.5, 1.55, 4.2], fov=34, speaker="tara", says=(T, "The last time that an angry man stood at this gate, I asked your father not to go out."), do={"tara": {"clip": "Talk_1", "eyes": "angada"}, "angada": {"clip": "Hear_1"}}, cues=[[4.8, "says", T, "I'm not going to stand behind the door again."]]),
+        shot(5.0, [3.6, 1.8, 8.0], [0.4, 1.4, 1.4], to=[3.2, 1.7, 7.4], fov=44, do={"tara": {"go": [0.15, 0, 1.75], "over": 4.0, "steps": True, "clip": "Walk", "then": "Idle", "face": "lakshmana"}, "angada": {"go": [-0.9, 0, 4.8], "over": 1.2, "clip": "Idle", "steps": True, "face": "tara"}}),
+        shot(3.8, [-2.6, 1.6, 1.6], [0, 1.5, 0.8], fov=38, do={"tara": {"from": [0.15, 0, 1.75], "face": "lakshmana", "clip": "Idle", "eyes": "lakshmana"}, "lakshmana": {"clip": "Bow_Head", "eyes": None}}),
+        shot(5.0, [-1.2, 1.55, 0.2], [0.15, 1.45, 1.75], fov=34, speaker="tara", says=(T, "You've got every right to be angry. He gave his word, and he's forgotten it."), do={"tara": {"clip": "Talk_2"}}),
+        shot(3.4, [1.4, 1.6, 2.2], [0, 1.6, 0], fov=34, speaker="lakshmana", says=(K, "Then you know why I'm here."), do={"lakshmana": {"clip": "Idle", "eyes": None}}),
+        shot(7.6, [-1.0, 1.55, 0.4], [0.15, 1.45, 1.75], fov=32, speaker="tara", says=(T, "I do. But he lived in fear on that hill for years. Now he's got a home again, and his wife, and he doesn't know what day it is."), do={"tara": {"clip": "Talk_3"}}),
+        shot(3.6, [2.4, 1.3, 0.4], [0.1, 1.2, 0.6], fov=36, do={"tara": {"go": [0.1, 0, 1.25], "over": 1.4, "steps": True, "clip": "Walk", "then": "Idle"}}),
+        shot(7.6, [-1.0, 1.55, -0.1], [0.1, 1.45, 1.25], fov=34, speaker="tara", says=(T, "Wiser men have lost count of the days. He's weak, but he isn't false. He would give up everything he has for your brother."), do={"tara": {"from": [0.1, 0, 1.25], "clip": "Talk_1"}}),
+        shot(3.2, [1.3, 1.6, 1.8], [0, 1.65, 0], fov=32, do={"lakshmana": {"clip": "Hear_1", "eyes": "tara"}}),
+        shot(8.0, [-1.4, 1.6, 0.1], [0.1, 1.45, 1.25], to=[-1.2, 1.6, 0.0], fov=34, speaker="tara", says=(T, "He sent for the army days ago, and it hasn't come yet. Come in and wake him yourself."), do={"tara": {"clip": "Talk_2"}}, cues=[[4.8, "says", T, "I only ask you to put that arrow away first."]]),
+        shot(4.6, [3.4, 1.5, 1.2], [0, 1.4, 0.6], to=[3.1, 1.5, 1.2], fov=38, do={"lakshmana": {"armed": False, "clip": "Bow_Head"}}),
+        shot(5.0, [1.5, 1.55, 2.5], [0, 1.5, 0], fov=36, speaker="lakshmana", says=(K, "Forgive me. I shouldn't have come to your door like this."), do={"lakshmana": {"clip": "Namaste", "eyes": "tara"}}),
+        shot(6.4, [-2.8, 1.8, 8.2], [0, 1.4, 1.0], fov=44, do={"tara": {"from": [0.6, 0, 1.4], "go": [1.5, 0, 12.0], "over": 7.5, "steps": True, "clip": "Walk"}, "lakshmana": {"from": [-0.5, 0, 0.7], "go": [0.4, 0, 11.6], "over": 7.5, "steps": True, "clip": "Walk"}, "angada": {"from": [-1.7, 0, 4.8], "face": "lakshmana", "clip": "Idle"}}),
+        shot(4.6, [-3.4, 1.7, 6.8], [-0.8, 1.2, 0.5], to=[-3.1, 1.7, 6.4], fov=40, do={"tara": {"show": False}, "lakshmana": {"show": False}, "angada": {"from": [-1.4, 0, 4.4], "face": [0, 0], "clip": "Bow_Head", "eyes": [0, 0.2, 0]}}),
+    ]
+
+
+def garland():
+    """The king's hall in daylight, the doors wide open."""
+    A, U, K, H = "Angada", "Sugriva", "Lakshmana", "Hanuman"
+    king, lak = [0, 0, 5.6], [0.2, 0, 2.2]
+    cast = {
+        "sugriva": {"at": king, "face": [0, -20], "clip": "Sit_Low_Stay"},
+        "garland": {"look": "thing:garland_slim", "at": king},
+        "cushion": {"look": "thing:cushions", "at": [0, 0, 6.35]},
+        "lakshmana": {"look": "prince", "at": [0.2, 2.2], "face": "sugriva", "bow": True},
+        "tara": {"look": "queen", "at": [2.4, 3.4], "face": "sugriva"},
+        "angada": {"look": "runner", "at": [-1.9, 1.6], "face": "sugriva"},
+        "hanuman": {"at": [-2.9, 4.4], "face": "sugriva"},
+    }
+    on = ["sugriva", "DEF-spine.003", 0, 0, 0, 0, 0]
+    return cast, [
+        shot(4.4, [-2.8, 1.9, -1.8], [0, 1.1, 5.4], to=[-2.5, 1.8, -1.3], fov=44, do={"garland": {"worn": on}, "lakshmana": {"armed": False, "clip": "Idle"}}, cues=[[2.6, "sugriva", {"clip": "Sit", "eyes": "lakshmana"}]]),
+        shot(5.0, [1.6, 1.3, 2.9], [0, 1.2, 5.6], fov=38, do={"sugriva": {"clip": "Sit_Up", "eyes": "lakshmana"}}, cues=[[2.6, "sugriva", {"clip": "Idle", "eyes": [0, 3, -12]}]]),
+        shot(3.8, [-1.2, 1.6, 3.2], [0, 1.6, 5.6], fov=32, speaker="sugriva", says=(U, "How long has it been dry?"), do={"sugriva": {"clip": "Hear_1", "eyes": "lakshmana"}}),
+        shot(2.8, [1.5, 1.6, 4.6], [0.2, 1.6, 2.2], fov=34, speaker="lakshmana", says=(K, "Long enough."), do={"lakshmana": {"clip": "Idle", "eyes": "sugriva"}}),
+        shot(4.4, [1.3, 1.5, 3.2], [0, 1.4, 5.6], to=[1.2, 1.5, 3.5], fov=36, do={"sugriva": {"clip": "Heart", "eyes": None}}, cues=[[1.7, "garland", {"worn": None, "from": [0.35, 0.9, 4.95], "go": [0.55, 0.03, 4.4], "over": 0.45}], [1.7, "sugriva", {"clip": "Give_Low_Back"}]], fx=[[1.7, "petals", [0.3, 1.0, 5.0], 0.6], [1.7, "sound:swing0", -8.0, 1.1]]),
+        shot(7.0, [-1.3, 1.55, 3.4], [0, 1.6, 5.6], fov=34, speaker="sugriva", says=(U, "I have this house because of him. I have my wife because of him. And I've let him sit up there and wait."), do={"sugriva": {"clip": "Talk_1", "eyes": "lakshmana"}}),
+        shot(4.6, [2.9, 1.6, 3.0], [0.1, 1.2, 4.3], fov=40, speaker="sugriva", says=(U, "I can't ask you to forgive that."), do={"sugriva": {"clip": "Namaste", "eyes": None}}),
+        shot(6.2, [1.4, 1.6, 4.4], [0.2, 1.6, 2.2], to=[1.25, 1.6, 4.2], fov=34, speaker="lakshmana", says=(K, "I said some things about you on the way down here that you didn't hear. I'd like you to forgive those."), do={"lakshmana": {"clip": "Talk_1"}}),
+        shot(7.0, [-0.6, 1.6, 2.6], [-0.2, 1.6, 5.4], fov=40, speaker="sugriva", says=(U, "Send to every mountain and every forest, as far as the sea. Tell them all to come."), do={"sugriva": {"face": "hanuman", "turns": 4, "clip": "Point", "eyes": "hanuman"}}, cues=[[5.0, "says", U, "They've got ten days."]]),
+        shot(4.6, [-1.3, 1.65, 5.9], [-2.9, 1.6, 4.4], fov=36, speaker="hanuman", says=(H, "The first messengers are already on the road, my king."), do={"hanuman": {"clip": "Talk_1", "eyes": "sugriva"}}),
+        shot(6.4, [-1.5, 1.65, 5.6], [-2.9, 1.6, 4.4], fov=32, speaker="hanuman", says=(H, "You gave the order on the day when I asked you for it. You were tired, and you may not remember."), do={"hanuman": {"clip": "Talk_2"}}),
+        shot(4.0, [-1.9, 1.6, 3.6], [0, 1.6, 5.6], to=[-1.7, 1.6, 3.8], fov=32, do={"sugriva": {"clip": "Hear_2", "eyes": "hanuman"}}),
+        shot(5.0, [0.9, 1.7, 7.4], [-1.0, 1.4, 1.4], fov=44, speaker="sugriva", says=(U, "Angada, take me up to the cave. I want to tell him myself."), do={"sugriva": {"face": "angada", "turns": 4, "clip": "Talk_1", "eyes": "angada"}, "angada": {"clip": "Bow_Head"}}),
+    ], HALL
+
+
+def last_cloud():
+    """The path up to the cave, evening. Sugriva and Lakshmana are ahead, out of the picture."""
+    A = "Angada"
+    cast = {"angada": {"look": "runner", "at": [0, 0], "face": [4, 14], "holds": "mace", "clip": "Mace_Low"},
+            "sugriva": {"at": [3.0, 9.0], "face": [6, 30], "clip": "Walk"}, "lakshmana": {"look": "prince", "at": [1.8, 10.0], "face": [6, 30], "bow": True},
+            "cloud": {"look": "thing:last_cloud", "at": [7, 17, 30]}, "mace": {"look": "thing:mace", "at": [0.35, 0.06, 1.0], "hidden": True}}
+    up = [7, 17, 30]
+    return cast, [
+        shot(5.2, [-3.0, 2.0, -5.6], [2.0, 2.6, 8.0], to=[-2.7, 1.9, -5.0], fov=48, sky=["evening", "clear", 0.1], do={"sugriva": {"go": [5.4, 0, 19.0], "over": 6.5, "steps": True, "clip": "Walk"}, "lakshmana": {"go": [4.0, 0, 20.0], "over": 6.5, "steps": True, "clip": "Walk"}}),
+        shot(4.4, [2.6, 1.3, 2.8], [0, 0.9, 0.2], to=[2.4, 1.2, 2.6], fov=42, do={"sugriva": {"show": False}, "lakshmana": {"show": False}, "angada": {"clip": "Kneel_Down"}}, cues=[[1.8, "angada", {"armed": False}], [1.8, "mace", {"show": True}]]),
+        shot(5.2, [1.2, 1.0, 2.2], [0, 1.05, 0], fov=34, speaker="angada", says=(A, "I took it up there with me. That night. I didn't use it."), do={"angada": {"clip": "Kneel", "eyes": up}}),
+        shot(5.0, [-1.6, 0.8, -2.6], [3.4, 9.0, 15.0], fov=50, says=("Indra", "That is why I left it with you until today."), fx=[[0.3, "flash", [0, 0, 0], 0.12], [3.4, "sound:slam", -17.0, 0.4]]),
+        shot(4.6, [-2.4, 1.0, -1.6], [1.6, 3.2, 6.0], fov=52, do={"angada": {"clip": "Kneel"}}, fx=[[0.8, "strike", [0.35, 0.3, 1.0], 0.5], [0.8, "flash", [0, 0, 0], 0.2], [0.9, "sound:bolt", -10.0, 0.7]]),
+        shot(3.4, [1.1, 1.0, 1.9], [0, 1.1, 0], fov=34, speaker="angada", says=(A, "So it's over? The rain?")),
+        shot(6.4, [-1.2, 0.9, -2.2], [3.6, 9.4, 15.0], to=[-1.1, 0.9, -2.0], fov=46, says=("Indra", "It has rained for four months. He would have lost patience with both of us by now."), fx=[[0.3, "flash", [0, 0, 0], 0.10]]),
+        shot(4.0, [0.95, 1.05, 1.5], [0, 1.15, 0], fov=28, do={"angada": {"clip": "Kneel", "eyes": None}}, cues=[[2.0, "angada", {"eyes": up}]]),
+        shot(4.6, [1.2, 1.0, 2.1], [0, 1.1, 0], fov=34, speaker="angada", says=(A, "He'd have told us to get up and mend the roof.")),
+        shot(3.8, [-1.6, 0.8, -2.6], [3.4, 9.0, 15.0], fov=48, says=("Indra", "Then go and mend it."), fx=[[0.3, "flash", [0, 0, 0], 0.08]]),
+        shot(7.0, [-3.2, 1.5, -5.2], [3.6, 6.4, 14.0], to=[-3.4, 1.7, -5.8], fov=52, do={"angada": {"clip": "Kneel_Up", "eyes": up}, "cloud": {"go": [34, 24, 60], "over": 9.0, "size": 0.5}, "mace": {"show": False}}, cues=[[0.6, "angada", {"armed": True}], [2.4, "angada", {"clip": "Mace_Low"}]], fx=[[4.6, "sound:slam", -20.0, 0.34]]),
+    ]

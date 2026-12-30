@@ -1,0 +1,22 @@
+{
+	"about": "A Stranger in the Palace",
+	"cast": {"chapala": [{"when": [], "at": [1.6, -13], "yaw": 198}]},
+	"talks": [
+		{
+			"id": "nose",
+			"who": "chapala",
+			"when": ["!said:nose"],
+			"lines": [
+				["chapala", "Keep walking, and don't look at the kitchen. Somebody in there has been asking the maids which cave Rama sleeps in."],
+				["angada", "Who?"],
+				[
+					"chapala",
+					"That's the trouble. Three people have come to us since the rain began. A cook, a singer and a potter. One of them isn't one of us."
+				],
+				["angada", "How do you know?"],
+				["chapala", "Go in there and take a deep breath. After four months of rain, everybody in this palace smells of wet fur."],
+				["chapala", "One of those three smells of nothing at all. I just can't tell which one, with all that soup."]
+			]
+		}
+	]
+}

@@ -283,6 +283,14 @@ func _storm(dt: float) -> void:
 		_bolt.light_energy = 1.7 * (exp(-pow((t - 0.10) / 0.06, 2.0)) * 0.7 + exp(-pow((t - 0.36) / 0.12, 2.0)))
 
 
+## Lightning far off, now: the whole land is seen for a moment, and the next one of the sky's own waits.
+func flash() -> void:
+	_bolt_t = randf_range(9.0, 19.0)
+	if flashes:
+		_flash = 0.75
+		_bolt.rotation_degrees.y = randf() * 360.0
+
+
 ## Fires and lamps that shine on this spot, 0 to 1.
 func _light_on(p: Vector3) -> float:
 	if now.dark > 0.99:

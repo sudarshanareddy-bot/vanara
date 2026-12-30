@@ -26,7 +26,63 @@ static func make(kind: String) -> Node3D:
 		"sala": _sala(n)
 		"watch_tree": _watch_tree(n)
 		"dam_stone": _dam_stone(n)
+		"cup": _cup(n)
+		"cushions": _cushions(n)
+		"last_cloud": _last_cloud(n)
+		"mace": n.add_child(_lying_mace())
 	return n
+
+
+static func _cup(n: Node3D) -> void:
+	var m := MeshInstance3D.new()
+	m.mesh = SliceBronze.turned([[0.0, 0.0], [0.045, 0.0], [0.045, 0.012], [0.016, 0.03], [0.016, 0.06], [0.05, 0.085], [0.062, 0.13], [0.058, 0.135], [0.045, 0.10], [0.0, 0.085]], 16)
+	m.material_override = _mat(GOLD, 0.3, 0.9)
+	n.add_child(m)
+
+
+## A king's bed of cushions: a low mattress and four bolsters at its head (+z).
+static func _cushions(n: Node3D) -> void:
+	var soft := func(at: Vector3, size: Vector3, c: Color, tip := 0.0) -> void:
+		var b := SphereMesh.new()
+		b.radius = 0.5
+		b.height = 1.0
+		b.radial_segments = 14
+		b.rings = 7
+		var m := MeshInstance3D.new()
+		m.mesh = b
+		m.material_override = _mat(c, 0.9)
+		m.position = at
+		m.scale = size
+		m.rotation.x = tip
+		n.add_child(m)
+	soft.call(Vector3(0, 0.02, -0.1), Vector3(3.0, 0.20, 2.3), Color(0.48, 0.11, 0.10))
+	soft.call(Vector3(-0.62, 0.26, 0.62), Vector3(0.95, 0.42, 0.42), Color(0.72, 0.42, 0.12), -0.3)
+	soft.call(Vector3(0.40, 0.27, 0.66), Vector3(1.0, 0.44, 0.42), Color(0.16, 0.28, 0.36), -0.3)
+	soft.call(Vector3(-0.1, 0.52, 0.78), Vector3(0.85, 0.40, 0.36), Color(0.62, 0.16, 0.14), -0.5)
+	soft.call(Vector3(1.15, 0.22, 0.30), Vector3(0.55, 0.36, 0.7), Color(0.70, 0.55, 0.30))
+
+
+## The last of four months of rain, alone in a clear sky.
+static func _last_cloud(n: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 26:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * rng.randf_range(3.2, 6.2)
+		m.mesh = q
+		var dark := rng.randf_range(0.20, 0.42)
+		m.material_override = SliceFx.billboard_mat(SliceFx.smoke_tex(), false, Color(dark, dark * 1.05, dark * 1.22, 0.55))
+		m.position = Vector3(rng.randfn(0.0, 3.2), rng.randfn(0.0, 0.8) + 0.6, rng.randfn(0.0, 1.2))
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.add_child(m)
+
+
+## His mace, laid down in the grass.
+static func _lying_mace() -> Node3D:
+	var m: Node3D = PolyArms.make("mace")
+	m.rotation = Vector3(deg_to_rad(88), 0.5, 0)
+	return m
 
 
 ## The block that is missing in the old dam, a rope tied crosswise round it. Its foot is at 0.

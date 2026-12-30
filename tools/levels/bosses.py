@@ -139,15 +139,18 @@ boss("mahaparshva", "Mahaparshva", "The last general of Lanka. He has sworn to R
       "rush": rush(1.1, 24), "quake3": quake(3, 11, open=2.2), "call": summon("warrior scout archer", "Ravana's guard closes in", 40)},
      look={"body": "brute", "right": "parashu", "left": "", "tall": 3.7, "radius": 1.1, "tints": ["a86a5a"]}, scale=1.4, script="arts", mire=5.0, adorn=["crown"], last="The gate is yours... look now... what it has cost you...",
      about="Killed by Angada, Yuddha Kanda 98.")
-boss("vikarala", "Vikarala, the Breaker of Gates", "Ravana sends one who has never needed to knock. He stands across the south road, and the road ends at his feet.", 2700,
-     [stage(1.0, {"club": 4, "jar": 6, "stamp": 3}, "jar"),
-      stage(0.66, {"club": 3, "jar2": 6, "stamp": 3, "rush": 5}, "jar2", says="He breaks the water jars of the whole street",
-            guard={"share": 0.35, "by": ["heavy", "fire"], "times": 4, "secs": 8, "says": "His hide is broken! Strike!", "hint": "His hide is as hard as horn. Lead him into the water and call the lightning, or break it with heavy blows"}),
-      stage(0.33, {"club3": 4, "jar2": 6, "rush": 4, "stamp": 3}, "rush", quick=1.12, says="Vikarala no longer feels his wounds",
-            guard={"share": 0.3, "by": ["heavy", "fire"], "times": 5, "secs": 8, "says": "His hide is broken! Strike!", "hint": "Water and lightning, or heavy blows"})],
-     {"club": swing((1.0, 170, 4.6, 19), (0.75, 170, 4.6, 17)), "club3": swing((0.9, 170, 4.6, 17), (0.65, 170, 4.6, 15), (1.0, 360, 4.6, 20), tired=1.3),
-      "jar": hurl("mortar", 1, 16, 2.4, near=0, every=6, leaves="pool"), "jar2": hurl("mortar", 2, 15, 2.4, near=0, every=7, leaves="pool", open=2.2), "stamp": quake(1, 14, open=2.2), "rush": rush(1.2, 22)},
-     look={"body": "brute", "right": "club", "left": "", "tall": 4.2, "radius": 1.1, "tints": ["7c5a52"]}, scale=1.5, script="arts", mire=4.6, last="The south... will bury you... son of Vali.",
+def wall_climb(shots, dmg, radius=2.6, every=17, gap=1.5, **k): return {"kind": "wall", "near": 0, "far": 60.0, "wind": 1.0, "shots": shots, "radius": radius, "dmg": dmg, "gap": gap, "every": every, **k}
+
+
+boss("vikarala", "Vikarala, the Breaker of Gates", "He came over the wall to fetch the spy. The night is black, and so is he.", 2700,
+     [stage(1.0, {"club": 5, "rush": 4}, "club", sky=7.0),
+      stage(0.66, {"club": 4, "wall": 9, "rush": 3}, "wall", says="He goes where the lightning does not find him", sky=12.0),
+      stage(0.33, {"club3": 5, "drag": 5, "rush": 3}, "fells", quick=1.1, says="He tears down every light in the yard")],
+     {"club": swing((1.05, 170, 4.6, 17), (0.8, 170, 4.6, 15)), "club3": swing((0.95, 170, 4.6, 16), (0.75, 170, 4.6, 14), (1.05, 360, 4.6, 18), tired=1.4),
+      "rush": rush(1.25, 20, open=2.6, every=8), "wall": wall_climb(3, 14), "fells": {"kind": "fells", "near": 0, "far": 60.0, "every": 9999},
+      "drag": {**pull(12, "He drags you towards the pool. Get a pillar between you, or roll away", last=3.0, every=13, open=2.2), "kind": "drag", "near": 0}},
+     look={"body": "brute", "right": "club", "left": "", "tall": 4.2, "radius": 1.1, "tints": ["7c5a52"]}, scale=1.5, script="vikarala", pillars=[], mire=4.6, last="The south... will bury you... son of Vali.",
+     lamps=[[-8.5, 3.0], [8.5, 6.5], [0.5, -9.0]], pool=[4.5, 7.5], high=[-1.5, 13.6, 4.4], wall="storm",
      about="Ours, a side story, not from Valmiki's Ramayana.")
 G = lambda gift, says, hint, share=0.12: {"share": share, "by": [gift] if isinstance(gift, str) else gift, "secs": 9, "says": says, "hint": hint}
 boss("tenfaced", "The Ten-Faced Guard", "Ravana's last guard. It has one body and ten faces, and every face is a power that he stole. Above the field, the gods are watching.", 5200,

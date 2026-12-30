@@ -1,0 +1,1256 @@
+{
+	"about": "Written by tools/levels (ch3.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "rw_stranger",
+	"name": "A Stranger in the Palace",
+	"kicker": "CHAPTER THREE",
+	"intro": "Somebody in the king's house is asking the maids in which cave Rama sleeps.",
+	"number": 13,
+	"chapter": 3,
+	"source": "Side story",
+	"goal": "Find the spy",
+	"seed": 113,
+	"realm": "garden",
+	"start": [0, -18],
+	"trail": [[0, -26, 0, 56, 2.6], [0, 6, 16, 6, 2.0], [0, 14, -20, 14, 1.8], [0, -52, 0, -26, 3.0], [0, 72, 0, 230, 12]],
+	"sky": {"time": "night", "weather": "rain", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_nose",
+			"title": "Three guests",
+			"kicker": "CHAPTER THREE",
+			"goal": "Speak with Chapala",
+			"area": [0, -18, 6],
+			"entry": [0, -18],
+			"main": true,
+			"say": "nose",
+			"clear": [[0, -18, 6]]
+		},
+		{
+			"type": "solve",
+			"id": "riddle",
+			"title": "Three guests",
+			"kicker": "CHAPTER THREE",
+			"goal": "Follow the three guests unseen, from the trees",
+			"area": [0, 26, 30],
+			"entry": [0, 2],
+			"after": "t_nose",
+			"main": true,
+			"clear": [[0, 0, 7]]
+		},
+		{
+			"type": "solve",
+			"id": "roofs",
+			"title": "Over the roofs",
+			"kicker": "CHAPTER THREE",
+			"goal": "Follow him over the roofs",
+			"area": [0, 190, 14],
+			"entry": [4, 75],
+			"after": "riddle",
+			"main": true,
+			"clear": [[0, 77, 5]]
+		},
+		{
+			"type": "fight",
+			"id": "over_the_wall",
+			"title": "They came over the wall",
+			"kicker": "CHAPTER THREE",
+			"goal": "Drive them off the roof",
+			"area": [0, 171, 9],
+			"entry": [-6, 165],
+			"after": "riddle",
+			"late": true,
+			"guards": [
+				{"kind": "warrior", "at": [-5, 173]},
+				{"kind": "stalker", "at": [6, 172]},
+				{"kind": "shield", "at": [0, 175]},
+				{"kind": "archer", "at": [10, 177]}
+			],
+			"clear": [[0, 170, 10]]
+		},
+		{
+			"type": "scene",
+			"id": "shuka",
+			"title": "Under the north wall",
+			"kicker": "CHAPTER THREE",
+			"goal": "Stop the spy",
+			"area": [0, 206, 12],
+			"entry": [0, 199],
+			"after": "roofs",
+			"main": true,
+			"cast": {
+				"angada": {"look": "runner", "at": [0, -3], "face": [0, 20], "holds": "mace", "clip": "Mace_Low"},
+				"hillman2": {"look": "runner", "at": [0.2, 7.2], "face": [0, 30], "clip": "Idle"},
+				"shuka": {"look": "rakshasa", "tint": "9ab87a", "at": [0.2, 8.2], "face": "angada", "clip": "Idle", "hidden": true},
+				"seat": {"look": "prop:stone", "at": [1.7, 8.9], "size": 0.62},
+				"parrot": {"look": "parrot", "at": [1.7, 9.0], "hidden": true},
+				"vikarala": {"look": "general", "at": [-3.0, 5.2, 12.2], "face": [0, 0], "clip": "Idle", "hidden": true}
+			},
+			"shots": [
+				{
+					"secs": 4.2,
+					"from": [2.6, 2.4, -7.0],
+					"at": [0, 1.6, 7],
+					"to": [2.2, 2.2, -5.4],
+					"fov": 46,
+					"do": {
+						"angada": {"from": [0, 0, -3], "go": [0, 0, 3.6], "over": 3.6, "steps": true, "clip": "Walk", "then": "Mace_Low", "face": "hillman2"},
+						"hillman2": {"from": [0.2, 0, 7.2], "go": [0.2, 0, 8.2], "over": 1.6, "steps": true, "clip": "Walk", "then": "Idle"}
+					}
+				},
+				{
+					"secs": 4.0,
+					"from": [-1.5, 1.6, 5.4],
+					"at": [0.2, 1.4, 8.2],
+					"to": [-1.3, 1.6, 5.8],
+					"fov": 38,
+					"do": {"hillman2": {"face": "angada", "turns": 5}},
+					"cues": [[2.0, "hillman2", {"show": false}], [2.0, "shuka", {"show": true}]],
+					"fx": [[1.9, "smoke", [0.2, 0.9, 8.2], 0.8], [1.95, "flash", [0, 0, 0], 0.25], [2.0, "sound:slam", -14.0, 0.5]]
+				},
+				{
+					"secs": 3.6,
+					"from": [-1.2, 1.7, 6.6],
+					"at": [0, 1.6, 3.6],
+					"says": ["Angada", "You're Shuka. I've got your seal."],
+					"fov": 36,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Talk_1", "eyes": "shuka"}}
+				},
+				{
+					"secs": 3.4,
+					"from": [1.5, 1.6, 5.6],
+					"at": [0.2, 1.45, 8.2],
+					"says": ["Shuka", "I wondered where I'd lost it."],
+					"fov": 36,
+					"speaker": "shuka",
+					"do": {"shuka": {"clip": "Idle", "eyes": "angada"}, "angada": {"clip": "Hear_1", "eyes": "shuka"}}
+				},
+				{
+					"secs": 3.2,
+					"from": [-1.0, 1.65, 6.0],
+					"at": [0, 1.6, 3.6],
+					"says": ["Angada", "You burned down our forest."],
+					"fov": 32,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Talk_Loud"}}
+				},
+				{
+					"secs": 6.6,
+					"from": [-1.5, 1.55, 5.7],
+					"at": [0.2, 1.45, 8.2],
+					"to": [-1.2, 1.5, 6.1],
+					"says": ["Shuka", "I told them where it was. Other people burned it. I used to think that made a difference."],
+					"fov": 34,
+					"speaker": "shuka",
+					"do": {"shuka": {"clip": "Bow_Head", "eyes": null}, "angada": {"clip": "Hear_1", "eyes": "shuka"}}
+				},
+				{
+					"secs": 3.0,
+					"from": [1.2, 1.7, 6.4],
+					"at": [0, 1.6, 3.6],
+					"says": ["Angada", "Then why do you do it?"],
+					"fov": 34,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Talk_Ask"}}
+				},
+				{
+					"secs": 3.8,
+					"from": [1.1, 1.55, 6.2],
+					"at": [0.2, 1.45, 8.2],
+					"says": ["Shuka", "Because nobody else would have me."],
+					"fov": 30,
+					"speaker": "shuka",
+					"do": {"shuka": {"clip": "Idle", "eyes": null}}
+				},
+				{
+					"secs": 4.8,
+					"from": [4.4, 1.9, 4.4],
+					"at": [0.8, 0.9, 7.6],
+					"to": [4.1, 1.8, 4.7],
+					"fov": 44,
+					"do": {
+						"shuka": {
+							"from": [0.2, 0, 8.2],
+							"go": [1.7, 0, 8.25],
+							"over": 1.5,
+							"steps": true,
+							"clip": "Walk",
+							"then": "Bench_Down",
+							"face": "angada"
+						},
+						"angada": {"clip": "Mace_Low"}
+					}
+				},
+				{
+					"secs": 3.8,
+					"from": [2.6, 1.5, 7.0],
+					"at": [0, 1.6, 3.6],
+					"says": ["Angada", "What have you told Ravana about us?"],
+					"fov": 36,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Talk_1"}, "shuka": {"from": [1.7, 0, 8.25], "clip": "Bench"}}
+				},
+				{
+					"secs": 6.2,
+					"from": [-0.2, 1.35, 5.9],
+					"at": [1.7, 1.0, 8.25],
+					"to": [0.0, 1.3, 6.2],
+					"says": ["Shuka", "That he can sleep in peace. Your king promised Rama an army as soon as the rain stopped."],
+					"fov": 34,
+					"speaker": "shuka",
+					"do": {"shuka": {"clip": "Bench_Talk", "eyes": "angada"}, "angada": {"clip": "Hear_1", "eyes": "shuka"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [3.3, 1.3, 6.3],
+					"at": [1.6, 0.95, 8.2],
+					"says": ["Shuka", "It'll stop tonight. Go and look at what your king is doing."],
+					"fov": 32,
+					"speaker": "shuka",
+					"do": {"shuka": {"clip": "Bench_Talk"}},
+					"sky": ["night", "clouds", 3.0]
+				},
+				{
+					"secs": 3.8,
+					"from": [1.4, 1.5, 6.4],
+					"at": [-0.1, 1.9, 3.4],
+					"fov": 40,
+					"do": {"angada": {"face": [-2, -30], "turns": 4, "clip": "Hear_2", "eyes": [-6, 12, -60]}}
+				},
+				{
+					"secs": 6.4,
+					"from": [0.2, 1.3, 6.4],
+					"at": [1.7, 1.05, 8.25],
+					"to": [0.4, 1.28, 6.7],
+					"says": ["Shuka", "You don't look as if you sleep well either, Angada. What is it that you haven't told anybody?"],
+					"fov": 30,
+					"speaker": "shuka",
+					"do": {"shuka": {"clip": "Bench_Talk", "eyes": "angada"}, "angada": {"face": "shuka", "clip": "Hear_1"}}
+				},
+				{
+					"secs": 4.6,
+					"from": [2.8, 1.0, 1.6],
+					"at": [-1.4, 4.4, 11.6],
+					"to": [2.6, 0.9, 1.9],
+					"fov": 56,
+					"do": {
+						"angada": {"clip": "Mace_Low"},
+						"vikarala": {"show": true, "from": [-3.0, 3.4, 12.6], "go": [-3.0, 9.0, 12.4], "over": 2.2, "clip": "Idle", "face": [0, 0]}
+					},
+					"fx": [[1.6, "flash", [0, 0, 0], 0.5], [1.7, "sound:slam", -4.0, 0.42], [0.3, "sound:growl0", 0.0, 0.6]]
+				},
+				{
+					"secs": 4.6,
+					"from": [0.8, 1.2, 3.0],
+					"at": [-2.8, 9.6, 12.4],
+					"says": ["Vikarala", "Come, little bird. The king of Lanka is waiting."],
+					"fov": 44,
+					"speaker": "vikarala",
+					"do": {"vikarala": {"from": [-3.0, 9.0, 12.4], "clip": "Idle"}},
+					"fx": [[0.5, "flash", [0, 0, 0], 0.35]]
+				},
+				{
+					"secs": 4.4,
+					"from": [-1.6, 1.4, 5.0],
+					"at": [1.6, 2.4, 9.0],
+					"to": [-1.6, 1.5, 4.7],
+					"fov": 46,
+					"do": {"shuka": {"clip": "Bench_Up", "eyes": null}},
+					"cues": [
+						[1.4, "shuka", {"show": false}],
+						[1.4, "parrot", {"show": true, "from": [1.7, 1.2, 8.4], "go": [4.0, 12.0, 18.0], "over": 2.6, "clip": "flap"}]
+					],
+					"fx": [[1.35, "leaves", [1.7, 1.1, 8.3], 1.0], [1.35, "sound:swing0", -4.0, 1.3]]
+				},
+				{
+					"secs": 3.0,
+					"from": [3.2, 0.8, -1.0],
+					"at": [-2.0, 3.6, 9.0],
+					"fov": 54,
+					"do": {
+						"vikarala": {"from": [-3.0, 9.0, 12.4], "go": [-1.6, 0, 7.4], "over": 0.75, "wait": 0.6, "clip": "Boss_Slam"},
+						"angada": {"from": [0, 0, 3.0], "face": "vikarala", "clip": "Mace_Low"}
+					},
+					"fx": [[1.35, "quake", [-1.6, 0, 7.4], 0.9]]
+				}
+			],
+			"turn": 0.0,
+			"at": [0, 216],
+			"clear": [[0, 211, 9]]
+		},
+		{
+			"type": "scene",
+			"id": "asleep",
+			"title": "The king is asleep",
+			"kicker": "CHAPTER THREE",
+			"goal": "Go to the king",
+			"area": [0, 205, 40],
+			"entry": [0, 199],
+			"after": "boss",
+			"main": true,
+			"cast": {
+				"angada": {"look": "runner", "at": [0, -8], "face": [0, 0], "clip": "Idle"},
+				"sugriva": {"look": "king", "tint": "f2d2a4", "at": [0, 0, 6.0], "face": [0, -20], "clip": "Sit"},
+				"cup": {"look": "thing:cup", "at": [0.55, 0.0, 5.55]},
+				"cushion": {"look": "thing:cushions", "at": [0, 0, 6.35]},
+				"maid1": {"look": "chapala", "at": [4.2, 6.6], "face": [0, 5], "clip": "Sit"},
+				"young": {"look": "runner", "at": [-4.3, 6.4], "face": [0, 5], "clip": "Flute"}
+			},
+			"shots": [
+				{
+					"secs": 5.0,
+					"from": [3.0, 2.3, 9.4],
+					"at": [0, 1.2, -2],
+					"to": [2.6, 2.1, 9.0],
+					"fov": 44,
+					"do": {
+						"angada": {"from": [0, 0, -9], "go": [0.2, 0, 3.6], "over": 6.0, "steps": true, "clip": "Walk", "then": "Idle", "face": "sugriva"}
+					},
+					"cues": [[0.1, "doors", 0.35, 0.1]]
+				},
+				{
+					"secs": 3.4,
+					"from": [1.5, 1.5, 5.6],
+					"at": [0.2, 1.6, 3.7],
+					"says": ["Angada", "The rain has stopped."],
+					"fov": 36,
+					"speaker": "angada",
+					"do": {"angada": {"from": [0.2, 0, 3.7], "face": "sugriva", "clip": "Idle", "eyes": "sugriva"}, "young": {"clip": "Idle"}}
+				},
+				{
+					"secs": 4.0,
+					"from": [-1.4, 1.15, 3.7],
+					"at": [0, 0.95, 6.0],
+					"says": ["Sugriva", "Angada! Come and sit down! Have you eaten?"],
+					"fov": 36,
+					"speaker": "sugriva",
+					"do": {"sugriva": {"clip": "Sit_Talk", "eyes": "angada"}}
+				},
+				{
+					"secs": 4.6,
+					"from": [1.3, 1.5, 5.4],
+					"at": [0.2, 1.6, 3.7],
+					"to": [1.1, 1.5, 5.2],
+					"says": ["Angada", "You promised Rama that you'd send the army when the rain stopped."],
+					"fov": 34,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Talk_1"}}
+				},
+				{
+					"secs": 6.2,
+					"from": [1.7, 1.15, 3.9],
+					"at": [0, 0.95, 6.0],
+					"says": ["Sugriva", "And I will. Tomorrow. Do you know how long I slept on bare rock, up on that hill?"],
+					"fov": 34,
+					"speaker": "sugriva",
+					"do": {"sugriva": {"clip": "Sit_Talk"}, "angada": {"clip": "Hear_1"}}
+				},
+				{"secs": 3.0, "from": [-3.6, 1.7, 3.4], "at": [0, 0.9, 5.4], "fov": 42, "do": {"sugriva": {"clip": "Sit_Low", "eyes": null}}},
+				{
+					"secs": 6.4,
+					"from": [-1.1, 1.0, 4.4],
+					"at": [0, 0.85, 6.0],
+					"to": [-0.9, 0.95, 4.6],
+					"says": ["Sugriva", "Every night I thought your father was coming. Let me sleep in a bed for one more night."],
+					"fov": 32,
+					"speaker": "sugriva",
+					"do": {"sugriva": {"clip": "Sit_Low"}}
+				},
+				{
+					"secs": 4.0,
+					"from": [0.9, 1.45, 5.2],
+					"at": [0.2, 1.62, 3.7],
+					"says": ["Angada", "She hasn't got a bed."],
+					"fov": 32,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Hear_2", "eyes": "sugriva"}}
+				},
+				{
+					"secs": 4.4,
+					"from": [-2.2, 1.3, 3.2],
+					"at": [0.1, 0.7, 5.8],
+					"to": [-1.9, 1.2, 3.5],
+					"fov": 38,
+					"do": {"sugriva": {"clip": "Sit_Low_Stay"}}
+				},
+				{
+					"secs": 5.6,
+					"from": [2.9, 1.2, 3.2],
+					"at": [0.4, 0.7, 5.1],
+					"to": [2.6, 1.1, 3.4],
+					"fov": 38,
+					"do": {"angada": {"from": [0.6, 0, 4.4], "face": [0.5, 7], "clip": "Kneel_Down", "eyes": [0.55, 0.2, 5.55]}}
+				},
+				{
+					"secs": 4.6,
+					"from": [2.4, 2.6, 9.8],
+					"at": [0, 0.9, 1.0],
+					"fov": 46,
+					"do": {"angada": {"from": [0.4, 0, 3.4], "face": [0, -20], "go": [0, 0, -8.5], "over": 7.0, "steps": true, "clip": "Walk"}}
+				}
+			],
+			"turn": 0.0,
+			"at": [0, 205],
+			"set": "kings_hall",
+			"clear": [[0, 211, 9]]
+		},
+		{
+			"type": "scene",
+			"id": "gate",
+			"title": "At the gate",
+			"kicker": "CHAPTER THREE",
+			"goal": "Some weeks later",
+			"area": [0, 205, 40],
+			"entry": [0, 199],
+			"after": "asleep",
+			"main": true,
+			"cast": {
+				"lakshmana": {"look": "prince", "at": [0, -5], "face": [0, 20], "bow": true, "clip": "Idle"},
+				"angada": {"look": "runner", "at": [0, 12], "face": [0, 0], "clip": "Idle"},
+				"tara": {"look": "queen", "at": [1.8, 13.5], "face": [0, 0], "hidden": true},
+				"messenger": {"look": "runner", "tint": "d0b890", "at": [-3.0, 5.0], "face": [-4, 20]},
+				"maid2": {"look": "chapala", "at": [2.0, 5.0], "face": [4, 20]},
+				"hillman1": {"look": "runner", "at": [3.0, 6.0], "face": [4, 20]},
+				"mother": {"look": "chapala", "tint": "d0a878", "at": [-2.2, 5.0], "face": [-4, 20]}
+			},
+			"shots": [
+				{
+					"secs": 3.8,
+					"from": [4.6, 1.4, -8.0],
+					"at": [0, 2.6, 1.0],
+					"to": [4.0, 1.4, -7.4],
+					"fov": 52,
+					"sky": ["morning", "clear", 0.1],
+					"do": {"lakshmana": {"from": [0, 0, -5], "go": [0, 0, -1.8], "over": 3.4, "steps": true, "clip": "Walk", "then": "Idle"}},
+					"fx": [[2.9, "sound:slam", 0.0, 1.7], [2.9, "flash", [0, 0, 0], 0.08]]
+				},
+				{
+					"secs": 3.6,
+					"from": [-6.0, 2.6, -1.0],
+					"at": [0.4, 1.0, 6.0],
+					"fov": 50,
+					"do": {
+						"messenger": {"go": [-4.6, 0, 15], "over": 3.2, "wait": 0.0, "steps": true, "clip": "Jog_Fwd", "face": [-4.6, 24]},
+						"maid2": {"go": [4.4, 0, 15], "over": 3.2, "wait": 0.2, "steps": true, "clip": "Jog_Fwd", "face": [4.4, 24]},
+						"hillman1": {"go": [5.4, 0, 14], "over": 3.2, "wait": 0.0, "steps": true, "clip": "Jog_Fwd", "face": [5.4, 23]},
+						"mother": {"go": [-3.4, 0, 16], "over": 3.2, "wait": 0.3, "steps": true, "clip": "Jog_Fwd", "face": [-3.4, 25]},
+						"lakshmana": {"from": [0, 0, -1.8], "go": [0, 0, 0], "over": 1.6, "steps": true, "clip": "Walk", "then": "Idle"},
+						"angada": {"from": [0.4, 0, 12.5], "go": [0, 0, 5.6], "over": 3.4, "steps": true, "clip": "Jog_Fwd", "then": "Idle"}
+					},
+					"fx": [[0.2, "sound:slam", -3.0, 1.7]]
+				},
+				{
+					"secs": 4.2,
+					"from": [1.6, 1.9, 7.4],
+					"at": [0, 1.9, 0],
+					"to": [1.4, 1.8, 6.9],
+					"fov": 40,
+					"do": {
+						"messenger": {"show": false},
+						"maid2": {"show": false},
+						"hillman1": {"show": false},
+						"mother": {"show": false},
+						"angada": {"from": [0, 0, 5.6], "go": [0, 0, 4.4], "over": 1.6, "steps": true, "clip": "Walk", "then": "Idle", "face": "lakshmana"}
+					}
+				},
+				{
+					"secs": 3.2,
+					"from": [-1.3, 1.6, 2.6],
+					"at": [0, 1.6, 0],
+					"says": ["Lakshmana", "Where's the king?"],
+					"fov": 36,
+					"speaker": "lakshmana",
+					"do": {"lakshmana": {"from": [0, 0, 0], "face": "angada", "clip": "Idle", "eyes": "angada"}}
+				},
+				{
+					"secs": 2.8,
+					"from": [1.3, 1.6, 2.2],
+					"at": [0, 1.6, 4.4],
+					"says": ["Angada", "He's asleep."],
+					"fov": 36,
+					"speaker": "angada",
+					"do": {"angada": {"from": [0, 0, 4.4], "face": "lakshmana", "clip": "Hear_1", "eyes": "lakshmana"}}
+				},
+				{
+					"secs": 7.4,
+					"from": [-1.1, 1.55, 2.2],
+					"at": [0, 1.6, 0],
+					"to": [-0.95, 1.55, 1.9],
+					"says": ["Lakshmana", "It hasn't rained for weeks. My brother sits up there every day and looks down this road, and nobody comes."],
+					"fov": 34,
+					"speaker": "lakshmana",
+					"do": {"lakshmana": {"clip": "Talk_1"}},
+					"cues": [[5.4, "says", "Lakshmana", "Go and wake him up."]]
+				},
+				{
+					"secs": 3.2,
+					"from": [1.1, 1.6, 2.4],
+					"at": [0, 1.6, 4.4],
+					"says": ["Angada", "What did Rama say?"],
+					"fov": 34,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Talk_Ask"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [1.2, 1.55, 2.0],
+					"at": [0, 1.6, 0],
+					"says": ["Lakshmana", "He asked me to speak gently. I'm trying to."],
+					"fov": 32,
+					"speaker": "lakshmana",
+					"do": {"lakshmana": {"clip": "Hear_2", "eyes": null}},
+					"cues": [[2.6, "lakshmana", {"eyes": "angada"}]]
+				},
+				{"secs": 4.0, "from": [-5.2, 1.7, 2.4], "at": [0, 1.4, 2.6], "fov": 44, "do": {"lakshmana": {"clip": "Idle", "eyes": "angada"}}},
+				{
+					"secs": 4.6,
+					"from": [-1.6, 1.7, 2.6],
+					"at": [0.8, 1.5, 8.6],
+					"says": ["Tara", "Let me talk to him, Angada."],
+					"fov": 44,
+					"speaker": "tara",
+					"do": {
+						"tara": {
+							"show": true,
+							"from": [1.9, 0, 11.5],
+							"go": [1.25, 0, 5.8],
+							"over": 3.8,
+							"steps": true,
+							"clip": "Walk",
+							"then": "Idle",
+							"face": "angada"
+						},
+						"angada": {"face": "tara", "turns": 5, "clip": "Idle"}
+					}
+				},
+				{
+					"secs": 3.6,
+					"from": [2.4, 1.6, 6.6],
+					"at": [0, 1.6, 4.4],
+					"says": ["Angada", "Mother, he's got his bow in his hand."],
+					"fov": 36,
+					"speaker": "angada",
+					"do": {
+						"angada": {"from": [0, 0, 4.4], "face": "tara", "clip": "Talk_1", "eyes": "tara"},
+						"tara": {"from": [1.25, 0, 5.8], "clip": "Idle"}
+					}
+				},
+				{
+					"secs": 8.0,
+					"from": [-0.7, 1.55, 4.0],
+					"at": [1.25, 1.45, 5.8],
+					"to": [-0.5, 1.55, 4.2],
+					"says": ["Tara", "The last time that an angry man stood at this gate, I asked your father not to go out."],
+					"fov": 34,
+					"speaker": "tara",
+					"do": {"tara": {"clip": "Talk_1", "eyes": "angada"}, "angada": {"clip": "Hear_1"}},
+					"cues": [[4.8, "says", "Tara", "I'm not going to stand behind the door again."]]
+				},
+				{
+					"secs": 5.0,
+					"from": [3.6, 1.8, 8.0],
+					"at": [0.4, 1.4, 1.4],
+					"to": [3.2, 1.7, 7.4],
+					"fov": 44,
+					"do": {
+						"tara": {"go": [0.15, 0, 1.75], "over": 4.0, "steps": true, "clip": "Walk", "then": "Idle", "face": "lakshmana"},
+						"angada": {"go": [-0.9, 0, 4.8], "over": 1.2, "clip": "Idle", "steps": true, "face": "tara"}
+					}
+				},
+				{
+					"secs": 3.8,
+					"from": [-2.6, 1.6, 1.6],
+					"at": [0, 1.5, 0.8],
+					"fov": 38,
+					"do": {
+						"tara": {"from": [0.15, 0, 1.75], "face": "lakshmana", "clip": "Idle", "eyes": "lakshmana"},
+						"lakshmana": {"clip": "Bow_Head", "eyes": null}
+					}
+				},
+				{
+					"secs": 5.0,
+					"from": [-1.2, 1.55, 0.2],
+					"at": [0.15, 1.45, 1.75],
+					"says": ["Tara", "You've got every right to be angry. He gave his word, and he's forgotten it."],
+					"fov": 34,
+					"speaker": "tara",
+					"do": {"tara": {"clip": "Talk_2"}}
+				},
+				{
+					"secs": 3.4,
+					"from": [1.4, 1.6, 2.2],
+					"at": [0, 1.6, 0],
+					"says": ["Lakshmana", "Then you know why I'm here."],
+					"fov": 34,
+					"speaker": "lakshmana",
+					"do": {"lakshmana": {"clip": "Idle", "eyes": null}}
+				},
+				{
+					"secs": 7.6,
+					"from": [-1.0, 1.55, 0.4],
+					"at": [0.15, 1.45, 1.75],
+					"says": [
+						"Tara",
+						"I do. But he lived in fear on that hill for years. Now he's got a home again, and his wife, and he doesn't know what day it is."
+					],
+					"fov": 32,
+					"speaker": "tara",
+					"do": {"tara": {"clip": "Talk_3"}}
+				},
+				{
+					"secs": 3.6,
+					"from": [2.4, 1.3, 0.4],
+					"at": [0.1, 1.2, 0.6],
+					"fov": 36,
+					"do": {"tara": {"go": [0.1, 0, 1.25], "over": 1.4, "steps": true, "clip": "Walk", "then": "Idle"}}
+				},
+				{
+					"secs": 7.6,
+					"from": [-1.0, 1.55, -0.1],
+					"at": [0.1, 1.45, 1.25],
+					"says": [
+						"Tara",
+						"Wiser men have lost count of the days. He's weak, but he isn't false. He would give up everything he has for your brother."
+					],
+					"fov": 34,
+					"speaker": "tara",
+					"do": {"tara": {"from": [0.1, 0, 1.25], "clip": "Talk_1"}}
+				},
+				{"secs": 3.2, "from": [1.3, 1.6, 1.8], "at": [0, 1.65, 0], "fov": 32, "do": {"lakshmana": {"clip": "Hear_1", "eyes": "tara"}}},
+				{
+					"secs": 8.0,
+					"from": [-1.4, 1.6, 0.1],
+					"at": [0.1, 1.45, 1.25],
+					"to": [-1.2, 1.6, 0.0],
+					"says": ["Tara", "He sent for the army days ago, and it hasn't come yet. Come in and wake him yourself."],
+					"fov": 34,
+					"speaker": "tara",
+					"do": {"tara": {"clip": "Talk_2"}},
+					"cues": [[4.8, "says", "Tara", "I only ask you to put that arrow away first."]]
+				},
+				{
+					"secs": 4.6,
+					"from": [3.4, 1.5, 1.2],
+					"at": [0, 1.4, 0.6],
+					"to": [3.1, 1.5, 1.2],
+					"fov": 38,
+					"do": {"lakshmana": {"armed": false, "clip": "Bow_Head"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [1.5, 1.55, 2.5],
+					"at": [0, 1.5, 0],
+					"says": ["Lakshmana", "Forgive me. I shouldn't have come to your door like this."],
+					"fov": 36,
+					"speaker": "lakshmana",
+					"do": {"lakshmana": {"clip": "Namaste", "eyes": "tara"}}
+				},
+				{
+					"secs": 6.4,
+					"from": [-2.8, 1.8, 8.2],
+					"at": [0, 1.4, 1.0],
+					"fov": 44,
+					"do": {
+						"tara": {"from": [0.6, 0, 1.4], "go": [1.5, 0, 12.0], "over": 7.5, "steps": true, "clip": "Walk"},
+						"lakshmana": {"from": [-0.5, 0, 0.7], "go": [0.4, 0, 11.6], "over": 7.5, "steps": true, "clip": "Walk"},
+						"angada": {"from": [-1.7, 0, 4.8], "face": "lakshmana", "clip": "Idle"}
+					}
+				},
+				{
+					"secs": 4.6,
+					"from": [-3.4, 1.7, 6.8],
+					"at": [-0.8, 1.2, 0.5],
+					"to": [-3.1, 1.7, 6.4],
+					"fov": 40,
+					"do": {
+						"tara": {"show": false},
+						"lakshmana": {"show": false},
+						"angada": {"from": [-1.4, 0, 4.4], "face": [0, 0], "clip": "Bow_Head", "eyes": [0, 0.2, 0]}
+					}
+				}
+			],
+			"turn": 0.0,
+			"at": [0, -27],
+			"clear": [[0, 211, 9]]
+		},
+		{
+			"type": "scene",
+			"id": "garland",
+			"title": "The garland on the floor",
+			"kicker": "CHAPTER THREE",
+			"goal": "Go in with Lakshmana",
+			"area": [0, 205, 40],
+			"entry": [0, 199],
+			"after": "gate",
+			"main": true,
+			"cast": {
+				"sugriva": {"look": "king", "tint": "f2d2a4", "at": [0, 0, 5.6], "face": [0, -20], "clip": "Sit_Low_Stay"},
+				"garland": {"look": "thing:garland_slim", "at": [0, 0, 5.6]},
+				"cushion": {"look": "thing:cushions", "at": [0, 0, 6.35]},
+				"lakshmana": {"look": "prince", "at": [0.2, 2.2], "face": "sugriva", "bow": true},
+				"tara": {"look": "queen", "at": [2.4, 3.4], "face": "sugriva"},
+				"angada": {"look": "runner", "at": [-1.9, 1.6], "face": "sugriva"},
+				"hanuman": {"look": "hanuman", "at": [-2.9, 4.4], "face": "sugriva"}
+			},
+			"shots": [
+				{
+					"secs": 4.4,
+					"from": [-2.8, 1.9, -1.8],
+					"at": [0, 1.1, 5.4],
+					"to": [-2.5, 1.8, -1.3],
+					"fov": 44,
+					"do": {"garland": {"worn": ["sugriva", "DEF-spine.003", 0, 0, 0, 0, 0]}, "lakshmana": {"armed": false, "clip": "Idle"}},
+					"cues": [[2.6, "sugriva", {"clip": "Sit", "eyes": "lakshmana"}]]
+				},
+				{
+					"secs": 5.0,
+					"from": [1.6, 1.3, 2.9],
+					"at": [0, 1.2, 5.6],
+					"fov": 38,
+					"do": {"sugriva": {"clip": "Sit_Up", "eyes": "lakshmana"}},
+					"cues": [[2.6, "sugriva", {"clip": "Idle", "eyes": [0, 3, -12]}]]
+				},
+				{
+					"secs": 3.8,
+					"from": [-1.2, 1.6, 3.2],
+					"at": [0, 1.6, 5.6],
+					"says": ["Sugriva", "How long has it been dry?"],
+					"fov": 32,
+					"speaker": "sugriva",
+					"do": {"sugriva": {"clip": "Hear_1", "eyes": "lakshmana"}}
+				},
+				{
+					"secs": 2.8,
+					"from": [1.5, 1.6, 4.6],
+					"at": [0.2, 1.6, 2.2],
+					"says": ["Lakshmana", "Long enough."],
+					"fov": 34,
+					"speaker": "lakshmana",
+					"do": {"lakshmana": {"clip": "Idle", "eyes": "sugriva"}}
+				},
+				{
+					"secs": 4.4,
+					"from": [1.3, 1.5, 3.2],
+					"at": [0, 1.4, 5.6],
+					"to": [1.2, 1.5, 3.5],
+					"fov": 36,
+					"do": {"sugriva": {"clip": "Heart", "eyes": null}},
+					"cues": [
+						[1.7, "garland", {"worn": null, "from": [0.35, 0.9, 4.95], "go": [0.55, 0.03, 4.4], "over": 0.45}],
+						[1.7, "sugriva", {"clip": "Give_Low_Back"}]
+					],
+					"fx": [[1.7, "petals", [0.3, 1.0, 5.0], 0.6], [1.7, "sound:swing0", -8.0, 1.1]]
+				},
+				{
+					"secs": 7.0,
+					"from": [-1.3, 1.55, 3.4],
+					"at": [0, 1.6, 5.6],
+					"says": ["Sugriva", "I have this house because of him. I have my wife because of him. And I've let him sit up there and wait."],
+					"fov": 34,
+					"speaker": "sugriva",
+					"do": {"sugriva": {"clip": "Talk_1", "eyes": "lakshmana"}}
+				},
+				{
+					"secs": 4.6,
+					"from": [2.9, 1.6, 3.0],
+					"at": [0.1, 1.2, 4.3],
+					"says": ["Sugriva", "I can't ask you to forgive that."],
+					"fov": 40,
+					"speaker": "sugriva",
+					"do": {"sugriva": {"clip": "Namaste", "eyes": null}}
+				},
+				{
+					"secs": 6.2,
+					"from": [1.4, 1.6, 4.4],
+					"at": [0.2, 1.6, 2.2],
+					"to": [1.25, 1.6, 4.2],
+					"says": ["Lakshmana", "I said some things about you on the way down here that you didn't hear. I'd like you to forgive those."],
+					"fov": 34,
+					"speaker": "lakshmana",
+					"do": {"lakshmana": {"clip": "Talk_1"}}
+				},
+				{
+					"secs": 7.0,
+					"from": [-0.6, 1.6, 2.6],
+					"at": [-0.2, 1.6, 5.4],
+					"says": ["Sugriva", "Send to every mountain and every forest, as far as the sea. Tell them all to come."],
+					"fov": 40,
+					"speaker": "sugriva",
+					"do": {"sugriva": {"face": "hanuman", "turns": 4, "clip": "Point", "eyes": "hanuman"}},
+					"cues": [[5.0, "says", "Sugriva", "They've got ten days."]]
+				},
+				{
+					"secs": 4.6,
+					"from": [-1.3, 1.65, 5.9],
+					"at": [-2.9, 1.6, 4.4],
+					"says": ["Hanuman", "The first messengers are already on the road, my king."],
+					"fov": 36,
+					"speaker": "hanuman",
+					"do": {"hanuman": {"clip": "Talk_1", "eyes": "sugriva"}}
+				},
+				{
+					"secs": 6.4,
+					"from": [-1.5, 1.65, 5.6],
+					"at": [-2.9, 1.6, 4.4],
+					"says": ["Hanuman", "You gave the order on the day when I asked you for it. You were tired, and you may not remember."],
+					"fov": 32,
+					"speaker": "hanuman",
+					"do": {"hanuman": {"clip": "Talk_2"}}
+				},
+				{
+					"secs": 4.0,
+					"from": [-1.9, 1.6, 3.6],
+					"at": [0, 1.6, 5.6],
+					"to": [-1.7, 1.6, 3.8],
+					"fov": 32,
+					"do": {"sugriva": {"clip": "Hear_2", "eyes": "hanuman"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [0.9, 1.7, 7.4],
+					"at": [-1.0, 1.4, 1.4],
+					"says": ["Sugriva", "Angada, take me up to the cave. I want to tell him myself."],
+					"fov": 44,
+					"speaker": "sugriva",
+					"do": {"sugriva": {"face": "angada", "turns": 4, "clip": "Talk_1", "eyes": "angada"}, "angada": {"clip": "Bow_Head"}}
+				}
+			],
+			"turn": 0.0,
+			"at": [0, 205],
+			"set": "kings_hall",
+			"clear": [[0, 211, 9]]
+		},
+		{
+			"type": "scene",
+			"id": "cloud",
+			"title": "The last cloud",
+			"kicker": "CHAPTER THREE",
+			"goal": "Follow the others up to the cave",
+			"area": [0, 205, 40],
+			"entry": [0, 199],
+			"after": "garland",
+			"main": true,
+			"cast": {
+				"angada": {"look": "runner", "at": [0, 0], "face": [4, 14], "holds": "mace", "clip": "Mace_Low"},
+				"sugriva": {"look": "king", "tint": "f2d2a4", "at": [3.0, 9.0], "face": [6, 30], "clip": "Walk"},
+				"lakshmana": {"look": "prince", "at": [1.8, 10.0], "face": [6, 30], "bow": true},
+				"cloud": {"look": "thing:last_cloud", "at": [7, 17, 30]},
+				"mace": {"look": "thing:mace", "at": [0.35, 0.06, 1.0], "hidden": true}
+			},
+			"shots": [
+				{
+					"secs": 5.2,
+					"from": [-3.0, 2.0, -5.6],
+					"at": [2.0, 2.6, 8.0],
+					"to": [-2.7, 1.9, -5.0],
+					"fov": 48,
+					"sky": ["evening", "clear", 0.1],
+					"do": {
+						"sugriva": {"go": [5.4, 0, 19.0], "over": 6.5, "steps": true, "clip": "Walk"},
+						"lakshmana": {"go": [4.0, 0, 20.0], "over": 6.5, "steps": true, "clip": "Walk"}
+					}
+				},
+				{
+					"secs": 4.4,
+					"from": [2.6, 1.3, 2.8],
+					"at": [0, 0.9, 0.2],
+					"to": [2.4, 1.2, 2.6],
+					"fov": 42,
+					"do": {"sugriva": {"show": false}, "lakshmana": {"show": false}, "angada": {"clip": "Kneel_Down"}},
+					"cues": [[1.8, "angada", {"armed": false}], [1.8, "mace", {"show": true}]]
+				},
+				{
+					"secs": 5.2,
+					"from": [1.2, 1.0, 2.2],
+					"at": [0, 1.05, 0],
+					"says": ["Angada", "I took it up there with me. That night. I didn't use it."],
+					"fov": 34,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Kneel", "eyes": [7, 17, 30]}}
+				},
+				{
+					"secs": 5.0,
+					"from": [-1.6, 0.8, -2.6],
+					"at": [3.4, 9.0, 15.0],
+					"says": ["Indra", "That is why I left it with you until today."],
+					"fov": 50,
+					"fx": [[0.3, "flash", [0, 0, 0], 0.12], [3.4, "sound:slam", -17.0, 0.4]]
+				},
+				{
+					"secs": 4.6,
+					"from": [-2.4, 1.0, -1.6],
+					"at": [1.6, 3.2, 6.0],
+					"fov": 52,
+					"do": {"angada": {"clip": "Kneel"}},
+					"fx": [[0.8, "strike", [0.35, 0.3, 1.0], 0.5], [0.8, "flash", [0, 0, 0], 0.2], [0.9, "sound:bolt", -10.0, 0.7]]
+				},
+				{
+					"secs": 3.4,
+					"from": [1.1, 1.0, 1.9],
+					"at": [0, 1.1, 0],
+					"says": ["Angada", "So it's over? The rain?"],
+					"fov": 34,
+					"speaker": "angada"
+				},
+				{
+					"secs": 6.4,
+					"from": [-1.2, 0.9, -2.2],
+					"at": [3.6, 9.4, 15.0],
+					"to": [-1.1, 0.9, -2.0],
+					"says": ["Indra", "It has rained for four months. He would have lost patience with both of us by now."],
+					"fov": 46,
+					"fx": [[0.3, "flash", [0, 0, 0], 0.1]]
+				},
+				{
+					"secs": 4.0,
+					"from": [0.95, 1.05, 1.5],
+					"at": [0, 1.15, 0],
+					"fov": 28,
+					"do": {"angada": {"clip": "Kneel", "eyes": null}},
+					"cues": [[2.0, "angada", {"eyes": [7, 17, 30]}]]
+				},
+				{
+					"secs": 4.6,
+					"from": [1.2, 1.0, 2.1],
+					"at": [0, 1.1, 0],
+					"says": ["Angada", "He'd have told us to get up and mend the roof."],
+					"fov": 34,
+					"speaker": "angada"
+				},
+				{
+					"secs": 3.8,
+					"from": [-1.6, 0.8, -2.6],
+					"at": [3.4, 9.0, 15.0],
+					"says": ["Indra", "Then go and mend it."],
+					"fov": 48,
+					"fx": [[0.3, "flash", [0, 0, 0], 0.08]]
+				},
+				{
+					"secs": 7.0,
+					"from": [-3.2, 1.5, -5.2],
+					"at": [3.6, 6.4, 14.0],
+					"to": [-3.4, 1.7, -5.8],
+					"fov": 52,
+					"do": {
+						"angada": {"clip": "Kneel_Up", "eyes": [7, 17, 30]},
+						"cloud": {"go": [34, 24, 60], "over": 9.0, "size": 0.5},
+						"mace": {"show": false}
+					},
+					"cues": [[0.6, "angada", {"armed": true}], [2.4, "angada", {"clip": "Mace_Low"}]],
+					"fx": [[4.6, "sound:slam", -20.0, 0.34]]
+				}
+			],
+			"turn": 180.0,
+			"at": [0, -40],
+			"clear": [[0, 211, 9]]
+		}
+	],
+	"lamps": [
+		{"id": "gate_lamp", "name": "The King's Garden", "at": [-4, -14], "wake": [-2, -13.6]},
+		{"id": "terrace", "name": "The Garden Stairs", "at": [6, 74], "wake": [8, 74.4]},
+		{"id": "belltower", "name": "The Roof of the Bells", "at": [-8, 164], "wake": [-6, 164.4]},
+		{"id": "yard", "name": "Under the North Wall", "at": [-10, 197.5], "wake": [-8, 197.9]}
+	],
+	"buildings": [
+		["carved_wall", -34, -20.0, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", -34, -4.4, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", -34, 11.2, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", -34, 26.799999999999997, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", -34, 42.4, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", -34, 58.0, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", 34, -20.0, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", 34, -4.4, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", 34, 11.2, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", 34, 26.799999999999997, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", 34, 42.4, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", 34, 58.0, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", -21.0, -28, 0, 1, {"long": 26.0, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", 21.0, -28, 0, 1, {"long": 26.0, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["tower_front", 0, -26.5, 0, 1, {"wide": 16, "door": 5, "floors": 3, "stone": "pale", "y": 0.6}],
+		["carved_wall", -19.0, 58, 0, 1, {"long": 30.0, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", 19.0, 58, 0, 1, {"long": 30.0, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", -17.6, 189.5, 1.5708, 1, {"long": 15.5, "high": 8.6, "stone": "granite", "y": 0.6}],
+		["carved_wall", -17.6, 205, 1.5708, 1, {"long": 15.5, "high": 8.6, "stone": "granite", "y": 0.6}],
+		["carved_wall", -17.6, 220.5, 1.5708, 1, {"long": 15.5, "high": 8.6, "stone": "granite", "y": 0.6}],
+		["carved_wall", -9.0, 228, 0, 1, {"long": 18.0, "high": 8.6, "stone": "granite", "y": 0.6}],
+		["carved_wall", 17.6, 189.5, 1.5708, 1, {"long": 15.5, "high": 8.6, "stone": "granite", "y": 0.6}],
+		["carved_wall", 17.6, 205, 1.5708, 1, {"long": 15.5, "high": 8.6, "stone": "granite", "y": 0.6}],
+		["carved_wall", 17.6, 220.5, 1.5708, 1, {"long": 15.5, "high": 8.6, "stone": "granite", "y": 0.6}],
+		["carved_wall", 9.0, 228, 0, 1, {"long": 18.0, "high": 8.6, "stone": "granite", "y": 0.6}],
+		["pillared_hall", 17, 6, 0, 1, {"bays": [2, 2], "high": 5.0, "stone": "pale", "y": 0.6, "open": true}],
+		["river_pavilion", -20, 13, 0, 1.25, {"stone": "pale", "y": 0.6}],
+		["pillared_hall", -13, 44, 0, 1, {"bays": [1, 1], "high": 3.6, "stone": "wood", "y": 0.6, "open": true}],
+		["town_house", 28, 34, -1.57, 1, {"seed": 3, "y": 0.6}],
+		["town_house", 28, 24, -1.57, 1, {"seed": 5, "y": 0.6}],
+		["pillared_hall", 0, 96, 0, 1, {"bays": [5, 4], "high": 5.0, "stone": "pale", "y": 0.6}],
+		["pillared_hall", 3, 119, 0, 1, {"bays": [4, 4], "high": 5.0, "stone": "pale", "y": 0.6}],
+		["pillared_hall", -13.5, 111, 0, 1, {"bays": [1, 3], "high": 5.0, "stone": "pale", "y": 0.6}],
+		["pillared_hall", 3, 145, 0, 1, {"bays": [1, 6], "high": 5.0, "stone": "pale", "y": 0.6}],
+		["palace_front", 27, 104, 1.5708, 1, {"y": 0.6}],
+		["palace_front", 27, 144, 1.5708, 1, {"y": 0.6}],
+		["river_pavilion", -9.5, 78, 0, 1, {"stone": "pale", "y": 7.489999999999999}],
+		["river_pavilion", 9.5, 78, 0, 1, {"stone": "pale", "y": 7.489999999999999}],
+		["statue", -11.5, 164, 0, 1, {"stone": "pale", "y": 7.489999999999999, "who": "vanara"}],
+		["statue", 11.5, 164, 0, 1, {"stone": "pale", "y": 7.489999999999999, "who": "vanara"}],
+		["carved_wall", -8.6, 181.2, 0, 1, {"long": 11.0, "high": 5.4, "stone": "pale", "y": 7.489999999999999}],
+		["carved_wall", 8.6, 181.2, 0, 1, {"long": 11.0, "high": 5.4, "stone": "pale", "y": 7.489999999999999}]
+	],
+	"palms": [[7.0, 45.4], [-13.7, 85.4], [-6.8, 20.0], [-8.0, 58.6], [13.3, 158.4], [-7.3, -8.1], [8.8, 17.9], [-3.6, 37.7]],
+	"trees": [
+		["k_mango", 8, 14, 9],
+		["k_peepal", 17.5, 18, 9.5],
+		["k_mango", 11, 34, 9],
+		["k_mango", 23, 29, 9],
+		["k_peepal", 14, 43, 9.5],
+		["k_mango", 24, 45, 8.5],
+		["k_mango", -13, 8, 9],
+		["k_peepal", -15, 22.5, 9.5],
+		["k_mango", -8, 29, 9],
+		["k_mango", -21, 29, 9],
+		["k_peepal", -28, 28, 9],
+		["k_mango", -22, 40, 9],
+		["k_mango", -5, 19, 9],
+		["k_mango", 3, 35, 8.5],
+		["k_mango", -4, 47, 7.5],
+		["k_mango", 5, 5, 9]
+	],
+	"animals": [
+		{"kind": "peacock", "at": [16.6, 182.9]},
+		{"kind": "peacock", "at": [13.6, 132.5]},
+		{"kind": "macaque", "at": [10.2, -4.9]},
+		{"kind": "macaque", "at": [16.7, 223.9]},
+		{"kind": "chital", "at": [14.7, 32.5]},
+		{"kind": "peacock", "at": [17.0, 123.1]},
+		{"kind": "peacock", "at": [-18.0, 157.7]},
+		{"kind": "macaque", "at": [-17.5, 83.0]},
+		{"kind": "kite", "at": [0, 0], "up": -1},
+		{"kind": "myna", "at": [0, 50], "up": -1},
+		{"kind": "kite", "at": [0, 170], "up": -1}
+	],
+	"camps": [],
+	"ponds": [[8, 27, 4.2, 1.3]],
+	"hides": [[8, 20, 2.0], [-18, 34, 2.0], [8, 41, 2.0]],
+	"places": [{"id": "start", "name": "The start", "what": "Somebody in the king's house is asking the maids in which cave Rama sleeps."}],
+	"gift": "indra",
+	"grown": {"indra": 3},
+	"land": {"middle": [0, 94], "half": [58, 154]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Kishkindha",
+				"kind": "city",
+				"at": [250, 190],
+				"r": 95,
+				"h": 54,
+				"note": "The cave city of the vanaras",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["tower_b", 16, -52, -0.7, 2.0],
+					["tower_a", -50, -10, -0.9, 2.2],
+					["hall", -40, -40, -0.8, 1.7],
+					["tower_c", 2, -22, -0.8, 2.0],
+					["stone_temple", 34, -30, -0.8, 1.9]
+				],
+				"map": [-0.52, -0.44]
+			},
+			{
+				"name": "Prasravana",
+				"kind": "hill",
+				"at": [330, 340],
+				"r": 170,
+				"h": 120,
+				"note": "The rain hill. Its caves are dry in the monsoon",
+				"map": [0.05, -0.6]
+			}
+		]
+	},
+	"land_look": {"paved": 0.6, "grass": 0.8},
+	"plants": [{"mix": "clear", "all": true}],
+	"props": [
+		["jar", 14.5, 5.0, 0, 1.0],
+		["jar", 19.5, 4.2, 40, 1.2],
+		["jar", -15.0, 45.2, 20, 0.9],
+		["jar", -11.4, 45.4, 70, 1.1],
+		["sack", 20.6, 6.2, 30, 0.8]
+	],
+	"pieces": [
+		{"kind": "gate", "id": "stairs", "at": [0, 58], "yaw": 180, "stay": -1, "tall": 7, "when": ["extra:guests"], "keeps": [0, 66]},
+		{"kind": "gate", "id": "bells", "at": [0, 181.2], "yaw": 180, "stay": -1, "tall": 5.2, "when": ["done:over_the_wall"], "keeps": [0, 188]}
+	],
+	"limits": [
+		{"at": [0, 57], "half": [36, 5], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
+		{"at": [0, 184], "half": [20, 9], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
+		{"at": [0, 213], "half": [20, 18], "off": ["climb"], "why": "The north wall is polished smooth, and wet"}
+	],
+	"views": [
+		{"look": "behind", "at": [3, 145], "half": [3.4, 12.5], "yaw": 0, "shows": 17, "tilt": 15, "climb": true},
+		{"look": "behind", "at": [-28.5, 37], "half": [4.0, 5.0], "yaw": 270, "shows": 22, "tilt": 12, "climb": true}
+	],
+	"extras": [
+		{
+			"do": "fort_ground",
+			"id": "ground",
+			"bank": 1.0,
+			"floors": [[-37, -52, 37, 230, 0.6, 4], [-15, 71, 15, 82, 7.489999999999999, 0.6], [-15, 161, 15, 181.8, 7.489999999999999, 0.6]],
+			"stairs": [[-3.4, 58.6, 3.4, 71.6, 0.6, 7.489999999999999, "z"], [-3.4, 181.8, 3.4, 195, 7.489999999999999, 0.6, "z"]],
+			"slabs": [[-14.5, 71.5, 14.5, 81.5], [-14.5, 161.5, 14.5, 180.8], [-16.6, 196, 16.6, 226.6]],
+			"fronts": [
+				[-15, 82, 15, 82, 0.0, 7.489999999999999],
+				[-15, 71, -3.6, 71, 0.0, 7.489999999999999],
+				[3.6, 71, 15, 71, 0.0, 7.489999999999999],
+				[-15, 161, 15, 161, 0.0, 7.489999999999999],
+				[-15, 181.8, -3.6, 181.8, 0.0, 7.489999999999999],
+				[3.6, 181.8, 15, 181.8, 0.0, 7.489999999999999],
+				[-15, 71, -15, 82, 0.0, 7.489999999999999],
+				[15, 71, 15, 82, 0.0, 7.489999999999999],
+				[-15, 161, -15, 181.8, 0.0, 7.489999999999999],
+				[15, 161, 15, 181.8, 0.0, 7.489999999999999],
+				[-3.6, 59, -3.6, 71, 0.0, 4.0],
+				[3.6, 59, 3.6, 71, 0.0, 4.0],
+				[-3.6, 182, -3.6, 194.5, 0.0, 4.0],
+				[3.6, 182, 3.6, 194.5, 0.0, 4.0]
+			],
+			"rails": [
+				[-14.5, 71.4, -14.5, 81.6, 7.489999999999999],
+				[14.5, 71.4, 14.5, 81.6, 7.489999999999999],
+				[-14.5, 161.4, -14.5, 180.4, 7.489999999999999],
+				[14.5, 161.4, 14.5, 180.4, 7.489999999999999]
+			]
+		},
+		{
+			"do": "lamp_cart",
+			"id": "clay",
+			"way": [[4.5, 38.6], [-9.0, 38.6]],
+			"stops": [13.5],
+			"start": 1.2,
+			"y": 0.6,
+			"at_stop": 0,
+			"says": "The potter's clay is dry and cracked. Everything else in this house is wet"
+		},
+		{
+			"do": "three_guests",
+			"id": "guests",
+			"spy": "potter",
+			"step": "riddle",
+			"proof": ["extra:clay"],
+			"after": ["said:nose"],
+			"opens": ["riddle"],
+			"hint": ["Chapala", "One of them has told you something that can't be true. I had the feeling on the roof, too."],
+			"clay": [["Angada", "Your clay's cracking. Everything else in this house is dripping.", 4.2], ["Potter", "Good clay does that, sir.", 2.8]],
+			"guests": [
+				{
+					"id": "cook",
+					"who": "hillman1",
+					"name": "Cook",
+					"at": [15.5, 3.4],
+					"face": 200,
+					"clip": "Idle",
+					"way": [[13, 9], [12, 17], [16, 25], [18, 33], [20, 40]],
+					"there": "Idle",
+					"shows": "The cook hangs half a cloak up to dry. The other half has been torn off",
+					"says": [
+						[
+							"Cook",
+							"I came over the north bridge with the singer. We shared my cloak. She sang the whole way, and I couldn't stop her.",
+							6.0
+						]
+					],
+					"named": [["Cook", "Me? I've stood at this stove from morning till night since the day I came. Ask anybody.", 5.0]]
+				},
+				{
+					"id": "singer",
+					"who": "maid1",
+					"name": "Singer",
+					"at": [-18.4, 11.0],
+					"face": 200,
+					"clip": "Idle",
+					"way": [[-16, 16], [-10, 22], [-15, 30], [-24, 34], [-29, 38]],
+					"there": "Idle",
+					"looks": [-60, 40],
+					"shows": "She has half a cloak round her shoulders, and looks at the broken north bridge",
+					"says": [
+						[
+							"Singer",
+							"It's true, I came with the cook. It was the last day before the river took the bridge away. I've still got half of his cloak.",
+							6.5
+						]
+					],
+					"named": [["Singer", "It's true, I came with the cook. I've still got half of his cloak.", 4.5]]
+				},
+				{
+					"id": "potter",
+					"who": "hillman2",
+					"name": "Potter",
+					"at": [-11.0, 41.6],
+					"face": 200,
+					"clip": "Idle",
+					"way": [[-8, 40], [-3, 34], [0, 42], [6, 48], [13, 51]],
+					"there": "Idle",
+					"looks": [40, 90],
+					"shows": "The potter stands in the rain and looks up at the hill where Rama's fire is burning",
+					"says": [["Potter", "I only came yesterday, sir. Over the north bridge, like everybody else.", 5.0]],
+					"named": [["Angada", "The north bridge has been gone for a month. How did you get here yesterday?", 4.6], ["Potter", "I flew.", 1.8]]
+				}
+			]
+		},
+		{
+			"do": "fort_water",
+			"id": "pool",
+			"at": [0, 0],
+			"opens": [],
+			"runs": [],
+			"basins": [{"id": "yard_pool", "at": [4.5, 218.5], "half": [4.2, 3.2], "y": 0.09999999999999998, "high": 0.42, "low": 0.42}]
+		},
+		{"do": "lamp_cart", "id": "yard_lamp", "way": [[-12.5, 204.5], [9.5, 204.5]], "stops": [], "start": 4.0, "y": 0.6},
+		{
+			"do": "roof_chase",
+			"id": "chase",
+			"who": "hillman2",
+			"from": ["extra:guests"],
+			"opens": ["roofs"],
+			"holds": {"15": ["done:over_the_wall"]},
+			"way": [
+				[0, 62],
+				[0, 73],
+				[-2, 80.6],
+				[-2, 88.6, 1],
+				[-8, 102],
+				[-13.5, 106.2, 1],
+				[-13.5, 116.6],
+				[-4.2, 121, 1],
+				[0, 126.6],
+				[3, 133.6, 1],
+				[3, 144],
+				[3, 156.8],
+				[3, 162.4, 1],
+				[2, 172],
+				[0, 176],
+				[6, 179],
+				[6, 181.2, 1],
+				[3, 192, 1],
+				[0, 200],
+				[-1, 221]
+			],
+			"cuts": [{"at": [2, 116, 8], "before": 7, "says": "You cut him off! In his fright he drops a jar of honey and herbs. It heals you"}]
+		},
+		{"do": "north_bridge", "id": "bridge", "at": [-50, 40], "yaw": 270},
+		{"do": "music_room", "id": "music", "at": [7.0, 100.2], "y": 7.489999999999999}
+	],
+	"mix": false,
+	"boss": {
+		"file": "vikarala",
+		"at": [0, 211],
+		"ring": 14.4,
+		"burnt": 0,
+		"wake": 16,
+		"lamp": "yard",
+		"goal": "Beat Vikarala in the dark",
+		"when": ["done:shuka"]
+	},
+	"ending": {"title": "THE LAST CLOUD", "text": "", "page": "The Last Cloud", "kicker": "A Stranger in the Palace", "says": ""},
+	"meadows": [[0, -18, 6], [0, 0, 7], [0, 26, 6], [0, 50, 5], [0, 77, 5], [0, 170, 9], [0, 211, 9]],
+	"story": "rw_stranger"
+}

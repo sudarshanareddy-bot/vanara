@@ -1,0 +1,142 @@
+"""A Stranger in the Palace (chapter 3): slice/levels/rw_stranger.json. Three guests watched from the crowns of the king's
+garden, a flight over the roofs, and Vikarala in the dark under the north wall.   python3 tools/levels/rework/stranger.py
+All lies along z: garden -26..56, stairs 58..72, roofs 72..181, the yard 196..227. The way through is near x = 0; the river is at -x."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import ch3_scenes as S
+from kit import Level, KISHKINDHA, PRASRAVANA
+
+Y = 0.6          # the ground of the palace
+R = Y + 6.89     # the roofs: a pillared hall of 5 m is that high
+W = 34           # half the garden
+YARD = (0, 211)  # the middle of the yard
+
+L = Level("rw_stranger", 13, 3, "A Stranger in the Palace", [(0, -18, 6), (0, 0, 7), (0, 26, 6), (0, 50, 5), (0, 77, 5), (0, 170, 9), YARD + (9,)],
+          realm="garden", sky=("night", "rain"), source="Side story", intro="Somebody in the king's house is asking the maids in which cave Rama sleeps.", goal="Find the spy")
+d = L.d
+d["scatter_hills"] = False
+d["gift"] = "indra"
+d["grown"] = {"indra": 3}
+d["land"] = {"middle": [0, 94], "half": [58, 154]}
+d["country"] = {"hills": 1, "places": [KISHKINDHA, PRASRAVANA]}
+d["land_look"] = {"paved": 0.6, "grass": 0.8}
+d["trail"] = [[0, -26, 0, 56, 2.6], [0, 6, 16, 6, 2.0], [0, 14, -20, 14, 1.8], [0, -52, 0, -26, 3.0], [0, 72, 0, 230, 12]]
+
+
+def wall(x, z, long, along=False, high=7.4, stone="pale", y=Y):
+    d["buildings"].append(["carved_wall", x, z, 1.5708 if along else 0, 1, {"long": long, "high": high, "stone": stone, "y": y}])
+
+
+def hall(x, z, bays, y=Y, **k):
+    d["buildings"].append(["pillared_hall", x, z, 0, 1, {"bays": bays, "high": 5.0, "stone": "pale", "y": y, **k}])
+
+
+# ------------------------------------------------ the walls round it all
+for s in (-1, 1):
+    for i in range(6):
+        wall(s * W, -20 + i * 15.6, 15.6, True)
+wall(-21.0, -28, 26.0); wall(21.0, -28, 26.0)
+d["buildings"].append(["tower_front", 0, -26.5, 0, 1, {"wide": 16, "door": 5, "floors": 3, "stone": "pale", "y": Y}])
+wall(-19.0, 58, 30.0); wall(19.0, 58, 30.0)
+for s in (-1, 1):
+    wall(s * 17.6, 189.5, 15.5, True, 8.6, "granite"); wall(s * 17.6, 205, 15.5, True, 8.6, "granite"); wall(s * 17.6, 220.5, 15.5, True, 8.6, "granite")
+    wall(s * 9.0, 228, 18.0, False, 8.6, "granite")
+
+# ------------------------------------------------ the garden: kitchen, music pavilion, pottery
+hall(17, 6, [2, 2], open=True)
+d["buildings"] += [["river_pavilion", -20, 13, 0, 1.25, {"stone": "pale", "y": Y}], ["pillared_hall", -13, 44, 0, 1, {"bays": [1, 1], "high": 3.6, "stone": "wood", "y": Y, "open": True}],
+                   ["town_house", 28, 34, -1.57, 1, {"seed": 3, "y": Y}], ["town_house", 28, 24, -1.57, 1, {"seed": 5, "y": Y}], ["palace_front", 0, 66, 0, 0.01, {"y": Y}]]
+d["buildings"].pop()
+d["ponds"] = [[8, 27, 4.2, 1.3]]
+PATHS = {"cook": [[13, 9], [12, 17], [16, 25], [18, 33], [20, 40]], "singer": [[-16, 16], [-10, 22], [-15, 30], [-24, 34], [-29, 38]], "potter": [[-8, 40], [-3, 34], [0, 42], [6, 48], [13, 51]]}
+trees = [("k_mango", 8, 14, 9), ("k_peepal", 17.5, 18, 9.5), ("k_mango", 11, 34, 9), ("k_mango", 23, 29, 9), ("k_peepal", 14, 43, 9.5), ("k_mango", 24, 45, 8.5),
+         ("k_mango", -13, 8, 9), ("k_peepal", -15, 22.5, 9.5), ("k_mango", -8, 29, 9), ("k_mango", -21, 29, 9), ("k_peepal", -28, 28, 9), ("k_mango", -22, 40, 9),
+         ("k_mango", -5, 19, 9), ("k_mango", 3, 35, 8.5), ("k_mango", -4, 47, 7.5), ("k_mango", 5, 5, 9)]
+d["trees"] = [list(t) for t in trees]
+d["plants"] = [{"mix": "clear", "all": True}]
+d["hides"] = [[8, 20, 2.0], [-18, 34, 2.0], [8, 41, 2.0]]
+d["props"] = [["jar", 14.5, 5.0, 0, 1.0], ["jar", 19.5, 4.2, 40, 1.2], ["jar", -15.0, 45.2, 20, 0.9], ["jar", -11.4, 45.4, 70, 1.1], ["sack", 20.6, 6.2, 30, 0.8]]
+
+# ------------------------------------------------ the way up and the roofs
+hall(0, 96, [5, 4])
+hall(3, 119, [4, 4])
+hall(-13.5, 111, [1, 3])
+hall(3, 145, [1, 6])
+d["buildings"] += [["palace_front", 27, 104, 1.5708, 1, {"y": Y}], ["palace_front", 27, 144, 1.5708, 1, {"y": Y}], ["river_pavilion", -9.5, 78, 0, 1, {"stone": "pale", "y": R}],
+                   ["river_pavilion", 9.5, 78, 0, 1, {"stone": "pale", "y": R}], ["statue", -11.5, 164, 0, 1, {"stone": "pale", "y": R, "who": "vanara"}], ["statue", 11.5, 164, 0, 1, {"stone": "pale", "y": R, "who": "vanara"}]]
+wall(-8.6, 181.2, 11.0, False, 5.4, "pale", R); wall(8.6, 181.2, 11.0, False, 5.4, "pale", R)
+
+# ------------------------------------------------ gates: the stairs, the bell yard
+d["pieces"] = [{"kind": "gate", "id": "stairs", "at": [0, 58], "yaw": 180, "stay": -1, "tall": 7, "when": ["extra:guests"], "keeps": [0, 66]},
+               {"kind": "gate", "id": "bells", "at": [0, 181.2], "yaw": 180, "stay": -1, "tall": 5.2, "when": ["done:over_the_wall"], "keeps": [0, 188]}]
+d["limits"] = [{"at": [0, 57], "half": [36, 5], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
+               {"at": [0, 184], "half": [20, 9], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
+               {"at": [YARD[0], YARD[1] + 2], "half": [20, 18], "off": ["climb"], "why": "The north wall is polished smooth, and wet"}]
+d["views"] = [{"look": "behind", "at": [3, 145], "half": [3.4, 12.5], "yaw": 0, "shows": 17, "tilt": 15, "climb": True},
+              {"look": "behind", "at": [-28.5, 37], "half": [4.0, 5.0], "yaw": 270, "shows": 22, "tilt": 12, "climb": True}]
+
+T1, T3 = (-15, 71, 15, 82), (-15, 161, 15, 181.8)
+d["extras"] = [
+    {"do": "fort_ground", "id": "ground", "bank": 1.0,
+     "floors": [[-W - 3, -52, W + 3, 230, Y, 4], [*T1, R, 0.6], [*T3, R, 0.6]],
+     "stairs": [[-3.4, 58.6, 3.4, 71.6, Y, R, "z"], [-3.4, 181.8, 3.4, 195, R, Y, "z"]],
+     "slabs": [[T1[0] + 0.5, T1[1] + 0.5, T1[2] - 0.5, T1[3] - 0.5], [T3[0] + 0.5, T3[1] + 0.5, T3[2] - 0.5, T3[3] - 1], [-16.6, 196, 16.6, 226.6]],
+     "fronts": [[a, z, b, z, Y - 0.6, R] for q in (T1, T3) for a, b, z in ((q[0], q[2], q[3] if q is T1 else q[1]), (q[0], -3.6, q[1] if q is T1 else q[3]), (3.6, q[2], q[1] if q is T1 else q[3]))]
+               + [[x, q[1], x, q[3], Y - 0.6, R] for q in (T1, T3) for x in (q[0], q[2])]
+               + [[s * 3.6, 59, s * 3.6, 71, Y - 0.6, Y + 3.4] for s in (-1, 1)] + [[s * 3.6, 182, s * 3.6, 194.5, Y - 0.6, Y + 3.4] for s in (-1, 1)],
+     "rails": [[T1[0] + 0.5, T1[1] + 0.4, T1[0] + 0.5, T1[3] - 0.4, R], [T1[2] - 0.5, T1[1] + 0.4, T1[2] - 0.5, T1[3] - 0.4, R], [T3[0] + 0.5, T3[1] + 0.4, T3[0] + 0.5, T3[3] - 1.4, R], [T3[2] - 0.5, T3[1] + 0.4, T3[2] - 0.5, T3[3] - 1.4, R]]},
+    {"do": "lamp_cart", "id": "clay", "way": [[4.5, 38.6], [-9.0, 38.6]], "stops": [13.5], "start": 1.2, "y": Y, "at_stop": 0,
+     "says": "The potter's clay is dry and cracked. Everything else in this house is wet"},
+    {"do": "three_guests", "id": "guests", "spy": "potter", "step": "riddle", "proof": ["extra:clay"], "after": ["said:nose"], "opens": ["riddle"], "hint": ["Chapala", "One of them has told you something that can't be true. I had the feeling on the roof, too."],
+     "clay": [["Angada", "Your clay's cracking. Everything else in this house is dripping.", 4.2], ["Potter", "Good clay does that, sir.", 2.8]],
+     "guests": [
+         {"id": "cook", "who": "hillman1", "name": "Cook", "at": [15.5, 3.4], "face": 200, "clip": "Idle", "way": PATHS["cook"], "there": "Idle", "shows": "The cook hangs half a cloak up to dry. The other half has been torn off",
+          "says": [["Cook", "I came over the north bridge with the singer. We shared my cloak. She sang the whole way, and I couldn't stop her.", 6.0]],
+          "named": [["Cook", "Me? I've stood at this stove from morning till night since the day I came. Ask anybody.", 5.0]]},
+         {"id": "singer", "who": "maid1", "name": "Singer", "at": [-18.4, 11.0], "face": 200, "clip": "Idle", "way": PATHS["singer"], "there": "Idle", "looks": [-60, 40], "shows": "She has half a cloak round her shoulders, and looks at the broken north bridge",
+          "says": [["Singer", "It's true, I came with the cook. It was the last day before the river took the bridge away. I've still got half of his cloak.", 6.5]],
+          "named": [["Singer", "It's true, I came with the cook. I've still got half of his cloak.", 4.5]]},
+         {"id": "potter", "who": "hillman2", "name": "Potter", "at": [-11.0, 41.6], "face": 200, "clip": "Idle", "way": PATHS["potter"], "there": "Idle", "looks": [40, 90], "shows": "The potter stands in the rain and looks up at the hill where Rama's fire is burning",
+          "says": [["Potter", "I only came yesterday, sir. Over the north bridge, like everybody else.", 5.0]],
+          "named": [["Angada", "The north bridge has been gone for a month. How did you get here yesterday?", 4.6], ["Potter", "I flew.", 1.8]]}]},
+    {"do": "fort_water", "id": "pool", "at": [0, 0], "opens": [], "runs": [], "basins": [{"id": "yard_pool", "at": [YARD[0] + 4.5, YARD[1] + 7.5], "half": [4.2, 3.2], "y": Y - 0.5, "high": 0.42, "low": 0.42}]},
+    {"do": "lamp_cart", "id": "yard_lamp", "way": [[-12.5, YARD[1] - 6.5], [9.5, YARD[1] - 6.5]], "stops": [], "start": 4.0, "y": Y},
+    {"do": "roof_chase", "id": "chase", "who": "hillman2", "from": ["extra:guests"], "opens": ["roofs"], "holds": {"15": ["done:over_the_wall"]},
+     "way": [[0, 62], [0, 73], [-2, 80.6], [-2, 88.6, 1], [-8, 102], [-13.5, 106.2, 1], [-13.5, 116.6], [-4.2, 121, 1], [0, 126.6], [3, 133.6, 1], [3, 144], [3, 156.8], [3, 162.4, 1], [2, 172], [0, 176], [6, 179], [6, 181.2, 1], [3, 192, 1], [0, 200], [-1, 221]],
+     "cuts": [{"at": [2, 116, 8], "before": 7, "says": "You cut him off! In his fright he drops a jar of honey and herbs. It heals you"}]},
+    {"do": "north_bridge", "id": "bridge", "at": [-50, 40], "yaw": 270},
+    {"do": "music_room", "id": "music", "at": [7.0, 100.2], "y": R},
+]
+for id, name, x, z in (("gate_lamp", "The King's Garden", -4, -14), ("terrace", "The Garden Stairs", 6, 74), ("belltower", "The Roof of the Bells", -8, 164), ("yard", "Under the North Wall", -10, 197.5)):
+    d["lamps"].append({"id": id, "name": name, "at": [x, z], "wake": [x + 2, z + 0.4]})
+
+# ------------------------------------------------ the steps
+L.talk("nose", "chapala", 0, [
+    ("chapala", "Keep walking, and don't look at the kitchen. Somebody in there has been asking the maids which cave Rama sleeps in."),
+    ("angada", "Who?"),
+    ("chapala", "That's the trouble. Three people have come to us since the rain began. A cook, a singer and a potter. One of them isn't one of us."),
+    ("angada", "How do you know?"),
+    ("chapala", "Go in there and take a deep breath. After four months of rain, everybody in this palace smells of wet fur."),
+    ("chapala", "One of those three smells of nothing at all. I just can't tell which one, with all that soup."),
+], title="Three guests", goal="Speak with Chapala", dz=5)
+L.step("solve", "riddle", "Three guests", 1, "Follow the three guests unseen, from the trees", area=[0, 26, 30], entry=[0, 2])
+L.step("solve", "roofs", "Over the roofs", 4, "Follow him over the roofs", area=[0, 190, 14], entry=[4, 75])
+L.step("fight", "over_the_wall", "They came over the wall", 5, "Drive them off the roof", main=False, after="riddle", late=True, area=[0, 171, 9], entry=[-6, 165],
+       guards=[{"kind": k, "at": p} for k, p in (("warrior", [-5, 173]), ("stalker", [6, 172]), ("shield", [0, 175]), ("archer", [10, 177]))])
+d["mix"] = False
+cast, shots = S.under_the_wall()
+L.scene("shuka", "Under the north wall", 6, cast, shots, goal="Stop the spy", area=[0, 206, 12], entry=[0, 199])
+d["tasks"][-1]["at"] = [0, 216]
+d["boss"] = {"file": "vikarala", "at": list(YARD), "ring": 14.4, "burnt": 0, "wake": 16, "lamp": "yard", "goal": "Beat Vikarala in the dark", "when": ["done:shuka"]}
+L.last = "shuka"
+for id, title, goal, scene, at, sky in (("asleep", "The king is asleep", "Go to the king", S.asleep(), [0, 205], None), ("gate", "At the gate", "Some weeks later", S.at_the_gate(), [0, -27], ("morning", "clear")),
+                                        ("garland", "The garland on the floor", "Go in with Lakshmana", S.garland(), [0, 205], None), ("cloud", "The last cloud", "Follow the others up to the cave", S.last_cloud(), [0, -40], ("evening", "clear"))):
+    cast, shots = scene[0], scene[1]
+    k = {"set": scene[2]} if len(scene) > 2 else {}
+    L.scene(id, title, 6, cast, shots, goal=goal, area=[0, 205, 40], entry=[0, 199], after="boss" if id == "asleep" else None, **k)
+    d["tasks"][-1]["at"] = at
+    d["tasks"][-1]["turn"] = 180.0 if id == "cloud" else 0.0
+L.ending("The Last Cloud", "")
+if __name__ == "__main__":
+    L.write()
