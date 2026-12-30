@@ -499,7 +499,10 @@ func _foes() -> void:
 		if not a.begins_with("foe="):
 			continue
 		for k in a.substr(4).split(","):
+			folder = "foe_" + k # each kind has his own folder, so that several can be filmed at once
+			DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
 			await _spot(Vector3(0, 0, 3.0))
+			n = 0
 			h.max_hp = 4000.0
 			h.hp = 4000.0
 			var far := k in ["archer", "spy"]

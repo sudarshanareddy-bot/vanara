@@ -29,6 +29,7 @@ var group := ""
 var _growl_t := 0.0
 var _goal_yaw := 0.0
 var _dissolve := 0.0
+var _dropped: Array[SliceLetGo] = [] ## what his hands have let go
 var _falls: SliceFall ## his body, once it only has its weight
 var aura: Node3D
 var sink := 0.0
@@ -491,6 +492,10 @@ func _give_way() -> void:
 		level.audio.play_at("slam", at, clampf(-16.0 + hard, -14.0, -5.0), 1.5)
 	fly = Vector3.ZERO
 	anim.speed_scale = 0.0
+	for side in arms: # and his hands open
+		var m := arms[side] as MeshInstance3D
+		if is_instance_valid(m) and m.is_visible_in_tree() and m.mesh:
+			_dropped.append(SliceLetGo.begin(m, level.world, push, self))
 
 
 ## The smoke ring is Vikata's own fight. The camps keep out of it.
@@ -559,6 +564,8 @@ func tick(dt: float) -> void:
 		tick_common(dt)
 		if _falls:
 			_falls.lower = sink * sink * 2.0
+			for l in _dropped:
+				l.lower = _falls.lower
 		else:
 			model.position.y = -sink * sink * 2.0
 		return
