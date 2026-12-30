@@ -32,6 +32,10 @@ func _ready() -> void:
 		await main._begin()
 		await load("res://slice/tests/drop_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=trunks" in only:
+		await main._begin()
+		load("res://slice/tests/trunk_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=crowns" in only:
 		await main._begin()
 		await load("res://slice/tests/crown_probe.gd").new().run(self, lv)

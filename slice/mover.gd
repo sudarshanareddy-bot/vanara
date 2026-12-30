@@ -1,6 +1,7 @@
 class_name SliceMover
 extends RefCounted
-## How Angada gets about: running, jumping, climbing anything, swimming.
+## How Angada gets about: running, jumping, climbing rock and masonry, leaping from tree to tree, swimming.
+## No tree is climbed: one jump brings him to its top (vault).
 ## Works in small fixed steps so a slow computer moves him the same way.
 
 const SPEED := 5.6
@@ -10,7 +11,7 @@ const DOUBLE := 10.0
 var leap := 1.0 ## blessings: his second jump, and how far a tail swing flings him
 var swing := 1.0
 const CLIMB := 3.6
-const LEAP_UP := 10.0 ## speed of a bound up a trunk
+const LEAP_UP := 10.0 ## speed of a bound up a wall
 const SWIM := 3.8
 const HOLD := 0.3 ## how far his middle stays off the bark
 const HIPS := 1.0 ## from his soles to his hips
@@ -534,9 +535,10 @@ func _air(h: float, stick: Vector3) -> void:
 		if out.length() > 0.45: # deep in the wood, let go from a swing: he slides out, and is not thrown
 			hit.p = to + out.normalized() * 0.12
 		to = Vector3(hit.p.x, to.y, hit.p.z)
-		if can_grab and hit.limb and hit.limb.perch and hit.limb.perch.gives() and stick.dot(-hit.n) > 0.25 and _clear_to(hit.limb.perch):
+		var seat: SliceWorld.Perch = hit.limb.perch if hit.limb else hit.box.seat if hit.box else null
+		if can_grab and not no_trees and not laden and seat and seat.gives() and stick.dot(-hit.n) > 0.25 and _clear_to(seat):
 			pos = to
-			vault(hit.limb.perch) # a leap at a trunk ends in its crown
+			vault(seat) # a leap at a trunk ends in its crown
 			return
 		if can_grab and hit.limb == null and (stick.dot(-hit.n) > 0.25 or vel.dot(-hit.n) > 2.5) and _take_hold(hit, stick, to):
 			return
@@ -605,7 +607,7 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 	else:
 		pos = Vector3(hit.p.x, pos.y, hit.p.z)
 	var b: SliceWorld.Box = hit.box
-	if b == null:
+	if b == null or b.seat:
 		return false
 	_box = b
 	_n = hit.n
@@ -626,7 +628,7 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 ## A tower's foot is too narrow to stand on, the wall goes on above it: he
 ## reaches over the moulding and takes hold of that wall.
 func _past_the_foot(wall: SliceWorld.Box, stick: Vector3) -> bool:
-	if wall.y1 - pos.y < 1.25 or wall.y0 - pos.y > 1.6:
+	if wall.seat or wall.y1 - pos.y < 1.25 or wall.y0 - pos.y > 1.6:
 		return false
 	var q := wall.local(pos).abs() - wall.h
 	if maxf(q.x, q.y) > HOLD + 0.6 or not _round_the_eave(wall):
@@ -786,7 +788,7 @@ func _stand() -> void:
 		perch = f.get("perch")
 
 
-## Pulls himself up onto a ledge or the end of a branch.
+## Pulls himself up onto a ledge.
 func _haul(to: Vector3) -> void:
 	_hoist = [pos, to]
 	_hoist_t = 0.0
@@ -1027,7 +1029,7 @@ func _drop_from_bough() -> void:
 	_no_grab = 0.35
 
 
-## Back up onto the branch he hangs from.
+## Back up into the tree he hangs from. One that is broken or burning takes nobody: he lets go.
 func climb_back() -> void:
 	if state != "hang" or _in < 1.0:
 		return
@@ -1036,15 +1038,7 @@ func climb_back() -> void:
 		pos = pos + up * HIPS - Vector3(0, HIPS, 0)
 		up = Vector3.UP
 		return vault(to)
-	var p: Vector3 = bough.p
-	var top := p + Vector3(0, bough.r, 0)
-	_n = -face
-	pos = pos + up * HIPS - Vector3(0, HIPS, 0)
-	up = Vector3.UP
-	bough = {}
-	aim_at = Vector3.INF
-	_held = Vector3.ZERO
-	_haul(top)
+	let_go()
 
 
 func leave_perch() -> void:

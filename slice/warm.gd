@@ -185,6 +185,7 @@ func _effects() -> void:
 		SliceFx.blood_tex(i)
 	var quad := QuadMesh.new()
 	_show(quad, SliceFx.ring_mat(Color.BLACK))
+	_show(quad, SliceCanopy.shape())
 	_show(quad, SliceStreak.paint())
 	_show(quad, SliceGoldArc.paint())
 	_show(SliceBlaze.shape(), SliceBlaze.paint())
