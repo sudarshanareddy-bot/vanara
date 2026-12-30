@@ -1,0 +1,818 @@
+{
+	"about": "Written by tools/levels/rework/waking_1.py; change it there.",
+	"format": 1,
+	"id": "rw_waking_1",
+	"name": "The Waking Giant",
+	"kicker": "CHAPTER TEN",
+	"intro": "Ravana has come out to fight in person. By evening he has nothing left in his hands.",
+	"number": 76,
+	"chapter": 10,
+	"source": "Valmiki's Ramayana, Yuddha Kanda 59 to 66",
+	"goal": "Bring the army to a halt",
+	"seed": 176,
+	"realm": "field",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 2.4],
+		[3.1, 0.4, 3.3, -1.1, 1.5],
+		[-0.6, -2.6, -2.3, -2.8, 1.7],
+		[-1.0, 3.5, 0.5, 4.6, 1.9],
+		[0, 0, 0, 34, 4.0],
+		[0, 34, 0, 58, 4.0],
+		[0, 58, 0, 58, 2.9],
+		[3.2, 57.4, 2.7, 55.2, 2.3],
+		[-0.6, 55.1, -1.9, 55.9, 1.5],
+		[-1.2, 61.9, 0.6, 62.5, 2.0],
+		[0, 58, 0, 84, 4.0],
+		[0, 84, 0, 114, 4.0],
+		[0, 114, 0, 114, 2.8],
+		[1.6, 120.0, 3.1, 119.6, 1.6],
+		[2.9, 110.1, 0.9, 109.0, 2.2],
+		[-3.4, 111.9, -3.9, 113.3, 1.5],
+		[0, 114, 0, 152, 4.0],
+		[0, 152, 0, 180, 4.0],
+		[0, 180, 0, 180, 2.6],
+		[4.4, 179.7, 4.4, 177.6, 2.1],
+		[-2.3, 175.8, -4.5, 176.1, 2.2],
+		[-3.2, 182.7, -2.4, 184.0, 1.5],
+		[0, 180, 0, 196, 4.0],
+		[0, 196, 0, 196, 3.0],
+		[-2.4, 194.0, -4.0, 194.5, 1.6],
+		[0.4, 199.7, 2.1, 200.2, 1.8],
+		[2.1, 192.9, 0.2, 192.4, 1.9]
+	],
+	"sky": {
+		"time": "evening",
+		"weather": "clouds",
+		"changes": [{"after": "home", "time": "first_light", "weather": "clouds"}, {"after": "s_hill", "time": "morning", "weather": "clouds"}]
+	},
+	"tasks": [
+		{
+			"type": "scene",
+			"id": "home",
+			"title": "Go Home and Rest",
+			"kicker": "CHAPTER TEN",
+			"goal": "Go to Rama",
+			"area": [0, 0, 8],
+			"entry": [0, 0],
+			"main": true,
+			"cast": {
+				"ravana": {"look": "ravana", "at": [0, 13], "face": [0, 0], "armed": false, "unarmed": true},
+				"rama": {"look": "prince", "tint": "9db2c8", "at": [0, 1.5], "face": [0, 13], "bow": true},
+				"lakshmana": {"look": "prince", "tint": "d8b070", "at": [-2.6, 0.0], "face": [0, 13], "bow": true},
+				"hanuman": {"look": "hanuman", "at": [2.9, 0.2], "face": [0, 13]},
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [-1.3, -3.0], "face": [0, 13]},
+				"angada": {"at": [0.9, -3.2], "face": [0, 13], "clip": "Idle"},
+				"wreck": {"look": "prop:chariot", "at": [3.6, 16.5], "face": [9, 20]}
+			},
+			"shots": [
+				{
+					"secs": 5.0,
+					"from": [-5.5, 1.3, 5.0],
+					"at": [0.6, 1.3, 13],
+					"to": [-4.6, 1.2, 6.0],
+					"fov": 42,
+					"fx": [[0.1, "dust", [0, 0.3, 14], 3.0], [0.1, "sound:wind"]],
+					"do": {"rama": {"pose": ["Bow_Draw", 0.9, 1.0]}, "ravana": {"clip": "Idle"}}
+				},
+				{
+					"secs": 4.0,
+					"from": [1.5, 1.6, 4.4],
+					"at": [0.0, 1.5, 1.5],
+					"to": [1.3, 1.6, 4.0],
+					"fov": 34,
+					"do": {"rama": {"pose": [], "clip": "Idle", "blend": 0.8, "eyes": "ravana"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [1.1, 1.7, 3.8],
+					"at": [0, 1.6, 1.5],
+					"says": ["Rama", "You have fought hard today, and you are tired."],
+					"fov": 32,
+					"speaker": "rama",
+					"do": {"rama": {"clip": "Talk_1", "eyes": "ravana"}}
+				},
+				{
+					"secs": 3.6,
+					"from": [-1.1, 1.8, 9.6],
+					"at": [0, 1.9, 13],
+					"to": [-0.9, 1.8, 10.0],
+					"fov": 34,
+					"do": {"ravana": {"clip": "Idle", "eyes": "rama"}, "rama": {"clip": "Idle"}}
+				},
+				{
+					"secs": 5.2,
+					"from": [0.7, 1.7, -1.2],
+					"at": [0, 1.6, 6],
+					"says": ["Rama", "Go home. Rest. Come back tomorrow with a new chariot."],
+					"fov": 36,
+					"speaker": "rama",
+					"do": {"rama": {"clip": "Talk_2"}}
+				},
+				{
+					"secs": 6.5,
+					"from": [-2.2, 1.5, -3.6],
+					"at": [0, 1.4, 14],
+					"to": [-1.8, 1.5, -3.2],
+					"fov": 36,
+					"do": {
+						"rama": {"clip": "Idle"},
+						"ravana": {"face": [0, 60], "turns": 1.2, "go": [0, 0, 22.5], "over": 6.4, "steps": true, "clip": "Walk"}
+					}
+				},
+				{
+					"secs": 4.6,
+					"from": [0.6, 1.5, -0.9],
+					"at": [-1.0, 1.45, -3.0],
+					"says": ["Nila", "He could have ended it! Why did he let him go?"],
+					"fov": 36,
+					"speaker": "nila",
+					"do": {
+						"nila": {"face": "angada", "clip": "Idle"},
+						"angada": {"face": "nila"},
+						"ravana": {"from": [0, 0, 26], "clip": "Walk", "go": [0, 0, 31], "over": 4.6, "steps": true, "soft": [0, 0]}
+					}
+				},
+				{
+					"secs": 5.0,
+					"from": [-1.6, 1.5, -1.0],
+					"at": [0.8, 1.45, -3.1],
+					"says": ["Angada", "He had nothing in his hands."],
+					"fov": 34,
+					"speaker": "angada",
+					"do": {
+						"angada": {"eyes": [0, 1.5, 30]},
+						"nila": {"eyes": "angada"},
+						"ravana": {"from": [0, 0, 33], "clip": "Walk", "go": [0, 0, 38], "over": 5.0, "steps": true, "soft": [0, 0]}
+					}
+				}
+			],
+			"turn": 0.0,
+			"at": [0, 0],
+			"clear": [[0, 0, 8]]
+		},
+		{
+			"type": "scene",
+			"id": "brother",
+			"title": "The Brother Who Sleeps",
+			"kicker": "CHAPTER TEN",
+			"goal": "Wait for the night",
+			"area": [0, 0, 200],
+			"entry": [0, 0],
+			"after": "home",
+			"main": true,
+			"cast": {
+				"kumbhakarna": {"at": [0, 5], "face": [0, -20], "clip": "Idle"},
+				"ravana": {"look": "ravana", "at": [0.8, -9.5], "face": [0, 5], "armed": false},
+				"f1": {"look": "lamp", "at": [-3.6, -7]},
+				"f2": {"look": "lamp", "at": [3.8, -6]}
+			},
+			"shots": [
+				{
+					"secs": 5.5,
+					"from": [2.8, 1.2, -15.0],
+					"at": [0, 6.5, 4],
+					"to": [2.4, 1.2, -14.0],
+					"says": ["Kumbhakarna", "You never wake me up if things are going well. What have you done?"],
+					"fov": 56,
+					"sky": ["night", "clear"],
+					"speaker": "kumbhakarna",
+					"do": {"kumbhakarna": {"clip": "Idle", "eyes": "ravana"}}
+				},
+				{
+					"secs": 3.2,
+					"from": [1.6, 1.9, -6.0],
+					"at": [0.8, 1.9, -9.5],
+					"says": ["Ravana", "I took a woman."],
+					"fov": 32,
+					"speaker": "ravana",
+					"do": {"ravana": {"clip": "Idle"}}
+				},
+				{
+					"secs": 3.2,
+					"from": [-2.6, 8.6, -5.6],
+					"at": [0, 11.0, 5],
+					"says": ["Kumbhakarna", "Whose wife?"],
+					"fov": 44,
+					"speaker": "kumbhakarna",
+					"do": {"kumbhakarna": {"eyes": "ravana"}}
+				},
+				{
+					"secs": 3.6,
+					"from": [2.0, 2.0, -6.4],
+					"at": [0.8, 1.85, -9.5],
+					"to": [1.8, 2.0, -6.8],
+					"fov": 30,
+					"do": {"ravana": {"eyes": [0, 0, -5], "bend": 0.12}}
+				},
+				{
+					"secs": 3.4,
+					"from": [-2.4, 8.4, -5.8],
+					"at": [0, 11.0, 5],
+					"says": ["Kumbhakarna", "What did Vibhishana say?"],
+					"fov": 42,
+					"speaker": "kumbhakarna"
+				},
+				{
+					"secs": 5.0,
+					"from": [-0.6, 1.9, -6.2],
+					"at": [0.8, 1.9, -9.5],
+					"says": ["Ravana", "That I should give her back. He's over there now, with them."],
+					"fov": 32,
+					"speaker": "ravana",
+					"do": {"ravana": {"bend": 0.0, "eyes": "kumbhakarna"}}
+				},
+				{
+					"secs": 6.4,
+					"from": [2.4, 8.6, -6.0],
+					"at": [0, 11.0, 5],
+					"to": [2.0, 8.8, -5.4],
+					"says": [
+						"Kumbhakarna",
+						"Then the smallest of us was the cleverest. You're wrong, brother. You were wrong on the first day, and on every day since then."
+					],
+					"fov": 42,
+					"speaker": "kumbhakarna"
+				},
+				{
+					"secs": 4.0,
+					"from": [1.7, 1.9, -6.2],
+					"at": [0.8, 1.9, -9.5],
+					"says": ["Ravana", "Did you get up to tell me that?"],
+					"fov": 32,
+					"speaker": "ravana"
+				},
+				{
+					"secs": 5.5,
+					"from": [1.6, 1.0, -14.0],
+					"at": [0, 6.0, 3],
+					"to": [1.4, 0.9, -14.6],
+					"till": [0, 8.0, 3],
+					"fov": 60,
+					"fx": [[1.4, "quake", [0, 0, 4], 0.7], [1.4, "dust", [0, 0.3, 3], 3.0]],
+					"do": {"kumbhakarna": {"go": [0, 0, 1.6], "over": 2.4, "clip": "Walk", "rate": 0.4}}
+				},
+				{
+					"secs": 4.0,
+					"from": [-2.0, 7.4, -9.0],
+					"at": [0, 10.8, 1.6],
+					"says": ["Kumbhakarna", "No. Where's my spear?"],
+					"fov": 44,
+					"speaker": "kumbhakarna",
+					"do": {"kumbhakarna": {"clip": "Idle"}}
+				}
+			],
+			"turn": 0.0,
+			"at": [0, 224],
+			"clear": [[0, 0, 8]]
+		},
+		{
+			"type": "scene",
+			"id": "truth",
+			"title": "The Truth This Time",
+			"kicker": "CHAPTER TEN",
+			"goal": "Look towards Lanka",
+			"area": [0, 0, 8],
+			"entry": [0, 0],
+			"after": "brother",
+			"main": true,
+			"cast": {
+				"kumbhakarna": {"at": [14, 236], "face": [0, 0], "clip": "Idle"},
+				"vibhishana": {"look": "prince", "tint": "6a86a0", "at": [-1.5, 1.0], "face": [0, 60]},
+				"angada": {"at": [0, 0], "face": [0, 60], "clip": "Idle"},
+				"nala": {"look": "runner", "tint": "c8b088", "at": [2.4, 26], "face": [0, -60], "clip": "Jog_Fwd"},
+				"r0": {"look": "runner", "tint": "ffffff", "at": [-5.0, 48], "face": [0, -60], "clip": "Jog_Fwd"},
+				"r1": {"look": "runner", "tint": "e0c8a8", "at": [-2.9, 55], "face": [0, -60], "clip": "Jog_Fwd"},
+				"r2": {"look": "runner", "tint": "c8c0b8", "at": [-0.7999999999999998, 50], "face": [0, -60], "clip": "Jog_Fwd"},
+				"r3": {"look": "runner", "tint": "ffffff", "at": [1.3000000000000007, 57], "face": [0, -60], "clip": "Jog_Fwd"},
+				"r4": {"look": "runner", "tint": "e0c8a8", "at": [3.4000000000000004, 52], "face": [0, -60], "clip": "Jog_Fwd"},
+				"r5": {"look": "runner", "tint": "c8c0b8", "at": [5.5, 59], "face": [0, -60], "clip": "Jog_Fwd"}
+			},
+			"shots": [
+				{
+					"secs": 6.5,
+					"from": [2.0, 1.6, 150],
+					"at": [13, 6.0, 236],
+					"to": [2.0, 1.6, 151],
+					"fov": 22,
+					"sky": ["first_light", "mist"],
+					"fx": [
+						[0.6, "quake", [14, 0, 200], 0.5],
+						[2.6, "quake", [14, 0, 200], 0.7],
+						[4.6, "quake", [14, 0, 200], 0.9],
+						[0.5, "sound:drone", -2.0, 0.6]
+					],
+					"do": {"kumbhakarna": {"from": [14, -9.5, 236], "go": [14, 0, 236], "over": 5.0}}
+				},
+				{
+					"secs": 5.6,
+					"from": [-0.2, 1.7, 3.4],
+					"at": [-1.4, 1.6, 1.0],
+					"says": ["Vibhishana", "Kumbhakarna. My brother. Tell them that it's a machine, made of wood. Then they won't be afraid."],
+					"fov": 34,
+					"speaker": "vibhishana",
+					"do": {"vibhishana": {"face": "angada", "clip": "Talk_1"}, "angada": {"face": "vibhishana"}}
+				},
+				{
+					"secs": 3.4,
+					"from": [-1.5, 1.6, 3.0],
+					"at": [0.1, 1.5, 0],
+					"to": [-1.3, 1.6, 2.7],
+					"fov": 32,
+					"do": {
+						"angada": {"face": [0, 60], "eyes": [0, 1, 40]},
+						"r0": {"from": [-4.0, 0, 46.0], "go": [-4.0, 0, 29.0], "over": 3.4, "ease": false, "rate": 1.4},
+						"r1": {"from": [-2.32, 0, 53.0], "go": [-2.32, 0, 36.0], "over": 3.4, "ease": false, "rate": 1.4},
+						"r2": {"from": [-0.6399999999999999, 0, 48.0], "go": [-1.9199999999999995, 0, 31.0], "over": 3.4, "ease": false, "rate": 1.4},
+						"r3": {"from": [1.0400000000000007, 0, 55.0], "go": [3.1200000000000014, 0, 38.0], "over": 3.4, "ease": false, "rate": 1.4},
+						"r4": {"from": [2.7200000000000006, 0, 50.0], "go": [2.7200000000000006, 0, 33.0], "over": 3.4, "ease": false, "rate": 1.4},
+						"r5": {"from": [4.4, 0, 57.0], "go": [4.4, 0, 40.0], "over": 3.4, "ease": false, "rate": 1.4}
+					}
+				},
+				{
+					"secs": 4.6,
+					"from": [-1.3, 1.5, 2.6],
+					"at": [0.1, 1.5, 0],
+					"says": ["Angada", "No. I won't tell anybody again that it isn't so bad."],
+					"fov": 32,
+					"speaker": "angada",
+					"do": {"angada": {"eyes": "vibhishana"}, "vibhishana": {"clip": "Idle"}}
+				},
+				{
+					"secs": 5.4,
+					"from": [2.6, 1.0, 5.2],
+					"at": [0, 1.6, 0],
+					"to": [2.2, 1.0, 4.6],
+					"says": ["Angada", "He's real! He's as big as he looks, and I'm afraid too! Stay where you are!"],
+					"fov": 44,
+					"speaker": "angada",
+					"do": {
+						"angada": {"face": [0, 60], "eyes": [0, 2, 20]},
+						"vibhishana": {"from": [-3.4, 0, -1.6]},
+						"r0": {"from": [-4.0, 0, 19.0], "go": [-4.0, 0, -8.0], "over": 5.4, "ease": false, "rate": 1.4},
+						"r1": {"from": [-2.32, 0, 26.0], "go": [-2.32, 0, -1.0], "over": 5.4, "ease": false, "rate": 1.4},
+						"r2": {"from": [-0.6399999999999999, 0, 21.0], "go": [-1.9199999999999995, 0, -6.0], "over": 5.4, "ease": false, "rate": 1.4},
+						"r3": {"from": [1.0400000000000007, 0, 28.0], "go": [3.1200000000000014, 0, 1.0], "over": 5.4, "ease": false, "rate": 1.4},
+						"r4": {"from": [2.7200000000000006, 0, 23.0], "go": [2.7200000000000006, 0, -4.0], "over": 5.4, "ease": false, "rate": 1.4},
+						"r5": {"from": [4.4, 0, 30.0], "go": [4.4, 0, 3.0], "over": 5.4, "ease": false, "rate": 1.4}
+					}
+				},
+				{
+					"secs": 3.0,
+					"from": [-3.2, 1.5, 3.4],
+					"at": [0.8, 1.2, 1.2],
+					"fov": 42,
+					"do": {
+						"nala": {"from": [1.5, 0, 9], "go": [0.85, 0, 0.5], "over": 2.2, "steps": true, "clip": "Jog_Fwd", "then": "Idle"},
+						"angada": {"eyes": "nala"}
+					},
+					"cues": [[2.0, "angada", {"face": "nala", "hands": {"R": "arm:nala"}}]]
+				},
+				{
+					"secs": 3.6,
+					"from": [-1.2, 1.6, 2.4],
+					"at": [0.7, 1.45, 0.5],
+					"says": ["Nala", "Let me go! Over the bridge! Home!"],
+					"fov": 34,
+					"speaker": "nala",
+					"do": {"nala": {"face": [0, -20], "clip": "Idle"}, "angada": {"face": "nala"}}
+				},
+				{
+					"secs": 5.4,
+					"from": [2.5, 1.6, 1.6],
+					"at": [0.1, 1.5, 0.1],
+					"says": ["Angada", "You built that bridge to bring Sita home. Do you want to run back over it without her?"],
+					"fov": 34,
+					"speaker": "angada",
+					"do": {"angada": {"hands": {}}, "nala": {"face": "angada"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [-2.6, 1.5, -2.4],
+					"at": [0.6, 1.4, 0.5],
+					"to": [-2.4, 1.5, -2.2],
+					"fov": 40,
+					"do": {"nala": {"face": [0, 60], "turns": 1.4, "bend": 0.12}, "angada": {"eyes": "nala"}}
+				}
+			],
+			"turn": 0.0,
+			"at": [0, 0],
+			"clear": [[0, 0, 8]]
+		},
+		{
+			"type": "solve",
+			"id": "s_notch",
+			"title": "Take Him by the Arm",
+			"kicker": "CHAPTER TEN",
+			"goal": "Stop them where the rocks stand close",
+			"area": [0, 34, 9],
+			"entry": [0, 24],
+			"after": "truth",
+			"main": true,
+			"done": {"title": "One stands", "lore": "And whoever runs into him stands too."},
+			"clear": [[0, 34, 5.0]]
+		},
+		{
+			"type": "solve",
+			"id": "s_gap",
+			"title": "From the Rock Outwards",
+			"kicker": "CHAPTER TEN",
+			"goal": "Close the line from rock to rock",
+			"area": [0, 85, 13],
+			"entry": [0, 74],
+			"after": "s_notch",
+			"main": true,
+			"done": {"title": "Four stand, and then forty", "lore": "Each one who turns round shames another into turning."},
+			"clear": [[0, 84, 5.0]]
+		},
+		{
+			"type": "fight",
+			"id": "hunted",
+			"title": "The Hunted",
+			"kicker": "CHAPTER TEN",
+			"goal": "Defend those who run",
+			"area": [0, 114, 11],
+			"entry": [0, 114],
+			"after": "s_gap",
+			"main": true,
+			"done": {"title": "They saw it", "lore": "It is hard to run past somebody who stands still."},
+			"guards": [
+				{"kind": "warrior", "at": [3.3, 119.7]},
+				{"kind": "scout", "at": [6.6, 114.0]},
+				{"kind": "archer", "at": [3.3, 108.3]},
+				{"kind": "warrior", "at": [-3.3, 108.3]},
+				{"kind": "scout", "at": [-6.6, 114.0]},
+				{"kind": "brute", "at": [-3.3, 119.7]}
+			],
+			"late": true,
+			"mix": false,
+			"clear": [[0, 114, 12]]
+		},
+		{
+			"type": "scene",
+			"id": "stays",
+			"title": "The One Who Stays",
+			"kicker": "CHAPTER TEN",
+			"goal": "Climb up to Laghu",
+			"area": [0, 150, 7],
+			"entry": [0, 152],
+			"after": "hunted",
+			"main": true,
+			"cast": {
+				"laghu": {"look": "runner", "at": [0, 2.35, 0], "face": [0, 20]},
+				"angada": {"at": [-5.6, -1.0], "face": "laghu", "clip": "Idle"},
+				"bear": {"look": "jambavan", "tint": "c8a080", "at": [2.5, 22], "face": [0, -20]},
+				"r0": {"look": "runner", "tint": "ffffff", "at": [6, 24], "face": [0, -40], "clip": "Jog_Fwd"},
+				"r1": {"look": "runner", "tint": "e0c8a8", "at": [-7, 26], "face": [0, -40], "clip": "Jog_Fwd"},
+				"r2": {"look": "runner", "tint": "c8c0b8", "at": [8, 28], "face": [0, -40], "clip": "Jog_Fwd"},
+				"r3": {"look": "runner", "tint": "ffffff", "at": [-9, 30], "face": [0, -40], "clip": "Jog_Fwd"},
+				"r4": {"look": "runner", "tint": "e0c8a8", "at": [10, 32], "face": [0, -40], "clip": "Jog_Fwd"},
+				"r5": {"look": "runner", "tint": "c8c0b8", "at": [-11, 34], "face": [0, -40], "clip": "Jog_Fwd"}
+			},
+			"shots": [
+				{
+					"secs": 5.0,
+					"from": [-6.5, 1.2, -5.0],
+					"at": [0, 2.8, 2],
+					"to": [-6.0, 1.2, -4.6],
+					"says": ["Angada", "Laghu! Why are you still up here?"],
+					"fov": 46,
+					"speaker": "angada",
+					"do": {
+						"angada": {"eyes": "laghu"},
+						"r0": {"go": [7, 0, -2], "over": 5.0, "ease": false, "rate": 1.4},
+						"r1": {"go": [-8, 0, 0], "over": 5.0, "ease": false, "rate": 1.4},
+						"r2": {"go": [9, 0, 2], "over": 5.0, "ease": false, "rate": 1.4},
+						"r3": {"go": [-10, 0, 4], "over": 5.0, "ease": false, "rate": 1.4},
+						"r4": {"go": [11, 0, 6], "over": 5.0, "ease": false, "rate": 1.4},
+						"r5": {"go": [-12, 0, 8], "over": 5.0, "ease": false, "rate": 1.4}
+					}
+				},
+				{
+					"secs": 4.8,
+					"from": [-1.8, 3.6, 2.8],
+					"at": [0, 3.35, 0],
+					"says": ["Laghu", "I can't run. So I thought I might as well stay."],
+					"fov": 34,
+					"speaker": "laghu",
+					"do": {"laghu": {"face": "angada"}}
+				},
+				{
+					"secs": 4.4,
+					"from": [-1.6, 3.8, -4.2],
+					"at": [2.0, 1.6, 9],
+					"fov": 44,
+					"do": {
+						"laghu": {"face": [2, 20]},
+						"bear": {"from": [2.6, 0, 17], "go": [2.2, 0, 7.4], "over": 3.8, "steps": true, "clip": "Walk", "then": "Idle"}
+					}
+				},
+				{
+					"secs": 4.6,
+					"from": [0.6, 1.9, 4.6],
+					"at": [2.2, 1.6, 7.4],
+					"says": ["Old Bear", "Well, now I can't go on running either."],
+					"fov": 36,
+					"speaker": "bear",
+					"do": {"bear": {"eyes": "laghu"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [-5.0, 2.0, 10.5],
+					"at": [0.6, 2.2, 1.5],
+					"to": [-4.6, 2.0, 10.0],
+					"fov": 44,
+					"do": {
+						"bear": {"from": [1.2, 0, 4.9], "face": [0, 30], "clip": "Idle"},
+						"laghu": {"face": [0, 30], "clip": "Wave"},
+						"angada": {"face": [0, 30]}
+					}
+				}
+			],
+			"turn": 0.0,
+			"at": [0, 152],
+			"clear": [[0, 152, 5.0]]
+		},
+		{
+			"type": "solve",
+			"id": "s_hill",
+			"title": "Laghu's Hill",
+			"kicker": "CHAPTER TEN",
+			"goal": "Close the line, from Laghu's hill to both sides",
+			"area": [0, 153, 21],
+			"entry": [0, 142],
+			"after": "stays",
+			"main": true,
+			"done": {"title": "The whole ridge stands", "lore": "From one side to the other they are looking at Laghu."},
+			"clear": [[0, 152, 5.0]]
+		},
+		{
+			"type": "line",
+			"id": "wall",
+			"title": "The Army Turns Round",
+			"kicker": "CHAPTER TEN",
+			"goal": "Drive the rakshasas back to the wall",
+			"area": [0, 180, 9],
+			"entry": [0, 180],
+			"after": "s_hill",
+			"main": true,
+			"done": {"title": "The ground shakes", "lore": "The army has gone silent. All of them are looking up."},
+			"from": [0, 166],
+			"to": [0, 200],
+			"wide": 16,
+			"kinds": ["warrior", "warrior", "archer", "scout", "brute"],
+			"most": 5,
+			"need": 12,
+			"begin": 0.35,
+			"cries": ["For Sita!", "Stand! Stand with Angada!", "Victory to Rama!"],
+			"clear": [
+				[0, 180, 10],
+				[0.0, 166.0, 4.5],
+				[0.0, 170.9, 4.5],
+				[0.0, 175.7, 4.5],
+				[0.0, 180.6, 4.5],
+				[0.0, 185.4, 4.5],
+				[0.0, 190.3, 4.5],
+				[0.0, 195.1, 4.5],
+				[0.0, 200.0, 4.5]
+			]
+		}
+	],
+	"lamps": [
+		{"id": "rear", "name": "The Rear of the Army", "at": [5, 1], "wake": [3.0, 1.2]},
+		{"id": "ridge", "name": "The Ridge", "at": [5, 58], "wake": [3.0, 58.2]},
+		{"id": "hill", "name": "Below Laghu's Hill", "at": [8, 121], "wake": [6.0, 121.2]}
+	],
+	"buildings": [
+		["pillared_hall", 0, 240, 0, 1.5, {"stone": "lanka", "bays": [5, 2], "open": true, "high": 7}],
+		["lanka_gate", 0, 214, 3.14, 1.0],
+		["lanka_wall", -13.6, 214, 3.14, 1.0],
+		["lanka_wall", 13.6, 214, 3.14, 1.0],
+		["lanka_wall", -23.4, 214, 3.14, 1.0],
+		["lanka_wall", 23.4, 214, 3.14, 1.0],
+		["lanka_wall", -33.2, 214, 3.14, 1.0],
+		["lanka_wall", 33.2, 214, 3.14, 1.0]
+	],
+	"hills": [[0, 152, 3.6, 2.4]],
+	"camps": [],
+	"places": [{"id": "start", "name": "The start", "what": "Ravana has come out to fight in person. By evening he has nothing left in his hands."}],
+	"mounts": [
+		{"at": [-21, -24], "wide": 14, "high": 18, "flat": 8.5, "step": 0, "to": [-21, 26]},
+		{"at": [21, -24], "wide": 14, "high": 14, "flat": 8.5, "step": 0, "to": [21, 26]},
+		{"at": [-21, 26], "wide": 14, "high": 17, "flat": 8.5, "step": 0, "to": [-17, 30]},
+		{"at": [21, 26], "wide": 14, "high": 13, "flat": 8.5, "step": 0, "to": [17, 30]},
+		{"at": [-17, 30], "wide": 14, "high": 16, "flat": 8.5, "step": 0, "to": [-17, 40]},
+		{"at": [17, 30], "wide": 14, "high": 18, "flat": 8.5, "step": 0, "to": [17, 40]},
+		{"at": [-17, 40], "wide": 14, "high": 15, "flat": 8.5, "step": 0, "to": [-26, 50]},
+		{"at": [17, 40], "wide": 14, "high": 17, "flat": 8.5, "step": 0, "to": [26, 50]},
+		{"at": [-26, 50], "wide": 14, "high": 14, "flat": 8.5, "step": 0, "to": [-27, 72]},
+		{"at": [26, 50], "wide": 14, "high": 16, "flat": 8.5, "step": 0, "to": [27, 72]},
+		{"at": [-27, 72], "wide": 14, "high": 13, "flat": 8.5, "step": 0, "to": [-26, 78]},
+		{"at": [27, 72], "wide": 14, "high": 15, "flat": 8.5, "step": 0, "to": [26, 78]},
+		{"at": [-26, 78], "wide": 14, "high": 18, "flat": 8.5, "step": 0, "to": [-26, 92]},
+		{"at": [26, 78], "wide": 14, "high": 14, "flat": 8.5, "step": 0, "to": [26, 92]},
+		{"at": [-26, 92], "wide": 14, "high": 17, "flat": 8.5, "step": 0, "to": [-32, 102]},
+		{"at": [26, 92], "wide": 14, "high": 13, "flat": 8.5, "step": 0, "to": [32, 102]},
+		{"at": [-32, 102], "wide": 14, "high": 16, "flat": 8.5, "step": 0, "to": [-33, 126]},
+		{"at": [32, 102], "wide": 14, "high": 18, "flat": 8.5, "step": 0, "to": [33, 126]},
+		{"at": [-33, 126], "wide": 14, "high": 15, "flat": 8.5, "step": 0, "to": [-34, 138]},
+		{"at": [33, 126], "wide": 14, "high": 17, "flat": 8.5, "step": 0, "to": [34, 138]},
+		{"at": [-34, 138], "wide": 14, "high": 14, "flat": 8.5, "step": 0, "to": [-34, 164]},
+		{"at": [34, 138], "wide": 14, "high": 16, "flat": 8.5, "step": 0, "to": [34, 164]},
+		{"at": [-34, 164], "wide": 14, "high": 13, "flat": 8.5, "step": 0, "to": [-38, 176]},
+		{"at": [34, 164], "wide": 14, "high": 15, "flat": 8.5, "step": 0, "to": [38, 176]},
+		{"at": [-38, 176], "wide": 14, "high": 18, "flat": 8.5, "step": 0, "to": [-38, 236]},
+		{"at": [38, 176], "wide": 14, "high": 14, "flat": 8.5, "step": 0, "to": [38, 236]}
+	],
+	"extras": [
+		{"do": "feast", "id": "supper", "at": [0, 222]},
+		{
+			"do": "hold_line",
+			"id": "notch",
+			"at": [0, 34],
+			"wide": 6.6,
+			"when": ["done:truth"],
+			"opens": ["s_notch"],
+			"pace": 4.0,
+			"n": 9,
+			"says": [
+				"He's as big as a mountain!",
+				"Over the bridge! Quick!",
+				"Nobody can fight that!",
+				"My children are at home!",
+				"Why are you standing there?",
+				"Run, son of Vali!"
+			],
+			"crowd": 9,
+			"hint": "He cannot hold alone"
+		},
+		{
+			"do": "hold_line",
+			"id": "gap",
+			"at": [0, 85],
+			"wide": 24.0,
+			"when": ["done:s_notch"],
+			"opens": ["s_gap"],
+			"pace": 4.6,
+			"n": 15,
+			"says": [
+				"He's as big as a mountain!",
+				"Over the bridge! Quick!",
+				"Nobody can fight that!",
+				"My children are at home!",
+				"Why are you standing there?",
+				"Run, son of Vali!"
+			],
+			"hint": "The stream has swept him away. Whoever stands needs the rock beside him, or a hand to hold"
+		},
+		{
+			"do": "hold_line",
+			"id": "hill",
+			"at": [0, 153],
+			"wide": 40.0,
+			"when": ["done:hunted"],
+			"opens": ["s_hill"],
+			"pace": 6.0,
+			"run": 10.0,
+			"n": 20,
+			"bears": 3,
+			"alone": 6.0,
+			"rocks": [[-3.4, 3.4, ["done:stays"]]],
+			"says": [
+				"He's as big as a mountain!",
+				"Over the bridge! Quick!",
+				"Nobody can fight that!",
+				"My children are at home!",
+				"Why are you standing there?",
+				"Run, son of Vali!"
+			],
+			"crowd": 18,
+			"hint": "Here nobody runs near the rocks. The line has to begin somewhere in the middle"
+		},
+		{
+			"do": "find",
+			"id": "jar",
+			"at": [-15.5, 120],
+			"what": "jar",
+			"yaw": 30,
+			"size": 2.2,
+			"tip": "Look",
+			"says": "Wine. Somebody emptied that before breakfast, and it wasn't the only one.",
+			"tells": "A jar as tall as a man"
+		}
+	],
+	"land": {"middle": [0, 102], "half": [48, 138]},
+	"looms": {"who": "kumbhakarna", "face": [0, 60], "at": [[["done:truth"], [16, 246]], [["done:stays"], [12, 240]], [["done:wall"], [8, 232]]]},
+	"litter": [
+		["arrows", 4, 12, 20],
+		["wreck", -9, 60, 75],
+		["banner", 8, 66, 40],
+		["shield", 6, 104, 10],
+		["arrows", -7, 108, 190],
+		["chariot", 13, 122, 300],
+		["black_banner", -11, 188, 20],
+		["arrows", 10, 176, 80],
+		["wheel", -6, 172, 0],
+		["arrows", -4.1, 4.6, 50],
+		["arrows", 4.6, 190.6, 356],
+		["chariot", -11.7, 182.9, 87],
+		["black_banner", -4.1, 38.0, 144],
+		["arrows", 9.3, -6.2, 38],
+		["wreck", -6.8, 81.6, 149],
+		["fire", 5.6, -12.8, 155],
+		["banner", -4.0, 159.1, 100],
+		["arrows", -2.7, 144.0, 43],
+		["arrows", -3.7, 178.4, 281],
+		["chariot", -2.8, -6.5, 172],
+		["black_banner", 15.2, 110.3, 36],
+		["arrows", -6.3, 195.1, 258],
+		["wreck", -5.4, 187.9, 303],
+		["fire", 4.3, 89.9, 319],
+		["banner", -3.2, 51.9, 238],
+		["arrows", 13.4, 185.8, 297],
+		["arrows", -3.5, 118.5, 240],
+		["chariot", 4.1, 36.8, 179],
+		["black_banner", 3.2, 158.2, 273],
+		["arrows", 1.6, 62.2, 254],
+		["wreck", 11.4, 196.5, 58],
+		["fire", 13.3, 179.3, 128],
+		["banner", -3.6, 89.8, 186],
+		["arrows", -0.3, 75.8, 230],
+		["arrows", 7.2, 153.2, 28],
+		["chariot", 3.7, 69.5, 7],
+		["black_banner", -6.4, 203.7, 313],
+		["arrows", 1.5, 50.9, 298],
+		["wreck", 8.6, 31.1, 273],
+		["fire", 8.7, 124.9, 133],
+		["banner", -6.0, -11.5, 46],
+		["arrows", 3.7, 26.1, 144],
+		["arrows", -6.8, 9.2, 9],
+		["chariot", 3.5, 80.3, 179],
+		["black_banner", -12.1, -3.8, 185],
+		["arrows", -5.2, 32.5, 309],
+		["wreck", -5.8, 151.5, 200],
+		["fire", -7.5, 144.1, 55],
+		["banner", -3.0, 211.3, 173]
+	],
+	"epilogue": {
+		"at": [0, 196],
+		"turn": 0.0,
+		"cast": {
+			"kumbhakarna": {"at": [0, 33], "face": [0, 0], "clip": "Walk"},
+			"angada": {"at": [0, 0], "face": [0, 14], "clip": "Idle"},
+			"nala": {"look": "runner", "tint": "c8b088", "at": [-2.2, -1.6], "face": [0, 14]},
+			"bear": {"look": "jambavan", "tint": "c8a080", "at": [2.4, -1.8], "face": [0, 14]}
+		},
+		"shots": [
+			{
+				"secs": 6.0,
+				"from": [-3.2, 0.9, -6.5],
+				"at": [0, 7.0, 24],
+				"to": [-2.8, 0.8, -6.0],
+				"fov": 62,
+				"fx": [[1.0, "quake", [0, 0, 24], 0.9], [3.6, "quake", [0, 0, 22], 1.2], [0.2, "sound:drone", -2.0, 0.5]],
+				"do": {"kumbhakarna": {"go": [0, 0, 28], "over": 6.0, "rate": 0.27}}
+			},
+			{
+				"secs": 5.0,
+				"from": [1.8, 1.4, 3.4],
+				"at": [0, 1.5, 0],
+				"to": [1.6, 1.4, 3.0],
+				"fov": 38,
+				"do": {"angada": {"eyes": [0, 10, 24]}, "nala": {"eyes": [0, 10, 24]}, "bear": {"eyes": [0, 10, 24]}},
+				"fx": [[1.2, "quake", [0, 0, 18], 1.2]]
+			}
+		]
+	},
+	"ending": {
+		"title": "THEY STOOD",
+		"text": "Nobody runs any more. Now he comes.",
+		"page": "They Stood",
+		"kicker": "The Waking Giant",
+		"says": "Nobody runs any more. Now he comes."
+	},
+	"meadows": [[0, 0, 8], [0, 58, 7], [0, 114, 11], [0, 180, 9], [0, 196, 9]],
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["lanka_tower", -22, -34, -0.8, 2.2],
+					["lanka_temple", 16, -52, -0.7, 2.0],
+					["palace_tower", -50, -10, -0.9, 2.0],
+					["palace_tower", -4, -20, -0.8, 1.7],
+					["lanka_gate", 36, -28, -0.8, 1.8],
+					["lanka_tower", -44, -44, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "rw_waking_1"
+}

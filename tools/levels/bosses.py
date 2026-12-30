@@ -115,6 +115,17 @@ boss("kumbhakarna", "Kumbhakarna", "He told Ravana that this war was wrong. He c
      scars=[["arm", 0.12, [-1, 0, -0.6]], ["back", 0.45, [0, 0, -1]], ["back", 0.75, [0.5, 0, -1]], ["head", 0.5, [0, 0, -1]]], tall=11.0, near=8.0, arm=8.5, grab=4.0, climb=0.8, skin=0.9,
      look={"body": "vikata", "right": "", "left": "", "tall": 11.0, "radius": 2.6, "tints": ["8a6a52"]}, scale=3.0, pillars=[], end="mercy", last="You have your father's heart, little one. I am weary. Let Rama come. Tell my brother... that I kept faith with him.",
      hint="From the ground no blow can wound him. When his hand strikes the earth, climb it")
+boss("kumbha", "Kumbhakarna", "He told Ravana that he was wrong. Then he asked for his spear.", 3600,
+     [stage(1.0, {"palm": 6, "trample": 3, "stomp": 2}, "palm", pause=(1.6, 2.4), binds=1),
+      stage(0.66, {"palm": 6, "trample": 3, "quake": 2, "rocks": 2}, "palm", pause=(1.5, 2.2), binds=2, says="He has seen the ropes now. One leg will not be enough"),
+      stage(0.33, {"palm": 6, "trample": 4, "quake": 3, "rocks": 3}, "palm", pause=(1.3, 2.0), binds="tower", says="He pulls the stones out like weeds. Only something greater will hold him")],
+     {"palm": {"kind": "palm", "near": 0, "far": 60, "wind": 1.6, "radius": 3.8, "dmg": 24, "rest": 5.5, "every": 5, "open": 1},
+      "trample": {"kind": "trample", "near": 0, "far": 60, "steps": 3, "radius": 3.2, "dmg": 15, "every": 9}, "stomp": {"kind": "stomp", "near": 0, "far": 7.0, "wind": 1.5, "radius": 5.2, "dmg": 20, "every": 9},
+      "quake": quake(1, 14, 1.3, every=11), "rocks": hurl("stone", 2, 15, 2.4, near=12.0, every=11)},
+     script="kumbha", speed=1.5, route="man", strikes=6, swat=16, kneels=14.0,
+     scars=[["arm", 0.12, [-1, 0, -0.6]], ["back", 0.6, [0.3, 0, -1]], ["head", 0.5, [0, 0, -1]]], tall=13.0, near=9.0, arm=8.5, grab=4.0, climb=1.0, skin=0.9,
+     look={"body": "vikata", "right": "", "left": "", "tall": 13.0, "radius": 2.6, "tints": ["8a6a52"]}, scale=3.0, pillars=[], end="mercy", last="Ah. That's enough, little one.",
+     hint="No blow from the ground can stop him. Bring him to his knees with ropes and stones", about="Yuddha Kanda 67. Ropes and stones are ours.")
 boss("narantaka", "Narantaka", "A lance of fire, a horse as swift as thought, and behind him a road of the dead.", 3300,
      [stage(1.0, {"lance": 7, "sweep": 3}, "lance", says="", guard={"share": 0.2, "by": ["fist", "heavy", "dive"], "times": 2, "secs": 7, "says": "He reels in the saddle! Strike!", "hint": "He sits high above you. Heavy blows and dives can reach him"}),
       stage(0.66, {"thrust": 6, "sweep": 4, "spear": 3}, "thrust", says="His horse has fallen. He rises, and comes for you on foot", guard={}),
@@ -202,7 +213,7 @@ boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a
       "last": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.2, "stuck": 2.4, "strokes": 3}},
      look={"body": "vikata", "right": "parashu", "left": "", "tall": 3.9, "tints": ["8a7a5c"]}, scale=1.1, script="feller", wall="dust", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
      last="The ground... it should have taken you...", about="Side story: captain of the woodcutters on Rishyamuka.")
-POLY = {"asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
+POLY = {"asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
 
