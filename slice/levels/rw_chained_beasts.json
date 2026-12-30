@@ -341,7 +341,7 @@
 		{
 			"look": "behind",
 			"at": [1.5, 73.2],
-			"half": [4.2, 13.35976110171358],
+			"half": [4.2, 7.3597611017135804],
 			"yaw": 77,
 			"line": false,
 			"cut": false,
@@ -354,7 +354,7 @@
 		{
 			"look": "behind",
 			"at": [1.5, 83.8],
-			"half": [4.2, 14.148402474374182],
+			"half": [4.2, 8.148402474374182],
 			"yaw": -82,
 			"line": false,
 			"cut": false,
@@ -367,7 +367,7 @@
 		{
 			"look": "behind",
 			"at": [23.5, 101.5],
-			"half": [4.2, 13.077379737113251],
+			"half": [4.2, 7.077379737113251],
 			"yaw": -6,
 			"line": false,
 			"cut": false,
@@ -380,7 +380,7 @@
 		{
 			"look": "behind",
 			"at": [-9.5, 127.2],
-			"half": [4.2, 17.009727172489605],
+			"half": [4.2, 11.009727172489605],
 			"yaw": -88,
 			"line": false,
 			"cut": false,
@@ -389,6 +389,32 @@
 			"follow": true,
 			"shows": 13,
 			"when": ["done:breath", "!done:mother"]
+		},
+		{
+			"look": "behind",
+			"at": [-36, 119],
+			"half": [11, 9],
+			"yaw": 159,
+			"line": false,
+			"cut": false,
+			"tilt": 7,
+			"high": 3.2,
+			"follow": true,
+			"shows": 21,
+			"when": ["done:mother", "!done:makara"]
+		},
+		{
+			"look": "behind",
+			"at": [-31, 97.5],
+			"half": [4.4, 11],
+			"yaw": 169,
+			"line": false,
+			"cut": false,
+			"tilt": 10,
+			"high": 2.4,
+			"follow": true,
+			"shows": 17,
+			"when": ["done:mother", "!done:makara"]
 		}
 	],
 	"extras": [

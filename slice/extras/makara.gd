@@ -330,6 +330,9 @@ func _hand(dt: float) -> void:
 	_great.scale = Vector3(1.6, lerpf(0.6, 3.1, k) * (1.0 - 0.92 * down), 1.7)
 	SliceGodFx.sea_level(_great, 1.0 if _st < 5.4 else -(_st - 5.4) * 0.5, minf(_st, 3.0) + 0.2)
 	lv.kick(0.10 * k * (1.0 - down))
+	if _st < 11.0:
+		var back := lv.hero.position + _dir() * 5.5 - _dir().cross(Vector3.UP) * 2.0
+		lv.frame_shot(Vector3(back.x, SliceCountry.WATER + 3.4, back.z), _neck() + Vector3(0, 5.5 - 2.5 * down, 0), 56.0, 1.0, 1.2)
 	_to = _home() + Vector3(0, lerpf(-2.4, -5.0, down), 0)
 	_gape = 0.15
 	if _st > 5.6 and chain == 2:

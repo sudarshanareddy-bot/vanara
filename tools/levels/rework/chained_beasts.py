@@ -30,7 +30,10 @@ L.extra("makara", "makara_x", (-26, 96), shore=[-34, 117.2], anchor=[-32.2, 103.
 
 for a, b, when in (((-13, 70), (16, 76.5), ["done:dark", "!done:first"]), ((17, 81.7), (-14, 86), ["done:dark", "!done:first"]), ((25, 87), (22, 116), ["done:first", "!done:horn"]), ((9, 126.6), (-28, 127.8), ["done:breath", "!done:mother"])):
     d = math.dist(a, b)
-    L.view("behind", ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), (4.2, d / 2 - 1.5), yaw=round(math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))), shows=13, tilt=12, high=1.8, when=when)
+    L.view("behind", ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), (4.2, d / 2 - 7.5), yaw=round(math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))), shows=13, tilt=12, high=1.8, when=when)
+
+L.view("behind", (-36, 119), (11, 9), yaw=159, shows=21, tilt=7, high=3.2, when=["done:mother", "!done:makara"])
+L.view("behind", (-31, 97.5), (4.4, 11), yaw=169, shows=17, tilt=10, high=2.4, when=["done:mother", "!done:makara"])
 
 # ------------------------------------------------ the end of the bridge at dawn
 L.lamp("beach", "The Beach", BEACH, -9, -5)

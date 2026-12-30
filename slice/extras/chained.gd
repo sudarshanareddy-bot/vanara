@@ -64,13 +64,14 @@ func begin() -> void:
 		r.collar = SliceSeaChain.collar(wide, 0.11)
 		beast.add_child(r.collar)
 		r.collar.position.z = zs[i]
+		r.collar.scale = Vector3(1, 1, 0.86) # his body is wider than high
 		add_child(r.chain)
 		SliceSeaChain.anchor(lv, r.anchor, i * 0.7 + 0.3)
 		rings.append(r)
 	if not rings.is_empty():
 		beast.sore(zs[0])
 	if d.part == "mother":
-		oc.heavies.append({"at": func(): return beast.position if on_her_turn() else Vector3(9999, 0, 0), "r": 3.0, "floor": true})
+		oc.heavies.append({"at": func(): return beast.to_global(Vector3(0, 0, 2.2)) if on_her_turn() else Vector3(9999, 0, 0), "r": 3.0, "floor": true})
 	if d.part == "calf":
 		_lay_slab()
 		oc.heavies.append({"at": func(): return _lift_at() if not loose_ else Vector3(9999, 0, 0), "r": 2.4, "floor": true})
@@ -179,6 +180,9 @@ func tick(dt: float) -> void:
 	if d.part == "horn":
 		return _keepers()
 	if beast.gone or beast.free:
+		if not beast.gone and d.part != "calf" and beast._age > 3.4 and beast._age < 8.6 and oc._ride.is_empty() and lv.demons.all(func(x): return not is_instance_valid(x) or x.dead or x.state in ["guard", "return", "dormant"]):
+			var to := (beast.position - lv.hero.position) * Vector3(1, 0, 1) # one look after it
+			lv.frame_shot(lv.hero.position - to.normalized() * 5.0 + to.normalized().cross(Vector3.UP) * 1.6 + Vector3(0, 3.0, 0), Vector3(beast.position.x, SliceCountry.WATER + 1.0, beast.position.z), 44.0, 1.0, 0.9)
 		return
 	var h := lv.hero
 	var by := h.position.distance_to(beast.to_global(Vector3(0, 0, 3.0)))
@@ -210,6 +214,11 @@ func _first(dt: float, by: float) -> void:
 
 
 func _calf(dt: float) -> void:
+	if loose_ and tilt > 0.0: # nothing holds the slab up any more
+		tilt = maxf(tilt - dt * 0.7, 0.0)
+		slab.rotation.x = -asin(tilt)
+		_slab_box.y1 = slab.position.y + 0.75
+		lv.world.moved(_slab_box)
 	if _goal != Vector3.INF: # the sea has it
 		beast.mood = "carried"
 		var to := _goal - beast.position

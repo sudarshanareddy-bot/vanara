@@ -31,15 +31,23 @@ func run(from: Node, level: SliceLevel) -> void:
 	await _pass(["dark"])
 	if leg <= 1:
 		await _first()
+		await _secs(1.0)
+		t._check(lv.missions.any(func(m): return m.id == "first" and m.done), "the step first is done")
 	await _pass(["first"])
 	if leg <= 2:
 		await _horn()
+		await _secs(1.0)
+		t._check(lv.missions.any(func(m): return m.id == "horn" and m.done), "the step horn is done")
 	await _pass(["horn", "breath"])
 	if leg <= 3:
 		await _temple()
+		await _secs(1.0)
+		t._check(lv.missions.any(func(m): return m.id == "mother" and m.done), "the step mother is done")
 	await _pass(["calf", "mother", "bank3"])
 	if leg in [1, 4]:
 		await _makara()
+		await _secs(1.0)
+		t._check(lv.missions.any(func(m): return m.id == "makara" and m.done), "the step makara is done")
 	t._done()
 
 
@@ -137,6 +145,10 @@ func _temple() -> void:
 	oc.pick = "shut"
 	oc.close(oc.road.dir)
 	await _secs(6.5)
+	for i in 60:
+		if oc._ride.is_empty():
+			break
+		await _secs(0.1)
 	t._check(c.on, "the closing sea carries the calf to its mother")
 	await _at(9.5, 126.6)
 	await cast(Vector3(-6, 0, 127.2), "road")
@@ -146,9 +158,11 @@ func _temple() -> void:
 			await _at(9.5, 126.6)
 			await cast(Vector3(-6, 0, 127.2), "road")
 			await _secs(1.8)
+		if h.position.x > -7.0: # he leaps over the fallen slab
+			h.mover.place(lv.ground([-9, 126.3]))
 		await _go(r.anchor.x + 1.0, r.anchor.z + 1.7)
 		await snap("mother", 0.3)
-		await cast(m.beast.position, "lift")
+		await cast(m.beast.to_global(Vector3(0, 0, 2.2)), "lift")
 		await _secs(2.2)
 		await snap("lifted")
 		print("  mother ring %s him %s dry %s" % [m._ring_at(r), h.position, oc._in_road(h.position)])
@@ -220,5 +234,13 @@ func _makara() -> void:
 		await snap("hand")
 	await _secs(6.0)
 	t._check(k.on and k.chain == 3, "the whole sea opens the last ring")
-	await _at(-30, 122)
+	await _at(-30, 119)
 	await snap("carries", 2.0)
+	await _at(-26, 74)
+	await _secs(1.0)
+	for z in range(76, 118, 2): # the bridge closes before his feet, over the Makara's back
+		await _go(-26, z)
+		if z == 90:
+			await snap("back")
+	await _secs(1.0)
+	t._check(lv.missions.any(func(m): return m.id == "cross" and m.done), "he walks across the closed bridge (%.1f)" % h.position.y)

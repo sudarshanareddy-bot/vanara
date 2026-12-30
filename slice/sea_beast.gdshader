@@ -31,7 +31,7 @@ void fragment() {
 	float fold = smoothstep(0.30, 0.46, abs(fract(UV.x * 34.0) - 0.5));
 	c *= mix(1.0, 0.55, stars * fold * smoothstep(0.75, 1.0, under) * smoothstep(-1.2, 0.2, at.z));
 	c *= 0.86 + 0.28 * hash(floor(vec2(UV.x * 60.0, at.z * 5.0)));
-	c = mix(c, vec3(0.23, 0.045, 0.035), 0.75 * smoothstep(0.34, 0.10, abs(at.z - sore) + 0.08 * sin(UV.x * 60.0)));
+	c = mix(c, vec3(0.13, 0.035, 0.03), 0.6 * smoothstep(0.34, 0.10, abs(at.z - sore) + 0.08 * sin(UV.x * 60.0)));
 	ALBEDO = c;
 	ROUGHNESS = 0.42;
 	SPECULAR = 0.45;
