@@ -62,7 +62,7 @@ static func stone(kind := "sandstone", lv: SliceLevel = null) -> ShaderMaterial:
 	m.set_shader_parameter("tint", Vector3(c.r, c.g, c.b))
 	m.set_shader_parameter("age", s.age * realm_moss)
 	m.set_shader_parameter("polish", s.get("polish", 0.0))
-	m.set_shader_parameter("alive", s.get("alive", 1.0))
+	m.set_shader_parameter("mossy", s.get("alive", 1.0))
 	_mats[key] = m
 	return m
 
