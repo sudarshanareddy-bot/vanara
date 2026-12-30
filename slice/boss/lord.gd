@@ -800,7 +800,7 @@ func _on_lanes(_dt: float, to: Vector3, dist: float) -> void:
 	for m in marks:
 		var yaw: float = m.get_meta("yaw")
 		var dir := Vector3(sin(yaw), 0, cos(yaw))
-		SliceDread.fire_lane(level, position, dir, 26.0, move.wide, SliceStreak.of_boss(plan))
+		SliceDread.lane(level, position, dir, 26.0, move.wide, SliceStreak.of_boss(plan), move_id, plan.name)
 		if to.dot(dir) > 0.0 and absf(to.dot(dir.cross(Vector3.UP))) < move.wide * 0.5 + 0.3 and dist < 26.0 and level.hero.position.y - position.y < 1.8:
 			_hit_hero(move.dmg, position)
 	level.kick(0.3)

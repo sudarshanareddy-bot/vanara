@@ -199,7 +199,7 @@ func answer() -> Dictionary:
 
 ## Where the sign shows itself: over his open hands, or on the ground before him.
 func _hands(id: String) -> Array:
-	return [0, 0.1, 1.2] if id in ["vishvakarma", "ocean"] else [0.3, 1.25, 1.35]
+	return [0, 0.1, 1.2] if id in ["vishvakarma", "ocean"] else [0.05, 1.05, 1.5]
 
 
 func _given() -> void:
