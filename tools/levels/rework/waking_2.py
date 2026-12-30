@@ -14,7 +14,7 @@ L.lamp("plain", "The Edge of the Plain", 2, 4, -3)
 # ------------------------------------------------ One breath
 sit = {"clip": "Sit"}
 L.scene("breath", "One Breath", 0, {
-    "rock": {"look": "thing:leaning_rock", "at": [0, -0.6]}, "sugriva": {"look": "king", "tint": "f2d2a4", "at": [-0.75, 0.3], "face": [-0.4, 9], "clip": "Sit"}, "angada": {"at": [0.75, 0.3], "face": [0.4, 9], "clip": "Sit"},
+    "rock": {"look": "thing:leaning_rock", "at": [0, -0.6]}, "sugriva": {"look": "king", "tint": "f2d2a4", "at": [-0.75, 0.3], "face": [-0.4, 9], "clip": "Sit"}, "angada": {"look": "runner", "at": [0.75, 0.3], "face": [0.4, 9], "clip": "Sit"},
     "coil": {"look": "prop:rope", "at": [0.0, 1.0]}, "coil2": {"look": "prop:rope", "at": [-1.9, 1.3]}}, [
     shot(4.6, [3.4, 1.4, 5.2], [0, 0.8, 0.2], [2.9, 1.3, 4.6], fov=40),
     shot(5.0, [-0.2, 1.1, 2.7], [-0.7, 0.95, 0.3], says=["Sugriva", "There's something you should know. In case he treads on me today."], fov=36, speaker="sugriva", do={"sugriva": {"clip": "Sit_Talk"}}),
@@ -42,7 +42,7 @@ nala: And if he treads on a stone?
 angada: Then I'll put it up again.
 """, goal="Speak with Nala", dx=-1.6, dz=1.2)
 # ------------------------------------------------ Kumbhakarna
-L.scene("mountain", "There's One Who Isn't Running", 2, {"kumbhakarna": {"at": [0, 40], "face": [0, 0], "clip": "Walk"}, "angada": {"at": [0, 6], "face": [0, 40], "clip": "Idle"}}, [
+L.scene("mountain", "There's One Who Isn't Running", 2, {"kumbhakarna": {"at": [0, 40], "face": [0, 0], "clip": "Walk"}, "angada": {"look": "runner", "at": [0, 6], "face": [0, 40], "clip": "Idle"}}, [
     shot(6.0, [-3.0, 0.5, 1.6], [0, 6.0, 30], [-2.6, 0.5, 2.0], fov=60, fx=[[0.9, "quake", [0, 0, 30], 0.8], [3.4, "quake", [0, 0, 26], 1.1], [5.6, "quake", [0, 0, 22], 1.3]], do={"kumbhakarna": {"go": [0, 0, 22], "over": 6.0, "ease": False, "rate": 0.4}}),
     shot(5.4, [-1.8, 1.4, 1.8], [0, 9.0, 20], says=["Kumbhakarna", "There's one who isn't running. Whose son are you, little one?"], fov=62, speaker="kumbhakarna", do={"kumbhakarna": {"from": [0, 0, 20], "clip": "Idle", "bend": 0.25, "eyes": "angada"}}),
     shot(3.0, [1.4, 1.7, 9.0], [0, 1.5, 6], says=["Angada", "Vali's."], fov=34, speaker="angada", do={"angada": {"eyes": [0, 10, 20]}}),
@@ -58,19 +58,19 @@ L.d["buildings"] += [["lanka_gate", 0, 136, 3.14, 1.0]] + [["lanka_wall", s * x,
 L.d["litter"] = [["arrows", 6, 14, 20], ["wheel", -6, 18, 75], ["banner", 9, 40, 40], ["shield", -8, 44, 10], ["arrows", -5, 60, 190], ["black_banner", 16, 62, 20]]
 # ------------------------------------------------ The shoulder
 L.epilogue(3, {
-    "kumbhakarna": {"at": [0, 12], "face": [0, 0], "clip": "Idle"}, "rama": {"look": "prince", "tint": "9db2c8", "at": [0, -8.0], "face": [0, 12], "bow": True}, "angada": {"at": [-3.4, -8.6], "face": [0, 12], "clip": "Idle"},
+    "kumbhakarna": {"at": [0, 12], "face": [0, 0], "clip": "Idle"}, "rama": {"look": "prince", "tint": "9db2c8", "at": [0, -8.0], "face": [0, 12], "bow": True}, "angada": {"look": "runner", "at": [-3.4, -8.6], "face": [0, 12], "clip": "Idle"},
     "vibhishana": {"look": "prince", "tint": "6a86a0", "at": [2.8, -9.6], "face": [0, 12]}, "arrow": {"look": "arrow", "at": [0, -30, 0], "hidden": True}}, [
-    shot(5.6, [-4.2, 0.9, -13.5], [0, 5.0, 10], [-3.6, 0.9, -12.6], fov=58, sky=["evening", "clouds"], do={"kumbhakarna": {"kneel": 1, "eyes": "rama"}, "rama": {"from": [0, 0, -13], "go": [0, 0, -8], "over": 4.6, "steps": True, "clip": "Walk"}}),
+    shot(5.6, [-1.7, 0.9, -14.5], [0, 5.0, 10], [-1.6, 0.9, -13.4], fov=58, sky=["evening", "clouds"], do={"kumbhakarna": {"kneel": 1, "eyes": "rama"}, "rama": {"from": [0, 0, -13], "go": [0, 0, -8], "over": 4.6, "steps": True, "clip": "Walk"}}),
     shot(5.0, [2.0, 3.4, -2.0], [0, 8.4, 11], says=["Kumbhakarna", "You're Rama. They say you sent my brother home to rest."], fov=50, speaker="kumbhakarna"),
     shot(2.8, [1.4, 1.7, -5.6], [0, 1.6, -8], says=["Rama", "Yes."], fov=32, speaker="rama", do={"rama": {"clip": "Idle", "eyes": [0, 9, 11]}}),
     shot(5.0, [-1.6, 5.2, 1.0], [0, 8.6, 11.6], says=["Kumbhakarna", "That was nobly done. But I'm not going home."], fov=46, speaker="kumbhakarna"),
     shot(3.2, [-1.2, 1.7, -5.8], [0, 1.6, -8], says=["Rama", "I know."], fov=32, speaker="rama"),
     shot(5.6, [1.3, 1.6, -7.0], [2.7, 1.55, -9.5], [1.4, 1.6, -7.2], fov=34, do={"rama": {"eyes": "vibhishana"}, "vibhishana": {"eyes": "rama"}}, cues=[[2.6, "vibhishana", {"clip": "Bow_Head", "eyes": [2.6, 0, -6]}]]),
     shot(4.6, [1.6, 1.4, -5.4], [0, 1.5, -7.8], [1.3, 1.4, -5.8], fov=36, do={"rama": {"pose": ["Bow_Draw", 0.3, 1.05], "eyes": [0, 9, 11]}, "arrow": {"show": True, "draw": "rama", "glow": [0.05, 0.6]}}),
-    shot(7.4, [-18.0, 1.4, -3.0], [0, 5.5, 13], [-19.0, 1.8, -2.0], till=[0, 2.4, 19], fov=56, do={"arrow": {"show": False}, "rama": {"pose": ["Bow_Draw", 1.1, 1.5]}, "kumbhakarna": {"kneel": 0, "clip": "Idle", "lies": 3.6, "wait": 1.4, "bend": 0.0}},
+    shot(7.4, [17.0, 1.6, 7.0], [0, 5.5, 13], [18.0, 2.0, 8.0], till=[0, 2.4, 19], fov=56, do={"arrow": {"show": False}, "rama": {"pose": ["Bow_Draw", 1.1, 1.5]}, "kumbhakarna": {"kneel": 0, "clip": "Idle", "lies": 3.6, "wait": 1.4, "bend": 0.0}},
          fx=[[0.05, "sound:bolt", 0.0, 0.5], [0.1, "sound:wind"], [5.0, "quake", [0, 0, 18], 1.8], [5.0, "dust", [-3, 0.3, 17], 5.0], [5.1, "dust", [3, 0.3, 20], 5.0], [5.2, "dust", [0, 0.3, 24], 5.0], [5.05, "sound:slam", 4.0, 0.4]]),
     shot(6.4, [-9.0, 1.8, 3.0], [0, 1.6, 13], [-10.0, 2.4, 2.0], fov=48, sky=["dusk", "clouds", 5.0], do={"kumbhakarna": {"lies": 0.01, "wait": -1.0}, "rama": {"pose": [], "clip": "Idle", "bend": 0.12}, "vibhishana": {"clip": "Walk", "from": [2.8, 0, 1.0], "go": [2.9, 0, 8.6], "over": 6.0, "steps": True, "face": [0, 14]}, "angada": {"bend": 0.12}}),
-    shot(7.0, [8.2, 1.4, 14.0], [3.4, 1.3, 17.2], [7.6, 1.5, 13.4], says=["Vibhishana", "When I was small, I used to sit up here. You can see the whole of Lanka."], fov=42, speaker="vibhishana", do={"vibhishana": {"from": [4.6, 0, 17.2], "face": [0, 18.4], "clip": "Idle", "bend": 0.15}, "rama": {"from": [-0.4, 0, 2.0], "face": [1, 12]}, "angada": {"from": [6.6, 0, 19.5], "face": [2, 18]}}),
+    shot(7.0, [7.6, 2.7, 11.2], [3.4, 1.5, 17.2], [7.0, 2.7, 10.8], says=["Vibhishana", "When I was small, I used to sit up here. You can see the whole of Lanka."], fov=42, speaker="vibhishana", do={"vibhishana": {"from": [4.6, 0, 17.2], "face": [0, 18.4], "clip": "Idle", "bend": 0.15}, "rama": {"from": [-0.4, 0, 2.0], "face": [1, 12]}, "angada": {"from": [6.6, 0, 19.5], "face": [2, 18]}}),
     shot(6.0, [12.0, 2.2, 8.0], [3.0, 1.6, 17.0], [13.5, 3.0, 6.0], fov=44, sky=["night", "clear", 6.0], do={"angada": {"clip": "Sit"}})])
 L.ending("The Shoulder", "Nobody cheers. Angada stays with him until it is dark.", quiet=False)
 L.done()

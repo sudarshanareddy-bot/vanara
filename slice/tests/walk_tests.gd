@@ -776,6 +776,10 @@ func scene(from: Node, level: SliceLevel) -> void:
 			files = Array(a.substr(5).split(","))
 	lv.events._people()
 	lv.stage = "won" # and nothing follows
+	for m in lv.missions: # nor does the next scene, which would begin by itself
+		if m is SliceSceneStep:
+			if not m.done:
+				m.d.after = "never"
 	for g in lv.demons:
 		if is_instance_valid(g):
 			g.queue_free()

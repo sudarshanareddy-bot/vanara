@@ -540,7 +540,7 @@ static func dress(into: Node3D, line: Dictionary, lv: Node3D, centre: Vector3, r
 			var a := r.randf() * TAU
 			var at := centre + Vector3(cos(a), 0, sin(a)) * ring_r * sqrt(r.randf_range(0.16, 0.86))
 			var n := Node3D.new()
-			n.position = Vector3(at.x, lv.height_at(at.x, at.z) + 0.02, at.z)
+			n.position = Vector3(at.x, lv.height_at(at.x, at.z) + (-0.28 if q[0] == "arrows" else 0.02), at.z) # arrows stick in the ground, on a slope too
 			var g: Vector2 = lv.world.grad(at.x, at.z)
 			n.quaternion = Quaternion(Vector3.UP, Vector3(-g.x, 1, -g.y).normalized())
 			n.add_child(_low(q[0], r))

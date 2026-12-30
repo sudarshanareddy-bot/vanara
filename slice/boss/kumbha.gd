@@ -11,6 +11,15 @@ var bound := {} ## leg -> true
 var _kneels := 0.0 ## seconds he stays down, counted while nobody climbs
 var _due := false
 var _king: SliceVanara
+var _word := -1 ## which line of TALK comes next; -1 not begun
+var _word_in := 0.0
+
+## On his shoulder, in the third climb: who speaks, what, seconds.
+const TALK := [
+	["Angada", "You told him he's wrong! Why are you doing it then?", 3.6],
+	["Kumbhakarna", "He's my brother.", 2.6],
+	["Angada", "So is Vibhishana!", 3.4],
+	["Kumbhakarna", "It's too late for me to think, little one. I'm only ever awake for a day.", 5.5]]
 
 
 func bound_by(leg: String, tower: bool) -> void:
@@ -64,6 +73,20 @@ func _every_frame(dt: float) -> void:
 			_up_again()
 	if _king and is_instance_valid(_king):
 		_carry_king()
+	_talk(dt)
+
+
+func _talk(dt: float) -> void:
+	if _word < 0:
+		if wants_tower() and rider and level.hero.mover.pos.y - position.y > tall() * 0.3:
+			_word = 0
+		return
+	_word_in -= dt
+	if _word < TALK.size() and _word_in <= 0.0 and not state in ["turn", "dead"]:
+		var l: Array = TALK[_word]
+		level.hud.say(l[0], l[1], l[2] - 0.2, self if l[0] == "Kumbhakarna" else null)
+		_word_in = l[2]
+		_word += 1
 
 
 func _up_again() -> void:
@@ -117,6 +140,7 @@ func _turn_stage() -> void:
 
 
 func _to_his_knees() -> void:
+	_word = TALK.size() # what is not said by now stays unsaid
 	_kneels = 0.0
 	if is_instance_valid(_king):
 		_king.queue_free()

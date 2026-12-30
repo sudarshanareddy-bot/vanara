@@ -235,7 +235,7 @@ func _new_gods() -> void:
 	var wave := SliceGlory.roller(lv, 1.0)
 	wave.reparent(self, false)
 	var lies := SliceGlory.wash(lv, lv.hero.position, Vector3.FORWARD, 2.0, 2.0) # draws nothing yet: no water has come
-	get_tree().create_timer(2.0).timeout.connect(lies.queue_free)
+	tree_exited.connect(lies.queue_free) # gone before the picture opens, or a sheet of foam lies under his feet
 
 
 ## One triangle that knows no more than where it lies in the picture.

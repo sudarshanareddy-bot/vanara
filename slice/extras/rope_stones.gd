@@ -44,6 +44,8 @@ func keeps_clear(x: float, z: float) -> bool:
 	for s in d.stones + d.companies + d.towers:
 		if Vector2(x - s[0], z - s[1]).length() < 5.0:
 			return true
+	if d.kind == "giant" and absf(x) < 13.0 and z > 60.0 and z < 134.0: # open sky behind him, when he kneels before Rama
+		return true
 	return d.kind == "wagon" and Geometry2D.get_closest_point_to_segment(Vector2(x, z), Vector2(d.from[0], d.from[1]), Vector2(d.to[0], d.to[1])).distance_to(Vector2(x, z)) < 5.0
 
 

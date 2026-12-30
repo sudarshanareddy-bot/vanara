@@ -44,7 +44,7 @@
 			"cast": {
 				"rock": {"look": "thing:leaning_rock", "at": [0, -0.6]},
 				"sugriva": {"look": "king", "tint": "f2d2a4", "at": [-0.75, 0.3], "face": [-0.4, 9], "clip": "Sit"},
-				"angada": {"at": [0.75, 0.3], "face": [0.4, 9], "clip": "Sit"},
+				"angada": {"look": "runner", "at": [0.75, 0.3], "face": [0.4, 9], "clip": "Sit"},
 				"coil": {"look": "prop:rope", "at": [0.0, 1.0]},
 				"coil2": {"look": "prop:rope", "at": [-1.9, 1.3]}
 			},
@@ -192,7 +192,10 @@
 			"entry": [0, 52],
 			"after": "t_ropes",
 			"main": true,
-			"cast": {"kumbhakarna": {"at": [0, 40], "face": [0, 0], "clip": "Walk"}, "angada": {"at": [0, 6], "face": [0, 40], "clip": "Idle"}},
+			"cast": {
+				"kumbhakarna": {"at": [0, 40], "face": [0, 0], "clip": "Walk"},
+				"angada": {"look": "runner", "at": [0, 6], "face": [0, 40], "clip": "Idle"}
+			},
 			"shots": [
 				{
 					"secs": 6.0,
@@ -343,16 +346,16 @@
 		"cast": {
 			"kumbhakarna": {"at": [0, 12], "face": [0, 0], "clip": "Idle"},
 			"rama": {"look": "prince", "tint": "9db2c8", "at": [0, -8.0], "face": [0, 12], "bow": true},
-			"angada": {"at": [-3.4, -8.6], "face": [0, 12], "clip": "Idle"},
+			"angada": {"look": "runner", "at": [-3.4, -8.6], "face": [0, 12], "clip": "Idle"},
 			"vibhishana": {"look": "prince", "tint": "6a86a0", "at": [2.8, -9.6], "face": [0, 12]},
 			"arrow": {"look": "arrow", "at": [0, -30, 0], "hidden": true}
 		},
 		"shots": [
 			{
 				"secs": 5.6,
-				"from": [-4.2, 0.9, -13.5],
+				"from": [-1.7, 0.9, -14.5],
 				"at": [0, 5.0, 10],
-				"to": [-3.6, 0.9, -12.6],
+				"to": [-1.6, 0.9, -13.4],
 				"fov": 58,
 				"sky": ["evening", "clouds"],
 				"do": {
@@ -405,9 +408,9 @@
 			},
 			{
 				"secs": 7.4,
-				"from": [-18.0, 1.4, -3.0],
+				"from": [17.0, 1.6, 7.0],
 				"at": [0, 5.5, 13],
-				"to": [-19.0, 1.8, -2.0],
+				"to": [18.0, 2.0, 8.0],
 				"till": [0, 2.4, 19],
 				"fov": 56,
 				"do": {
@@ -441,9 +444,9 @@
 			},
 			{
 				"secs": 7.0,
-				"from": [8.2, 1.4, 14.0],
-				"at": [3.4, 1.3, 17.2],
-				"to": [7.6, 1.5, 13.4],
+				"from": [7.6, 2.7, 11.2],
+				"at": [3.4, 1.5, 17.2],
+				"to": [7.0, 2.7, 10.8],
 				"says": ["Vibhishana", "When I was small, I used to sit up here. You can see the whole of Lanka."],
 				"fov": 42,
 				"speaker": "vibhishana",
