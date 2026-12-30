@@ -17,6 +17,7 @@ extends Node3D
 ##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
 ##                 blend: secs into the clip (a cut: 0)
 ##   asks         [button, words], in a shot: it waits until he presses that button ("Sit down")
+##   floor        height of one even floor for all (a dam, a bridge); without it everybody stands on the land under him
 ##   back         [x, z], for the whole scene: where he stands when it is over (it was played somewhere else)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
 ##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd)
@@ -56,6 +57,7 @@ var _cam: Array = []
 var _far := 0.0
 var _bolt: SliceWonderStay
 var _alone := OS.get_cmdline_user_args().has("watch") ## a test looks on: no one is there to press a button
+var _even := false ## "floor" was given: heights count from there, not from the land under each foot
 var room: Node3D ## the set, if it is not played on the land
 
 
@@ -66,6 +68,9 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	lv.played = self
 	lv.call_off()
 	_mid = lv.ground([d.at[0], d.at[1]])
+	if d.get("floor") != null: # one even floor for all, whatever the land does under it
+		_mid.y = float(d.floor)
+		_even = true
 	_turn = Basis(Vector3.UP, deg_to_rad(float(d.get("turn", 0.0))))
 	var h := lv.hero
 	_spot = h.position
@@ -475,7 +480,7 @@ func _where(p: Array) -> Vector3:
 
 ## On his feet: figures stand on the land, wherever that is.
 func _place(f: Node3D, at: Vector3) -> void:
-	if room:
+	if room or _even:
 		f.global_position = at
 		return
 	var up := at.y - _mid.y
@@ -777,12 +782,12 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			q = smoothstep(0.0, 1.0, q)
 		var to := _where(n.go)
 		var free: bool = n.go[0] is String or n.go[1] != 0
-		if not free and not room:
+		if not free and not room and not _even:
 			to.y = lv.world.floor_at(Vector3(to.x, _mid.y + 3.0, to.z), 0.0, false).y
 		var at: Vector3 = (n.start as Vector3).lerp(to, q)
 		if n.has("falls"): # it drops like a weight
 			at.y = lerpf(n.start.y, to.y, q * q)
-		if not free and not n.has("falls") and not room:
+		if not free and not n.has("falls") and not room and not _even:
 			at.y = lv.world.floor_at(Vector3(at.x, _mid.y + 3.0, at.z), 0.0, false).y
 		n.speed = Vector2(at.x - f.global_position.x, at.z - f.global_position.z).length() / maxf(dt, 0.001) if gone < secs else 0.0
 		if n.get("steps", false):

@@ -737,8 +737,7 @@
 				"angada": {"look": "runner", "at": [0.2, 0.0, 13.0], "face": [0.0, 0.0], "holds": "mace", "clip": "Charge_Held"},
 				"rama": {"look": "prince", "tint": "9db2c8", "at": [-0.3, 0.0, -1.75], "face": [0.5, 3.0], "clip": "Sit"},
 				"lakshmana": {"look": "prince", "at": [-0.1, 0.0, 5.4], "face": [0.2, 13.0], "bow": true},
-				"blankets": {"look": "thing:blankets", "at": [1.2, 0.0, -0.9], "hidden": true},
-				"arrow": {"look": "arrow", "hidden": true}
+				"blankets": {"look": "thing:blankets", "at": [1.2, 0.0, -0.9], "hidden": true}
 			},
 			"shots": [
 				{
@@ -767,11 +766,7 @@
 					"fov": 36,
 					"speaker": "lakshmana",
 					"says": ["Lakshmana", "That's near enough. Put it down."],
-					"do": {
-						"angada": {"from": [0.2, 0.0, 8.4], "face": "lakshmana", "clip": "Charge_Held"},
-						"lakshmana": {"face": "angada", "pose": ["Bow_Draw", 0.3, 0.75]},
-						"arrow": {"show": true, "draw": "lakshmana"}
-					}
+					"do": {"angada": {"from": [0.2, 0.0, 8.4], "face": "lakshmana", "clip": "Charge_Held"}, "lakshmana": {"face": "angada"}}
 				},
 				{
 					"secs": 4.2,
@@ -816,10 +811,8 @@
 							"soft": [0.35, 0.45],
 							"clip": "Walk",
 							"then": "Idle",
-							"face": [-12.7, 4.2],
-							"pose": []
-						},
-						"arrow": {"show": false}
+							"face": [-12.7, 4.2]
+						}
 					},
 					"cues": [
 						[

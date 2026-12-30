@@ -10,6 +10,7 @@ const THICK := 1.15
 var _wheel_at: Vector3
 var _ropes: Array = []
 var _sheet: MeshInstance3D
+var _river: Array = [] ## the water that stands above the dam and what runs on below it; only once the river is free
 
 
 func first() -> Dictionary:
@@ -17,7 +18,7 @@ func first() -> Dictionary:
 
 
 func keeps_clear(x: float, z: float) -> bool:
-	return x > float(d.from) - 4.0 and x < float(d.to) + 4.0 and absf(z - d.at[1]) < 5.0
+	return x > float(d.from) - 4.0 and x < float(d.to) + 4.0 and absf(z - d.at[1]) < 14.0
 
 
 func begin() -> void:
@@ -101,6 +102,14 @@ func _water_through(z: float, c: float) -> void:
 			var v := i * 2
 			ix.append_array([v - 2, v - 1, v, v - 1, v + 1, v])
 	_sheet = _mesh(SliceAim._mesh(vs, uv, ix), mat)
+	for r in [[z + 0.6, z + 150.0, c - 1.12], [z - 24.0, z - 0.6, c - 3.75]]:
+		var q := PlaneMesh.new()
+		q.size = Vector2(36.0, r[1] - r[0])
+		var m := SliceWater.mat("river.gdshader", "flood")
+		m.set_shader_parameter("silt", 1.0)
+		_river.append(_mesh(q, m, Vector3(37.0, r[2], (r[0] + r[1]) * 0.5)))
+		_river[-1].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_river[-1].visible = false
 
 
 func _mesh(m: Mesh, mat: Material, at := Vector3.ZERO) -> MeshInstance3D:
@@ -139,6 +148,8 @@ func _process(_dt: float) -> void:
 		for r in _ropes:
 			r.visible = false
 		return
+	for r in _river:
+		r.visible = true
 	var stone: Node3D = s.figs.stone
 	var hung := stone.global_position.y + 0.8 > float(d.crown) + 0.05
 	_ropes[0].visible = stone.visible

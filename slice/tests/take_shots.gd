@@ -50,6 +50,8 @@ func _one(w: PackedStringArray) -> void:
 	var g := lv.gifts as SlicePowers
 	match w[0]:
 		"at":
+			if is_instance_valid(lv.played): # a scene that began with the level
+				lv.played.stop()
 			var p := _xz(w[1])
 			lv.stand_at(lv.ground([p.x, p.y]))
 			lv.snap_camera()
@@ -114,6 +116,8 @@ func _one(w: PackedStringArray) -> void:
 			lv.stage = "won"
 			if what.get("at") == null:
 				what.at = [what.area[0], what.area[1]]
+			if is_instance_valid(lv.played): # a scene that began with the level
+				lv.played.stop()
 			var sc := SliceScene.new()
 			lv.add_child(sc)
 			sc.play(lv, what)

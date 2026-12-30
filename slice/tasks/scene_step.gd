@@ -7,7 +7,7 @@ var _scene: SliceScene
 
 
 func first() -> Dictionary:
-	return {"cast": {}, "shots": [], "at": null, "turn": 0.0, "gives": "", "to": 0, "back": []}
+	return {"cast": {}, "shots": [], "at": null, "turn": 0.0, "gives": "", "to": 0, "back": [], "floor": null}
 
 
 func tick(_dt: float) -> bool:

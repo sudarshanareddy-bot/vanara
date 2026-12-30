@@ -144,13 +144,13 @@ c = stage("ch3_cave", "Chapter 3, 'The cave': Rama's cave on Prasravana hill. +z
     "angada": (None, 0.2, 13.0, (0, 0), {"holds": "mace", "clip": "Charge_Held"}),
     "rama": (None, -0.3, -1.75, (0.5, 3.0), {"tint": "9db2c8", "clip": "Sit"}),
     "lakshmana": (None, -0.1, 5.4, "angada", {"bow": True}),
-    "blankets": ("thing:blankets", 1.2, -0.9, {"hidden": True}), "arrow": "arrow"})
+    "blankets": ("thing:blankets", 1.2, -0.9, {"hidden": True})})
 c.shot(5.0, raw([2.6, 2.1, 15.6], [0, 1.3, 2.0], to=[2.0, 1.9, 13.8]), None, {"angada": {"walk": (0.2, 8.4), "speed": 1.15, "then": "Charge_Held"}}, fov=42)
-c.shot(4.2, over("angada", "lakshmana", 1, back=1.0), ("lakshmana", "That's near enough. Put it down."), {"angada": {"at": (0.2, 8.4), "face": "lakshmana", "clip": "Charge_Held"}, "lakshmana": {"face": "angada", "pose": ["Bow_Draw", 0.3, 0.75]}, "arrow": {"show": True, "draw": "lakshmana"}}, fov=36)
+c.shot(4.2, over("angada", "lakshmana", 1, back=1.0), ("lakshmana", "That's near enough. Put it down."), {"angada": {"at": (0.2, 8.4), "face": "lakshmana", "clip": "Charge_Held"}, "lakshmana": {"face": "angada"}}, fov=36)
 c.shot(4.2, on("rama", 26, 2.0), ("rama", "Let him come in, Lakshmana."), {"rama": {"clip": "Sit_Talk", "eyes": "lakshmana"}}, fov=34)
 c.shot(3.8, over("angada", "lakshmana", -1, back=1.0), ("lakshmana", "Look at what he's got in his hand."), fov=34)
 c.shot(4.2, on("rama", -24, 1.8), ("rama", "I have seen it. Let him in."), {"rama": {"clip": "Sit_Hear", "eyes": "lakshmana"}}, fov=32)
-c.shot(6.6, raw([-2.6, 2.0, -4.2], [0.4, 1.4, 4.0], to=[-2.4, 1.9, -3.8]), None, {"lakshmana": {"walk": (-2.2, 5.2), "speed": 0.9, "pose": []}, "arrow": {"show": False}}, [(2.6, "angada", {"walk": (0.5, 2.6), "speed": 1.6, "then": "Charge_Held"}), (3.4, "lakshmana", {"face": (0.4, 2.0)})], fov=46)
+c.shot(6.6, raw([-2.6, 2.0, -4.2], [0.4, 1.4, 4.0], to=[-2.4, 1.9, -3.8]), None, {"lakshmana": {"walk": (-2.2, 5.2), "speed": 0.9}}, [(2.6, "angada", {"walk": (0.5, 2.6), "speed": 1.6, "then": "Charge_Held"}), (3.4, "lakshmana", {"face": (0.4, 2.0)})], fov=46)
 c.shot(3.6, over("rama", "angada", 1, back=1.2, high=0.35), ("angada", "You knew I was coming."), {"angada": {"at": (0.5, 2.6), "face": "rama", "clip": "Charge_Held", "eyes": "rama"}, "lakshmana": {"at": (-2.2, 5.2), "face": (0.4, 2.0), "clip": "Idle"}, "rama": {"clip": "Sit", "eyes": "angada"}}, fov=40)
 c.shot(6.4, on("rama", 28, 1.9), [(0, "rama", "I heard you on the path."), (2.3, "rama", "Come in out of the rain, Angada. Sit with me.")], {"rama": {"clip": "Sit_Talk", "eyes": "angada"}}, fov=34)
 c.shot(5.0, on("angada", 30, 2.1), ("angada", "I came here with a weapon in my hand, and you offer me a seat?"), fov=36)

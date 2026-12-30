@@ -8,7 +8,7 @@ const DIR := "res://slice/assets/env/water/"
 ## drinks: what a metre swallows of red, green, blue; body: its own colour when deep; milky: how soon the bottom is lost.
 const KINDS := {
 	"river": {"drinks": Vector3(0.70, 0.36, 0.46), "body": Vector3(0.008, 0.034, 0.026), "milky": 0.22},
-	"flood": {"drinks": Vector3(3.0, 4.0, 6.0), "body": Vector3(0.135, 0.075, 0.034), "milky": 3.0},
+	"flood": {"drinks": Vector3(3.0, 4.0, 6.0), "body": Vector3(0.088, 0.054, 0.026), "milky": 3.0},
 	"sea": {"drinks": Vector3(0.55, 0.115, 0.085), "body": Vector3(0.004, 0.060, 0.085), "milky": 0.12},
 	"pond": {"drinks": Vector3(1.10, 0.55, 0.85), "body": Vector3(0.012, 0.042, 0.022), "milky": 0.5},
 	"spring": {"drinks": Vector3(0.85, 0.27, 0.24), "body": Vector3(0.004, 0.030, 0.034), "milky": 0.15},

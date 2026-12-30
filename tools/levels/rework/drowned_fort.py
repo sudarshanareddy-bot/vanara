@@ -57,7 +57,7 @@ canopy(-14, 95, 2.0)
 d["limits"] = [{"at": [0, 66], "half": [26, 86], "off": ["climb", "trees"], "why": "The old stones are covered in wet slime"}]
 d["extras"] = [
     {"do": "fort_ground", "id": "ground", "bank": 1.0,
-     "floors": [[-54, -16, 50, 175, -2.7, 5], [-9, -42, 9, -15, 2.6, 6], [9, -42, 20, -17, 1.6, 4], [-X, -14, X, E + 4, Y], [2, 82, X, 100, UP, 0.5]],
+     "floors": [[-54, -16, 50, 175, -2.7, 5], [23, -44, 50, -14, -2.7, 4], [-9, -42, 9, -15, 2.6, 6], [9, -42, 20, -17, 1.6, 4], [-X, -14, X, E + 4, Y], [2, 82, X, 100, UP, 0.5]],
      
      "slabs": [[-X + 0.6, -13.6, X - 0.6, 81], [-X + 0.6, 81, 1.4, 101.6], [2.4, 82.4, X - 0.6, 99.6], [-X + 0.6, 102, X - 0.6, E + 3]],
      "fronts": [[-X, -14, -X, E + 4, -3.4, Y], [X, -14, X, E + 4, -3.4, Y], [2, 82, 2, 100, Y - 0.4, UP], [X, 82, X, 100, Y - 0.4, UP], [2, 100, X, 100, Y - 0.4, UP], [2, 82, X, 82, Y - 0.4, UP], [-X, -14, -4, -14, -3.4, Y], [4, -14, X, -14, -3.4, Y]],
@@ -131,9 +131,10 @@ L.last = last
 cast, shots = S.gate_falls()
 L.scene("gate_falls", "Grandfather", 7, cast, shots, goal="The iron gate", area=[6, 139, 12], entry=[6, 134])
 d["tasks"][-1]["at"] = [6, 139]
-cast, shots = S.dam(4.3)
+cast, shots = S.dam(0.0)
 L.scene("the_dam", "The dam", 7, cast, shots, goal="Go down to the old dam", area=[6, 139, 30], entry=[6, 134], back=[14, -27])
 d["tasks"][-1]["at"] = [24, -21]
+d["tasks"][-1]["floor"] = 1.6  # the top of the dam
 d["camps"] = [{"id": "poolside", "at": [0, 60], "guards": [{"kind": k, "at": p} for k, p in (("warrior", [-7, 60]), ("scout", [4, 65]), ("warrior", [7, 58]), ("warrior", [-3, 65]))]},
               {"id": "yard", "at": [0, 122], "guards": [{"kind": k, "at": p} for k, p in (("brute", [4, 124]), ("warrior", [-6, 124]), ("archer", [9, 118]))]}]
 L.ending("The Drowned Fort", "")
