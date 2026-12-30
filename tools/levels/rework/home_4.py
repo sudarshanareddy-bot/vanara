@@ -161,7 +161,7 @@ d = {"id": "rw_home_4", "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVE
                behind([0, 28], [10, 50], 0, 12, 8, 2.2),
                behind([-24.5, 50], [13.5, 13], 270, 12, 4, 1.9),
                behind([20.5, 50], [10, 12], 90, 13, 7, 2.2),
-               behind([-28.5, 25], [3.5, 11.8], 0, 11, 6, 2.0), behind([-28.5, 75], [3.5, 11.8], 0, 11, 6, 2.0)]  # along the water,
+               behind([-28.5, 25], [3.5, 11.8], 0, 11, 6, 2.0), behind([-28.5, 75], [3.5, 11.8], 0, 11, 6, 2.0)],  # the last two: along the water
      "extras": [{"do": "free_lamps", "id": "lamps", "at": [0, 0], "low": low, "when": ["done:sandals"], "all": ["done:street"], "day": ["done:river"], "bank": -36, "lit": 0.3, "more": more},
                 {"do": "city_ground", "id": "ground", "at": [0, 0], "flat": [[-30, -36, 56, 92, 0.0, 14], [-124, -30, -78, 112, 0.0, 10]],
                  "river_steps": [[-30, 14, 86, -1, -5.0], [-78, -2, 102, 1, -5.0]]},
