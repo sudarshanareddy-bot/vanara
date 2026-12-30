@@ -892,7 +892,7 @@ func ally_hit(by: SliceWard, amount: float, from: Vector3, power := 1.0, effect 
 
 ## Goes for one of the companions for a while instead of Angada.
 func hate(who: SliceWard, secs: float) -> void:
-	if dead or not melee() or kind == "brute" or unaware() or prey and _hate_t <= 0.0:
+	if dead or who.spared or not melee() or kind == "brute" or unaware() or prey and _hate_t <= 0.0:
 		return
 	prey = who
 	_hate_t = secs
