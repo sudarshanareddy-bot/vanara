@@ -407,8 +407,15 @@ func apply_quality(q: int) -> void:
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][q], true)
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
 	RenderingServer.environment_set_volumetric_fog_volume_size(64 if q < 2 else 96, 48 if q < 2 else 64)
+	# firelight: how many fires throw shadows, how soft, and whether the flame's wandering moves them
+	SliceWeather.casters = [1, 3, 5][q]
+	FlickerLight.sway = [0.0, 1.0, 1.0][q]
+	FlickerLight.soft = [0.0, 0.0, 0.22][q]
+	FlickerLight.cube = q >= 2
+	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
 	var vp := get_viewport()
 	if vp:
+		vp.positional_shadow_atlas_size = [2048, 4096, 4096][q]
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 1 else Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = [0.6, 1.0, 1.0][q]
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q < 1 else Viewport.SCREEN_SPACE_AA_DISABLED

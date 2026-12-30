@@ -220,6 +220,14 @@ they see less except where firelight falls on Angada. So give a night camp fires
 and dark ways round them. Numbers and colours: `slice/weather/skies.json`; a new
 hour or weather is one more entry there. A new shader that paints something
 outdoors should include `mood.gdshaderinc` and use `soaked(colour, weather.y)`.
+Night is dark (since 30 Dec): the moon only shows shapes and edges, and fires
+are the light. Every torch, lamp and camp fire made with `SliceFx.fire` or
+`FlickerLight` shines farther at night, and the nearest few to Angada throw
+soft, moving shadows (Low 1, Medium 3, High 5; weather.gd `casters`,
+level.gd `apply_quality`). So a night level NEEDS fires along its way and
+where it fights; a light made as a plain OmniLight3D takes no part in this.
+Film a fight by a fire: `-- --slice-fight scene=chain sky=night/clear fire`.
+
 Look at a place under any sky: `-- --slice-sky skies=night/clear,day/rain at=x,z`.
 
 Seasons: the prologue is in spring, before Vali's fall, so its rain is a mango
