@@ -132,7 +132,7 @@ func _split(mesh: Mesh, over: Material) -> Dictionary:
 		var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 		if vs.size() < 3:
 			continue
-		var leafy: bool = m is ShaderMaterial and m.shader and (m.shader.resource_path.contains("foliage") or m.shader.code.contains("ALPHA_SCISSOR"))
+		var leafy: bool = m is ShaderMaterial and m.shader and (m.shader.resource_path.contains("foliage") or m.shader.code.contains("ALPHA_SCISSOR") or m.has_meta("leafy"))
 		if vs.size() > 150000 or leafy: # one piece: a crown's leaves hang on twigs nobody drew
 			var all: Array = []
 			for i in range(0, vs.size(), maxi(vs.size() / 400, 1)):

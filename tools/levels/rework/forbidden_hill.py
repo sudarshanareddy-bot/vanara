@@ -1,12 +1,13 @@
 """The Forbidden Hill, chapter 1, made anew. Writes slice/levels/rw_forbidden_hill.json and its story.
 Plan: Story, page "The Forbidden Hill". Run: python3 tools/levels/rework/forbidden_hill.py"""
 from kit import *
-from forbidden_hill_peak import EPILOGUE
+from forbidden_hill_peak import EPILOGUE, THINGS, TREES
 
 # the way up: x, z, metres above the plain, half its width
 LOW = [[0, 0, 0.5, 6], [4, 16, 2, 8], [16, 36, 8, 11], [34, 62, 12, 15], [46, 82, 14, 5], [53, 92, 16, 6]]
 MID = [[71, 114, 20, 6], [84, 128, 22, 16], [83, 150, 27, 5.5], [68, 168, 36, 5.5], [54, 184, 44, 6], [46, 197, 46, 8]]
-TOP = [[46, 211, 66, 11], [46, 227, 66, 18], [40, 248, 68, 6], [32, 262, 72, 10]]
+TOP = [[46, 211, 66, 11], [46, 227, 66, 18], [40, 248, 68, 6], [34, 262, 72, 12]]
+RIDGE = [[34, 262, 72, 12], [18, 260.5, 72, 7], [-6, 260.5, 72, 7]]
 OFF = ["camp:boss"]
 
 
@@ -38,7 +39,7 @@ def q_run(q):
 
 
 d = {
-    "format": 1, "id": "rw_forbidden_hill", "name": "The Forbidden Hill", "kicker": "CHAPTER ONE", "chapter": 1, "number": 0,
+    "format": 1, "id": "rw_forbidden_hill", "name": "The Forbidden Hill", "kicker": "CHAPTER ONE", "chapter": 1, "number": 6,
     "intro": "Before dawn, at the foot of the one hill where King Vali cannot go.",
     "source": "Valmiki's Ramayana, Kishkindha Kanda 6, 11 and 12, and a side story", "goal": "Climb the hill",
     "seed": 106, "mix": False, "realm": "hills", "land_look": {"water": "none"}, "start": [0, -4],
@@ -51,16 +52,18 @@ d = {
         {"at": [46, 82], "to": [84, 132], "wide": 44, "high": 20, "flat": 14, "step": 7},
         {"at": [80, 152], "to": [50, 190], "wide": 60, "high": 40, "flat": 10, "step": 8},
         {"at": [44, 226], "to": [30, 262], "wide": 64, "high": 66, "flat": 22, "step": 9},
+        {"at": [-26, 264], "to": [-24, 250], "wide": 26, "high": 92, "flat": 4, "step": 9, "rough": 1.4},
         {"at": [95, 175], "to": [90, 215], "wide": 40, "high": 62, "flat": 6, "step": 9, "rough": 1.4},
         {"at": [60, 73.5], "to": [130, 25], "wide": 12, "high": 40, "flat": 6, "step": 0, "rough": 0.4},
         {"at": [34.5, 91.5], "to": [-52, 152], "wide": 12, "high": 40, "flat": 6, "step": 0, "rough": 0.4},
         {"at": [36, 124], "to": [88, 80], "wide": 15, "high": -20, "flat": 7, "step": 0},
     )],
-    "climbs": [{"way": LOW, "bank": 2.5}, {"way": MID, "bank": 2.5}, {"way": TOP, "bank": 2.5}],
+    "climbs": [{"way": LOW, "bank": 2.5}, {"way": MID, "bank": 2.5}, {"way": TOP, "bank": 2.5}, {"way": RIDGE, "bank": 2.5}],
     "trees": trees,
     "epilogue": EPILOGUE,
     "extras": [
-        {"do": "grove", "id": "sala", "trees": [["k_peepal", 16 + i * 4.6, 275, 11.0, 40 * i] for i in range(7)]},
+        {"do": "grove", "id": "sala", "trees": TREES},
+        {"do": "stage_things", "id": "peak_things", "things": THINGS},
         {"do": "stone_feet", "id": "curse", "until": OFF},
         {"do": "grove", "id": "camp_trees", "trees": fell, "axes": ["cutters"]},
         {"do": "pilgrim_steps", "id": "camp_steps", "way": [[39.5, 71.5], [46.5, 82.8], [53.5, 92.5]]},
