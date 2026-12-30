@@ -471,13 +471,13 @@ func standing() -> Array:
 func _partner() -> String:
 	for i in range(mini(at_line, talk.lines.size() - 1), -1, -1):
 		var who: String = talk.lines[i][0]
-		if who != "angada" and fig_of(who) != null:
+		if who != lv.hero.me.who and fig_of(who) != null:
 			return who
 	return talk.who
 
 
 func fig_of(who: String) -> Node3D:
-	if who == "angada":
+	if who == lv.hero.me.who:
 		return lv.hero
 	var c: Dictionary = _cast.get(who, {})
 	return c.fig if not c.is_empty() and is_instance_valid(c.fig) else null
@@ -507,7 +507,7 @@ func _next() -> void:
 	if l[0] == "?": # his own words, to be chosen
 		_pick = 0
 		_line_t = 0.0
-		box.choose(l[1].map(func(o): return o[0]), 0)
+		box.choose(l[1].map(func(o): return o[0]), 0, lv.hero.me.name)
 		return
 	_line_t = 0.0
 	box.show_line(read("people")[l[0]].name, l[1], at_line == talk.lines.size() - 1)
@@ -521,10 +521,31 @@ func _next() -> void:
 				other = lv.hero
 			f.eyes.at = _head(other)
 			var sits := _sits(who)
+			if f.manner != "" and not sits: # he speaks with his own hands, and listens in his own way
+				if who == l[0]:
+					_gesture(f, l[1])
+				elif randf() < 0.4 and not f.action.begins_with("Hear_"):
+					f.gesture("Hear")
+				f.play_clip("Idle", 0.35)
+				continue
 			f.play_clip(("Sitting_Talking" if sits else "Idle_Talking") if who == l[0] and String(l[1]).length() > 34 else ("Sitting_Idle" if sits else "Idle"), 0.35)
+	for who in _cast.keys() + [lv.hero.me.who]: # the mouth of whom has one that moves
+		var a := lv.hero as SliceActor if who == lv.hero.me.who else fig_of(who) as SliceActor
+		var face := SliceFace.of(a.skel) if a else null
+		if face and who == l[0]:
+			face.say(l[1])
+		elif face:
+			face.hush()
 	if _hero_eyes:
-		_hero_eyes.speaks = l[0] == "angada"
+		_hero_eyes.speaks = l[0] == lv.hero.me.who
 	_aim()
+
+
+## The movement that goes with these words: a question, a call, or one of his others.
+func _gesture(f: SliceVanara, words: String) -> void:
+	if words.length() < 14:
+		return
+	f.gesture("Talk", "Ask" if words.ends_with("?") else "Loud" if words.contains("!") else "")
 
 
 ## Heard to the end, or he had enough: either way it is said.
@@ -551,6 +572,8 @@ func _stop() -> void:
 		var f := fig_of(who) as SliceVanara
 		if f:
 			f.near(false)
+			if SliceFace.of(f.skel):
+				SliceFace.of(f.skel).hush()
 			f.eyes.speaks = false
 
 
@@ -587,9 +610,13 @@ func _talking(dt: float) -> void:
 		if _mark == Vector3.INF:
 			_next()
 		return
+	if _pick < 0 and _line_t < String(talk.lines[at_line][1]).length() * 0.045: # a long line takes more than one
+		var f := fig_of(talk.lines[at_line][0]) as SliceVanara
+		if f and f.manner != "" and f.action == "" and not _sits(talk.lines[at_line][0]):
+			_gesture(f, talk.lines[at_line][1])
 	if _hero_eyes:
-		var who: String = talk.lines[at_line][0] if _pick < 0 else "angada"
-		var other := fig_of(who if who != "angada" else _partner())
+		var who: String = talk.lines[at_line][0] if _pick < 0 else String(lv.hero.me.who)
+		var other := fig_of(who if who != lv.hero.me.who else _partner())
 		_hero_eyes.at = _head(other if other else h)
 	_aim()
 	if _pick >= 0:
@@ -597,13 +624,13 @@ func _talking(dt: float) -> void:
 		var y := Input.get_axis("s_up", "s_down")
 		if absf(y) > 0.5 and not _moved:
 			_pick = posmod(_pick + (1 if y > 0.0 else -1), opts.size())
-			box.choose(opts.map(func(o): return o[0]), _pick)
+			box.choose(opts.map(func(o): return o[0]), _pick, lv.hero.me.name)
 			lv.audio.play("click", -16.0)
 		_moved = absf(y) > 0.5
 		if _line_t > 0.25 and (Input.is_action_just_pressed("s_interact") or Input.is_action_just_pressed("s_jump") or Input.is_action_just_pressed("ui_accept")):
 			var o: Array = opts[_pick]
 			talk = talk.duplicate(true)
-			var more: Array = [["angada", o[0]]]
+			var more: Array = [[lv.hero.me.who, o[0]]]
 			for k in range(1, o.size(), 2):
 				more.append([o[k], o[k + 1]])
 			talk.lines = talk.lines.slice(0, at_line) + more + talk.lines.slice(at_line + 1)

@@ -28,11 +28,11 @@ func button() -> String:
 
 
 func pressed() -> bool:
-	return Input.is_action_just_pressed(button()) and not hud.level.gifts.aiming()
+	return hud.level.hero.me.fights and Input.is_action_just_pressed(button()) and not hud.level.gifts.aiming()
 
 
 func items() -> Array:
-	return SliceMoves.ORDER
+	return hud.level.hero.weapons()
 
 
 func held() -> String:
