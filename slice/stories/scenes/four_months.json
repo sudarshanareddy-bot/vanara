@@ -24,7 +24,7 @@
 			"cues": [[4.6, "says", "Rama", "We will find a cave on the hill."]]},
 		{"secs": 5.6, "from": [-0.1, 1.55, 3.9], "to": [-0.2, 1.55, 3.7], "at": [-0.05, 1.25, 0.1], "fov": 40,
 			"do": {"rama": {"clip": "Idle", "blend": 0}, "sugriva": {"clip": "Namaste", "blend": 0.4}},
-			"cues": [[2.7, "sugriva", {"face": [9, 0, -4], "go": [7.5, 0, -3.2], "over": 5.2, "steps": true, "soft": [0.5, 0], "clip": "Walk", "turns": 2.4, "eyes": null}]]},
+			"cues": [[2.3, "sugriva", {"face": [9, 0, -4], "clip": "Idle", "turns": 2.6, "eyes": null}], [3.6, "sugriva", {"face": [9, 0, -4], "go": [7.5, 0, -3.2], "over": 5.6, "steps": true, "soft": [0.5, 0], "clip": "Walk", "turns": 2.4, "eyes": null}]]},
 		{"secs": 6.0, "from": [-1.75, 1.6, 1.75], "to": [-1.75, 1.6, 1.6], "at": [-1.75, 1.54, -0.3], "fov": 36, "speaker": "lakshmana", "says": ["Lakshmana", "Four months, brother. And we don't even know where she is."],
 			"do": {"sugriva": {"show": false}, "garland": {"show": false}, "rama": {"from": [-0.95, 0, 0.35], "face": [-0.6, 0, 9], "clip": "Idle", "blend": 0, "eyes": null}, "lakshmana": {"from": [-1.95, 0, -0.35], "face": "rama", "clip": "Talk_1", "eyes": "rama"}}},
 		{"secs": 8.4, "from": [0.2, 1.62, 2.1], "to": [-0.05, 1.62, 1.8], "at": [-0.95, 1.58, 0.35], "fov": 32, "speaker": "rama", "says": ["Rama", "She is alive, and she knows that I am coming."],

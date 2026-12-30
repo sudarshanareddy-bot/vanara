@@ -19,8 +19,8 @@ LOOK = {"rama": "prince", "lakshmana": "prince", "bharata": "prince", "sita": "l
         "tara": "queen", "angada": "runner", "chapala": "chapala", "laghu": "chapala", "laghu_lame": "chapala"}
 # where the eyes are when they stand; measured: part=scene ... watch heads
 TALL = {"rama": 1.98, "lakshmana": 1.87, "bharata": 1.87, "sita": 1.68, "hanuman": 1.95, "jambavan": 2.05, "sugriva": 1.90, "vali": 2.05, "tara": 1.65, "angada": 1.95, "chapala": 1.61, "laghu": 1.21, "laghu_lame": 1.21,
-        "ravana": 2.72, "nila": 1.85, "nala": 1.79, "mainda": 1.81, "dvivida": 1.81, "sushena": 1.67, "gandhamadana": 1.79, "dadhimukha": 1.75, "bear": 1.95, "elder": 1.65, "woman": 1.60, "young": 1.71, "child": 1.08, "guard": 1.75, "shuka": 1.70}
-LOW = {"Knees_Sunk": 0.55, "Feet": 0.35, "Knee": 0.73, "Kneel": 0.73, "Sit": 0.53, "Veena": 0.53, "Bench": 0.76, "Rail": 0.97, "Wounded": 0.5, "Recline": 0.5, "Shake": 0.7, "Strap": 0.8, "Crouch": 0.7}
+        "ravana": 2.72, "nila": 1.85, "nala": 1.79, "mainda": 1.81, "dvivida": 1.81, "sushena": 1.67, "gandhamadana": 1.79, "dadhimukha": 1.75, "bear": 1.95, "elder": 1.65, "woman": 1.60, "young": 1.71, "child": 1.08, "guard": 1.75, "shuka": 1.62, "vinata": 1.71, "shatabali": 1.71, "cook": 1.71, "singer": 1.60, "potter": 1.71, "boatwoman": 1.6}
+LOW = {"Knees_Sunk": 0.55, "Feet": 0.35, "Knee": 0.73, "Kneel": 0.73, "Sit": 0.53, "Veena": 0.53, "Bench": 0.76, "Rail": 0.97, "Wounded": 0.5, "Recline": 0.5, "Shake": 0.7, "Loll_Down": 0.4, "Loll_Sleep": 0.35, "Loll": 0.6, "Strap": 0.8, "Crouch": 0.7}
 
 
 def r(v):
@@ -44,6 +44,8 @@ class Stage:
             if len(c) > 3:
                 e["face"] = r(spots[c[3]] if isinstance(c[3], str) else c[3]) # a place: that other one may not be there yet
                 self.f[i] = c[3]
+            elif look.startswith(("thing:", "prop:")): # turned with the scene, not with the land
+                e["face"] = r((c[1], c[2] + 50))
             e.update(more_)
             self.d["cast"][i] = e
             self.clip[i] = e.get("clip", "Idle")
@@ -120,6 +122,8 @@ class Stage:
             far = math.hypot(to[0] - self.p[i][0], to[1] - self.p[i][1])
             speed = w.pop("speed", 1.15)
             out.update({"go": r([to[0], 0, to[1]]), "over": round(w.pop("over", far / speed + 0.35), 2), "steps": True, "soft": w.pop("soft", [0.35, 0.45]), "clip": w.pop("clip", "Walk"), "then": w.pop("then", "Idle")})
+            if out["soft"][0] == 0: # he is walking already when the picture begins
+                w.setdefault("blend", 0)
             if "face" not in w: # the way he goes
                 w["face"] = (to[0] + (to[0] - self.p[i][0]) * 5, to[1] + (to[1] - self.p[i][1]) * 5)
             self.p[i] = to

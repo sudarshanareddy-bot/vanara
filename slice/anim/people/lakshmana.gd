@@ -63,6 +63,15 @@ static func clips() -> Dictionary:
 	# before Tara: his eyes go to the ground, his bow with them
 	c["Shamed"] = {"then": "Shamed_Stay", "at": [[0.0, SliceShared._whole(armed)], [1.0, SliceShared._whole(armed, {"look": [-8, 25, 0], "cr": [-4, 2, 0]})]]}
 	c["Shamed_Stay"] = {"loop": 7.0, "at": [[0.0, SliceShared._whole(armed, {"look": [-8, 25, 0], "cr": [-4, 2, 0]})]]}
+	# an arrow lies on the string, the bow is not raised; and he takes it off again and puts it back
+	var nock := {"cr": [-6, 2, 0], "hr": [-6, 1, 0], "look": [10, 4, 0], "lh": [0.17, -0.38, 0.44], "la": [-0.45, -0.55, 0.7, -0.8, 0.2, -0.4, 1], "le": [0.9, -0.3, -0.3], "rh": [-0.13, -0.33, 0.22], "ra": [0.8, -0.3, 0.5, 0.2, 0.2, -1.0, 1], "op": [0.1, 0.0], "re": [-0.9, -0.2, -0.5]}
+	c["Nock_Low"] = {"loop": 6.0, "at": [[0.0, SliceShared._whole(armed, nock)], [3.0, SliceShared._whole(armed, _o(nock, {"look": [10, 6, 0], "cr": [-6, 3, 0]}))]]}
+	c["Shamed_Nock"] = {"loop": 7.0, "at": [[0.0, SliceShared._whole(armed, _o(nock, {"look": [-10, 26, 0], "cr": [-6, 5, 0]}))]]}
+	# he bows with the bow in his left hand, the right one at his heart
+	var low := {"hr": [0, 12, 0], "cr": [0, 14, 0], "look": [0, 27, 0], "rh": [-0.03, -0.17, 0.25], "ra": [0.8, 0.45, 0.15, 0.0, 0.1, -1.0, 1], "op": [0.7, 0.0], "re": [-1.0, -0.6, 0.0]}
+	c["Bow_Low"] = {"then": "Idle", "at": [[0.0, SliceShared._whole(armed)], [1.4, SliceShared._whole(armed, low)], [3.0, SliceShared._whole(armed, low)], [4.4, SliceShared._whole(armed)]]}
+	c["Nock_Off"] = {"then": "Idle", "at": [[0.0, SliceShared._whole(armed, nock)], [0.9, SliceShared._whole(armed, _o(nock, {"look": [4, 22, 0]}))], [1.7, SliceShared._whole(armed, _o(nock, {"look": [2, 18, 0], "rh": [-0.34, -0.20, 0.30], "ra": [0.2, 0.5, 0.8, 0.8, 0.0, -0.2, 1]}))],
+		[2.7, SliceShared._whole(armed, {"look": [-4, 8, 0], "rh": [-0.245, 0.20, -0.02], "ra": [0.2, 0.55, -0.8, 0.8, -0.3, 0.0, 1], "op": [0.2, 0.0], "re": [-0.9, 0.5, 0.4]})], [3.7, SliceShared._whole(armed)]]}
 	c["Bow_Draw"] = {"at": [[0.0, armed], [1.9, armed]]}
 	c.merge(SliceShared.with_bow(c, ["Idle", "Idle_1", "Idle_2", "Idle_3", "Talk_1", "Talk_2", "Talk_3", "Talk_Ask", "Talk_Loud", "Hear_1", "Hear_2", "Walk"], bow))
 	c["Arms_Run"] = SliceGait.make(_o(run, {"with": {"lh": [0.41, -0.40, 0.14], "la": [0.10, -0.5, 0.85, -1.0, 0.05, 0.1, 1], "le": [0.7, 0.0, -0.7], "op": [0.15, 0.0]}}))
