@@ -55,6 +55,7 @@ func setup(level: SliceLevel) -> void:
 
 func clear() -> void:
 	super.clear()
+	_end_walk()
 	if aim:
 		aim.stop()
 	_hide_ghost()
@@ -122,6 +123,13 @@ func _pad_buttons(h: SliceHero, dt: float) -> void:
 				else:
 					_pad_cast(h)
 				return
+	if pad.on and aim.on and _rains_on() and Input.is_action_pressed("s_gift") and not Input.is_action_just_pressed("s_dodge"): # held: the cloud goes with the spot
+		pad.move(dt / maxf(Engine.time_scale, 0.01))
+		return _walk_rain(h, dt)
+	if not _walk.is_empty():
+		_end_walk()
+		_pad_stop()
+		return
 	super._pad_buttons(h, dt)
 
 
@@ -193,6 +201,13 @@ func _aim_buttons(h: SliceHero, dt: float) -> void:
 		elif Input.is_action_just_pressed("s_next"):
 			height = maxi(height - 1, 0)
 			lv.audio.play("click", -10.0)
+	if _rains_on(): # a held click: the cloud goes where he points
+		if Input.is_action_pressed("s_attack"):
+			_click = true
+			return _walk_rain(h, dt)
+		if not _walk.is_empty():
+			_end_walk()
+			return stop_aim()
 	if now() == "agni": # a click throws, a held click sets the mace alight
 		if Input.is_action_just_pressed("s_attack"):
 			_press = 0.0
@@ -301,6 +316,8 @@ func tick(dt: float) -> void:
 		_boss_rest[k] -= dt
 	lv.weather.gust = move_toward(lv.weather.gust, 0.0, dt * 1.3)
 	_tick_star(h)
+	if not aim.on and not _walk.is_empty():
+		_end_walk()
 	if aim.on:
 		if h.dead or lv.mode != "play" or lv.in_scene() or now() != aim.id:
 			_pad_stop()
@@ -890,6 +907,56 @@ func _plan_varuna(_h: SliceHero) -> void:
 
 func _show_varuna(_h: SliceHero) -> void:
 	aim.area("ring", aim.spot, {"far": RAIN_R})
+
+
+## Step 3: the rain walks. While the button is held the cloud goes after the spot he points at.
+const CLOUD := 7.0 ## metres a second
+var _walk := {} ## {n: the cloud, wet: seconds until the ground under it is soaked again, last: where that was}
+
+
+func _rains_on() -> bool:
+	return now() == "varuna" and grown("varuna") >= 3
+
+
+## Where the wandering cloud rains just now. INF: there is none.
+func rain_at() -> Vector3:
+	return _walk.n.global_position if not _walk.is_empty() and is_instance_valid(_walk.n) else Vector3.INF
+
+
+func _walk_rain(h: SliceHero, dt: float) -> void:
+	_plan(h)
+	if _walk.is_empty() or not is_instance_valid(_walk.n):
+		SliceGodFx.sign_of(h, "varuna", col("varuna"))
+		SliceKeys.feel("varuna" if SliceKeys.FEEL.has("varuna") else "wave")
+		lv.audio.play_at("ward", aim.spot, 0.0, 0.8)
+		_walk = {"n": SliceDownpour.wander(lv, aim.spot, RAIN_R), "wet": 0.0, "last": Vector3.INF}
+	var n: SliceDownpour = _walk.n
+	var p := n.global_position.move_toward(Vector3(aim.spot.x, n.global_position.y, aim.spot.z), CLOUD * dt)
+	p.y = lerpf(p.y, maxf(lv.height_at(p.x, p.z), SliceCountry.WATER), clampf(dt * 5.0, 0.0, 1.0))
+	n.global_position = p
+	_walk.wet -= dt
+	if _walk.wet <= 0.0 or p.distance_to(_walk.last) > 2.6:
+		_walk.wet = 1.0
+		if _walk.last == Vector3.INF or p.distance_to(_walk.last) > 1.6:
+			SliceDownpour.soak(lv, Vector3(p.x, lv.height_at(p.x, p.z), p.z), RAIN_R * 0.9, MUD_SECS)
+			_muds.append({"at": p, "t": MUD_SECS, "had": []})
+			_walk.last = p
+		for d in lv.demons.duplicate():
+			if _soaks(d, p):
+				_cure(d, "fire")
+				ail(d, "wet", 8.0)
+				if not d in _muds[-1].had:
+					_muds[-1].had.append(d)
+					ail(d, "mud", 4.0)
+		if lv.pieces:
+			lv.pieces.rained(p, RAIN_R)
+		_felt("varuna", p, RAIN_R)
+
+
+func _end_walk() -> void:
+	if not _walk.is_empty() and is_instance_valid(_walk.n):
+		_walk.n.end()
+	_walk = {}
 
 
 func _cast_varuna(_h: SliceHero) -> bool:

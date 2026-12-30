@@ -4,6 +4,7 @@ extends RefCounted
 ## With a picture: xvfb-run ... godot --fixed-fps 60 -- --slice-tests part=script ... tag=a size=960x540 do="...|shot top"
 ##   at x,z          put him there (on the ground)          rain x,z       use his power there
 ##   wait secs       let the game run                       run x,y secs   hold the stick (right, up on the screen)
+##   lead x,z x,z .. the walking rain (step 3 of Varuna) goes along these places, he behind it
 ##   jump            press jump (twice: double)             up secs        climb: hold up and jump now and then
 ##   shot name       a picture, shots/script/<tag>_<name>   say            where he is, and what the extras report()
 ##   free x,y,z x,y,z  a camera of its own: from, at        usual          the game's camera again
@@ -84,6 +85,25 @@ func _do(o: String) -> void:
 			t._check(ok, "the power reaches %s from %s%s" % [rest, h.position.snappedf(0.1), "" if ok else " (" + g.why + ")"])
 			g.aim.fixed = Vector3.INF
 			await t._frames(2)
+		"lead": # x,z x,z ... : the walking rain goes along these places, he behind it
+			var g := lv.gifts as SlicePowers
+			g.choose_aim()
+			Input.action_press("s_attack")
+			var spot := lv.ground(_nums(rest.get_slice(" ", 0)))
+			for q in rest.split(" "):
+				var to := lv.ground(_nums(q))
+				while Vector2(spot.x - to.x, spot.z - to.z).length() > 0.2:
+					spot = spot.move_toward(Vector3(to.x, spot.y, to.z), 4.2 / 60.0)
+					spot.y = lv.height_at(spot.x, spot.z)
+					g.aim.fixed = spot
+					var off := (spot - h.position) * Vector3(1, 0, 1)
+					if off.length() > 7.0:
+						h.mover.pos += off.normalized() * 5.6 / 60.0
+						h.mover.pos.y = lv.height_at(h.mover.pos.x, h.mover.pos.z)
+					await t.get_tree().process_frame
+			Input.action_release("s_attack")
+			await t._frames(3)
+			g.aim.fixed = Vector3.INF
 		"wait":
 			await _secs(float(rest))
 		"run":

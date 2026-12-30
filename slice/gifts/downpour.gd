@@ -73,6 +73,7 @@ void vertex() {
 	VERTEX.xz += 0.05 * up * sin(TIME * 1.7 + NODE_POSITION_WORLD.x + INSTANCE_CUSTOM.y * 9.0);
 }
 void fragment() {
+	NORMAL = FRONT_FACING ? NORMAL : -NORMAL; // the engine turns it over on the far side of a blade: it stays lit from above
 	ALBEDO = COLOR.rgb * mix(0.55, 1.15, clamp(up, 0.0, 1.0));
 	ROUGHNESS = 0.8;
 	BACKLIGHT = COLOR.rgb * 0.35;
@@ -168,6 +169,37 @@ var _puff := 0.0
 var _rain: ShaderMaterial
 
 
+## A cloud that rains until end() is called, and goes where it is told (step 3 of Varuna, powers.gd). It soaks nothing by itself.
+static func wander(level: SliceLevel, at: Vector3, r: float) -> SliceDownpour:
+	var n := SliceDownpour.new()
+	level.add_child(n)
+	n.global_position = at
+	n._walks = true
+	n._start(level, r, 0.0)
+	return n
+
+
+## Mud and green where the wandering cloud has been.
+static func soak(level: SliceLevel, at: Vector3, r: float, mud: float) -> void:
+	var m := mat(MUD)
+	m.set_shader_parameter("r", r)
+	var ground := SliceGlory.put(level, _drape(level, at, r + 1.0), m)
+	ground.global_position = Vector3(at.x, 0, at.z)
+	var tw := ground.create_tween()
+	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("grown", v), 0.0, 1.0, 0.8)
+	tw.tween_interval(maxf(mud - 0.8, 0.1))
+	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("gone", v), 0.0, 1.0, 1.6)
+	tw.tween_callback(ground.queue_free)
+
+
+func end() -> void:
+	_walks = false
+	_t = RAINS
+
+
+var _walks := false
+
+
 func _start(level: SliceLevel, r: float, mud: float) -> void:
 	lv = level
 	_r = r
@@ -187,6 +219,8 @@ func _start(level: SliceLevel, r: float, mud: float) -> void:
 	fall.material_override = _rain
 	fall.custom_aabb = AABB(Vector3(-r, -1, -r), Vector3(r * 2, HIGH + 2, r * 2))
 	add_child(fall)
+	if _walks:
+		return
 	var m := mat(MUD)
 	m.set_shader_parameter("r", r)
 	var ground := SliceGlory.put(lv, _drape(lv, at_(), r + 1.0), m)
@@ -228,6 +262,8 @@ static func _drape(lv: SliceLevel, at: Vector3, r: float) -> ArrayMesh:
 
 func _process(dt: float) -> void:
 	_t += dt
+	if _walks:
+		_t = minf(_t, RAINS - 1.0)
 	_rain.set_shader_parameter("much", smoothstep(0.1, 0.5, _t) * smoothstep(RAINS + 0.5, RAINS - 0.4, _t))
 	_puff -= dt
 	if _puff <= 0.0 and _t < RAINS: # the cloud: dark below, and thin enough to see through from above

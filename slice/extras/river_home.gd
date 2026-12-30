@@ -1,0 +1,336 @@
+extends SliceExtra
+## The great task of The Falling Water: with Varuna's walking rain he leads a river down its dead bed to the edge of the
+## cliff. The head of the water runs on under his cloud; left alone it stands a while and then sinks back, on cursed earth
+## at once, on stone slowly, but never behind the last pool.
+##   "ways": [{"id", "way": [[x, z], ...], "after": id of the way it leaves ("" the first), "kind": "stone" or "earth",
+##             "ends": true: the ground has swallowed it here}], the water goes into the arm over which he rains
+##   "pools": [metres along the main ways, ...] where the water stays for good
+##   "dams": [{"way", "at": metres}], trunks that rakshasas have piled up: rain wakes them and they grow apart
+##   "raids": [{"way", "at": metres, "foes": [[kind, x, z], ...]}]
+##   "then": id of the living_wall whose bowls all wake when the river is there
+
+const PACE := 4.6 ## metres a second the head runs on
+const NEAR := 6.5 ## so near the cloud must be
+const STAYS := {"stone": 10.0, "earth": 2.5}
+const SINKS := 1.6
+
+var ways := {}
+var trail: Array = [] ## ids of the ways the water has taken; the head is on the last of them
+var head := 0.0
+var _left := 10.0
+var _raided: Array = []
+var _due := 0.0
+var _life_at := 0.0
+var _speaks := 0.0
+
+
+func first() -> Dictionary:
+	return {"ways": [], "pools": [0.0], "dams": [], "raids": [], "then": "", "wide": 5.0, "deep": 1.0}
+
+
+func shape(w: SliceWorld) -> void:
+	for q in d.ways:
+		var y := SlicePlan.filled(q, {"id": "", "way": [], "after": "", "kind": "stone", "ends": false})
+		y.pts = _soft(y.way)
+		y.run = PackedFloat32Array([0.0])
+		for i in range(1, y.pts.size()):
+			y.run.append(y.run[-1] + y.pts[i].distance_to(y.pts[i - 1]))
+		y.long = y.run[-1]
+		ways[y.id] = y
+	for y in ways.values():
+		_bed(w, y)
+
+
+## The points of a way joined by a smooth curve, a point every metre.
+static func _soft(way: Array) -> PackedVector2Array:
+	var c := Curve2D.new()
+	for i in way.size():
+		var p := Vector2(way[i][0], way[i][1])
+		var a := Vector2(way[maxi(i - 1, 0)][0], way[maxi(i - 1, 0)][1])
+		var b := Vector2(way[mini(i + 1, way.size() - 1)][0], way[mini(i + 1, way.size() - 1)][1])
+		var lean := (b - a) * 0.17
+		c.add_point(p, -lean, lean)
+	c.bake_interval = 1.0
+	return c.get_baked_points()
+
+
+func _bed(w: SliceWorld, y: Dictionary) -> void:
+	var half: float = float(d.wide) * 0.5
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	for p in y.pts:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var row: int = w.wide + 1
+	var was := w.heights.duplicate()
+	for j in range(maxi(int(lo.y) - 9 - w.z0, 0), mini(int(hi.y) + 10 - w.z0, w.deep)):
+		for i in range(maxi(int(lo.x) - 9 - w.x0, 0), mini(int(hi.x) + 10 - w.x0, w.wide)):
+			var p := Vector2(w.x0 + i, w.z0 + j)
+			var off := gap(y, p) + w._edge.get_noise_2d(p.x, p.y) * 0.9
+			if off < half + 3.0:
+				var k := j * row + i
+				var deep: float = float(d.deep) * (1.0 - smoothstep(half - 0.6, half + 2.2, off))
+				if y.ends:
+					deep *= 1.0
+				w.heights[k] = minf(w.heights[k], was[k] - deep)
+
+
+static func gap(y: Dictionary, p: Vector2) -> float:
+	var best := INF
+	for q in y.pts:
+		best = minf(best, q.distance_squared_to(p))
+	return sqrt(best)
+
+
+func keeps_clear(x: float, z: float) -> bool:
+	return ways.values().any(func(y): return gap(y, Vector2(x, z)) < float(d.wide) * 0.5 + 3.0)
+
+
+func begin() -> void:
+	for y in ways.values():
+		var pts := PackedVector3Array()
+		for p in y.pts:
+			pts.append(Vector3(p.x, lv.height_at(p.x, p.y) + 0.38, p.y))
+		for turn in 3: # water lies smooth over what is uneven, and never runs up
+			for i in range(1, pts.size() - 1):
+				pts[i].y = (pts[i - 1].y + pts[i].y + pts[i + 1].y) / 3.0
+		for i in range(1, pts.size()):
+			pts[i].y = minf(pts[i].y, pts[i - 1].y + 0.01)
+		y.at3 = pts
+		y.flow = SliceWaterWork.flow(lv, pts, Vector3.RIGHT, float(d.wide) * 1.15, false)
+		y.flow.by_hand = true
+	trail = [d.ways[0].id]
+	_build_dams()
+
+
+# ------------------------------------------------------------------ dams
+func _build_dams() -> void:
+	for q in d.dams:
+		var y: Dictionary = ways[q.way]
+		var at := place(q.way, q.at)
+		var on := place(q.way, float(q.at) + 1.0) - at
+		on.y = 0.0
+		on = on.normalized()
+		var side := on.cross(Vector3.UP)
+		var n := Node3D.new()
+		lv.add_child(n)
+		n.global_position = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
+		q.node = n
+		q.open = false
+		q.wet = 0.0
+		q.t = 0.0
+		q.logs = []
+		q.on = on
+		q.side = side
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(q.way) + int(q.at)
+		for i in 11: # trunks laid across, more of them below than above
+			var up := [0, 0, 0, 0, 1, 1, 1, 2, 2, 3, 3][i] as int
+			var l := SliceLooseModels.make("log")
+			n.add_child(l)
+			var fore: float = ([-0.95, -0.32, 0.32, 0.95, -0.62, 0.0, 0.62, -0.3, 0.32, -0.1, 0.25][i])
+			l.position = on * fore + Vector3.UP * (0.22 + up * 0.36) + side * rng.randf_range(-0.7, 0.7)
+			l.basis = Basis(side, Vector3.UP, side.cross(Vector3.UP)) * Basis(Vector3.UP, rng.randf_range(-0.13, 0.13)) * Basis(Vector3.BACK, rng.randf_range(-0.05, 0.05))
+			l.scale = Vector3(rng.randf_range(2.5, 3.1), 1.5, 1.5)
+			q.logs.append(l)
+		for s in [-1.0, 1.0]:
+			for i in 3:
+				var b := SliceLooseModels.make("boulder")
+				n.add_child(b)
+				var at_: Vector3 = side * s * (2.6 + 0.5 * i) + on * rng.randf_range(-0.9, 0.9)
+				b.position = at_ + Vector3.UP * (lv.height_at(at.x + at_.x, at.z + at_.z) - n.global_position.y + 0.3)
+				b.scale = Vector3.ONE * rng.randf_range(1.0, 1.7)
+				b.rotation = Vector3(rng.randf(), rng.randf() * 6.0, rng.randf())
+		q.green = SliceVines.new()
+		lv.add_child(q.green)
+		q.green.tangle(n.global_position + Vector3(0, 0.5, 0), on, side, rng.seed + 1)
+		q.box = lv.world.add_box(Vector2(at.x, at.z), Vector2(3.4, 1.2), atan2(on.x, on.z), n.global_position.y - 1.0, n.global_position.y + 1.45)
+
+
+func _tick_dam(q: Dictionary, cloud: Vector3, dt: float) -> void:
+	if q.open:
+		return
+	if q.t <= 0.0:
+		if cloud != Vector3.INF and Vector2(cloud.x - q.node.global_position.x, cloud.z - q.node.global_position.z).length() < 3.6:
+			q.wet += dt
+		q.green.show_life(clampf(q.wet / 1.6, 0.0, 1.0), 0.0, 0.0)
+		if q.wet > 1.6:
+			q.t = 0.001
+			lv.audio.play_at("slam", q.node.global_position, -2.0, 0.55)
+		return
+	q.t += dt
+	var k: float = smoothstep(0.0, 1.0, q.t)
+	for i in q.logs.size(): # the roots push them up and aside, and they roll to the banks
+		var l: Node3D = q.logs[i]
+		var s := 1.0 if i % 2 == 0 else -1.0
+		l.position += (q.side * s * 3.6 + q.on * 0.9 + Vector3.UP * (2.4 - 6.0 * q.t)) * dt * (1.0 if q.t < 0.95 else 0.0)
+		var low: float = lv.height_at(q.node.global_position.x + l.position.x, q.node.global_position.z + l.position.z) - q.node.global_position.y + 0.25
+		l.position.y = maxf(l.position.y, low)
+		if q.t < 0.95:
+			l.rotate(q.on, -s * dt * 1.3)
+	if q.t > 0.5 and q.box:
+		lv.world.boxes.erase(q.box)
+		q.box = null
+		SliceFx.burst(lv, q.node.global_position + Vector3(0, 0.8, 0), "dust", Vector3.UP, 2.0)
+		lv.kick(0.25)
+	if k >= 1.0:
+		q.open = true
+
+
+# ------------------------------------------------------------------ the water
+func place(way: String, s: float) -> Vector3:
+	var y: Dictionary = ways[way]
+	var i := clampi(y.run.bsearch(s) - 1, 0, y.run.size() - 2)
+	var k := clampf((s - y.run[i]) / maxf(y.run[i + 1] - y.run[i], 0.001), 0.0, 1.0)
+	return (y.at3[i] as Vector3).lerp(y.at3[i + 1], k)
+
+
+## Metres from the spring on, over all ways it has taken.
+func gone_so_far() -> float:
+	var sum := head
+	for i in trail.size() - 1:
+		sum += ways[trail[i]].long
+	return sum
+
+
+func _pool_below() -> float:
+	var best := 0.0
+	var far := gone_so_far()
+	for p in d.pools:
+		if float(p) <= far + 0.01:
+			best = maxf(best, float(p))
+	return best
+
+
+func tick(dt: float) -> void:
+	if on:
+		return
+	var g := lv.gifts as SlicePowers
+	var cloud := g.rain_at() if g else Vector3.INF
+	for q in d.dams:
+		_tick_dam(q, cloud, dt)
+	var y: Dictionary = ways[trail[-1]]
+	var at := place(trail[-1], head)
+	var led := cloud != Vector3.INF and Vector2(cloud.x - at.x, cloud.z - at.z).length() < NEAR
+	var stop: float = y.long
+	for q in d.dams:
+		if not q.open and q.way == trail[-1] and head <= float(q.at):
+			stop = minf(stop, float(q.at) - 1.7)
+	if led:
+		_left = STAYS[y.kind]
+		# it runs towards where the rain is, not past it
+		var want := _nearest(y, cloud) + 1.5
+		if head < stop:
+			head = minf(head + minf(PACE * dt, maxf(want - head, 0.0)), stop)
+		if head >= y.long - 0.05:
+			_go_on(cloud)
+	else:
+		_left -= dt
+		if _left <= 0.0:
+			var floor_ := _pool_below()
+			if gone_so_far() > floor_ + 0.05:
+				head -= SINKS * dt * (2.5 if y.kind == "earth" else 1.0)
+				if head <= 0.0 and trail.size() > 1:
+					ways[trail[-1]].flow.set_head(-1.0)
+					trail.pop_back()
+					head = ways[trail[-1]].long - 0.1
+				head = maxf(head, 0.0)
+	y = ways[trail[-1]]
+	for i in trail.size():
+		var one: Dictionary = ways[trail[i]]
+		one.flow.set_head(one.long + 3.0 if i < trail.size() - 1 else head)
+	_due -= dt
+	if led and _due <= 0.0:
+		_due = 0.10
+		var b := SliceBits.of(lv)
+		at = place(trail[-1], head)
+		b.throw("drop", 5, at + Vector3(0, 0.1, 0), {"spread": 55.0, "speed": [1.0, 3.2], "round": 1.8, "fall": 9.0, "life": [0.3, 0.6], "size": [0.025, 0.06], "colours": [Color(0.82, 0.92, 1.0)]})
+		b.throw("puff", 2, at, {"spread": 60.0, "speed": [0.3, 0.9], "round": 1.8, "fall": -0.2, "drag": 1.0, "life": [0.5, 1.0], "size": [0.2, 0.45], "colours": [Color(0.80, 0.86, 0.88, 0.5)]})
+	var far := gone_so_far()
+	if far > _life_at + 2.0 and y.kind != "earth":
+		_life_at = far
+		SliceLife.of(lv).wake(place(trail[-1], head), 6.0)
+	for i in d.raids.size():
+		var r: Dictionary = d.raids[i]
+		if not i in _raided and r.way in trail and (trail[-1] != r.way or head >= float(r.at)):
+			_raided.append(i)
+			for f in r.foes:
+				var one := lv._spawn(SlicePlan.rakshasa(f[0]), Vector3(f[1], 0, f[2]), "river")
+				one.known = lv.hero.position
+
+
+## Metres along the way of the point nearest to p.
+func _nearest(y: Dictionary, p: Vector3) -> float:
+	var best := INF
+	var s := 0.0
+	for i in y.pts.size():
+		var off: float = (y.pts[i] as Vector2).distance_squared_to(Vector2(p.x, p.z))
+		if off < best:
+			best = off
+			s = y.run[i]
+	return s
+
+
+## At the end of a way: into the arm over which he rains, or home.
+func _go_on(cloud: Vector3) -> void:
+	var y: Dictionary = ways[trail[-1]]
+	var next := ways.values().filter(func(q): return q.after == y.id)
+	if next.is_empty():
+		if not y.ends:
+			_home()
+		return
+	var best: Dictionary = {}
+	var least := INF
+	for q: Dictionary in next:
+		var s := _nearest(q, cloud)
+		var off: float = place(q.id, s).distance_to(Vector3(cloud.x, place(q.id, s).y, cloud.z))
+		if s > 1.5 and off < least:
+			least = off
+			best = q
+	if not best.is_empty():
+		trail.append(best.id)
+		head = 0.05
+
+
+func _home() -> void:
+	finish()
+	for id_ in trail:
+		ways[id_].flow.set_head(ways[id_].long + 3.0)
+	for x in lv.extras:
+		if x.id == d.then:
+			x.all_wakes()
+
+
+func gift_spots(what: String) -> Array:
+	if what != "varuna" or on or lv.gifts.grown("varuna") < 3:
+		return []
+	return [place(trail[-1], minf(head + 2.0, ways[trail[-1]].long))]
+
+
+func sign_at() -> Vector3:
+	return place(trail[-1], head)
+
+
+func memory() -> Dictionary:
+	return {"on": on, "trail": trail, "head": minf(head, 9999.0), "dams": d.dams.map(func(q): return q.open)}
+
+
+func recall(m: Dictionary) -> void:
+	super.recall(m)
+	trail = m.get("trail", trail)
+	head = m.get("head", 0.0)
+	_life_at = gone_so_far()
+	for i in m.get("dams", []).size():
+		if m.dams[i] and i < d.dams.size():
+			var q: Dictionary = d.dams[i]
+			q.open = true
+			lv.world.boxes.erase(q.box)
+			q.node.queue_free()
+			q.green.show_life(1.0, 0.0, 0.0)
+	if on:
+		for id_ in trail:
+			ways[id_].flow.set_head(ways[id_].long + 3.0)
+
+
+func report() -> String:
+	return "%s at %.1f of %.0f, so far %.0f, stands %.1f s, dams %s, raids %s, cloud %s" % [trail, head, ways[trail[-1]].long, gone_so_far(), _left, d.dams.map(func(q): return q.open), _raided, (lv.gifts as SlicePowers).rain_at().snappedf(0.1)]

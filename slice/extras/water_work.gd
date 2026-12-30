@@ -32,11 +32,11 @@ void fragment() {
 	white = max(white, smoothstep(1.1, 0.1, head) * 0.9);
 	white = max(white, smoothstep(0.55, 0.15, shape) * 0.7);
 	white = max(white, steep * smoothstep(long - 1.7, long - 0.2, y + (b - 0.5) * 1.5));
-	vec3 deep = mix(vec3(0.045, 0.115, 0.105), vec3(0.20, 0.30, 0.29), steep);
-	ALBEDO = mix(deep, vec3(0.80, 0.90, 0.93), white * 0.92);
+	vec3 deep = mix(vec3(0.045, 0.115, 0.105), vec3(0.24, 0.30, 0.24), steep);
+	ALBEDO = mix(deep, vec3(0.93, 0.93, 0.84), white * 0.95); // warm, or the blue of the sky makes paint of it
 	ROUGHNESS = mix(0.07, 0.55, white);
 	SPECULAR = 0.6;
-	EMISSION = vec3(0.05, 0.065, 0.07) * white;
+	EMISSION = vec3(0.10, 0.105, 0.10) * white * steep;
 	float thin = mix(mix(0.6, 0.32, steep), 0.94, white) * mix(1.0, smoothstep(0.24, 0.42, body + 0.13), steep);
 	ALPHA = clamp(on * smoothstep(0.12, 0.42, shape) * thin, 0.0, 1.0);
 }
@@ -82,8 +82,16 @@ class Flow:
 	var _foot := Vector3.ZERO
 	var _out := Vector3.ZERO
 	var long := 1.0
+	var by_hand := false ## somebody else says how far it has come: set_head()
+
+	func set_head(s: float) -> void:
+		visible = s > 0.0
+		(material_override as ShaderMaterial).set_shader_parameter("run", maxf(s, 0.0) / (long + 2.0))
+		_shown = maxf(s, 0.0) / (long + 2.0)
 
 	func _process(dt: float) -> void:
+		if by_hand:
+			return
 		var m: ShaderMaterial = material_override
 		if run > 0.02:
 			if _gone > 0.0 and _shown < 0.02 or _gone >= 1.0:
