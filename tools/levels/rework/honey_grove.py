@@ -76,8 +76,8 @@ d = {
     "mounts": [{"at": S(0, 226), "wide": 36, "high": 13, "flat": 15, "step": 0, "rough": 0.6}],
     "country": {"hills": 1.0}, "powers": [],
     "extras": [
-        {"do": "honey_grove", "id": "honey", "at": S(0, 60), "crowns": crowns, "parts": parts, "bears": bears, "keepers": keepers,
-         "fences": [{"from": S(-26, 10), "to": S(26, 10), "down": ["done:fence"]}, {"from": S(-16, 149.2), "to": S(16, 149.2), "down": ["done:two_bears"]}], "pool": [*S(0, 139.8), 1.5], "pool_when": ["done:two_bears"]},
+        {"do": "honey_grove", "id": "honey", "at": [0, 0], "crowns": crowns, "parts": parts, "bears": bears, "keepers": keepers,
+         "fences": [{"from": S(-26, 10), "to": S(26, 10), "down": ["done:fence"]}, {"from": S(-16, 149.2), "to": S(16, 149.2), "down": ["done:two_bears"]}], "clear": [[*S(0, 9), 14], [*S(0, 138), 16], [*S(0, 149), 11], [*S(0, 218), 16]], "pool": [*S(0, 139.4), 2.0], "pool_when": ["done:two_bears"]},
         *[{"do": "flag", "id": f, "at": S(*at), "opens": [step], "up": 4} for f, step, at in FLAGS],
         {"do": "rama_cave", "id": "cave", "at": S(0, 233), "yaw": YAW},
         {"do": "find", "id": "best_jar", "at": S(-24, 66), "what": "honey", "tip": "Look at the jar", "says": "This one is sealed, with the king's name on it. He has kept it for the day my uncle comes home. I'll leave it where it is.", "gives": {"petals": 1}}],

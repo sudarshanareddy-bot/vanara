@@ -2,6 +2,7 @@ extends "res://slice/extras/grove.gd"
 ## The king's honey grove (chapter 7): combs as large as shields hang in the crowns. He loosens one, carries it on his back
 ## from crown to crown and throws it down to his friends, while the keepers sweep below and hang back whatever they catch
 ## him with on the ground. A bear who has a comb sits down against a young tree to eat, and as long as he eats it leans.
+## "at" must be [0, 0]: everything here is placed on the land itself.
 ##   crowns: {name: {"at": [x, z] of the place where he SITS (not of the trunk), "tall", "kind", "combs": how many hang there,
 ##           "store": true: they never run out, and are for the bears, "leans": [x, z] the way a young tree leans, "only": name: nobody
 ##           gets in but from that young crown while it leans (or, without "leans", from any crown but not from the ground)}}
@@ -10,6 +11,7 @@ extends "res://slice/extras/grove.gd"
 ##   bears:  [{"tree": the young crown he leans on, "at": [x, z] where he waits, "secs": how long one comb lasts}]
 ##   keepers: [{"who", "way": [[x, z], ...], "when": [facts], "until": [facts]}]
 ##   fences: [{"from": [x, z], "to": [x, z], "down": facts from which on it lies on the ground}]; a scene lays them down with "breaks" in a shot
+##   clear: [[x, z, r], ...]  open ground for the scenes: no tree of the land's own
 ##   pool: [x, z, r]  spilt honey, "pool_when": facts
 
 const FAR := 15.0 ## so far he throws a comb
@@ -39,7 +41,7 @@ var _at_part := ""
 
 
 func first() -> Dictionary:
-	return super.first().merged({"crowns": {}, "parts": [], "bears": [], "keepers": [], "fences": [], "pool": [], "pool_when": []}, true)
+	return super.first().merged({"crowns": {}, "parts": [], "bears": [], "keepers": [], "fences": [], "pool": [], "pool_when": [], "clear": []}, true)
 
 
 func _near_crown(x: float, z: float, r: float) -> bool:
@@ -47,12 +49,12 @@ func _near_crown(x: float, z: float, r: float) -> bool:
 
 
 func keeps_clear(x: float, z: float) -> bool:
-	return _near_crown(x, z, 5.0) or d.parts.any(func(p: Dictionary) -> bool: return Vector2(p.mat[0] - x, p.mat[1] - z).length() < 5.5) \
+	return not d.pool.is_empty() and Vector2(d.pool[0] - x, d.pool[1] - z).length() < 5.0 or _near_crown(x, z, 5.0) or d.parts.any(func(p: Dictionary) -> bool: return Vector2(p.mat[0] - x, p.mat[1] - z).length() < 5.5) \
 		or d.bears.any(func(b: Dictionary) -> bool: return Vector2(b.at[0] - x, b.at[1] - z).length() < 4.0)
 
 
 func no_trees(x: float, z: float) -> bool:
-	return _near_crown(x, z, 13.0)
+	return d.clear.any(func(q: Array) -> bool: return Vector2(q[0] - x, q[1] - z).length() < q[2]) or _near_crown(x, z, 13.0)
 
 
 # ------------------------------------------------------------------ what stands there
@@ -75,7 +77,6 @@ func begin() -> void:
 		_fence(f)
 	if not d.pool.is_empty():
 		_pool = _honey(float(d.pool[2]))
-		_pool.position = lv.ground([d.pool[0], d.pool[1]]) + Vector3(0, 0.03, 0)
 		add_child(_pool)
 		_pool.visible = false
 	_load = comb(0.85)
@@ -186,18 +187,21 @@ static func comb(size := 1.0) -> Node3D:
 	return n
 
 
-func _honey(r: float) -> Node3D:
+func _honey(r: float) -> Node3D: # every spot of it lies on the ground under it
 	var n := Node3D.new()
-	for i in 7:
+	for i in 13:
 		var c := CylinderMesh.new()
-		c.top_radius = r * [0.62, 0.4, 0.36, 0.42, 0.3, 0.34, 0.26][i]
+		c.top_radius = r * [0.42, 0.3, 0.26, 0.34, 0.24, 0.3, 0.2][i % 7]
 		c.bottom_radius = c.top_radius * 1.05
-		c.height = 0.05
-		c.radial_segments = 18
+		c.height = 0.10
+		c.radial_segments = 16
 		var m := MeshInstance3D.new()
 		m.mesh = c
 		m.material_override = _drop
-		m.position = Vector3(sin(i * 1.05), 0, cos(i * 1.05)) * (0.0 if i == 0 else r * 0.55) + Vector3(0, i * 0.002, 0)
+		var out := 0.0 if i == 0 else r * (0.36 if i < 6 else 0.72)
+		var x: float = d.pool[0] + sin(i * 1.13) * out
+		var z: float = d.pool[1] + cos(i * 1.13) * out
+		m.position = Vector3(x, lv.height_at(x, z) + 0.03 + i * 0.002, z)
 		n.add_child(m)
 	return n
 

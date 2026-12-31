@@ -19,7 +19,7 @@ s.shot(4.4, raw([-3.0, 2.6, -4.4], [0.2, 1.0, 4.0], to=[-2.8, 2.5, -4.0]), None,
        [(0.9, "laghu", {"walk": (1.6, 5.0), "over": 3.4, "soft": [0.3, 0]})], fov=50, breaks=0, fx=[[0.35, "dust", [0, 0.2, 2.0], 1.2]], heads=[])
 s.save()
 
-ring = {"nila": (None, -2.6, 1.2, (0, 0)), "mainda": (None, -2.9, -0.6, (0, 0)), "dvivida": (None, -2.3, -2.0, (0, 0)), "chapala": (None, 2.7, 0.9, (0, 0)), "jambavan": (None, 2.9, -0.8, (0, 0)), "gandhamadana": (None, 2.0, 2.4, (0, 0)), "hanuman": (None, 1.6, 3.6, (0, 0))}
+ring = {"nila": (None, -1.0, 3.9, (0, 0)), "mainda": (None, -3.3, 1.2, (0, 0)), "dvivida": (None, -2.3, 2.7, (0, 0)), "chapala": (None, 3.2, 1.1, (0, 0)), "jambavan": (None, 3.6, -0.7, (0, 0)), "gandhamadana": (None, 2.5, 2.6, (0, 0)), "hanuman": (None, 1.3, 3.8, (0, 0))}
 s = Stage("ch7_pushed", "Chapter 7, 'Pushed over': the middle of the grove; spilt honey (extra honey_grove, pool) behind him at [0, 1.6]. Flat 5 m. Two buttons: Fall over, or Stand (he is asked again).", {
     "angada": (None, 0, 0, (0, -9)), **ring, "laghu": (None, 1.5, -3.6, (0, 0), {"who": "laghu"})})
 s.shot(3.6, raw([1.5, 1.75, -5.2], [-0.5, 1.3, 0.2], to=[1.4, 1.7, -4.9]), ("dvivida", "He's grown roots!"), {"dvivida": {"clip": "Talk_Loud", "eyes": "angada"}, "angada": {"clip": "Idle_FoldArms"}, "nila": {"clip": "Clap"}, "chapala": {"clip": "Clap"}}, fov=46, heads=["dvivida"])
