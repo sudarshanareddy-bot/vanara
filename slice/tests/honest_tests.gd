@@ -12,6 +12,8 @@ var _dead := false
 var _step_id := ""
 var _hard := {} ## foes he gave up: seconds spent on each
 var _told := 0.0
+var _asleep := {} ## foes placed but not woken: for how long
+var _tick_at := 0.0
 var hands: Variant ## this level's own robot, slice/tests/robots/<id>.gd; it is asked first for the steps in its STEPS
 
 
@@ -230,6 +232,13 @@ func _watch_him() -> void:
 		if h.max_hp > life * 1.5:
 			print("    JUMP in %s: life made %d" % [_step_id, h.max_hp])
 		life = h.max_hp
+		for x in lv.demons: # placed and never woken: he cannot be seen nor struck
+			if is_instance_valid(x) and not x.dead and x.state == "dormant" and x.group != "boss" and lv.mode == "play":
+				_asleep[x] = _asleep.get(x, 0.0) + (lv.elapsed - _tick_at)
+				if _asleep[x] > 10.0 and _asleep[x] < 9000.0:
+					_asleep[x] = 9999.0
+					_skip("a %s of \"%s\" at %s was placed but never wakes" % [x.kind, x.group, x.position.snappedf(0.1)])
+		_tick_at = lv.elapsed
 		if h.dead and not _dead:
 			falls += 1
 			_afresh = true
@@ -335,6 +344,7 @@ func _slay_all(some: Array) -> void:
 
 
 func _boss() -> void:
+	_doing = null # the last step is over: else _go takes him nowhere after a fall
 	if lv.stage != "boss":
 		for l in lv.lamps:
 			if l.id == lv.plan.boss.lamp:

@@ -1,7 +1,9 @@
 extends RefCounted
 ## The robot's way with ropes and stones in The Waking Giant with the real buttons: the wagon, then Kumbhakarna's legs. He runs everywhere himself.
 
+const STEPS := ["s_wagon"]
 var w: Variant
+var walker: Variant
 var t: Node
 var lv: SliceLevel
 var h: SliceHero
@@ -9,15 +11,15 @@ var x: Variant
 var _spoke := -99.0
 
 
-func meet(walker: Variant) -> void:
-	w = walker
+func meet(who: Variant) -> void:
+	w = who
 	t = w.t
 	lv = w.lv
 	h = lv.hero
 
 
-func solve(walker: Variant, _m: SliceTask) -> Variant:
-	meet(walker)
+func solve(who: Variant, _m: SliceTask) -> Variant:
+	meet(who)
 	x = lv.extras.filter(func(q): return q.id == "wagon")[0]
 	for i in 8:
 		if x.on:
@@ -34,13 +36,20 @@ func solve(walker: Variant, _m: SliceTask) -> Variant:
 	return true
 
 
+## Beside the lying stone, on the side where he is, and the button when the screen offers it.
 func heave(i: int) -> void:
 	var q: Dictionary = x.stones[i]
-	var way: Vector3 = x._way3(q)
-	await near(q.at + way * x.d.size * 0.6 + way.cross(Vector3.UP) * 1.6, 0.8)
+	var mid: Vector3 = q.at + x._way3(q) * x.d.size * 0.5
+	var out: Vector3 = ((h.position - x._by_stone(q, h.position)) * Vector3(1, 0, 1)).normalized()
+	for tries in 3:
+		await near(mid + out * 1.6, 0.6, 5.0)
+		await t._frames(3)
+		if "Heave" in lv.tip:
+			break
+		out = -out
 	await w._press("s_interact")
 	for n in 100:
-		if q.state == "stands":
+		if q.state != "rises":
 			return
 		await t._frames(2)
 
@@ -64,8 +73,8 @@ func near(p: Vector3, r: float, secs := 9.0) -> bool:
 
 
 ## One thing at a time, asked again and again by honest_tests.gd. True: he did something.
-func boss(walker: Variant, b: Variant) -> bool:
-	meet(walker)
+func boss(who: Variant, b: Variant) -> bool:
+	meet(who)
 	x = lv.extras.filter(func(q): return q.id == "ropes")[0]
 	var g: SliceGiant = b
 	if lv.elapsed > _spoke + 10.0:
