@@ -1,0 +1,90 @@
+# after/G1-high-scale0.7-nodes, commit fcbe422, 2026-12-31 03:15:52
+# card: NVIDIA GeForce RTX 2060, 610.88, 1811 MiB, 10 %
+# open:       1 NordVPN.exe       2 blender-mcp.exe       2 blender.exe      32 chrome.exe       1 nordvpn-service.exe       2 parsecd.exe 
+# godot --path . -- --blocky old-world --slice-heavy level=rw_forbidden_hill grade=2 size=3440x1440 scale=0.7 nodes
+03:15:53 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+03:15:54 Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060
+03:15:54 
+03:16:05 Vanara 0.2.0: 100 levels, 61 characters
+03:16:32 WARNING: The "SurfaceTool.generate_lod()" method is deprecated. Consider using "ImporterMesh.generate_lods()" instead.
+03:16:32    at: generate_lod (scene/resources/surface_tool.cpp:1284)
+03:16:32    GDScript backtrace (most recent call first):
+03:16:32        [0] _planes (res://slice/poly/poly_skin.gd:558)
+03:16:32        [1] mesh_of (res://slice/poly/poly_skin.gd:468)
+03:16:32        [2] dress_one (res://slice/poly/poly_skin.gd:252)
+03:16:32        [3] dress (res://slice/poly/poly_skin.gd:49)
+03:16:32        [4] setup (res://slice/poly/poly_game.gd:46)
+03:16:32        [5] _ready (res://slice/slice_main.gd:92)
+03:16:37 HEAVY rw_forbidden_hill at 16,40: 35 trees within 25 m, graphics 2, (2150.0, 900.0)
+03:16:51        7 of 18 rakshasas awake, 5 of them outside the picture
+03:16:51        the level's script: rakshasas 1.17, Angada 0.70, things 0.54, steps 0.31, weather 0.30, camera 0.28, events 0.22
+03:16:51        where a picture's 16.3 ms go: all nodes 4.8 (the level's script 3.9 of it), the test's own bursts 0.0, drawing prepared 0.2; the rest is bodies set right after their movements, and waiting for the card
+03:16:51   ok   wood alone                 61 a second, worst second 59, slowest picture 46 ms | card 15.1 ms, script 3.9, at most 10 | 821 draw calls, 3.3 M triangles, 1223 MB
+03:17:06        20 of 32 rakshasas awake, 5 of them outside the picture
+03:17:06        the level's script: rakshasas 2.91, things 1.30, Angada 0.68, companions 0.43, camera 0.37, weather 0.35, steps 0.32
+03:17:06        where a picture's 25.4 ms go: all nodes 9.2 (the level's script 7.1 of it), the test's own bursts 0.0, drawing prepared 0.5; the rest is bodies set right after their movements, and waiting for the card
+03:17:06   FAIL fight by day               39 a second, worst second 37, slowest picture 99 ms | card 15.2 ms, script 7.1, at most 22 | 1025 draw calls, 4.3 M triangles, 1310 MB
+03:17:06        nodes: { "Node": 44, "AudioStreamPlayer": 23, "Node3D": 586, "AudioStreamPlayer3D": 16, "MeshInstance3D": 2049, "Label3D": 9, "OmniLight3D": 18, "WorldEnvironment": 1, "DirectionalLight3D": 3, "MultiMeshInstance3D": 15366, "CanvasLayer": 5, "Control": 26, "Panel": 4, "ColorRect": 12, "Label": 12, "Skeleton3D": 33, "SkeletonModifier3D": 197, "BoneAttachment3D": 35, "VisibleOnScreenNotifier3D": 32, "PhysicalBoneSimulator3D": 33, "AnimationPlayer": 33, "Camera3D": 1, "GPUParticles3D": 84, "RemoteTransform3D": 24, "SpotLight3D": 1, "CPUParticles3D": 5, "Decal": 25, "SubViewport": 1, "VBoxContainer": 3, "TextureRect": 1 }
+03:17:20        18 of 32 rakshasas awake, 4 of them outside the picture
+03:17:20        the level's script: rakshasas 2.68, things 1.25, Angada 0.65, companions 0.41, camera 0.39, weather 0.34, steps 0.32
+03:17:20        where a picture's 24.1 ms go: all nodes 9.1 (the level's script 6.7 of it), the test's own bursts 0.0, drawing prepared 0.5; the rest is bodies set right after their movements, and waiting for the card
+03:17:20   ok   nothing asleep             41 a second, worst second 39, slowest picture 39 ms | card 14.8 ms, script 6.7, at most 14 | 999 draw calls, 4.3 M triangles, 1307 MB
+03:18:03        spared outside the picture: 24.07 ms a picture, without that 25.49
+03:18:17        16 of 32 rakshasas awake, 2 of them outside the picture
+03:18:17        the level's script: rakshasas 2.68, things 1.25, Angada 0.70, companions 0.41, camera 0.40, weather 0.35, steps 0.32
+03:18:17        where a picture's 24.5 ms go: all nodes 9.1 (the level's script 6.8 of it), the test's own bursts 0.0, drawing prepared 0.5; the rest is bodies set right after their movements, and waiting for the card
+03:18:17   ok   still: 32 poly_fingers.gd  41 a second, worst second 39, slowest picture 43 ms | card 15.0 ms, script 6.8, at most 17 | 1001 draw calls, 4.3 M triangles, 1307 MB
+03:18:31        18 of 32 rakshasas awake, 4 of them outside the picture
+03:18:31        the level's script: rakshasas 2.60, things 1.13, Angada 0.63, camera 0.36, companions 0.35, weather 0.33, steps 0.30
+03:18:31        where a picture's 21.7 ms go: all nodes 8.3 (the level's script 6.4 of it), the test's own bursts 0.0, drawing prepared 0.5; the rest is bodies set right after their movements, and waiting for the card
+03:18:31   ok   still: 32 clear.gd         46 a second, worst second 42, slowest picture 37 ms | card 15.1 ms, script 6.4, at most 15 | 987 draw calls, 4.1 M triangles, 1307 MB
+03:18:45        19 of 32 rakshasas awake, 7 of them outside the picture
+03:18:45        the level's script: rakshasas 2.78, things 1.29, Angada 0.68, companions 0.42, camera 0.39, weather 0.35, steps 0.32
+03:18:45        where a picture's 25.0 ms go: all nodes 9.1 (the level's script 7.0 of it), the test's own bursts 0.0, drawing prepared 0.5; the rest is bodies set right after their movements, and waiting for the card
+03:18:45   ok   still: 26 poly_sway.gd     40 a second, worst second 33, slowest picture 42 ms | card 15.2 ms, script 7.0, at most 15 | 985 draw calls, 4.2 M triangles, 1307 MB
+03:18:59        16 of 32 rakshasas awake, 2 of them outside the picture
+03:18:59        the level's script: rakshasas 2.53, things 1.26, Angada 0.63, camera 0.40, companions 0.39, weather 0.34, steps 0.31
+03:18:59        where a picture's 24.0 ms go: all nodes 8.8 (the level's script 6.6 of it), the test's own bursts 0.0, drawing prepared 0.5; the rest is bodies set right after their movements, and waiting for the card
+03:18:59   ok   still: 2 look_mod.gd       42 a second, worst second 39, slowest picture 40 ms | card 15.1 ms, script 6.6, at most 18 | 992 draw calls, 4.2 M triangles, 1307 MB
+03:19:13        19 of 32 rakshasas awake, 5 of them outside the picture
+03:19:13        the level's script: rakshasas 2.55, things 1.16, Angada 0.62, camera 0.37, weather 0.34, companions 0.33, steps 0.30
+03:19:13        where a picture's 23.0 ms go: all nodes 8.3 (the level's script 6.4 of it), the test's own bursts 0.0, drawing prepared 0.5; the rest is bodies set right after their movements, and waiting for the card
+03:19:13   ok   still: 22 soles.gd         44 a second, worst second 41, slowest picture 38 ms | card 15.3 ms, script 6.4, at most 16 | 1009 draw calls, 4.2 M triangles, 1307 MB
+03:19:28        19 of 32 rakshasas awake, 8 of them outside the picture
+03:19:28        the level's script: rakshasas 2.79, things 1.31, Angada 0.75, camera 0.42, companions 0.42, weather 0.36, steps 0.33
+03:19:28        where a picture's 25.8 ms go: all nodes 9.1 (the level's script 7.1 of it), the test's own bursts 0.0, drawing prepared 0.6; the rest is bodies set right after their movements, and waiting for the card
+03:19:28   ok   still: 32 poly_pad.gd      39 a second, worst second 35, slowest picture 51 ms | card 15.4 ms, script 7.1, at most 20 | 1038 draw calls, 4.1 M triangles, 1307 MB
+03:19:42        16 of 32 rakshasas awake, 2 of them outside the picture
+03:19:42        the level's script: rakshasas 2.67, things 1.19, Angada 0.69, companions 0.42, camera 0.40, weather 0.35, steps 0.33
+03:19:42        where a picture's 25.2 ms go: all nodes 9.1 (the level's script 6.7 of it), the test's own bursts 0.0, drawing prepared 0.6; the rest is bodies set right after their movements, and waiting for the card
+03:19:42   ok   still: 30 swing_mod.gd     40 a second, worst second 38, slowest picture 38 ms | card 15.5 ms, script 6.7, at most 15 | 1083 draw calls, 4.4 M triangles, 1307 MB
+03:19:56        19 of 32 rakshasas awake, 6 of them outside the picture
+03:19:56        the level's script: rakshasas 2.69, things 1.21, Angada 0.64, companions 0.40, camera 0.38, weather 0.34, steps 0.31
+03:19:56        where a picture's 24.0 ms go: all nodes 9.0 (the level's script 6.7 of it), the test's own bursts 0.0, drawing prepared 0.6; the rest is bodies set right after their movements, and waiting for the card
+03:19:56   ok   still: 1 angada_look.gd    42 a second, worst second 38, slowest picture 52 ms | card 15.4 ms, script 6.7, at most 18 | 1010 draw calls, 4.2 M triangles, 1307 MB
+03:20:10        19 of 32 rakshasas awake, 8 of them outside the picture
+03:20:10        the level's script: rakshasas 2.66, things 1.19, Angada 0.69, companions 0.40, camera 0.39, weather 0.34, steps 0.31
+03:20:10        where a picture's 24.5 ms go: all nodes 8.7 (the level's script 6.7 of it), the test's own bursts 0.0, drawing prepared 0.6; the rest is bodies set right after their movements, and waiting for the card
+03:20:10   ok   still: 1 stride.gd         41 a second, worst second 38, slowest picture 38 ms | card 15.6 ms, script 6.7, at most 16 | 1003 draw calls, 4.2 M triangles, 1307 MB
+03:20:25        17 of 32 rakshasas awake, 3 of them outside the picture
+03:20:25        the level's script: rakshasas 2.78, things 1.19, Angada 0.69, companions 0.43, camera 0.43, weather 0.36, steps 0.34
+03:20:25        where a picture's 26.0 ms go: all nodes 9.3 (the level's script 7.0 of it), the test's own bursts 0.0, drawing prepared 0.6; the rest is bodies set right after their movements, and waiting for the card
+03:20:25   ok   still: 5 poly_archer.gd    39 a second, worst second 34, slowest picture 51 ms | card 15.7 ms, script 7.0, at most 15 | 1006 draw calls, 4.3 M triangles, 1307 MB
+03:20:39        17 of 32 rakshasas awake, 3 of them outside the picture
+03:20:39        the level's script: rakshasas 2.67, things 1.18, Angada 0.72, camera 0.39, weather 0.34, companions 0.34, steps 0.31
+03:20:39        where a picture's 24.7 ms go: all nodes 8.6 (the level's script 6.6 of it), the test's own bursts 0.0, drawing prepared 0.6; the rest is bodies set right after their movements, and waiting for the card
+03:20:39   ok   still: 1 poly_second_hand.gd 40 a second, worst second 38, slowest picture 37 ms | card 15.8 ms, script 6.6, at most 16 | 1004 draw calls, 4.2 M triangles, 1307 MB
+03:20:53        16 of 32 rakshasas awake, 2 of them outside the picture
+03:20:53        the level's script: rakshasas 2.62, things 1.31, Angada 0.68, companions 0.41, camera 0.38, weather 0.34, steps 0.31
+03:20:53        where a picture's 23.4 ms go: all nodes 8.2 (the level's script 6.8 of it), the test's own bursts 0.0, drawing prepared 0.6; the rest is bodies set right after their movements, and waiting for the card
+03:20:53   ok   asleep: 32 AnimationMixer  43 a second, worst second 39, slowest picture 36 ms | card 15.5 ms, script 6.8, at most 15 | 992 draw calls, 4.2 M triangles, 1307 MB
+03:21:07        19 of 32 rakshasas awake, 7 of them outside the picture
+03:21:07        the level's script: rakshasas 2.63, things 1.22, Angada 0.67, companions 0.42, camera 0.38, weather 0.34, steps 0.31
+03:21:07        where a picture's 24.0 ms go: all nodes 8.4 (the level's script 6.7 of it), the test's own bursts 0.0, drawing prepared 0.6; the rest is bodies set right after their movements, and waiting for the card
+03:21:07   ok   asleep: 2049 MeshInstance3D 42 a second, worst second 39, slowest picture 37 ms | card 15.7 ms, script 6.7, at most 15 | 1008 draw calls, 4.4 M triangles, 1307 MB
+03:21:22        18 of 32 rakshasas awake, 4 of them outside the picture
+03:21:22        the level's script: rakshasas 2.66, things 1.12, Angada 0.66, companions 0.41, camera 0.39, weather 0.34, steps 0.33
+03:21:22        where a picture's 26.6 ms go: all nodes 8.8 (the level's script 6.6 of it), the test's own bursts 0.0, drawing prepared 0.9; the rest is bodies set right after their movements, and waiting for the card
+03:21:22   FAIL fight at night, 5 fires    38 a second, worst second 36, slowest picture 44 ms | card 21.3 ms, script 6.6, at most 18 | 1384 draw calls, 9.1 M triangles, 1308 MB
+03:21:22 HEAVY: FAIL (2 below the floor)
+# ended, exit 1, 03:21:27
