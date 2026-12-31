@@ -82,7 +82,7 @@ func run(from: Node, level: SliceLevel) -> void:
 			m.entered = true
 			m._finish()
 		await t._frames(20)
-	if not lv.plan.boss.is_empty() and not lv.plan.boss.has("when"):
+	if not lv.plan.boss.is_empty() and not lv.plan.boss.has("when") and not "boss" in lv.camps_broken and lv.stage != "won": # not twice
 		await _boss()
 	for i in 900:
 		if lv.stage == "won":
