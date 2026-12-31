@@ -130,29 +130,32 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 ## High above the land, with its own light: of the level only the people are left.
 func _build_room(what: String) -> void:
 	_mid.y += 160.0
-	var garden := what.begins_with("ashoka_grove")
-	var lanka := what.begins_with("ravanas_hall")
+	room = make_room(self, lv, what)
+	_made.append(room)
 	if what == "cellar":
-		room = SliceCellar.new()
-		add_child(room)
-		_made.append(room)
-		room.build()
 		room.global_transform = Transform3D(_turn, _mid)
 		lv.cam.environment = room.env
 		return
-	room = SliceAshokaGrove.new() if garden else SliceRavanasHall.new() if lanka else SliceKingsHall.new()
-	add_child(room)
-	_made.append(room)
-	if garden or lanka:
-		room.build_set(lv, what.substr(what.find(":") + 1) if lanka else what.get_slice(":", 1))
-	else:
-		room.night = what.ends_with(":night")
-		room.build()
 	room.global_transform = Transform3D(_turn, _mid)
 	lv.cam.environment = room.env
 	_far = lv.cam.far
 	lv.cam.far = 150.0 # the land below is not drawn
 	_hide(lv.get_node_or_null("Sun"))
+
+
+## The room itself, under `on`; warm.gd builds each once while the level loads.
+static func make_room(on: Node, level: SliceLevel, what: String) -> Node3D:
+	var garden := what.begins_with("ashoka_grove")
+	var lanka := what.begins_with("ravanas_hall")
+	var r: Variant = SliceCellar.new() if what == "cellar" else SliceAshokaGrove.new() if garden else SliceRavanasHall.new() if lanka else SliceKingsHall.new()
+	on.add_child(r)
+	if garden or lanka:
+		r.build_set(level, what.substr(what.find(":") + 1) if lanka else what.get_slice(":", 1))
+	else:
+		if what != "cellar":
+			r.night = what.ends_with(":night")
+		r.build()
+	return r
 
 
 func _hide(n: Variant) -> void:

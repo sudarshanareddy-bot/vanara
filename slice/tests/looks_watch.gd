@@ -76,9 +76,12 @@ func _process(_dt: float) -> void:
 				if play:
 					fresh += 1
 					var up: Node = q[0].get_parent()
-					while up and up.get_script() == null:
+					var by := [] # whose it is, nearest first: the maker is often a helper of the second
+					while up and by.size() < 3:
+						if up.get_script() != null:
+							by.append(up.get_script().resource_path.get_file() + ("" if String(up.name).begins_with("@") else " " + up.name))
 						up = up.get_parent()
-					print("  FRESH LOOK at %.1f s, he is at %d,%d: %s, made by %s: %s" % [lv.elapsed, lv.hero.position.x, lv.hero.position.z, q[0].name, up.get_script().resource_path.get_file() if up else "?", k])
+					print("  FRESH LOOK at %.1f s, he is at %d,%d: %s, made by %s: %s" % [lv.elapsed, lv.hero.position.x, lv.hero.position.z, q[0].name, " < ".join(by) if not by.is_empty() else "?", k])
 
 
 static func _looks(n: GeometryInstance3D) -> Array:

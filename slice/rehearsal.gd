@@ -91,6 +91,10 @@ func _make() -> void:
 		elif look.begins_with("prop:"):
 			n = SliceProps.make(look.get_slice(":", 1))
 			add_child(n)
+			add_child(SliceProps.make(look.get_slice(":", 1), true)) # and as it glows in a scene
+		elif look.begins_with("thing:"):
+			n = SliceStageThings.make(look.get_slice(":", 1), lv)
+			add_child(n)
 		elif SliceVanara.LOOKS.has(look):
 			var v := SliceVanara.new()
 			add_child(v)
