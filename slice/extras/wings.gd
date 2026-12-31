@@ -11,7 +11,8 @@ signal dived(at: Vector3) ## he came down on this place out of a dive
 
 const FAST := 11.0
 const SINK := 1.7
-const TURN := 1.9
+const TURN := 1.5
+const CALM := Vector2(42.0, 34.0) ## degrees a second the picture turns and tilts at most (docs/MAKING-LEVELS.md, "A calm camera")
 const DIVE := 34.0
 
 var spread := false
@@ -33,6 +34,7 @@ var _still = null ## how his body stood before he lay down on the air
 var _tilt := Vector2.ZERO
 var prey := Vector3.INF ## what a dive may strike; the camera looks down at it from above
 var _told := false
+var _turns := 0.0 ## degrees a second the picture turns just now
 
 
 func first() -> Dictionary:
@@ -91,8 +93,10 @@ func _open() -> void:
 	_pace = clampf(Vector2(h.mover.vel.x, h.mover.vel.z).length(), 6.0, FAST)
 	_rise = clampf(h.mover.vel.y, -6.0, 9.0)
 	_wear()
-	_view.yaw = rad_to_deg(heading)
-	_view.tilt = 15.0
+	if float(_view.at[0]) > 8e5: # the picture was not his yet: it begins behind him; else it follows calmly from where it is
+		_view.yaw = rad_to_deg(heading)
+		_view.tilt = 15.0
+	_turns = 0.0
 	if not _told and h.input_enabled:
 		_told = true
 		lv.hud.toast("Steer left and right. Forward: faster and lower. [s_jump]  Close the wings", true)
@@ -284,10 +288,15 @@ func height_fallen() -> float:
 	return _from - lv.hero.position.y if folded else 0.0
 
 
+## The picture comes after him without haste, and while he circles in warm air it stays as it is.
 func _look(dt: float, tilt: float) -> void:
 	_view.at = [lv.hero.position.x, lv.hero.position.z]
-	_view.yaw = rad_to_deg(lerp_angle(deg_to_rad(float(_view.yaw)), heading, clampf(dt * 3.2, 0, 1)))
-	_view.tilt = lerpf(float(_view.tilt), tilt, clampf(dt * 3.0, 0, 1))
+	var off := rad_to_deg(angle_difference(deg_to_rad(float(_view.yaw)), heading))
+	var want := 0.0 if absf(off) < 6.0 or not folded and warm(lv.hero.position) > 0.0 else clampf(off * 2.2, -CALM.x, CALM.x)
+	_turns = move_toward(_turns, want, dt * 110.0)
+	_view.yaw = float(_view.yaw) + _turns * dt
+	var by := clampf((tilt - float(_view.tilt)) * 3.0, -CALM.y, CALM.y)
+	_view.tilt = float(_view.tilt) + by * dt
 
 
 func _catch(dt: float) -> void:
