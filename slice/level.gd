@@ -2968,6 +2968,7 @@ func _start_boss() -> void:
 	arena.raise(boss, first)
 	hud.boss_marks = v.marks_on_bar()
 	if first:
+		SliceGoldenSign.boss(self)
 		hero.input_enabled = false
 		hero._end_attack()
 		if arena.entrance == null: # else his name comes when he is seen

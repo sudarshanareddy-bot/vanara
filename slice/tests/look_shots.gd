@@ -2,7 +2,7 @@ extends Node
 ## Pictures of any level from the play camera, from low behind him, or from far above.
 ## at=x,z,y: y metres above the ground (a gallery, a roof). cam=x:y:z:tx:ty:tz : from a place of your own, seen from him.
 ## to=<name>: into a folder of its own.
-##   godot --rendering-driver vulkan -- --slice-look level=<id> at=x,z;x,z [cam=usual,low,far] [size=960x540] [turn=45] [back=90]
+##   godot --rendering-driver vulkan -- --slice-look level=<id> at=x,z;x,z [cam=usual,low,far] [size=960x540] [turn=45] [back=90] [hour=night] [sign=lotus:<task id>|flame wait=140]
 ## Saved as shots/look/<n>_<cam>.jpg
 
 func _ready() -> void:
@@ -35,6 +35,9 @@ func _ready() -> void:
 		lv._start_boss()
 		lv.plan.d.sky = {"time": o.get("hour", "sunrise"), "weather": "clear", "changes": []}
 		lv.weather.show_now(o.get("hour", "sunrise"), "clear")
+	if o.has("hour") and not o.has("boss"): # hour=night: this hour instead of the level's own
+		lv.plan.d.sky = {"time": o.hour, "weather": "clear", "changes": []}
+		lv.weather.show_now(o.hour, "clear")
 	var n := 0
 	for spot in o.at.split(";"):
 		var at := lv.ground([float(spot.get_slice(",", 0)), float(spot.get_slice(",", 1))])
@@ -48,6 +51,16 @@ func _ready() -> void:
 				if i == int(o.wait) - 4:
 					RenderingServer.render_loop_enabled = true
 				lv.hero.mover.put(at) if lv.hero.mover.has_method("put") else lv.hero.set("position", at)
+				if i == int(o.wait) - 135 and o.has("sign"): # sign=lotus:<task id> or sign=flame: the golden sign through the game's own way, a few seconds before the picture
+					if o.sign.begins_with("lotus"):
+						SliceGoldenSign.solved(lv._mission(o.sign.get_slice(":", 1)))
+					else:
+						var near: Array = lv.lamps.duplicate()
+						near.sort_custom(func(x: SliceLamp, y: SliceLamp) -> bool: return x.position.distance_to(at) < y.position.distance_to(at))
+						near[0].kindle()
+					for c in lv.get_children(): # the picture does not wait for the guards the player would have beaten by now
+						if c is SliceGoldenSign:
+							c._now = true
 				if i == 3 and cam == "usual":
 					lv.views.snap() # the picture of the camera area he stands in
 				if cam != "usual":

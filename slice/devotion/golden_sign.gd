@@ -5,7 +5,7 @@ extends Node3D
 ## with a soft ripple, a conch that sends a ring of light over the land. Carved
 ## gold, as large as his chest, calm, a few seconds long, with a light of their
 ## own. Any level may show one: SliceGoldenSign.appear(lv, "lotus", place).
-## They are rare: three in a level at most, never in a fight, never over Angada
+## They are rare: three in a level at most, each kind once, never in a fight, never over Angada
 ## or the words on the screen. Pictures from tools/make_signs.py.
 
 const DIR := "res://slice/assets/signs/"
@@ -79,6 +79,7 @@ var halo: ShaderMaterial
 var parts: Array[Dictionary] = [] ## {mat, node, turn, wait}
 var lying: Decal
 var _placed := false
+var _now := false ## it does not wait for quiet: the conch belongs before the battle
 var _waited := 0.0
 var _rang := false
 
@@ -89,33 +90,70 @@ var _rang := false
 ## Returns null when the level has had its three.
 static func appear(level: SliceLevel, what: String, at: Vector3, more := {}) -> SliceGoldenSign:
 	var had: int = level.get_meta("golden_signs", 0)
-	if had >= MOST or not LIFE.has(what):
-		return null
+	if not LIFE.has(what) or level.get_meta("golden_" + what, false):
+		return null # each kind once in a level
+	if what in ["flame", "bell"] and had + _owed(level) >= MOST:
+		return null # the small ones leave room for the lotus and the conch that are still to come
 	level.set_meta("golden_signs", had + 1)
+	level.set_meta("golden_" + what, true)
 	var s := SliceGoldenSign.new()
 	s.kind = what
 	s.lv = level
 	s.ground = more.get("ground", at)
+	s._now = more.get("now", false)
 	s.dark = clampf(float(level.weather.now.get("night", 0.0)) * 1.6, 0.0, 1.0) if level.weather else 0.0
 	level.add_child(s)
 	s.global_position = at + Vector3(0, more.get("high", 2.3), 0)
 	return s
 
 
-## A lamp was lit by his hand: the flame, at the first lamp of a level and at one more, never twice within four minutes.
+## How many of the two great signs this level will still show: the lotus of its great puzzle, the conch of its biggest battle.
+static func _owed(level: SliceLevel) -> int:
+	var n := 0
+	if not level.get_meta("golden_lotus", false) and level.missions.any(func(m: SliceTask) -> bool: return _great(m)):
+		n += 1
+	if not level.get_meta("golden_conch", false) and (not level.plan.boss.is_empty() or _biggest(level) != null):
+		n += 1
+	return n
+
+
+static func _great(task: SliceTask) -> bool:
+	return task.d.get("sign", "") == "lotus" or GREAT.get(task.lv.plan.id, "") == task.id
+
+
+## The main fight with the most foes, in a level that has no boss.
+static func _biggest(level: SliceLevel) -> SliceTask:
+	var best: SliceTask = null
+	for m: SliceTask in level.missions:
+		if m.d.type == "fight" and m.d.main and (best == null or m.d.get("guards", []).size() > best.d.get("guards", []).size()):
+			best = m
+	return best
+
+
+## The boss is about to come on: the conch, a breath before the fight.
+static func boss(level: SliceLevel) -> void:
+	appear(level, "conch", level.hero.position, {"now": true})
+
+
+## He enters a task: the conch, if this is the biggest battle of a level without a boss.
+static func battle(task: SliceTask) -> void:
+	if task.lv.plan.boss.is_empty() and task.d.type == "fight" and _biggest(task.lv) == task:
+		appear(task.lv, "conch", task.lv.hero.position, {"now": true})
+
+
+## He has found a high or hidden place that the game counts (a lookout): the bell.
+static func found(level: SliceLevel, at: Vector3) -> void:
+	appear(level, "bell", at)
+
+
+## A lamp was lit by his hand: the flame, at the first lamp of a level.
 static func lamp(l: SliceLamp) -> void:
-	var now := Time.get_ticks_msec() / 1000.0
-	var had: int = l.lv.get_meta("golden_flames", 0)
-	if had >= 2 or now - float(l.lv.get_meta("golden_flame_at", -999.0)) < 240.0:
-		return
-	if appear(l.lv, "flame", l.position, {"high": 3.4 if l.great else 2.5}):
-		l.lv.set_meta("golden_flames", had + 1)
-		l.lv.set_meta("golden_flame_at", now)
+	appear(l.lv, "flame", l.position, {"high": 3.4 if l.great else 2.5})
 
 
 ## A task is done: the lotus, if this was the level's great puzzle.
 static func solved(task: SliceTask) -> void:
-	if task.d.get("sign", "") == "lotus" or GREAT.get(task.lv.plan.id, "") == task.id:
+	if _great(task):
 		var a: Array = task.d.area
 		var him: Vector3 = task.lv.hero.position
 		var at: Vector3 = task.lv.ground([a[0], a[1]])
@@ -227,10 +265,11 @@ func _lie(picture: String) -> void:
 # ------------------------------------------------------------------ its few seconds
 func _process(dt: float) -> void:
 	if not _placed:
-		if lv and _fight():
+		if lv and not _now and _fight():
 			_waited += dt
 			if _waited > 20.0: # the moment is over: it gives its place back
 				lv.set_meta("golden_signs", maxi(0, int(lv.get_meta("golden_signs", 1)) - 1))
+				lv.set_meta("golden_" + kind, false)
 				queue_free()
 			return
 		_place()
@@ -255,6 +294,9 @@ func _place() -> void:
 	var view := get_viewport().get_visible_rect().size
 	var deep := (global_position - cam.global_position).dot(-cam.global_basis.z)
 	var p := cam.unproject_position(global_position)
+	if not Rect2(Vector2.ZERO, view).has_point(p):
+		_sound()
+		return # out of the picture: it stays with its place and is not dragged into view
 	p.x = clampf(p.x, view.x * 0.20, view.x * 0.70)
 	p.y = clampf(p.y, view.y * 0.24, view.y * 0.62)
 	var him := cam.unproject_position(lv.hero.global_position + Vector3(0, 1.0, 0))
@@ -262,6 +304,10 @@ func _place() -> void:
 	if absf(p.x - him.x) < clear and absf(p.y - him.y) < clear * 1.4:
 		p.x = him.x + (clear if p.x >= him.x and him.x + clear < view.x * 0.70 else -clear)
 	global_position = cam.project_position(p, deep)
+	_sound()
+
+
+func _sound() -> void:
 	match kind:
 		"bell":
 			lv.audio.tone("bell", -7.0, 0.84)

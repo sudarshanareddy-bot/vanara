@@ -187,6 +187,7 @@ func tick(_dt: float) -> bool:
 func _enter() -> void:
 	entered = true
 	lv.hud.next_step()
+	SliceGoldenSign.battle(self)
 	lv.checkpoint = _at(d.entry)
 	if d.title != "" and d.intro != "": # without a tale of its own, its goal at the right is enough
 		lv.hud.note("", d.title, d.intro, 3.0, id, true)
