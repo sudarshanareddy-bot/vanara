@@ -828,6 +828,17 @@ func _block() -> void:
 func _c2_27_maya() -> void:
 	var carv = extra("waking_carvings")
 	var uv := func(x: float, z: float) -> Array: return [(z - x) * 0.7071, (z + x) * 0.7071]
+	var fighter = load("res://slice/tests/play_tests.gd").new() # those who came after them fall by his blows
+	fighter.t = t
+	fighter.lv = lv
+	fighter.h = h
+	for i in 9000:
+		if has("done:followers"):
+			break
+		await fighter._turn()
+		await frames(1)
+	fighter._stop()
+	await check(has("done:followers"), "nobody follows them any more")
 	await check(not has("extra:keepers"), "the door is shut while he is far away")
 	await go(-6, 2)
 	await check(not carv.piece("k_left").awake, "the keepers sleep while the light is far")
