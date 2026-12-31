@@ -151,7 +151,7 @@ func bar(id: String) -> String:
 	if m.has("many") and count(m.way) < int(m.many):
 		return "First learn %d other moves of %s" % [m.many, w.name]
 	if m.has("wants") and not lv.devotion.has(m.wants) and not lv.playground:
-		return SliceDevotion.plain("You need the Rama Nama shield. ") + lv.devotion.how(m.wants)
+		return SliceDevotion.plain("Keep doing good deeds, like lighting lamps and freeing captives, until they give you the Rama Nama shield").replace("the Shield of", "the shield of")
 	var lacks := int(m.cost) - unused(w.coin)
 	if lacks > 0:
 		if w.coin == "flower":

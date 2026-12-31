@@ -19,6 +19,9 @@ var _rolling := false
 var _shot_n := 0
 var _shot_for := ""
 var _shot_at := 0.0
+var _many := 3
+var _way := "" ## fights in one of the three ways
+var _player: RefCounted
 
 
 func run(from: Node, level: SliceLevel) -> void:
@@ -37,6 +40,13 @@ func run(from: Node, level: SliceLevel) -> void:
 			_film = a.substr(5).split(",")
 		elif a.begins_with("every="):
 			_every = int(a.substr(6))
+		elif a.begins_with("way="):
+			_way = a.substr(4)
+		elif a.begins_with("many="):
+			_many = int(a.substr(5))
+	if _way != "":
+		var line: Array = {"veera": ["v_whirl", "v_shock", "v_answer"], "dhanvin": ["d_release", "d_three", "d_room"], "bhakta": ["b_lights", "b_gather", "b_answer"]}[_way]
+		lv.styles.d.known = line.slice(0, _many)
 	if not _film.is_empty():
 		DirAccess.make_dir_recursive_absolute("res://shots/walk")
 		_reel()
@@ -382,6 +392,8 @@ func _slay() -> void:
 
 ## With the word "fair" he fights them with the real buttons (for looks and balance).
 func _fair(some: Array) -> bool:
+	if _way != "":
+		return await _in_his_way(some)
 	if not "fair" in OS.get_cmdline_user_args():
 		return false
 	var foe: SliceDemon = null
@@ -396,6 +408,40 @@ func _fair(some: Array) -> bool:
 		await _press("s_attack")
 	await t._frames(2)
 	return true
+
+
+## way=veera|dhanvin|bhakta [many=3]: every fight of the level in one of the three ways, with his real health.
+func _in_his_way(some: Array) -> bool:
+	var left := func(): return some.filter(func(f): return is_instance_valid(f) and not f.dead)
+	if left.call().is_empty():
+		return false
+	if _player == null:
+		_player = load("res://slice/tests/styles_player.gd").new()
+		_player.lv = lv
+		_player.h = h
+		if not lv.bag.made("bow"):
+			lv.bag.d.made.append("bow")
+			lv.bag.arm()
+	h.equip({"veera": "gada", "dhanvin": "bow", "bhakta": "gada"}[_way])
+	h.max_hp = 100.0
+	h.hp = 100.0
+	_player.back = h.position
+	var from: int = left.call().size()
+	var began := lv.elapsed
+	var falls := 0
+	var step := 0
+	while not left.call().is_empty() and lv.elapsed - began < 120.0:
+		await t.get_tree().process_frame
+		step += 1
+		_player.play(_way, step)
+		if h.hp < 8.0: # he would have fallen: counted, and on he goes
+			falls += 1
+			h.hp = 100.0
+	_player.rest()
+	print("WAY %s: %d enemies, %.0f s, fell %d times, health %d, %d left %s" % [_way, from, lv.elapsed - began, falls, h.hp, left.call().size(), left.call().map(func(f): return [f.kind, f.state, snappedf(f.position.distance_to(h.position), 0.1)])])
+	h.max_hp = 99999.0
+	h.hp = 99999.0
+	return false # whoever is left the robot takes away
 
 
 func _slay_all(some: Array) -> void:

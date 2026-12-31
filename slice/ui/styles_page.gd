@@ -147,7 +147,7 @@ class Spot extends Control:
 		draw_arc(c, 35.0, 0, TAU, 48, SliceUi.SAFFRON if have else SliceUi.GOLD if can else Color(SliceUi.GOLD, 0.35), 4.0 if have or can else 2.0, true)
 		if _lit > 0.0:
 			draw_arc(c, 41.0, 0, TAU, 48, Color(SliceUi.IVORY, _lit), 3.0, true)
-		SliceUi.draw_icon(self, "hands" if m.icon == "nameshield" and not SliceDevotion.rama_known else m.icon, c, 48.0, Color.WHITE if have or can else Color(0.7, 0.75, 0.72, 0.45))
+		SliceUi.draw_icon(self, m.icon, c, 48.0, Color.WHITE if have or can else Color(0.7, 0.75, 0.72, 0.45))
 		if have:
 			var q := c + Vector2(26, 24)
 			draw_circle(q, 11.0, Color("2f6b1f"), true, -1.0, true)
