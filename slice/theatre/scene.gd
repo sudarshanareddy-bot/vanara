@@ -1075,6 +1075,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		if not pose.is_empty():
 			var a: SliceActor = f
 			a.stop_action()
+			if a is SliceVanara: # he does nothing of his own accord meanwhile
+				a._now_and_then = 5.0
 			if a.anim.current_animation != pose[0]:
 				a.anim.play(pose[0], 0.25, 0.0)
 				a._clip = pose[0]

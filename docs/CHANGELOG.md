@@ -12,6 +12,14 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - One scene file knows two forms of `ask` and of `waits` now, both kept (`theatre/scene.gd`). `thing:ring` is the small ring, `thing:seal_ring` Rama's with his name.
 - New check `tools/chain.sh`: opens every level in order, calls it done, presses "Next", to the last page.
 
+## Not in a build yet, 31 December: Rama and the Ocean (chapter 8), new, playable from start to end
+- The level (`tools/levels/rework/rama_ocean.py`, scenes `tools/stage/ch8.py`): the last dune, Vibhishana comes over the sea, Shuka as a green bird is caught, three evenings beside Rama on the grass, a fight in the dark in three waves, the shared prayer, the bow, the rescue on the beach, the Ocean. It takes the place of c4_50_message and c4_52_anger.
+- New extras: `shore_land`, `bird_posts`, `grass_bed`, `shared_prayer`, `clear_beach` (MAKING-LEVELS.md, "By the sea"). In scenes nobody who holds a pose fidgets any more (`theatre/scene.gd`).
+- Reddy, 31 December: more fighting and parrying. The night fight has three waves (a captain to parry in the second, water from the watch before the third), the later ones come for him instead of waiting far off (`tasks/fight.gd` "more", with a share of health as fourth word). New side fight "The Others Who Came": spies in the palms.
+- Reddy, 31 December: one steady camera; only the rescue on the beach has its own angle. Two more finds off the path (a drum on the western dune, water on the eastern one).
+- My choice, ours and not from the epic: driftwood for the camp fire, the bird hunt in three rounds, both fights, the prayer held for 15 seconds, the three groups of people on the beach.
+- Checked: walk, plan, shut, floating, camera, sight, passage, fight, tasks, and a robot that knows only the screen, start to end. `side` fails one point: its robot cannot carry water (the other robot did it). Not checked: a person, a controller, the PC, how hard the fights are for a person.
+
 ## Not in a build yet, 31 December: The Chained Sea Beasts (chapter 8), playable from start to end
 - The goal line, the sign and the button at the foot of the screen now follow every step of the four puzzles (`extras/ocean.gd` `lead`, `extras/chained.gd` and `extras/makara.gd` `_lead`). While he aims, the screen says what the water will do, or why it will not.
 - The mouse wheel now changes the ocean's form while he aims; before, only the pad could. At the Makara's last ring pointing at him sends the wave by itself; with a mouse he got the pillar again there. The wheel itself was not tried in a run.
@@ -29,6 +37,7 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - New level `rw_stolen_shadows` in place of three old files: two nights by the signal fire with defences he places himself, the ring of light, the frozen watchmen, five scenes (`tools/stage/ch7.py`).
 - The Shadow Seizer (Reddy: no more circles with four pillars, no more same moves): a chain of rocks in the sea that drown one after another. First she reaches for his shadow, then the shadows she stole stand up and only light sends them home, at last her arms and the great fire. My choice, all numbers too. The old ring fight stays in `slice/boss/seizer.json` for the arena.
 - From The Waiting Fires (glxd30): `fires.gd`, `widow_hut.gd`, `rework/stage.py`, the thing "splinter".
+
 ## After First Feel 5, 31 December: Ravana's Court and The Gates of Lanka, Reddy's playtest, first part
 - Black screen after the court scene: a leaning shot closed the picture and never opened it when the next scene had already begun (`level.gd` `_lean_shot`). Any level could do it. It always opens now, `hud.gd` opens a picture that stays shut over 2.5 s, and `walk` fails on it.
 - New shared guidance, `guide.gd`: big held button, steps under the goal, marked place (MAKING-LEVELS.md, "Telling the player what to do").
@@ -43,6 +52,7 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - New level `rw_stolen_shadows` in place of three old files: two nights by the signal fire with defences he places himself, the ring of light, the frozen watchmen, five scenes (`tools/stage/ch7.py`).
 - The Shadow Seizer (Reddy: no more circles with four pillars, no more same moves): a chain of rocks in the sea that drown one after another. First she reaches for his shadow, then the shadows she stole stand up and only light sends them home, at last her arms and the great fire. My choice, all numbers too. The old ring fight stays in `slice/boss/seizer.json` for the arena.
 - From The Waiting Fires (glxd30): `fires.gd`, `widow_hut.gd`, `rework/stage.py`, the thing "splinter".
+
 
 ## 0.56.1 "First Feel 5", 31 December: faults seen in the exported game
 - After "Play" the loading page stood half faded over the menu while the first level was built. It appears whole at once now (`ui/menu.gd` `_open`: no fade for the page "wait") and stays, with no black frames, until the level is ready (`slice_main.gd` `begin_from`, and the page is put up again right after the reload). The old picture cards before the first level told what Fire in the Sacred Grove now plays, so there are none.

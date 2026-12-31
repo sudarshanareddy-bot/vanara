@@ -54,6 +54,11 @@ static func clips() -> Dictionary:
 	# ---- listening: he gives himself wholly to who speaks
 	c["Hear_1"] = SliceManners._from(s, 4.6, [[1.0, {"look": [1, 5, -6], "cr": [3, 1, 2]}], [1.8, {"look": [1, 11, -6], "cr": [3, 2, 2]}], [2.8, {"look": [1, 4, -5], "cr": [3, 1, 2]}]])
 	c["Hear_2"] = SliceManners._from(s, 5.2, [[1.3, {"look": [-4, 12, 3], "cr": [2, 2, 3]}], [3.4, {"look": [-4, 13, 3], "cr": [2, 2, 3]}]])
+	# ---- three nights on the shore: on his right side, his arm under his head. Whoever plays it lays him down (turned a quarter about z).
+	var lain := _o(s, {"hip": [0.0, -0.03, -0.02], "hr": [0, 4, 0], "cr": [0, 6, 0], "look": [0, 6, 3], "free": [1.0], "op": [0.8, 0.7],
+		"rh": [-0.13, 0.26, 0.02], "ra": [0.35, 0.9, -0.1, 1.0, -0.2, 0.0, 1], "re": [-0.35, 1.0, 0.35], "lh": [0.27, -0.55, 0.10], "le": [0.6, -0.2, -0.8],
+		"rf": [-0.085, 0.0, -4, 0, 0], "lf": [0.075, 0.07, 6, 0, 0], "rk": [0.0, 0, 1], "lk": [0.0, 0, 1]})
+	c["Shore_Rest"] = SliceShared._loop(lain, 9.0)
 	# ---- on his feet
 	var walk := {"pace": 1.38, "round": 1.16, "carry": 0.63, "wide": 0.080, "out": 8.0, "lift": 0.065, "kick": 24.0, "strike": 14.0, "push": 40.0, "low": 0.030, "bob": 0.014, "roll": 0.018,
 		"twist": 6.0, "chest": 5.0, "tilt": 2.5, "lean": 1.0, "bend": -3.0, "nod": 1.0, "late": 0.07, "arm": [0.325, -0.585, 0.05, 0.15, 0.035], "re": [-0.4, -0.05, -0.95], "le": [0.4, -0.05, -0.95], "op": [0.6, 0.6]}

@@ -1,0 +1,12 @@
+{
+	"about": "Rama and the Ocean",
+	"cast": {"sugriva": [{"when": ["done:ocean"], "at": [6.0, -5.5], "yaw": 210}]},
+	"barks": [{"id": "b0", "when": ["done:evening1", "!done:second"], "who": "lakshmana", "says": "Softly."}],
+	"earned": [
+		{"card": "vibhishana", "when": ["done:sky_man"]},
+		{"card": "shuka_bird", "when": ["done:ropes"]},
+		{"card": "shuka_curse", "when": ["done:shuka"]},
+		{"card": "three_nights", "when": ["done:third"]},
+		{"card": "ocean_speaks", "when": ["done:ocean"]}
+	]
+}
