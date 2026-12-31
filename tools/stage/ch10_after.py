@@ -31,7 +31,7 @@ s.save()
 s = Stage("ch10_kings_fire", "Chapter 10, the end of 'He is my brother too': the pyre at [0, 3.4] burns; the women of Lanka by the road.", {
     "vibhishana": (None, -0.7, 0.4, (0, 9)), "angada": (None, 0.6, 0.2, (0, 9), {"holds": "mace", "armed": False}), "rama": (None, 2.4, -0.6, (0, 9), {"bow": True, "armed": False}),
     "blaze": ("thing:great_pyre", 0, 3.4), "w1": ("lady", -4.6, 1.2, (0, 3.4), {"who": "woman2"}), "w2": ("lady", -5.4, 2.4, (0, 3.4), {"who": "woman3"}), "w3": ("lady", -5.0, 0.0, (0, 3.4), {"who": "woman1"}),
-    "girl": ("chapala", -4.2, 0.3, (0, 3.4), {"who": "child_human"}), "horse": "thing:toy_horse"})
+    "girl": ("chapala", -4.2, 0.3, (0, 3.4), {"who": "maid2", "size": 0.68}), "horse": "thing:toy_horse"})
 s.shot(6.0, raw([-3.4, 1.7, -2.6], [0.5, 1.5, 2.6], to=[-3.2, 1.7, -2.3]), None, fov=46, heads=[], sky=["dusk", "clear", 0.0])
 s.shot(5.6, raw([-2.2, 1.15, 2.8], [-4.6, 1.15, 0.8], to=[-2.4, 1.15, 2.6]), None, {"horse": {"show": True, "in_hands": ["girl", "both"]}, "girl": {"eyes": "angada"}}, fov=38, heads=[])
 s.shot(5.0, raw([0.2, 1.75, 2.5], [0.1, 1.7, 0.2], to=[0.1, 1.75, 2.35]), None, {"angada": {"eyes": "girl"}}, [(3.0, "angada", {"eyes": [0, 1.6, 3.4], "gaze": 1.0})], fov=38, heads=["angada", "vibhishana"])
@@ -148,7 +148,7 @@ s = Stage("ch10_as_from_sleep", "Chapter 10, 'As if from sleep'. The camp, first
 s.h["laghu_lame"] = 0.3
 s.shot(7.2, raw([2.9, 1.3, 2.9], [0.1, 0.65, -0.7], to=[2.6, 1.25, 2.6]), [(2.6, "indra", "You have freed the three worlds. Ask for something.")], {i: {"eyes": [0, 0.2, 0]} for i in ("chapala", "angada")}, fov=40, heads=[], sky=["first_light", "clouds", 0.0])
 s.shot(8.0, raw([-0.3, 1.0, 1.1], [0.05, 0.85, -1.15], to=[-0.25, 1.0, 1.0]), [(0.8, "rama", "They left their homes for me, and their mothers and their children. Give them back.")], {}, [(6.0, "angada", {"eyes": [1, 6, 9], "gaze": 1.0})], fov=44, heads=[])
-s.shot(6.4, raw([0.5, 1.6, -3.2], [0.0, 0.4, 5.6], to=[0.45, 1.6, -3.0]), None, {}, [(2.4 + 0.7 * i, "p%d" % i, {"fallen": 0}) for i in range(4)], fov=48, heads=[], sky=["first_light", "rain", 1.5], fx=[[0.1, "rain", [0, 0, 1], 26.0]])
+s.shot(6.4, raw([0.5, 1.6, -3.2], [0.0, 0.4, 5.6], to=[0.45, 1.6, -3.0]), None, {}, [(2.4 + 0.7 * i, "p%d" % i, {"fallen": 0}) for i in range(4)], fov=48, heads=[], sky=["first_light", "rain", 1.5], fx=[[4.2, "rain", [0, 0, 1], 26.0]])
 s.shot(5.4, raw([1.1, 0.9, 1.5], [0.0, 0.3, 0.0], to=[1.0, 0.85, 1.4]), [(2.6, "laghu_lame", "Why is it so wet in here?")], {}, [(1.0, "over", {"from": [0, 0, 0], "go": [0.05, 0.05, 0.02], "over": 0.4})], fov=36, heads=[])
 s.shot(4.4, raw([0.05, 0.8, 1.2], [0.05, 0.85, -1.15], to=[0.05, 0.8, 1.1]), None, {i: {"eyes": [-0.9, 0.3, 0]} for i in ("chapala", "angada")}, fov=44, heads=["chapala", "angada"])
 UPL = {"laghu_lame": {"fallen": 0, "at": (-0.25, 0.0), "clip": "Sit", "face": (0.1, -9), "eyes": "chapala", "blend": 0}, "over": {"show": False}}
@@ -156,14 +156,14 @@ s.h["laghu_lame"] = 1.21
 s.shot(4.4, raw([0.05, 1.0, -1.05], [-0.25, 0.75, 0.0], to=[0.05, 0.98, -1.0]), ("laghu_lame", "Is it over? Did I miss it?"), UPL, fov=44, heads=["laghu_lame"])
 s.shot(6.6, raw([0.7, 1.0, 0.75], [-0.42, 0.85, -1.1], to=[0.62, 1.0, 0.65]), [(1.6, "chapala", "Yes. You missed it. You slept through all of it, you")], {"chapala": {"clip": "Sit_Talk", "eyes": "laghu_lame", "hands": {"L": ["laghu_lame", 0.10, 0.60, 0.10], "R": ["laghu_lame", -0.10, 0.60, 0.10]}}}, fov=36, heads=["chapala"])
 s.shot(3.4, raw([0.05, 1.0, -1.05], [-0.25, 0.75, 0.0]), ("laghu_lame", "You look terrible."), {"laghu_lame": {"eyes": "angada"}, "chapala": {"clip": "Sit", "hands": {}}}, fov=42, heads=["laghu_lame"])
-s.shot(7.0, raw([-2.6, 1.2, 2.7], [0.1, 0.8, -0.1], to=[-2.5, 1.2, 2.6]), [(4.6, "laghu_lame", "Yes, that's still there. It's damp today.")], {"laghu_lame": {"clip": "Idle", "at": (-0.25, 0.25), "face": (3, 0.6), "blend": 0.5}}, [(1.6, "laghu_lame", {"go": [0.65, 0, 0.45], "over": 1.6, "steps": True, "clip": "Walk", "then": "Idle"})], fov=40, heads=[])
+s.shot(7.0, raw([-1.7, 1.15, 1.9], [0.15, 0.8, -0.2], to=[-1.65, 1.15, 1.8]), [(4.6, "laghu_lame", "Yes, that's still there. It's damp today.")], {"laghu_lame": {"clip": "Idle", "at": (-0.25, 0.25), "face": (3, 0.6), "blend": 0.5}}, [(1.6, "laghu_lame", {"go": [0.65, 0, 0.45], "over": 1.6, "steps": True, "clip": "Walk", "then": "Idle"})], fov=40, heads=[])
 s.shot(6.0, raw([0.35, 0.95, 0.95], [0.55, 0.92, -1.2], to=[0.38, 0.95, 0.85]), None, {"laghu_lame": {"show": False}, "angada": {"eyes": [0.6, 1.1, 0.4]}}, [(2.6, "angada", {"bend": 0.45, "hands": {"L": ["angada", 0.07, 0.80, 0.22], "R": ["angada", -0.07, 0.80, 0.22]}, "reach": 0.9, "eyes": None})], fov=38, heads=["angada"])
 s.shot(8.0, raw([0.6, 1.5, -4.2], [0.6, 0.7, 0.2], to=[0.6, 1.9, -5.4]), None, {"laghu_lame": {"show": True, "at": (1.35, -1.2), "clip": "Sit", "face": (1.35, 9), "blend": 0, "eyes": None}, "chapala": {"eyes": None}}, fov=40, heads=[])
 s.save()
 
 # ------------------------------------------------------------------ Nine lines
 s = Stage("ch10_nine_lines", "Chapter 10, 'Nine lines'. A street in Lanka, morning: a doorway at [0, 2.2] whose steps are gone (thing:broken_step).", {
-    "door": ("thing:broken_step", 0, 2.2, (0, -9)), "girl": ("chapala", 0, 2.75, (0, -9), {"who": "child_human"}), "horse": "thing:toy_horse", "angada": (None, 0.0, 0.3, (0, 9), {"holds": "mace", "armed": False}), "nala": (None, 3.0, 1.0, (0, 1)),
+    "door": ("thing:broken_step", 0, 2.2, (0, -9)), "girl": ("chapala", 0, 2.75, (0, -9), {"who": "maid2", "size": 0.68}), "horse": "thing:toy_horse", "angada": (None, 0.0, 0.3, (0, 9), {"holds": "mace", "armed": False}), "nala": (None, 3.0, 1.0, (0, 1)),
     "block": ("prop:stone", 0.9, -1.1, {"size": 0.55}), "v1": one(1, -4.0, 2.0, (-6, 2)), "r1": ("runner", -4.4, 0.6, (-6, 1), {"who": "r_courtier"})})
 s.h["girl"] = 1.0
 s.shot(6.0, raw([2.4, 1.6, -2.2], [0.0, 1.0, 1.8], to=[2.2, 1.55, -1.9]), None, {"girl": {"from": [0, 0.55, 2.75], "eyes": "angada"}, "horse": {"show": True, "in_hands": ["girl", "both"]}, "angada": {"eyes": "girl"}}, [(2.0, "angada", {"clip": "Kneel_Down"}), (4.8, "angada", {"clip": "Kneel_Up"})], fov=44, heads=[], sky=["morning", "clear", 0.0])

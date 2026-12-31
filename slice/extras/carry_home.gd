@@ -62,6 +62,9 @@ func _take_up() -> void:
 	_him.global_rotation.y = _yaw
 	_him.play_clip("Bear", 0.0)
 	_him.carry(_boy)
+	if _boy._stick: # it would hang in the air beside the two of them
+		_boy._stick.visible = false
+		_boy._stick = null
 	for q in d.by:
 		var p := Vector3(q[2], lv.height_at(q[2], q[3]), q[3])
 		var v := _one(q[0], "", p, Color(q[1]) if q[1] != "" else Color.WHITE)
