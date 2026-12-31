@@ -1,0 +1,8 @@
+{
+	"about": "The Chained Sea Beasts",
+	"cast": {
+		"nila": [{"when": ["done:first"], "at": [-29, 60], "yaw": 5, "there": true}],
+		"nala": [{"when": ["done:cross"], "at": [-23.8, 71.6], "yaw": 355, "there": true}]
+	},
+	"earned": [{"card": "timingila", "when": ["done:first"]}, {"card": "sagara", "when": ["done:dark"]}]
+}

@@ -3,6 +3,7 @@ extends Node3D
 ## A great moment, played on the spot by the people themselves: the arrow of
 ## Brahma, the gift of Rama, the lamps on the river. Any key goes to the next
 ## picture. In a level's file ("epilogue", or a step of type "scene"):
+##   floor        true: the middle lies on what stands there (a bridge), not on the ground
 ##   clears       how far from the middle the bears of extras/bears.gd are not seen while it plays (5 m)
 ##   at, turn     the middle [x, z] and which way its own +z points (degrees)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
@@ -72,6 +73,8 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	if d.get("even") != null: # one even floor for all, whatever the land does under it
 		_mid.y = float(d.even)
 		_even = true
+	elif d.get("floor", false): # on a bridge, not on the ground under it
+		_mid.y = lv.world.floor_at(_mid + Vector3(0, 9, 0), 0.0, false).y
 	_turn = Basis(Vector3.UP, deg_to_rad(float(d.get("turn", 0.0))))
 	var h := lv.hero
 	_spot = h.position
@@ -918,6 +921,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		if SliceFace.of(f.skel):
 			SliceFace.of(f.skel).mood = float(n.get("mood", 0.0))
 			SliceFace.of(f.skel).shut = String(n.clip).ends_with("_Sleep")
+		if f is SliceVanara: # she lies in his arms ("clip" of the one who is carried: Borne)
+			f.bears = figs.get(n.get("bears", ""))
 		if f is SliceVanara and f.eyes:
 			var e: Variant = n.get("eyes")
 			f.eyes.at = (_where(e) if e is Array else _bone(e, "DEF-head") + Vector3.UP * 0.02 if figs[e] is SliceActor else (figs[e] as Node3D).global_position) if e != null else Vector3.INF

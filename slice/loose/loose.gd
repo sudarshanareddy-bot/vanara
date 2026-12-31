@@ -268,9 +268,12 @@ func busy() -> bool:
 
 
 ## Both hands are taken: how fast he goes.
+var slow := 1.0 ## somebody slow walks beside him (extras/slow_walk.gd)
+
+
 func pace() -> float:
 	if held == null:
-		return 1.0
+		return slow
 	if _lift_t < 1.0 or _throw_t >= 0.0:
 		return 0.12
 	if held.kind == "cargo" and lv.solemn(): # nobody runs to a pyre

@@ -47,6 +47,11 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"cushions": _cushions(n)
 		"last_cloud": _last_cloud(n)
 		"mace": n.add_child(_lying_mace())
+		"squirrel": return SliceSquirrel.new()
+		"name_stone": n.add_child(_name_stone())
+		"load_rock": _rocks(n, [[0.0, -0.06, 0.0, 0.24, 0.27, 0.21]], 5)
+		"basket": n.add_child(_basket())
+		"flat_stone": _rocks(n, [[0.0, -0.05, 0.0, 0.24, 0.255, 0.19]], 7)
 		"flowers": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02, MARIGOLD)
 		"flowers_wide": _garland(n, false, [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], 0.185, -0.19, 0.055, MARIGOLD)
 		"flowers_held": _garland(n, true, [], 0.0, 0.0, 0.0, MARIGOLD)
@@ -471,6 +476,61 @@ static func _seat_log(n: Node3D) -> void:
 	for s in [-1.0, 1.0]:
 		SliceTask._rod(Vector3(s * 1.1, 0.2, 0), Vector3(s * 1.115, 0.2, 0), 0.19, _mat(Color(0.62, 0.45, 0.28)), n)
 
+
+## A stone of the bridge with the name of Rama on it: on top and on the side that people look at (-x).
+static func _name_stone() -> Node3D:
+	var n := Node3D.new()
+	var m := MeshInstance3D.new()
+	m.mesh = SliceCauseway._block()
+	m.material_override = SliceStones.skin if SliceStones.skin else _mat(Color(0.5, 0.47, 0.42))
+	m.scale = Vector3(3.12, 2.0, 3.12)
+	m.position.y = 1.0
+	m.set_meta("dressed", true)
+	n.add_child(m)
+	for q in [[Vector3(0, 2.012, 0.2), Vector3(-PI / 2, PI, 0), 0.0062], [Vector3(-1.572, 1.05, 0), Vector3(0, -PI / 2, 0), 0.0050]]:
+		var l := Label3D.new()
+		l.text = "राम"
+		l.font = load("res://slice/assets/fonts/Eczar.ttf")
+		l.font_size = 150
+		l.pixel_size = q[2]
+		l.outline_size = 0
+		l.modulate = Color(0.80, 0.16, 0.05)
+		l.shaded = true
+		l.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+		l.position = q[0]
+		l.rotation = q[1]
+		n.add_child(l)
+	return n
+
+
+## A small basket of split cane, full of pebbles, 0.34 m wide.
+static func _basket() -> Node3D:
+	var n := Node3D.new()
+	var st := SliceSeaThings.new()
+	st.st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.line = -99.0
+	var ring := func(y: float, r: float, thick: float, c: Color) -> void:
+		for i in 14:
+			var a := TAU * i / 14.0
+			var b := TAU * (i + 1) / 14.0
+			st.pole(Vector3(cos(a) * r, y, sin(a) * r), Vector3(cos(b) * r, y, sin(b) * r), thick, thick, c, 5, false)
+	for k in 7:
+		ring.call(0.015 + k * 0.026, 0.115 + 0.055 * sin(k / 6.0 * PI * 0.5), 0.016, Color(0.62, 0.44, 0.22) if k % 2 else Color(0.50, 0.33, 0.15))
+	ring.call(0.195, 0.172, 0.021, Color(0.42, 0.26, 0.11))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	for i in 22:
+		var a := rng.randf() * TAU
+		var r := 0.135 * sqrt(rng.randf())
+		var p := Vector3(cos(a) * r, 0.175 + 0.05 * (1.0 - r / 0.135), sin(a) * r)
+		var s := rng.randf_range(0.018, 0.034)
+		st.pole(p - Vector3(0, s, 0), p + Vector3(0, s * 0.6, 0), s * 1.1, s * 0.7, Color(0.55, 0.52, 0.47).lightened(rng.randf_range(-0.2, 0.25)), 6)
+	var m := MeshInstance3D.new()
+	m.mesh = st.st.commit()
+	m.material_override = SliceStrand._skin(0.9)
+	m.set_meta("dressed", true)
+	n.add_child(m)
+	return n
 
 static func _two(c: Color) -> StandardMaterial3D:
 	var m := _mat(c, 0.8).duplicate() as StandardMaterial3D

@@ -353,6 +353,12 @@ Reddy: "Make sure player can't circumvent the levels using Angada's movement or 
 - Say with `"keeps": [{"id": "dam", "at": [x, z]}]` which places nobody may reach before the puzzle is solved. `tools/check.sh shut:<level id>` tries run, jump, double jump, dash, climbing, treetops and the power of the level (its rough reach; a raised stone and a double jump make 7.5 m) and prints the way round. A level is finished only when it finds none.
 - In code: `lv.limits.has("double")`, `lv.limits.off_at(place)`. slice/limits.gd.
 
+### By the sea: Saagara's wave, floating stones, a road that grows (chapter 8; example: rw_smallest_builder)
+- `"land_look": {"water": "sea", "side": "z", "back": 237}`: the shore lies that many metres inside the land; what lies beyond is sea. Extra `shoals` raises sandbanks out of it (`list` `[[x, z, half wide, half long, metres above the water]]`, `free` keeps places bare).
+- Extra `ocean` is the power (its `floats` may be of `kind` stone, raft, wreck, shell). Extra `stones` is a stretch of bridge as a puzzle on a grid (`map`, letters at the top of slice/extras/stones.gd); make and prove maps with tools/levels/stones/find.cpp. An extra must not have the same id as the step it opens.
+- Extra `long_road`: a bridge builds itself before his feet. `slow_walk`: somebody slow walks beside him and talks. `builders`: carriers, teams with a sledge, stacks of blocks, a quarry's face, rubble, shades. `names`, `quarry`.
+- A scene on a bridge needs `"floor": true`. Checks: `tools/check.sh stones:<id>` (add `EXTRA=rush` for one who only runs).
+
 ### A boss in the middle of a level, ledges on a wall
 - `"boss": {..., "when": [facts]}`: he comes once these are true and Angada is near, and the level goes on when he falls; from then on `"camp:boss"` is true and a step may say `"after": "boss"`. His own moves: docs/BOSSES.md.
 - Extra `gate_tower`: a temple front climbed from ledge to ledge in the side view (`ledges` `[u, floor, half width, "" | "cracked" | "head"]`, `throws`). Extra `fire_climb`: a fire that climbs behind him. An extra with `steps()` (places to stand) is climbed by the search robot too.
@@ -502,7 +508,7 @@ bring their own `guards`, `trees`, `rocks`, `hides`, `clear`, `fires`, `stakes`.
 | `type` | He must | Its own keys |
 |---|---|---|
 | `reach` | get there | `up`: metres above the ground |
-| `fight` | drive the guards out | `guards`, `late` true: they appear only once the step before is done (use it when a quiet talk stands on the same ground) |
+| `fight` | drive the guards out | `guards`, `more` `[[how few are left, [[kind,x,z],...], what is told], ...]`: others who come then (place them at a gate or behind a rise), `late` true: they appear only once the step before is done (use it when a quiet talk stands on the same ground) |
 | `marks` | touch every mark | `marks` `[x,z,height]`, `what` garland, mango, scared, sleepers, dolphin (caught in a net in shallow water) or a prop; the full list is at the top of `slice/tasks/marks.gd`; `secs` (0: no hurry) |
 | `chase` | bring the runner down | `kind`, `at`, `path`, `pace`, `blows`, `ambush` `[path point, kind, x,z]`, `says` |
 | `escort` | bring somebody home | `name`, `look`, `at`, `path`, `hp`, `waves` `{at: path point, guards: [[kind,x,z]]}`, `asks`, `thanks` |

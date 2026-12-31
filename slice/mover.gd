@@ -25,6 +25,7 @@ var state := "ground" ## ground, air, vault, wall, cliff, hoist, swim, hang, fly
 var perch: SliceWorld.Perch ## what he sits on, or null
 var slick := false ## bare rock that breaks off in his hand: he cannot even hold on (tied is set too)
 var slipped := 0.0 ## seconds since it last did so, counted down from 0.3
+var heavy := 0.0 ## something weighs on his feet: 0 nothing, 1 he cannot walk (extras/stone_feet.gd)
 var no_double := false ## this place gives him one jump only (limits.gd),
 var no_climb := false ## no wall and no cliff is climbed here (limits.gd "climb"; hero.gd makes `tied` of it)
 var no_haul := false ## and here he does not pull himself up on an edge either ("ledges"): a puzzle's floors are not reached from outside

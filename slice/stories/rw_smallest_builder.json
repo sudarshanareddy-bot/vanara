@@ -1,0 +1,62 @@
+{
+	"about": "The Smallest Builder",
+	"cast": {
+		"nila": [{"when": ["!done:shrine_up"], "at": [-5, -3], "yaw": 121}],
+		"nala": [
+			{"when": ["!done:heart"], "at": [5.5, -4.5], "yaw": 255},
+			{"when": ["done:heart", "!done:shrine_up"], "at": [12.5, 2.5], "yaw": 236},
+			{"when": ["done:first_stone", "!done:first_days"], "at": [-5.5, 61.2], "yaw": 32, "there": true},
+			{"when": ["done:raid2", "!done:torn"], "at": [-5.5, 98.4], "yaw": 36, "there": true},
+			{"when": ["done:torn", "!done:last_gap"], "at": [-5.5, 126.4], "yaw": 36, "there": true}
+		],
+		"rama": [{"when": ["done:squirrel"], "at": [3.0, 125.6], "yaw": 323, "there": true}],
+		"jambavan": [{"when": ["done:squirrel"], "at": [5.4, 124.4], "yaw": 331, "there": true}],
+		"laghu": [{"when": ["done:squirrel"], "at": [-5.6, 126.4], "yaw": 16, "there": true}]
+	},
+	"talks": [
+		{
+			"id": "quarry",
+			"who": "nala",
+			"when": ["!said:quarry"],
+			"lines": [
+				["nala", "A hundred leagues. If one stone is wrong, they all fall in. I think I'm going to be sick."],
+				["angada", "Which stone do you want first?"],
+				["nala", "You're not going to tell me it'll be all right?"],
+				["angada", "I don't know if it'll be all right. I know I can hit a rock. Tell me where."],
+				["nala", "Here."]
+			]
+		},
+		{
+			"id": "shrine",
+			"who": "nala",
+			"when": ["done:heart", "!said:shrine"],
+			"lines": [
+				["nala", "Those are good stones. They're already cut. It would save us half a day."],
+				["angada", "Do you want to take them?"],
+				["nala", "No. I wanted somebody to say no."]
+			]
+		},
+		{
+			"id": "sand",
+			"who": "laghu",
+			"when": ["done:squirrel", "!said:sand"],
+			"lines": [
+				["laghu", "It's only loose because of the crack. Sand fills a crack better than a rock does."],
+				["angada", "How do you know?"],
+				["laghu", "I watched the squirrel. And I've got a whole basket of small stones."]
+			]
+		},
+		{
+			"id": "rain",
+			"who": "jambavan",
+			"when": ["said:sand", "!said:rain"],
+			"lines": [
+				["jambavan", "What's the matter?"],
+				["angada", "I came to his cave to kill him."],
+				["jambavan", "I know."],
+				["angada", "And he told me to come in out of the rain."]
+			]
+		}
+	],
+	"earned": [{"card": "nala_bridge", "when": ["done:first_days"]}, {"card": "squirrel", "when": ["done:squirrel"]}]
+}

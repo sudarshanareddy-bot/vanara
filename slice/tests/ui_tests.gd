@@ -86,8 +86,12 @@ func _title_and_play() -> void:
 	t._check(main.menu.page == "journey" and _focus() == SliceCampaign.title(SliceCampaign.all()[0].id), "Levels opens on the level that comes next (%s)" % _focus())
 	var files := SlicePlan.list().filter(func(f): return not f.begins_with("my_") and int(SlicePlan.open(f).d.number) > 0)
 	t._check(files.size() == SliceCampaign.all().size() and files.all(SliceCampaign.has), "every level's file has its place in one chapter (%d of %d)" % [SliceCampaign.all().size(), files.size()])
-	t._check(SliceCampaign.goes_on("c4_53_quarry") == "c4_54_plan" and SliceCampaign.goes_on("c4_56_squirrel") == "", "one name can have several files, played one after the other")
-	t._check(SlicePlan.open("c4_54_plan").title == "The Smallest Builder", "and they all bear its name")
+	for c in SliceChapters.ALL: # a level that is still made of several files
+		for q in c.levels:
+			var parts: Array = q.get("parts", [])
+			if parts.size() > 1:
+				t._check(SliceCampaign.goes_on(parts[0]) == parts[1] and SliceCampaign.goes_on(parts[-1]) == "", "%s: several files, played one after the other" % q.name)
+				t._check(SlicePlan.open(parts[1]).title == q.name, "and they all bear its name")
 	t._check(SlicePlan.open("c5_69_wings").d.kicker == "CHAPTER NINE", "and knows its chapter")
 	await _key(KEY_E)
 	await t._frames(3)

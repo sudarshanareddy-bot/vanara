@@ -44,6 +44,8 @@ static func run(t, level: SliceLevel) -> void:
 		t._check(not me._there(shut, q.at), "%s: cannot be passed by" % q.get("id", str(q.at)))
 	if t.fails > 0:
 		me._way(gates + level.plan.d.keeps.map(func(q): return {"id": q.get("id", ""), "d": {"keeps": q.at}}))
+	for x in level.extras:
+		x.solved()
 	for x in level.extras: # a power that the level itself gives him on the way
 		if POWERS.has(x.d.get("power", "")):
 			me.gift = POWERS[x.d.power]
@@ -87,6 +89,8 @@ func _floating(t) -> void:
 			continue
 		if b in up or b.y1 - b.y0 < 0.05:
 			continue
+		if b.y0 < SliceCountry.WATER and b.y1 > SliceCountry.WATER and w.height(b.c.x, b.c.y) < SliceCountry.WATER: # it floats
+			continue
 		var gap := -INF
 		for q in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2.ZERO]:
 			var p := b.world(b.h * q * 0.95, b.y0)
@@ -113,13 +117,17 @@ func _there(seen: Dictionary, at: Array) -> bool:
 
 
 func _read(gates: Array, shut: bool) -> void:
+	var sea := {}
 	tops.clear()
 	hard.clear()
 	bald.clear()
 	for z in w.deep:
 		for x in w.wide:
 			var far := w.country.rim(w.x0 + x, w.z0 + z) # the thorns behind the hills and the open sea let nobody through
-			if far > SliceCountry.HILLS + 7.0 or w.country.wet(w.x0 + x, w.z0 + z) > 26.0:
+			if far > SliceCountry.HILLS + 7.0:
+				continue
+			if w.country.wet(w.x0 + x, w.z0 + z) > 26.0 and w.height(w.x0 + x, w.z0 + z) < SliceWorld.WATER: # the open sea; only islands and what floats
+				sea[Vector2i(w.x0 + x, w.z0 + z)] = true
 				continue
 			if lv.extras.any(func(e): return e.sweeps(Vector3(w.x0 + x, 0, w.z0 + z))):
 				continue
@@ -139,10 +147,12 @@ func _read(gates: Array, shut: bool) -> void:
 		for x in range(-r, r + 1):
 			for z in range(-r, r + 1):
 				var c := Vector2i(roundi(b.c.x) + x, roundi(b.c.y) + z)
+				if sea.has(c) and b.y1 > SliceWorld.WATER and not b.y0 > SliceWorld.WATER:
+					tops[c] = b.y1
 				if not tops.has(c):
 					continue
 				var q := b.local(Vector3(c.x, 0, c.y)).abs()
-				if q.x <= b.h.x + 0.5 and q.y <= b.h.y + 0.5 and b.y0 < w.height(c.x, c.y) + 1.6: # what stands on the ground bars the way
+				if q.x <= b.h.x + 0.5 and q.y <= b.h.y + 0.5 and (b.y0 < w.height(c.x, c.y) + 1.6 or b.y0 < SliceWorld.WATER): # what stands on the ground bars the way
 					tops[c] = maxf(tops[c], b.y1)
 	var plain: bool = lv.plan.d.slick.is_empty() and lv.plan.d.mounts.all(func(m): return not m.get("slick", false)) and lv.extras.is_empty() and gates.is_empty()
 	if not plain:
