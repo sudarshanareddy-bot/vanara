@@ -70,9 +70,9 @@ func _point(foot: Vector3, k := 1.0) -> void:
 func _kiosk(foot: Vector3, w: float, dome := PALE) -> void:
 	for x in [-1.0, 1.0]:
 		for z in [-1.0, 1.0]:
-			_block(foot + Vector3(x * w * 0.38, 0, z * w * 0.38), Vector3(w * 0.15, w * 0.75, w * 0.15), PALE)
+			_turn(foot + Vector3(x * w * 0.38, 0, z * w * 0.38), [[w * 0.075, 0.0], [w * 0.075, w * 0.75]], 4 if w > 1.0 else 3, PALE, PI / 4)
 	_turn(foot + Vector3(0, w * 0.75, 0), [[0.0, 0.0], [w * 0.66, 0.0], [w * 0.62, w * 0.10], [w * 0.42, w * 0.16]], 4, SAND, PI / 4)
-	_turn(foot + Vector3(0, w * 0.90, 0), [[w * 0.40, 0.0], [w * 0.47, w * 0.18], [w * 0.38, w * 0.40], [w * 0.16, w * 0.55], [0.0, w * 0.60]], 8, dome)
+	_turn(foot + Vector3(0, w * 0.90, 0), [[w * 0.40, 0.0], [w * 0.47, w * 0.18], [w * 0.38, w * 0.40], [w * 0.16, w * 0.55], [0.0, w * 0.60]], 8 if w > 1.0 else 6, dome)
 	_point(foot + Vector3(0, w * 1.44, 0), w * 0.8)
 
 
