@@ -93,6 +93,11 @@ Three parts, `rw_last_1` to `rw_last_3`, stand in the list of levels; the four o
 - My choice, ours and not in the epic: the drummers' side fight, the two finds, the stones for the doorway.
 - The robot of `boss:` that knows the fight at middling skill beat the Ten-Faced Guard in 456 s with 4 falls, Mahaparshva in 119 to 251 s. Easy: 212 s, no fall. Hard: 576 s, 8 falls (one run each).
 - Not mended: when Mahaparshva dies within three seconds of coming up (only a robot does that) the picture swings fast for 0.1 s; `camera:rw_last_1` fails by it.
+## Not in a build yet, 31 December: the first parry is taught in Fire in the Sacred Grove
+- New lesson, first in the list (`ui/coach.gd`, "parry"): "[s_parry]  Parry when his weapon flashes white, then strike". Every level shows it to whoever has never parried.
+- Led by the hand the first time (`ui/parry_lesson.gd`), in any level that says `"teach": ["parry"]` (now only `rw_fire_grove`): one hunter strikes alone, half a second slower, at 40% strength; at the flash time nearly stands still for about a second, whatever "Parry timing" says, and the large button "Parry now" appears. Until the first parry he neither reels nor falls, so that whoever only strikes sees it too. After 5 blows (or 60 seconds) without a parry it lets go with a kind word.
+- My choices: the numbers at the top of `ui/parry_lesson.gd`. With "Teach me the moves" off there is no lesson.
+- Check: `part=own file=parry_lesson_tests level=rw_fire_grove who=kb|pad|never|strikes timing=1..10`.
 
 ## Not in a build yet, 31 December: "Parry timing", 1 to 10
 Reddy: the parry is too easy; tougher, or a slider to find the number with.

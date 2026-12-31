@@ -1157,17 +1157,20 @@ func _start_up() -> float:
 	return anim.get_animation("Notice").get_meta("hit", 0.5)
 
 
+var slower := 0.0 ## seconds he swings longer, for whoever is learning (ui/parry_lesson.gd); as long as it is not 0, blows neither stop nor fell him
+
+
 func _windup() -> float:
 	if move_name == "kick":
 		return 0.45
 	if not look.is_empty():
-		return 1.15 if move_name == "slam" else look.windup if move_name != "throw" else 0.62
+		return 1.15 if move_name == "slam" else look.windup + slower if move_name != "throw" else 0.62
 	match kind:
 		"brute":
 			return 1.15 if move_name == "slam" else 0.7
 		"spy":
 			return 0.6
-	return 0.62 # long enough to see it coming and roll
+	return 0.62 + slower # long enough to see it coming and roll
 
 
 ## A blow begun now would land while nothing can touch Angada: in the middle of a
@@ -1903,6 +1906,8 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 	amount *= SliceRanks.through(self)
 	if ward_on:
 		SliceRanks.drop_ward(self)
+	if slower > 0.0: # he teaches the parry: he does not fall before he has struck
+		amount = clampf(amount, 0.0, maxf(0.0, hp - max_hp * 0.4))
 	hp -= amount
 	hits_taken += 1
 	_vexed = 4.0
@@ -1914,7 +1919,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 	var kb := 0.68 * power if not heavy() else (0.08 if kind == "brute" else 0.18) * power
 	if push.length() > 0.01 and state != "launched":
 		_slide = push.normalized() * minf(kb, 1.6) * 9.0
-	if hp > 0.0:
+	if hp > 0.0 and slower <= 0.0:
 		_react(effect, push, power)
 	if kind == "spy" and hits_taken % 3 == 0 and hp > 0.0 and state in ["chase", "recover", "windup"]:
 		blink()
