@@ -114,6 +114,7 @@
  },
  "talks": [],
  "barks": [
+  {"id": "b_spring_guard", "when": ["entered:spring_guard", "!done:spring_guard"], "who": "r_captain", "says": "If this river runs again, they'll all live to reach the sea. Stop him!", "now": true},
   {
    "id": "slow",
    "who": "varuna",

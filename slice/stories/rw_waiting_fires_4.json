@@ -38,6 +38,7 @@
  },
  "talks": [],
  "barks": [
+  {"id": "b_dune_guard", "when": ["entered:dune_guard", "!done:dune_guard"], "who": "r_captain", "says": "The one who burned our city is flying home. He isn't going to find a light here.", "now": true},
   {
    "id": "wreck",
    "who": "laghu",

@@ -45,6 +45,7 @@
 	],
 	"earned": [{"card": "chyavana", "when": ["done:waiting"]}],
 	"barks": [
+  {"id": "b_bar_men", "when": ["entered:bar_men", "!done:bar_men"], "who": "leader", "says": "This road is closed. Nobody goes near that temple until we've carried the gold out.", "now": true},
 		{"id": "b0", "when": ["done:waiting"], "who": "ashvin1", "says": "He is over there."},
 		{"id": "b1", "when": ["done:waiting", "said:b0"], "who": "ashvin2", "says": "So you can be over there too."},
 		{"id": "b2", "when": ["done:guards", "entered:door", "!done:door"], "who": "laghu", "says": "Is somebody coming?", "now": true},

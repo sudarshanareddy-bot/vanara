@@ -50,6 +50,8 @@
 	"ravana": {"name": "Ravana", "look": "ravana"},
 	"indrajit": {"name": "Indrajit", "look": "indrajit"},
 	"vikata": {"name": "Vikata", "look": "general"},
+	"leader": {"name": "Their leader"},
+	"r_captain": {"name": "The captain"},
 	"karkasha": {"name": "Karkasha", "look": "general"},
 	"agni": {"name": "Agni"},
 	"trijata": {"name": "Trijata", "look": "lady"},
