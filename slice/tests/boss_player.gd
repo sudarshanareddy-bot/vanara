@@ -26,6 +26,7 @@ var k: Dictionary
 var skill := "usual"
 var way := ""
 var _back := 0
+var _fills := false
 var _seen := "" ## the warning he has made up his mind about
 var _plan := ""
 var _open_seen := ""
@@ -475,8 +476,10 @@ func _turn(b: SliceBoss) -> void:
 ## One of the ways to play (slice/styles): from a distance with the bow, or with lights of devotion. False: as always, with the mace.
 func _from_afar(d: SliceDemon, to: Vector3) -> bool:
 	var away := (-_flat(to) + _flat(lv.plan.boss_at - h.position) * clampf((h.position - lv.plan.boss_at).length() * 0.1, 0.0, 1.2)).normalized()
-	if way == "bhakta" and h.bhakti < 10.0: # the lotus is empty: blows fill it
-		return false
+	if way == "bhakta": # the lotus is empty: blows fill it again, until it is worth stepping back
+		_fills = h.bhakti < (50.0 if _fills else 10.0)
+		if _fills:
+			return false
 	if to.length() < 5.5 and d.state != "exposed" and _back < 20:
 		_back += 1
 		await s._frame(away)

@@ -349,7 +349,7 @@ func _go(p: Vector3, near := 1.2) -> void:
 				if _flat(q, h.position) > 1.0:
 					break
 		_steer(to)
-		_slay()
+		await _slay()
 		await _talk_on()
 		await t._frames(3)
 		var far := _flat(p, h.position)
@@ -383,6 +383,8 @@ func _talk_on() -> void:
 
 
 func _slay() -> void:
+	if _way != "":
+		await _in_his_way(lv.demons.filter(func(f): return is_instance_valid(f) and not f.dead and f != lv.boss and f.visible and f.position.distance_to(h.position) < 16.0 and absf(f.position.y - h.position.y) < 4.0))
 	for f in lv.demons:
 		if is_instance_valid(f) and not f.dead and f != lv.boss and f.position.distance_to(h.position) < 16.0:
 			if "shield_left" in f: # one blow is no way through a shield, and this is not about the fight
@@ -445,6 +447,8 @@ func _in_his_way(some: Array) -> bool:
 
 
 func _slay_all(some: Array) -> void:
+	if _way != "" and some.any(func(f): return is_instance_valid(f) and not f.dead):
+		print("WAY %s: %d taken away by the robot: %s" % [_way, some.filter(func(f): return is_instance_valid(f) and not f.dead).size(), some.filter(func(f): return is_instance_valid(f) and not f.dead).map(func(f): return [f.kind, f.state, snappedf(f.position.distance_to(h.position), 0.1)])])
 	for f in some:
 		if is_instance_valid(f) and not f.dead:
 			if absf(f.position.y - h.position.y) > 4.0 and not _far.has(f):

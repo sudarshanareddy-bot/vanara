@@ -5,8 +5,8 @@ extends RefCounted
 
 const LIGHT := 5.0 ## of the lotus for one light
 const EVERY := 0.26 ## seconds between two lights
-const HARM := 14.0
-const FILLS := 3.0 ## of the lotus a second, by itself
+const HARM := 17.0
+const FILLS := 4.0 ## of the lotus a second, by itself
 const TAP := 0.2 ## a shorter press is the Wave
 const WIDE := 4.0
 const STAYS := 12.0

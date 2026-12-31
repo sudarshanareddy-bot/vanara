@@ -2,6 +2,11 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Ways to play, second round (31 December)
+- Every move has an icon of its own: `tools/style_icons.py` draws them. Before chapter 8 the signs with Rama's name are changed for `stillness` and `silentstone` in one place, `SliceUi.icon()`.
+- Lights of Devotion do 17 harm instead of 14, and the lotus fills by 4 a second instead of 3: with the old numbers the robot lost half of its fights with Vikata.
+- Robots: `tests/styles_player.gd`; a whole level with `part=walk level=<id> way=veera|dhanvin|bhakta many=3`; a boss with `--slice-boss scene=fair level=<id> way=...`. `scene=fair` does not work in The Smoke Captain: the level's smoke hurts him all the time, because the pits are not closed there.
+
 ## Ways to play: Veera, Dhanvin, Bhakta, 31 December (claude/project-thread-1f284o, for the build after Full Game 1)
 Reddy: "a build and unlock powers/special moves tree". The names Dhanvin and Bhakta, all moves and all numbers are my choice.
 - **Pause, Your way**: three trees of six moves. Everything about them (names, words, prices, what follows what) is in `slice/styles/tree.json`; `"mix": false` there binds a player to one way.
