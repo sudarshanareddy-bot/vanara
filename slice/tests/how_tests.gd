@@ -6,6 +6,7 @@ extends RefCounted
 
 
 static func run(t, lv: SliceLevel) -> void:
+	RenderingServer.render_loop_enabled = false # needs --fixed-fps; drawn only just before a picture
 	await t._frames(30)
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://slice/how.json"))
 	var mine: Dictionary = all.get(lv.plan.d.id, {})
@@ -49,7 +50,10 @@ static func run(t, lv: SliceLevel) -> void:
 			lv.stand_at(lv.ground([e[0], e[1]]))
 			lv.demons.map(func(x): if is_instance_valid(x): x.queue_free())
 			lv.demons.clear()
-			await t._frames(100)
+			await t._frames(420) # until the title of the level is gone
 			m._how = n
 			await t._frames(20)
+			RenderingServer.render_loop_enabled = true
+			await t._frames(5)
 			t.get_viewport().get_texture().get_image().save_jpg("res://shots/how/%s_%s_%d.jpg" % [lv.plan.d.id, m.id, n], 0.9)
+			RenderingServer.render_loop_enabled = false

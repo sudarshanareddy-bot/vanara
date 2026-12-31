@@ -233,6 +233,7 @@ func _ready() -> void:
 		_done()
 		return
 	if "part=how" in only:
+		RenderingServer.render_loop_enabled = false # needs --fixed-fps; how_tests draws before a picture
 		await main._begin()
 		await HowTests.run(self, lv)
 		_done()
