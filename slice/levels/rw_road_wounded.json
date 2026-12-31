@@ -1,0 +1,331 @@
+{
+ "id": "rw_road_wounded",
+ "name": "The Road of the Wounded",
+ "intro": "",
+ "chapter": -1,
+ "seed": 38,
+ "realm": "hills",
+ "land": {
+  "middle": [
+   -35,
+   140
+  ],
+  "half": [
+   75,
+   172
+  ]
+ },
+ "start": [
+  0.0,
+  4.0
+ ],
+ "trail": [
+  [
+   0.0,
+   0.0,
+   0.0,
+   39.0,
+   2.6
+  ],
+  [
+   0.0,
+   39.0,
+   -18.3,
+   80.11,
+   2.6
+  ],
+  [
+   -18.3,
+   80.11,
+   -13.57,
+   113.78,
+   2.6
+  ],
+  [
+   -13.57,
+   113.78,
+   -26.57,
+   149.49,
+   2.6
+  ],
+  [
+   -26.57,
+   149.49,
+   -8.67,
+   221.29,
+   2.6
+  ],
+  [
+   -8.67,
+   221.29,
+   -15.57,
+   286.93,
+   2.6
+  ]
+ ],
+ "grown": {
+  "vishvakarma": 1
+ },
+ "gift": "vishvakarma",
+ "stone_heights": [
+  0.5,
+  1.0,
+  1.5
+ ],
+ "sky": {
+  "time": "night",
+  "weather": "rain"
+ },
+ "extras": [
+  {
+   "do": "wounded_road",
+   "id": "road",
+   "opens": [
+    "road_done"
+   ],
+   "way": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     39.0
+    ],
+    [
+     -18.303,
+     80.11
+    ],
+    [
+     -13.571,
+     113.779
+    ],
+    [
+     -26.568,
+     149.487
+    ],
+    [
+     -8.666,
+     221.289
+    ],
+    [
+     -15.565,
+     286.927
+    ]
+   ],
+   "parts": [
+    [
+     -12,
+     14,
+     0
+    ],
+    [
+     14,
+     24,
+     1.0
+    ],
+    [
+     24,
+     32.5,
+     2.0
+    ],
+    [
+     32.5,
+     46,
+     3.0
+    ],
+    [
+     57.4,
+     68,
+     3.0
+    ],
+    [
+     77.5,
+     90,
+     4.5
+    ],
+    [
+     97.6,
+     99.5,
+     4.5
+    ],
+    [
+     110.9,
+     126,
+     4.5
+    ],
+    [
+     133.6,
+     136.4,
+     5.5
+    ],
+    [
+     147.8,
+     212,
+     6.5
+    ],
+    [
+     217.7,
+     296,
+     6.5
+    ]
+   ],
+   "base": 10.0,
+   "start": 12.5,
+   "goal": 262,
+   "people": [
+    {
+     "who": "chapala",
+     "name": "Chapala",
+     "look": "chapala"
+    },
+    {
+     "who": "elder",
+     "name": "Old vanara"
+    },
+    {
+     "who": "hillman1",
+     "moves": "laghu_lame"
+    },
+    {
+     "who": "soldier"
+    },
+    {
+     "who": "maid2",
+     "look": "chapala"
+    },
+    {
+     "who": "hillman2",
+     "moves": "laghu_lame"
+    },
+    {
+     "who": "messenger"
+    },
+    {
+     "who": "laghu",
+     "name": "Laghu",
+     "moves": "laghu_lame"
+    }
+   ],
+   "slabs": [
+    {
+     "s": 90,
+     "long": 7.6,
+     "turn": 4.6
+    }
+   ],
+   "chutes": [
+    {
+     "s": 164,
+     "wall": 173,
+     "every": 6.0
+    }
+   ],
+   "fire": [
+    {
+     "from": 182,
+     "to": 204.8,
+     "at": [
+      [
+       -62.0,
+       27.0,
+       189.24
+      ],
+      [
+       -58.62,
+       27.0,
+       202.82
+      ]
+     ]
+    },
+    {
+     "from": 212,
+     "to": 217.7,
+     "at": [
+      [
+       -55.35,
+       27.0,
+       215.92
+      ],
+      [
+       -54.7,
+       27.0,
+       218.54
+      ]
+     ]
+    }
+   ],
+   "grows": [
+    [
+     45,
+     2
+    ],
+    [
+     150,
+     3
+    ]
+   ],
+   "rest": [
+    [
+     14.5,
+     1,
+     "Thank you, my prince. One step at a time."
+    ],
+    [
+     33.5,
+     7,
+     "Everybody is up!"
+    ],
+    [
+     58,
+     7,
+     "I'm across. I didn't look down once."
+    ],
+    [
+     78,
+     3,
+     "Good stones. They don't even shake."
+    ],
+    [
+     111,
+     7,
+     "All of us are over!"
+    ],
+    [
+     148,
+     5,
+     "I'll tell my children about this bridge."
+    ],
+    [
+     205.5,
+     4,
+     "Not one arrow came through."
+    ],
+    [
+     218.5,
+     7,
+     "That was the last gap, wasn't it?"
+    ]
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "solve",
+   "id": "road_done",
+   "title": "The road",
+   "goal": "Bring the wounded up the road",
+   "entry": [
+    -11.38,
+    247.15
+   ],
+   "area": [
+    -11.38,
+    247.15,
+    6
+   ],
+   "main": true
+  }
+ ],
+ "format": 1
+}

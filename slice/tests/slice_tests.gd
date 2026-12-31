@@ -190,6 +190,10 @@ func _ready() -> void:
 		await main._begin()
 		await load("res://slice/tests/posts_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=wounded" in only: # with level=rw_road_wounded: the row of wounded and all that moves on their road
+		await main._begin()
+		await load("res://slice/tests/wounded_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return
