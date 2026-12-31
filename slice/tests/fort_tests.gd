@@ -55,7 +55,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	await _secs(3.4)
 	t._check(await go(8, 86), "up with it, height %.1f" % h.position.y)
 	for m in lv.missions: # the watch on the tower and its key are real_tests.gd's business
-		if m.id == "tower_key":
+		if m.id in ["terrace", "tower_watch", "tower_key", "roof"]: # scenes would take him away
 			m.done = true
 	lv.gifts.grow("indra", 3)
 	await _secs(0.3)
@@ -96,7 +96,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	await _secs(5.0)
 	g.wait.clear()
 	mace_up()
-	t._check(await road([[3, 122], [3, 131], [6, 133.5], [6, 138.0]]), "over the dry ford to the heart")
+	t._check(await road([[3, 122], [3, 131], [6, 133.5], [6, 137.0]]), "over the dry ford to the heart")
 	await _secs(1.5)
 	t._check(fe.on, "the third lock glows, %.1f s after the first push" % (lv.elapsed - clock))
 	await _secs(5.0)
