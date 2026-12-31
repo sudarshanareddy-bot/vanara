@@ -113,7 +113,7 @@ func _ready() -> void:
 	_mat.set_shader_parameter("noise", t)
 	material_override = _mat
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	custom_aabb = AABB(Vector3(-1500, -1500, -1500), Vector3(3000, 3000, 3000))
+	custom_aabb = AABB(Vector3.ONE * -50000.0, Vector3.ONE * 100000.0) # wherever he flies: with 1500 m the sky went out over the open sea
 
 
 ## Which sides have mountains far off: none by the open sea, in a cave or on an island.

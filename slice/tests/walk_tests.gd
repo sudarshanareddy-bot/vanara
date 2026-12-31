@@ -115,10 +115,12 @@ func _reel() -> void:
 		await t._frames(_every)
 		if _rolling:
 			_small(false)
+			RenderingServer.render_loop_enabled = true
 			for i in 2:
 				await RenderingServer.frame_post_draw
 			t.get_viewport().get_texture().get_image().save_jpg("res://shots/walk/%s_%03d.jpg" % [lv.plan.id, _shot_n], 0.85)
 			_shot_n += 1
+			RenderingServer.render_loop_enabled = false # with --fixed-fps
 			_small(true)
 
 
@@ -448,6 +450,10 @@ func _do(m: SliceTask) -> void:
 				_key("s_interact", m.heaving)
 				await t._frames(2)
 			Input.action_release("s_interact")
+		"solve": # a puzzle of one level: that level's own robot knows the way
+			var own := "res://slice/tests/robots/%s.gd" % lv.plan.id
+			if ResourceLoader.exists(own):
+				await load(own).new().solve(self, m)
 		"scene":
 			await _go(m._at(m.d.area), 2.0)
 			while not m.done and lv.elapsed < limit:
@@ -743,12 +749,12 @@ func _climb(b: SliceGiant) -> void:
 
 ## part=scene level=<id> [take=<step>] [each=3] [shot=4]: a great moment
 ## (slice/theatre) alone, at once, with so many pictures of every shot.
-func scene(from: Node, level: SliceLevel) -> void:
+func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 	t = from
 	lv = level
 	h = lv.hero
 	DirAccess.make_dir_recursive_absolute("res://shots/scene")
-	var take := ""
+	var take := take_
 	var each := 2
 	var first_ := 0
 	for a in OS.get_cmdline_user_args():
@@ -772,7 +778,7 @@ func scene(from: Node, level: SliceLevel) -> void:
 			h.position = stone + (lv.ground([what.entry[0], what.entry[1]]) - stone).normalized() * 2.2
 			what = lv._mission(take).answer()
 		for m in lv.missions: # what comes before it has been done, and its rakshasas are gone
-			m.done = true # itself too, or the level plays it a second time over this one
+			m.done = take_ == "" or m.id != take_ # itself too, or the level plays it a second time over this one
 			if m.id == take:
 				m.entered = true
 				break
@@ -806,6 +812,15 @@ func scene(from: Node, level: SliceLevel) -> void:
 	h.mover.place(lv.ground(what.at) + Vector3(0, 0.1, -3))
 	h.position = h.mover.pos
 	await t._frames(5)
+	if take_ != "": # what he has done until then, and no more
+		var past := true
+		for m in lv.missions:
+			m.done = past and m.id != take_ # itself not: who the player is may change after it
+			past = past and m.id != take_
+			if m is SliceSceneStep: # and none begins by itself
+				if not m.has_meta("area"):
+					m.set_meta("area", m.d.area)
+				m.d.area = [9999, 9999, 1]
 	for m in lv.missions: # it had begun by itself: only one is played
 		if m is SliceSceneStep and is_instance_valid(m._scene):
 			m._scene.stop()
@@ -871,6 +886,11 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs
+		if what.shots[s._i].has("waits") and s._t > secs: # he does what is asked of him
+			Input.action_press("s_interact")
+			await t.get_tree().process_frame
+			Input.action_release("s_interact")
+			continue
 		if "leap" in OS.get_cmdline_user_args(): # only the moments before each picture are played
 			for q in each + 1:
 				var at := secs * (q + 0.5) / each if q < each else secs + 0.9

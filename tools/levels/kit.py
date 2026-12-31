@@ -617,7 +617,7 @@ class Level:
             if got >= len(kinds) * 1.6 or not kinds:
                 break
             x, z = mid[0] + rng.uniform(-1, 1) * (half[0] - 10), mid[1] + rng.uniform(-1, 1) * (half[1] - 10)
-            if 0.5 < s.far(x, z) < 9 and all(math.hypot(x - h[0], z - h[1]) > h[2] for h in d["hills"]):
+            if 0.5 < s.far(x, z) < 9 and all(math.hypot(x - h[0], z - h[1]) > h[2] for h in d["hills"] + getattr(s, "no_life", [])):
                 d["animals"].append({"kind": kinds[got % len(kinds)], "at": [r1(x), r1(z)]})
                 got += 1
         if kinds:

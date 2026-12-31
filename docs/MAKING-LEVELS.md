@@ -466,6 +466,15 @@ Rules for every level. `tools/check.sh camera:<level id>` plays the level with t
 The Sage's Curse (tools/levels/rework/sages_curse.py) brought: `canyon` (a maze of beds between shale walls, from a list of ways; the signs water left), `river_stairs` (locks that rain fills: doors shut, leaves rise and lift him and `riders`, trunks drift), `dry_well`, `cistern`, `toy_boat`, `last_sip`, `dead_giant`, `dead_ring`. `SliceRiverStairs.dry("granite", lv)`: carved stone without moss, for dead land.
 
 The Falling Water (tools/levels/rework/falling_water.py) brought: `living_wall` (bowls, lips, vines that wake; `bare` keeps plants off ground where a scene is played), `water_wheel` (falling or running water turns it; it winds a lift, with `landing` a fixed bridge at its upper stop, or a river gate, and roots can lift a `block` out of it), `river_home` (`weirs` hold the river until a gate is up, trunks from the dams swim, can be ridden and knock rakshasas over; every pool he reaches is where he goes on after a fall), `fish_stone` (a find that lives again later). Plants and tufts grow nowhere an extra says `no_grass`; an extra lists in `held` what rests on wood, not on the ground. Scenes know the `fx` "splash" and "rings"; a place `[x, y, z]` with y other than 0 is measured from the middle of the scene, with 0 he stands on the ground.
+### Carrying somebody, clefts, breaking stones, the great leap (made for Hanuman's Leap)
+All keys stand at the top of each file in `slice/extras/`. Example with everything: `tools/levels/rework/hanumans_leap.py` and `leap_scenes.py`.
+- `bearer`: people who cannot walk are carried in both arms. With them he walks, never over an edge (`mover.careful`, `SliceMover.sure`), and has only the moves the strip shows. `heavy: false` leaves one jump. `"sits": "still:<clip>"` holds the first picture of a clip.
+- `clefts`: gaps in a way with slabs of rock: `stand` falls over when struck from behind, `slide` is drawn from one gap to the next. Alone he leaps over; with somebody in his arms he needs the slab. `rim`: no teeth of rock at the land's end by the sea.
+- `breaking_stones`: rocks in the surf that crack and sink behind him; whoever falls is washed back.
+- `great_leap`: a flight over the sea with a mountain that rises and a serpent mother; whoever the player is flies it. `sea_wonders.gd` builds what he meets, `rockwork.gd` slabs, stacks and columns of rock.
+- Small ones: `giant` (somebody in his great size on a peak), `bird_on_ledge`, `feather` (a find that is given to somebody who is carried), `seat` (a stone to sit on).
+- Checks: `tools/check.sh leap:rw_hanumans_leap` floods the land with every step that is possible with somebody in his arms, without and with the slabs. Pictures while the robot plays a puzzle: `--fixed-fps 60 -- --blocky old-world --slice-tests part=leap level=<id> film=<step> every=200` (shots/leap).
+- A robot for the `solve` steps of one level: `slice/tests/robots/<level id>.gd`; `walk:<id>` calls it.
 
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the
@@ -643,7 +652,12 @@ of `shots` (camera, who does what, words, sound, sky). Every key is explained at
 the top of `slice/theatre/scene.gd`; `final()` in `tools/levels/ch5.py` is a full
 example. `"duel": [x, z]` lets Rama and Ravana fight in chariots above that place.
 To see one at once: `-- --slice-tests part=scene level=<id> [take=<step>]`; with a
-screen it leaves pictures in `shots/scene`.
+screen it leaves pictures in `shots/scene`. `takes=a,b,c each=1 leap` with `--fixed-fps 24` draws only
+what is kept: ten scenes in about ten minutes in the cloud.
+New in a shot: `"waits": "Take his hand"` (the picture stays until the player does it), `"on_land": true`
+(on a slope: heights counted from the ground looked at), `fx` `"splash"`, `do` ... `"arc": 5` (a leap that high).
+The player's own figure can sit, kneel, give and speak in scenes too (`SliceManners.lend`). Name first in the
+cast whoever another one's `"face"` means.
 
 A closing film tells its moment FIRST and ONCE. No talk, done text, lore card,
 end card or painted page of the same level may give it away or tell it again:

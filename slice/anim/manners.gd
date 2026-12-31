@@ -71,6 +71,20 @@ static func library(who: String, common: AnimationLibrary) -> AnimationLibrary:
 	return out
 
 
+## The player walks and fights in the clips of the game; for a scene he gets what only his own manners have besides (sit, kneel, give, speak).
+static func lend(h: SliceHero) -> void:
+	if off or h.anim.has_meta("lent") or not ResourceLoader.exists(DIR + h.me.who + ".res"):
+		return
+	h.anim.set_meta("lent", true)
+	var all: AnimationLibrary = h.anim.get_animation_library("").duplicate()
+	var own: AnimationLibrary = load(DIR + h.me.who + ".res")
+	for n in own.get_animation_list():
+		if not all.has_animation(n):
+			all.add_animation(n, own.get_animation(n))
+	h.anim.remove_animation_library("")
+	h.anim.add_animation_library("", all)
+
+
 ## A blow of his own in place of the common one of that name ("" if he has none).
 static func blow(who: String, id: String) -> Dictionary:
 	if off:
@@ -302,6 +316,22 @@ static func _hanuman() -> Dictionary:
 		[0.84, _over(ready, {"hip": [0, -0.46, 0.24], "hr": [0, 37, 0], "cr": [0, 37, 0], "look": [0, 20], "rh": [-0.05, -0.18, 0.54], "rw": [0, 1.0, 0.85], "on": [1, -0.17], "lf": [0.22, 0.56, 16, 0, 0], "rf": [-0.22, -0.10, -20, 0, 44]})],
 		[1.12, _over(ready, {"hip": [0, -0.42, 0.24], "hr": [0, 34, 0], "cr": [0, 30, 0], "look": [0, 2], "rh": [-0.06, -0.17, 0.53], "rw": [0, 0.9, 0.9], "on": [1, -0.17], "lf": [0.22, 0.56, 16, 0, 0], "rf": [-0.22, -0.10, -20, 0, 40]})],
 		[1.60, _over(ready, {"hip": [0, -0.16, 0.14], "lf": [0.17, 0.42, 8, 0, 0], "rf": [-0.20, -0.08, -44, 0, 12]})]]}
+	# ---- the leap over the sea. In the air his body is laid forward by the flight itself (extras/great_leap.gd):
+	# here he is upright, stretched, one arm ahead over his head, the other back along his side, one knee drawn up
+	var soar := {"hip": [0.0, 0.07, 0.0], "hr": [6, 4, 0], "cr": [-12, 6, 0], "look": [0, -42], "free": [1.0], "op": [0.75, 0.55],
+		"rh": [-0.13, 0.60, 0.16], "ra": [0.0, 1.0, 0.1, 0.9, 0.0, 0.2, 1], "re": [-1.0, 0.1, 0.1], "lh": [0.36, -0.52, -0.16], "le": [0.7, -0.1, -0.7],
+		"lf": [0.09, -0.10, 4, 0.05, 58], "rf": [-0.12, -0.16, -4, 0.36, 66], "lk": [0.15, 0, 1], "rk": [-0.25, 0, 1]}
+	c["Soar"] = {"loop": 3.2, "at": [[0.0, soar], [1.1, _over(soar, {"cr": [-10, 8, 2], "lh": [0.39, -0.48, -0.20], "rf": [-0.12, -0.18, -4, 0.33, 68]})], [2.2, _over(soar, {"cr": [-14, 3, -2], "rh": [-0.10, 0.62, 0.14], "lf": [0.09, -0.12, 4, 0.08, 60]})]]}
+	# deep down, both hands flat on the rock before him: the mountain feels it
+	var press := {"hip": [0.0, -0.46, -0.12], "hr": [0, 34, 0], "cr": [0, 20, 0], "look": [0, -34], "free": [1.0], "op": [1, 1],
+		"rh": [-0.24, -0.60, 0.46], "lh": [0.24, -0.60, 0.46], "ra": [0.1, -0.35, 0.9, 0.0, -0.9, -0.4, 1], "la": [-0.1, -0.35, 0.9, 0.0, -0.9, -0.4, 1], "re": [-0.9, 0.1, -0.4], "le": [0.9, 0.1, -0.4],
+		"lf": [0.20, 0.10, 14, 0, 6], "rf": [-0.20, -0.26, -14, 0, 34], "lk": [0.5, 0, 1], "rk": [-0.5, 0, 1]}
+	c["Soar_Press"] = {"loop": 2.4, "at": [[0.0, press], [1.2, _over(press, {"hip": [0.0, -0.49, -0.13], "cr": [0, 23, 0]})]]}
+	# his hand goes down to the mountain that offers him rest
+	c["Soar_Touch"] = {"loop": 2.0, "at": [[0.0, _over(soar, {"lh": [0.34, 0.12, 0.58], "la": [0.0, 0.5, 0.9, 0.0, -0.9, 0.5, 1], "le": [0.9, -0.2, 0.0], "op": [0.75, 1.0], "look": [22, -22]})]]}
+	# he stands in the air before her, his hands joined
+	var air := _over(joined, {"hip": [0, 0.0, 0.0], "hr": [0, 4, 0], "look": [0, -8], "free": [1.0], "lf": [0.09, -0.06, 6, 0.04, 50], "rf": [-0.10, -0.12, -6, 0.22, 58], "lk": [0.2, 0, 1], "rk": [-0.25, 0, 1]})
+	c["Soar_Hover"] = {"loop": 4.0, "at": [[0.0, air], [2.0, _over(air, {"hip": [0, 0.03, 0.0], "cr": [0, 3, 0]})]]}
 	return c
 
 

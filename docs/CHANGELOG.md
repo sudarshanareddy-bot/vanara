@@ -271,6 +271,12 @@ Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to 
 - ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
 - My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
 
+## Not in a build yet, 30 December: Hanuman's Leap, new
+Chapter 7, first level, from nothing: ten scenes of the new script, Sampati carried down his cliff (the way has to be made with slabs of rock), the breaking stones in the surf, the hermit and the child on the cracking mountain, and the leap as Hanuman: Mainaka, Surasa, the golden city.
+- Shared: carrying (`hero.bears`, `mover.careful`), limits "jump" and "strike", walls that change their size are listed anew (`world.moved`), scenes that wait for the player, Jambavan can sit.
+- My choices: no enemy but one small band on the beach; Surasa's jaws give 7 seconds, and she opens again if he is late.
+- Not yet: `slice/chapters.gd` still names the old parts; put `rw_hanumans_leap` there when the levels are joined.
+
 ## Not in a build yet, 30 December: enemies and bosses with questions of their own
 ## Not in a build yet, 30 December: old mistakes mended (branch `claude/project-thread-308zk7`)
 Reddy, 30 Dec: clipping and floating are to be looked after everywhere in the game; in "protect" tasks the others must not stand and watch; the funeral and Hanuman's kneeling must be dignified.

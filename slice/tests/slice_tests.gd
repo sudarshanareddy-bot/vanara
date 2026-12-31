@@ -134,6 +134,9 @@ func _ready() -> void:
 	if "part=steps" in only:
 		await load("res://slice/tests/steps_tests.gd").new().run(self, lv)
 		return
+	if "part=leap" in only:
+		await load("res://slice/tests/leap_tests.gd").new().run(self, lv)
+		return
 	if "part=sea" in only:
 		await load("res://slice/tests/sea_tests.gd").new().run(self, lv)
 		return
@@ -295,7 +298,12 @@ func _ready() -> void:
 		RenderingServer.render_loop_enabled = "movie" in OS.get_cmdline_user_args() # warming up is not worth a drawn frame here
 		await main._begin()
 		await _frames(5)
-		await load("res://slice/tests/walk_tests.gd").new().scene(self, lv)
+		var takes := [""]
+		for a in only: # takes=night,morning: several, one after the other
+			if a.begins_with("takes="):
+				takes = Array(a.substr(6).split(","))
+		for one in takes:
+			await load("res://slice/tests/walk_tests.gd").new().scene(self, lv, one)
 		return _done()
 	if "part=talks" in only: # with level=<id>: a picture of every line that is spoken there
 		await main._begin()

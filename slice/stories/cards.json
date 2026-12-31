@@ -74,7 +74,9 @@
 		"kingangada",
 		"sushena",
 		"chyavana",
-		"fourgates"
+		"fourgates",
+		"hundred",
+		"sampati_wings"
 	],
 	"cards": {
 		"vanaras": {
@@ -676,6 +678,22 @@
 			"picture": "grove",
 			"view": [0.5, 0.5, 0.6],
 			"text": "A river ran here once. The fish that lived in it were buried in mud, and the mud became stone.\n\nStones like this are real. High in the Himalaya lie the shells of an old sea. The river Gandaki in Nepal washes them out, black and round, and they are called shaligrama. Many families in India keep one at home and honor it as a sign of Vishnu."
+		},
+		"hundred": {
+			"title": "How Far Can You Jump?",
+			"tag": "Valmiki's Ramayana",
+			"where": "Kishkindha Kanda 65 and 66",
+			"picture": "hanuman",
+			"view": [0.5, 0.5, 0.6],
+			"text": "One after another the vanaras say how far they can leap. Angada says that he could reach the far shore, but does not know whether he could come back. Jambavan will not let the leader go.\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is."
+		},
+		"sampati_wings": {
+			"title": "Wings Near the Sun",
+			"tag": "Valmiki's Ramayana",
+			"where": "Kishkindha Kanda 56 to 63",
+			"picture": "jatayu",
+			"view": [0.6, 0.5, 0.7],
+			"text": "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which were burned. A holy man promised him that they would grow again on the day he told Rama's friends where Sita was.\n\nIn the epic it is Angada who speaks of Jatayu. Here it is Laghu."
 		}
 	}
 }

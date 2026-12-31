@@ -275,4 +275,12 @@ static func _with_staff(stand: Dictionary, h: Dictionary) -> Dictionary:
 	c["Bless"] = _way(stand, 6.0 * s, [[1.1 * s, _o(over, {"cr": [-8, 20, 3], "hr": [-5, 12, -3], "look": [0, 34, 0], "lh": [0.15, -0.17, 0.50], "la": [-0.05, -0.1, 1.0, 0.0, -1.0, -0.1, 1], "op": [0, 0.85]})], [4.8 * s, _o(over, {"cr": [-8, 20, 3], "hr": [-5, 12, -3], "look": [0, 33, 0], "lh": [0.15, -0.17, 0.50], "la": [-0.05, -0.1, 1.0, 0.0, -1.0, -0.1, 1], "op": [0, 0.85]})]])
 	c["Bow_Head"] = {"then": "Bow_Head_Stay", "at": [[0.0, stand], [1.5 * s, _o(stand, {"look": [0, 30, 0], "cr": [-3, 15, 4]})]]}
 	c["Bow_Head_Stay"] = {"loop": 7.0, "at": [[0.0, _o(stand, {"look": [0, 30, 0], "cr": [-3, 15, 4]})]]}
+	# he sits only on a stone (slice/extras/seat.gd), the staff upright beside him, the left hand on his knee
+	var seat := _o(stand, {"hip": [0.0, -0.40, -0.10], "hr": [0, 4, 0], "cr": [0, 10, 0], "look": [0, 5, 0], "lf": [0.20, 0.30, 16, 0, 0], "rf": [-0.21, 0.24, -16, 0, 0],
+		"rh": [stand.rh[0], stand.rh[1] + 0.30, stand.rh[2]], "lh": [0.24, -0.40, 0.32], "la": [0.0, -0.35, 0.9, 0.0, -1.0, -0.3, 1], "op": [0, 0.6], "le": [0.9, 0.1, -0.4]})
+	_ways(c, "Sit", ["Down", "", "Up"], stand, seat, 1.6 * s, 1.6 * s, 7.0, [[0.5, _o(seat, {"hip": [0.0, -0.24, -0.06], "hr": [0, 20, 0], "cr": [0, 14, 0], "look": [0, 10, 0]})]])
+	c["Sit_Talk"] = _way(seat, 3.8 * s, [[0.7 * s, _o(over, {"lh": [0.25, -0.12, 0.46], "la": [0.0, 0.2, 1.0, -0.25, 1.0, -0.1, 1], "op": [0, 0.9]})], [2.4 * s, _o(over, {"lh": [0.32, -0.16, 0.45], "la": [0.2, 0.1, 1.0, -0.25, 1.0, -0.1, 1], "op": [0, 0.9], "look": [0, 5, 0]})]])
+	c["Sit_Hear"] = _way(seat, 3.4 * s, [[0.7 * s, {"look": [-2, 7, -3]}], [1.2 * s, {"look": [-2, 13, -3]}], [1.7 * s, {"look": [-2, 6, -3]}]])
+	c["Sit_Low"] = {"then": "Sit_Low_Stay", "at": [[0.0, seat], [1.8 * s, _o(seat, {"look": [0, 32, 0], "cr": [0, 17, 0]})]]}
+	c["Sit_Low_Stay"] = _loop(_o(seat, {"look": [0, 32, 0], "cr": [0, 17, 0]}), 7.0)
 	return c

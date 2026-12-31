@@ -174,6 +174,7 @@ func _enter(id: String, c: Dictionary) -> void:
 	var fig: Node3D
 	if look in ["player", lv.hero.me.who]:
 		fig = lv.hero
+		SliceManners.lend(lv.hero)
 	elif look.begins_with("chariot:"):
 		fig = SliceChariot.new(look.get_slice(":", 1))
 	elif look.begins_with("prop:"):
@@ -641,6 +642,7 @@ func _next() -> void:
 			_look(f, w.face, 1.0)
 		if w.has("act"):
 			f.play_action(w.act, float(w.get("speed", 1.0)), 0.15)
+	lv.hud.scene(true, s.has("waits"))
 	_cued = 0
 	if room and _i == 0:
 		room.set_doors(0.0 if room is SliceRavanasHall else 1.0)
@@ -781,10 +783,19 @@ func _process(real: float) -> void:
 	var e := smoothstep(0.0, 1.0, k) if s.get("ease", true) else k
 	var from := _where(s.from).lerp(_where(s.get("to", s.from)), e)
 	var at := _where(s.at).lerp(_where(s.get("till", s.at)), e)
+	if s.get("on_land", false) and not room: # on a slope: heights are counted from the ground at which the picture looks
+		var lies := lv.height_at(at.x, at.z) - _mid.y
+		for q in [["from", "to"], ["at", "till"]]:
+			if not s.get(q[1], s[q[0]])[0] is String:
+				if q[0] == "from":
+					from.y += lies
+				else:
+					at.y += lies
 	if not room:
 		from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.25)
 	at = _whole(s, from, at, float(s.get("fov", 38.0)), was <= 0.0, dt)
 	lv.frame_shot(from, at, float(s.get("fov", 38.0)), 1.0, 99.0)
+	RenderingServer.global_shader_parameter_set.call_deferred("hero_chest", from + (at - from).limit_length(3.0)) # whoever stands behind somebody here is simply behind him: no glow through the others
 	_face_light(s, from, at, was <= 0.0, dt)
 	# darkness at the first picture and wherever it is asked for
 	var dark := 0.0
@@ -796,6 +807,12 @@ func _process(real: float) -> void:
 	for i in 2:
 		_bars[i].modulate.a = move_toward(_bars[i].modulate.a, 1.0, dt * 2.0)
 	var pressed := false
+	if s.has("waits"): # the picture stays until he does it himself: "waits": "Take his hand"
+		lv.hud.prompt("[s_interact]  " + s.waits)
+		if _t > 0.6 and Input.is_action_just_pressed("s_interact"):
+			lv.hud.prompt("")
+			_next()
+		return
 	if _t > 0.4:
 		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
 			pressed = pressed or Input.is_action_just_pressed(a)
@@ -824,6 +841,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		var at: Vector3 = (n.start as Vector3).lerp(to, q)
 		if n.has("falls"): # it drops like a weight
 			at.y = lerpf(n.start.y, to.y, q * q)
+		if n.has("arc"): # a leap: so many metres higher in the middle
+			at.y += float(n.arc) * 4.0 * q * (1.0 - q)
 		if not free and not n.has("falls") and not room and not _even:
 			at.y = lv.world.floor_at(Vector3(at.x, _mid.y + 3.0, at.z), 0.0, false).y
 		n.speed = Vector2(at.x - f.global_position.x, at.z - f.global_position.z).length() / maxf(dt, 0.001) if gone < secs else 0.0
@@ -1012,6 +1031,11 @@ func _effect(f: Array) -> void:
 			_shine(at, f[4], 2.2 * much, 3.5, 3.0)
 		"hills": # fires answer from hill to hill: [secs, "hills", [0, 0, 0], how many, over how many seconds]
 			_answer(int(f[3]), float(f[4]) if f.size() > 4 else 5.0)
+		"splash": # water thrown up; on the sea, wherever the place lies
+			if lv.height_at(at.x, at.z) < SliceCountry.WATER:
+				at.y = SliceCountry.WATER
+			SliceFx.splash(lv, at, much)
+			lv.audio.play_at("slam", at, -8.0, 1.5)
 		"petals":
 			_rain_of_flowers()
 		"strike": # Indra, without a sound: [secs, "strike", place]
