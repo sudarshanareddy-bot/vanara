@@ -31,7 +31,7 @@ extends Node3D
 ##                in_arms: id    he is carried across that one's two arms (clips Bear, Bear_Walk)      armed: true or false, he has his bow in the hand or puts it away
 ##                a clip with a way in (slice/anim/shared.gd) goes on by itself: Kneel_Down > Kneel
 ##   heads        [ids] whose heads must be whole in the picture, instead of the one who speaks and the one it looks at
-##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
+##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps, splash, rings (on water)
 
 signal over
 
@@ -85,6 +85,8 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 		_hide(w)
 	if h.shadow:
 		h.shadow.visible = false
+	if d.cast.has(lv.hero.me.who) and not d.cast[lv.hero.me.who].get("look", lv.hero.me.who) in ["player", lv.hero.me.who]: # his double plays
+		_hide(h)
 	for n in lv.story._cast.values():
 		_hide(n.get("fig"))
 	for a in lv.allies.band:
@@ -1025,6 +1027,10 @@ func _effect(f: Array) -> void:
 		"bolt_out":
 			if is_instance_valid(_bolt):
 				_bolt.end()
+		"splash": # somebody falls into water, or beats it: [secs, "splash", place, strength]
+			SliceWaterWork.splash(lv, at, much)
+		"rings": # rings run out over the water: [secs, "rings", place, how wide]
+			SliceWaterWork.ring(self, at, much)
 		_:
 			if f[1].begins_with("god:"): # a god's gift comes, grows or goes home (gift_light.gd): [secs, "god:come", place, 1, "vayu"]
 				_god(f, at)

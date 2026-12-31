@@ -247,6 +247,7 @@ Reddy, 30 Dec: "pay attention to effects animations (not just for angada) throug
 - WORLD: leaves, chips, stones, ash, embers can be seen from the play camera; a blow shows which way it went; who falls into water throws up a crown.
 - Not checked: speed on Reddy's card (no graphics card in the cloud).
 
+
 ## Not in a build yet, 30 December: chapter 5, The Sage's Curse
 - A dead canyon with three forks (stones, roots and drift show where the river ran), a cistern that breaks in the fight, the boy's well, Varuna's first gift, then the river stair: rain fills a lock, its doors shut, lotus leaves rise and carry. Trunks jam doors and drift out; cracked locks stay full only under water from above. Finds: a toy boat, a green shoot.
 - Recipe `tools/levels/rework/sages_curse.py`; parts in `slice/extras/`: canyon, river_stairs, dry_well, cistern, toy_boat, last_sip, dead_giant, dead_ring.
@@ -259,7 +260,16 @@ Reddy: rain, vines as the way up and the puzzle stay, all else new.
 - Four dry faces, each a puzzle of where the water runs (`extras/living_wall.gd`, `vines.gd`, `terraces.gd`), then he leads the river home with a cloud that follows his hand (`extras/river_home.gd`, step 3 of Varuna in `powers.gd`). Green comes back wherever water is (`life.gd`), at the end the whole valley.
 - Shared: `extras/grows.gd` (any god's power grows inside a level), `extras/goes_up.gd` (somebody climbs before his eyes), `part=script` (plays any level by a list of orders), water is no longer black on machines without Vulkan.
 - My choices: all numbers; dead branches break until the river is home, so no trees as a way round; dry golden morning, green evening.
+- Finished 30 December: water wheel with a lift to a hidden shelf (fish pressed in stone; living fish once the river is home), a weir whose gate a second wheel lifts after roots have pulled a stone out of it, trunks that swim down the river; pools set into the rock. Scenes "A leader drinks last", "Stand still", "They drink" staged (`tools/levels/rework/falling_water_scenes.py`, movements in `slice/anim/water_stagings.gd`). A robot played it from start to end in one go; saved and opened again half way down the river.
 - Checks: `tools/check.sh plan:rw_falling_water shut:rw_falling_water floating:rw_falling_water`.
+
+## Not in a build yet, 30 December: a richer world
+Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".
+- WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
+- TOP OF THE FALLS (Reddy: "looks weird"): the water comes out of a pool in a worn bed of rock, is parted by boulders and bends over a round edge.
+- ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
+- ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
+- My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
 
 ## Not in a build yet, 30 December: enemies and bosses with questions of their own
 ## Not in a build yet, 30 December: old mistakes mended (branch `claude/project-thread-308zk7`)
@@ -302,6 +312,7 @@ Reddy: "build it all"; enemies a real challenge, more than two at once; every bo
 - Checks: `tools/check.sh ranks treewatch arts fight`. How hard: `godot --headless --fixed-fps 60 -- --slice-tests part=trial`. Films: `--slice-fight scene=ranks|watch`.
 
 
+
 ## Not in a build yet, 30 December: a richer world
 Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".
 - WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
@@ -318,6 +329,7 @@ Reddy: better attack animations for the mace, and the arc behind it as in the Ha
 - EVERYBODY (`streak.gd`): spear pale and narrow, palm green with leaves, hammer dusty, kicks small. Foes red, each boss his own colour (`BOSSES`), Hanuman orange.
 - Wisps of air at a dodge and a double jump; tapered tails on arrows and stones; a ring and a conch for the Rally Cry; Garuda's feather shows when it turns poison away; thinner smoke round Vikata. With much Bhakti the arc sheds gold.
 - Film: `--slice-fight scene=mace blows=four,over,turn,rise,rush,dive [near at=90] solo`, `scene=extras`. Check: `EXTRA="--blocky old-world" tools/check.sh fight allies`.
+
 
 
 ## Not in a build yet, 30 December: trees, camera areas, his movement

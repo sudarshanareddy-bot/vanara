@@ -5,12 +5,16 @@ extends RefCounted
 ##   at x,z          put him there (on the ground)          rain x,z       use his power there
 ##   wait secs       let the game run                       run x,y secs   hold the stick (right, up on the screen)
 ##   lead x,z x,z .. the walking rain (step 3 of Varuna) goes along these places, he behind it
+##   padlead x,z ..  the same with the sticks of a controller
+##   save, goon      writes the journey; the next run (with "keep" after part=script) opens it again
 ##   jump            press jump (twice: double)             up secs        climb: hold up and jump now and then
+##   until <gd>      wait until it is true ("until lv.played != null": a scene has begun)
 ##   shot name       a picture, shots/script/<tag>_<name>   say            where he is, and what the extras report()
 ##   free x,y,z x,y,z  a camera of its own: from, at        usual          the game's camera again
 ##   is <gd>         a check: an expression that must be true; it knows lv, h, w and x (the extras by id)
 ##   do <gd>         the same, for what it does             nohud          pictures without the signs on the screen
 ##   press s_interact any button by its name
+##   near x,z,r      what plants and stones are drawn there, by the numbers
 ##   beat            every rakshasa there falls
 ##   done id         a step is passed over                  talk           whoever speaks is hurried through
 ## Drawing is off except round a picture; needs --fixed-fps, and must change if a picture needs particles that ran long.
@@ -39,7 +43,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	draws = DisplayServer.get_name() != "headless"
 	DirAccess.make_dir_recursive_absolute("res://shots/script")
 	RenderingServer.render_loop_enabled = false
-	await t.main._begin()
+	await t.main._begin("continue" if orders.begins_with("goon") else "start")
 	await t._frames(5)
 	h.max_hp = 9999.0
 	h.hp = 9999.0
@@ -109,6 +113,44 @@ func _do(o: String) -> void:
 			Input.action_release("s_attack")
 			await t._frames(3)
 			g.aim.fixed = Vector3.INF
+		"padlead": # x,z x,z ... : the same with the two sticks of a controller, the button held
+			var g := lv.gifts as SlicePowers
+			SliceKeys.pad = true
+			Input.action_press("s_gift")
+			await t._frames(10)
+			for q in rest.split(" "):
+				var to := lv.ground(_nums(q))
+				for i in 900:
+					var off := (to - g.pad.at()) * Vector3(1, 0, 1)
+					if off.length() < 0.8:
+						break
+					var way := Vector2(off.dot(lv.views.right()), off.dot(lv.views.ahead())).limit_length(1.0) * 0.55
+					for a in [["s_aim_right", way.x], ["s_aim_left", -way.x], ["s_aim_up", way.y], ["s_aim_down", -way.y]]:
+						Input.action_press(a[0], maxf(a[1], 0.0))
+					var walk := (g.pad.at() - h.position) * Vector3(1, 0, 1)
+					_hold(Vector2(walk.dot(lv.views.right()), walk.dot(lv.views.ahead())).limit_length(1.0) if walk.length() > 5.0 else Vector2.ZERO)
+					await t.get_tree().process_frame
+				print("  pad: spot ", g.pad.at().snapped(Vector3.ONE * 0.1), " for ", q, ", cloud ", g._walk.size() > 0)
+			for a in ["s_aim_right", "s_aim_left", "s_aim_up", "s_aim_down", "s_gift"]:
+				Input.action_release(a)
+			_hold(Vector2.ZERO)
+			await t._frames(3)
+		"save": # as the game does it; the next run, with the word "keep" and "goon" as its first order, goes on from here
+			lv.progress.going = true
+			lv.progress.save()
+			print("  saved: ", JSON.stringify(lv.progress.run().missions).left(900))
+		"goon":
+			pass # done in run()
+		"near": # near x,z,r: what is drawn there in many copies, by mesh and height
+			var c := _nums(rest)
+			var seen := {}
+			for mi: MultiMeshInstance3D in lv.find_children("*", "MultiMeshInstance3D", true, false):
+				for i in mi.multimesh.instance_count:
+					var spot_: Vector3 = (mi.global_transform * mi.multimesh.get_instance_transform(i)).origin
+					if Vector2(spot_.x - c[0], spot_.z - c[1]).length() < c[2]:
+						var key := "%s in %s" % [mi.multimesh.mesh.resource_name if mi.multimesh.mesh.resource_name != "" else str(mi.multimesh.mesh.get_aabb().size), mi.get_parent().name]
+						seen[key] = seen.get(key, 0) + 1
+			print("  near: ", seen)
 		"press": # an action by its name, for a moment
 			Input.action_press(rest)
 			await t._frames(4)
@@ -134,6 +176,16 @@ func _do(o: String) -> void:
 			await t._frames(2)
 		"shot":
 			await _shoot(rest)
+		"until": # an expression becomes true (60 seconds at most)
+			var e := Expression.new()
+			var x := {}
+			for q in lv.extras:
+				x[q.id] = q
+			e.parse(rest, ["lv", "h", "w", "x"])
+			for i in 3600:
+				if e.execute([lv, h, lv.world, x], self) == true:
+					break
+				await t.get_tree().process_frame
 		"free":
 			var a := _nums(rest.get_slice(" ", 0))
 			var b := _nums(rest.get_slice(" ", 1))
@@ -197,7 +249,7 @@ func _shoot(name: String) -> void:
 	if not draws:
 		return
 	RenderingServer.render_loop_enabled = true
-	await t._frames(5)
+	await t._frames(3)
 	await RenderingServer.frame_post_draw
 	t.get_viewport().get_texture().get_image().save_jpg("res://shots/script/%s_%s.jpg" % [tag, name], 0.9)
 	RenderingServer.render_loop_enabled = false

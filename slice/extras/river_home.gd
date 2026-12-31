@@ -6,6 +6,8 @@ extends SliceExtra
 ##             "ends": true: the ground has swallowed it here}], the water goes into the arm over which he rains
 ##   "pools": [metres along the main ways, ...] where the water stays for good
 ##   "dams": [{"way", "at": metres}], trunks that rakshasas have piled up: rain wakes them and they grow apart
+##            (three of the trunks then swim on before the head of the water: they strike down whoever stands in the bed, and he can ride them)
+##   "weirs": [{"way", "at": metres, "by": id of a water_wheel}]: a stone gate across the bed; the water waits until the wheel has raised it
 ##   "raids": [{"way", "at": metres, "foes": [[kind, x, z], ...]}]
 ##   "then": id of the living_wall whose bowls all wake when the river is there
 
@@ -20,16 +22,18 @@ var trail: Array = [] ## ids of the ways the water has taken; the head is on the
 var head := 0.0
 var _top := INF ## how high the land lies at the spring
 var _left := 10.0
+var _kept := 0.0 ## the farthest pool he has reached, in metres
 var _raided: Array = []
 var _due := 0.0
 var _life_at := 0.0
 var _in_bed := {} ## cell -> metres to the middle of the bed, as far as 11 m
+var _logs: Array = [] ## trunks that swim: how far from the spring, how far beside the middle
 var _begun := false ## he has led it once: the picture turns downstream ("extra:<id>_led" for the views)
 var _wet := {} ## way -> how far its stones are wet
 
 
 func first() -> Dictionary:
-	return {"ways": [], "pools": [0.0], "dams": [], "raids": [], "then": "", "wide": 5.0, "deep": 1.0}
+	return {"ways": [], "pools": [0.0], "dams": [], "raids": [], "weirs": [], "then": "", "wide": 5.0, "deep": 1.0}
 
 
 func shape(w: SliceWorld) -> void:
@@ -206,6 +210,120 @@ func _tick_dam(q: Dictionary, cloud: Vector3, dt: float) -> void:
 		lv.kick(0.25)
 	if k >= 1.0:
 		q.open = true
+		_launch(q)
+
+
+# ------------------------------------------------------------------ trunks that swim
+func _wheel(name_: String) -> SliceExtra:
+	return lv.extras.filter(func(x): return x.id == name_)[0]
+
+
+## Has the water come so far along this way? The wheels ask it.
+func has_come(way: String, s: float) -> bool:
+	var i := trail.find(way)
+	return i >= 0 and (i < trail.size() - 1 or head >= s)
+
+
+## Three trunks of an opened dam lie in the bed until the water lifts them.
+func _launch(q: Dictionary) -> void:
+	for i in 3:
+		var n: Node3D = q.logs[[7, 8, 10][i]]
+		var l := {"node": n, "s": ways[q.way].from + float(q.at) + 1.6 + i * 2.6, "x": [-0.95, 0.9, 0.0][i], "yaw": 0.0, "y": -INF, "v": 0.0, "t": i * 2.0, "hit": {}, "long": n.scale.x * 1.2}
+		var at := _on_main(l.s)
+		var foot: Vector3 = at[0] + at[1].cross(Vector3.UP) * l.x
+		n.reparent(lv)
+		l.basis = Basis().scaled(n.scale)
+		l.box = lv.world.add_box(Vector2(foot.x, foot.z), Vector2(l.long, 0.26), 0.0, foot.y - 1.0, foot.y - 0.9)
+		_logs.append(l)
+
+
+## Where the main bed is after s metres from the spring, and which way it goes there.
+func _on_main(s: float) -> Array:
+	for y in ways.values():
+		if not y.ends and s <= y.from + y.long:
+			var at := place(y.id, s - y.from)
+			var on := place(y.id, minf(s - y.from + 0.6, y.long)) - place(y.id, maxf(s - y.from - 0.6, 0.0))
+			on.y = 0.0
+			return [at, on.normalized()]
+	var last: Dictionary = ways.values().filter(func(q): return not q.ends)[-1]
+	return [last.at3[-1], ((last.at3[-1] - last.at3[-2]) * Vector3(1, 0, 1)).normalized()]
+
+
+func _swim(dt: float) -> void:
+	if _logs.is_empty():
+		return
+	var far := gone_so_far() if not ways[trail[-1]].ends else float(ways[trail[-1]].from)
+	var stop := INF
+	for q in d.dams:
+		if not q.open:
+			stop = minf(stop, ways[q.way].from + float(q.at) - 4.6)
+	for q in d.weirs:
+		if not _wheel(q.by).passes():
+			var at: float = ways[q.way].from + float(q.at)
+			for l in _logs:
+				l.stop = at - 0.6 - l.long if l.s < at else INF
+	for l in _logs.duplicate():
+		var n: Node3D = l.node
+		var floats: bool = far > l.s + 0.6 or on
+		var goal: float = minf(minf(far - 0.4 - absf(l.x) * 0.8, stop), l.get("stop", INF)) if not on else INF
+		l.v = move_toward(l.v, clampf((goal - l.s) * 1.2, 0.0, PACE * 0.92) if floats else 0.0, dt * 5.0)
+		l.s += l.v * dt
+		l.erase("stop")
+		l.t += dt
+		var at := _on_main(l.s)
+		var side: Vector3 = at[1].cross(Vector3.UP)
+		var p: Vector3 = at[0] + side * (l.x + 0.12 * sin(l.t * 0.9))
+		var bed := lv.height_at(p.x, p.z) + 0.24
+		var want: float = maxf(p.y + 0.02 + 0.035 * sin(l.t * 2.1), bed) if floats else bed
+		var was: Vector3 = n.global_position
+		if l.y == -INF:
+			l.y = was.y
+		l.y = move_toward(l.y, want, dt * 1.6)
+		p.y = l.y
+		var turn := atan2(-at[1].z, at[1].x) + 0.07 * sin(l.t * 0.7 + l.x)
+		if l.has("old"): # from where the roots have thrown it
+			p = p.lerp(was, exp(-dt * 6.0)) if was.distance_to(p) > 0.4 else p
+		else:
+			l.old = n.global_basis.get_rotation_quaternion()
+			l.k = 0.0
+		l.k = minf(l.k + dt * 0.8, 1.0)
+		var to := Quaternion(Vector3.UP, turn) * Quaternion(Vector3.RIGHT, 0.10 * sin(l.t * 1.3))
+		n.global_transform = Transform3D(Basis((l.old as Quaternion).slerp(to, smoothstep(0.0, 1.0, l.k))) * l.basis, p)
+		var box: SliceWorld.Box = l.box
+		var turned: float = angle_difference(box.yaw, turn)
+		_ride(l, p - was, turned)
+		box.c = Vector2(p.x, p.z)
+		box.yaw = turn
+		box.y0 = p.y - 0.3
+		box.y1 = p.y + 0.29
+		lv.world.moved(box)
+		if l.v > 1.2:
+			for f in lv.demons.duplicate():
+				if is_instance_valid(f) and not f.dead and box.local(f.position).abs().x < l.long + 0.4 and box.local(f.position).abs().y < 0.8 and absf(f.position.y - p.y) < 1.2 and l.t - l.hit.get(f.get_instance_id(), -9.0) > 3.0:
+					l.hit[f.get_instance_id()] = l.t
+					f.take_hit(40.0, was, 2.0, "down")
+		if on and l.s > gone_so_far() - 0.3: # over the edge with the river, out of sight in the spray
+			lv.world.boxes.erase(box)
+			box.y1 = -INF
+			box.y0 = -INF
+			_logs.erase(l)
+			var fall := lv.create_tween()
+			fall.tween_property(n, "global_position", p + at[1] * 1.6 - Vector3(0, 12, 0), 1.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+			fall.tween_callback(n.queue_free)
+
+
+## Whoever stands on it goes with it.
+func _ride(l: Dictionary, by: Vector3, turned: float) -> void:
+	var box: SliceWorld.Box = l.box
+	var h := lv.hero
+	if h.mover.state != "ground" or absf(h.mover.pos.y - box.y1) > 0.3:
+		return
+	var q := box.local(h.mover.pos).abs()
+	if q.x > box.h.x + 0.1 or q.y > box.h.y + 0.15:
+		return
+	var off: Vector3 = (h.mover.pos - Vector3(box.c.x, h.mover.pos.y, box.c.y)).rotated(Vector3.UP, turned)
+	h.mover.pos = Vector3(box.c.x + by.x, l.node.global_position.y + 0.29, box.c.y + by.z) + off * Vector3(1, 0, 1)
+	h.position = h.mover.pos
 
 
 # ------------------------------------------------------------------ the water
@@ -235,6 +353,7 @@ func _pool_below() -> float:
 
 func tick(dt: float) -> void:
 	if on:
+		_swim(dt)
 		return
 	var g := lv.gifts as SlicePowers
 	var cloud := g.rain_at() if g else Vector3.INF
@@ -247,6 +366,9 @@ func tick(dt: float) -> void:
 	for q in d.dams:
 		if not q.open and q.way == trail[-1] and head <= float(q.at):
 			stop = minf(stop, float(q.at) - 1.7)
+	for q in d.weirs:
+		if q.way == trail[-1] and head <= float(q.at) and not _wheel(q.by).passes():
+			stop = minf(stop, float(q.at) - 0.9)
 	if led:
 		_begun = true
 		_left = STAYS[y.kind]
@@ -269,6 +391,10 @@ func tick(dt: float) -> void:
 					trail.pop_back()
 					head = ways[trail[-1]].long - 0.1
 				head = maxf(head, 0.0)
+	var safe := _pool_below()
+	if safe > _kept and lv.hero.mover.state == "ground" and not lv.hero.dead: # the water stays here now: from here he goes on if he falls
+		_kept = safe
+		lv.checkpoint = lv.hero.position
 	y = ways[trail[-1]]
 	for i in trail.size():
 		var one: Dictionary = ways[trail[i]]
@@ -277,6 +403,7 @@ func tick(dt: float) -> void:
 		if far_ > _wet.get(one.id, 0.0):
 			_wet[one.id] = far_
 			one.bed.set_shader_parameter("wet", far_)
+	_swim(dt)
 	_due -= dt
 	if led and _due <= 0.0:
 		_due = 0.10
@@ -354,7 +481,7 @@ func sign_at() -> Vector3:
 
 
 func memory() -> Dictionary:
-	return {"on": on, "begun": _begun, "trail": trail, "head": minf(head, 9999.0), "dams": d.dams.map(func(q): return q.open)}
+	return {"on": on, "begun": _begun, "trail": trail, "head": minf(head, 9999.0), "dams": d.dams.map(func(q): return q.open), "logs": _logs.map(func(l): return l.s)}
 
 
 func recall(m: Dictionary) -> void:
@@ -368,12 +495,20 @@ func recall(m: Dictionary) -> void:
 			var q: Dictionary = d.dams[i]
 			q.open = true
 			lv.world.boxes.erase(q.box)
-			q.node.queue_free()
+			q.logs.filter(func(l): return not l in [q.logs[7], q.logs[8], q.logs[10]]).map(func(l): l.visible = false)
+			_launch(q)
 			q.green.show_life(1.0, 0.0, 0.0)
+	for i in mini(_logs.size(), m.get("logs", []).size()):
+		_logs[i].s = m.logs[i]
 	if on:
+		for l in _logs: # they are long gone
+			l.box.y0 = -INF
+			l.box.y1 = -INF
+			l.node.queue_free()
+		_logs.clear()
 		for id_ in trail:
 			ways[id_].flow.set_head(ways[id_].long + 3.0)
 
 
 func report() -> String:
-	return "%s at %.1f of %.0f, so far %.0f, stands %.1f s, dams %s, raids %s, cloud %s" % [trail, head, ways[trail[-1]].long, gone_so_far(), _left, d.dams.map(func(q): return q.open), _raided, (lv.gifts as SlicePowers).rain_at().snappedf(0.1)]
+	return "%s at %.1f of %.0f, so far %.0f, stands %.1f s, dams %s, raids %s, cloud %s, logs %s" % [trail, head, ways[trail[-1]].long, gone_so_far(), _left, d.dams.map(func(q): return q.open), _raided, (lv.gifts as SlicePowers).rain_at().snappedf(0.1), _logs.map(func(l): return snappedf(l.s, 0.1))]

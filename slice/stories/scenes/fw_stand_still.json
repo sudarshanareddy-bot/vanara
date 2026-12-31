@@ -1,0 +1,1133 @@
+{
+ "about": "Chapter 5, The Falling Water: Stand still. The next level turns on it",
+ "at": [
+  0,
+  50.5
+ ],
+ "turn": 0,
+ "cast": {
+  "angada": {
+   "look": "runner",
+   "at": [
+    -1.6,
+    0.4
+   ],
+   "face": "laghu"
+  },
+  "laghu": {
+   "look": "runner",
+   "at": [
+    0.7,
+    -2.6
+   ],
+   "face": [
+    0,
+    0
+   ],
+   "clip": "Splash_About"
+  }
+ },
+ "shots": [
+  {
+   "secs": 6.0,
+   "from": [
+    -3.845,
+    1.89,
+    1.89
+   ],
+   "to": [
+    -3.455,
+    1.76,
+    1.5
+   ],
+   "at": [
+    0.25,
+    0.72,
+    -2.4
+   ],
+   "till": [
+    0.25,
+    0.72,
+    -2.4
+   ],
+   "fov": 36,
+   "speaker": "laghu",
+   "do": {
+    "laghu": {
+     "from": [
+      0.7,
+      0,
+      -2.6
+     ],
+     "face": [
+      -1.6,
+      0.4
+     ],
+     "clip": "Splash_About",
+     "blend": 0.0
+    },
+    "angada": {
+     "from": [
+      -0.7,
+      0,
+      0.55
+     ],
+     "face": "laghu",
+     "clip": "Idle",
+     "blend": 0.0
+    }
+   },
+   "cues": [
+    [
+     1.9,
+     "laghu",
+     {
+      "clip": "Talk_1",
+      "face": "angada"
+     }
+    ],
+    [
+     2.0,
+     "says",
+     "Laghu",
+     "Chapala says that your father could stand so still that nobody could push him over."
+    ]
+   ],
+   "fx": [
+    [
+     0.35,
+     "splash",
+     [
+      0.5,
+      -0.1,
+      -2.3
+     ],
+     0.5
+    ],
+    [
+     1.75,
+     "splash",
+     [
+      0.9,
+      -0.1,
+      -2.3
+     ],
+     0.6
+    ]
+   ]
+  },
+  {
+   "secs": 2.8,
+   "from": [
+    -1.356,
+    1.62,
+    -0.095
+   ],
+   "to": [
+    -1.356,
+    1.62,
+    -0.095
+   ],
+   "at": [
+    0.62,
+    0.97,
+    -2.5
+   ],
+   "till": [
+    0.62,
+    0.97,
+    -2.5
+   ],
+   "fov": 32,
+   "speaker": "laghu",
+   "says": [
+    "Laghu",
+    "Can you do that?"
+   ],
+   "do": {
+    "angada": {
+     "from": [
+      -1.5,
+      0,
+      -0.1
+     ],
+     "face": "laghu"
+    },
+    "laghu": {
+     "from": [
+      0.6,
+      0,
+      -2.5
+     ],
+     "face": "angada",
+     "clip": "Talk_Ask",
+     "blend": 0.0
+    }
+   }
+  },
+  {
+   "secs": 4.8,
+   "from": [
+    3.195,
+    1.26,
+    0.445
+   ],
+   "to": [
+    3.0,
+    1.195,
+    0.185
+   ],
+   "at": [
+    -0.25,
+    0.87,
+    -2.35
+   ],
+   "till": [
+    -0.25,
+    0.87,
+    -2.35
+   ],
+   "fov": 36,
+   "speaker": "angada",
+   "do": {
+    "angada": {
+     "from": [
+      -1.55,
+      0,
+      -0.75
+     ],
+     "go": [
+      -0.42,
+      0,
+      -2.45
+     ],
+     "face": [
+      6,
+      -2.45
+     ],
+     "over": 1.9,
+     "steps": true,
+     "clip": "Walk",
+     "then": "Idle",
+     "blend": 0.0
+    },
+    "laghu": {
+     "from": [
+      1.0,
+      0,
+      -2.75
+     ],
+     "face": "angada",
+     "clip": "Idle",
+     "blend": 0.0
+    }
+   },
+   "cues": [
+    [
+     2.1,
+     "angada",
+     {
+      "face": "laghu",
+      "clip": "Still_Set"
+     }
+    ],
+    [
+     3.7,
+     "says",
+     "Angada",
+     "Try."
+    ]
+   ],
+   "fx": [
+    [
+     1.0,
+     "splash",
+     [
+      -0.75,
+      -0.12,
+      -1.9
+     ],
+     0.25
+    ],
+    [
+     1.6,
+     "splash",
+     [
+      -0.42,
+      -0.12,
+      -2.45
+     ],
+     0.3
+    ],
+    [
+     3.0,
+     "rings",
+     [
+      -0.42,
+      -0.14,
+      -2.45
+     ],
+     0.9
+    ]
+   ]
+  },
+  {
+   "secs": 3.6,
+   "from": [
+    0.455,
+    1.139,
+    -6.155
+   ],
+   "to": [
+    0.39,
+    1.139,
+    -5.765
+   ],
+   "at": [
+    0.0,
+    0.84,
+    -2.45
+   ],
+   "till": [
+    0.0,
+    0.84,
+    -2.45
+   ],
+   "fov": 34,
+   "do": {
+    "angada": {
+     "from": [
+      -0.42,
+      0,
+      -2.45
+     ],
+     "face": [
+      6,
+      -2.45
+     ],
+     "clip": "Still",
+     "blend": 0.0
+    },
+    "laghu": {
+     "from": [
+      0.5,
+      0,
+      -2.45
+     ],
+     "face": "angada",
+     "clip": "Shove",
+     "blend": 0.0
+    }
+   },
+   "cues": [
+    [
+     0.6,
+     "angada",
+     {
+      "clip": "Still_Hit",
+      "blend": 0.05
+     }
+    ]
+   ],
+   "fx": [
+    [
+     1.0,
+     "splash",
+     [
+      0.95,
+      -0.12,
+      -2.45
+     ],
+     0.25
+    ],
+    [
+     1.45,
+     "splash",
+     [
+      0.95,
+      -0.12,
+      -2.55
+     ],
+     0.25
+    ],
+    [
+     1.9,
+     "splash",
+     [
+      0.95,
+      -0.12,
+      -2.4
+     ],
+     0.3
+    ]
+   ]
+  },
+  {
+   "secs": 4.2,
+   "from": [
+    3.275,
+    1.175,
+    -6.27
+   ],
+   "to": [
+    3.015,
+    1.175,
+    -5.88
+   ],
+   "at": [
+    0.35,
+    0.72,
+    -2.5
+   ],
+   "till": [
+    0.35,
+    0.72,
+    -2.5
+   ],
+   "fov": 40,
+   "do": {
+    "laghu": {
+     "from": [
+      2.35,
+      0,
+      -1.9
+     ],
+     "face": "angada",
+     "go": [
+      0.44,
+      0,
+      -2.45
+     ],
+     "over": 0.75,
+     "wait": 0.3,
+     "clip": "Jog_Fwd",
+     "steps": true,
+     "soft": [
+      0.15,
+      0
+     ],
+     "blend": 0.0
+    },
+    "angada": {
+     "clip": "Still",
+     "blend": 0.0
+    }
+   },
+   "cues": [
+    [
+     1.05,
+     "angada",
+     {
+      "clip": "Still_Hit",
+      "blend": 0.05
+     }
+    ],
+    [
+     1.05,
+     "laghu",
+     {
+      "clip": "Bounce",
+      "blend": 0.06,
+      "go": [
+       1.25,
+       -0.2,
+       -2.75
+      ],
+      "over": 0.62,
+      "ease": false
+     }
+    ]
+   ],
+   "fx": [
+    [
+     0.7,
+     "splash",
+     [
+      1.6,
+      -0.12,
+      -2.1
+     ],
+     0.3
+    ],
+    [
+     1.65,
+     "splash",
+     [
+      1.25,
+      0.1,
+      -2.75
+     ],
+     1.6
+    ],
+    [
+     2.2,
+     "rings",
+     [
+      1.25,
+      -0.13,
+      -2.75
+     ],
+     1.4
+    ]
+   ]
+  },
+  {
+   "secs": 5.4,
+   "from": [
+    2.64,
+    1.279,
+    -4.48
+   ],
+   "to": [
+    2.51,
+    1.279,
+    -4.285
+   ],
+   "at": [
+    -0.35,
+    1.24,
+    -2.4
+   ],
+   "till": [
+    -0.35,
+    1.24,
+    -2.4
+   ],
+   "fov": 34,
+   "speaker": "angada",
+   "says": [
+    "Angada",
+    "Now you. Put your feet apart. Bend your knees a bit."
+   ],
+   "do": {
+    "angada": {
+     "from": [
+      -0.42,
+      0,
+      -2.45
+     ],
+     "face": "laghu",
+     "clip": "Teach",
+     "blend": 0.0
+    },
+    "laghu": {
+     "from": [
+      0.62,
+      0,
+      -2.5
+     ],
+     "face": "angada",
+     "clip": "Stance_Set",
+     "blend": 0.0
+    }
+   }
+  },
+  {
+   "secs": 4.2,
+   "from": [
+    1.86,
+    1.054,
+    -0.89
+   ],
+   "to": [
+    1.795,
+    1.054,
+    -1.02
+   ],
+   "at": [
+    -0.35,
+    1.34,
+    -2.45
+   ],
+   "till": [
+    -0.35,
+    1.34,
+    -2.45
+   ],
+   "fov": 32,
+   "speaker": "angada",
+   "says": [
+    "Angada",
+    "And don't look at my hands, look at me."
+   ],
+   "do": {
+    "angada": {
+     "clip": "Teach_Eyes",
+     "blend": 0.0
+    },
+    "laghu": {
+     "clip": "Stance",
+     "blend": 0.0
+    }
+   }
+  },
+  {
+   "secs": 2.3,
+   "from": [
+    0.51,
+    1.169,
+    -6.01
+   ],
+   "to": [
+    0.51,
+    1.169,
+    -6.01
+   ],
+   "at": [
+    0.25,
+    0.74,
+    -2.5
+   ],
+   "till": [
+    0.25,
+    0.74,
+    -2.5
+   ],
+   "fov": 36,
+   "do": {
+    "angada": {
+     "from": [
+      -0.42,
+      0,
+      -2.45
+     ],
+     "face": [
+      6,
+      -2.45
+     ],
+     "clip": "Push_Rest",
+     "blend": 0.0
+    },
+    "laghu": {
+     "from": [
+      0.4,
+      0,
+      -2.45
+     ],
+     "face": "angada",
+     "clip": "Stance",
+     "blend": 0.0
+    }
+   },
+   "cues": [
+    [
+     0.15,
+     "angada",
+     {
+      "clip": "Push_Soft",
+      "blend": 0.12
+     }
+    ],
+    [
+     0.72,
+     "laghu",
+     {
+      "clip": "Topple",
+      "blend": 0.06,
+      "go": [
+       1.25,
+       -0.2,
+       -2.75
+      ],
+      "over": 0.85,
+      "ease": true
+     }
+    ]
+   ],
+   "fx": [
+    [
+     1.55,
+     "splash",
+     [
+      1.25,
+      0.1,
+      -2.75
+     ],
+     1.4
+    ]
+   ]
+  },
+  {
+   "secs": 1.9,
+   "from": [
+    -1.935,
+    1.71,
+    -0.68
+   ],
+   "to": [
+    -1.935,
+    1.71,
+    -0.68
+   ],
+   "at": [
+    0.6,
+    0.67,
+    -2.5
+   ],
+   "till": [
+    0.6,
+    0.67,
+    -2.5
+   ],
+   "fov": 38,
+   "do": {
+    "angada": {
+     "clip": "Push_Rest",
+     "blend": 0.0
+    },
+    "laghu": {
+     "from": [
+      0.4,
+      0,
+      -2.45
+     ],
+     "face": "angada",
+     "clip": "Stance",
+     "blend": 0.0
+    }
+   },
+   "cues": [
+    [
+     0.0,
+     "angada",
+     {
+      "clip": "Push_Soft",
+      "blend": 0.12
+     }
+    ],
+    [
+     0.55,
+     "laghu",
+     {
+      "clip": "Topple_2",
+      "blend": 0.06,
+      "go": [
+       1.25,
+       -0.2,
+       -2.75
+      ],
+      "over": 0.85,
+      "ease": true
+     }
+    ]
+   ],
+   "fx": [
+    [
+     1.35,
+     "splash",
+     [
+      1.25,
+      0.1,
+      -2.75
+     ],
+     1.3
+    ]
+   ]
+  },
+  {
+   "secs": 1.7,
+   "from": [
+    3.2,
+    0.945,
+    -4.71
+   ],
+   "to": [
+    3.2,
+    0.945,
+    -4.71
+   ],
+   "at": [
+    0.6,
+    0.62,
+    -2.5
+   ],
+   "till": [
+    0.6,
+    0.62,
+    -2.5
+   ],
+   "fov": 38,
+   "do": {
+    "angada": {
+     "clip": "Push_Rest",
+     "blend": 0.0
+    },
+    "laghu": {
+     "from": [
+      0.4,
+      0,
+      -2.45
+     ],
+     "face": "angada",
+     "clip": "Stance",
+     "blend": 0.0
+    }
+   },
+   "cues": [
+    [
+     0.0,
+     "angada",
+     {
+      "clip": "Push_Soft",
+      "blend": 0.12
+     }
+    ],
+    [
+     0.55,
+     "laghu",
+     {
+      "clip": "Topple",
+      "blend": 0.06,
+      "go": [
+       1.25,
+       -0.2,
+       -2.75
+      ],
+      "over": 0.85,
+      "ease": true
+     }
+    ]
+   ],
+   "fx": [
+    [
+     1.35,
+     "splash",
+     [
+      1.25,
+      0.1,
+      -2.75
+     ],
+     1.5
+    ]
+   ]
+  },
+  {
+   "secs": 4.2,
+   "from": [
+    0.67,
+    1.145,
+    -5.895
+   ],
+   "to": [
+    0.605,
+    1.08,
+    -5.115
+   ],
+   "at": [
+    0.15,
+    0.82,
+    -2.45
+   ],
+   "till": [
+    0.15,
+    0.82,
+    -2.45
+   ],
+   "fov": 34,
+   "do": {
+    "angada": {
+     "clip": "Push_Rest",
+     "blend": 0.0
+    },
+    "laghu": {
+     "from": [
+      0.42,
+      0,
+      -2.45
+     ],
+     "face": "angada",
+     "clip": "Stance",
+     "blend": 0.0
+    }
+   },
+   "cues": [
+    [
+     0.5,
+     "angada",
+     {
+      "clip": "Push_Soft",
+      "blend": 0.12
+     }
+    ],
+    [
+     1.07,
+     "laghu",
+     {
+      "clip": "Stands",
+      "blend": 0.06
+     }
+    ]
+   ],
+   "fx": [
+    [
+     1.8,
+     "rings",
+     [
+      0.42,
+      -0.13,
+      -2.45
+     ],
+     0.8
+    ]
+   ]
+  },
+  {
+   "secs": 3.4,
+   "from": [
+    -1.435,
+    1.481,
+    -0.955
+   ],
+   "to": [
+    -1.305,
+    1.416,
+    -1.15
+   ],
+   "at": [
+    0.45,
+    1.0,
+    -2.45
+   ],
+   "till": [
+    0.45,
+    1.0,
+    -2.45
+   ],
+   "fov": 32,
+   "speaker": "laghu",
+   "says": [
+    "Laghu",
+    "I'm standing! Did you see that?"
+   ],
+   "do": {
+    "angada": {
+     "clip": "Idle",
+     "face": "laghu",
+     "blend": 0.0
+    },
+    "laghu": {
+     "from": [
+      0.55,
+      0,
+      -2.45
+     ],
+     "face": "angada",
+     "clip": "Cheer",
+     "blend": 0.0
+    }
+   },
+   "fx": [
+    [
+     0.7,
+     "splash",
+     [
+      0.6,
+      -0.1,
+      -2.45
+     ],
+     0.4
+    ]
+   ]
+  },
+  {
+   "secs": 6.0,
+   "from": [
+    1.869,
+    1.079,
+    -0.769
+   ],
+   "to": [
+    1.739,
+    1.105,
+    -0.899
+   ],
+   "at": [
+    -0.38,
+    1.04,
+    -2.42
+   ],
+   "till": [
+    -0.38,
+    1.04,
+    -2.42
+   ],
+   "fov": 32,
+   "speaker": "angada",
+   "says": [
+    "Angada",
+    "I saw it. My father used to say that if somebody can move you, you've already lost."
+   ],
+   "do": {
+    "angada": {
+     "from": [
+      -0.42,
+      0,
+      -2.45
+     ],
+     "face": "laghu",
+     "clip": "Hall_Wait",
+     "blend": 0.0
+    },
+    "laghu": {
+     "from": [
+      0.62,
+      0,
+      -2.45
+     ],
+     "clip": "Idle",
+     "blend": 0.0
+    }
+   }
+  },
+  {
+   "secs": 2.4,
+   "from": [
+    -1.539,
+    1.546,
+    -1.15
+   ],
+   "to": [
+    -1.539,
+    1.546,
+    -1.15
+   ],
+   "at": [
+    0.58,
+    1.0,
+    -2.45
+   ],
+   "till": [
+    0.58,
+    1.0,
+    -2.45
+   ],
+   "fov": 28,
+   "speaker": "laghu",
+   "says": [
+    "Laghu",
+    "Always?"
+   ],
+   "do": {
+    "laghu": {
+     "clip": "Talk_Ask",
+     "blend": 0.0
+    }
+   }
+  },
+  {
+   "secs": 6.4,
+   "from": [
+    1.479,
+    1.112,
+    -0.769
+   ],
+   "to": [
+    1.154,
+    1.138,
+    -1.029
+   ],
+   "at": [
+    -0.38,
+    1.06,
+    -2.42
+   ],
+   "till": [
+    -0.38,
+    1.06,
+    -2.42
+   ],
+   "fov": 30,
+   "speaker": "angada",
+   "do": {
+    "angada": {
+     "clip": "Closes",
+     "blend": 0.0
+    },
+    "laghu": {
+     "clip": "Idle",
+     "blend": 0.0
+    }
+   },
+   "cues": [
+    [
+     3.4,
+     "says",
+     "Angada",
+     "That's what he used to say."
+    ]
+   ]
+  },
+  {
+   "secs": 4.4,
+   "from": [
+    4.19,
+    2.155,
+    3.07
+   ],
+   "to": [
+    4.58,
+    2.35,
+    3.59
+   ],
+   "at": [
+    -0.1,
+    0.92,
+    -2.0
+   ],
+   "till": [
+    -0.1,
+    0.92,
+    -2.0
+   ],
+   "fov": 38,
+   "speaker": "angada",
+   "says": [
+    "Angada",
+    "Come on, we've got two more basins to fill."
+   ],
+   "do": {
+    "angada": {
+     "from": [
+      -0.42,
+      0,
+      -2.45
+     ],
+     "face": [
+      -0.9,
+      5.0
+     ],
+     "go": [
+      -1.0,
+      0,
+      0.6
+     ],
+     "over": 3.2,
+     "wait": 0.9,
+     "steps": true,
+     "clip": "Walk",
+     "then": "Idle",
+     "blend": 0.0
+    },
+    "laghu": {
+     "from": [
+      0.62,
+      0,
+      -2.45
+     ],
+     "face": "angada",
+     "go": [
+      0.1,
+      0,
+      -0.5
+     ],
+     "over": 2.0,
+     "wait": 2.0,
+     "steps": true,
+     "clip": "Walk",
+     "then": "Idle",
+     "blend": 0.0
+    }
+   }
+  }
+ ]
+}

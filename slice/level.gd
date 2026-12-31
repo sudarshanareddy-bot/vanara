@@ -876,7 +876,7 @@ func _dress() -> void:
 ## Open ground to fight and walk on: flowers and low ferns in drifts, never tall
 ## enough to hide a foe, and nothing on the bare earth.
 func _meadow(pos: Vector3, d: float, r: float, size: float, yaw: float, drift: float, rng: RandomNumberGenerator, burnt: bool) -> void:
-	if d < -0.3 or burnt or world.cover_at(pos.x, pos.z):
+	if d < -0.3 or burnt or world.cover_at(pos.x, pos.z) or extras.any(func(q): return q.no_grass(pos.x, pos.z)):
 		return
 	if drift > 0.35:
 		if r < 0.55:

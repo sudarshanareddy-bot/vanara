@@ -59,6 +59,8 @@ void fragment() {
 }
 """
 
+const BEHIND := 1.0
+
 var _mats: Array[ShaderMaterial] = []
 static var _leaf_mesh: ArrayMesh
 static var _flower: ArrayMesh
@@ -99,7 +101,10 @@ static func skin(lv: SliceLevel, r: Rect2) -> TriangleMesh:
 ## How far the rock stands out before `from`, in the direction `out`, at the height y. -INF: there is none.
 static func stands_out(rock: TriangleMesh, from: Vector3, out: Vector3, y: float) -> float:
 	var hit := rock.intersect_ray(Vector3(from.x, y, from.z) + out * 7.0, -out)
-	return -INF if hit.is_empty() else 7.0 - (hit.position - (Vector3(from.x, y, from.z) + out * 7.0)).length()
+	if hit.is_empty():
+		return -INF
+	var s: float = 7.0 - (hit.position - (Vector3(from.x, y, from.z) + out * 7.0)).length()
+	return s if s > -BEHIND else -INF # through the notch the ray meets rock far behind the face
 
 
 # ------------------------------------------------------------------ building
@@ -115,18 +120,17 @@ func grow(lv: SliceLevel, rock: TriangleMesh, top: Vector3, out: Vector3, side: 
 	var stems := int(5 + wide * 3.0)
 	for i in stems:
 		var x := lerpf(-wide, wide, (i + rng.randf_range(0.2, 0.8)) / stems)
-		var y := top.y + 0.1
+		var y := top.y - rng.randf_range(0.0, 0.5) # it comes out of a crack below the edge
 		var ends := foot + (rng.randf_range(-0.1, 0.4) if i % 3 != 1 else high * rng.randf_range(0.1, 0.5))
 		var pts := PackedVector3Array()
 		var phase := rng.randf() * TAU
-		for back: float in [1.5, 0.8]: # it is rooted above the edge
-			var p := top - out * back + side * x
-			pts.append(Vector3(p.x, lv.height_at(p.x, p.z) + 0.02, p.z))
 		var last := 0.3
 		while y > ends:
 			var sway := sin(phase + (top.y - y) * 0.9) * 0.34 + sin(phase * 2.0 + (top.y - y) * 2.1) * 0.12
 			var at := x + sway
 			var s := stands_out(rock, top + side * at, out, y)
+			if not pts.is_empty() and absf(s - last) > 0.8:
+				s = last # a spur of rock before the face, or a hole in it: it does not reach across
 			last = lerpf(last, s if s > -INF else last, 0.7)
 			var hang := 0.05 + 0.16 * maxf(0.0, sin(y * 1.7 + phase))
 			pts.append(Vector3(top.x, y, top.z) + side * at + out * (last + hang))
@@ -142,12 +146,14 @@ func grow(lv: SliceLevel, rock: TriangleMesh, top: Vector3, out: Vector3, side: 
 		var x := rng.randf_range(-wide, wide)
 		var pts := PackedVector3Array()
 		var way := signf(rng.randf() - 0.5)
+		var was := 0.0
 		for k in 6:
 			var at := x + way * k * 0.17
 			var yy := y - 0.05 * k * k * 0.5
 			var s := stands_out(rock, top + side * at, out, yy)
-			if s == -INF:
+			if s == -INF or not pts.is_empty() and absf(s - was) > 0.4:
 				break
+			was = s
 			pts.append(Vector3(top.x, yy, top.z) + side * at + out * (s + 0.05))
 		if pts.size() > 3:
 			_tube(wood, pts, 0.026, top.y, high, rng.randf())

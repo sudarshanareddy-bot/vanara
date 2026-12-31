@@ -1,0 +1,703 @@
+{
+ "about": "Chapter 5, The Falling Water: A leader drinks last",
+ "at": [
+  0,
+  28.5
+ ],
+ "turn": 0,
+ "cast": {
+  "angada": {
+   "look": "runner",
+   "at": [
+    -0.1,
+    0.0
+   ],
+   "face": "hanuman"
+  },
+  "laghu": {
+   "look": "runner",
+   "at": [
+    1.0,
+    -0.7
+   ],
+   "face": "angada"
+  },
+  "chapala": {
+   "look": "chapala",
+   "at": [
+    -1.75,
+    0.9
+   ],
+   "face": "hanuman"
+  },
+  "hanuman": {
+   "look": "hanuman",
+   "at": [
+    0.75,
+    1.55
+   ],
+   "face": "chapala"
+  },
+  "jambavan": {
+   "look": "jambavan",
+   "at": [
+    -3.9,
+    0.9
+   ],
+   "face": [
+    0,
+    -1.2
+   ],
+   "clip": "Sit"
+  },
+  "rock": {
+   "look": "prop:stone",
+   "at": [
+    -4.75,
+    2.0
+   ],
+   "size": 2.2
+  },
+  "skin": {
+   "look": "prop:skin",
+   "at": [
+    0.0,
+    1.0,
+    1.2
+   ]
+  }
+ },
+ "shots": [
+  {
+   "secs": 4.6,
+   "from": [
+    2.88,
+    2.22,
+    -7.37
+   ],
+   "to": [
+    2.34,
+    2.085,
+    -6.695
+   ],
+   "at": [
+    -0.9,
+    1.14,
+    1.0
+   ],
+   "till": [
+    -0.9,
+    1.14,
+    1.0
+   ],
+   "fov": 40,
+   "do": {
+    "skin": {
+     "go": [
+      "chapala",
+      "DEF-hand.R",
+      0.02,
+      -0.02,
+      0.05
+     ],
+     "over": 0.01,
+     "ease": false
+    },
+    "chapala": {
+     "from": [
+      -0.75,
+      0,
+      1.45
+     ],
+     "face": "hanuman",
+     "clip": "Give_Out",
+     "blend": 0.0
+    },
+    "hanuman": {
+     "clip": "Hear_1",
+     "blend": 0.0
+    },
+    "angada": {
+     "face": "hanuman",
+     "clip": "Idle"
+    },
+    "laghu": {
+     "face": "hanuman",
+     "clip": "Hear_1"
+    },
+    "jambavan": {
+     "clip": "Sit"
+    }
+   },
+   "cues": [
+    [
+     0.9,
+     "hanuman",
+     {
+      "clip": "Take_Out",
+      "blend": 0.25
+     }
+    ],
+    [
+     2.0,
+     "skin",
+     {
+      "go": [
+       "hanuman",
+       "DEF-hand.R",
+       0.0,
+       -0.02,
+       0.05
+      ],
+      "over": 0.01,
+      "ease": false
+     }
+    ],
+    [
+     2.1,
+     "hanuman",
+     {
+      "clip": "Drink",
+      "blend": 0.3
+     }
+    ],
+    [
+     2.2,
+     "chapala",
+     {
+      "clip": "Give_Back"
+     }
+    ]
+   ]
+  },
+  {
+   "secs": 6.0,
+   "from": [
+    -1.67,
+    1.732,
+    -2.295
+   ],
+   "to": [
+    -1.468,
+    1.732,
+    -2.025
+   ],
+   "at": [
+    -0.05,
+    1.57,
+    0.0
+   ],
+   "till": [
+    -0.05,
+    1.57,
+    0.0
+   ],
+   "fov": 34,
+   "do": {
+    "chapala": {
+     "from": [
+      -1.75,
+      0,
+      0.9
+     ],
+     "face": "angada",
+     "clip": "Idle"
+    },
+    "hanuman": {
+     "clip": "Idle",
+     "blend": 0.0
+    },
+    "skin": {
+     "go": [
+      "angada",
+      "DEF-hand.R",
+      0.05,
+      0.0,
+      0.05
+     ],
+     "over": 0.01,
+     "ease": false
+    },
+    "angada": {
+     "face": [
+      0.0,
+      -3.0
+     ],
+     "clip": "Skin_Look",
+     "blend": 0.0
+    },
+    "laghu": {
+     "face": "angada",
+     "clip": "Idle"
+    }
+   },
+   "cues": [
+    [
+     3.0,
+     "angada",
+     {
+      "face": "laghu",
+      "turns": 3.0
+     }
+    ],
+    [
+     4.3,
+     "angada",
+     {
+      "clip": "Skin_Give",
+      "blend": 0.3
+     }
+    ],
+    [
+     5.0,
+     "laghu",
+     {
+      "clip": "Take_Out",
+      "blend": 0.3
+     }
+    ]
+   ]
+  },
+  {
+   "secs": 3.6,
+   "from": [
+    -1.23,
+    1.536,
+    -1.782
+   ],
+   "to": [
+    -1.135,
+    1.536,
+    -1.648
+   ],
+   "at": [
+    0.62,
+    1.36,
+    -0.5
+   ],
+   "till": [
+    0.62,
+    1.36,
+    -0.5
+   ],
+   "fov": 34,
+   "speaker": "laghu",
+   "says": [
+    "Laghu",
+    "You haven't had any."
+   ],
+   "do": {
+    "angada": {
+     "from": [
+      -0.1,
+      0,
+      0.0
+     ],
+     "face": "laghu",
+     "clip": "Skin_Give",
+     "blend": 0.0,
+     "pose": [
+      "Skin_Give",
+      1.6,
+      5.0
+     ]
+    },
+    "skin": {
+     "go": [
+      "laghu",
+      "DEF-hand.R",
+      0.03,
+      -0.02,
+      0.05
+     ],
+     "over": 0.01,
+     "ease": false
+    },
+    "laghu": {
+     "from": [
+      0.78,
+      0,
+      -0.55
+     ],
+     "face": "angada",
+     "clip": "Skin_Ask",
+     "blend": 0.0
+    }
+   }
+  },
+  {
+   "secs": 3.4,
+   "from": [
+    0.99,
+    1.363,
+    -2.093
+   ],
+   "to": [
+    0.936,
+    1.39,
+    -1.958
+   ],
+   "at": [
+    -0.05,
+    1.66,
+    0.0
+   ],
+   "till": [
+    -0.05,
+    1.66,
+    0.0
+   ],
+   "fov": 34,
+   "speaker": "angada",
+   "says": [
+    "Angada",
+    "I had mine this morning."
+   ],
+   "do": {
+    "angada": {
+     "face": "laghu",
+     "clip": "Idle",
+     "blend": 0.0,
+     "pose": []
+    }
+   }
+  },
+  {
+   "secs": 5.6,
+   "from": [
+    1.388,
+    1.81,
+    -2.863
+   ],
+   "to": [
+    1.365,
+    1.795,
+    -2.945
+   ],
+   "at": [
+    -1.65,
+    1.54,
+    0.85
+   ],
+   "till": [
+    -1.2,
+    1.39,
+    0.7
+   ],
+   "fov": 36,
+   "do": {
+    "laghu": {
+     "clip": "Drink",
+     "from": [
+      1.3,
+      0,
+      -0.5
+     ],
+     "face": [
+      2.0,
+      1.0
+     ],
+     "blend": 0.0
+    },
+    "skin": {
+     "show": false
+    },
+    "angada": {
+     "from": [
+      -0.1,
+      0,
+      0.0
+     ],
+     "face": "chapala",
+     "clip": "Idle",
+     "blend": 0.0
+    },
+    "chapala": {
+     "face": "angada",
+     "clip": "Sees_It",
+     "blend": 0.0
+    }
+   },
+   "cues": [
+    [
+     1.9,
+     "chapala",
+     {
+      "go": [
+       -2.45,
+       0,
+       1.25
+      ],
+      "over": 1.4,
+      "steps": true,
+      "clip": "Walk",
+      "then": "Idle",
+      "face": "angada",
+      "turns": 2.0
+     }
+    ],
+    [
+     2.7,
+     "angada",
+     {
+      "go": [
+       -1.45,
+       0,
+       0.75
+      ],
+      "over": 1.6,
+      "steps": true,
+      "clip": "Walk",
+      "then": "Idle",
+      "face": [
+       -1.45,
+       6.0
+      ],
+      "turns": 2.5
+     }
+    ],
+    [
+     4.3,
+     "angada",
+     {
+      "face": [
+       -0.6,
+       -3.0
+      ],
+      "turns": 4.0,
+      "clip": "Sit_Down"
+     }
+    ]
+   ]
+  },
+  {
+   "secs": 5.4,
+   "from": [
+    -1.825,
+    1.406,
+    -2.66
+   ],
+   "to": [
+    -1.96,
+    1.338,
+    -2.39
+   ],
+   "at": [
+    -3.85,
+    0.96,
+    0.85
+   ],
+   "till": [
+    -3.85,
+    0.96,
+    0.85
+   ],
+   "fov": 34,
+   "speaker": "jambavan",
+   "says": [
+    "Jambavan",
+    "Leave me here if you like. I'm old, and I'm comfortable, and I've been thirsty before."
+   ],
+   "do": {
+    "jambavan": {
+     "clip": "Sit_Talk",
+     "blend": 0.0
+    },
+    "angada": {
+     "from": [
+      -1.45,
+      0,
+      0.75
+     ],
+     "face": [
+      -1.2,
+      -3.0
+     ],
+     "clip": "Sit",
+     "blend": 0.0
+    },
+    "chapala": {
+     "from": [
+      -2.45,
+      0,
+      1.6
+     ],
+     "face": "jambavan",
+     "clip": "Idle",
+     "blend": 0.0
+    }
+   },
+   "cues": [
+    [
+     4.0,
+     "says",
+     "Jambavan",
+     "In the great drought we"
+    ]
+   ]
+  },
+  {
+   "secs": 3.4,
+   "from": [
+    -3.678,
+    1.25,
+    -1.528
+   ],
+   "to": [
+    -3.543,
+    1.25,
+    -1.392
+   ],
+   "at": [
+    -1.45,
+    1.02,
+    0.7
+   ],
+   "till": [
+    -1.45,
+    1.02,
+    0.7
+   ],
+   "fov": 32,
+   "speaker": "angada",
+   "says": [
+    "Angada",
+    "I'm not leaving anybody here."
+   ],
+   "do": {
+    "angada": {
+     "face": "jambavan",
+     "clip": "Sit_Talk",
+     "blend": 0.0
+    },
+    "jambavan": {
+     "clip": "Sit_Hear"
+    }
+   }
+  },
+  {
+   "secs": 5.6,
+   "from": [
+    -0.413,
+    1.555,
+    -1.538
+   ],
+   "to": [
+    -0.345,
+    1.555,
+    -1.335
+   ],
+   "at": [
+    0.6,
+    1.69,
+    1.5
+   ],
+   "till": [
+    0.6,
+    1.69,
+    1.5
+   ],
+   "fov": 34,
+   "speaker": "hanuman",
+   "says": [
+    "Hanuman",
+    "The rain fell all around us, and the ground had swallowed it before we could bend down."
+   ],
+   "do": {
+    "hanuman": {
+     "face": "angada",
+     "clip": "Talk_2",
+     "blend": 0.0
+    },
+    "laghu": {
+     "from": [
+      2.3,
+      0,
+      -0.6
+     ],
+     "face": "hanuman",
+     "clip": "Idle",
+     "blend": 0.0
+    }
+   }
+  },
+  {
+   "secs": 3.6,
+   "from": [
+    -0.345,
+    1.538,
+    -1.335
+   ],
+   "to": [
+    -0.278,
+    1.538,
+    -1.2
+   ],
+   "at": [
+    0.6,
+    1.74,
+    1.5
+   ],
+   "till": [
+    0.6,
+    1.74,
+    1.5
+   ],
+   "fov": 29,
+   "ease": false,
+   "speaker": "hanuman",
+   "says": [
+    "Hanuman",
+    "It needs to run over stone."
+   ],
+   "do": {
+    "hanuman": {
+     "clip": "Talk_1",
+     "blend": 0.0
+    }
+   }
+  },
+  {
+   "secs": 5.6,
+   "from": [
+    -3.025,
+    0.692,
+    -3.86
+   ],
+   "to": [
+    -3.585,
+    -0.708,
+    -7.065
+   ],
+   "at": [
+    -1.0,
+    1.84,
+    1.0
+   ],
+   "till": [
+    0.6,
+    5.84,
+    9.0
+   ],
+   "fov": 44,
+   "do": {
+    "angada": {
+     "from": [
+      -1.1,
+      0,
+      0.3
+     ],
+     "face": [
+      0.0,
+      12.0
+     ],
+     "clip": "Look_Up",
+     "blend": 0.0
+    },
+    "chapala": {
+     "clip": "Idle"
+    }
+   }
+  }
+ ]
+}
