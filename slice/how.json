@@ -615,5 +615,21 @@
   "r_altar": [
     {"say": "Stop the wagon first. Raise a stone in its way, far from the posts:  [s_gift], then [s_attack]", "is": "its('altar').wagon.held"},
     {"say": "[s_gift], then hold [s_attack]:  raise a wall across the smoke"},
-    {"say": "[s_attack]  Strike out the post that no smoke reaches, then the next ones"}]}
+    {"say": "[s_attack]  Strike out the post that no smoke reaches, then the next ones"}]},
+  "rw_far_shore": {
+   "sand": [
+    {"say": "[s_parry]  Parry when their weapon flashes white. Shields: parry, or strike them heavily twice  [s_heavy]"},
+    {"say": "[s_gift], then [s_attack]:  the sea runs up the beach and throws them down"}],
+   "toy": [
+    {"say": "Go to the small thing in the sand"}],
+   "watch": [
+    {"say": "[s_parry]  Parry the captain's three blows, and the others falter"},
+    {"say": "The sorcerer guards the others. Strike him first"}],
+   "gift_home": [
+    {"say": "Go down to the edge of the water"}],
+   "in_lanka": [
+    {"say": "Go up the stairs to the top of the cliff"}],
+   "false_news": [
+    {"say": "Go to the front of the camp and look at the city"}]
+  }
 }

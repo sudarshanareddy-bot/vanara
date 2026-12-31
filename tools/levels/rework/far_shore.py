@@ -60,9 +60,10 @@ L.step("solve", "landing", "The Landing", END, "Guard Nala until the bridge is f
        done=("The bridge is finished", "From one end of the sea to the other they are shouting."))
 
 # ------------------------------------------------ the beach
-L.fight("sand", "The First on the Sand", SAND, "shield warrior scout scout", "Drive them off the beach", late=True, awake=True, area=[0, 126, 15], entry=[0, 104], clear=[[0, 126, 15]],
+L.fight("sand", "The First on the Sand", SAND, "shield warrior scout scout", "Drive them off the beach", late=True, awake=True, area=[0, 126, 15], entry=[0, 110], clear=[[0, 126, 15]],
         intro="Now nobody turns back any more.", done=("The beach is taken", "Behind you the army comes over the bridge."),
         more=[[1, [["captain", -14, 138], ["warrior", -18, 132], ["stalker", 14, 138], ["archer", 18, 141]], "A captain leads them. Parry all three of his blows, and he falls!"],
+              [1, [["warrior", -20, 124], ["warrior", 20, 124], ["shield", 0, 142], ["archer", -9, 144], ["archer", 9, 144]], "They come from both sides at once. The sea is behind you: call it!", 0.2],
               [1, [["brute", 0, 146], ["shield", -8, 143], ["shield", 8, 143], ["scout", -16, 128], ["scout", 16, 128]], "Chapala brings you water. The last of them come down from the cliff!", 0.45]])
 d["tasks"][-1]["guards"] = [{"kind": k, "at": p} for k, p in (("shield", [0, 128]), ("warrior", [-7, 130]), ("scout", [7, 127]), ("scout", [11, 132]))]
 L.lamp("beach_lamp", "The First Lamp in Lanka", SAND, 9, -10, great=True)
@@ -72,18 +73,18 @@ L.ally("chapala")
 # ------------------------------------------------ three ways up
 L.extra("three_ways", "ways_x", (0, 141), when=["done:toy"], opens=["ways"], edge=167, ways=[
     {"id": "stairs", "name": "the stairs", "at": [0, 143], "top": [0, 172], "r": 4.5, "who": ["nila", "soldier"], "tells": "The stairs: straight into their shields. Nila and Chapala's people take the other ways",
-     "how": "Up the stairs: parry the shield bearers, or strike them heavily twice", "guards": [["shield", -1.4, 151], ["shield", 1.4, 151], ["archer", 0, 159], ["brute", 0, 164], ["captain", 0, 171], ["warrior", -4, 172]]},
+     "how": "Up the stairs: parry the shield bearers, or strike them heavily twice", "guards": [["shield", -1.4, 151], ["shield", 1.4, 151], ["archer", 0, 159], ["brute", 0, 164], ["captain", 0, 171], ["warrior", -4, 172], ["warrior", 4, 172], ["scout", 0, 155]]},
     {"id": "dunes", "name": "the great dune", "at": [-31, 138], "top": [-31, 174], "r": 7, "who": ["jambavan", "bear"], "tells": "The dune: much room, much cover, and fire pots lie there. Throw them",
-     "how": "Up the dune: lift a fire pot and throw it among them", "guards": [["scout", -34, 146], ["scout", -28, 148], ["stalker", -31, 156], ["archer", -36, 163], ["archer", -26, 164], ["warrior", -31, 168], ["captain", -31, 173]]},
+     "how": "Up the dune: lift a fire pot and throw it among them", "guards": [["scout", -34, 146], ["scout", -28, 148], ["stalker", -31, 156], ["archer", -36, 163], ["archer", -26, 164], ["warrior", -31, 168], ["captain", -31, 173], ["warrior", -35, 174], ["shield", -28, 170]]},
     {"id": "crack", "name": "the crack in the rock", "at": [32, 153], "top": [32, 172], "r": 5, "who": ["messenger", "soldier"], "tells": "The crack: nobody watches it. Climb, and fall on their archers from behind",
-     "how": "Climb up through the crack: only here the rock holds", "guards": [["scout", 32, 165], ["archer", 26, 170], ["archer", 38, 170], ["archer", 32, 174], ["warrior", 30, 178], ["captain", 35, 178]]}])
+     "how": "Climb up through the crack: only here the rock holds", "guards": [["scout", 32, 165], ["archer", 26, 170], ["archer", 38, 170], ["archer", 32, 174], ["warrior", 30, 178], ["captain", 35, 178], ["scout", 28, 175], ["warrior", 36, 173]]}])
 L.step("solve", "ways", "Three Ways Up", FOOT, "Choose a way up the cliff", area=[0, 158, 40], entry=[0, 134], clear=[], intro="Stairs, a dune, and a crack in the rock. Your friends take the ways that you leave.",
        done=("You are on top", "From here one can see the whole bridge, and no end of those who are coming."))
-d["loose"] = [["firepot", -36, 143], ["firepot", -27, 145], ["firepot", -34, 154], ["firepot", -28, 160], ["stone", -24, 140], ["stone", 6, 139], ["stone", -6, 140], ["boulder", 0, 174]]
+d["loose"] = [["firepot", -36, 143], ["firepot", -27, 145], ["firepot", -34, 154], ["firepot", -28, 160], ["stone", -24, 140], ["stone", 6, 139], ["stone", -6, 140], ["boulder", 7, 178]]
 
 # ------------------------------------------------ the watch on the cliff
 L.lamp("cliff_lamp", "Above the Sea", TOP, -8, -12, great=True)
-L.fight("watch", "The Watch on the Cliff", TOP, "warrior warrior archer sorcerer", "Take the camp of the watch", late=True, area=[0, 188, 13], entry=[0, 173], clear=[[0, 188, 14]], intro="Their camp lies open before you, and they have seen you.",
+L.fight("watch", "The Watch on the Cliff", TOP, "warrior warrior archer sorcerer", "Take the camp of the watch", late=True, awake=True, area=[0, 188, 13], entry=[0, 173], clear=[[0, 188, 14]], intro="Their camp lies open before you, and they have seen you.",
         done=("The camp has fallen", "Then a horn sounds from below, from the beach."),
         more=[[1, [["shield", -6, 200], ["shield", 6, 200], ["captain", 0, 201], ["stalker", 12, 196]], "The guard comes out of the tents. Their captain first!"],
               [1, [["brute", -5, 201], ["brute", 5, 201], ["sorcerer", 0, 203], ["scout", -13, 190], ["scout", 13, 190]], "Your friends are up as well, and bring you water. These are the last", 0.5]])

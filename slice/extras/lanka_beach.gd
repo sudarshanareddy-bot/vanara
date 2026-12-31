@@ -7,7 +7,7 @@ extends SliceExtra
 
 
 func first() -> Dictionary:
-	return {"bridge": [], "line": [], "cliff": [158, 162, 15.0], "stairs": {}, "sand": {}, "crack": {}, "heads": [-52, 52]}
+	return {"bridge": [], "line": [], "cliff": [158, 162, 15.0], "stairs": {}, "sand": {}, "crack": {}, "heads": [-52, 52], "reach": 107.0}
 
 
 func _line(z: float) -> float:
@@ -66,6 +66,29 @@ func shape(w: SliceWorld) -> void:
 
 func begin() -> void:
 	global_transform = Transform3D.IDENTITY
+
+
+var _wet := 0.0
+
+## Beside the bridge the sea is too deep to stand in: who falls off it is soon back on the stones, and has lost a moment, no more.
+func tick(dt: float) -> void:
+	var h := lv.hero
+	var p := h.position
+	var end: float = d.reach
+	for x in lv.extras:
+		if x.has_method("_front") and not x.on: # as far as it is built
+			end = x._front()
+	var deep: bool = not h.dead and p.z < d.reach + 1.0 and p.y < SliceCountry.WATER - 0.35 and lv.height_at(p.x, p.z) < SliceCountry.WATER - 1.2
+	_wet = _wet + dt if deep else 0.0
+	if _wet < 1.1:
+		return
+	_wet = 0.0
+	var at := Vector3(clampf(p.x, -3.0, 3.0), SliceCountry.WATER + float(d.bridge[3]) + 0.1, clampf(p.z, float(d.bridge[0]) + 4.0, end - 2.4))
+	SliceFx.splash(lv, Vector3(at.x, SliceCountry.WATER, at.z), 2.4)
+	h.position = at
+	h.mover.pos = at
+	h.vel = Vector3.ZERO
+	lv.hud.toast("You pull yourself up on the stones")
 
 
 func in_crack(p: Vector3) -> bool:

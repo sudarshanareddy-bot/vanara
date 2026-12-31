@@ -75,7 +75,6 @@ func _down() -> void:
 	var h := lv.hero
 	h.bears = null
 	h.mover.careful = false
-	lv.loose.slow = 1.0
 	lv.limits._rules.erase(_rule)
 	for v in [rider, bearer, lord]:
 		if is_instance_valid(v):
@@ -83,6 +82,11 @@ func _down() -> void:
 	if not _wave.is_empty() and is_instance_valid(_wave.node):
 		_wave.node.queue_free()
 	_wave = {}
+
+
+## His share of the usual run (hero.gd asks).
+func pace() -> float:
+	return SLOW if _said > int(d.slow[0]) and _said <= int(d.slow[1]) else PACE
 
 
 ## The hero asks this of whoever he bears (bearer.gd).
@@ -104,8 +108,6 @@ func tick(dt: float) -> void:
 	if not _up:
 		_mount()
 	var h := lv.hero
-	var slow: bool = _said > int(d.slow[0]) and _said <= int(d.slow[1])
-	lv.loose.slow = SLOW if slow else PACE
 	seat(rider, h.skel, h.facing)
 	var share := clampf((h.position.z - d.from) / (d.to - d.from), 0.0, 1.0)
 	# Hanuman keeps his distance, and is lost in the mist at the end

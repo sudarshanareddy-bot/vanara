@@ -161,7 +161,7 @@
 			"kicker": "CHAPTER EIGHT",
 			"goal": "Drive them off the beach",
 			"area": [0, 126, 15],
-			"entry": [0, 104],
+			"entry": [0, 110],
 			"after": "landing",
 			"main": true,
 			"done": {"title": "The beach is taken", "lore": "Behind you the army comes over the bridge."},
@@ -180,6 +180,12 @@
 					1,
 					[["captain", -14, 138], ["warrior", -18, 132], ["stalker", 14, 138], ["archer", 18, 141]],
 					"A captain leads them. Parry all three of his blows, and he falls!"
+				],
+				[
+					1,
+					[["warrior", -20, 124], ["warrior", 20, 124], ["shield", 0, 142], ["archer", -9, 144], ["archer", 9, 144]],
+					"They come from both sides at once. The sea is behind you: call it!",
+					0.2
 				],
 				[
 					1,
@@ -270,7 +276,7 @@
 					"fov": 40,
 					"do": {
 						"angada": {"from": [1.7, 0.0, 0.3], "face": [1.7, 5.0], "clip": "Kneel", "blend": 0, "eyes": [1.7, 0.4, 1.1]},
-						"boat": {"face": [6.0, 2.0], "in_hands": [], "from": [1.7, 0.42, 1.1]},
+						"boat": {"face": [6.0, 2.0], "in_hands": null, "from": [1.7, 0.42, 1.1]},
 						"chapala": {"from": [2.7, 0.0, -0.4], "face": "angada"}
 					},
 					"heads": []
@@ -310,6 +316,7 @@
 				{"kind": "sorcerer", "at": [-2, 197]}
 			],
 			"late": true,
+			"awake": true,
 			"clear": [[0, 188, 14]],
 			"intro": "Their camp lies open before you, and they have seen you.",
 			"more": [
@@ -674,7 +681,7 @@
 						"cloth": {"in_hands": ["sorcerer", "both"]}
 					},
 					"cues": [
-						[2.2, "cloth", {"in_hands": [], "from": [0.45, 0, -2.9]}],
+						[2.2, "cloth", {"in_hands": null, "from": [0.45, 0, -2.9]}],
 						[2.2, "his_bow", {"face": [9.0, -2.0], "show": true, "from": [0.95, 0.05, -3.0]}]
 					],
 					"heads": []
@@ -932,7 +939,7 @@
 		["stone", -24, 140],
 		["stone", 6, 139],
 		["stone", -6, 140],
-		["boulder", 0, 174]
+		["boulder", 7, 178]
 	],
 	"animals": [
 		{"kind": "macaque", "at": [4.5, -42.4]},
@@ -1065,7 +1072,16 @@
 					"who": ["nila", "soldier"],
 					"tells": "The stairs: straight into their shields. Nila and Chapala's people take the other ways",
 					"how": "Up the stairs: parry the shield bearers, or strike them heavily twice",
-					"guards": [["shield", -1.4, 151], ["shield", 1.4, 151], ["archer", 0, 159], ["brute", 0, 164], ["captain", 0, 171], ["warrior", -4, 172]]
+					"guards": [
+						["shield", -1.4, 151],
+						["shield", 1.4, 151],
+						["archer", 0, 159],
+						["brute", 0, 164],
+						["captain", 0, 171],
+						["warrior", -4, 172],
+						["warrior", 4, 172],
+						["scout", 0, 155]
+					]
 				},
 				{
 					"id": "dunes",
@@ -1083,7 +1099,9 @@
 						["archer", -36, 163],
 						["archer", -26, 164],
 						["warrior", -31, 168],
-						["captain", -31, 173]
+						["captain", -31, 173],
+						["warrior", -35, 174],
+						["shield", -28, 170]
 					]
 				},
 				{
@@ -1095,7 +1113,16 @@
 					"who": ["messenger", "soldier"],
 					"tells": "The crack: nobody watches it. Climb, and fall on their archers from behind",
 					"how": "Climb up through the crack: only here the rock holds",
-					"guards": [["scout", 32, 165], ["archer", 26, 170], ["archer", 38, 170], ["archer", 32, 174], ["warrior", 30, 178], ["captain", 35, 178]]
+					"guards": [
+						["scout", 32, 165],
+						["archer", 26, 170],
+						["archer", 38, 170],
+						["archer", 32, 174],
+						["warrior", 30, 178],
+						["captain", 35, 178],
+						["scout", 28, 175],
+						["warrior", 36, 173]
+					]
 				}
 			]
 		},

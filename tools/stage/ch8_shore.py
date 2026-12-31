@@ -20,7 +20,7 @@ s = Stage("ch8_toy_boat", "The Far Shore, 'The landing', its end: the beach afte
 s.shot(4.6, raw([1.3, 0.55, 2.6], [0.0, 0.35, 0.4], to=[1.1, 0.5, 2.2]), None, {"angada": {"walk": (0, 0.1), "then": "Kneel", "eyes": [0, 0.1, 0.8]}}, fov=40, heads=[])
 s.shot(3.0, raw([-1.8, 1.5, 1.8], [0.9, 1.25, -0.8]), ("chapala", "What have you got there?"), {"angada": {"at": (0, 0.1), "clip": "Idle", "face": (0.4, 3), "blend": 0}, "boat": {"in_hands": ["angada", "both"]}, "chapala": {"walk": (1.3, -0.5), "face": "angada", "eyes": "angada"}}, fov=44, heads=["chapala"])
 s.shot(4.6, on("angada", 26, 1.8), ("angada", "A toy. Children live here too."), {"angada": {"eyes": [0, 1.0, 0.7]}, "chapala": {"clip": "Idle"}})
-s.shot(4.4, raw([3.3, 1.0, 2.4], [1.6, 0.5, 0.9], to=[3.1, 0.9, 2.2]), None, {"angada": {"at": (1.7, 0.3), "face": (1.7, 5), "clip": "Kneel", "blend": 0, "eyes": [1.7, 0.4, 1.1]}, "boat": {"in_hands": [], "from": [1.7, 0.42, 1.1], "face": (6, 2)}, "chapala": {"at": (2.7, -0.4), "face": "angada"}}, fov=40, heads=[])
+s.shot(4.4, raw([3.3, 1.0, 2.4], [1.6, 0.5, 0.9], to=[3.1, 0.9, 2.2]), None, {"angada": {"at": (1.7, 0.3), "face": (1.7, 5), "clip": "Kneel", "blend": 0, "eyes": [1.7, 0.4, 1.1]}, "boat": {"in_hands": None, "from": [1.7, 0.42, 1.1], "face": (6, 2)}, "chapala": {"at": (2.7, -0.4), "face": "angada"}}, fov=40, heads=[])
 s.save()
 
 # ---------------------------------------------------------------- the Ocean goes home
@@ -59,7 +59,7 @@ B = (0.95, -3.0) # where the bow lies
 HELD = {"in_hands": ["sorcerer", "both"]}
 s.shot(5.6, raw([2.8, 1.5, -0.6], [0.0, 1.3, -9.0], to=[2.7, 1.5, -0.9]), None, {"ravana": {"walk": (0.35, -5.4), "speed": 2.0}, "sorcerer": {"walk": (-1.2, -6.4), "speed": 2.0}, "cloth": HELD, "his_bow": {"show": False}}, fov=46, heads=[])
 s.shot(9.4, on("ravana", 30, 2.9, high=-0.5), [(0.2, "ravana", "It's over. They landed tonight, and they lay down to sleep."), (5.2, "ravana", "My men went through their camp. Your husband didn't even wake up.")], {"ravana": {"at": (0.35, -5.4), "face": "sita", "clip": "Talk_1", "eyes": "sita"}}, [(5.0, "ravana", {"clip": "Talk_2"})])
-s.shot(5.6, raw([3.0, 1.1, -4.9], [0.6, 0.55, -3.0], to=[2.9, 1.0, -4.7]), None, {"ravana": {"clip": "Idle", "at": (-0.2, -6.0)}, "sorcerer": {"at": (-0.4, -4.2), "walk": (0.2, -3.6), "face": "sita", "then": "Kneel"}, "cloth": HELD}, [(2.2, "cloth", {"in_hands": [], "from": [0.45, 0, -2.9]}), (2.2, "his_bow", {"show": True, "from": [B[0], 0.05, B[1]], "face": (9, -2)})], fov=42, heads=[])
+s.shot(5.6, raw([3.0, 1.1, -4.9], [0.6, 0.55, -3.0], to=[2.9, 1.0, -4.7]), None, {"ravana": {"clip": "Idle", "at": (-0.2, -6.0)}, "sorcerer": {"at": (-0.4, -4.2), "walk": (0.2, -3.6), "face": "sita", "then": "Kneel"}, "cloth": HELD}, [(2.2, "cloth", {"in_hands": None, "from": [0.45, 0, -2.9]}), (2.2, "his_bow", {"show": True, "from": [B[0], 0.05, B[1]], "face": (9, -2)})], fov=42, heads=[])
 s.shot(6.0, on("sita", -24, 1.9, high=0.1), None, {"sita": {"face": (0.45, -2.9), "clip": "Sit_Low", "eyes": [0.45, 0.2, -2.9]}, "sorcerer": {"at": (-0.7, -3.2), "face": (0.45, -2.9)}}, [(2.6, "sita", {"clip": "Knees_Sunk"})], heads=["sita"], fov=34)
 s.shot(3.6, on("ravana", 26, 2.6, high=-0.5), ("ravana", "There's nobody left to wait for."), {"ravana": {"clip": "Idle", "eyes": "sita"}})
 s.shot(5.8, on("sita", 20, 1.8, high=0.1), ("sita", "Then do one thing for me. Kill me here, beside him."), {"his_bow": {"in_hands": ["sita", "both"]}, "sita": {"clip": "Knees_Sunk", "eyes": "ravana", "face": "ravana"}}, heads=["sita"])

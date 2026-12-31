@@ -63,7 +63,7 @@ func _begin() -> void:
 
 
 func _foe(kind: String, at: Vector3, climbs: bool) -> SliceDemon:
-	var one := lv._spawn(kind, at, id)
+	var one := lv._spawn(SlicePlan.rakshasa(kind), at, id)
 	if climbs:
 		one.position = Vector3(at.x, _top, at.z)
 		one.home = one.position
@@ -92,14 +92,17 @@ func tick(dt: float) -> void:
 		for i in line.size():
 			_swim.append(_foe(line[i], Vector3(d.x + (d.half - 0.7) * (1.0 if i % 2 else -1.0), 0, _front() - 3.0 - 2.4 * int(i / 2.0) - i % 2), true))
 	for f: SliceDemon in _swim: # nobody goes back to stand guard on the bridge
-		if f.state == "guard":
+		if f.position.y < _top - 1.4 and f.state != "launched": # struck off the bridge: the sea keeps him
+			SliceFx.splash(lv, Vector3(f.position.x, SliceWorld.WATER, f.position.z), 2.6)
+			f.take_hit(99999.0, h.position)
+		elif f.state == "guard":
 			f.known = h.position
 			f.rouse(false)
 	_nala(dt)
 	_volley(dt)
 	_lakshmana(dt)
 	if lv.guide:
-		lv.guide.steps(["Stand beside Nala. Parry the arrows: they fly back  [s_guard]", "Strike down who climbs up the stones: Nala cannot work near them"], 1 if _why == "foe" else 0)
+		lv.guide.steps(["Stand beside Nala. Parry the arrows: they fly back  [s_parry]", "Strike down who climbs up the stones: Nala cannot work near them"], 1 if _why == "foe" else 0)
 	lv.hud.objective("Guard Nala until the bridge is finished    %d of %d rows" % [mini(_next, _rows), _rows])
 	if _next >= _rows and _air.is_empty() and _swim.is_empty():
 		_leave()

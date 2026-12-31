@@ -34,7 +34,8 @@ func sign_at() -> Vector3:
 				best = w
 		return lv.ground(best.at) + Vector3(0, 2.0, 0)
 	var left := _left(_mine)
-	if h.position.z > d.edge and not left.is_empty():
+	if not left.is_empty(): # whoever of them stands nearest
+		left.sort_custom(func(a, b): return a.position.distance_to(h.position) < b.position.distance_to(h.position))
 		return left[0].position + Vector3(0, 2.4, 0)
 	return lv.ground(_way(_mine).top) + Vector3(0, 2.0, 0)
 
@@ -48,7 +49,7 @@ func _begin() -> void:
 	for w in d.ways:
 		_foes[w.id] = []
 		for g in w.guards:
-			_foes[w.id].append(lv._spawn(g[0], Vector3(g[1], 0, g[2]), id + "_" + w.id, false))
+			_foes[w.id].append(lv._spawn(SlicePlan.rakshasa(g[0]), Vector3(g[1], 0, g[2]), id + "_" + w.id))
 
 
 func tick(dt: float) -> void:

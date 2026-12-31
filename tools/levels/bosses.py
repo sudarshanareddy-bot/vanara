@@ -234,7 +234,7 @@ boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a
      last="The ground... it should have taken you...", about="Side story: captain of the woodcutters on Rishyamuka.")
 # ---------------------------------------------------------------- chapter 8, The Far Shore
 def swell(dmg, wind=1.3, pace=9.5, every=12, open=1.8, **k): return {"kind": "swell", "near": 0, "far": 60.0, "wind": wind, "pace": pace, "dmg": dmg, "every": every, "open": open, **k}
-boss("tide_warden", "The Warden of the Shore", "He has held this beach for Ravana for a hundred years. Nobody has ever landed on it.", 3000,
+boss("tide_warden", "The Warden of the Shore", "He has held this beach for Ravana for a hundred years. Nobody has ever landed on it.", 4000,
      [stage(1.0, {"thrust": 5, "thrust2": 4, "rush": 2}, "thrust",
             guard={"share": 0.22, "by": ["ocean", "heavy"], "times": 7, "parries": 2, "secs": 7.5, "says": "His shield is down! Strike!", "hint": "Your blows glance off his shield. Parry his spear, or send the sea at him"}),
       stage(0.55, {"cut3": 5, "cut4": 4, "rush": 2, "swell": 5}, "swell", quick=1.06, says="He throws his shield away. Behind you the tide is coming in", tide=1.0, secs=10, wears={"poly": "r_general", "right": "khadga", "left": "khadga"}),
