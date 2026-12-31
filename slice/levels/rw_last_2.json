@@ -1252,7 +1252,6 @@
 		{"id": "back", "name": "At Rama's Back", "at": [9, 115], "wake": [7.0, 115.2]},
 		{"id": "after", "name": "Where the Mask Lies", "at": [-11, 127], "wake": [-9.0, 127.2]}
 	],
-	"buildings": [["terrace_ruin", -12.7, 164.9, 2.36, 1.0], ["terrace_ruin", 17.0, 115.4, 0.6, 0.8]],
 	"camps": [],
 	"places": [{"id": "start", "name": "The start", "what": "The next morning, on the field before Lanka."}],
 	"grown": {"ashvins": 3, "indra": 3, "vayu": 3, "varuna": 3, "surya": 3, "agni": 3, "ocean": 3, "garuda": 3, "vishvakarma": 3},
@@ -1318,6 +1317,16 @@
 				[16.3, 159.9, 9],
 				[10.6, 165.6, 9]
 			]
+		},
+		{
+			"do": "battlefield",
+			"id": "edge",
+			"at": [0, 138],
+			"far": 33.0,
+			"tall": 16,
+			"low": 20,
+			"seed": 9,
+			"bare": [[0, 138, 20.5], [0, 114, 7], [27.6, 148.6, 9], [21.9, 154.3, 9], [16.3, 159.9, 9], [10.6, 165.6, 9]]
 		}
 	],
 	"mix": false,

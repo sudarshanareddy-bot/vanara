@@ -1572,10 +1572,10 @@
 	"buildings": [
 		["terrace_ruin", -0.5, 47, 2.2, 0.9],
 		["terrace_ruin", 12, 49.5, 3.14, 0.8],
-		["wl_house_a", -11, 174, 1.57, 1.0],
+		["wl_house_b", -11, 174, 1.57, 1.0],
 		["wl_house_b", -11, 185, 1.57, 1.0],
-		["wl_house_c", 0, 191, 3.14, 1.0],
-		["wl_house_a", 11, 191, 3.14, 1.0]
+		["wl_house_b", 0, 191, 3.14, 1.0],
+		["wl_house_b", 11, 191, 3.14, 1.0]
 	],
 	"camps": [],
 	"places": [{"id": "start", "name": "The start", "what": "Ravana is dead. It is quiet on the field."}],

@@ -118,7 +118,7 @@ const ALL := [
 			{"name": "The Waking Giant", "parts": ["rw_waking_1", "rw_waking_2"], "at": [81.2, 7.42]},
 			{"name": "The Road of the Wounded", "parts": ["c5_79_narantaka"], "at": [81.15, 8.3]},
 			{"name": "Indrajit's Last Rite", "parts": ["rw_rite_1", "rw_rite_2"], "at": [80.75, 8.5]},
-			{"name": "Rama and Ravana", "parts": ["c5_87_mahaparshva", "c5_90_final", "c6_94_raiders", "c6_95_laststand"], "at": [80.98, 7.95]}]},
+			{"name": "Rama and Ravana", "parts": ["rw_last_1", "rw_last_2", "rw_last_3"], "at": [80.98, 7.95]}]},
 	{"name": "The Way Home", "place": "Ayodhya, and home to Kishkindha", "at": [82.2, 26.8], "wide": 4.0, "sign": "diya",
 		"tale": "The war is over. Now everyone must be brought home: Rama to Ayodhya, and Angada to Kishkindha.",
 		"sure": "Valmiki tells of the flight home, over the bridge and Kishkindha to Ayodhya.",

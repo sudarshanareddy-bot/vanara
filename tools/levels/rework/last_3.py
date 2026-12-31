@@ -55,7 +55,7 @@ for dx, dz, yaw, size in [(-9.5, 7, 2.2, 0.9), (3, 9.5, 3.14, 0.8)]:
     L.d["buildings"].append(["terrace_ruin", x, z, yaw, size])
     L.keep.append([x, z, 6])
 for i, (dx, dz, yaw) in enumerate([(-13, 2, 1.57), (-13, 13, 1.57), (-2, 19, 3.14), (9, 19, 3.14)]):
-    L.build("wl_house_" + "abca"[i], 4, dx, dz, yaw)
+    L.build("wl_house_" + "bbbb"[i], 4, dx, dz, yaw)
 W = lambda i, dx, dz, r: [*L.at(i, dx, dz), r]
 L.extra("stage_things", "door", L.at(4, 0, 6.2), things=[["broken_step", *L.at(4, 0, 6.2), 180, 1.0, 2.6, 1.2, 0.55]])
 L.extra("find", "horse_cart", L.at(1, 7, -4), what="jar", tip="Look", near=2.4, says="Somebody watered this garden every day. There is one green shoot by the wall.", tells="He pours the last water from the jar over it", gives={"petals": 1})
