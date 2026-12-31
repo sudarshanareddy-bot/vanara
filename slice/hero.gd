@@ -1960,7 +1960,7 @@ func knock(way: Vector3) -> void:
 
 
 func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
-	if level.in_scene():
+	if level.in_scene() or level.stage == "won": # the level is won: nothing harms him on his way out
 		return false
 	if dead or invuln > 0.0 or dodge_t > 0.0:
 		if dodge_t > 0.22 and focus <= 0.0 and not dead:

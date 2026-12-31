@@ -3052,7 +3052,8 @@ func _epilogue() -> void:
 		duel.queue_free()
 	var s := SliceScene.new()
 	add_child(s)
-	s.stays_dark = plan.d.ending.get("quiet", false)
+	s.stays_dark = true # it closes the level: the picture closes with it, once, and the last words come out of the dark
+	SlicePassage.of(self).dark = true
 	s.over.connect(_end_card)
 	s.play(self, plan.d.epilogue)
 

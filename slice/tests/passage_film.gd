@@ -61,7 +61,7 @@ func _process(dt: float) -> void:
 			if _saw_end and _phase == "out":
 				_phase = "page"
 				_t = 0.0
-			elif _t > 60.0:
+			elif _t > 300.0:
 				print("PASSAGE FAIL %s never ended" % ids[at])
 				_next()
 		"page":

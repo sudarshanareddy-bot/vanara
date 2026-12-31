@@ -372,7 +372,7 @@ Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant
 
 One piece does it for all levels, `slice/passage.gd`; a level needs nothing in its file.
 - In: the picture opens from black in about a second while he walks the last 6 metres to `start`. The buttons are his from the first moment, and the stick takes him over at once. The picture is set once, under the black, and only draws back a little.
-- Out: the last goal is done (the last task, the boss's fall, or the closing scene's end). The closing words and the Om come, health, map and buttons go, he walks on, the picture closes ONCE in 1.6 s, and only on black come the closing film, the page with "Next", or the loading page. About 5 seconds in all.
+- Out: the last goal is done (the last task or the boss's fall). After a closing scene the picture stays closed: the scene goes dark, the closing words stand on black, and the land is not shown again. The closing words and the Om come, health, map and buttons go, he walks on, the picture closes ONCE in 1.6 s, and only on black come the closing film, the page with "Next", or the loading page. About 5 seconds in all.
 - A level whose first task is a scene around the start has no walk in: the scene tells his coming.
 - Where he comes from and goes to: in from the side away from his first goal, out the way he was going from the start. The ground is tried first: no wall, step, drop, water or edge of the land. Without room he stands, and the rest is the same.
 - To say it yourself, in the level's file: `"passage": {"in": [x, z], "out": [x, z]}`, or `"walk": false` where walking makes no sense (a boat, a cell).

@@ -19,6 +19,7 @@ var _to := Vector3.INF ## where the walk in ends
 var _way := Vector3.ZERO ## the walk out
 var _t := 0.0
 var left := false ## the way out has begun
+var dark := false ## a closing scene has closed the picture already: only the words are left to say
 var played := 0.0 ## seconds of play since this start: no pause, no menu, no loading
 var _written := true
 
@@ -37,6 +38,7 @@ func begin() -> void:
 	played = 0.0
 	_written = false
 	left = false
+	dark = false
 
 
 ## One line for this stretch of play in "playing_time.csv" beside the folder "feedback":
@@ -106,13 +108,19 @@ func depart() -> void:
 	var end: Dictionary = lv.plan.d.ending
 	lv.hud.story("", end.get("title", lv.plan.title), end.get("text", ""))
 	lv.audio.score.om()
+	if dark or lv.hud.fade.color.a > 0.5:
+		h.input_enabled = false
+		lv.hud.set_play_visible(false)
+		await _wait(3.4) # the words are read, on black
+		lv.hud.fade.color.a = 1.0
+		return _over()
 	await _wait(0.8) # a blow or a leap comes to its end
 	if not is_instance_valid(h):
 		return
 	h.input_enabled = false # the level is over: nothing he does now could count
 	lv.hud.set_play_visible(false) # health, map and buttons go; the words stay
 	var d: Dictionary = lv.plan.d.passage
-	if walks and d.get("walk", true) and lv.hud.fade.color.a < 0.5 and not lv.in_scene() and h.mover.grounded():
+	if walks and d.get("walk", true) and not lv.in_scene() and h.mover.grounded():
 		if d.has("out"):
 			_way = _flat(lv.ground(d["out"]) - h.position).normalized()
 		else:
@@ -124,9 +132,13 @@ func depart() -> void:
 					break
 	await _wait(2.6) # the words are read
 	await lv.hud.fade_to(1.0, 1.6).finished
+	_over()
+
+
+func _over() -> void:
 	_way = Vector3.ZERO
-	if is_instance_valid(h):
-		h.led = Vector3.ZERO
+	var h := lv.hero
+	h.led = Vector3.ZERO
 	tell("finished")
 	lv.mode = "done"
 	lv.finished.emit({"time": lv.elapsed, "kills": h.kills, "deaths": h.deaths})
