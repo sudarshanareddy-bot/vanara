@@ -433,7 +433,7 @@
     ]
    ],
    "base": 10.0,
-   "start": 12.5,
+   "start": 8.6,
    "goal": 288,
    "people": [
     {
@@ -582,7 +582,7 @@
    ],
    "halts": [
     {
-     "s": 12.6,
+     "s": 8.8,
      "until": [
       "done:one_step"
      ]
@@ -827,7 +827,7 @@
     12.5
    ],
    "turn": 0,
-   "even": "land",
+   "even": 10.0,
    "cast": {
     "old_man": {
      "look": "runner",
@@ -3611,7 +3611,7 @@
      }
     },
     "sky": [
-     "dawn",
+     "sunrise",
      "clear"
     ]
    },

@@ -5,7 +5,7 @@ extends RefCounted
 ##   "to=viaduct" stops after it, "log" tells more
 
 const SECS := {"ledges": 120.0, "gap": 150.0, "block": 90.0, "viaduct": 200.0, "barrier": 90.0, "chute": 90.0, "arrows": 160.0, "top": 90.0}
-const STARTS := {"one_step": 9, "boss": 236, "ledges": 12, "raid_1": 38, "five": 43, "gap": 45, "raid_2": 70, "block": 86, "viaduct": 124, "raid_3": 157, "wall": 163, "barrier": 170, "raid_4": 171, "chute": 174, "arrows": 190, "horseman": 225, "letter": 226, "top": 228}
+const STARTS := {"one_step": 8.6, "boss": 236, "ledges": 12, "raid_1": 38, "five": 43, "gap": 45, "raid_2": 70, "block": 86, "viaduct": 124, "raid_3": 157, "wall": 163, "barrier": 170, "raid_4": 171, "chute": 174, "arrows": 190, "horseman": 225, "letter": 226, "top": 228}
 
 var t: Node
 var lv: SliceLevel

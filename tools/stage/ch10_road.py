@@ -18,7 +18,7 @@ s.shot(7.0, raw([-2.6, 4.4, -5.6], [0.4, 0.4, 6.5], to=[-2.4, 3.6, -4.6]), None,
 s.shot(5.4, raw([3.6, 1.5, 4.6], [5.8, 0.25, 1.9], to=[3.9, 1.35, 4.2]), None, {}, fov=36)
 s.shot(4.6, over("vibhishana", "jambavan", 1), ("vibhishana", "Jambavan? Can you hear me?"), {"vibhishana": {"walk": (-0.75, 1.75), "speed": 0.8, "soft": [0.0, 0.3]}, "hanuman": {"at": (1.3, 2.9), "face": "jambavan"}}, fov=36)
 s.shot(5.0, on("jambavan", 20, 1.9), ("jambavan", "I can't see you. I know the voice. Is Hanuman alive?"), {"jambavan": {"clip": "Sit_Talk", "eyes": [-0.5, 0.6, 1.4]}}, fov=34)
-s.shot(5.4, raw([0.9, 1.25, 0.6], [-0.75, 1.65, 1.75]), ("vibhishana", "You don't ask for Rama? Or for Sugriva?"), {"vibhishana": {"clip": "Talk_2", "eyes": "jambavan"}}, fov=34)
+s.shot(5.4, raw([-1.75, 1.35, 0.3], [-0.75, 1.68, 1.75]), ("vibhishana", "You don't ask for Rama? Or for Sugriva?"), {"vibhishana": {"clip": "Talk_2", "eyes": "jambavan"}}, fov=34)
 s.shot(7.8, on("jambavan", -18, 1.7, drift=0.88), ("jambavan", "If he's alive, then all of us are, even the dead ones. If he isn't, it doesn't matter who else is."), {"jambavan": {"clip": "Sit_Talk", "eyes": [0.3, 0.6, 1.6]}}, fov=32)
 s.shot(6.0, raw([-1.9, 0.9, 1.9], [0.3, 0.6, 0.5], to=[-1.7, 0.85, 1.7]), [(3.2, "hanuman", "I am here.")], {"hanuman": {"walk": (0.35, 1.2), "speed": 1.1, "then": "Idle"}, "vibhishana": {"at": (-1.9, 2.6), "face": "jambavan", "clip": "Idle"}}, [(1.8, "hanuman", {"clip": "Feet_Down", "face": "jambavan"})], fov=36)
 s.shot(4.4, raw([2.3, 1.5, 2.3], [0.2, 0.75, 0.6]), None, {"jambavan": {"hands": "bless:hanuman", "eyes": "hanuman"}, "hanuman": {"clip": "Feet"}}, fov=32)
@@ -85,7 +85,7 @@ s = Stage("road_mountain", "The top of the hill, flat for 9 m.", {
     "angada": (None, -1.2, 0, (0, 20)), "laghu": (None, 0.0, 0.3, (0, 20), {"who": "laghu"}), "sushena": (None, 1.4, -0.2, (0, 20)), "chapala": (None, -2.4, -0.7, (0, 20)), "old_man": (R, 2.9, -1.0, (0, 20), {"who": "elder", "clip": "Wounded"}),
     "w1": (R, -3.6, -1.9, (0, 20), {"who": "soldier", "clip": "Wounded"}), "w2": (R, 3.9, 0.6, (0, 20), {"who": "hillman1", "clip": "Wounded"}), "hanuman": (None, 0, 60, "laghu", {"hidden": True}), "peak": ("peak", 0, 60, {"hidden": True}),
     "rama": (None, 0.0, 16.0, "hanuman", {"hidden": True}), "lakshmana": (None, 1.2, 16.6, "rama", {"hidden": True})})
-SKY = ["dawn", "clear"]
+SKY = ["sunrise", "clear"]
 UP = lambda a, b, secs, soft=None: {"hanuman": {"show": True, "from": a, "go": b, "over": secs, "clip": "Soar", "face": (0, 0), "eyes": [0, 0, 0]}, "peak": {"show": True, "from": [a[0], a[1] + 2.3, a[2]], "go": [b[0], b[1] + 2.3, b[2]], "over": secs}}
 s.shot(5.0, raw([-3.0, 1.0, -4.2], [0, 2.2, 6], to=[-2.7, 1.0, -3.8]), ("laghu", "What's that? Is that a cloud?"), {"laghu": {"clip": "Point_Up"}, **UP([10, 34, 90], [7, 28, 66], 5.0)}, fov=46, sky=SKY)
 s.shot(4.0, on("sushena", -28, 2.0), ("sushena", "Clouds don't have trees."), {"laghu": {"clip": "Idle"}, "sushena": {"clip": "Look_Up"}}, fov=36)

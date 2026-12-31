@@ -49,7 +49,7 @@ RING = [232, 284]
 # torches the rakshasas' watch has left burning along the hill side, and fire baskets where it is wide: the night must be easy to read
 TORCHES = [("torch", s, 3.1) for s in (3, 13, 23.4, 45, 58.5, 89, 98.6, 111, 125, 148.8, 171, 181, 206, 219)] + [("basket", s, l) for s, l in
           ((32, 9.6), (40, 9.6), (67, 10), (81, 10), (105, 6.6), (153.5, 10), (164, 10), (187, 8), (236, 7.2), (250, 7.2), (264, 7.2), (280, 7.2))]
-road = {"do": "wounded_road", "id": "road", "way": way, "parts": parts, "base": B, "start": 12.5, "goal": 288, "people": people,
+road = {"do": "wounded_road", "id": "road", "way": way, "parts": parts, "base": B, "start": 8.6, "goal": 288, "people": people,
         "slabs": [{"s": 90, "long": 7.6, "turn": 4.6}],
         "chutes": [{"s": 176, "wall": 185, "every": 6.0}],
         "fire": [{"from": FIRE[0], "to": FIRE[1], "at": [bow(202, 24.0), bow(209, 24.0)]}],
@@ -58,7 +58,7 @@ road = {"do": "wounded_road", "id": "road", "way": way, "parts": parts, "base": 
         "raids": {"raid_1": 1, "raid_2": 2, "raid_3": 3, "raid_4": 0},
         "parapets": [[RING[0] - 2, RING[1] + 2, -7.4], [152, 167, -5.4], [64, 85, -5.0]],
         "ramparts": [172, 230, WALL],
-        "halts": [{"s": 12.6, "until": ["done:one_step"]}, {"s": 43.6, "until": ["done:raid_1"]}, {"s": 84, "until": ["done:raid_2"]}, {"s": 158.5, "until": ["done:raid_3"]}, {"s": 191.5, "until": ["done:raid_4"]}, {"s": RING[0] - 6, "until": ["camp:boss"]}],
+        "halts": [{"s": 8.8, "until": ["done:one_step"]}, {"s": 43.6, "until": ["done:raid_1"]}, {"s": 84, "until": ["done:raid_2"]}, {"s": 158.5, "until": ["done:raid_3"]}, {"s": 191.5, "until": ["done:raid_4"]}, {"s": RING[0] - 6, "until": ["camp:boss"]}],
         "rest": [[14.5, 1, "Thank you, my prince. One step at a time."], [58, 7, "I'm across. I didn't look down once."],
                  [98, 7, "All of us are over!"], [148, 5, "I'll tell my children about this bridge."], [217.5, 4, "Not one arrow came through."]]}
 mark = lambda id, s, who="back", opens=None: {"do": "road_mark", "id": id, "s": s, "who": who, "opens": [opens or id]}
@@ -79,7 +79,7 @@ d = {"format": 1, "id": ID, "name": "The Road of the Wounded", "kicker": "CHAPTE
      "lamps": [{"id": "foot", "name": "The Foot of the Road", "at": at(6, 3.5), "wake": at(6, 1)}, {"id": "broken", "name": "Before the Broken Road", "at": at(41, 7), "wake": at(41, 4.4)}, {"id": "torrent", "name": "By the Torrent", "at": at(84, 8), "wake": at(84, 5.2)},
                {"id": "bridge", "name": "Before the Old Bridge", "at": at(120, 6.4), "wake": at(120, 4)}, {"id": "hoofs", "name": "Behind the Bridge", "at": at(166, 8), "wake": at(166, 5.4)}, {"id": "straight", "name": "The Last Straight", "at": at(224, 7.5), "wake": at(224, 5)}],
      "tasks": [
-         scene("road_one_step", "one_step", "One Step", "Go to the old vanara at the ledge", 11.6, 3.4, main=True) | {"at": at(12.5), "entry": at(9)},
+         scene("road_one_step", "one_step", "One Step", "Go to the old vanara at the ledge", 11.6, 3.4, main=True) | {"at": at(12.5), "entry": at(9), "even": B},
          solve("ledges", "One Stone", "Bring all of them up both ledges", 13, 12, "one_step", 10, opens="m_ledges"),
          raid("raid_1", "They Come for the Wounded", "Protect the wounded", 35, "ledges", [("scout", 31, 12.5), ("scout", 40, 12.5), ("warrior", 36, 13)],
               [[1, foes(("warrior", 29, 12.5), ("scout", 42, 12.5), ("shield", 35, 13.5)), "More of them come down the hill!"]]),
