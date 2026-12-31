@@ -18,6 +18,8 @@ func run(tests: Node, level: SliceLevel) -> void:
 			d.queue_free()
 	lv.demons.clear()
 	for w in ["learning", "page", "veera", "dhanvin", "bhakta"]:
+		lv.using_pad = true # the page was clicked with the mouse: he would aim where it still lies
+		SliceKeys.pad = true
 		if not "only=" in args or "only=" + w in args:
 			await call("_" + w)
 	for w in ["veera", "dhanvin", "bhakta"]:
