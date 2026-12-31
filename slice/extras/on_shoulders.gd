@@ -46,7 +46,7 @@ static func seat(v: SliceVanara, sk: Skeleton3D, facing: float) -> void:
 	var neck: Vector3 = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("DEF-spine.003")).origin
 	v.rotation = Vector3(0, facing, 0)
 	var hips: Vector3 = v.skel.global_transform * v.skel.get_bone_global_pose(v.skel.find_bone("DEF-hips")).origin - v.global_position
-	v.global_position = neck + turn * Vector3(0, 0.40, -0.10) - hips
+	v.global_position = neck + turn * Vector3(0, 0.21, -0.06) - hips
 
 
 func _mount() -> void:
@@ -54,7 +54,7 @@ func _mount() -> void:
 	rider = _make("lakshmana")
 	bearer = _make("hanuman")
 	lord = _make("rama")
-	bearer.position = Vector3(d.x, _floor(lv.hero.position.z + d.ahead), lv.hero.position.z + d.ahead)
+	bearer.position = Vector3(d.x + 2.6, _floor(lv.hero.position.z + d.ahead), lv.hero.position.z + d.ahead)
 	var h := lv.hero
 	h.crouching = false
 	h.stop_action()

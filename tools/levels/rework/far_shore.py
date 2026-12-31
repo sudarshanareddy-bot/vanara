@@ -20,10 +20,10 @@ d["land"] = {"middle": [0, 62], "half": [66, 152]}
 d["land_look"] = {"water": "sea", "side": "-z", "back": 200, "sand": 1.0, "sand_col": [0.70, 0.46, 0.34]}
 d["country"] = {"hills": 0.5, "places": [{"name": "Lanka", "kind": "city", "at": [90, 470], "r": 120, "h": 96, "note": "Ravana's city on the three-peaked hill", "builds": kit.GOLD_CITY, "map": [0.1, -0.5]}]}
 CLIFF = [157, 161, 15.0]
-L.extra("lanka_beach", "land_x", bridge=[-84, 83.6, 5.2, 0.74], cliff=CLIFF, heads=[-50, 50],
+L.extra("lanka_beach", "land_x", bridge=[-84, 83.6, 5.2, 0.3], cliff=CLIFF, heads=[-50, 50],
         line=[[82, -5.5], [98, -5.0], [104, -1.2], [108, 0.0], [122, 1.3], [140, 2.4], [157, 3.0], [230, 3.0]],
         stairs={"x": 0, "half": 3.4, "from": 143, "to": 168}, sand={"x": -31, "half": 6, "from": 136, "to": 171}, crack={"x": 32, "half": 2.4, "ledge": 8.6})
-L.extra("long_road", "old_road", **{"x": 0, "from": -84, "to": 84, "half": 5.0, "top": 0.75, "ready": 99, "alone": True, "when": ["never"]})
+L.extra("long_road", "old_road", **{"x": 0, "from": -84, "to": 84, "half": 5.0, "top": 0.75, "ready": 99, "alone": True, "when": ["done:landing"]})
 
 
 def scene(name, id, title, goal, at, area, i=SAND, **k):
@@ -112,6 +112,10 @@ L.extra("find", "offering", (43, 126), what="jar", tip="Look", near=2.4, says="R
 L.extra("find", "ledge", (32, 164.6), what="nest", tip="Look", near=2.2, says="A sea eagle's nest. Nobody has ever climbed up here.", tells="She looks at you, and stays where she is", gives={"petals": 1})
 L.side("fight", "sheds", "The Boat Sheds", (-39, 114), "Drive them away from the boats", r=8, offer=(-22, 121), asks="Rakshasas are setting fire to the fishing boats, so that nobody can use them. The boats belong to people who live here.", reward="all your health back", heals=1.0, when=["done:toy", "!done:watch"],
        intro="They would rather burn everything than leave it to you.", guards=[{"kind": "captain", "at": [-40, 115]}, {"kind": "stalker", "at": [-36, 111]}, {"kind": "warrior", "at": [-42, 118]}, {"kind": "scout", "at": [-35, 118]}])
+
+# ------------------------------------------------ one steady camera; only the walk looks along the bridge, for Rama ahead and the first sight of Lanka
+L.view("behind", (0, -6), (12, 79), yaw=0, shows=15, tilt=13, high=2.6, when=["!done:ride"], climb=True)
+L.no_life = [[0, 10, 98]]
 
 # ------------------------------------------------ what stands about
 d["props"] = [["boat", -44, 110, 20, 1.0], ["boat", -40, 108, 50, 1.0], ["wreck", 22, 112, 110, 1.0], ["jar", 44.5, 127, 0, 1.0], ["campfire", 6, 194, 0, 1.0], ["campfire", -8, 192, 0, 1.0], ["sack", 9, 199, 20, 1.0], ["drum", -11, 198, 0, 1.0]]

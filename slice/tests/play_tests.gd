@@ -230,7 +230,7 @@ func _goal() -> Vector3:
 					if m.id in x.d.get("opens", []) and x.has_method("sign_at"):
 						var near_nala: bool = x.id == "stones_x"
 						var p: Vector3 = x.sign_at()
-						return p + Vector3(0.9, 0, 0.5) if near_nala else p
+						return p + Vector3(1.1, 0, -0.4) if near_nala else p
 				if m is SliceFight: # he sees them stand there
 					var some: Array = m.foes()
 					if not some.is_empty():
