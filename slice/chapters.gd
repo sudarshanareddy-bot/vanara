@@ -16,7 +16,7 @@ const ALL := [
 		"tale": "Ravana carries Sita away through the sky. The next morning the sacred grove of Kishkindha is on fire, and nobody knows who would want that.",
 		"sure": "Valmiki names Kishkindha. Tradition finds it at Hampi, and shows the forbidden hill there too, Matanga hill.",
 		"lore": [
-			["Valmiki's Ramayana", "Kishkindha Kanda 6", "Sugriva and four companions sit on a hill here when Ravana flies over them with Sita. They hear her call out for Rama."],
+			["Valmiki's Ramayana", "Kishkindha Kanda 6", "Sugriva and four companions sit on a hill here when Ravana flies over them with Sita. They hear her cry out, and cannot help her."],
 			["Valmiki's Ramayana", "Kishkindha Kanda 11", "Vali flings a dead demon a whole league, and its blood falls on Matanga's hermitage. Since the sage's curse he may not set foot on that hill, so his brother Sugriva is safe there."],
 			["Side story", "An invention of this game", "Hunters come over the border and set fire to the sacred grove. In Valmiki's Ramayana there is no such fire."]],
 		"levels": [
