@@ -263,6 +263,10 @@ func _fair() -> void:
 	for m in lv.missions: # what the level has given him by now
 		if m.d.type == "gift":
 			lv.gifts.grant(m.d.gives, false)
+	for x in lv.extras: # the riddles on the way to him are solved: a pit still burning in his court would fight on his side
+		if not x.on and not x.d.opens.is_empty():
+			x.recall({"on": true})
+			x.on = true
 	for i in range(seeds[0], seeds[-1] + 1):
 		if i > seeds[0]:
 			await _wait(5.0)

@@ -348,12 +348,36 @@ func _go(p: Vector3, near := 1.2) -> void:
 			still = 0
 		else:
 			still += 1
+		if still in [18, 32, 46, 60] and "s_jump" in InputMap.get_actions(): # no way on foot: he leaps and climbs, as a player would
+			if await _over(p, [0.0, 0.5, -0.5, 0.0][[18, 32, 46, 60].find(still)]):
+				best = INF
+				still = 0
+				continue
 		if still > 60:
 			_carried += 1
 			_skip("set down at %s (was at %s, %s)" % [p, h.position, h.mover.state])
 			await _put(p)
 			break
 	_stop()
+
+
+## Straight at it with a double leap, up any wall that stands there: true if he stands nearer to it afterwards, or higher.
+func _over(p: Vector3, aside := 0.0) -> bool:
+	var from := h.position
+	var way := ((p - from) * Vector3(1, 0, 1)).rotated(Vector3.UP, aside)
+	var to := from + way
+	var leaps := 0
+	for i in 300:
+		_steer(to if aside != 0.0 and i < 60 else p)
+		if h.mover.grounded() and i > 12 and (h.position.distance_to(from) > 1.5 or leaps > 1):
+			break
+		if h.mover.grounded() and leaps == 0 or leaps == 1 and h.mover.vel.y < 1.5 and not h.mover.grounded() and h.mover.state != "wall":
+			leaps += 1
+			await _press("s_jump", 10)
+		await t._frames(2)
+	_stop()
+	await t._frames(10)
+	return _flat(p, h.position) < _flat(p, from) - 0.6 or h.position.y > from.y + 1.0 and h.position.y < p.y + 6.0 and _flat(p, h.position) < _flat(p, from) + 1.0
 
 
 func _put(p: Vector3) -> void:
@@ -482,7 +506,15 @@ func _do(m: SliceTask) -> void:
 					if y > best:
 						best = y
 						h.position = Vector3(p.x, y, p.z)
-				_skip("%s: set on top, at height %.1f" % [m.id, h.position.y])
+				var top := h.position
+				h.position = h.mover.pos
+				for i in 12: # with his own hands and feet first
+					if m.done or h.position.y > top.y - 1.0:
+						break
+					await _over(top, [0.0, 0.4, -0.4, 0.9, -0.9][i % 5])
+				if not m.done and h.position.y < top.y - 1.0:
+					_skip("%s: set on top, at height %.1f" % [m.id, top.y])
+					h.position = top
 				h.mover.place(h.position)
 				h.mover.pos = h.position
 			await t._frames(20)
