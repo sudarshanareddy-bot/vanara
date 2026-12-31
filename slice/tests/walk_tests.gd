@@ -1215,6 +1215,17 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 				to = q
 				if _flat(q, h.position) > 1.0:
 					break
+		if h.mover.perch and _flat(goal, h.position) > 2.0: # in a tree: he looks to the sign, and leaps when the screen names the button
+			_steer(goal)
+			await t._frames(8)
+			past += 0.3
+			if "Leap to the next tree" in lv.tip:
+				await _press("s_jump")
+				_steer(goal)
+				await t._frames(30)
+				past += 1.0
+				stood = 0.0
+				continue
 		stood = stood + step / 30.0 if h.position.distance_to(last) < 0.15 else 0.0
 		last = h.position
 		if stood > 2.0: # caught on something: he drops what he holds, steps aside and jumps, as anybody would

@@ -98,7 +98,7 @@ d = {
         {"type": "reach", "id": "road", "title": "The Hill of the Rain Cave", "goal": "Go up the hill to Rama", "area": [*S(0, 210), 4], "entry": S(0, 160), "after": "keeper", "main": True},
         staged("ch7_jewel", "jewel", "The Jewel", "Go to Rama", [*S(0, 215), 7], S(0, 223), YAW, after="road"),
         staged("ch7_home_late", "home", "Home, and Late", "Go to Sugriva", [*S(5, 215), 12], S(7, 217), 135, after="jewel"),
-        {"type": "marks", "id": "race", "title": "First Up the Hill", "goal": "Run through the crowns", "perched": True, "secs": 34, "begin": "Start the run", "late": "Too slow. Try again from the stone", "marks": [S(*q) for q in RUN], "area": [*S(8, 157), 4], "entry": S(8, 157),
+        {"type": "marks", "id": "race", "title": "First Up the Hill", "goal": "Run through the crowns", "perched": True, "secs": 34, "begin": "Start the run", "late": "Too slow. Try again from the stone", "marks": [S(*q) for q in RUN], "area": [*S(8, 157), 4], "entry": S(8, 154.5),
          "side": {"offer": S(8, 157), "asks": "Six crowns with a garland in each. Can you run through all of them before the time is up?", "reward": "Your wounds are washed, and one petal", "gives": {"petals": 1}, "heals": 1.0, "when": ["done:keeper"]}}],
     "folk": [
         folk(["done:one_bear", "!done:pushed"], -4.5, 141, "chapala", "Clap", "e8703c"), folk(["done:one_bear", "!done:pushed"], 5, 141.5, "runner", "Clap"), folk(["done:one_bear", "!done:pushed"], 6.2, 137, "runner", "Dance", "c0a070", 90), folk(["done:one_bear", "!done:pushed"], -6, 137.5, "runner", "Clap", "b8a0c8", 270),

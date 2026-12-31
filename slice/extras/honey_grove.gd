@@ -439,6 +439,8 @@ func catcher(p: Dictionary) -> Dictionary:
 func _hands(p: Dictionary, dt: float) -> void:
 	var h := lv.hero
 	var n := here()
+	if carried != "" and _meant(carried) == "bear" and n == p.from[-1]: # in the great tree his hands must be free for the great comb
+		_drop_it()
 	var lists := _steps(p)
 	if carried != "":
 		_hold = 0.0
