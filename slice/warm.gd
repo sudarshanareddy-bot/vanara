@@ -39,6 +39,9 @@ func _make() -> void:
 	_gods()
 	_things()
 	_skins()
+	_animals()
+	_rooms()
+	_later()
 	_hidden()
 	lv.audio.fetch()
 	if not lv.plan.boss.is_empty():
@@ -126,31 +129,164 @@ func _skins() -> void:
 
 
 ## What stands in the level already but shows itself only later (water that begins to run, signs,
-## marks, lids): one of each kind of look, as a speck.
+## marks, lids, animals far away, rain that has not begun, footprints, sparks): one of each kind of
+## look, as a speck. A look = every paint on it, how its mesh is put together, and whether it is one
+## mesh, many of one (MultiMesh), a body with bones, or particles.
 func _hidden() -> void:
 	var had := {}
-	for n: MeshInstance3D in lv.find_children("*", "MeshInstance3D", true, false):
-		if n.is_visible_in_tree() or n.mesh == null or n.mesh.get_surface_count() == 0 or n.skin or is_ancestor_of(n):
+	for n: GeometryInstance3D in lv.find_children("*", "GeometryInstance3D", true, false):
+		if n.is_visible_in_tree() or is_ancestor_of(n):
 			continue
-		var m := n.mesh
-		var paint: Material = n.material_override if n.material_override else n.get_active_material(0)
-		var key := [paint.shader if paint is ShaderMaterial else paint, m.surface_get_format(0) if m is ArrayMesh else 0, n.cast_shadow]
+		if n is GPUParticles3D or n is CPUParticles3D:
+			var pk := [n.get_class(), _sort(n.material_override), _sort(n.get("process_material")), n.get("draw_pass_1") if n is GPUParticles3D else n.get("mesh")]
+			if not had.has(pk):
+				had[pk] = true
+				var p := n.duplicate(0) as GeometryInstance3D
+				p.visible = true
+				p.transform = Transform3D()
+				p.set("emitting", true)
+				add_child(p)
+			continue
+		var many := n as MultiMeshInstance3D
+		var one := n as MeshInstance3D
+		var m: Mesh = many.multimesh.mesh if many and many.multimesh else one.mesh if one else null
+		if m == null or m.get_surface_count() == 0:
+			continue
+		var key := [n.cast_shadow, _sort(n.material_override), _sort(n.material_overlay)]
+		if many:
+			key.append([many.multimesh.use_colors, many.multimesh.use_custom_data, many.multimesh.transform_format])
+		elif one.skin:
+			key.append("bones")
+		for i in m.get_surface_count():
+			var own: Material = one.get_surface_override_material(i) if one else null
+			key.append(_sort(own if own else m.surface_get_material(i)))
+			key.append(m.surface_get_format(i) if m is ArrayMesh else 0)
 		if had.has(key):
 			continue
 		had[key] = true
-		var o := MeshInstance3D.new()
-		o.mesh = m
+		var o: GeometryInstance3D
+		var on: Node3D = self
+		if many:
+			var mm := MultiMesh.new()
+			mm.transform_format = many.multimesh.transform_format
+			mm.use_colors = many.multimesh.use_colors
+			mm.use_custom_data = many.multimesh.use_custom_data
+			mm.mesh = m
+			mm.instance_count = 1
+			var mi := MultiMeshInstance3D.new()
+			mi.multimesh = mm
+			o = mi
+		else:
+			var copy := MeshInstance3D.new()
+			copy.mesh = m
+			for i in one.get_surface_override_material_count():
+				copy.set_surface_override_material(i, one.get_surface_override_material(i))
+			if one.skin: # a body: the same bones, standing still
+				var from := one.get_node_or_null(one.skeleton) as Skeleton3D
+				var sk := Skeleton3D.new()
+				for b in (from.get_bone_count() if from else one.skin.get_bind_count()):
+					sk.add_bone(from.get_bone_name(b) if from else "b%d" % b)
+					if from:
+						sk.set_bone_parent(b, from.get_bone_parent(b))
+						sk.set_bone_rest(b, from.get_bone_rest(b))
+				sk.reset_bone_poses()
+				add_child(sk)
+				on = sk
+				copy.skin = one.skin
+			o = copy
 		o.material_override = n.material_override
-		for i in n.get_surface_override_material_count():
-			o.set_surface_override_material(i, n.get_surface_override_material(i))
 		o.material_overlay = n.material_overlay
 		o.cast_shadow = n.cast_shadow
-		if n.has_meta("dressed"):
-			o.set_meta("dressed", true)
+		o.set_meta("dressed", true) # it is a copy of what stands there, flat planes and all (poly_game.gd)
 		var big := m.get_aabb()
-		o.scale = Vector3.ONE / maxf(big.size.length(), 0.1)
-		add_child(o)
-		o.position = -big.get_center() * o.scale.x
+		var small := 1.0 / maxf(big.size.length(), 0.1)
+		on.add_child(o)
+		if on == self:
+			o.scale = Vector3.ONE * small
+			o.position = -big.get_center() * small
+		else:
+			on.scale = Vector3.ONE * small
+
+
+## Paints of one shader are one look, whatever their colours.
+static func _sort(p: Variant) -> Variant:
+	return p.shader if p is ShaderMaterial else p
+
+
+## Animals that come home when a camp is freed are made at that moment (level.gd life_returns):
+## one of every kind the level's file names, painted as wildlife.gd paints it.
+func _animals() -> void:
+	var said := JSON.stringify(lv.plan.d)
+	for k: String in SliceWildlife.KINDS:
+		if not said.contains("\"%s\"" % k):
+			continue
+		var file: String = SliceWildlife.KINDS[k].file
+		var a := SliceWildlife.new() # not set up: it only stands there, so that it is dressed as an animal is
+		a.kind = k
+		a.set_process(false)
+		add_child(a)
+		var model := (load(SliceWildlife.DIR + file + ".glb") as PackedScene).instantiate() as Node3D
+		a.add_child(model)
+		var big := 1.0
+		for m: MeshInstance3D in SliceActor._all(model, "MeshInstance3D"):
+			big = maxf(big, m.get_aabb().size.length())
+		a.scale = Vector3.ONE / big
+		if ResourceLoader.exists(SliceWildlife.DIR + file + ".body.json"):
+			var body: MeshInstance3D = SliceActor._all(model, "MeshInstance3D")[0]
+			body.material_override = SliceWildlife.puppet(body, file)
+		elif k == "elephant":
+			for m: MeshInstance3D in SliceActor._all(model, "MeshInstance3D"):
+				m.material_override = (m.mesh.surface_get_material(0) as BaseMaterial3D).duplicate()
+		else:
+			SliceWildlife.paint(model, file)
+
+
+## The rooms in which scenes are played (theatre/scene.gd "set") are built when the scene begins:
+## each of them once here, whole, so that all it is made of is known.
+func _rooms() -> void:
+	var sets := {}
+	_sets(lv.plan.d, sets)
+	for what: String in sets:
+		var room := SliceScene.make_room(self, lv, what)
+		var far := 1.0
+		for g: GeometryInstance3D in room.find_children("*", "GeometryInstance3D", true, false):
+			far = maxf(far, (g.global_position - global_position).length() / 0.004)
+		room.scale = Vector3.ONE / far
+
+
+## What a scene, an event or a part of the level makes only when its moment comes.
+## A part of the level (slice/extras) that makes something late shows it in its own `show_early(on)`.
+func _later() -> void:
+	var said := JSON.stringify(lv.plan.d)
+	if said.contains("\"hills\""):
+		var fire := SliceScene.hill_fire(40.0)
+		fire.scale = Vector3.ONE * 0.1
+		add_child(fire)
+	if said.contains("\"petals\""):
+		var stage := SliceScene.new()
+		stage._rain_of_flowers()
+		var petals: Node3D = stage._petals
+		stage.remove_child(petals)
+		petals.scale = Vector3.ONE * 0.05
+		add_child(petals)
+		stage.free()
+	if said.contains("\"bound\""): # the serpent arrows round a fallen man (events.gd)
+		add_child(SliceSerpent.bonds())
+	add_child(lv.story._petals()) # the motes over a bundle that is laid out later
+	for x in lv.extras:
+		if x.has_method("show_early"):
+			x.show_early(self)
+
+
+func _sets(q: Variant, sets: Dictionary) -> void:
+	if q is Array:
+		for x in q:
+			_sets(x, sets)
+	elif q is Dictionary:
+		if q.get("set", "") is String and q.get("set", "") != "" and q.has("cast"):
+			sets[q.set] = true
+		for v: Variant in q.values():
+			_sets(v, sets)
 
 
 func _show(mesh: Mesh, mat: Material) -> void:
@@ -202,6 +338,11 @@ func _people() -> void:
 		for side in [["R", look.right], ["L", look.left]]:
 			if side[1] != "":
 				a.meshes.append(PolyDemon.give(a.skel, side[1], side[0]))
+				var lit_ := PolyDemon.give(a.skel, side[1], side[0]) as MeshInstance3D # and as it flashes before a blow
+				if lit_:
+					var white := ShaderMaterial.new()
+					white.shader = preload("res://slice/flash.gdshader")
+					lit_.material_overlay = white
 		_kept[id] = a.meshes.map(func(m: MeshInstance3D) -> Mesh: return m.mesh)
 		if look.has("route"): # his skin, as a ground to climb on
 			SliceHide.of(a.skel)
@@ -355,6 +496,15 @@ func _things() -> void:
 				var m := ShaderMaterial.new()
 				m.shader = SliceArena._made(code)
 				_show(mesh, m)
+	if JSON.stringify(book).contains("\"ride"): # he comes on his chariot (boss/arts.gd)
+		var teams := {}
+		for m: Variant in book.get("moves", {}).values():
+			if m is Dictionary and m.has("team"):
+				teams[m.team] = true
+		for team: String in teams.keys() if not teams.is_empty() else ["ravana"]:
+			var car := SliceChariot.new(team)
+			car.scale = Vector3.ONE * 0.1
+			add_child(car)
 	var thrown := {}
 	for m: Dictionary in book.get("moves", {}).values():
 		if m.get("what", "stone") != "arrow":

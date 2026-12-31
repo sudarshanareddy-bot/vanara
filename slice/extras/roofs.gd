@@ -367,13 +367,23 @@ func _tick_windows(dt: float) -> void:
 			l[0].rotation.y = l[1] * w.k * 1.9
 
 
-func _shoot(from: Vector3, to: Vector3) -> void:
+## The burning arrow from a window; one is shown while the level loads (warm.gd).
+func _arrow() -> Node3D:
 	var n := Node3D.new()
-	add_child(n)
 	SliceTask._rod(Vector3(0, 0, -0.5), Vector3(0, 0, 0.4), 0.018, SliceArsenal._mat(Color(0.35, 0.2, 0.1), 0.8), n)
 	var tip := SliceArsenal._lathe(n, [[0.0, 0.0], [0.05, 0.02], [0.0, 0.2]], SlicePalace._flame(), 6)
 	tip.rotation.x = PI / 2
 	tip.position.z = 0.4
+	return n
+
+
+func show_early(on: Node3D) -> void:
+	on.add_child(_arrow())
+
+
+func _shoot(from: Vector3, to: Vector3) -> void:
+	var n := _arrow()
+	add_child(n)
 	n.look_at_from_position(from, from - (to - from), Vector3.UP)
 	_arrows.append({"node": n, "way": (to - from).normalized(), "t": 0.0})
 	lv.audio.play_at("swing2", from, -2.0, 1.6)

@@ -11,6 +11,7 @@ var _kinds := {}
 var _looks := {}
 var _alike := {} ## who stands there under another's look: {name: look}
 var _bodies := {} ## who comes in his own body: {name: [look, tint]}
+var _holds := {} ## what somebody holds in a scene: {what: true}, "bow!" the bow
 var _drawn := 0
 
 
@@ -49,6 +50,10 @@ func _gather(q: Variant) -> void:
 						var who: String = v[id].get("who", "rama_king" if id == "rama" and v[id].get("crown", false) else id)
 						if not SliceCharacters.of(who).is_empty():
 							_bodies[who] = [v[id].get("look", id), v[id].get("tint", "ffffff")]
+					if v[id] is Dictionary and v[id].has("holds"):
+						_holds[String(v[id].holds)] = true
+					if v[id] is Dictionary and v[id].get("bow", false):
+						_holds["bow!"] = true
 					if not v[id].has("look") and id != "angada":
 						_looks[id] = v[id].get("tint", "ffffff")
 			_gather(v)
@@ -91,6 +96,10 @@ func _make() -> void:
 		elif look.begins_with("prop:"):
 			n = SliceProps.make(look.get_slice(":", 1))
 			add_child(n)
+			add_child(SliceProps.make(look.get_slice(":", 1), true)) # and as it glows in a scene
+		elif look.begins_with("thing:"):
+			n = SliceStageThings.make(look.get_slice(":", 1), lv)
+			add_child(n)
 		elif SliceVanara.LOOKS.has(look):
 			var v := SliceVanara.new()
 			add_child(v)
@@ -111,6 +120,19 @@ func _make() -> void:
 		v.set_meta("who", who)
 		add_child(v)
 		v.setup(_bodies[who][0], Color(_bodies[who][1]))
+	for c in get_children(): # a thing in a hand is another look than the same thing lying about
+		if c is SliceVanara and c.skel and not _holds.is_empty():
+			for what: String in _holds:
+				if what == "bow!":
+					SliceRakshasa.give(c.skel, "bow", "L", 1.0)
+				else:
+					SliceRakshasa.hold(c.skel, PolyArms.make(what), "R", 1.0)
+			break
+	if JSON.stringify(lv.plan.d).contains("\"bound\""): # somebody lies in the serpent arrows (events.gd)
+		for c in get_children():
+			if c is SliceVanara and c.skel:
+				SliceSerpent.bind(c)
+				break
 	scale = Vector3.ONE * TINY
 
 

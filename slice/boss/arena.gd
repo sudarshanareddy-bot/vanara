@@ -229,6 +229,16 @@ func warm(on: Node3D) -> void:
 		mat.set_shader_parameter("smoke", _smoke())
 		m.material_override = mat
 		on.add_child(m)
+		var sheet := MeshInstance3D.new() # the sheets in play are meshes of our own: places and picture only, no list of corners
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for p: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1)]:
+			st.set_uv(p)
+			st.add_vertex(Vector3(p.x, p.y, 0.0))
+		sheet.mesh = st.commit()
+		sheet.material_override = mat
+		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		on.add_child(sheet)
 
 
 static func _smoke() -> Texture2D:

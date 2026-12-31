@@ -54,6 +54,12 @@ A thing in somebody's hand is painted differently from the same thing on the gro
 Found 31 Dec: the cracked stone that creeps over Angada's legs on the hill (2.5 to 3.2 s on Reddy's PC: its shader looks at 27 cells
 for every point, which the driver takes seconds to prepare), the water of the altar (1.2 s), the torch runner's torch.
 Coats laid over a body (`material_overlay`) are prepared in `_skins()`.
+Since 31 Dec `warm.gd` prepares by itself: everything hidden in the level, whatever it is (`_hidden()`: meshes, MultiMesh such as rain and
+footprints, bodies with bones, particles), one animal of each kind the file names (`_animals()`), every room of a scene (`_rooms()`),
+hill fires, flower rain, serpent bonds, a boss's chariot (`_later()`, `_things()`). `rehearsal.gd` adds the things of scenes (`thing:`),
+what somebody holds, who lies bound. A part of the level in `slice/extras` that makes something only when its moment comes gives it
+in `show_early(on)` (roofs, sun_bastions, water_rows). The word `paths` beside `looks` prints where a fresh thing hangs.
+All 13 levels of First Feel 5 list none. Open: one in The Serpent Towers (30.9 s, a mesh hero.gd makes). Not proved on the PC yet.
 
 `parts cheaper [pictures]` after the heavy test tries cheaper ways to draw the same picture.
 

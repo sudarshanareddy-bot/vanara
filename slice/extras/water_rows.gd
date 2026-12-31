@@ -293,6 +293,11 @@ func _trees() -> void:
 		r.trees.append({"tree": q, "node": f, "low": g, "s": d.trough - 1.5 - q.at.x, "t": 1.0 if r.out else 0.0})
 
 
+## The smoke over a burning tree is made when the tree is lit: shown once while the level loads (warm.gd).
+func show_early(on: Node3D) -> void:
+	on.add_child(_smoke(1.0))
+
+
 func _smoke(tall: float) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	var quad := QuadMesh.new()

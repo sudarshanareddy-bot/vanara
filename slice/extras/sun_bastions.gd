@@ -270,25 +270,7 @@ func now() -> Dictionary:
 
 func _beam(from: Vector3, to: Vector3, wide: float, strong := 0.30) -> void:
 	if _used >= _beams.size():
-		var m := MeshInstance3D.new()
-		var c := CylinderMesh.new()
-		c.top_radius = 1.0
-		c.bottom_radius = 0.75
-		c.height = 1.0
-		c.cap_top = false
-		c.cap_bottom = false
-		c.radial_segments = 16
-		m.mesh = c
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.disable_fog = true
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mat.proximity_fade_enabled = true
-		m.material_override = mat
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		m.set_meta("hangs", true)
+		var m := _new_beam()
 		add_child(m)
 		_beams.append(m)
 	var b := _beams[_used]
@@ -299,6 +281,37 @@ func _beam(from: Vector3, to: Vector3, wide: float, strong := 0.30) -> void:
 	var y := way.normalized()
 	var x := y.cross(Vector3.UP if absf(y.y) < 0.95 else Vector3.RIGHT).normalized()
 	b.global_transform = Transform3D(Basis(x * wide, y * way.length(), x.cross(y) * wide), (from + to) * 0.5)
+
+
+## The first beam is made when the first mirror turns: one is shown while the level loads (warm.gd).
+func show_early(on: Node3D) -> void:
+	var m := _new_beam()
+	m.scale = Vector3.ONE * 0.1
+	on.add_child(m)
+
+
+func _new_beam() -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 1.0
+	c.bottom_radius = 0.75
+	c.height = 1.0
+	c.cap_top = false
+	c.cap_bottom = false
+	c.radial_segments = 16
+	m.mesh = c
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.disable_fog = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.proximity_fade_enabled = true
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.set_meta("hangs", true)
+	return m
+
 
 
 ## Which bastion has light in its eyes just now?
