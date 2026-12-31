@@ -415,6 +415,8 @@ Say these every frame while they hold; they go away by themselves two frames lat
 
 **Does a line tick at the right moment?** Add `howlog` to any robot run (`EXTRA="--blocky old-world howlog" tools/check.sh walk:<level id>`): the log then has a `HOW <step>` line with the second each line ticked. `python3 tools/how_odd.py <logs>` names the odd ones; `howfrom=<step>` starts later.
 
+**Can a player get to the end, and has he the power he needs?** `tools/check.sh honest:<level id>` (slice/tests/honest_tests.gd): the walk robot without its help, own health, real fights, nobody set down; it names every step it could not do (UNPROVEN) and goes on. Its hands for puzzles: slice/tests/robots/<level id>.gd, `STEPS` and `solve(robot, step)`. `tools/check.sh gifts:<level id>`: does the level itself give the god's power each step needs, also after a save is read? A robot must never grant itself a power.
+
 **Can a player really do it?** The walk robot prints `NOT PLAYED` where it only calls a step solved. Each of those needs a robot that presses the real buttons until the step ends by itself: `part=own file=real_tests level=<id>` (`slice/tests/real_tests.gd`). In an extra, `other("x")` finds by KIND (`do`), never by `id`.
 
 ## Nothing floats, nothing sinks in (Reddy, 30 December: "pay attention to detail, everywhere in the game")

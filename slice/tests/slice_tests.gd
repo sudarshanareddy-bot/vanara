@@ -396,6 +396,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=gifts" in only: # with level=<id>: has he the power each step needs, also after a save is read?
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/gifts_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=honest" in only: # with level=<id>: the same robot without any help, does a player get to the end?
 		await main._begin()
 		await _frames(5)
