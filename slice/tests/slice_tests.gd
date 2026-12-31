@@ -434,6 +434,7 @@ func _ready() -> void:
 	_check(lv.stage == "won" and lv.world.ring_r == 0.0, "boss dies, the ring opens and the slice is won")
 	Engine.time_scale = 1.0
 	# hero death and respawn
+	lv.stage = "roam" # once the level is won nothing harms him
 	h.max_hp = 100
 	h.hp = 1
 	h.invuln = 0

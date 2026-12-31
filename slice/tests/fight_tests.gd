@@ -107,6 +107,7 @@ func _parry_kinds() -> void:
 	await _meet_all(d)
 	t._check(d.state == "opened" and h.parry.count == 2, "a warrior strikes twice, and opens after the second parry (%s, %d)" % [d.state, h.parry.count])
 	SliceDemon.doubles = 0.0
+	lv.set_meta("tier", 0.0) # a scout stays a scout: the test level is in no chapter any more, and a level of one's own mixes stalkers in
 	for kind in ["scout", "bruiser"]:
 		await _stand()
 		h.parry = SliceParry.new(h)
