@@ -294,6 +294,7 @@
  "views": [
   {
    "look": "behind",
+   "climb": true,
    "at": [
     0,
     68
@@ -339,11 +340,11 @@
     {
      "id": "r2",
      "at": [
-      -13,
+      -12,
       69
      ],
      "half": [
-      6,
+      7,
       5
      ],
      "top": 10.0
@@ -358,7 +359,7 @@
       5,
       5
      ],
-     "top": 11.5
+     "top": 10.8
     },
     {
      "id": "r4",
@@ -3145,5 +3146,8 @@
   "after": "stays"
  },
  "format": 1,
- "story": "rw_waiting_fires_2"
+ "story": "rw_waiting_fires_2",
+ "passage": {
+  "walk": false
+ }
 }

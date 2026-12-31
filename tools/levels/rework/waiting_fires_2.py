@@ -121,7 +121,7 @@ she_stays = scene("stays", "She Stays", "Stay with her", [0, 0], {"sita": {"look
                   stays, "ashoka_grove:morning", after="ring", r=14)
 
 # ------------------------------------------------------------------ the land: a few roofs, the wall, the garden
-roofs = [{"id": "r1", "at": [2, 82], "half": [7, 6], "top": 12.0}, {"id": "r2", "at": [-13, 69], "half": [6, 5], "top": 10.0}, {"id": "r3", "at": [1, 56], "half": [5, 5], "top": 11.5}, {"id": "r4", "at": [-7, 42], "half": [7, 6], "top": 8.0}]
+roofs = [{"id": "r1", "at": [2, 82], "half": [7, 6], "top": 12.0}, {"id": "r2", "at": [-12, 69], "half": [7, 5], "top": 10.0}, {"id": "r3", "at": [1, 56], "half": [5, 5], "top": 10.8}, {"id": "r4", "at": [-7, 42], "half": [7, 6], "top": 8.0}]
 B = []
 for i, (x, z, f) in enumerate([(-30, 84, 3), (-31, 68, 2), (-32, 52, 3), (18, 70, 2), (20, 54, 2), (24, 86, 3), (-14, 86, 2), (34, 66, 3), (36, 50, 2), (-46, 60, 3), (-46, 78, 2), (8, 44, 1), (48, 60, 3), (-46, 44, 2), (44, 80, 3)]):
     B.append(["town_house", x, z, round((i * 7 % 4) * math.pi / 2, 3), 1.0, {"stone": "lanka", "wide": 9.0, "deep": 8.4, "floors": f, "seed": i % 6 + 1}])
@@ -129,10 +129,10 @@ d = {
     "id": "rw_waiting_fires_2", "name": "The Waiting Fires", "kicker": "CHAPTER SEVEN", "chapter": 7, "number": 0,
     "intro": "In Lanka, on the same night, Hanuman has searched the whole city, one roof after another.",
     "source": "Valmiki's Ramayana, Sundara Kanda 15 to 38", "goal": "Find Sita", "seed": 72, "realm": "garden",
-    "land": {"middle": [0, 26], "half": [66, 88]}, "land_look": {"paved": 1.0, "slab": [0.80, 0.74, 0.66]}, "start": [2, 84], "sky": {"time": "late_night", "weather": "clear"},
+    "land": {"middle": [0, 26], "half": [66, 88]}, "land_look": {"paved": 1.0, "slab": [0.80, 0.74, 0.66]}, "start": [2, 84], "passage": {"walk": False}, "sky": {"time": "late_night", "weather": "clear"},
     "player": {"who": "hanuman", "size": 0.5, "fights": False}, "town": True,
     "trail": [[0, -33, 0, -8, 1.3], [0, 8, 0, 20, 1.2], [8, 0, 10, 1, 1.0], [0, 36, 0, 95, 2.0]], "country": {"hills": 0.1, "places": []}, "scatter_hills": False, "buildings": B, "camps": [], "mix": False, "powers": [],
-    "views": [{"look": "behind", "at": [0, 68], "half": [54, 32], "yaw": 180, "tilt": 20, "high": 1.6, "shows": 13, "line": False, "cut": False, "follow": True}],
+    "views": [{"look": "behind", "climb": True, "at": [0, 68], "half": [54, 32], "yaw": 180, "tilt": 20, "high": 1.6, "shows": 13, "line": False, "cut": False, "follow": True}],
     "extras": [{"do": "ashoka_grove", "id": "grove", "at": [0, 0]},
                {"do": "roofs", "id": "roofs", "roofs": roofs, "flat": [[-54, 36, 54, 96]], "zone": [-54, 35.5, 54, 98, 6.0], "wakes": [[[], [2, 84, 12.0]]], "ways": {"wall": ["r2", "r3", "r4"]},
                 "lights": [[-7, 11, 64, 12], [-8, 13, 80, 12], [-9, 9, 47, 12], [7, 13, 56, 12], [-22, 6, 60, 14], [12, 6, 62, 14]]},
