@@ -93,7 +93,8 @@ func build() -> void:
 		var at := SliceSide.place(self)
 		_waystone.position = at
 		_waystone.rotation.y = PI * 1.25 # its cloth hangs towards the usual camera
-		lv.world.add_box(Vector2(at.x, at.z), Vector2(0.3, 0.3), 0.0, at.y - 0.3, at.y + 1.3)
+		_waystone.scale = Vector3.ONE * 1.5 # as tall as he is, so that it is seen over the grass
+		lv.world.add_box(Vector2(at.x, at.z), Vector2(0.45, 0.45), 0.0, at.y - 0.3, at.y + 2.0)
 
 
 func _marked() -> bool:

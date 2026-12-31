@@ -278,6 +278,12 @@ In the file: `"grown": {"vayu": 2}`; in code `lv.gifts.grown("vayu")` tells the 
 
 Things that move, two or three kinds for each power, met alone, then together, then in the main puzzle: /mnt/project-files/rework/movable-things.md (Reddy, 30 December).
 
+### Side goals (Reddy, 30 December: "more combat, crafting and fun stuff mixed into the levels, sub objectives")
+Any step of `tasks` that is not `main` becomes a side goal with `"side": {"offer": [x, z], "asks": one sentence, "reward": the words for what it gives, "gives": {"petals": 1}, "bag": {"balm": 2}, "heals": 1.0, "near": 9, "when": [], "mark": true}` (`slice/side.gd`). A waystone with a violet cloth stands at `offer`; when he comes to it the goal appears, small, under the main goal and stays there; it may be left undone; done, it gives what `gives` (for good, as `find`), `bag` (into the satchel) and `heals` (share of health) say. `"when"` inside `side` (facts, `["done:altar"]`) says from when it is offered. In a recipe: `L.side("fight", "thieves", "The Bell Thieves", (x, z), "Drive off the bell thieves", offer=(x, z), asks=..., reward=..., heals=1.0, guards=[...])` (rework/base.py). Robot: `tools/one_test.sh side test_side`.
+- Per level one fight, one thing made and used on the spot (`remedy`), one puzzle or test of skill (`marks` with `secs`). The plans for seven levels: /mnt/project-files/rework/side-goals.md.
+- Reddy, 30 December: fights, tree hopping and small side missions lie to the RIGHT of the screen (the road goes on to the upper right, they lie to its lower right, towards -x), on open ground, and never need a camera twist. Anything with walls stands on the upper left and opens to the lower right.
+- A side goal never opens a gate and lies outside every puzzle's ground. A side fight has no more foes at once than the level's largest fight; nothing is looted.
+
 ### Things worth finding off the road (extra `find`)
 `{"do": "find", "id": "swing", "at": [x, z], "what": "swing" | "mace" | a prop, "tip": "Touch the swing", "says": his words, "tells": a quiet line, "smoke": true, "up": metres over the plain, "gives": {"petals": 1}}`. No arrow points to it: put something odd where he sees it from a treetop. What it gives stays with him for good (petals, dive, mend ...: `value()` in slice/devotion/devotion.gd). One or two a level, each says something about him or his people.
 

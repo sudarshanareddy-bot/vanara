@@ -7,8 +7,9 @@ extends RefCounted
 ##            "asks": one plain sentence when it is offered, "reward": the words for what it gives,
 ##            "gives": what stays with him for good, as extra `find` has it ({"petals": 1}, {"leap": 0.05} ...),
 ##            "bag": things put into his satchel ({"balm": 2}), "heals": share of his health given back (0 to 1),
-##            "mark": false when somebody or something at the place already shows it}
-## The step's "opens" (facts) say from when it is offered at all. Shown by objectives.gd and hud.gd.
+##            "mark": false when somebody or something at the place already shows it,
+##            "when": facts from which it is offered at all (["done:altar"])}
+## Shown by objectives.gd and hud.gd.
 
 const CLOTH := Color("a070e8")
 

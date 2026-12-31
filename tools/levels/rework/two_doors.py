@@ -152,6 +152,18 @@ L.extra("twin_grows", "grows", steps=[
     {"when": ["extra:bw1"], "until": ["extra:cart"], "near": list(B) + [19], "says": ["The cart is too heavy for one. It has two handles.", "Take one handle and send the twin to the other. Pushed to its end, the cart is the step up to the ledge."]},
     {"when": ["extra:bw1", "extra:cart"], "until": ["done:changing"], "near": list(B) + [19], "says": ["The wheel on the ledge opens the shrine below. The wheel inside that shrine opens the one on the ledge.", "Leave the twin before the bars of the lower shrine. Climb over the cart, turn the wheel on the ledge and change places. Go in, turn the wheel inside, and change places again."]},
     {"until": ["done:moment"], "near": list(C) + [19], "says": ["Two gongs that belong together must sound in the same moment. When you strike, the twin strikes too.", "Send the twin to stand before one gong. Go to the other gong of the pair and strike it."]}])
+# ------------------------------------------------ side goals (slice/side.gd): all on the right of the road as the screen shows it (-x), on open ground, outside every court
+L.side("remedy", "pilgrims", "The Beaten Pilgrims", (-14, 22), "Make a salve for the pilgrims", r=5, offer=(-8, 20), when=["done:watch"],
+       asks="Two pilgrims lie hurt beside the road. The twin gods are healers.", reward="one more neem salve, and you can make it anywhere now", bag={"salve": 1},
+       hurt=[[-16.5, 23.5, 60], [-13, 25.5, 150]], plants=[["k_neem", -23, 26, 7.5], ["k_banana", -20, 28, 2.6], ["k_banana2", -18.5, 29.5, 2.4]], healer="runner", name="Pilgrim",
+       says="They beat us when they shut the door. Neem grows over there, and banana leaves beside it. I can't leave these two.", learns="Neem cools a wound and keeps it clean.", thanks="They'll walk home tonight. Thank you, prince.")
+L.side("marks", "dawn_lamps", "The Lamps Before Dawn", (-12, 32.5), "Light all five lamps before the first goes out", r=3, offer=(-9.5, 30), when=["said:closed"],
+       asks="Five small lamps stand along the foot of the ridge. The twins ride out before the dawn.", reward="one petal of health, for good", gives={"petals": 1},
+       what="diya", secs=9.0, begin="Light the first lamp", late="The first lamp went out. Try again from the stone", marks=[[-16, 31], [-22, 33.5], [-29, 31], [-31, 38], [-24, 38.5]])
+L.side("fight", "thieves", "The Bell Thieves", (-24, 49), "Drive off the bell thieves", r=7, offer=(-5.2, 45), when=["done:altar"],
+       asks="Somebody is hammering at bronze among the rocks.", reward="all your health back", heals=1.0, intro="Send the twin behind them. They turn to whoever is nearer.",
+       guards=[{"kind": "warrior", "at": [-25, 50.5]}, {"kind": "scout", "at": [-22.5, 51]}, {"kind": "scout", "at": [-26, 47.5]}])
+L.d["buildings"] += [["lamp_tower", -27, 52, 0.8, 0.9]]
 L.card("chyavana", "The Old Man Made Young", "Later tradition", "Rigveda 1.116 and Mahabharata, Vana Parva", "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same.", "kishkindha", [0.5, 0.5, 0.6], when=["done:waiting"])
 L.d["buildings"] += [["lamp_tower", -9, 14, 0, 1.0], ["lamp_tower", 9, 14, 0, 1.0], ["lion_seated", -5.5, 32, 3.14, 1.0], ["lion_seated", 5.5, 32, 3.14, 1.0], ["pillar_yali", -7, 100, 0, 1.0], ["pillar_yali", 7, 100, 0, 1.0], ["mandapa", -19, 14, 1.57, 0.9]]
 L.ending("The Door Made for Two", "It opens as lightly as a leaf, when two people push.")

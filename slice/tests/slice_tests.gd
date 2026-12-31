@@ -169,7 +169,10 @@ func _ready() -> void:
 		return
 	if "part=side" in only:
 		await main._begin()
-		await SideTests.run(self, lv)
+		if lv.plan.d.id == "test_side":
+			await SideTests.run(self, lv)
+		else:
+			await SideTests.run_level(self, lv)
 		_done()
 		return
 	if "part=thrown" in only:

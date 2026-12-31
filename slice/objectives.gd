@@ -155,7 +155,7 @@ func _also() -> Dictionary:
 ## A side goal is offered when he comes to its place (slice/side.gd).
 func _offers() -> void:
 	for m in lv.missions:
-		if m.d.side.is_empty() or m.offered or m.waits() or not lv.story.holds(m.d.get("opens", [])):
+		if m.d.side.is_empty() or m.offered or m.waits() or not lv.story.holds(m.d.side.get("when", [])):
 			continue
 		if m.entered or m.done or SliceSide.place(m).distance_to(lv.hero.position) < float(m.d.side.get("near", 9.0)):
 			SliceSide.offer(m)
