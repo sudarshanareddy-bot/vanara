@@ -3096,25 +3096,6 @@
    "line": false,
    "follow": true,
    "cut": false
-  },
-  {
-   "look": "behind",
-   "at": [
-    65,
-    56
-   ],
-   "half": [
-    9,
-    8
-   ],
-   "yaw": 45,
-   "shows": 24,
-   "tilt": -5,
-   "high": 1.6,
-   "line": false,
-   "follow": true,
-   "cut": false,
-   "lies": 90
   }
  ],
  "limits": [

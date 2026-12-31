@@ -48,6 +48,16 @@ func _ready() -> void:
 		await main._begin()
 		load("res://slice/tests/trunk_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=hidden" in only:
+		await main._begin()
+		await _frames(5)
+		load("res://slice/tests/hidden_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=lie" in only:
+		await main._begin()
+		await _frames(5)
+		load("res://slice/tests/lie_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=sight" in only:
 		await main._begin()
 		load("res://slice/tests/sight_tests.gd").new().run(self, lv)

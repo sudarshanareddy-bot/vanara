@@ -313,66 +313,10 @@
  },
  "views": [
   {
+   "climb": true,
    "look": "behind",
-   "at": [
-    9,
-    4
-   ],
-   "half": [
-    10,
-    9
-   ],
-   "yaw": 45,
-   "shows": 22,
-   "tilt": 20,
-   "high": 2.8,
-   "secs": 1.6,
-   "lies": 35
-  },
-  {
-   "look": "behind",
-   "at": [
-    20,
-    66
-   ],
-   "half": [
-    9,
-    9
-   ],
-   "yaw": 45,
-   "shows": 27,
-   "tilt": 22,
-   "high": 2.8,
-   "secs": 1.6,
-   "lies": 90
-  },
-  {
-   "look": "behind",
-   "at": [
-    19,
-    101
-   ],
-   "half": [
-    9,
-    11
-   ],
-   "yaw": 45,
-   "shows": 27,
-   "tilt": 22,
-   "high": 2.8,
-   "secs": 1.6,
-   "lies": 90
-  },
-  {
-   "look": "behind",
-   "at": [
-    17,
-    157
-   ],
-   "half": [
-    10,
-    15
-   ],
+   "at": [14, 82],
+   "half": [110, 40],
    "yaw": 45,
    "shows": 27,
    "tilt": 22,

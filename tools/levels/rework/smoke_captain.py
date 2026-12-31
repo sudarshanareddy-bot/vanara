@@ -71,7 +71,7 @@ d = {
             {"when": ["done:first_pit", "!done:two_pits"], "at": [0, 184], "r": 26, "stuck": 60, "lines": C("I saw you put that one out. And now it's burning again.")},
             {"when": ["done:archers", "!done:third_pit"], "at": [-10, 264], "r": 16, "stuck": 60, "lines": C("The chain goes up to the mill, do you see?")}]},
     ],
-    "views": [{"at": [0, 229], "half": [15, 25], "yaw": 20, "look": "behind", "shows": 20}],  # the whole temple road and its fight: long enough that the picture rests between its two turns,
+    "views": [],
     "lamps": [{"id": "slope", "name": "The Burnt Slope", "at": [-5, -8], "wake": [-3, -8]}, {"id": "camp", "name": "The Torch Camp", "at": [-6, 96], "wake": [-4, 96]},
               {"id": "haze", "name": "The Valley of Smoke", "at": [-7, 168], "wake": [-5, 168]}, {"id": "court", "name": "The Temple Road", "at": [-6, 247], "wake": [-4, 247]},
               {"id": "field", "name": "The Great Field", "at": [84, 256], "wake": [86, 255]}],

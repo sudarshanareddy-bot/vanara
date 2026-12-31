@@ -1530,8 +1530,7 @@
 		{"at": [0, 213], "half": [24, 20], "off": ["climb"], "why": "The north wall is polished smooth, and wet"}
 	],
 	"views": [
-		{"look": "behind", "at": [3, 145], "half": [3.4, 12.5], "yaw": 0, "shows": 17, "tilt": 15, "climb": true},
-		{"look": "behind", "at": [-28.5, 37], "half": [4.0, 5.0], "yaw": 270, "shows": 22, "tilt": 12, "climb": true}
+		{"look": "behind", "at": [3, 145], "half": [3.4, 12.5], "yaw": 0, "shows": 17, "tilt": 15, "climb": true}
 	],
 	"extras": [
 		{

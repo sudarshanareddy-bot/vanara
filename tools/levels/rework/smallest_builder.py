@@ -36,16 +36,11 @@ L.extra("stones", "first_days_x", GRIDS[0][1], map=A, when=["done:first_stone"],
 L.extra("stones", "torn_x", GRIDS[1][1], map=B, built=True, breaks=["entered:raid2"], when=["done:raid2"], opens=["torn"])
 L.extra("stones", "last_gap_x", GRIDS[2][1], map=C, when=["done:torn"], still=["said:sand"], opens=["last_gap"])
 WHEN = {"first_days": ["!done:first_days"], "torn": ["done:raid2", "!done:torn"], "last_gap": ["done:torn", "!done:last_gap"]}
-L.view("behind", (-4, 78), (17, 24), yaw=0, shows=13, tilt=11, high=1.7, when=["done:first_days", "!done:slow"])  # the evening walk
 for id, (x, z), m in GRIDS:
     d = (len(m) - 1) * 3.4
-    L.view("above", (x, z + d / 2), (17, d / 2 + 3.0), yaw=0, shows=36, tilt=56, cut=False, line=False, secs=1.4, when=WHEN[id])
+    L.view("above", (x, z + d / 2), (17, d / 2 + 3.0), yaw=0, shows=36, tilt=56, cut=False, line=False, secs=1.4, when=WHEN[id], over=True)  # over: it wins against the area around it
 L.extra("long_road", "road_x", **{"from": 150.5}, to=302, x=0, half=5.0, when=["said:rain"], opens=["road"],
         days=["The first day: fourteen leagues", "The second day: twenty leagues", "The third day: twenty-one leagues", "The fourth day: twenty-two leagues", "The fifth day: twenty-three leagues"])
-L.view("behind", (0, -27), (6, 11), yaw=0, shows=20, tilt=14, high=2.2)
-L.view("above", (12.5, 1.5), (8.5, 8.5), yaw=0, lies=12, shows=25, tilt=38, cut=False, line=False, secs=1.2)
-L.view("behind", (0, 36), (7, 12), yaw=0, shows=20, tilt=14, high=2.2)
-L.view("behind", (0, 226), (9, 77), yaw=0, shows=17, tilt=13, high=1.6)
 L.view("behind", (0, 120), (60, 190), yaw=0, shows=22, tilt=40, high=1.0, climb=True)  # everywhere else: the level looks one way, north, from its first step to its last
 
 # ------------------------------------------------ the quarry

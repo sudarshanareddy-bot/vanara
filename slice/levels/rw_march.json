@@ -1113,48 +1113,6 @@
  "views": [
   {
    "at": [
-    44,
-    71
-   ],
-   "half": [
-    10,
-    16
-   ],
-   "yaw": 35,
-   "look": "behind",
-   "shows": 17,
-   "climb": true
-  },
-  {
-   "at": [
-    88,
-    152
-   ],
-   "half": [
-    11,
-    14
-   ],
-   "yaw": 68,
-   "look": "behind",
-   "shows": 18,
-   "climb": true
-  },
-  {
-   "at": [
-    111,
-    170
-   ],
-   "half": [
-    10,
-    9
-   ],
-   "yaw": 25,
-   "look": "behind",
-   "shows": 18,
-   "climb": true
-  },
-  {
-   "at": [
     98,
     246
    ],

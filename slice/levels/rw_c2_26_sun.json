@@ -3821,29 +3821,7 @@
    "roots": 30
   }
  ],
- "views": [
-  {
-   "look": "behind",
-   "at": [
-    -13.01,
-    3.96
-   ],
-   "half": [
-    4,
-    9
-   ],
-   "yaw": 135.0,
-   "shows": 15,
-   "tilt": 17,
-   "high": 2.0,
-   "line": false,
-   "follow": true,
-   "cut": false,
-   "when": [
-    "!done:t_black"
-   ]
-  }
- ],
+ "views": [],
  "limits": [
   {
    "off": [

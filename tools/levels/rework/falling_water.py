@@ -54,7 +54,7 @@ level = {
                    {"way": "s1", "at": 30, "foes": [["warrior", -6, 170], ["warrior", 14, 154], ["archer", -14, 166]]},
                    {"way": "s2", "at": 24, "foes": [["brute", -2, 134], ["scout", -20, 122], ["scout", 10, 122]]}]}],
     "grown": {"varuna": 1},
-    "views": [wall(32, when=["!extra:river"]), wall(50, when=["!extra:river"]), wall(68, when=["done:fouled", "!extra:river"]), wall(86.5, when=["!extra:river"]),
+    "views": [wall(59.2, 36, when=["!extra:river"]),  # one picture for the whole fall, from its foot to its edge
               {"look": "wall", "at": [0, 172], "half": [42, 74], "yaw": 180, "shows": 19, "tilt": 33, "high": 1.0, "line": False,
                "follow": True, "cut": False, "climb": True, "secs": 2.2, "when": ["extra:river_led", "!extra:river"]}],
     "lamps": [{"id": "foot", "name": "The Dry Fall", "at": [-7, 22], "wake": [-5.5, 21]}, {"id": "ledge", "name": "The Second Ledge", "at": [-10.5, 71], "wake": [-9, 70]},

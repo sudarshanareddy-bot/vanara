@@ -1,12 +1,11 @@
 class_name SliceLookouts
 extends Node3D
-## High places. When Angada stands on top of a hill and nobody hunts him, the
+## High places. When Angada stands on a lookout the level names and nobody hunts him, the
 ## camera sinks down behind his shoulder and the whole country lies before him.
 ## The lookouts a file names ("lookouts") also have a pile of prayer stones on
 ## them; from there he learns what the far places are called, and they are
 ## written on the map for good.
 
-const HIGH := 5.5 ## metres above the land before him that open the view
 const LIFT := 2.6 ## how far above his head the wide view looks
 const PITCH := 11.0
 const BACK := 13.5
@@ -111,18 +110,6 @@ func _calm() -> bool:
 	return not h.dead and h.mover.grounded() and slow and not h.crouching and lv.stage != "boss" and lv._live_demons() == 0
 
 
-## Is the land before him well below his feet?
-func _above() -> bool:
-	var p := lv.hero.position
-	var sum := 0.0
-	for far: float in [16.0, 28.0]:
-		for side: float in [-0.55, 0.0, 0.55]:
-			var d := Vector3(0.7071, 0, 0.7071).rotated(Vector3.UP, side) * far
-			sum += maxf(lv.height_at(p.x + d.x, p.z + d.z), SliceWorld.WATER) / 6.0
-	# and the camera needs room behind him
-	return p.y - sum > HIGH and lv.height_at(p.x - 7.0, p.z - 7.0) < p.y + 0.5
-
-
 func tick(dt: float) -> float:
 	_check -= dt
 	if _check <= 0.0:
@@ -137,7 +124,7 @@ func tick(dt: float) -> float:
 		for l in list:
 			if Vector2(lv.hero.position.x - l.pos.x, lv.hero.position.z - l.pos.z).length() < 3.6 and lv.hero.position.y > l.pos.y - 1.6:
 				here = l
-		_high = _calm() and (not here.is_empty() or _above())
+		_high = _calm() and not here.is_empty() # only where a level names a lookout: no picture that changes on every hill and roof (Reddy, 31 Dec)
 		if _high and wide <= 0.0 and _span > FAR: # beside a wall the usual camera looks down steeply: no flight from there
 			_high = false
 		if _high and not here.is_empty() and wide > 0.55 and not here.seen:

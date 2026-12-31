@@ -5,7 +5,8 @@ extends Node
 ## picture. Level.gd asks lean() every frame, and right() and ahead() for what the keys mean.
 ## {"at": [x, z], "half": [half as wide, half as deep, both as the picture shows them], "yaw": degrees the camera looks,
 ##  "look", "shows": metres across the picture (0: all of the area), "tilt": degrees down, "high": metres above the
-##  ground of the middle of the picture, "secs": how long the change takes, "line": he keeps to one line, "follow", "cut"}
+##  ground of the middle of the picture, "secs": how long the change takes, "line": he keeps to one line, "follow", "cut",
+##  "over": true: it takes him even while a wider area around it holds him (a puzzle in a level that looks one way)}
 
 ## The look "stage" is the one for 2D stretches: close, he and his enemies on one line, no way in or out but its two ends,
 ## nothing grows between it and the camera, and the picture goes along inside it ("tall": how high he may get in it).
@@ -141,6 +142,9 @@ func _pick() -> Dictionary:
 	if not now.is_empty() and not _high_enough(now, p):
 		return {}
 	if not now.is_empty() and inside(now, p, EDGE if _fresh > SURE else WELL):
+		for v in list:
+			if v.get("over", false) and not is_same(v, now) and _fresh > SURE and (v.when.is_empty() or lv.story.holds(v.when)) and _within(v, p, DEEP):
+				return v
 		return now
 	for v in list:
 		if not v.when.is_empty() and not lv.story.holds(v.when):

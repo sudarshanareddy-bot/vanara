@@ -80,8 +80,7 @@ d["limits"] = [{"at": [0, -27], "half": [38, 11], "off": ["climb"], "why": "The 
                {"at": [0, 57], "half": [36, 5], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
                {"at": [0, 186], "half": [24, 11], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
                {"at": [YARD[0], YARD[1] + 2], "half": [24, 20], "off": ["climb"], "why": "The north wall is polished smooth, and wet"}]
-d["views"] = [{"look": "behind", "at": [3, 145], "half": [3.4, 12.5], "yaw": 0, "shows": 17, "tilt": 15, "climb": True},
-              {"look": "behind", "at": [-28.5, 37], "half": [4.0, 5.0], "yaw": 270, "shows": 22, "tilt": 12, "climb": True}]
+d["views"] = [{"look": "behind", "at": [3, 145], "half": [3.4, 12.5], "yaw": 0, "shows": 17, "tilt": 15, "climb": True}]
 
 d["pieces"] += [{"kind": "fire", "look": "basket", "lit": True, "at": q} for q in ([-2.8, -13], [2.8, -13], [-2.8, 2.5], [2.8, 9.5], [-14.5, 14.5], [22.6, 1.0])]
 d["pieces"].append({"kind": "block", "id": "stove", "at": [15.5, 4.3], "wide": 1.5, "deep": 0.9, "high": 0.55, "stone": "sandstone"})
