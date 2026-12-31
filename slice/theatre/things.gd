@@ -111,6 +111,7 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"grass_bed": _grass_bed(n)
 		"arm_ropes": _arm_ropes(n)
 		"couch": _couch(n)
+		"bench": _bench(n)
 		"clay_pot": _turned_on_a_wheel(n, [[0.0, 0.05], [0.02, 0.13], [0.12, 0.20], [0.22, 0.19], [0.29, 0.10], [0.33, 0.12], [0.33, 0.10], [0.28, 0.08]], _mat(Color(0.62, 0.32, 0.17)), 14)
 		"veena_covered": _veena_rest(n, true)
 		"veena_bare": _veena_rest(n, false)
@@ -885,6 +886,22 @@ static func _cord(n: Node3D) -> void:
 		k.position = Vector3(x, y - 0.017, 0)
 		n.add_child(k)
 ## Cushions to lie on, 0.2 m high; the bolsters at +x, he who lies there looks to +z.
+static func _bench(n: Node3D) -> void: # a low bench for two in the king's hall: dark wood, gold, a red cushion; 0.45 m high
+	var wood := _mat(Color(0.24, 0.12, 0.07), 0.6)
+	var gold := _mat(GOLD, 0.35, 0.8)
+	for q in [[Vector3(2.1, 0.09, 0.62), Vector3(0, 0.325, 0), wood], [Vector3(2.12, 0.03, 0.64), Vector3(0, 0.285, 0), gold], [Vector3(1.96, 0.09, 0.54), Vector3(0, 0.41, 0), _mat(Color(0.50, 0.11, 0.10), 0.95)]]:
+		var b := MeshInstance3D.new()
+		b.mesh = BoxMesh.new()
+		b.mesh.size = q[0]
+		b.position = q[1]
+		b.material_override = q[2]
+		n.add_child(b)
+	for x in [-0.92, 0.92]:
+		for z in [-0.22, 0.22]:
+			_rod(n, Vector3(x, 0.0, z), Vector3(x, 0.28, z), 0.075, 0.05, wood, 8)
+			_gem(n, Vector3(x, 0.14, z * 1.28), 0.025, GOLD)
+
+
 static func _couch(n: Node3D) -> void:
 	var red := _mat(Color(0.50, 0.11, 0.10), 0.95)
 	_body(n, [[Vector3(0, 0.0, 0), 1.02, 0.52], [Vector3(0, 0.05, 0), 1.08, 0.57], [Vector3(0, 0.15, 0), 1.08, 0.57], [Vector3(0, 0.20, 0), 1.00, 0.50]], 14, 0.02, 3, red)

@@ -98,7 +98,7 @@ d = {
         {"type": "solve", "id": "dark", "title": "Come Home", "goal": "Call the false fires home, until the reef is dark", "area": [36, 99, 15], "entry": [28, 100], "after": "reef", "main": True},
         {"type": "solve", "id": "beacons", "title": "All Three", "goal": "Let the three beacons burn at the same time", "area": [14, 165, 28], "entry": [11, 146], "after": "dark", "main": True},
         scene("seen", "Three Fires", "", [18, 176], {"angada": {"look": "runner", "double": True, "at": [0, -1.0], "face": [30, 2, -8]}, "laghu": {"look": "runner", "poly": "laghu", "at": [0.6, 0.6], "face": [30, 2, -8]}, "nila": {"look": "chapala", "poly": "nila", "at": [-0.8, 1.8], "face": [30, 2, -8]}}, seen, after="beacons", r=60)],
-    "mix": False, "ending": {"after": "seen"},
+    "mix": False, "ending": {"after": "seen", "title": "THE WAITING FIRES", "page": "The Waiting Fires", "text": "Three fires burn on the cliffs, so that Hanuman can find his way home.", "says": "Three fires burn on the cliffs, so that Hanuman can find his way home."},
     "plants": [{"mix": "open", "all": True, "thick": 80}],
     "trees": [["k_palm", 0, 48, 8.5], ["k_palm", -4, 62, 9.5], ["k_palm", 2, 76, 9], ["k_palm", -2, 88, 8.5], ["k_palm", -3, 99, 9.5], ["k_palm", -1, 113, 9.5], ["k_palm", 2, 120, 8], ["k_palm", -8, 156, 9], ["k_palm", -9, 186, 8.5]],
 }

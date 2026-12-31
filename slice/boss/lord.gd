@@ -450,7 +450,8 @@ func _to_his_knees() -> void:
 			hp = 1.0
 			arena.flood(false, 0.5)
 			_part()
-			level.hud.say(plan.name.get_slice(",", 0), plan.get("last", "You will see me again."), 4.5)
+			if plan.get("last", "-") != "": # some fall without a word
+				level.hud.say(plan.name.get_slice(",", 0), plan.get("last", "You will see me again."), 4.5)
 			_voice("roar", position, -2.0, 1.4)
 			_set_state("held")
 			_vanish_for_good(3.2)

@@ -63,6 +63,7 @@
   }
  ],
  "barks": [
+  {"id": "b_dune_post", "when": ["entered:dune_post", "!done:dune_post"], "who": "r_captain", "says": "The king wants this coast dark. Put that light out!", "now": true},
   {
    "id": "rope",
    "who": "agni",

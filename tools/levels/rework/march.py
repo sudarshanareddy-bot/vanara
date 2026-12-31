@@ -125,7 +125,7 @@ d = {
         staged("ch4_fires", "fires", "Fires on the Hills", "Look out over the land", [98, 248, 14], [98, 248], 0, after="beacon"),
         staged("ch4_forgotten_guard", "guard", "The Guard Who Was Forgotten", "Somebody is standing up there", [131, 183, 4], [131, 183], 225, main=False),
     ],
-    "ending": {"title": "THE MARCH OF THE BEARS", "text": "", "page": "The March of the Bears", "says": ""},
+    "ending": {"title": "THE MARCH OF THE BEARS", "text": "The bears have come. The river people are still on their way.", "page": "The March of the Bears", "says": "The bears have come. The river people are still on their way."},
 }
 story = {
     "about": d["name"],

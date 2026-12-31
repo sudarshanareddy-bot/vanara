@@ -56,8 +56,8 @@ s.save()
 
 s = Stage("ch4_elders", "Chapter 4, 'The elders': under a tree on the slope above the temple of smoke; the temple lies at +x. Flat 4 m.", {
     "elder": ("runner", 0, 0, "angada"), "elder2": ("runner", -1.0, -0.35, "angada", {"who": "hermit"}), "elder3": ("runner", 0.95, -0.4, "angada", {"who": "pilgrim"}), "angada": (None, 0, 4.0, "elder")})
-s.shot(11.0, raw([-1.75, 1.75, 2.9], [0.0, 1.4, 0.2], to=[-1.65, 1.72, 2.75]), [(0, "elder", "There's a rakshasa in our temple. His name is Vikata. He paid the men who burned your grove, and he's killed nine of us."), (7.0, "elder", "Your father would have gone down there an hour ago.")], {"elder": {"clip": "Talk_1"}, "angada": {"walk": (0, 1.45), "over": 2.4, "soft": [0, 0.5]}}, fov=40)
-s.shot(4.2, over("elder", "angada", 1), ("angada", "I let the man he paid get away once. Vikata won't get away."), {"angada": {"clip": "Talk_2"}, "elder": {"clip": "Idle"}})
+s.shot(11.0, raw([-1.75, 1.75, 2.9], [0.0, 1.4, 0.2], to=[-1.65, 1.72, 2.75]), [(0, "elder", "There's a rakshasa in our temple. His name is Vikata. He brought Ravana's gold to the men who burned your grove, and he's killed nine of us."), (7.0, "elder", "Your father would have gone down there an hour ago.")], {"elder": {"clip": "Talk_1"}, "angada": {"walk": (0, 1.45), "over": 2.4, "soft": [0, 0.5]}}, fov=40)
+s.shot(4.2, over("elder", "angada", 1), ("angada", "I've let the man he paid walk away twice. Vikata won't."), {"angada": {"clip": "Talk_2"}, "elder": {"clip": "Idle"}})
 s.shot(8.6, over("angada", "elder", 1, apart=26), ("elder", "Then put his fires out first. He keeps three pits burning down there, and he hides in the smoke. None of the nine ever saw him coming."), {"elder": {"clip": "Point", "rate": 0.4}, "angada": {"clip": "Idle"}}, [(3.0, "elder", {"clip": "Talk_1"})])
 s.shot(7.4, over("angada", "elder", 1, apart=26), ("elder", "I'd also like to ask you one thing before you go. Is it for our nine people, or so that we'll think well of you?"), {"elder": {"clip": "Talk_2"}, "angada": {"clip": "Idle"}})
 s.shot(3.8, on("angada", 26, 1.9), None, {"angada": {"clip": "Bow_Head"}, "elder": {"clip": "Idle"}})

@@ -3773,5 +3773,11 @@
    ]
   }
  ],
- "story": "rw_forbidden_hill"
+ "story": "rw_forbidden_hill",
+ "ending": {
+  "text": "Angada runs home. He has seen a man who could kill his father.",
+  "says": "Angada runs home. He has seen a man who could kill his father.",
+  "title": "THE FORBIDDEN HILL",
+  "page": "The Forbidden Hill"
+ }
 }

@@ -1,4 +1,6 @@
 {
+	"intro": "Angada can call the rain now. But the old river is dry, and his friends cannot go on without water.",
+	"ending": {"title": "THE FALLING WATER", "page": "The Falling Water", "text": "The dead forest has its river back.", "says": "The dead forest has its river back."},
 	"number": 114,
 	"format": 1,
 	"id": "rw_falling_water",
@@ -7,7 +9,6 @@
 	"gift": "varuna",
 	"realm": "cursed",
 	"seed": 63,
-	"intro": "",
 	"goal": "Bring the water back",
 	"source": "Side story",
 	"story": "rw_falling_water",

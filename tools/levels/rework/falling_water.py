@@ -10,7 +10,8 @@ def wall(z, deep=8.5, x=0, **k):  # the picture that looks straight at the fall 
 
 level = {
     "format": 1, "id": "rw_falling_water", "name": "The Falling Water", "chapter": -1, "gift": "varuna", "realm": "cursed", "seed": 63,
-    "intro": "", "goal": "Bring the water back", "source": "Side story", "story": "rw_falling_water", "mix": False,
+    "ending": {"title": "THE FALLING WATER", "page": "The Falling Water", "text": "The dead forest has its river back.", "says": "The dead forest has its river back."},
+    "intro": "Angada can call the rain now. But the old river is dry, and his friends cannot go on without water.", "goal": "Bring the water back", "source": "Side story", "story": "rw_falling_water", "mix": False,
     "land": {"middle": [0, 118], "half": [44, 146]}, "start": [0, 6],
     "trail": [[0, 0, 0, 34, 5], [0, 46, 0, 54, 6], [0, 64, 0, 73, 6], [0, 82, 0, 90, 6], [0, 100, 0, 124, 6]],
     "sky": {"time": "morning", "weather": "clear", "changes": [{"after": "top", "weather": "monsoon"}, {"after": "home", "time": "evening", "weather": "clear"}]},

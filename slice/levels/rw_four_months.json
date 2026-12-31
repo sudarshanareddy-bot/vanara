@@ -1293,7 +1293,7 @@
 		}
 	],
 	"keeps": [{"id": "island1", "at": [80.4, 76.4]}, {"id": "island2", "at": [96, 92]}, {"id": "ridge", "at": [124, 120]}, {"id": "gift", "at": [150, 142]}],
-	"ending": {"title": "THE RAIN HILL", "text": "", "page": "The Rain Hill", "kicker": "Four Months of Rain", "says": ""},
+	"ending": {"title": "THE RAIN HILL", "text": "That night he sleeps in the cave of the man he came to kill.", "page": "The Rain Hill", "kicker": "Four Months of Rain", "says": "That night he sleeps in the cave of the man he came to kill."},
 	"meadows": [[0, 0, 6], [40, 34, 10], [62, 58, 9], [124, 120, 11], [150, 142, 6]],
 	"story": "rw_four_months"
 }

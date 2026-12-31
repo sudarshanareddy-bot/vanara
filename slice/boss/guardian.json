@@ -2,7 +2,7 @@
  "about": "Hema's Golden Guardian",
  "script": "arts",
  "name": "Hema's Golden Guardian",
- "intro": "The last work of Maya, made on the day of his death. It has waited an age for one of Indra's blood.",
+ "intro": "Maya left it here, so that nobody who comes in can leave. It has watched Angada since he came, and it fights as he does.",
  "hp": 1000,
  "speed": 3.6,
  "smoke_share": 0.35,
@@ -49,7 +49,7 @@
     "light": 3,
     "still": 4
    },
-   "says": "Three with your own face step out of the gold"
+   "says": ["Surya", "Only one of them stands in my light. Look at the ground."]
   },
   {
    "from": 0.36,
@@ -233,7 +233,7 @@
   "times": 2,
   "secs": 8,
   "says": "The gold breaks! Strike!",
-  "hint": "Gold does not bleed. Heavy blows break it, and your twin can strike while it is looking at you"
+  "hint": "Gold does not bleed. Heavy blows break it, and so does a blow from above"
  },
- "last": "Son of the thunderbolt... my maker... is avenged no more..."
+ "last": ""
 }

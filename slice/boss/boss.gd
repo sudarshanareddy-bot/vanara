@@ -715,7 +715,10 @@ func _turn_stage() -> void:
 		level.kick(0.6)
 	level.slow_motion(0.5, 0.35)
 	if s.has("says"):
-		level.hud.toast(s.says)
+		if s.says is Array: # a voice: [who, words]
+			level.hud.say(s.says[0], s.says[1], 5.0)
+		else:
+			level.hud.toast(s.says)
 	level.on_boss_stage(stage)
 	# the roar throws him back, but does not hurt
 	var off: Vector3 = (level.hero.position - position) * Vector3(1, 0, 1)

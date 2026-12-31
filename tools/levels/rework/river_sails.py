@@ -144,7 +144,7 @@ d = {
         {"type": "solve", "id": "landing", "title": "The Camp", "goal": "Bring the boat to the landing", "area": [*at(S_END, 4), 12], "entry": at(S_END, 12), "main": True, "after": "narrows"},
         {"type": "talk", "id": "t_end", "title": "The Camp", "goal": "Speak with the boatwoman", "area": [*at(S_END, 6), 12], "main": True, "after": "landing", "say": "landed"},
     ],
-    "ending": {"title": "THE RIVER OF SAILS", "text": "", "page": "The River of Sails", "says": ""},
+    "ending": {"title": "THE RIVER OF SAILS", "text": "All the tribes are in the camp now. Then the hill people send for help.", "page": "The River of Sails", "says": "All the tribes are in the camp now. Then the hill people send for help."},
 }
 story = {
     "about": d["name"], "cast": {},

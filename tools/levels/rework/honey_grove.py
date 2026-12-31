@@ -104,7 +104,7 @@ d = {
         folk(["done:one_bear", "!done:pushed"], -4.5, 141, "chapala", "Clap", "e8703c"), folk(["done:one_bear", "!done:pushed"], 5, 141.5, "runner", "Clap"), folk(["done:one_bear", "!done:pushed"], 6.2, 137, "runner", "Dance", "c0a070", 90), folk(["done:one_bear", "!done:pushed"], -6, 137.5, "runner", "Clap", "b8a0c8", 270),
         *[folk(["done:pushed", "!done:road"], u, v, look, clip, tint, f) for u, v, look, clip, tint, f in ((-6, 134, "runner", "Dance", "f0d890", 200), (6, 135, "chapala", "Dance", "e8703c", 160), (-8, 139, "runner", "Sit_Eat", "b8a0c8", 90), (8, 140, "runner", "Sit_Eat", "c0a070", 270))]],
     "animals": [{"kind": "peacock", "at": S(12, 20)}, {"kind": "macaque", "at": S(-14, 22)}, {"kind": "peacock", "at": S(14, 142)}],
-    "mix": False, "ending": {"after": "home", "title": "THE HONEY GROVE", "text": "", "page": "The Honey Grove", "kicker": "End of Chapter Seven", "says": ""},
+    "mix": False, "ending": {"after": "home", "title": "THE HONEY GROVE", "text": "Rama knows where she is. The whole army sets out for the sea.", "page": "The Honey Grove", "kicker": "End of Chapter Seven", "says": "Rama knows where she is. The whole army sets out for the sea."},
     "plants": [{"mix": "open", "all": True, "thick": 80}],
 }
 story = {

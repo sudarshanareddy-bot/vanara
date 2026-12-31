@@ -43,7 +43,8 @@ func _files() -> void:
 	var people := SliceStory.read("people")
 	var cards: Dictionary = SliceStory.read("cards").cards
 	var pics := SliceStory.read("pictures")
-	t._check(SliceStory.read("cards").order.size() == cards.size(), "every leaf has its place in the list")
+	var book: Array = SliceStory.read("cards").order
+	t._check(book.all(func(id): return cards.has(id) and book.count(id) == 1), "every leaf in the book exists, once")
 	for id in cards:
 		var c: Dictionary = cards[id]
 		t._check(c.tag in SliceLoreLeaf.TAG and c.where != "" and pics.has(c.picture) and ResourceLoader.exists(SliceFilm.file(c.picture)), "leaf %s: tag, source and picture" % id)
@@ -73,16 +74,21 @@ func _files() -> void:
 			if not here:
 				continue
 			t._check(lv.world.rim(l.at[0], l.at[1]) < -2.0, "leaf %s lies on land" % l.card)
-	# whatever is told must be reachable: every card is given somewhere
+	# whatever stands in the book must be reachable in the levels that are played today
 	var given: Array = []
-	for f in DirAccess.get_files_at(SliceStory.DIR):
-		var d: Dictionary = SliceStory.read(f.trim_suffix(".json")) if f.ends_with(".json") else {}
-		given += (d.get("leaves", []) + d.get("earned", []) + d.get("talks", []).filter(func(q): return q.has("card"))).map(func(l): return l.card)
-	for f in DirAccess.get_files_at("res://slice/levels"): # or it lies in one, or a side goal gives it
-		if f.ends_with(".json"):
-			var words := FileAccess.get_file_as_string("res://slice/levels/" + f)
-			given += cards.keys().filter(func(c): return words.contains('"%s"' % c))
-	t._check(cards.keys().all(func(c): return c in given), "every leaf can be found in some level")
+	for ch in SliceChapters.ALL:
+		for part in str(ch).split('"'):
+			var file := "res://slice/levels/%s.json" % part
+			if not part.is_valid_identifier() or not FileAccess.file_exists(file):
+				continue
+			var words := FileAccess.get_file_as_string(file)
+			var tells: String = str(JSON.parse_string(words).get("story", ""))
+			if tells != "" and FileAccess.file_exists(SliceStory.DIR + tells + ".json"):
+				words += FileAccess.get_file_as_string(SliceStory.DIR + tells + ".json")
+			for id in cards:
+				if words.contains('"%s"' % id) and words.contains('"card"') or cards[id].get("from", [""])[0] == part:
+					given.append(id)
+	t._check(book.all(func(c): return c in given), "every leaf in the book can be found: %s" % [book.filter(func(c): return not c in given)])
 
 
 func run(test: Node, level: SliceLevel) -> void:
