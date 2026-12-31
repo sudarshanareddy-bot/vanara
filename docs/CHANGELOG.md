@@ -11,6 +11,25 @@ Reddy: "a build and unlock powers/special moves tree". The names Dhanvin and Bha
 - `level.bhakti_wave` is now `level.wave_out` (the blast alone); `hero.bhakti_wave` is still what the button does.
 - Checks: `tools/check.sh styles`, or one part with `EXTRA="--blocky old-world only=dhanvin"`. A robot wins a camp of five with each way (`only=camp_bhakta`); without the moves it loses with the bow and with devotion alone.
 
+## Not in a build yet, 31 December: "Parry timing", 1 to 10
+Reddy: the parry is too easy; tougher, or a slider to find the number with.
+- Settings, Help and comfort, under Difficulty: a slider from 1 (easy) to 10 (very hard). It moves the room to parry, the room for a clean one and the late press together, at once, also in the middle of a fight. All numbers: `slice/difficulty.gd` (`TIMING`).
+- Choosing a difficulty sets it: Easy 1, Normal 5, Hard 7; then it can be moved. Normal was 3 until now (0.5 s, now 0.38 s); Easy and Hard are as they were. Reddy's own number goes into `KINDS`, "Normal", "timing".
+- The white flash follows, 0.08 s inside the room, for enemies and bosses: about 0.67 s before the blow at 1, 0.30 at 5, 0.20 at 7, 0.08 at 10. From 7 on he must read the swing, the flash is too late to answer.
+- Hammering the button is no parry any more (coordinator's decision): after a press that met nothing, the next one only blocks for a moment (`TIMING`, "empty": nothing at 1, 0.3 s from 5 up; each such press starts it anew). A robot hammering turned aside 1 of 24 blows at 5, before it was 20 of 20. One honest press too early does not cost him the next blow of a chain.
+- Arrows and stones follow the slider too, and flash white on their way instead of at the bow. A guard that is only held blocks them, it no longer sends them back. Not changed: the stones of Vikarala on the wall, any raised guard returns them.
+- `SliceRow` "slider" takes whole numbers with options [least, most]. Check: `tools/check.sh fight boss ui`.
+
+## The Sleeping Asura, 31 December (branch `claude/project-thread-dfxgwi`, not joined)
+`rw_sleeping_asura` replaces the old level (`c2_20_asura` has number 0). Recipe `tools/levels/rework/sleeping_asura.py`, scenes `tools/stage/ch5.py`.
+- A ravine up to hills that breathe: rain in the hollow of his shoulder, dead roots up his side (hold still while he breathes out), the hand that must fill with water. Then he opens his eyes.
+- The fight (`boss/asura.gd`, `extras/giants_bed.gd`) is in the bed he slept in: lopsided, pressed into the ground in his own shape, no pillars, no drawn circle. Three stages ask three things of him: strike the hand caught in its own print, wet the dead roots on his arm, lead the rain in a ring round him. From the third stage on his bed fills with water.
+- The blow on Laghu, and the walk back with him in his arms (`extras/last_walk.gd`): slow, no fighting, four lines by distance.
+- Mended for all levels: the picture could close to black and never open again (`views.gd` `snap()` forgot that it was closing; `level.gd` left it closed when a scene began meanwhile; `hud.gd` `fade_to`: only the newest wish counts). `camera:<level id>` fails now if the picture stays black over 2.5 s.
+- `boss/giant.gd`: a giant one can climb turns at most 1.5 radians a second (Kumbhakarna too: not looked at with him).
+- My choices: all sizes and times; the shape of the bed; a loose stone never lies in a footprint somebody will lie in; one camera for the level, other directions only on the two climbs and on the last walk.
+- Checked by robot: start to end in one go; plan, walk, shut, floating, camera, sight. Not checked: a person or controller, speed on Reddy's PC, saving in the middle.
+
 ## 0.57.0 "End to End", 31 December: the whole journey can be played from the first level to the last page
 Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against Brother and Farewell to Vali (`w79nxz`), The Sage's Curse (`h4kdnh`), The Falling Water (`2v9uch`), The House of the Sun and The Palace of Maya (`td2kyb`, holds `ek2l4k`), Hanuman's Leap (`9t8a84`), The Waiting Fires (`glxd30`), The Smallest Builder (`orceu5`), The Serpent Towers (`qig6h8`), The Waking Giant (`kybp5q`), Indrajit's Last Rite (`hmsxbb`), the frame rate work (`8arnqc`).
 - Still in their old version: The Sleeping Asura, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Chained Sea Beasts, The Far Shore, The Stealer of Faces, The Road of the Wounded, Rama and Ravana, The Lamps of Ayodhya.
@@ -21,12 +40,31 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - One scene file knows two forms of `ask` and of `waits` now, both kept (`theatre/scene.gd`). `thing:ring` is the small ring, `thing:seal_ring` Rama's with his name.
 - New check `tools/chain.sh`: opens every level in order, calls it done, presses "Next", to the last page.
 
+## Not in a build yet, 31 December: Rama and the Ocean (chapter 8), new, playable from start to end
+- The level (`tools/levels/rework/rama_ocean.py`, scenes `tools/stage/ch8.py`): the last dune, Vibhishana comes over the sea, Shuka as a green bird is caught, three evenings beside Rama on the grass, a fight in the dark in three waves, the shared prayer, the bow, the rescue on the beach, the Ocean. It takes the place of c4_50_message and c4_52_anger.
+- New extras: `shore_land`, `bird_posts`, `grass_bed`, `shared_prayer`, `clear_beach` (MAKING-LEVELS.md, "By the sea"). In scenes nobody who holds a pose fidgets any more (`theatre/scene.gd`).
+- Reddy, 31 December: more fighting and parrying. The night fight has three waves (a captain to parry in the second, water from the watch before the third), the later ones come for him instead of waiting far off (`tasks/fight.gd` "more", with a share of health as fourth word). New side fight "The Others Who Came": spies in the palms.
+- Reddy, 31 December: one steady camera; only the rescue on the beach has its own angle. Two more finds off the path (a drum on the western dune, water on the eastern one).
+- My choice, ours and not from the epic: driftwood for the camp fire, the bird hunt in three rounds, both fights, the prayer held for 15 seconds, the three groups of people on the beach.
+- Checked: walk, plan, shut, floating, camera, sight, passage, fight, tasks, and a robot that knows only the screen, start to end. `side` fails one point: its robot cannot carry water (the other robot did it). Not checked: a person, a controller, the PC, how hard the fights are for a person.
+
 ## Not in a build yet, 31 December: The Chained Sea Beasts (chapter 8), playable from start to end
 - The goal line, the sign and the button at the foot of the screen now follow every step of the four puzzles (`extras/ocean.gd` `lead`, `extras/chained.gd` and `extras/makara.gd` `_lead`). While he aims, the screen says what the water will do, or why it will not.
 - The mouse wheel now changes the ocean's form while he aims; before, only the pad could. At the Makara's last ring pointing at him sends the wave by itself; with a mouse he got the pillar again there. The wheel itself was not tried in a run.
 - Both scenes mended: Angada was missing from most of the first one, the Makara from the last. The first bridge begins on the beach, the last one closes by itself and reaches the third sandbank; nobody runs through the closing scene.
 - My choice: no deer on the sandbanks. Weak still: the great wave and the pillar look like glass or ice.
 - Checked: one robot run from start to end (`EXTRA="--blocky old-world leg=0" tools/check.sh chained:rw_chained_beasts`), walk, shut, floating, plan, passage, ocean, save. Not checked: a person, a controller, the PC.
+
+
+
+## The Honey Grove built anew (31 December, branch claude/project-thread-dx646i, not joined yet)
+- New level `rw_honey_grove` in place of `c3_44_feast`: honey combs carried from crown to crown over the heads of the keepers, bears whose weight bends a young tree into a way up, a pushing match among friends (hold, breathe, feints, two at once), the old keeper at the fence, the hill with the rain cave, Rama and the jewel, home to Sugriva. Side goal "First Up the Hill". Five scenes (`tools/stage/ch7_grove.py`), words from the final script. My choice: all numbers, the puzzles, the short calls on the screen and the name of the side goal.
+- `stand` steps can be `merry` (large button, no percent, the picture hardly turns); a shot can ask with two buttons; the newcomer (`tools/newcomer.sh`) leaps from tree to tree and presses the button a scene waits for.
+
+## The Stolen Shadows built anew (31 December, branch claude/project-thread-i2u9tm, not joined yet)
+- New level `rw_stolen_shadows` in place of three old files: two nights by the signal fire with defences he places himself, the ring of light, the frozen watchmen, five scenes (`tools/stage/ch7.py`).
+- The Shadow Seizer (Reddy: no more circles with four pillars, no more same moves): a chain of rocks in the sea that drown one after another. First she reaches for his shadow, then the shadows she stole stand up and only light sends them home, at last her arms and the great fire. My choice, all numbers too. The old ring fight stays in `slice/boss/seizer.json` for the arena.
+- From The Waiting Fires (glxd30): `fires.gd`, `widow_hut.gd`, `rework/stage.py`, the thing "splinter".
 
 ## After First Feel 5, 31 December: Ravana's Court and The Gates of Lanka, Reddy's playtest, first part
 - Black screen after the court scene: a leaning shot closed the picture and never opened it when the next scene had already begun (`level.gd` `_lean_shot`). Any level could do it. It always opens now, `hud.gd` opens a picture that stays shut over 2.5 s, and `walk` fails on it.
@@ -42,6 +80,8 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - New level `rw_stolen_shadows` in place of three old files: two nights by the signal fire with defences he places himself, the ring of light, the frozen watchmen, five scenes (`tools/stage/ch7.py`).
 - The Shadow Seizer (Reddy: no more circles with four pillars, no more same moves): a chain of rocks in the sea that drown one after another. First she reaches for his shadow, then the shadows she stole stand up and only light sends them home, at last her arms and the great fire. My choice, all numbers too. The old ring fight stays in `slice/boss/seizer.json` for the arena.
 - From The Waiting Fires (glxd30): `fires.gd`, `widow_hut.gd`, `rework/stage.py`, the thing "splinter".
+
+
 ## 0.56.1 "First Feel 5", 31 December: faults seen in the exported game
 - After "Play" the loading page stood half faded over the menu while the first level was built. It appears whole at once now (`ui/menu.gd` `_open`: no fade for the page "wait") and stays, with no black frames, until the level is ready (`slice_main.gd` `begin_from`, and the page is put up again right after the reload). The old picture cards before the first level told what Fire in the Sacred Grove now plays, so there are none.
 - White glowing dots in Sita's garden ("The blade of grass"): the level's rain fell through the scene's own room, 160 m above the land, close to the camera. A scene in a room of its own shuts the land's rain, rings and fireflies out (`weather/rain.gd` `shut`, `theatre/scene.gd` `_build_room`, `_clear`): every level with a room in rain.
@@ -314,6 +354,7 @@ Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to 
 - ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
 - ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
 - My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
+## Not in a build yet, 30 December: scenes of chapters 3 and 4 (branch `claude/project-thread-gunebm`)
 
 ## Not in a build yet, 30 December: Hanuman's Leap, new
 Chapter 7, first level, from nothing: ten scenes of the new script, Sampati carried down his cliff (the way has to be made with slabs of rock), the breaking stones in the surf, the hermit and the child on the cracking mountain, and the leap as Hanuman: Mainaka, Surasa, the golden city.

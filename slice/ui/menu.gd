@@ -581,8 +581,13 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 	match i:
 		0:
 			box.add_child(SliceRow.make("head", "How hard it is"))
-			put.call("choice", "Difficulty", "difficulty", SliceDifficulty.KINDS.map(func(k): return k.name))
-			box.add_child(SliceRow.make("note", "How hard enemies hit, how much they endure, and how much time you have to parry. Change it whenever you like."))
+			var hard: SliceRow = put.call("choice", "Difficulty", "difficulty", SliceDifficulty.KINDS.map(func(k): return k.name))
+			box.add_child(SliceRow.make("note", "How hard enemies hit and how much they endure. Change it whenever you like."))
+			var timing: SliceRow = put.call("slider", "Parry timing", "parry_timing", [1, SliceDifficulty.TIMING.size()])
+			hard.changed.connect(func(_x):
+				timing.value = s.parry_timing
+				timing.queue_redraw())
+			box.add_child(SliceRow.make("note", "1 is easy, 10 is very hard. Choosing a difficulty sets it (%s). Then move it as you like." % ", ".join(SliceDifficulty.KINDS.map(func(k): return "%s %d" % [k.name, k.timing]))))
 			box.add_child(SliceRow.make("head", "Help while you play"))
 			put.call("choice", "Teach me the moves as I play", "hints", ["No", "Yes"])
 			put.call("choice", "Button hints on screen", "buttons", ["Hidden", "Shown"])

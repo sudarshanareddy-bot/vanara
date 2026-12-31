@@ -7,11 +7,13 @@ extends Node3D
 ## [x, z, radius], entry [x, z], main (must be done to finish the level),
 ## after (id of the task or camp that comes first), clear, trees, rocks, hides,
 ## boughs, fires, stakes, done {title, lore}, gift.
+## how: what he has to do, line by line, shown under the goal while the step is the present one (guide.gd). All of them stand
+## together in slice/how.json: {level: {step: [lines]}}; docs/MAKING-LEVELS.md, "Telling the player what to do", says what a line is.
 ## Nothing a task does ends the game: whoever fails may try again at once.
 
 const DIR := "res://slice/missions/"
 const FIRST := {"type": "reach", "id": "", "title": "", "kicker": "", "intro": "", "goal": "", "area": [0, 0, 8], "main": false, "after": "",
-	"clear": [], "trees": [], "rocks": [], "hides": [], "boughs": [], "fires": [], "stakes": [], "guards": [], "done": {}, "gift": "", "weakens_boss": false, "side": {}}
+	"clear": [], "trees": [], "rocks": [], "hides": [], "boughs": [], "fires": [], "stakes": [], "guards": [], "done": {}, "gift": "", "weakens_boss": false, "side": {}, "how": []}
 
 static func kinds() -> Dictionary:
 	return {
@@ -29,6 +31,10 @@ var entered := false
 var done := false
 var offered := false ## a side goal (slice/side.gd): he has been to the place where it is offered
 var _waystone: Node3D
+var _how := 0 ## the line of "how" he cannot fall behind any more
+var _how_read := false
+static var _hows := {}
+static var _sums := {} ## the sums in its lines, read once
 var _hold := 0.0 ## how long E is held
 
 
@@ -198,6 +204,105 @@ func top_of(_goal: Vector3) -> float:
 ## Every frame. True while he is about this task, so that it owns the objective line.
 func tick(_dt: float) -> bool:
 	return false
+
+
+## Every frame while it is the present step: its lines under the goal (d.how), the one he is at lit.
+func show_how() -> void:
+	if _hows.is_empty():
+		_hows = JSON.parse_string(FileAccess.get_file_as_string("res://slice/how.json"))
+	if d.how.is_empty() and not _how_read:
+		d.how = _hows.get(lv.plan.d.id, {}).get(id, [])
+	_how_read = true
+	if d.how.is_empty() or done:
+		return
+	var now := _how
+	for i in range(d.how.size() - 1, _how - 1, -1): # a later one that is done takes the earlier ones with it
+		if _line_done(d.how[i], i == _how):
+			now = i + 1
+			if ["at", "did", "high", "once"].any(func(k): return d.how[i].has(k)):
+				_how = now
+			break
+	now = mini(now, d.how.size() - 1)
+	while now > 0 and d.how[now].has("if"): # those come only when they are needed
+		now -= 1
+	var l: Dictionary = d.how[now]
+	var shown: Array = d.how.filter(func(q): return not q.has("if") and q.get("part", 0) == l.get("part", 0))
+	var lit := shown.find(l)
+	for q in d.how:
+		if q.has("if") and asked(q["if"]) == true:
+			l = q
+			shown.insert(lit, q)
+			break
+	lv.guide.steps(shown.map(func(q): return _on_pad(q.say)), lit, true)
+	if l.has("spot") and not lv.guide.marks():
+		var p: Variant = asked(l.spot[0]) if l.spot[0] is String else _at(l.spot[0])
+		if p is Vector3:
+			lv.guide.spot(p, l.spot[1], l.spot[2] if l.spot.size() > 2 else "")
+	if l.has("ask") and not lv.guide.asks() and (l.ask.size() < 4 or asked(l.ask[3]) == true):
+		if l.ask[2] == "hold":
+			lv.guide.hold(l.ask[0], l.ask[1])
+		else:
+			lv.guide.press(l.ask[0], l.ask[1])
+
+
+## With a pad he aims while the button is down, and lets go (gifts/powers.gd).
+static func _on_pad(say: String) -> String:
+	return say if not SliceKeys.pad else say.replace("[s_gift], then hold [s_attack]", "Hold [s_gift], then hold [s_attack] too").replace("[s_gift], then [s_attack]", "Hold [s_gift], aim, let go")
+
+
+func _line_done(l: Dictionary, now: bool) -> bool:
+	if l.has("if"):
+		return false
+	var h := lv.hero.position
+	if l.has("when"):
+		return lv.story.holds(l.when)
+	if l.has("is"):
+		return asked(l.is) == true
+	if l.has("left"):
+		return lv.pieces != null and lv.pieces.missing(id).size() <= int(l.left)
+	if not now:
+		return false
+	if l.has("at"):
+		return Vector2(h.x - l.at[0], h.z - l.at[1]).length() < l.at[2]
+	if l.has("high"):
+		return h.y > l.high and lv.hero.mover.grounded()
+	return l.has("did") and Input.is_action_just_pressed(l.did)
+
+
+## A small sum in words, asked of the level: "its('pyre').stage >= 1".
+func asked(what: String) -> Variant:
+	if not _sums.has(what):
+		_sums[what] = Expression.new()
+		if _sums[what].parse(what) != OK:
+			push_error("how.json, %s: %s" % [what, _sums[what].get_error_text()])
+	var out: Variant = _sums[what].execute([], self, true)
+	if _sums[what].has_execute_failed():
+		push_error("how.json, %s, %s: %s" % [id, what, _sums[what].get_error_text()])
+		_sums[what].parse("false")
+	return out
+
+
+## For those sums: a mechanic of the level by its id, and where he is.
+func its(id_: String) -> Node:
+	for e in lv.extras:
+		if e.id == id_:
+			return e
+	return null
+
+
+func by(at: Variant, r: float) -> bool:
+	var p: Vector3 = at if at is Vector3 else _at(at)
+	return Vector2(lv.hero.position.x - p.x, lv.hero.position.z - p.z).length() < r
+
+
+func twin_by(at: Variant, r: float) -> bool:
+	var t: Variant = lv.gifts.twin
+	var p: Vector3 = at if at is Vector3 else _at(at)
+	return is_instance_valid(t) and Vector2(t.position.x - p.x, t.position.z - p.z).length() < r
+
+
+func fact(part: String) -> bool:
+	return lv.story.holds([part])
 
 
 ## He comes to it for the first time: its name on the screen.

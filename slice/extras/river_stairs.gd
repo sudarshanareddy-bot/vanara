@@ -501,7 +501,9 @@ func _tick_rider(r: Dictionary, dt: float) -> void:
 		elif r.in:
 			to = Vector3(x, 0, l.z + D * 0.55 + absf(r.off) * 0.25)
 		else:
-			to = Vector3(x + (0.8 * signf(r.off) if _jammed(r.k) else 0.0), 0, l.z - 1.55 - (0.0 if r.k > 0 else 0.6))
+			to = Vector3(x + (0.8 * signf(r.off) if _jammed(r.k) else 0.0), 0, l.z - 1.55)
+			if r.k == 0 and lv.hero.position.y < l.floor + RISE - 1.0: # he goes in first: they stand back and leave him the doorway
+				to = Vector3(d.at[0] + r.off * 1.6, 0, l.z - 4.4)
 	var step := ((to - f.position) * Vector3(1, 0, 1)).limit_length(STEPS * dt * (1.5 if r.get("up", false) else 1.0))
 	f.position += step
 	f.position.y = _ground_at(f.position)

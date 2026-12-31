@@ -163,7 +163,12 @@ func _e() -> void:
 func _sea() -> void:
 	await _at(24, 190)
 	var was := lv.hero.position
-	lv.hero.position = Vector3(48, SliceCountry.WATER - 3.0, 190)
-	lv.hero.mover.place(lv.hero.position)
+	await _wait(0.5)
+	for i in 7: # out to sea as a swimmer goes: whoever is set down there at one stroke counts as moved by a scene
+		if i > 1 and lv.hero.position.x < 26.0: # carried back already
+			break
+		lv.hero.position = Vector3(28 + i * 3.5, SliceCountry.WATER - 1.7, 190)
+		lv.hero.mover.place(lv.hero.position)
+		await _wait(0.2)
 	await _wait(1.5)
 	t._check(lv.hero.position.distance_to(was) < 4.0, "the open sea carries him back (%.1f m off)" % lv.hero.position.distance_to(was))
