@@ -5,7 +5,7 @@ difficult enemies along the way, with some collectibles that unlock the next are
     python3 tools/levels/fights.py rw_two_doors
 
 RUN IT AGAIN after a level's own recipe was run: the recipe does not know what stands here. It may run any number of
-times: what it added before is taken out first. Levels are named by file; positions are [x, z] as in every level file.
+times: what it added before is taken out first. A step of the level itself with the same id is replaced by the one here. Levels are named by file; positions are [x, z] as in every level file.
 A line's "before" is the step of the level that now waits for it. A key is a step of its own after the fight.
 Chapters 1 to 4 (Reddy, 31 December): hunters, trappers and outlaws, not rakshasas: fighters with weapons only, no
 sorcerers or ghouls, and words that fit human hunters ("leader", "camp"). Rakshasas from chapter 5 on."""
@@ -42,6 +42,8 @@ def put(level, add):
     end = [e for e in ("", "\n") if spaced + e == was]
     new = add.get("steps", [])
     ids = {t["id"] for t in new}
+    if "mix" in add:
+        d["mix"] = add["mix"]
     for t in [t for t in d["tasks"] if isinstance(t, dict) and t["id"] in ids]:  # what was added before goes
         d["tasks"].remove(t)
         for o in d["tasks"]:

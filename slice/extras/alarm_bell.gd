@@ -106,7 +106,7 @@ func _lands() -> void:
 	if lv.hero.position.distance_to(at) < 25.0:
 		lv.kick(1.0)
 	SliceFx.burst(lv, at + Vector3(0, 0.4, 0), "dust", Vector3.UP, 3.0)
-	for x: SliceDemon in lv.demons.duplicate():
+	for x in lv.demons.duplicate(): # no type here: one of them may be gone already
 		if is_instance_valid(x) and Vector2(x.position.x - at.x, x.position.z - at.z).length() < 3.6 and absf(x.position.y - at.y) < 3.0:
 			x.take_hit(160.0, at, 2.5)
 	lv.world.add_box(Vector2(at.x, at.z), Vector2(0.8, 0.8) * float(d.size), 0.0, at.y - 0.2, at.y + 2.0 * float(d.size))

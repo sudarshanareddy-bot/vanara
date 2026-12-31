@@ -2,6 +2,12 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## More fights in between, chapters 7 to 9, 31 December (branch `claude/project-thread-xjy0e5`, not in a build yet)
+Reddy: "I told you more combat in between pls". Each fight has a reason that he can know at that moment. All of them stand in `tools/levels/fights_list.py`.
+- The Honey Grove: a wrestling bout with Dadhimukha, three falls, nobody hurt (new step `bout`). In Valmiki's Ramayana (Sundara Kanda 62) Angada throws the old keeper down and hurts him badly; ours: he knows him and takes care. My choice.
+- Rama and the Ocean: those who came with Shuka are no side goal any more, they stand on the way. The Smallest Builder: they come for Nala. The Chained Sea Beasts: the smiths must be beaten, and the master of the chains stands before the Makara.
+- Ravana's Court: the palace guard on the roof after he has called out his name, and the keepers of the second bell. The Serpent Towers: those who come out because the army shouted for joy (Yuddha Kanda 50, 51).
+- Something to win that opens the way: the key of the cages (The March of the Bears), the oil for the last two bowls (The Waiting Fires, first part). The Smoke Captain's wall cannot be walked round at its ends any more. Open: the gate in Fire in the Sacred Grove can still be passed by swimming.
 ## The story as one whole (31 December)
 - New closing scene of Fire in the Sacred Grove: Vali and Angada, the same evening (`tools/stage/seal_evening.py`, then the "epilogue" of the level). New: `thing:bench`, clips Push_Son (Vali), Moved (Angada).
 - Leaves of lore: `slice/stories/cards.json`, "from": [level, facts] says where a leaf is found; "order" is the book in the order of the journey. The check `tale` fails if a leaf of the book can't be found in today's levels.

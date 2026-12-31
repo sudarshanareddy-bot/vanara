@@ -773,6 +773,8 @@ func _do(m: SliceTask) -> void:
 			while not m.done and lv.elapsed < limit:
 				await t._frames(20)
 				await _press("s_jump")
+		"bout":
+			await (load("res://slice/tests/bout_robot.gd").new()).play(self, m, limit)
 		"remedy":
 			await _go(m._at(m.d.area), 2.0)
 			while not m.done and lv.elapsed < limit:

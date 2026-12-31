@@ -267,7 +267,11 @@
 			"main": true,
 			"done": {"title": "Garuda's wings", "lore": "One feather, as long as an arm. It becomes light, and lies on his back."},
 			"gives": "garuda",
-			"talk": [["Garuda", "The serpents come from up there."], ["Garuda", "Children of my people are held there too."], ["Garuda", "You will need wings."]],
+			"talk": [
+				["Garuda", "The serpents come from up there."],
+				["Garuda", "Children of my people are held there too."],
+				["Garuda", "You will need wings."]
+			],
 			"clear": [[0, 0, 10]]
 		},
 		{
@@ -323,6 +327,30 @@
 			"clear": []
 		},
 		{
+			"type": "fight",
+			"id": "vanguard",
+			"title": "They Heard Us Shout",
+			"goal": "Drive back those who have come out of the city",
+			"area": [4, 2, 10],
+			"entry": [2, -3],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [8, 10], "looks": [200]},
+				{"kind": "shield", "at": [4, 11], "looks": [190]},
+				{"kind": "warrior", "at": [12, 7], "looks": [220]},
+				{"kind": "stalker", "at": [0, 11], "looks": [170]},
+				{"kind": "archer", "at": [13, 13], "looks": [220]}
+			],
+			"clear": [[4, 2, 10]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
+			"awake": true,
+			"intro": "Rama and Lakshmana are on their feet, and the whole army shouted for joy. In the city they heard it.",
+			"more": [[1, [["brute", 9, 12], ["sorcerer", 13, 10], ["warrior", 3, 13]], "More of them come from the gate!", 0.3]],
+			"kicker": "CHAPTER FIVE",
+			"after": "t4"
+		},
+		{
 			"type": "talk",
 			"id": "t_nights",
 			"title": "Two Nights",
@@ -330,7 +358,7 @@
 			"goal": "Go to Lakshmana",
 			"area": [-2, -22, 9],
 			"entry": [-2, -22],
-			"after": "t4",
+			"after": "vanguard",
 			"main": true,
 			"say": "nights",
 			"clear": [[-2, -22, 9]]
@@ -425,5 +453,6 @@
 		"says": "In Lanka the drums of victory have fallen silent."
 	},
 	"meadows": [[0, 0, 10], [-2, -22, 9]],
-	"story": "rw_serpent_towers"
+	"story": "rw_serpent_towers",
+	"mix": false
 }

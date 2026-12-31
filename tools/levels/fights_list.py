@@ -23,7 +23,7 @@ LEVELS = {
                   [g("captain", -15, 108, 60, 100), g("warrior", -13, 111, 90), g("scout", -13, 103, 90)], r=7, entry=[-4, 106], how=[PARRY]),
             key("gate_key", "The Key of the Gate", "Take their leader's key", (0, 158), "t_gate", "The gate is open", "The key turns, and the great leaves swing back."),
         ],
-        # no "keeps": who wades down the river gets past the gate (never by accident), but nothing begins there: the talk and the boss wait for the key's step
+        # no "keeps": the river is 40 m wide and deep, who swims far round gets past the gate; nothing begins there before the key's step
         "pieces": [{"kind": "gate", "id": "grove_gate", "at": [0, 175.5], "yaw": 180, "stay": -1, "tall": 7, "wide": 4.4, "when": ["done:gate_key"]},
                    {"kind": "block", "id": "grove_wall_a", "at": [6.7, 176], "yaw": 180, "wide": 7.6, "deep": 1.4, "high": 7},
                    {"kind": "block", "id": "grove_wall_b", "at": [-6.7, 176], "yaw": 180, "wide": 7.6, "deep": 1.4, "high": 7}],
@@ -64,7 +64,10 @@ LEVELS = {
     },
     # ------------------------------------------------------------ Chapter 4
     "rw_march": {
+        "change": {"snarers": {"more": [[1, [["captain", 28, 50], ["scout", 31, 45]], "Their leader comes. The key of the cages hangs at his belt!", 0.25]]},
+                   "cages": {"by": "", "verb": "Unlock the cage", "hold": 0.5}},
         "steps": [
+            key("cage_key", "The Key of the Cages", "Take their leader's key", (25, 46), "cages", "The key fits every cage", "They only had one lock for all of them."),
             fight("gorge_post", "The Trappers' Post", "Defeat the men who hold the road to the mill", (67, 141), "walls",
                   [g("shield", 65, 138, 180), g("warrior", 70, 140, 180), g("scout", 62, 137, 180), g("archer", 76, 147, 200), g("brute", 71, 144, 180)], r=9, entry=[62, 131]),
         ],
@@ -79,11 +82,13 @@ LEVELS = {
         "steps": [
             key("wall_key", "The Key of the Road Wall", "Take their leader's key", (24, 73), "first_pit", "The road wall is open", "The key turns. Behind the wall the smoke is thick."),
         ],
-        # no "keeps": the shoulders of the rock can be climbed round; the smoke behind waits for the key's step all the same
         "pieces": [{"kind": "gate", "id": "road_gate", "at": [0, 103], "yaw": 180, "stay": -1, "tall": 10, "wide": 4.4, "when": ["done:wall_key"]},
                    {"kind": "block", "id": "road_wall_a", "at": [9.4, 103], "yaw": 180, "wide": 13, "deep": 1.4, "high": 15},
                    {"kind": "block", "id": "road_wall_b", "at": [-9.4, 103], "yaw": 180, "wide": 13, "deep": 1.4, "high": 15}],
-        "limits": [{"at": [0, 103], "half": [30, 14], "off": ["climb", "trees"], "why": "The wall is smooth, and the scorched trees do not bear him"}],
+        # no "keeps": far out at 50, 105 the ridge can still be climbed; nothing begins behind it before he has the key
+        # rock from the wall's ends to the two ridges behind it, else he walks round it
+        "mounts": [{"at": [s * 20, 103], "to": [s * 25, 112], "wide": 9, "high": 16, "flat": 3, "step": 0, "rough": 0.8, "slick": True} for s in (1, -1)],
+        "limits": [{"at": [0, 106], "half": [110, 16], "off": ["climb", "trees"], "why": "The wall is smooth, and the scorched trees do not bear him"}],
     },
     # ------------------------------------------------------------ Chapter 5: from here on rakshasas
     "rw_sages_curse": {
@@ -117,6 +122,8 @@ LEVELS = {
         "steps": [
             fight("dune_post", "The Watch on the Dunes", "Defeat the captain and his men on the dunes", (11, 126), "wreckers",
                   [g("captain", 11, 130, 180), g("shield", 14, 128, 180), g("scout", 8, 127, 180), g("archer", 13, 134, 180)], r=8, entry=[12, 115]),
+            {**key("dune_oil", "The Oil of the Watch", "Take the jar of oil from their camp", (11, 130), "pair", "Now both bowls have oil", "They had taken it out of the bowls, so that no fire could burn there."),
+             "what": "jar", "verb": "Take the oil", "how": [{"say": "Go to the jar of oil in their camp"}, {"say": "Hold [s_interact]  Take the oil"}], "entry": [11, 128]},
         ],
     },
     "rw_waiting_fires_4": {
@@ -130,5 +137,58 @@ LEVELS = {
             fight("beach_watch", "The Watch on the Long Beach", "Defeat the captain and his watch", (7, 100), "seizer",
                   [g("captain", 8, 105, 180), g("shield", 4, 103, 180), g("stalker", 10, 101, 180), g("archer", 3, 109, 180), g("warrior", 8, 99, 180)], r=9, entry=[4, 88]),
         ],
+    },
+    # ------------------------------------------------------------ Chapter 8
+    "rw_rama_ocean": {
+        # was a side goal. Shuka came to turn Sugriva away from Rama (Yuddha 20); these waited for his sign among the palms (ours)
+        "steps": [
+            fight("spies", "The Others Who Came", "Drive the spies out of the palms", (32, 7), "evening1",
+                  [g("captain", 34, 7), g("shield", 36, 4), g("scout", 32, 11), g("scout", 35, 3), g("stalker", 37, 9)], r=8, entry=[24, 6],
+                  intro="Shuka did not come alone. The others have been waiting among the palms for his sign.",
+                  more=[[1, [["sorcerer", 40, 8], ["archer", 41, 4], ["warrior", 38, 11]], "The rest of them break cover!", 0.25]], how=[PARRY]),
+        ],
+    },
+    "rw_smallest_builder": {
+        "steps": [
+            # only Nala can build it (Yuddha 22): without him the bridge ends here. That they come for him is ours
+            fight("nala_hunt", "They Want Nala", "Keep them away from Nala", (0, 121), "last_gap",
+                  [g("stalker", 9, 124, 270), g("stalker", -9, 118, 90), g("shield", 12, 120, 270), g("scout", 13, 124, 270)], r=9, entry=[0, 118], late=True, awake=True,
+                  intro="Stones can be laid again. But nobody else can build this bridge, and now they know it.",
+                  more=[[1, [["captain", 12, 122], ["sorcerer", 15, 119], ["warrior", 10, 118]], "Their captain comes out of the water!", 0.25]], how=[PARRY, "The sorcerer guards one of the others. Strike the sorcerer first"]),
+        ],
+    },
+    "rw_chained_beasts": {
+        "steps": [
+            fight("chain_master", "The Master of the Chains", "Defeat the master of the chains and his men", (-38, 128), "makara",
+                  [g("captain", -40, 132, 180), g("brute", -44, 128, 120), g("shield", -36, 132, 180), g("archer", -45, 133, 130), g("sorcerer", -41, 135, 180)], r=9, entry=[-36, 124], late=True, awake=True,
+                  intro="He forged the chains, and he drove the beasts against the bridge.", how=[PARRY, "The sorcerer guards one of the others. Strike the sorcerer first"]),
+        ],
+        "change": {"smiths": {"main": True, "after": "first", "goal": "Defeat the chain smiths before they chain it again", "intro": "They have seen that one of their beasts is free.",
+                              "guards": [g("warrior", 25, 74), g("scout", 29, 80), g("brute", 30, 76), g("shield", 24, 80)],
+                              "more": [[1, [["warrior", 31, 80], ["stalker", 28, 73]], "Two more come out from behind the forge!", 0.25]]},
+                   "horn": {"after": "smiths"}},
+    },
+    # ------------------------------------------------------------ Chapter 9
+    "rw_ravanas_court": {
+        "steps": [
+            # he has just called out his name over the city (Yuddha 41), and he is no envoy any more
+            fight("roof_guard", "The Guard of the Palace", "Defeat the captain of the palace guard", (0, 123), "ring_a",
+                  [g("captain", 4, 131, 200), g("shield", -3, 132, 180), g("warrior", 9, 127, 230), g("stalker", -9, 128, 130)], r=11, entry=[0, 121], late=True, awake=True, top=13.2,
+                  intro="The whole city has heard his name. Now they may strike at him, and he at them.",
+                  more=[[1, [["warrior", 8, 133], ["scout", -8, 133], ["scout", 0, 135]], "More of the guard come up the stairs!", 0.25]], how=[PARRY]),
+            fight("bell_guard", "The Bell Has Gone Silent", "Defeat those who come to see why the bell is silent", (47, 228), "tower",
+                  [g("shield", 52, 231, 230), g("warrior", 53, 227, 270), g("stalker", 50, 232, 220)], r=7, entry=[47, 226], late=True, awake=True, top=20.4,
+                  more=[[0, [["captain", 52, 230], ["scout", 53, 227]], "Their captain comes over the roof!", 0.3]], how=[PARRY]),
+        ],
+    },
+    "rw_serpent_towers": {
+        "steps": [
+            # The vanaras shout for joy, Ravana hears it and sends Dhumraksha out (Yuddha 50 and 51). Hanuman kills him there; Angada meets only those who run ahead of him (ours)
+            fight("vanguard", "They Heard Us Shout", "Drive back those who have come out of the city", (4, 2), "t_nights",
+                  [g("captain", 8, 10, 200), g("shield", 4, 11, 190), g("warrior", 12, 7, 220), g("stalker", 0, 11, 170), g("archer", 13, 13, 220)], r=10, entry=[2, -3], late=True, awake=True,
+                  intro="Rama and Lakshmana are on their feet, and the whole army shouted for joy. In the city they heard it.",
+                  more=[[1, [["brute", 9, 12], ["sorcerer", 13, 10], ["warrior", 3, 13]], "More of them come from the gate!", 0.3]], how=[PARRY]),
+        ],
+        "mix": False,
     },
 }
