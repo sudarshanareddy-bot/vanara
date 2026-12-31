@@ -118,6 +118,21 @@ func _from() -> void:
 				await _put(to._at(to.d.entry if to.d.entry != null else to.d.area))
 
 
+## A scene waits for the player: he does what it says ("waits": hold a button, or walk; a word to choose; a button to press).
+func _his_part() -> void:
+	var s: SliceScene = lv.played
+	if not is_instance_valid(s) or s._i < 0 or s._i >= s.d.shots.size():
+		return
+	var w: Variant = s.d.shots[s._i].get("waits")
+	if w is Dictionary:
+		var b := "s_interact" if w.has("hold") else "s_up"
+		_key(b, true)
+		await t._frames(20)
+		_key(b, false)
+	else:
+		await _press("s_interact")
+
+
 func _next() -> SliceTask:
 	for m in lv.missions:
 		if m.d.main and not m.done and not m.waits():
@@ -563,7 +578,7 @@ func _do(m: SliceTask) -> void:
 			while not m.done and lv.elapsed < limit:
 				await t._frames(20)
 				if m._scene:
-					await _press("s_interact")
+					await _his_part()
 		"seized":
 			while not m.done and lv.elapsed < limit:
 				await t._frames(20)
@@ -1239,6 +1254,14 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 			print("%6.1f  " % past, now_, "  ", Vector2i(roundi(h.position.x), roundi(h.position.z)))
 		if lv.mode == "done":
 			break
+		if lv.in_scene(): # he watches; only what waits for him he does
+			_stop()
+			since = past
+			var shot: Dictionary = lv.played.d.shots[lv.played._i] if lv.played._i >= 0 and lv.played._i < lv.played.d.shots.size() else {}
+			if (shot.has("waits") or shot.has("ask") or shot.has("asks")) and lv.played._t > 1.6:
+				await _his_part()
+				past += 0.6
+			continue
 		if top != asked:
 			asked = top
 			since = past
