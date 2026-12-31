@@ -1,5 +1,6 @@
 {
  "id": "rw_home_1",
+ "number": 99,
  "name": "The Lamps of Ayodhya",
  "kicker": "CHAPTER ELEVEN",
  "intro": "Lanka, two mornings after the battle. There is one letter left to bring.",
@@ -59,7 +60,7 @@
    "k_mango",
    -2.6999999999999997,
    43.65,
-   10.0
+   12.0
   ],
   [
    "k_palm",

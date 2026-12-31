@@ -18,7 +18,7 @@ d["lamps"] = [q for q in d["lamps"] if q["id"] in ("gate", "street", "foot")]
 d["extras"] = [e for e in d["extras"] if e["do"] == "pilgrim_steps" or e["id"] == "press_lamp"]
 d["loose"] = [q for q in d["loose"] if q[2] < 126]
 d.update({
-    "id": "rw_home_5", "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVEN", "chapter": -1, "about": "Written by tools/levels/rework/home_5.py; change it there.",
+    "id": "rw_home_5", "number": 103, "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVEN", "chapter": -1, "about": "Written by tools/levels/rework/home_5.py; change it there.",
     "intro": "The hills of home, in the last light. Sugriva has asked him to come up to the old rock.", "goal": "Walk up to the rock with the scratches",
     "source": "Valmiki's Ramayana, Yuddha Kanda 128: the vanaras go home happily. The rest is a side story", "at_rest": True, "number": 35, "seed": 105,
     "sky": {"time": "evening", "weather": "clear", "own": {"shade": 1.7, "warm": -0.2}, "changes": [{"after": "rock", "time": "dusk"}, {"after": "dinner", "time": "night"}]},
@@ -75,6 +75,7 @@ d["tasks"] = [
     {"type": "solve", "id": "stay", "title": "On both hills", "goal": "Stay here as long as you like", "area": [30, 206, 5], "entry": [30, 206], "main": True, "after": "both_hills"},
     next(copy.deepcopy(t) for t in H.d["tasks"] if t["id"] == "race"),
 ]
+d["number"] = 103
 d["ending"] = {"quiet": True, "title": "LIVE LONG", "page": "The Lamps of Ayodhya", "kicker": "The Way Home", "says": "The Ramayana goes on after this evening. This story ends here, with the lamps."}
 write(d, {"about": "The Lamps of Ayodhya, last part. Its words are in the scenes, in street_life and in the steps.", "cast": {}, "talks": [], "barks": [], "earned": []})
 print("rw_home_5", len(d["tasks"]), "steps,", len(d["extras"]), "extras")

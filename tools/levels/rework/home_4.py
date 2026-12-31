@@ -146,7 +146,7 @@ def scene(id_, title, file, area, at, turn, after=None, goal="", **more):
     return {**{k: v for k, v in q.items() if k != "about"}, "type": "scene", "id": id_, "title": title, "goal": goal, "area": area, "at": at, "turn": turn, "main": True, **({"after": after} if after else {}), **more}
 
 
-d = {"id": "rw_home_4", "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVEN", "intro": "Ayodhya. The king is coming home.", "goal": "Go with Rama to the city",
+d = {"id": "rw_home_4", "number": 102, "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVEN", "intro": "Ayodhya. The king is coming home.", "goal": "Go with Rama to the city",
      "chapter": -1, "seed": 41, "realm": "garden", "source": "Valmiki's Ramayana, Yuddha Kanda 127 and 128",
      "land": {"middle": [-28, 5], "half": [84, 100]}, "land_look": {"water": "none", "level": -2.3, "bed": -5.6, "paved": 1.0, "slab": [0.62, 0.57, 0.47]}, "country": {"hills": 0.15, "places": []},
      "start": [0, -88], "town": True, "at_rest": True,

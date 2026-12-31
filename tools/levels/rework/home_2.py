@@ -33,7 +33,7 @@ def fly(id_, title, goal, after):
     return {"type": "solve", "id": id_, "title": title, "goal": goal, "area": [0, 0, 9], "entry": [0, 3], "main": True, **({"after": after} if after else {})}
 
 
-d = {"id": "rw_home_2", "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVEN", "intro": "The flying chariot, over the sea. There is room in it for everybody.", "goal": "Look down over the rail",
+d = {"id": "rw_home_2", "number": 100, "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVEN", "intro": "The flying chariot, over the sea. There is room in it for everybody.", "goal": "Look down over the rail",
      "chapter": -1, "seed": 29, "realm": "garden", "source": "Valmiki's Ramayana, Yuddha Kanda 123",
      "land": {"middle": [0, 0], "half": [30, 34]}, "country": {"hills": 0.0, "places": []}, "scatter_hills": False,
      "land_look": {"dread": 0.0, "life": False, "thin": 0.0}, "town": True, "at_rest": True, "courts": [[0, 0, 30, 34]],

@@ -20,7 +20,7 @@ streets(L)
 L.d["buildings"] = [b for b in L.d["buildings"] if b[2] > 96]  # only what one sees from the field: the street behind the gate
 L.mount(HILL, 13, 8.5, flat=7, step=5)
 L.climb((10, 200, 0.3, 4), (19, 203, 2.2, 2.6), (24, 207, 5.5, 2.6), HILL + (8.4, 7), trail=1.4, bank=2)
-L.d.update({"start": [-1.5, 203], "at_rest": True, "chapter": -1, "kicker": "CHAPTER ELEVEN"})
+L.d.update({"start": [-1.5, 203], "at_rest": True, "chapter": -1, "kicker": "CHAPTER ELEVEN", "number": 101})
 L.lamp("field", "The Field", 0, 6.5, 206)
 L.view("behind", HILL, (7, 7), yaw=-72, shows=15, tilt=15, high=2.8, climb=True)
 L.extra("home_things", "things", things=[["chariot", 6.5, 193, 0, 1.0]])

@@ -737,11 +737,10 @@ func _do(m: SliceTask) -> void:
 				await t._frames(2)
 			Input.action_release("s_interact")
 		"scene":
+			var eye: Variant = load("res://slice/tests/robots/home_robot.gd").new() # held, or it is gone before its first picture
 			if "pics" in OS.get_cmdline_user_args():
-				load("res://slice/tests/robots/home_robot.gd").new()._begin(self)
+				eye.watch(self, m) # beside the way there: the scene begins at the edge of its place
 			await _go(m._at(m.d.area), 2.0)
-			if "pics" in OS.get_cmdline_user_args():
-				await load("res://slice/tests/robots/home_robot.gd").new().watch(self, m)
 			while not m.done and lv.elapsed < limit:
 				await t._frames(20)
 				if m._scene:
