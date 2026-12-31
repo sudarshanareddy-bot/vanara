@@ -79,6 +79,7 @@ d = {
         {"do": "widow_hut", "id": "hut1", "at": [-15, 34], "turn": -60, "gives": False}, {"do": "widow_hut", "id": "hut2", "at": [-17, 90], "turn": -110, "gives": False},
         {"do": "widow_hut", "id": "hut", "at": HUT, "turn": -90, "gives": False},
         {"do": "find", "id": "reef_map", "at": [22, -8], "what": "boat", "tip": "Look into the old boat", "says": "Somebody has cut the whole bay into the planks. They knew every landing place before we did.", "gives": {"petals": 1}},
+        {"do": "find", "id": "left_net", "at": [3, 114], "what": "rope", "tip": "Look at the net", "says": "Somebody was mending this net. The knot is only half tied. They were taken while they worked.", "gives": {"petals": 1}},
         {"do": "undertow", "id": "sea", "at": [0, 0]}],
     "lamps": [{"id": "camp", "name": "The Signal Fire", "at": [-3, 47], "wake": [0, 48]}, {"id": "long", "name": "The Long Shadows", "at": [7, 122], "wake": [9, 123]}, {"id": "tide", "name": "The Tide Line", "at": [7, 197], "wake": [10, 198]}],
     "allies": [{"who": "chapala", "when": ["done:sand"]}],

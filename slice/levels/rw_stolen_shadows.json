@@ -1146,6 +1146,20 @@
    }
   },
   {
+   "do": "find",
+   "id": "left_net",
+   "at": [
+    3,
+    114
+   ],
+   "what": "rope",
+   "tip": "Look at the net",
+   "says": "Somebody was mending this net. The knot is only half tied. They were taken while they worked.",
+   "gives": {
+    "petals": 1
+   }
+  },
+  {
    "do": "undertow",
    "id": "sea",
    "at": [

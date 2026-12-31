@@ -801,9 +801,10 @@ func robot(w: Object, m: SliceTask) -> bool:
 			"free":
 				var left := _boats.values().filter(func(b): return is_instance_valid(b.chain))
 				if not left.is_empty():
-					await w._go(left[0].chain.position, 1.5)
+					var link: Vector3 = left[0].chain.position # the chain may break while he is on the way
+					await w._go(link, 1.5)
 					w._stop()
-					h.facing = atan2(left[0].chain.position.x - h.position.x, left[0].chain.position.z - h.position.z)
+					h.facing = atan2(link.x - h.position.x, link.z - h.position.z)
 					await w._press("s_attack")
 					await w.t._frames(20)
 			"burn":
