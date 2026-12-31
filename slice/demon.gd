@@ -1225,7 +1225,6 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		move_name = "claw"
 		cd = randf_range(2.2, 3.6)
 		level.throw_stone(global_position + Vector3(0, 1.7, 0) + forward() * 0.4, whom() + Vector3(0, 0.9, 0), dmg * 0.7)
-		SliceParry.glint(self)
 		level.audio.play_at("swing1", global_position, -6.0, 0.9)
 		return
 	cd = randf_range(0.9, 1.6) * (0.75 if enraged else 1.0) * SliceRanks.pause(self) / level.fury_of(group)
@@ -1246,7 +1245,6 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		if archer and archer.busy > 0.5: # from the string, along the line he aimed
 			out = archer.from + archer.way * 0.3
 		level.loose_arrow(out, target_pos, dmg)
-		SliceParry.glint(self)
 		level.audio.play_at("swing1", global_position, -4.0, 1.7)
 		cd = randf_range(1.5, 2.4)
 		return

@@ -6,6 +6,7 @@ extends RefCounted
 signal met(foe: SliceDemon, clean: bool) ## he has turned a blow aside
 
 const EARLY := 0.08 ## the weapon flashes this long after a press would first count: a press a little before the flash is good too
+const REACH := 1.3 ## metres from him at which an arrow or a stone is struck back
 const BEAT := 0.12 ## he throws the weapon aside before his answer begins
 const COUNTER := 1.5 ## seconds in which his answer bites
 const BITE := 1.7 ## how much harder the answer hits
@@ -19,6 +20,8 @@ var _beat := 0.0
 var count := 0 ## parries in this level
 var _hit := {} ## the blow that has just struck him: a press right after it still counts
 var _next := "" ## a blow asked for while he waits for the clash
+var _empty := 0.0 ## his last press met nothing: for so long the next one only blocks
+var _dull := false ## this press is such a one
 var _in_combo := -1 ## where his combo was: it goes on after the parry
 
 
@@ -28,6 +31,7 @@ func _init(hero: SliceHero) -> void:
 
 func tick(dt: float) -> void:
 	counter = maxf(0.0, counter - dt)
+	_empty = maxf(0.0, _empty - dt)
 	if not _hit.is_empty():
 		_hit.t += dt
 	if _beat > 0.0:
@@ -37,11 +41,14 @@ func tick(dt: float) -> void:
 		return
 	if t < 0.0:
 		return
+	var room := SliceDifficulty.of("parry")
+	if t <= room and t + dt > room:
+		_empty = SliceDifficulty.of("empty")
 	t += dt
 	var up := Input.is_action_pressed("s_parry") and h.input_enabled
-	if _next != "" and (t > SliceDifficulty.of("parry") or t > 0.15 and not up and _threat() == null):
+	if _next != "" and (t > room or t > 0.15 and not up and _threat() == null):
 		return _go_on() # nothing comes: his blow is not held back
-	if t < SliceDifficulty.of("parry") or up or t < 1.2 and _inbound():
+	if t < room or up:
 		if h.action == "Gada_Guard" and h.anim.current_animation_position > 0.28: # he stands behind his weapon
 			h.anim.speed_scale = 0.0
 			h.action_left = 1.0
@@ -60,9 +67,12 @@ func press() -> void:
 	h._end_attack()
 	h.crouch(false)
 	t = 0.0
+	_dull = _empty > 0.0
+	if _dull:
+		_empty = SliceDifficulty.of("empty")
 	_beat = 0.0
 	_next = ""
-	if not _hit.is_empty() and _hit.t <= SliceDifficulty.of("late") and is_instance_valid(_hit.foe) and not _hit.foe.dead:
+	if not _dull and not _hit.is_empty() and _hit.t <= SliceDifficulty.of("late") and is_instance_valid(_hit.foe) and not _hit.foe.dead:
 		h.hp = minf(h.max_hp, h.hp + _hit.lost) # a breath too late is still in time
 		meets(_hit.foe)
 		return
@@ -95,10 +105,16 @@ func drop() -> void:
 	_next = ""
 
 
+## This press still turns aside what lands now.
+func turns() -> bool:
+	return t >= 0.0 and t <= SliceDifficulty.of("parry") and not _dull
+
+
 ## A rakshasa's blow lands now. True: it is turned aside, and he is open.
 func meets(d: SliceDemon) -> bool:
-	if t < 0.0 or t > SliceDifficulty.of("parry"):
+	if not turns():
 		return false
+	_empty = 0.0
 	_hit = {}
 	clean = t <= SliceDifficulty.of("clean")
 	count += 1
@@ -135,8 +151,9 @@ func bite() -> float:
 
 ## An arrow or a stone is at him. True: he strikes it back, to `bolt.dir`.
 func returns(bolt: Dictionary) -> bool:
-	if t < 0.0 or bolt.fx != "dust":
+	if not turns() or bolt.fx != "dust":
 		return false
+	_empty = 0.0
 	var at: Vector3 = bolt.node.global_position
 	var back := -(bolt.dir as Vector3)
 	var best := 40.0
@@ -170,10 +187,16 @@ func returns(bolt: Dictionary) -> bool:
 	return true
 
 
-## Something is flying at him: his guard stays up for it.
-func _inbound() -> bool:
-	return h.level.bolts.any(func(q): return q.fx == "dust" and not q.has("back") and is_instance_valid(q.node) \
-		and q.node.global_position.distance_to(h.global_position) < 14.0 and (h.global_position - q.node.global_position).dot(q.dir) > 0.0)
+## An arrow or a stone on its way to him flashes, like a weapon, as long before it arrives.
+func warns(bolt: Dictionary) -> void:
+	if bolt.fx != "dust" or bolt.has("back") or bolt.has("flashed") or h.dead:
+		return
+	var at: Vector3 = bolt.node.global_position
+	var to := h.global_position + Vector3(0, 1.0, 0) - at
+	if to.dot(bolt.dir) <= 0.0 or to.slide(bolt.dir.normalized()).length() > 1.3 or to.length() - REACH > lead() * bolt.speed:
+		return
+	bolt.flashed = true
+	SliceBits.of(h.level).star(at + (h.level.cam.global_position - at).normalized() * 0.4, 0.95, Color(3.2, 3.0, 2.4), 0.26)
 
 
 func _feel() -> void:
@@ -205,6 +228,8 @@ func stride(was: Variant) -> float:
 
 func _go_on() -> void:
 	h.anim.speed_scale = 1.0
+	if t >= 0.0: # cut short before anything came
+		_empty = SliceDifficulty.of("empty")
 	var heavy := _next == "heavy"
 	_next = ""
 	t = -1.0
