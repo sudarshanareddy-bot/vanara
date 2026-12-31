@@ -2673,6 +2673,10 @@
    "when": [
     "done:gate_key"
    ],
+   "keeps": [
+    0,
+    188
+   ],
    "by": "fights"
   },
   {
@@ -2700,6 +2704,132 @@
    "deep": 1.4,
    "high": 7,
    "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "river_wall_0",
+   "at": [
+    -59,
+    179
+   ],
+   "yaw": 180,
+   "wide": 5.2,
+   "deep": 1.4,
+   "up": -3.0,
+   "high": 12,
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "river_wall_1",
+   "at": [
+    -64,
+    179
+   ],
+   "yaw": 180,
+   "wide": 5.2,
+   "deep": 1.4,
+   "up": -3.0,
+   "high": 12,
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "river_wall_2",
+   "at": [
+    -69,
+    179
+   ],
+   "yaw": 180,
+   "wide": 5.2,
+   "deep": 1.4,
+   "up": -3.0,
+   "high": 12,
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "river_wall_3",
+   "at": [
+    -74,
+    179
+   ],
+   "yaw": 180,
+   "wide": 5.2,
+   "deep": 1.4,
+   "up": -3.0,
+   "high": 12,
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "river_wall_4",
+   "at": [
+    -79,
+    179
+   ],
+   "yaw": 180,
+   "wide": 5.2,
+   "deep": 1.4,
+   "up": -2.0,
+   "high": 19,
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "river_wall_5",
+   "at": [
+    -84,
+    179
+   ],
+   "yaw": 180,
+   "wide": 5.2,
+   "deep": 1.4,
+   "up": -2.0,
+   "high": 19,
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "river_wall_6",
+   "at": [
+    -89,
+    179
+   ],
+   "yaw": 180,
+   "wide": 5.2,
+   "deep": 1.4,
+   "up": -2.0,
+   "high": 19,
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "river_wall_7",
+   "at": [
+    -94,
+    179
+   ],
+   "yaw": 180,
+   "wide": 5.2,
+   "deep": 1.4,
+   "up": -2.0,
+   "high": 19,
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "river_wall_8",
+   "at": [
+    -99,
+    179
+   ],
+   "yaw": 180,
+   "wide": 5.2,
+   "deep": 1.4,
+   "up": -2.0,
+   "high": 19,
+   "by": "fights"
   }
  ],
  "limits": [
@@ -2711,6 +2841,21 @@
    "half": [
     14,
     4
+   ],
+   "off": [
+    "climb"
+   ],
+   "why": "The wall is polished smooth",
+   "by": "fights"
+  },
+  {
+   "at": [
+    -77,
+    179
+   ],
+   "half": [
+    23,
+    6
    ],
    "off": [
     "climb"

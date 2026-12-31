@@ -9,7 +9,15 @@ var _owed := false ## the guards are still to come
 
 
 func first() -> Dictionary:
-	return {"goal": "Drive the enemies out", "more": []}
+	return {"goal": "Drive the enemies out", "more": [], "top": 0.0}
+
+
+## "top": metres; they stand on a roof so high above the plain.
+func _raise(some: Array) -> void:
+	if float(d.top) > 0.0:
+		for f: SliceDemon in some:
+			f.position.y = d.top
+			f.home = f.position
 
 
 ## "late": true: they come only when their hour has come, and stand in nobody's way before it. "awake": true: they come for him at once ("awake": 4.5: so many seconds after the level began).
@@ -18,6 +26,7 @@ func start() -> void:
 	_owed = d.get("late", false) and waits()
 	if not _owed:
 		super()
+		_raise(foes())
 
 
 func tick(_dt: float) -> bool:
@@ -26,6 +35,7 @@ func tick(_dt: float) -> bool:
 	if _owed:
 		_owed = false
 		super.start()
+		_raise(foes())
 		if d.get("awake") is bool and d.awake:
 			for f: SliceDemon in foes():
 				f.known = lv.hero.position
@@ -45,7 +55,9 @@ func tick(_dt: float) -> bool:
 	if entered and _came < d.more.size() and left <= int(d.more[_came][0]): # [how few are left, [[kind, x, z], ...], what is told, share of health given back]
 		var m: Array = d.more[_came]
 		_came += 1
-		for one: SliceDemon in _send_wave(m[1]):
+		var them := _send_wave(m[1])
+		_raise(them)
+		for one: SliceDemon in them:
 			SliceFx.burst(lv, one.position + Vector3(0, 0.6, 0), "dust", Vector3.UP, 1.2)
 			one.rouse(false) # they come for him, else they would stand far off and he looks for them
 		if m.size() > 2:

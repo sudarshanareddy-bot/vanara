@@ -170,7 +170,7 @@
     {"say": "Leap where he leaps  [s_jump].  He waits at the edges, so you cannot lose him"}]},
 "rw_march": {
   "cages": [
-    {"say": "Go to a cage and strike it open  [s_attack]"}],
+    {"say": "Go to a cage and hold [s_interact]  Unlock it"}],
   "wind_given": [
     {"say": "Stand in the moving leaves and wait"}],
   "bridge_a": [
