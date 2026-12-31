@@ -2,6 +2,17 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.56.0 "First Feel 5", 31 December: the joined build of the night
+Joined on `claude/project-thread-ew6u0v` from `14sdb9` b2013dc (Four Months of Rain, The Drowned Fort, The March of the Bears, The River of Sails on First Feel 4), each with its own entry below:
+- side goals and the notice of a grown power (`moys0f` a0a6137), Fire in the Sacred Grove (`w5pw4e` aa371fe), The First Lamp of Harvest (`gmw538` fc938e1, polish `y38g5l` 23086ba), The Gates of Lanka (`xr25ob` f790d15), characters (`pdzeqd` fa47b74, a7c7704), speed (`nepzxh` 0318c36b, fcbe4226), one way in and out of every level (`c7dv16` 084dded), The Smoke Captain (`dpo40v` 244c587), A Stranger in the Palace (`op1gql` 03c1a81), The Forbidden Hill's gorge, well and side goals (`lqazf9` 1495b6b, `b9oazr` 83f719e), golden signs (`o083rg` 1062809d), looks prepared while a level loads (`t76k8x` 234db5a).
+- Chapter list: `rw_harvest_lamp`, `rw_stranger`, `rw_smoke_captain`, `rw_c2_25_cave`, `rw_ravanas_court`, `rw_gates_of_lanka` (its second part is still `c5_68_serpents`). The Serpent Towers keeps its old file: the new one fails the camera check (16 jumps of the picture).
+- Name clash: The First Lamp of Harvest had an extra `far_fires` of its own; it is `answering_fires` now.
+- Ravana's Court: no camera area of its own on the cliff (it turned the picture 45 degrees and back within 6 s); when he leaps out of the four men's hands the picture stays on them and then cuts to the roof (`tasks/seized.gd`; it tilted after him at 105 degrees a second). Camera check passes.
+- The Forbidden Hill: "From Crown to Crown" gives 28 s (was 18); `side_tests.gd` allows a crown run up to 2.5 times the plain pace.
+- Checks mended, not the game: the fight test keeps its scout a scout (`tier` 0), the dying test leaves the won state first. `mango_groves` is in no chapter any more and stays as a test level.
+- Camera, small points left: Two Doors and The March of the Bears (two gentle turns 5 s apart), The Forbidden Hill (one turn too soon), The First Lamp of Harvest (tilt 41 of 40 degrees a second), A Stranger in the Palace (a boss cut).
+- PC, trial export, The Forbidden Hill's heavy fight on High at 3440x1440: day 39, night 36, worst second 32 to 34 (before the joins 39, 38, 36).
+
 ## Not in a build yet, 31 December: the joined levels mended (first part)
 - JOINED: Ravana's Court, the staged scenes and the scene.gd mend (7ti1fb 853fda4), the slow-fights work and the heavy test (nepzxh 18ee9b5). `slice/extras/flag.gd` is now ONE piece for both branches' uses (`when` or `from`, `near` with 3 or 4 numbers, `raise()` and `of()`). The scenes of A Stranger in the Palace are in `tools/stage/ch3_palace.py` (two branches had a `ch3.py`).
 - Only levels of the chapter list carry a number above 0 (check "ui"): rw_march 14, rw_river_sails 13; rw_ravanas_court, rw_serpent_towers and the old c1_11_monsoon, c1_14_armies 0.
