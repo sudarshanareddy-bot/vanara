@@ -10,7 +10,8 @@ Three parts, `rw_last_1` to `rw_last_3`, stand in the list of levels; the four o
 - Parrying decides it: blows turned aside break a face (`turned_aside` in `slice/boss/ten.gd`; a clean one counts double). His men come once a face, few at a time. A third of Angada's health comes back at each new face.
 - Part 3, after Ravana's fall: nine scenes in the words of `script/new/chapter-10.md` (`tools/stage/ch10_after.py`), wood for the king's fire, the walk back to Laghu, the street in Lanka.
 - My choice, ours and not in the epic: the drummers' side fight, the two finds, the stones for the doorway.
-- The robot of `boss:` that knows the fight at middling skill beat the Ten-Faced Guard in 456 s with 4 falls, Mahaparshva in 119 to 251 s. Easy and Hard were not measured.
+- The robot of `boss:` that knows the fight at middling skill beat the Ten-Faced Guard in 456 s with 4 falls, Mahaparshva in 119 to 251 s. Easy: 212 s, no fall. Hard: 576 s, 8 falls (one run each).
+- Not mended: when Mahaparshva dies within three seconds of coming up (only a robot does that) the picture swings fast for 0.1 s; `camera:rw_last_1` fails by it.
 
 ## Not in a build yet, 31 December: "Parry timing", 1 to 10
 Reddy: the parry is too easy; tougher, or a slider to find the number with.

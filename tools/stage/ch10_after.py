@@ -47,7 +47,7 @@ s.shot(1.8, raw([2.6, 1.5, 0.3], [0.1, 1.3, 0.8], to=[2.5, 1.5, 0.4]), None, {"a
 RAISED = {"angada": {"pose": ["Boss_Hew", 0.0, 0.45], "eyes": "grey"}}
 s.shot(9.0, raw([2.4, 0.9, 3.2], [0.0, 1.5, 0.6], to=[2.3, 0.9, 3.05]), None, {"grey": {"at": (0.0, 1.95), "clip": "Idle", "face": (0, -9), "kneel": 1, "eyes": "angada", "armed": False}, "angada": {"at": (0, 0), "clip": "Mace_Up"}}, fov=44, heads=[],
        asks=["s_interact", "Let the mace sink", "s_attack", "Strike"], stays={"angada": {"clip": "Mace_Up", "eyes": "grey"}})
-s.shot(5.0, raw([1.5, 0.55, 1.6], [0.1, 0.9, 0.3], to=[1.45, 0.5, 1.5]), None, {"angada": {"clip": "Idle"}}, fov=42, heads=[], fx=[[2.2, "dust", [0.35, 0.05, 0.35], 0.4]])
+s.shot(5.0, raw([2.5, 0.8, 2.5], [0.05, 1.1, 0.3], to=[2.4, 0.75, 2.4]), None, {"angada": {"clip": "Idle"}}, fov=42, heads=[], fx=[[2.2, "dust", [0.35, 0.05, 0.35], 0.4]])
 s.shot(5.4, raw([0.75, 1.35, -0.1], [0.0, 1.10, 1.95], to=[0.7, 1.32, 0.05]), ("grey", "Your grove burned because of me. Why don't you do it?"), fov=34, heads=["grey"])
 s.shot(5.4, raw([-0.7, 1.5, 1.7], [0.0, 1.85, 0.0], to=[-0.66, 1.5, 1.6]), ("angada", "I hit somebody once and didn't look who it was."), {"angada": {"eyes": "grey"}}, fov=34, heads=["angada"])
 s.shot(8.0, raw([0.75, 1.35, -0.1], [0.0, 1.10, 1.95], to=[0.66, 1.3, 0.15]), ("grey", "I told him the truth in the end. Ravana. That he'd lose, and that he deserved it. He threw a cup at me."), fov=32, heads=["grey"])
@@ -148,7 +148,7 @@ s = Stage("ch10_as_from_sleep", "Chapter 10, 'As if from sleep'. The camp, first
 s.h["laghu_lame"] = 0.3
 s.shot(7.2, raw([2.9, 1.3, 2.9], [0.1, 0.65, -0.7], to=[2.6, 1.25, 2.6]), [(2.6, "indra", "You have freed the three worlds. Ask for something.")], {i: {"eyes": [0, 0.2, 0]} for i in ("chapala", "angada")}, fov=40, heads=[], sky=["first_light", "clouds", 0.0])
 s.shot(8.0, raw([-0.3, 1.0, 1.1], [0.05, 0.85, -1.15], to=[-0.25, 1.0, 1.0]), [(0.8, "rama", "They left their homes for me, and their mothers and their children. Give them back.")], {}, [(6.0, "angada", {"eyes": [1, 6, 9], "gaze": 1.0})], fov=44, heads=[])
-s.shot(6.4, raw([0.5, 1.6, -3.2], [0.0, 0.4, 5.6], to=[0.45, 1.6, -3.0]), None, {}, [(2.4 + 0.7 * i, "p%d" % i, {"fallen": 0}) for i in range(4)], fov=48, heads=[], sky=["first_light", "rain", 1.5])
+s.shot(6.4, raw([0.5, 1.6, -3.2], [0.0, 0.4, 5.6], to=[0.45, 1.6, -3.0]), None, {}, [(2.4 + 0.7 * i, "p%d" % i, {"fallen": 0}) for i in range(4)], fov=48, heads=[], sky=["first_light", "rain", 1.5], fx=[[0.1, "rain", [0, 0, 1], 26.0]])
 s.shot(5.4, raw([1.1, 0.9, 1.5], [0.0, 0.3, 0.0], to=[1.0, 0.85, 1.4]), [(2.6, "laghu_lame", "Why is it so wet in here?")], {}, [(1.0, "over", {"from": [0, 0, 0], "go": [0.05, 0.05, 0.02], "over": 0.4})], fov=36, heads=[])
 s.shot(4.4, raw([0.05, 0.8, 1.2], [0.05, 0.85, -1.15], to=[0.05, 0.8, 1.1]), None, {i: {"eyes": [-0.9, 0.3, 0]} for i in ("chapala", "angada")}, fov=44, heads=["chapala", "angada"])
 UPL = {"laghu_lame": {"fallen": 0, "at": (-0.25, 0.0), "clip": "Sit", "face": (0.1, -9), "eyes": "chapala", "blend": 0}, "over": {"show": False}}
@@ -174,7 +174,7 @@ s.shot(4.2, raw([0.9, 1.6, 2.0], [0.0, 1.85, 0.2], to=[0.85, 1.6, 1.9]), ("angad
 s.shot(6.4, raw([1.25, 1.55, 2.0], [0.0, 1.5, 0.2], to=[1.15, 1.55, 1.9]), [(3.2, "vishvakarma", "I built this city for people who would be glad in it. Perhaps it will turn out well now.")], {}, fov=42, heads=["angada"], fx=[[0.6, "sound:hit0", -6.0, 1.3], [1.5, "sound:hit0", -9.0, 1.3], [2.0, "god:home", [0, 9, 14], 1, "vishvakarma"]])
 s.shot(6.0, raw([1.7, 0.95, -0.4], [0.0, 0.75, 1.9], to=[1.6, 0.95, -0.3]), None, {"angada": {"at": (-0.6, 0.1), "eyes": "girl"}}, [(1.2, "girl", {"go": [0.0, 0.36, 1.45], "over": 1.4, "clip": "Walk", "then": "Idle"})], fov=40, heads=[])
 s.p["girl"] = (0.0, 1.45)
-s.shot(3.0, raw([0.45, 1.3, -0.1], [0.0, 1.15, 1.45]), ("girl", "And the roof?"), {"girl": {"from": [0, 0.36, 1.45], "clip": "Idle", "eyes": "angada"}}, fov=36, heads=["girl"])
+s.shot(3.0, raw([0.45, 1.5, -0.3], [0.0, 1.42, 1.45]), ("girl", "And the roof?"), {"girl": {"from": [0, 0.36, 1.45], "clip": "Idle", "eyes": "angada"}}, fov=36, heads=["girl"])
 s.shot(4.2, raw([1.0, 1.6, 1.4], [-0.6, 1.75, 0.1]), ("angada", "I'll start on it tomorrow."), {}, fov=36, heads=["angada"])
 s.shot(6.0, raw([3.0, 1.8, -3.2], [-0.4, 1.1, 1.4], to=[4.2, 3.0, -5.2]), None, {}, fov=44, heads=[])
 s.save()
