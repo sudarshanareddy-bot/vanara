@@ -28,7 +28,7 @@ extends RefCounted
 
 const WHO := {
 	"rama": ["Fasten", "Garland", "Shoulders", "Step_In", "Ring", "Spear"], "sita": ["Garland", "Sit_Lay", "Sit_Eat"], "tara": ["Hand", "Uncover", "Veena"],
-	"sugriva": ["Unwrap", "Strap", "Tear", "Haul", "Scratch", "Measure", "Loll"], "shuka": ["Palm", "Bench_Palm", "Clap_Once"], "angada": ["Knot", "Cup", "Kneel_Lay", "Palm", "Weigh", "Stroke", "Measure", "Scratch", "Haul", "Shake", "Open_Hand", "Mace_Up", "Unwrap", "Hand", "Mask", "Kneel_Set"],
+	"sugriva": ["Unwrap", "Strap", "Tear", "Haul", "Scratch", "Measure", "Loll"], "shuka": ["Palm", "Bench_Palm", "Clap_Once"], "angada": ["Knot", "Cup", "Kneel_Lay", "Palm", "Weigh", "Stroke", "Measure", "Scratch", "Haul", "Shake", "Open_Hand", "Mace_Up", "Unwrap", "Hand", "Mask", "Kneel_Set", "Kneel_Keep"],
 	"hanuman": ["Knees_Brow", "Haul"], "jambavan": ["Doze"], "laghu": ["Tip_Back", "Knot"], "laghu_lame": ["Tip_Back"], "lakshmana": ["Shoulders"],
 }
 

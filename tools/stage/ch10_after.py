@@ -31,7 +31,7 @@ s.save()
 s = Stage("ch10_kings_fire", "Chapter 10, the end of 'He is my brother too': the pyre at [0, 3.4] burns; the women of Lanka by the road.", {
     "vibhishana": (None, -0.7, 0.4, (0, 9)), "angada": (None, 0.6, 0.2, (0, 9), {"holds": "mace", "armed": False}), "rama": (None, 2.4, -0.6, (0, 9), {"bow": True, "armed": False}),
     "blaze": ("thing:great_pyre", 0, 3.4), "w1": ("lady", -4.6, 1.2, (0, 3.4), {"who": "woman2"}), "w2": ("lady", -5.4, 2.4, (0, 3.4), {"who": "woman3"}), "w3": ("lady", -5.0, 0.0, (0, 3.4), {"who": "woman1"}),
-    "girl": ("chapala", -4.2, 0.3, (0, 3.4), {"who": "maid2", "size": 0.68}), "horse": "thing:toy_horse"})
+    "girl": ("lady", -4.2, 0.3, (0, 3.4), {"who": "woman3", "size": 0.68}), "horse": "thing:toy_horse"})
 s.shot(6.0, raw([-3.4, 1.7, -2.6], [0.5, 1.5, 2.6], to=[-3.2, 1.7, -2.3]), None, fov=46, heads=[], sky=["dusk", "clear", 0.0])
 s.shot(5.6, raw([-2.2, 1.15, 2.8], [-4.6, 1.15, 0.8], to=[-2.4, 1.15, 2.6]), None, {"horse": {"show": True, "in_hands": ["girl", "both"]}, "girl": {"eyes": "angada"}}, fov=38, heads=[])
 s.shot(5.0, raw([0.2, 1.75, 2.5], [0.1, 1.7, 0.2], to=[0.1, 1.75, 2.35]), None, {"angada": {"eyes": "girl"}}, [(3.0, "angada", {"eyes": [0, 1.6, 3.4], "gaze": 1.0})], fov=38, heads=["angada", "vibhishana"])
@@ -163,7 +163,7 @@ s.save()
 
 # ------------------------------------------------------------------ Nine lines
 s = Stage("ch10_nine_lines", "Chapter 10, 'Nine lines'. A street in Lanka, morning: a doorway at [0, 2.2] whose steps are gone (thing:broken_step).", {
-    "door": ("thing:broken_step", 0, 2.2, (0, -9)), "girl": ("chapala", 0, 2.75, (0, -9), {"who": "maid2", "size": 0.68}), "horse": "thing:toy_horse", "angada": (None, 0.0, 0.3, (0, 9), {"holds": "mace", "armed": False}), "nala": (None, 3.0, 1.0, (0, 1)),
+    "door": ("thing:broken_step", 0, 2.2, (0, -9)), "girl": ("lady", 0, 2.75, (0, -9), {"who": "woman3", "size": 0.68}), "horse": "thing:toy_horse", "angada": (None, 0.0, 0.3, (0, 9), {"holds": "mace", "armed": False}), "nala": (None, 3.0, 1.0, (0, 1)),
     "block": ("prop:stone", 0.9, -1.1, {"size": 0.55}), "v1": one(1, -4.0, 2.0, (-6, 2)), "r1": ("runner", -4.4, 0.6, (-6, 1), {"who": "r_courtier"})})
 s.h["girl"] = 1.0
 s.shot(6.0, raw([2.4, 1.6, -2.2], [0.0, 1.0, 1.8], to=[2.2, 1.55, -1.9]), None, {"girl": {"from": [0, 0.55, 2.75], "eyes": "angada"}, "horse": {"show": True, "in_hands": ["girl", "both"]}, "angada": {"eyes": "girl"}}, [(2.0, "angada", {"clip": "Kneel_Down"}), (4.8, "angada", {"clip": "Kneel_Up"})], fov=44, heads=[], sky=["morning", "clear", 0.0])
