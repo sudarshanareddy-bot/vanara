@@ -48,4 +48,5 @@ The window in walls now grows when he is hidden (`slice/veil.gd`), so a wall on 
 - Hid him before, open now: the four cross walls of The Drowned Fort; roofs and pillars of A Stranger in the Palace; the temple gate at 18, 42 in The House of the Sun; Ravana's Court (rampart, street, roofs, both courtyards); the huts of The Waiting Fires 4.
 - Nothing hidden: Fire in the Sacred Grove, Farewell to Vali, Four Months of Rain (only inside the cave's rock, off the way), The March of the Bears, The Palace of Maya, The Waking Giant 1, The Gates of Lanka.
 - Still stand on the wrong side by the rule (they open, they were not turned): The Drowned Fort's cross walls, A Stranger in the Palace, Ravana's Court roofs, the streets of Farewell to Vali and Brother Against Brother.
-- Only measured, no picture: Brother Against Brother (low camera along the street), The Waiting Fires 2 and 3 (camp houses), The Honey Grove (old; no place hidden by measure). Not touched: The Lamps of Ayodhya.
+- Also looked at, nothing hidden: Brother Against Brother, The Waiting Fires 2, The Honey Grove (old).
+- Unproven: The Waiting Fires 3 (one good picture, two came out black). Not touched: The Lamps of Ayodhya.
