@@ -269,6 +269,13 @@ func _yield_from(b: SliceBoss) -> float:
 
 ## What the other lords do, and Vikata does not. True: this turn is spent.
 func _lord(b: SliceLord, to: Vector3) -> bool:
+	if b.has_method("has_gone") and b.has_gone() and b.tree: # Indrajit in the leaves: a blow on the trunk
+		var way: Vector3 = (b.tree.position - h.position) * Vector3(1, 0, 1)
+		if way.length() > 4.0:
+			await s._frame(_flat(way))
+		else:
+			await s._press("s_attack", 3, _flat(way))
+		return true
 	if b is SliceGiant and await _giant(b as SliceGiant, to):
 		return true
 	if await _parries(b, to):

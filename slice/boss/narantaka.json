@@ -3,7 +3,7 @@
  "script": "arts",
  "name": "Narantaka",
  "intro": "A lance of fire, a horse as swift as thought, and behind him a road of the dead.",
- "hp": 1500,
+ "hp": 1300,
  "speed": 4.4,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
