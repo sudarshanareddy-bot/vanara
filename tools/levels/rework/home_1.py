@@ -46,7 +46,7 @@ d = {"id": "rw_home_1", "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVE
      "land": {"middle": [0, 24], "half": [34, 46]}, "land_look": {"dread": 0.0, "air": [1.0, 1.0, 1.0], "thin": 0.5, "life": True}, "country": {"hills": 0.3, "places": []},
      "start": [0, -2], "town": True, "at_rest": True,
      "trail": [[0, -4, 0, 38, 3.1], [0, 38, 0.6, 41, 5.0]],
-     "trees": [["k_mango", *TREE, 7.5], ["k_palm", 8.4, 41.5, 8.0], ["k_palm", -9.4, 41, 7.0], ["k_mango", 9.5, 47, 7.0]],
+     "trees": [["k_mango", *TREE, 12.0], ["k_palm", 8.4, 41.5, 8.0], ["k_palm", -9.4, 41, 7.0], ["k_mango", 9.5, 47, 7.0]],
      "sky": {"time": "morning", "weather": "clear", "changes": []},
      "buildings": b,
      "views": [{"look": "behind", "at": [0, 19], "half": [4.2, 25], "yaw": 0, "shows": 10, "tilt": 6, "high": 1.9, "climb": True}],

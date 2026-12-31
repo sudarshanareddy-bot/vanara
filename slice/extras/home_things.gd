@@ -49,7 +49,7 @@ func _house(m: SliceMason, n: Node3D, k: float) -> void:
 	m.box("deep", Vector3(0, -0.4, 0.2), Vector3(5.6, 0.85, 4.2)) # the platform; its front edge is the step she sits on
 	m.box("pale", Vector3(0, 0.41, -1.72), Vector3(5.7, 0.05, 0.42))
 	m.box("pale", Vector3(0, 0.45, 0.85), Vector3(5.0, 2.45, 2.7), 0.015)
-	m.box("red", Vector3(0, 0.45, 0.84), Vector3(5.06, 0.42, 2.76), 0.005) # a band of red earth round the foot, as such houses have
+	m.box("clay", Vector3(0, 0.45, 0.84), Vector3(5.06, 0.42, 2.76), 0.005) # a band of red earth round the foot, as such houses have
 	for x in [-1.55, 1.55]: # windows with bars
 		m.box("shade", Vector3(x, 1.25, -0.505), Vector3(0.72, 0.8, 0.04))
 		m.box("wood", Vector3(x, 1.17, -0.53), Vector3(0.95, 0.08, 0.14))
@@ -77,7 +77,7 @@ func _house(m: SliceMason, n: Node3D, k: float) -> void:
 			var mid := (a + b) * 0.5
 			var along := Basis(Vector3.RIGHT, atan2(-(b.z - a.z), b.y - a.y) * -1.0)
 			m.at = Transform3D(along, mid - along * Vector3(0, a.distance_to(b) * 0.5, 0))
-			m.box("brick" if i % 2 else "red", Vector3.ZERO, Vector3(6.1, a.distance_to(b), 0.07))
+			m.box("brick" if i % 2 else "clay", Vector3.ZERO, Vector3(6.1, a.distance_to(b), 0.07))
 		m.at = Transform3D()
 	for x in [-2.5, 2.5]: # gables
 		m.at = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x, 2.85, 0.80))
