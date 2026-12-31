@@ -3,6 +3,7 @@ extends RefCounted
 ## marked as done, his health is his own. He goes where the sign points, fights whoever is near, parries what flashes white (skill=0.55:
 ## how often), drinks nothing, gets up at a lamp when he falls. Prints a line for each step: seconds, falls, least health.
 ##   pics=12: a picture every so many seconds, into shots/play (needs a screen: xvfb-run and --rendering-driver vulkan, and the word "shots").
+##   via=-31,138@ways: walks there first when that step begins (another way, a side fight, a find).
 ##   from=<step>: begins there.  secs=1500: when he gives up.  log: where he is every ten seconds.
 
 var t
@@ -92,6 +93,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		await _turn()
 	_stop()
 	print("  %-12s %5.0f s  falls %d  least health %d%%" % [now, lv.elapsed - began, _falls, 100 * _least])
+	print("  beside the way: ", lv.missions.filter(func(m): return not m.d.main).map(func(m): return "%s %s" % [m.id, "done" if m.done else "open"]), lv.extras.filter(func(x): return x.d.get("do", "") == "find").map(func(x): return "%s %s" % [x.id, "found" if x.on else "not found"]))
 	var left := lv.missions.filter(func(m): return m.d.main and not m.done).map(func(m): return m.id)
 	t._check(left.is_empty(), "%s: played whole with real buttons in %.0f s (left: %s)" % [lv.plan.id, lv.elapsed, ", ".join(left)])
 
@@ -135,6 +137,7 @@ func _steer(p: Vector3) -> void:
 	Input.action_press("s_up" if u > 0 else "s_down", absf(u))
 
 
+var _been := false ## he has been where via= sent him
 var _clock := 0.0 ## seconds, scenes too
 
 ## One decision, as a player makes it.
@@ -223,6 +226,13 @@ func _defends() -> bool:
 
 ## Where the screen's sign points now.
 func _goal() -> Vector3:
+	var via: PackedStringArray = _arg("via", "").split("@")
+	if via.size() == 2 and not _been and _step() == via[1]:
+		var q := via[0].split(",")
+		var at: Vector3 = lv.ground([float(q[0]), float(q[1])])
+		_been = Vector2(at.x - h.position.x, at.z - h.position.z).length() < 2.5 and _foes(14.0).is_empty()
+		if not _been:
+			return at
 	if lv.stage == "roam":
 		for m in lv.missions:
 			if m.d.main and not m.done and not m.waits():

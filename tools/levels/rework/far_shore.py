@@ -77,7 +77,8 @@ L.extra("three_ways", "ways_x", (0, 141), when=["done:toy"], opens=["ways"], edg
     {"id": "dunes", "name": "the great dune", "at": [-31, 138], "top": [-31, 174], "r": 7, "who": ["jambavan", "bear"], "tells": "The dune: much room, much cover, and fire pots lie there. Throw them",
      "how": "Up the dune: lift a fire pot and throw it among them", "guards": [["scout", -34, 146], ["scout", -28, 148], ["stalker", -31, 156], ["archer", -36, 163], ["archer", -26, 164], ["warrior", -31, 168], ["captain", -31, 173], ["warrior", -35, 174], ["shield", -28, 170]]},
     {"id": "crack", "name": "the crack in the rock", "at": [32, 153], "top": [32, 172], "r": 5, "who": ["messenger", "soldier"], "tells": "The crack: nobody watches it. Climb, and fall on their archers from behind",
-     "how": "Climb up through the crack: only here the rock holds", "guards": [["scout", 32, 165], ["archer", 26, 170], ["archer", 38, 170], ["archer", 32, 174], ["warrior", 30, 178], ["captain", 35, 178], ["scout", 28, 175], ["warrior", 36, 173]]}])
+     "how": "Climb up through the crack: only here the rock holds", "guards": [["scout", 33, 177], ["archer", 26, 170], ["archer", 38, 170], ["archer", 32, 174], ["warrior", 30, 178], ["captain", 35, 178], ["scout", 28, 175], ["warrior", 36, 173]]}])
+L.extra("pilgrim_steps", "stair_x", (0, 143), way=[[0, 143.2], [0, 168.2]], wide=6.2, every=0.72)
 L.step("solve", "ways", "Three Ways Up", FOOT, "Choose a way up the cliff", area=[0, 158, 40], entry=[0, 134], clear=[], intro="Stairs, a dune, and a crack in the rock. Your friends take the ways that you leave.",
        done=("You are on top", "From here one can see the whole bridge, and no end of those who are coming."))
 d["loose"] = [["firepot", -36, 143], ["firepot", -27, 145], ["firepot", -34, 154], ["firepot", -28, 160], ["stone", -24, 140], ["stone", 6, 139], ["stone", -6, 140], ["boulder", 7, 178]]
@@ -118,7 +119,7 @@ L.view("behind", (0, -6), (12, 79), yaw=0, shows=15, tilt=13, high=2.6, when=["!
 L.no_life = [[0, 10, 98]]
 
 # ------------------------------------------------ what stands about
-d["props"] = [["boat", -44, 110, 20, 1.0], ["boat", -40, 108, 50, 1.0], ["wreck", 22, 112, 110, 1.0], ["jar", 44.5, 127, 0, 1.0], ["campfire", 6, 194, 0, 1.0], ["campfire", -8, 192, 0, 1.0], ["sack", 9, 199, 20, 1.0], ["drum", -11, 198, 0, 1.0]]
+d["props"] = [["boat", -44, 110, 20, 1.0], ["boat", -48, 114, 50, 1.0], ["wreck", 22, 112, 110, 1.0], ["jar", 44.5, 127, 0, 1.0], ["campfire", 6, 194, 0, 1.0], ["campfire", -8, 192, 0, 1.0], ["sack", 9, 199, 20, 1.0], ["drum", -11, 198, 0, 1.0]]
 d["litter"] = [["arrows", 5, 117, 30], ["arrows", -6, 121, 100], ["black_banner", -12, 134, 40], ["black_banner", 12, 134, 200], ["black_banner", -7, 176, 0], ["black_banner", 7, 176, 0], ["arrows", 9, 126, 200]]
 d["stakes"] = d.get("stakes", [])
 TINT = ("b89060", "c8a878", "a87850", "d0b890")

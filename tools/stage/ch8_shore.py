@@ -20,7 +20,7 @@ s = Stage("ch8_toy_boat", "The Far Shore, 'The landing', its end: the beach afte
 s.shot(4.6, raw([1.3, 0.55, 2.6], [0.0, 0.35, 0.4], to=[1.1, 0.5, 2.2]), None, {"angada": {"walk": (0, 0.1), "then": "Kneel", "eyes": [0, 0.1, 0.8]}}, fov=40, heads=[])
 s.shot(3.0, raw([-1.8, 1.5, 1.8], [0.9, 1.25, -0.8]), ("chapala", "What have you got there?"), {"angada": {"at": (0, 0.1), "clip": "Idle", "face": (0.4, 3), "blend": 0}, "boat": {"in_hands": ["angada", "both"]}, "chapala": {"walk": (1.3, -0.5), "face": "angada", "eyes": "angada"}}, fov=44, heads=["chapala"])
 s.shot(4.6, on("angada", 26, 1.8), ("angada", "A toy. Children live here too."), {"angada": {"eyes": [0, 1.0, 0.7]}, "chapala": {"clip": "Idle"}})
-s.shot(4.4, raw([3.3, 1.0, 2.4], [1.6, 0.5, 0.9], to=[3.1, 0.9, 2.2]), None, {"angada": {"at": (1.7, 0.3), "face": (1.7, 5), "clip": "Kneel", "blend": 0, "eyes": [1.7, 0.4, 1.1]}, "boat": {"in_hands": None, "from": [1.7, 0.42, 1.1], "face": (6, 2)}, "chapala": {"at": (2.7, -0.4), "face": "angada"}}, fov=40, heads=[])
+s.shot(4.4, raw([4.3, 1.3, 3.5], [1.7, 0.8, 0.7], to=[4.0, 1.2, 3.2]), None, {"angada": {"at": (1.7, 0.3), "face": (1.7, 5), "clip": "Kneel", "blend": 0, "eyes": [1.7, 0.4, 1.1]}, "boat": {"in_hands": None, "from": [1.7, 0.42, 1.1], "face": (6, 2)}, "chapala": {"at": (2.7, -0.4), "face": "angada"}}, fov=40, heads=[])
 s.save()
 
 # ---------------------------------------------------------------- the Ocean goes home

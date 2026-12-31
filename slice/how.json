@@ -618,7 +618,7 @@
     {"say": "[s_attack]  Strike out the post that no smoke reaches, then the next ones"}]},
   "rw_far_shore": {
    "sand": [
-    {"say": "[s_parry]  Parry when their weapon flashes white. Shields: parry, or strike them heavily twice  [s_heavy]"},
+    {"say": "[s_parry]  Parry the white flash. Shields: parry, or two heavy blows  [s_heavy]"},
     {"say": "[s_gift], then [s_attack]:  the sea runs up the beach and throws them down"}],
    "toy": [
     {"say": "Go to the small thing in the sand"}],

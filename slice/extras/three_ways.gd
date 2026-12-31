@@ -7,6 +7,7 @@ extends SliceExtra
 var _foes := {} ## way -> demons
 var _mine := ""
 var _live := false
+var _astray := false
 var _folk: Array = []
 
 
@@ -34,6 +35,16 @@ func sign_at() -> Vector3:
 				best = w
 		return lv.ground(best.at) + Vector3(0, 2.0, 0)
 	var left := _left(_mine)
+	var way := _way(_mine)
+	var foot := Vector2(way.at[0], way.at[1])
+	var here := Vector2(h.position.x, h.position.z)
+	var off := here.distance_to(Geometry2D.get_closest_point_to_segment(here, foot, Vector2(way.top[0], way.top[1])))
+	if off > 5.0 and h.position.z < d.edge and (left.is_empty() or left.all(func(x): return x.position.y > h.position.y + 3.0)):
+		_astray = true # he stands under the rock beside it: back to its foot first
+	elif here.distance_to(foot) < 1.8 or h.position.z > d.edge:
+		_astray = false
+	if _astray:
+		return lv.ground(way.at) + Vector3(0, 2.0, 0)
 	if not left.is_empty(): # whoever of them stands nearest
 		left.sort_custom(func(a, b): return a.position.distance_to(h.position) < b.position.distance_to(h.position))
 		return left[0].position + Vector3(0, 2.4, 0)

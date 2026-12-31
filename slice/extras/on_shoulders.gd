@@ -41,6 +41,7 @@ func _make(who: String) -> SliceVanara:
 
 ## The rider's hips on the shoulders, his legs in front of the chest.
 static func seat(v: SliceVanara, sk: Skeleton3D, facing: float) -> void:
+	v.set_meta("hangs", true) # he is borne: the check for feet lets him be
 	v.play_clip("Bench", 0.0)
 	var turn := Basis(Vector3.UP, facing)
 	var neck: Vector3 = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("DEF-spine.003")).origin
