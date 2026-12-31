@@ -148,6 +148,7 @@ func robot(w: Object, m: SliceTask) -> bool:
 			w._stop()
 			await w._press("s_interact")
 			await w.t._frames(70)
+		await w.t._frames(120) # the step is over when the peak lies below
 	for x in lv.extras:
 		if x is SliceAlarmBell and m.id in x.d.get("opens", []):
 			return await x.robot(w, m)
