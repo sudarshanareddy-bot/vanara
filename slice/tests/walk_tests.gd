@@ -904,7 +904,7 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs
-		if what.shots[s._i].has("waits") and s._t > secs: # he does what is asked of him
+		if what.shots[s._i].get("waits") is String and s._t > secs: # he does what is asked of him
 			Input.action_press("s_interact")
 			await t.get_tree().process_frame
 			Input.action_release("s_interact")

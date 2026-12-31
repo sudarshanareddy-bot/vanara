@@ -268,6 +268,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `breaking_stones.gd` 4: Stones in the surf, one behind the other out to sea.
 - `bronze.gd` 7: Bronze and cut stone for the extras of chapter 3: turned shapes (lamp pillars, wheels, bells), their ...
 - `bronze_lamp.gd` 4: A bronze lamp pillar that only lightning lights: it glows for a while, shows who stands near it, and goes out.
+- `brothers.gd` 5: Vali and Sugriva fight on the crag above the gate, seen from every street of the city: fists, a tree torn ...
 - `canyon.gd` 10: A dry river canyon cut into high ground: arms that fork and join, walls of flaking shale that nobody can ...
 - `carved.gd` 17: Carved stone and gold for the halls under the earth: pillars, door frames, friezes, kerbs, sun wheels, bowls ...
 - `carved_things.gd` 10: Stone, wood, bronze, rope and cloth for the things of chapter 4, all in one hand: turned pillars with temple ...
@@ -281,6 +282,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `dead_ring.gd` 1: A ring of dead trees that all lean one way, as if they had listened to somebody.
 - `drawbridge.gd` 5: A bridge that stands upright by its own counterweight.
 - `dry_well.gd` 6: The well of the boy's father, full of stones.
+- `fallen_beam.gd` 8: The great beam of a street gate has come down across the lane.
 - `far_fires.gd` 18: Great fires far away, on ridges and hill tops: they flare up one after the other into the distance, stand ...
 - `fawn.gd` 3: A find: a fawn has crept into the hollow under a tree's roots, and its mother will not leave the shrine ...
 - `feast.gd` 4: The supper of one person (chapter 10, The Waking Giant): behind the wall of Lanka a table as long as a ...
@@ -291,10 +293,12 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `fires.gd` 24: Agni's fire as it grows through chapter 7.
 - `fish_stone.gd` 7: A find: the bones of fish pressed into a slab of rock, high above any water.
 - `flag.gd` 2: A plain yes or no with a name, for the other extras of a level: true once its facts hold ("when" or "from"), ...
+- `flower_place.gd` 5: A place somebody loved, and flowers growing there.
 - `fort_ground.gd` 10: Level floors for built places: "floors": [[x0, z0, x1, z1, height, (bank)], ...], later ones win; each meets ...
 - `fort_water.gd` 33: Water in stone channels and basins, and the lightning that runs through it.
 - `gate_tower.gd` 8: The front of a temple gate, climbed from ledge to ledge, seen from the side view.
 - `gatekeepers.gd` 5: An envoy goes up a street between the king's guards.
+- `ghat_bed.gd` 1: The ground under river steps (the building "ghat"), half a metre below every step, so that no earth lies on ...
 - `giant.gd` 2: Somebody in his great size stands on a mountain top, seen from the whole land, and the rock gives under his ...
 - `goes_up.gd` 3: Somebody of the story's cast climbs a living wall before Angada's eyes: "who", "wall" (id of the ...
 - `great_banyan.gd` 14: The great banyan of Nikumbhila and the ground beneath it: a trunk of many trunks, roots that have come down ...
@@ -306,11 +310,13 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `height_rock.gd` 2: The rock where two brothers were measured as they grew (The First Lamp of Harvest): a tall boulder with two ...
 - `hold_line.gd` 16: The host runs away from Kumbhakarna, and Angada makes a line of those who stand (chapter 10, The Waking ...
 - `iron_gate.gd` 6: The iron gate that shuts the river: two bronze-bound leaves between towers, behind them the river stands ...
+- `kings_pyre.gd` 7: A king's pyre on the sand, and his son who lights it.
 - `lamp_cart.gd` 3: A bronze lamp on wheels: he pushes it along its track, and lightning lights it for twelve seconds.
 - `last_sip.gd` 3: "Nobody will thank him": a green shoot between two stones, and one mouthful left in his water skin.
 - `last_water.gd` 3: The last mouthful of water, held up to the rising sun as his father did every morning.
 - `leaning_tree.gd` 11: A dead tree that leans.
 - `living_wall.gd` 21: The Falling Water: bowls worn into a dead cliff.
+- `long_log.gd` 9: A log for two bearers.
 - `long_ray.gd` 28: Surya's second step: the long ray.
 - `mason.gd` 11: Cuts stone, bronze and wood into ornate Indian shapes for the extras of a level: carved pillars, cornices, ...
 - `music_room.gd` 7: A find on the roofs: Tara's music room.
@@ -333,6 +339,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `river_fog.gd` 5: Fog that lies on the river in banks.
 - `river_gate.gd` 7: A chain with spiked logs across the river between two stone drums.
 - `river_home.gd` 20: The great task of The Falling Water: with Varuna's walking rain he leads a river down its dead bed to the ...
+- `river_lamps.gd` 3: Lamps for the dead.
 - `river_mark.gd` 1: Its part is done once the boat has come this far down the river.
 - `river_quay.gd` 6: Stone quays, old weirs and piers in the river: masonry one can stand and fight on, sheer into the water.
 - `river_stairs.gd` 24: The old river stair of The Sage's Curse: locks cut into broken ghats, one above the other, climbing along +z.
@@ -346,6 +353,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `shades.gd` 4: Rakshasas who fight as shadows ("groups": the steps they belong to).
 - `shadow_truth.gd` 5: Only shadows tell the truth (The Palace of Maya, Surya's third step).
 - `shadows.gd` 6: Shadows that something in the sea reaches for (The Stolen Shadows).
+- `shelter_cart.gd` 4: The temple cart of the festival, with a stone roof on four pillars.
 - `sky_chase.gd` 17: Jatayu hunts Ravana's flying chariot: the player is the old vulture (level "player": "jatayu").
 - `sky_towers.gd` 28: The Serpent Towers: round towers above a sea of clouds, and what lives on them.
 - `small_sun.gd` 6: Surya's first step: a small sun he carries, or leaves behind, never both.
@@ -355,6 +363,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `stone_feet.gd` 8: Matanga's curse on Vali's son: on earth and bare rock stone creeps up his legs and makes them heavy.
 - `stone_gap.gd` 1: A gap in the test level: over it a raised stone stands level with its two banks, beside the last one, never ...
 - `stone_lotus.gd` 6: A lotus of stone on a tall stem.
+- `street_gate.gd` 6: A gate between two parts of the city.
 - `sun_bastions.gd` 22: The outworks before the great gate of Lanka.
 - `temple_door.gd` 3: A great double door of carved stone in a frame of pillars.
 - `terraces.gd` 3: A valley cut into steps of rock that climb away from `at` in the direction `yaw`, between two cliffs.
@@ -374,6 +383,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `water_rows.gd` 19: The burning rows of the grove: a pond above it, a long stone trough, a sluice for each row of trees.
 - `water_wheel.gd` 17: A great wooden wheel that falling or running water turns, and what it winds up by its rope.
 - `water_work.gd` 12: Water of chapter 5 as it is seen: it falls down a face of rock, runs in a bed, stands in a bowl.
+- `wedged_rock.gd` 7: One of the rocks the brothers throw has come down in a lane and hangs between two broken pillars.
 - `widow_hut.gd` 13: The hut of the fisherman's widow in The Waiting Fires: earthen walls, a deep thatch, nets drying.
 - `wind.gd` 12: Chapter 4: Vayu's wind grows.
 - `wind_speaks.gd` 4: Vayu speaks: no figure and no altar, only leaves that turn on the open ground, and a voice that begins at one ...
@@ -394,7 +404,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `ground_light.gd` 4: Light, water or shadow that runs over the ground like a stain, hills and all: it follows the land, its front ...
 - `mace_lines.gd` 4: The band round the head of the mace in which each god leaves one line when his gift goes home ...
 - `pad_aim.gd` 6: Aiming a god's power with a gamepad: the right stick moves a spot over the land, freely, as far as the power ...
-- `powers.gd` 55: The gods' powers made new.
+- `powers.gd` 56: The gods' powers made new.
 - `rain_cloud.gd` 4: Varuna's cloud: a real cloud with a dark belly that hangs over one place and rain that falls from it in ...
 - `shapes.gd` 10: What the gifts of the gods look like.
 - `twin_star.gd` 2: Two golden stars over the head of whoever is Angada just now, while the Ashvins' power is his.
@@ -436,7 +446,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `carry.gd` 15: The step "carry": lift things (E) and bring each to where it belongs.
 - `chase.gd` 9: The task "chase": somebody runs, and must be brought down before he is away.
 - `defend.gd` 6: The task "defend": keep a thing whole while waves of rakshasas come for it.
-- `escort.gd` 12: The task "escort": bring somebody safely along `path`.
+- `escort.gd` 14: The task "escort": bring somebody safely along `path`.
 - `fight.gd` 2: The task "fight": drive every one of its guards out of the place.
 - `flight.gd` 10: The step "flight": wings carry him (Garuda) through rings in the air.
 - `foot.gd` 12: The step "foot": Angada sets his foot down before a king's throne, and the champions of the hall kneel one ...
@@ -447,7 +457,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `props.gd` 35: Small things the steps of a level use: to gather, to carry, to break, to light.
 - `reach.gd` 1: The task "reach": go there.
 - `remedy.gd` 8: The step "remedy": the healer names a medicine, the land gives what is in it.
-- `scene_step.gd` 1: The step "scene": a great moment that the people of the story play themselves (slice/theatre/scene.gd).
+- `scene_step.gd` 2: The step "scene": a great moment that the people of the story play themselves (slice/theatre/scene.gd).
 - `seized.gd` 7: The step "seized": four rakshasas take hold of Angada, and he lets them.
 - `solve.gd` 1: The task "solve": it is done when the puzzle pieces (or camps) that open it have done their part (pieces.gd).
 - `span.gd` 11: The step "span": an old bridge of granite whose slabs have fallen.
@@ -496,6 +506,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `editor_tests.gd` 14: The level editor, worked with mouse and keys the way a person does (part=editor).
 - `end_tests.gd` 2: part=end level=<id>: the level's closing scene on its real place.
 - `falling_tests.gd` 6: Plays The Falling Water as a person would: rains on the basins in the right order and in wrong ones, holds ...
+- `farewell_tests.gd` 7: Farewell to Vali, played with the real buttons (part=farewell level=rw_farewell): court=flowers | log | fire ...
 - `fight_shots.gd` 31: Films every weapon and the tail hang through the real buttons.
 - `fight_tests.gd` 17: Checks every weapon and the tail through the real buttons.
 - `fires_tests.gd` 5: Chapter 7's fire in level=test_fires: part=fires.
@@ -576,6 +587,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `steps_tests.gd` 1: Level builder 4 (part=steps): the story steps that can be placed are put in a new level with the builder's ...
 - `stone_tests.gd` 6: Vishvakarma's stone in its three steps, with the real buttons: one stone, five stones, a wall; a gap that is ...
 - `story_shots.gd` 6: Pictures of the story: talks, films, leaves.
+- `streets_tests.gd` 11: Brother Against Brother, played with the real power and buttons (part=streets level=rw_brothers): court=hall ...
 - `strike_row.gd` 5: Somebody strikes, seen from close by, from two sides, at several moments, in one sheet.
 - `sway_bench.gd` 1: What the cheap cloth costs: godot --headless -s res://slice/tests/sway_bench.gd
 - `take_shots.gd` 6: Short looks at a level from the real play camera: walk or stand somewhere, use the power, save a picture.
@@ -613,7 +625,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `face_light.gd` 2: A soft light beside the eye of the picture, for the face it looks at.
 - `kings_hall.gd` 11: The hall of the kings of Kishkindha, a closed room for a scene of slice/theatre/scene.gd ("set": ...
 - `ravanas_hall.gd` 11: The hall of Ravana in Lanka, the one for the whole game: white marble and gold, very high, a closed room.
-- `scene.gd` 60: A great moment, played on the spot by the people themselves: the arrow of Brahma, the gift of Rama, the lamps ...
+- `scene.gd` 64: A great moment, played on the spot by the people themselves: the arrow of Brahma, the gift of Rama, the lamps ...
 - `things.gd` 36: What the people in the story's scenes hand to each other and stand beside, made for a close camera: ...
 
 ## slice/traps

@@ -106,6 +106,11 @@ Chapter 9's first level, made from nothing: `tools/levels/rework/ravanas_court.p
 - THE ROOFS (`extras/roofs.gd`): roofs, ledges, hanging lamps that sink, archers in windows, flowers and pavilions; who falls stands on the last roof again. THE BELLS (`extras/alarm_bell.gd`): the rope's peg, and the bell on whoever stands beneath.
 - My choices: the captains' order, the three bells, the clay army on the palace roof, where the fights are.
 
+## Not in a build yet, 30 December: Brother Against Brother and Farewell to Vali (branch `claude/project-thread-7ybsj8`)
+- Both built from nothing on one land (`tools/levels/rework/kishkindha.py`). BROTHER AGAINST BROTHER: the hall, a mother and her child under the brothers' fight (beam, roofed cart, grating, wedged rock, each for two), the twin's parting, the field. FAREWELL: three places he loved, a log for two bearers, the pyre, four lamps, the plate, first rain. No fight in it.
+- The twin and people in Angada's care walk round what stands in their line.
+- My choice: no climbing, double jump or trees in the streets while the brothers fight. Not checked: most pictures, a human hand, speed on Reddy's PC.
+
 ## Not in a build yet, 30 December: scenes of chapters 3 and 4 (branch `claude/project-thread-gunebm`)
 
 - A STRANGER IN THE PALACE: nine scenes, CHAPTER 4: ten, written by `tools/stage/ch3.py` and `ch4.py`. The March of the Bears plays its opening, the old bear and the forgotten guard as scenes; `kit.py staged()` puts a scene into a level.

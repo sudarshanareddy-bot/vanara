@@ -700,3 +700,11 @@ The unseen boss under it: `slice/boss/leaf_stalker.gd`, `tools/check.sh leaves:r
 
 ### Things that feed each other (extra `fed_posts`, chapter 10)
 Posts, threads of smoke (`feeds`), a rolling fire wagon (`wagon`): a struck post stays dark only if nothing feeds it. A raised wall (step 3) clicks across a thread and cuts it, any stone holds the wagon. Example: tools/levels/rework/rite_2.py, whose `solve()` proves how many walls each ring needs. Check: `tools/check.sh posts:rw_rite_2`; in real time with the rakshasas on, time and lost life for each ring: `rings_live:rw_rite_2`.
+## The two Kishkindha levels (Brother Against Brother, Farewell to Vali)
+
+- One land for both: `tools/levels/rework/kishkindha.py` (`land`, `streets`; FIELD, ISLE, STEPS). Change it there, then run `brothers.py` and `farewell.py`.
+- A scene step may play several files in a row: `"plays": ["gate_hall_1", "gate_hall_ask", ...]`. A shot with `"waits"` belongs to the player: `{"hold": words, "breaks": share}` is a button that is broken off, `{"walk": id, "way": [...]}` goes only while he walks (`slice/theatre/scene.gd`).
+- `escort`: `"stops": [{"at": point of the path, "by": extra}]`: she waits there until that extra lets her go (`leads`, `holds_on`); `"child": true` a child on her arm.
+- `allies`: `"until": facts`: goes home once nobody looks.
+- Extras: `brothers`, `fallen_beam`, `shelter_cart`, `street_gate`, `wedged_rock` (all for the twin); `long_log` (two bearers), `kings_pyre`, `river_lamps`, `flower_place`. While something else holds his hands an extra sets `lv.loose.yoke` (his pace, under 1) and must set it back to 1.
+- Robots: `tools/one_test.sh streets rw_brothers court=beam` (hall, beam, cart, gate, rock, twin, field), `tools/one_test.sh farewell rw_farewell court=log` (flowers, log, fire, lamps, scenes).

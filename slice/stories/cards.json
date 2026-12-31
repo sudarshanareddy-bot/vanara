@@ -76,7 +76,9 @@
 		"chyavana",
 		"fourgates",
 		"hundred",
-		"sampati_wings"
+		"sampati_wings",
+		"sandyisle",
+		"crownprince"
 	],
 	"cards": {
 		"vanaras": {
@@ -205,7 +207,7 @@
 			"where": "Kishkindha Kanda 15",
 			"picture": "kishkindha",
 			"view": [0.5, 0.4, 0.6],
-			"text": "In Valmiki's Ramayana it is Tara who sees the danger. Angada's spies told him that Sugriva had made friends with two princes of Ayodhya, and he told his mother. She begs Vali to make peace.\n\nVali thanks her for her love, and goes. The poem calls her wise again and again; Vali's last words to Sugriva are to do whatever Tara says."
+			"text": "In Valmiki's Ramayana it is Tara who sees the danger. Angada's scouts had told him that Sugriva had made friends with two princes of Ayodhya, and he told his mother. She begs Vali to make peace.\n\nVali trusts Rama's good name, and goes. He only wants to break his brother's pride."
 		},
 		"fourwords": {
 			"title": "Four Things",
@@ -221,7 +223,7 @@
 			"where": "Kishkindha Kanda 17 and 18",
 			"picture": "search",
 			"view": [0.5, 0.5, 0.6],
-			"text": "Vali accuses Rama for almost a whole chapter: you hid, I had no quarrel with you, what will good people say? Rama answers that a younger brother's wife is like a daughter, and that Vali broke that law.\n\nVali accepts the answer. Readers have argued about it for two thousand years, and the poem lets both of them speak."
+			"text": "Vali asks Rama what wrong he ever did to him, and says that he would have brought Sita home in a day. Rama answers that Vali drove out his brother and took his brother's wife while he was still alive.\n\nVali accepts the answer. Readers have argued about it for two thousand years, and the poem lets both of them speak."
 		},
 		"pyre": {
 			"title": "The King's Pyre",
@@ -694,6 +696,22 @@
 			"picture": "jatayu",
 			"view": [0.6, 0.5, 0.7],
 			"text": "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which were burned. A holy man promised him that they would grow again on the day he told Rama's friends where Sita was.\n\nIn the epic it is Angada who speaks of Jatayu. Here it is Laghu."
+		},
+		"sandyisle": {
+			"title": "The Pyre on the Sand",
+			"tag": "Valmiki's Ramayana",
+			"where": "Kishkindha Kanda 25",
+			"picture": "kishkindha",
+			"view": [0.5, 0.5, 0.6],
+			"text": "In Valmiki's Ramayana Vali is carried out of the city on a litter, and the pyre is built on a sandy bank of the mountain river. Angada lights it and walks round his father, against the way of the sun, as one does for the dead. Then they all go down to the water and offer some of it to him.\n\nThe log, the lamps on the river and the memories are ours."
+		},
+		"crownprince": {
+			"title": "The Crown Prince",
+			"tag": "Valmiki's Ramayana",
+			"where": "Kishkindha Kanda 26",
+			"picture": "kishkindha",
+			"view": [0.5, 0.4, 0.6],
+			"text": "Sugriva is crowned king, and at Rama's word he makes Angada crown prince. Rama himself doesn't enter the city: he has promised his father to live in the forest for fourteen years. He waits in a cave until the rains have ended.\n\nTara and the covered plate are ours."
 		}
 	}
 }

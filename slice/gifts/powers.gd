@@ -851,6 +851,7 @@ func _cast_ashvins(h: SliceHero) -> bool:
 	_use_ashvins(h, aim.dir)
 	_twin_t = TWIN_SECS
 	_twin_goal = aim.spot
+	_twin_around = 0.0
 	_twin_foe = null
 	_twin_look = 0.35
 	_spared.clear()
@@ -976,6 +977,8 @@ func _tick_twin(dt: float) -> void:
 		if v.action != "" and _twin_goal == Vector3.INF:
 			speed = 0.0
 		var p: Vector3 = lv.world.walk(before, before + way.normalized() * minf(speed * dt, way.length()), 0.45).p
+		if _twin_goal != Vector3.INF and (_twin_around > 0.0 or Vector2(p.x - before.x, p.z - before.z).length() < speed * dt * 0.3 and way.length() > 0.6):
+			p = _goes_round(before, way, speed * dt, dt)
 		v.position = Vector3(p.x, before.y, p.z)
 		if (v.position - before).length() < speed * dt * 0.15 and speed > 0.0 and _twin_goal != Vector3.INF:
 			_twin_stuck += dt
@@ -992,6 +995,30 @@ func _tick_twin(dt: float) -> void:
 	v.tick_common(dt)
 
 var _twin_stuck := 0.0
+var _twin_around := 0.0 # seconds he still keeps to the side he chose
+var _twin_side := 1.0
+
+
+## Something stands in his line (a rock, a pillar): he goes round it, on the side that is open, and stays on that side a while.
+func _goes_round(from: Vector3, way: Vector3, step: float, dt: float) -> Vector3:
+	var best := from
+	var most := step * 0.3
+	for s in ([_twin_side] if _twin_around > 0.0 else [1.0, -1.0]):
+		for a in [0.0, 0.6, 1.2, 1.7, 2.2]:
+			var p: Vector3 = lv.world.walk(from, from + way.normalized().rotated(Vector3.UP, a * s) * step, 0.45).p
+			var went := Vector2(p.x - from.x, p.z - from.z).length()
+			if went > maxf(step * 0.75, most): # the smallest turn that is free
+				if _twin_around <= 0.0:
+					var far: Vector3 = lv.world.walk(from, from + way.normalized().rotated(Vector3.UP, a * s) * 1.6, 0.45).p
+					went = Vector2(far.x - from.x, far.z - from.z).length() - a * 0.4
+					if went <= most:
+						break
+					_twin_side = s
+				most = went
+				best = p
+				break
+	_twin_around = 0.45 if _twin_around <= 0.0 and best != from else _twin_around - dt
+	return best
 
 
 ## Who sees him, comes for him; and he picks whom to strike.

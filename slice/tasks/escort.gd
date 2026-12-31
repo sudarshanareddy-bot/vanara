@@ -5,6 +5,10 @@ extends SliceTask
 ## when one is, and rakshasas go for them unless he stands in the way.
 ## waves: [{"at": number of the path point, "guards": [[kind, x, z], ...]}].
 ## If they are struck down, both are back at the last path point reached.
+## stops: [{"at": number of the path point, "by": id of an extra}]: before that point the extra takes over, as long as its
+## leads(this step, dt) says true: whoever is led waits, rides or runs as that says (slice/extras/fallen_beam.gd).
+## answer: what Angada says as they set out.
+## child: true: she carries a small one on her arm.
 ## rides: he sits on Angada's shoulders and shoots at whatever comes near.
 
 var who: SliceVanara
@@ -24,7 +28,7 @@ var _twin := "" ## who he is in the story's cast, "" if he is not in it
 
 func first() -> Dictionary:
 	return {"goal": "Bring them home", "name": "Vanara", "look": "runner", "tint": "ffffff", "at": [0, 0], "path": [], "hp": 110.0, "pace": 2.7,
-		"waves": [], "begin": "", "asks": "", "danger": "Rakshasas! Help me!", "thanks": "", "waits": "Wait for me!", "rides": false}
+		"waves": [], "begin": "", "asks": "", "danger": "Rakshasas! Help me!", "thanks": "", "waits": "Wait for me!", "rides": false, "stops": [], "child": false, "answer": ""}
 
 
 ## His name within a sentence: "Sampati", but "the old pilgrim".
@@ -52,12 +56,25 @@ func start() -> void:
 	add_child(who)
 	who.setup(d.look if SliceVanara.LOOKS.has(d.look) else "runner", Color(d.tint))
 	who.position = _at(d.at)
+	if d.child:
+		_arm_child()
 	_twin = lv.story.known_as(d.name) if lv.story else ""
 	who.visible = _twin == ""
 	ward = SliceWard.new().setup(d.hp, 0.45)
 	who.add_child(ward)
 	ward.struck.connect(_on_struck)
 	ward.fell.connect(_lost)
+
+
+func _arm_child() -> void:
+	var c := SliceVanara.new()
+	c.set_meta("who", "child")
+	who.add_child(c)
+	c.setup("runner", Color.WHITE)
+	c.scale = Vector3.ONE * 0.62
+	c.position = Vector3(0.20, 0.74, 0.17)
+	c.rotation.y = -1.9
+	c.play_clip("Sit", 0.0)
 
 
 ## Under way, with somebody to look after.
@@ -150,12 +167,17 @@ func tick(dt: float) -> bool:
 	if _far_t > 1.0 and _far_t - dt <= 1.0:
 		lv.hud.say(d.name, d.waits, 2.5, _voice())
 	var help := SliceHelper.of(who, lv, "", ward) if d.get("fights", true) and lv.elapsed > 0.0 else null
-	if help and help.tick(dt): # one who can fight does not hide behind him
+	var led := _led_by()
+	if led and led.has_method("holds_on") and led.holds_on(self, dt): # it has her in its hands, whatever comes
+		ward.mend(dt * 0.04)
+	elif help and help.tick(dt): # one who can fight does not hide behind him
 		pass
 	elif afraid:
 		_shelter(dt)
 	elif far > 14.0:
 		who.play_clip("Idle", 0.3)
+	elif led and led.leads(self, dt):
+		ward.mend(dt * 0.04)
 	else:
 		ward.mend(dt * 0.04)
 		_walk(dt)
@@ -243,9 +265,31 @@ func _arrow(g: SliceDemon) -> void:
 		b.queue_free())
 
 
+## The extra that stands between her and the next point of her way, or null.
+func _led_by() -> SliceExtra:
+	for s in d.stops:
+		if int(s.at) == _leg:
+			for x in lv.extras:
+				if x.id == s.by:
+					return x
+	return null
+
+
+## Rakshasas who come because of something an extra did.
+func sends(line: Array) -> void:
+	_all.append_array(_send_wave(line, ward))
+	lv.hud.say(d.name, d.danger, 3.0, _voice())
+
+
 func set_out() -> void:
 	_going = true
+	if d.answer != "":
+		lv.hud.say("Angada", d.answer, 5.0, lv.hero)
 	lv.audio.play("click", -6.0)
+
+
+var _side := 0.0
+var _side_t := 0.0
 
 
 func _walk(dt: float) -> void:
@@ -262,7 +306,18 @@ func _walk(dt: float) -> void:
 				next = way[1]
 			v = (next - who.position) * Vector3(1, 0, 1)
 	v = v.normalized()
-	var at := lv.world.walk(who.position, who.position + v * float(d.pace) * dt, 0.35).p as Vector3
+	var step := float(d.pace) * dt
+	_side_t -= dt
+	if _side_t > 0.0: # round a stone that is smaller than the squares of the way
+		v = v.rotated(Vector3.UP, _side)
+	var at := lv.world.walk(who.position, who.position + v * step, 0.35).p as Vector3
+	if Vector2(at.x - who.position.x, at.z - who.position.z).length() < step * 0.3:
+		for a: float in [1.0, -1.0, 1.6, -1.6, 2.3, -2.3]:
+			var free: Vector3 = lv.world.walk(who.position, who.position + v.rotated(Vector3.UP, a) * 1.2, 0.35).p
+			if Vector2(free.x - who.position.x, free.z - who.position.z).length() > 0.9:
+				_side = a
+				_side_t = 0.5
+				break
 	who.position = Vector3(at.x, lv.world.floor_at(at + Vector3(0, 0.6, 0), 0.0, false).y, at.z)
 	who.facing = lerp_angle(who.facing, atan2(v.x, v.z), clampf(dt * 7.0, 0, 1))
 	who.rotation.y = who.facing
