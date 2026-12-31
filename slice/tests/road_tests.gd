@@ -5,7 +5,7 @@ extends RefCounted
 ##   "to=viaduct" stops after it, "log" tells more
 
 const SECS := {"ledges": 120.0, "gap": 150.0, "block": 90.0, "viaduct": 200.0, "barrier": 90.0, "chute": 90.0, "arrows": 160.0, "top": 90.0}
-const STARTS := {"ledges": 12, "raid_1": 38, "five": 43, "gap": 45, "raid_2": 70, "block": 86, "viaduct": 124, "raid_3": 157, "wall": 163, "barrier": 170, "raid_4": 171, "chute": 174, "arrows": 190, "horseman": 225, "letter": 226, "top": 228}
+const STARTS := {"one_step": 9, "boss": 236, "ledges": 12, "raid_1": 38, "five": 43, "gap": 45, "raid_2": 70, "block": 86, "viaduct": 124, "raid_3": 157, "wall": 163, "barrier": 170, "raid_4": 171, "chute": 174, "arrows": 190, "horseman": 225, "letter": 226, "top": 228}
 
 var t: Node
 var lv: SliceLevel
@@ -46,7 +46,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 			last = w.substr(3)
 	var began := lv.elapsed
 	for m in lv.missions:
-		if m.done:
+		if m.done and not (m.id == "horseman" and "from=boss" in OS.get_cmdline_user_args()):
 			continue
 		if m.waits() and m.id != "top" and m.id != "letter":
 			t._check(false, "%s cannot begin" % m.id)
@@ -60,7 +60,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 			"fight":
 				await _raid(m)
 				line = ", %d parries, %d of the row knocked down, health %d to %d" % [parried, row.struck, hp, h.hp]
-			"scene": await _scene(m)
+			"scene": if not m.done: await _scene(m)
 			"solve": await _solve(m)
 		t._check(m.done, "%s: %.0f s%s, %d falls%s" % [m.id, lv.elapsed - at, line, falls, "" if m.done else "; row %.1f to %.1f (%s), he at %s %s" % [row.back(), row.front(), row.why, road.where(h.position), h.mover.state]])
 		if not m.done or m.id == last:
@@ -87,7 +87,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 
 func _from(id: String) -> void:
 	for m in lv.missions:
-		if m.id == id:
+		if m.id == id or id == "boss" and m.id in ["letter", "top"]:
 			break
 		m.done = true
 		if m.id == "one_step":
@@ -240,7 +240,7 @@ func _scene(m: SliceTask) -> void:
 		else:
 			await _to(p.x, p.y, 1.0, 12.0)
 			await t._frames(10)
-			n += 400
+			n += 60
 
 
 func _solve(m: SliceTask) -> void:

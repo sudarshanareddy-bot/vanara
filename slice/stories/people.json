@@ -28,6 +28,7 @@
 	"r_mother": {"name": "Old mother", "look": "lady", "tint": "9a8a86"},
 	"child_human": {"name": "Child", "look": "runner", "tint": "e0c0a0"},
 	"nila": {"name": "Nila, son of Agni", "look": "chapala", "tint": "e8703c"},
+	"sushena": {"name": "Sushena, the healer", "look": "runner", "tint": "d8d0c4"},
 	"nala": {"name": "Nala, son of Vishvakarma", "look": "runner", "tint": "c8b088"},
 	"mainda": {"name": "Mainda", "look": "runner", "tint": "f0d890"},
 	"dvivida": {"name": "Dvivida", "look": "runner", "tint": "f0d890"},
