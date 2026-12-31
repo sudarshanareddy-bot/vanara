@@ -418,6 +418,12 @@ func _do(m: SliceTask) -> void:
 				h.mover.pos = h.position
 			await t._frames(20)
 		"solve": # puzzles have robots of their own (well, hill, twin, ...); here only: does the way go on once it is solved?
+			var own := "res://slice/tests/robots/%s.gd" % lv.plan.id # this level's own robot knows the way
+			if ResourceLoader.exists(own):
+				await load(own).new().solve(self, m)
+				if m.done:
+					return
+				t._check(false, "%s: played by its own robot" % m.id)
 			await _go(m._at(m.d.entry if m.d.entry != null else m.d.area), 2.0)
 			for x in lv.extras:
 				if m.id in x.d.opens and not x.on and await _plays(x):
@@ -569,10 +575,6 @@ func _do(m: SliceTask) -> void:
 				_key("s_interact", m.heaving or m.d.still)
 				await t._frames(2)
 			Input.action_release("s_interact")
-		"solve": # a puzzle of one level: that level's own robot knows the way
-			var own := "res://slice/tests/robots/%s.gd" % lv.plan.id
-			if ResourceLoader.exists(own):
-				await load(own).new().solve(self, m)
 		"scene":
 			await _go(m._at(m.d.area), 2.0)
 			while not m.done and lv.elapsed < limit:
