@@ -44,7 +44,7 @@ def solve(id_, title, goal, area, after, **k):
 
 CAMP = [6, 60, 46]
 d = {
-    "id": "rw_stolen_shadows", "name": "The Stolen Shadows", "kicker": "CHAPTER SEVEN", "chapter": 7, "number": 0,
+    "id": "rw_stolen_shadows", "name": "The Stolen Shadows", "kicker": "CHAPTER SEVEN", "chapter": 7, "number": 39,
     "intro": "The fires burned all night. In the morning Hanuman is still not there.",
     "source": "A side story, between Sundara Kanda 54 and 57 of Valmiki's Ramayana", "goal": "Hold the bay until Hanuman comes home",
     "seed": 77, "realm": "shore", "land_look": {"water": "sea", "side": "x", "sand": 0.35, "level": -2.7, "bed": -8.0},
