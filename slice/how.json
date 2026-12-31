@@ -1,0 +1,305 @@
+{
+"rw_fire_grove": {
+  "rows": [
+    {"say": "Go to the stone water trough beside the pond", "is": "by([22.4, 70], 16) or its('water')._outs > 0"},
+    {"say": "[s_interact]  Open a sluice. Each one waters one row of trees", "is": "its('water').rows[0].open or its('water').rows[1].open or its('water').rows[2].open or its('water')._outs > 0"},
+    {"say": "Let the water run until that row stops burning", "is": "its('water')._outs > 0"},
+    {"say": "Shut that sluice, then open the next one", "is": "its('water')._outs > 1"},
+    {"say": "Do the same for the last row"},
+    {"say": "A stone blocks this channel. Walk down to it and break it  [s_attack]", "if": "its('water').rows[1].has('said') and its('water').rows[1].stone > 0.0 and its('water').rows[1].open"}],
+  "watchers": [
+    {"say": "Leap into a tree at the edge of the camp  [s_jump]", "is": "lv.hero.mover.perch != null or lv.scouts_freed", "once": true},
+    {"say": "Go from tree to tree. The guards seldom look up"}]},
+"rw_harvest_lamp": {
+  "trail": [
+    {"say": "Look for drops of oil on the ground. Fresh drops shine, old ones are dull"},
+    {"say": "Follow the shining drops to their end"},
+    {"say": "[s_interact]  Look at the oil there"}],
+  "thief": [
+    {"say": "Run after him. He leaps over the roofs: jump after him  [s_jump]"},
+    {"say": "[s_attack]  Strike him when you are close. It takes a few blows"}],
+  "keeper": [
+    {"say": "Walk beside Dadhimukha. He is slow, and he stops when you run ahead"},
+    {"say": "Stand between him and the rakshasas"}],
+  "harvest_lamp": [
+    {"say": "[s_interact]  Light the lamp"},
+    {"say": "Keep the rakshasas away from the lamp until they give up"},
+    {"say": "[s_attack]  Strike an oil jar when they stand beside it: it burns them"}]},
+"rw_forbidden_hill": {
+  "torch": [
+    {"say": "Leap into a tree beside his way  [s_jump]", "is": "lv.hero.mover.perch != null", "once": true},
+    {"say": "Wait up there. He stops under the trees to get his breath back"},
+    {"say": "Drop on him from above  [s_attack]"}],
+  "crossing": [
+    {"say": "Climb the great tree at the edge of the gorge  [s_jump]", "is": "lv.hero.mover.perch != null", "once": true},
+    {"say": "Look towards the next treetop and leap  [s_jump]"}],
+  "water": [
+    {"say": "Go down the ledges to the raft at the bottom of the well", "is": "its('well').open[0] or its('well').level_ > 0.5 or its('well').beam > 0.0", "part": 1},
+    {"say": "[s_interact]  Open the stone lion's mouth. The water lifts the raft", "is": "its('well').beam >= 1.0", "part": 1},
+    {"say": "Now close that lion again, so that the room below runs dry", "is": "its('well').beam >= 1.0 and not its('well').open[0] and its('well').level_ < 0.3 or its('well').open[1]", "part": 2},
+    {"say": "Go into that room and open the second lion", "is": "its('well').open[1]", "part": 2},
+    {"say": "Go back to the raft and open the first lion again", "is": "its('well').open[0] and its('well').open[1]", "part": 2},
+    {"say": "Ride up on the raft and open the third lion", "is": "its('well').open[0] and its('well').open[1] and its('well').open[2]", "part": 3},
+    {"say": "Stay on the raft with the pot until it is at the top", "part": 3}],
+  "tower_top": [
+    {"say": "Leap from ledge to ledge up the front of the gate  [s_jump]"},
+    {"say": "Do not stop on a cracked ledge: it breaks under you"},
+    {"say": "Blocks fall from above. Watch for them and step aside"}],
+  "washed": [
+    {"say": "Go to the stained altar"},
+    {"say": "[s_interact]  Wash it with the water from the well"}]},
+"rw_two_doors": {
+  "waiting": [
+    {"say": "Aim at the lotus plate on the ground.  [s_gift], then [s_attack]:  the twin stands on it", "is": "its('a1').on and not by([46.5, 28.7], 1.3)", "part": 1},
+    {"say": "The bars are down while he stands there. Go in", "is": "by([48.4, 37.7], 2.6) and its('a1').on", "part": 1},
+    {"say": "[s_interact]  Turn the wheel", "when": ["extra:aw1"], "part": 1},
+    {"say": "Now stand on the plate in the middle yourself", "is": "its('aw1').on and its('a2').on", "part": 2, "spot": [[34.5, 36.5], 1.2, "Stand here"]},
+    {"say": "The next door is open. Send the twin in, onto the plate inside:  [s_gift], then [s_attack]", "is": "its('aw1').on and its('a3').on", "part": 2},
+    {"say": "Go to the last door, which he holds open, and turn the wheel  [s_interact]", "part": 2}],
+  "galleries": [
+    {"say": "Go up to the upper floor", "is": "lv.hero.position.y > its('gallery').position.y + 7.4 or its('pl1').on or its('pl2').on", "part": 1},
+    {"say": "Send the twin down onto the lotus plate below you:  [s_gift], then [s_attack]", "is": "its('pl1').on or its('pu1').on or its('pl2').on", "part": 1},
+    {"say": "The gate up here is open. Go through and stand on the next plate", "is": "its('pu1').on or its('pl2').on", "part": 1},
+    {"say": "[s_gift]  Change places. He holds the lower gate open for you", "is": "its('pl2').on or its('pu1').on and lv.hero.position.y < its('gallery').position.y + 6.0", "part": 2},
+    {"say": "Go through the lower gate and stand on the plate behind it", "is": "its('pl2').on", "part": 2},
+    {"say": "[s_gift]  Change places again", "is": "its('pl2').on and lv.hero.position.y > its('gallery').position.y + 7.4", "part": 2},
+    {"say": "Go to the end of the gallery and turn the wheel  [s_interact]", "part": 2}],
+  "changing": [
+    {"say": "Send the twin to the barred door at the back. He waits before it", "is": "twin_by(its('bs1').out(Vector3(0, 0, 2.6)), 2.6) or its('bs1').on or its('bw1').on", "part": 1},
+    {"say": "[s_interact]  Turn the wheel on the left. The door opens for three seconds", "is": "its('bs1').on or its('bw1').on", "part": 1},
+    {"say": "[s_gift]  At once: change places, and go in", "is": "its('bw1').on or its('bs1').on and by([40.0, 99.3], 4.5)", "part": 1},
+    {"say": "[s_interact]  Turn the wheel inside", "when": ["extra:bw1"], "part": 1},
+    {"say": "Two must push the cart. Send the twin to one of its handles", "is": "its('bw1').on and (twin_by(its('cart').handle(0), 1.6) or twin_by(its('cart').handle(1), 1.6)) or its('cart').on", "part": 2},
+    {"say": "Take the other handle and hold  [s_interact]  until it stands still", "when": ["extra:cart"], "part": 2},
+    {"say": "Send the twin to the barred door on the ground", "is": "its('cart').on and (twin_by(its('bs2').out(Vector3(0, 0, 2.6)), 2.6) or twin_by([24.4, 96.5], 4.0))", "part": 3},
+    {"say": "Leap over the cart up to the ledge", "is": "its('cart').on and (by([24.4, 96.5], 3.0) or twin_by([24.4, 96.5], 4.0))", "part": 3},
+    {"say": "[s_interact]  Turn the wheel up here, then at once  [s_gift]  change places", "is": "its('cart').on and twin_by([24.4, 96.5], 4.0)", "part": 3},
+    {"say": "Go in, turn the wheel, and change places again  [s_gift]", "is": "its('bs3').on and lv.hero.position.y > its('bs2').position.y + 2.0", "part": 3},
+    {"say": "Now the door on the ledge is open. Turn the last wheel", "part": 3}],
+  "moment": [
+    {"say": "Two gongs must sound in the same moment. When you strike, the twin strikes too", "is": "by([-34.2, 90.1], 1.6) or its('g1').on", "part": 1},
+    {"say": "Stand on the square stone and send the twin to the lotus plate: the stone lifts you", "is": "its('g1').on or lv.hero.position.y > its('cb').position.y + 3.0", "part": 1, "spot": [[-34.2, 90.1], 1.3, "Stand here"]},
+    {"say": "[s_attack]  Strike the gong up here. He strikes the one below", "when": ["extra:g1"], "part": 1},
+    {"say": "The other gong is behind bars. Send the twin to stand before them", "is": "its('g1').on and (twin_by(its('cs').out(Vector3(0, 0, 2.6)), 2.6) or its('cs').on)", "part": 2},
+    {"say": "[s_interact]  Turn the wheel, then at once  [s_gift]  change places", "is": "its('g1').on and its('cs').on and by([-46.5, 91.1], 5.0)", "part": 2},
+    {"say": "Go in and strike the gong  [s_attack].  He strikes the other one", "part": 2}],
+  "door": [
+    {"say": "Send the twin to one half of the door:  [s_gift], then [s_attack]", "is": "twin_by(its('great').out(Vector3(1.75, 0, 1.4)), 1.6) or twin_by(its('great').out(Vector3(-1.75, 0, 1.4)), 1.6)"},
+    {"say": "Go to the other half and hold  [s_interact]"}]},
+"rw_brothers": {
+  "gatehouse": [
+    {"say": "[s_interact]  Take the mother and her child with you", "is": "get('_going')", "once": true, "part": 1},
+    {"say": "The beam blocks the lane. Send the twin to its bronze end:  [s_gift], then [s_attack]", "is": "its('beam').on or its('beam').twin_holds()", "part": 1},
+    {"say": "He holds it up. Walk through before her, she follows you", "when": ["extra:beam"], "part": 1},
+    {"say": "Go to the cart with the stone roof. She sits down on it", "is": "its('cart').aboard or its('cart').on", "part": 2},
+    {"say": "Two must push it. Send the twin to one of the handles", "is": "its('cart').on or its('cart').aboard and (twin_by(its('cart').handle(0), 1.7) or twin_by(its('cart').handle(1), 1.7))", "part": 2},
+    {"say": "Take the other handle and hold  [s_interact]  to the end of the street", "when": ["extra:cart"], "part": 2},
+    {"say": "The gate is shut. Leave the twin beside her:  [s_gift], then [s_attack]", "is": "its('inner_gate').on or its('cart').on and (twin_by(who.position, 4.0) or its('inner_gate').pressed())", "part": 3},
+    {"say": "Climb over the wall and stand on the bronze lotus behind the gate", "is": "its('inner_gate').on or its('inner_gate').pressed()", "part": 3, "spot": ["its('inner_gate').plate()", 1.3, "Stand here"]},
+    {"say": "Stay on it until the gate is open. If they attack her, change places  [s_gift]", "when": ["extra:inner_gate"], "part": 3},
+    {"say": "A rock hangs between two pillars. Send the twin to one of them", "is": "its('rock')._broken or its('rock').on or its('inner_gate').on and (twin_by(its('rock').post(0), 2.4) or twin_by(its('rock').post(1), 2.4))", "part": 4},
+    {"say": "Go to the other pillar and strike  [s_attack].  Both break together", "is": "its('rock')._broken or its('rock').on", "part": 4},
+    {"say": "Bring her to the gatehouse", "part": 4}],
+  "silence": [
+    {"say": "Run straight on through the gate"}]},
+"rw_farewell": {
+  "flowers": [
+    {"say": "Three signs show the places. Walk to the nearest one", "left": 2},
+    {"say": "Go to the second place. One lies up on a roof: leap or climb up  [s_jump]", "left": 1},
+    {"say": "Go to the third place"},
+    {"say": "[s_interact]  Pick the flowers", "if": "lv.tip.contains('Pick some')"}],
+  "sandalwood": [
+    {"say": "Go to one end of the log.  [s_interact]  Lift it", "is": "its('log').state >= 2"},
+    {"say": "It is too heavy for one. Sugriva takes the other end", "is": "its('log').state >= 3"},
+    {"say": "[s_interact]  Go to your end and lift it together", "is": "its('log').state >= 4"},
+    {"say": "Walk slowly to the sandy isle. He follows at his end"},
+    {"say": "[s_interact]  Lay it down there"}],
+  "fire": [
+    {"say": "Go to the bowl of fire.  [s_interact]  Take a flame", "is": "its('pyre').stage >= 1", "spot": ["its('pyre')._bowl", 1.6, "The bowl of fire"]},
+    {"say": "Walk once all the way round your father. Keep him on your left", "is": "its('pyre').stage >= 2"},
+    {"say": "[s_interact]  Go to him and light the fire"}],
+  "lamps": [
+    {"say": "Go down to the edge of the water"},
+    {"say": "[s_interact]  Set a lamp on the river, one after the other"}]},
+"rw_four_months": {
+  "children_done": [
+    {"say": "Three houses in the lake, a child on each roof. Go to the nearest one first", "is": "its('children')._count > 0 or lv.loose.held != null", "once": true},
+    {"say": "[s_interact]  Take the child in your arms and carry it back up to the high ground"},
+    {"say": "The water rises each time. Look for a way that is still dry, or for the raft"}],
+  "roof": [
+    {"say": "Climb up the old gate  [s_jump]"}],
+  "across": [
+    {"say": "Aim at the dead tree that leans over the water.  [s_gift], then [s_attack]:  lightning fells it"},
+    {"say": "Walk over the fallen trunk"}],
+  "path": [
+    {"say": "Hold your mace up and walk. Up here nothing else is asked of you"}]},
+"rw_drowned_fort": {
+  "s_ga": [
+    {"say": "Lightning runs through water. The bronze pillar stands in it, under a roof"},
+    {"say": "Aim at the water, not at the pillar:  [s_gift], then [s_attack]"}],
+  "s_gb": [
+    {"say": "The wheel sends the water to the left or to the right pillar", "is": "its('fb').locks[0].charge > 0.0 or its('fb').locks[1].charge > 0.0", "once": true},
+    {"say": "[s_interact]  Turn the wheel. The old channel stays wet for a moment"},
+    {"say": "While both channels are wet:  [s_gift], then [s_attack]:  strike the water"}],
+  "s_gc": [
+    {"say": "A gap breaks the channel. Walk against the stone cart and push it into the gap", "is": "its('fc').runs.c9.front > 0.5 or its('fc').basins.pool.level > 0.1"},
+    {"say": "The water runs out again on the right.  [s_interact]  Shut the drain with the wheel", "is": "its('fc').wheels.dr.state == 1"},
+    {"say": "Wait until the basin is full"},
+    {"say": "Get out of the water, then strike it:  [s_gift], then [s_attack]"}],
+  "terrace": [
+    {"say": "Step onto the platform that hangs on chains"},
+    {"say": "Aim at the bronze drum beside it:  [s_gift], then [s_attack].  It lifts you up"}],
+  "s_gd": [
+    {"say": "No water reaches this one. Stand under the open sky, away from the water"},
+    {"say": "Hold  [s_gift]  until the lightning is in your mace", "is": "lv.gifts.get('caught') != null and str(lv.gifts.get('caught')) != '{}'"},
+    {"say": "Go to the bronze heart and strike it  [s_attack]"}],
+  "s_lock": [
+    {"say": "Push the stone cart to one end: the water runs to the pillar on that side", "part": 1},
+    {"say": "[s_gift], then [s_attack]:  strike the water there. The pillar glows for a while", "is": "its('fe').locks[0].charge > 0.0 or its('fe').locks[1].charge > 0.0", "part": 1},
+    {"say": "Push the cart to the other end and do the same", "is": "its('fe').locks[0].charge > 0.0 and its('fe').locks[1].charge > 0.0", "part": 1},
+    {"say": "Hold  [s_gift]  under the open sky: the lightning goes into your mace", "part": 2},
+    {"say": "Strike the bronze heart in the gate  [s_attack]  while both pillars glow", "part": 2}]},
+"rw_stranger": {
+  "riddle": [
+    {"say": "Talk to each of the three guests  [s_interact]"},
+    {"say": "Then leap into a tree  [s_jump]  and follow one of them from above, unseen"},
+    {"say": "One of them does not do what he told you. Look at his work as well"},
+    {"say": "When you know who lies, go to him and name him  [s_interact]"}],
+  "roofs": [
+    {"say": "Run after him over the roofs"},
+    {"say": "Leap where he leaps  [s_jump].  He waits at the edges, so you cannot lose him"}]},
+"rw_march": {
+  "cages": [
+    {"say": "Go to a cage and strike it open  [s_attack]"}],
+  "wind_given": [
+    {"say": "Stand in the moving leaves and wait"}],
+  "bridge_a": [
+    {"say": "The bears are too heavy to leap. Fly over the gap yourself:  [s_jump]  twice, then  [s_gift]  in the air", "part": 1},
+    {"say": "Find the dead pine that leans over the gap and go behind it", "part": 1},
+    {"say": "Aim at it across the gap:  [s_gift], then [s_attack].  The wind throws it down", "part": 1}],
+  "bridge_c": [
+    {"say": "A trunk hangs on the rope of the wind wheel", "is": "its('wheel_c').turn > 0.2 or its('log_c')._state != 'waits'"},
+    {"say": "Aim at the wheel:  [s_gift], then [s_attack].  While it turns, the trunk goes up", "is": "its('log_c')._up > 0.6 or its('log_c')._state != 'waits'"},
+    {"say": "At once blow at the trunk from the side. It swings across the gap"}],
+  "summit": [
+    {"say": "Walk ahead of the bears. They follow you"},
+    {"say": "At a gap, make a way first and wait until all are over"}],
+  "beacon": [
+    {"say": "Go to the wood on the top and hold  [s_interact]"}]},
+"rw_river_sails": {
+  "get_in": [
+    {"say": "Leap from the landing into the boat  [s_jump]"}],
+  "wind_given": [
+    {"say": "Stand in the bow of the boat and wait. The wind will come to you"}],
+  "first_chain": [
+    {"say": "The chain sinks while the wind wheel turns, and for five seconds after"},
+    {"say": "First blow into the sail from behind the mast:  [s_gift], then hold [s_attack]"},
+    {"say": "When the boat is fast, turn the wind on the wheel. Go through while the chain is down"}],
+  "two_mills": [
+    {"say": "Two wheels, left and right. Each one holds down half of the chain"},
+    {"say": "Blow at one wheel, then at once at the other:  [s_gift], then hold [s_attack]"},
+    {"say": "Then blow into the sail"}],
+  "fog_": [
+    {"say": "Stand in the bow and blow the fog away:  [s_gift], then hold [s_attack]"},
+    {"say": "Look where the rocks are, then steer round them with wind in the sail"}],
+  "one_line": [
+    {"say": "The chain comes up at once when this wheel stands still"},
+    {"say": "Wait until the wheel, the sail and you stand in one line"},
+    {"say": "Then blow. One wind drives both:  [s_gift], then hold [s_attack]"}],
+  "narrows": [
+    {"say": "The wheel needs all your wind now. Somebody else must move the boat"},
+    {"say": "Hold  [s_interact]  Call the others to the oars", "is": "its('boat').rowing"},
+    {"say": "Keep the wind on the wheel until you are through:  [s_gift], then hold [s_attack]"}],
+  "landing": [
+    {"say": "Blow into the sail and steer to the landing:  [s_gift], then hold [s_attack]"}]},
+"rw_smoke_captain": {
+  "wind_given": [
+    {"say": "Walk down among the whirls of ash and wait"}],
+  "first_pit": [
+    {"say": "[s_gift], then hold [s_attack]:  blow at the pit and let go there. A whirlwind stays and draws up the smoke", "is": "its('pit_a').thin > 0.5"},
+    {"say": "Quickly, walk in while the smoke is gone"},
+    {"say": "[s_interact]  Tip the cauldron over"}],
+  "two_pits": [
+    {"say": "One pit lights the other again. Both must be out within a few seconds"},
+    {"say": "Set a whirlwind on one pit:  [s_gift], then hold [s_attack]"},
+    {"say": "Tip its cauldron  [s_interact],  then run to the other and do the same"}],
+  "third_pit": [
+    {"say": "An iron grate lies on the cauldron. The mill on the hill lifts it", "is": "its('mill').turn > 0.3"},
+    {"say": "Leave a whirlwind at the mill. It goes on turning alone:  [s_gift], then hold [s_attack]", "is": "its('mill').turn > 0.6"},
+    {"say": "Go to the pit, clear the smoke, and tip the cauldron  [s_interact]"}]},
+"rw_sages_curse": {
+  "river": [
+    {"say": "Look at the stones on the ground. Water makes them round"},
+    {"say": "At every fork take the way with the round stones. Sharp stones lead nowhere"}],
+  "stones": [
+    {"say": "[s_interact]  Lift the stones out of the well, one by one", "is": "its('well').left <= 0"},
+    {"say": "[s_attack]  The last stone sits fast. Strike it"}],
+  "old_ones": [
+    {"say": "The three cannot climb. Wait until they stand in the first basin", "is": "its('stairs').locks[0].level > 0.2 or its('stairs').riders[2].k > 0", "part": 1},
+    {"say": "[s_gift], then [s_attack]:  let it rain into the basin. The water lifts them", "is": "its('stairs').riders[2].k > 0", "part": 1},
+    {"say": "The next basin leaks. Climb past it, up the broken steps at the side", "is": "its('stairs').riders[2].k > 0 and (lv.hero.position.y > its('stairs').locks[2].floor - 0.5 or not its('stairs')._jammed(2))", "part": 2},
+    {"say": "Let it rain on the tree trunk until the water has carried it out", "is": "its('stairs').riders[2].k > 0 and not its('stairs')._jammed(2) and not its('stairs')._jammed(1)", "part": 2},
+    {"say": "Fill the upper basin, then at once let it rain into the leaking one below", "is": "its('stairs').riders[2].k > 1", "part": 2},
+    {"say": "They walk on into the upper basin. Let it rain on them once more", "is": "its('stairs').riders[2].k > 2", "part": 2},
+    {"say": "Three basins are left. Climb up beside them to the next trunk", "is": "its('stairs').riders[2].k > 2 and (lv.hero.position.y > its('stairs').locks[4].floor - 0.5 or not its('stairs')._jammed(4))", "part": 3},
+    {"say": "Let it rain on the trunk until the water has carried it out", "is": "its('stairs').riders[2].k > 2 and not its('stairs')._jammed(4) and not its('stairs')._jammed(3)", "part": 3},
+    {"say": "Fill the top basin first, then the next one down, then the one where they stand", "is": "its('stairs').riders[2].k > 3", "part": 3},
+    {"say": "Again from the top down to them, basin by basin", "is": "its('stairs').riders[2].k > 4", "part": 3},
+    {"say": "The last basin holds water by itself. Let it rain on them there", "part": 3}],
+  "terraces": [
+    {"say": "Go up past the last basin to the terraces", "at": [94, 196, 8]},
+    {"say": "Defeat the rakshasas"}]},
+"rw_falling_water": {
+  "up1": [
+    {"say": "Aim at the basin in the rock above you.  [s_gift], then [s_attack]:  let it rain", "is": "its('fall').bowls.a.runs"},
+    {"say": "Water runs down the wall, and the dead vines turn green", "is": "its('fall').lips.la.runs"},
+    {"say": "Walk into the green vines and keep walking up"}],
+  "fouled": [
+    {"say": "On the right a boulder lies at the edge above you. Let it rain on it:  [s_gift], then [s_attack]", "is": "its('fall').lips.lb2.clear"},
+    {"say": "The roots push it away. Now let it rain into the basin behind it", "is": "its('fall').bowls.b.runs"},
+    {"say": "Walk into the green vines and keep walking up", "high": 18.4},
+    {"say": "Defeat the rakshasas"}],
+  "up3": [
+    {"say": "Aim at the basin above you.  [s_gift], then [s_attack].  It leaks, so be quick", "is": "its('fall').lips.lc.runs"},
+    {"say": "Walk into the green vines and keep walking up", "high": 28.6},
+    {"say": "Now let it rain into the small basin on the left. It keeps the other one full"}],
+  "top": [
+    {"say": "A boulder blocks the groove on the right. Let it rain on it:  [s_gift], then [s_attack]", "is": "its('fall').lips.m.clear", "part": 1},
+    {"say": "Fill the right basin. It holds its water", "is": "its('fall').bowls.r.runs and its('fall').lips.m.clear", "part": 1},
+    {"say": "Then fill the left one. It leaks, so be quick", "is": "its('fall').lips.m.runs", "part": 1},
+    {"say": "Both waters meet in the middle. There, walk into the green vines and up", "part": 1}],
+  "home": [
+    {"say": "Go to the old spring at the end of the dry river bed", "is": "its('river')._begun or by([4, 236], 7)", "part": 1},
+    {"say": "[s_gift], then hold [s_attack]:  the rain stays where you point", "is": "its('river')._begun", "part": 1},
+    {"say": "Lead the rain slowly down the river bed. The water comes after it", "part": 2},
+    {"say": "At a fork take the bed of stone. Cracked earth drinks the water", "part": 2},
+    {"say": "Trunks lie in the way. Hold the rain on them until they grow apart", "if": "its('river').d.dams[0].way == its('river').trail[-1] and its('river').head > 22.0 and its('river').head < 26.0 or its('river').d.dams[1].way == its('river').trail[-1] and its('river').head > 30.0 and its('river').head < 34.0"},
+    {"say": "The gate is shut. Rain on the boulder beside the water wheel, then on the river bed", "if": "its('river').trail[-1] == 's2' and its('river').head > 13.0 and its('river').head < 17.0"}],
+  "drink": [
+    {"say": "Go back to the edge and climb down beside the new waterfall"},
+    {"say": "The others stand at its foot"}]},
+"rw_c2_25_cave": {
+  "s_water": [
+    {"say": "Go to the flat rock that looks to the east"},
+    {"say": "[s_interact]  Pour out the last water"}],
+  "s_over1": [
+    {"say": "Stone flowers open in your light. Walk to the edge"},
+    {"say": "Hold the light so that all of them are open:  [s_gift]  leaves it hanging there"},
+    {"say": "The others come over when they can see the whole way"}],
+  "s_over2": [
+    {"say": "[s_gift]  Leave the light hanging over the middle of the flowers. It opens them"},
+    {"say": "The others need to see all of the way before they step on it"},
+    {"say": "[s_gift]  Calls the light back to you when all are over"}],
+  "s_up": [
+    {"say": "Something lives in this wall. In your light it turns to stone"},
+    {"say": "[s_gift]  Leave the light hanging before the wall, and climb up over the stone bodies"},
+    {"say": "[s_interact]  Pull the chain up there"}],
+  "s_over4": [
+    {"say": "The heavy one down here must stand on the bronze plate in the floor"},
+    {"say": "Take the light away from it, and it moves. Let it come after you over the plate"},
+    {"say": "[s_gift]  Bring the light when it stands there. It turns to stone and holds the gate open", "is": "fact('extra:stone_down')"},
+    {"say": "Leave the light on it, and wait until the others are through"}],
+  "s_over5": [
+    {"say": "[s_gift]  Leave the light hanging over the middle of the flowers. It opens them"},
+    {"say": "Two rows, one after the other. Call the light back  [s_gift]  only when all are over"}]}
+}

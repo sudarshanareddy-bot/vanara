@@ -232,6 +232,11 @@ func _ready() -> void:
 			await PartsTests.run(self, lv)
 		_done()
 		return
+	if "part=how" in only:
+		await main._begin()
+		await HowTests.run(self, lv)
+		_done()
+		return
 	if "part=side" in only:
 		await main._begin()
 		if lv.plan.d.id == "test_side":
