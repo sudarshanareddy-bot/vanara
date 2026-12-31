@@ -174,7 +174,19 @@ func _table(m: SliceMason, n: Node3D) -> void:
 	_solid(n, 1.0, Vector3.ZERO, Vector2(0.62, 2.85), 0.74)
 
 
+## The roof terrace is paved: no grass between its slabs.
+func no_grass(x: float, z: float) -> bool:
+	return d.things.any(func(q): return q[0] == "parapet" and absf(x - q[1]) < q[4] and absf(z - q[2]) < q[5])
+
+
 func _parapet(m: SliceMason, n: Node3D, hx: float, hz: float) -> void:
+	var nx := int(hx * 2 / 1.5)
+	var nz := int(hz * 2 / 1.5)
+	for i in nx:
+		for j in nz:
+			var dark := (i + j) % 2 == 0
+			m.box("pale" if dark else "red", Vector3(-hx + (i + 0.5) * hx * 2 / nx, -0.3, -hz + (j + 0.5) * hz * 2 / nz), Vector3(hx * 2 / nx - 0.03, 0.315 if dark else 0.312, hz * 2 / nz - 0.03), 0.0)
+	m.box("deep", Vector3(0, -0.3, 0), Vector3(hx * 2, 0.30, hz * 2), 0.0)
 	var one := func(a: Vector3, b: Vector3):
 		var mid := (a + b) * 0.5
 		var size := Vector3(absf(a.x - b.x) + 0.34, 0.62, absf(a.z - b.z) + 0.34)

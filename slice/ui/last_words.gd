@@ -1,6 +1,6 @@
 class_name SliceLastWords
 extends CanvasLayer
-## The end of the whole game: the names go up over black, a lamp burns below them, then `over` and the home screen.
+## The end of the whole game: the names go up over black, then `over` and the home screen.
 ## Nothing hurries it; the button that means "on" ends it at any time (it says so after a moment).
 
 signal over

@@ -646,6 +646,8 @@ func _do(m: SliceTask) -> void:
 				await t._frames(2)
 			Input.action_release("s_interact")
 		"scene":
+			if "pics" in OS.get_cmdline_user_args():
+				load("res://slice/tests/robots/home_robot.gd").new()._begin(self)
 			await _go(m._at(m.d.area), 2.0)
 			if "pics" in OS.get_cmdline_user_args():
 				await load("res://slice/tests/robots/home_robot.gd").new().watch(self, m)

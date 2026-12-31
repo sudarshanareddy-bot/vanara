@@ -202,9 +202,9 @@
 				},
 				{
 					"secs": 6.4,
-					"from": [0.0, 1.45, 3.4],
-					"to": [0.0, 1.45, 3.1],
-					"at": [0.0, 1.25, 0.6],
+					"from": [0.0, 1.6, 4.7],
+					"to": [0.0, 1.6, 4.3],
+					"at": [0.0, 1.42, 0.6],
 					"fov": 38,
 					"do": {
 						"tara": {"face": [0.0, 20.0], "clip": "Idle", "hands": "hand:angada", "blend": 0},
@@ -309,6 +309,20 @@
 			"follow": true,
 			"shows": 15,
 			"climb": true
+		},
+		{
+			"look": "behind",
+			"at": [-17, 219.7],
+			"half": [6, 5],
+			"yaw": 0,
+			"line": false,
+			"cut": false,
+			"tilt": 9,
+			"high": 2.1,
+			"follow": true,
+			"shows": 9,
+			"climb": true,
+			"when": ["done:truth"]
 		}
 	],
 	"extras": [

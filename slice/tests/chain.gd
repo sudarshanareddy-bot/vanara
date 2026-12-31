@@ -73,6 +73,9 @@ func _process(dt: float) -> void:
 		"page":
 			var next := SliceCampaign.after(id)
 			left -= 1
+			if next == "" and "last_words" in OS.get_cmdline_user_args(): # the end of the game: names, then the home screen
+				_words()
+				return
 			if next == "" or left <= 0:
 				if _t > 2.0:
 					_say(main.menu.page == "finished" or SliceCampaign.goes_on(id) != "", "the last page stands")
@@ -96,6 +99,26 @@ func _process(dt: float) -> void:
 			id = next
 			_go("wait")
 			_real = Time.get_ticks_msec()
+
+
+## The names go up; with "last_words" they run to their end by themselves, with "last_words skip" he presses Enter.
+func _words() -> void:
+	var w := main.get_children().filter(func(c): return c is SliceLastWords)
+	left = 1
+	if w.is_empty() and _t > 3.0:
+		_say(main.menu.page == "title" and w.is_empty(), "the names have gone and the home screen stands (%s, after %.0f s)" % [main.menu.page, _t])
+		var on := get_viewport().gui_get_focus_owner()
+		_say(on != null, "a button waits for him on it (%s)" % (on.name if on else "none"))
+		_stop()
+	elif _t > 120.0:
+		_say(false, "the names never end")
+		_stop()
+	elif "skip" in OS.get_cmdline_user_args() and _t > 4.0:
+		for down in [true, false]:
+			var ev := InputEventAction.new()
+			ev.action = "ui_accept"
+			ev.pressed = down
+			Input.parse_input_event(ev)
 
 
 func _go(what: String) -> void:

@@ -152,7 +152,7 @@ s.shot(5.0, raw([0.5, 1.9, -4.4], [0.0, 1.1, 5.0], to=[0.4, 1.9, -4.0]), None, {
 s.shot(8.4, on("tara", -24, 1.8), ("tara", "I told him that your uncle wasn't alone, and I told him who was with him. He said he'd be back before dinner gets cold."), {"tara": {"clip": "Talk_2"}})
 s.shot(3.6, on("angada", 26, 1.7), None, {"angada": {"face": "tara"}, "tara": {"clip": "Idle"}})
 s.shot(8.6, over("angada", "tara", -1), ("tara", "He didn't listen to me either, Angada. It was never as heavy as you thought. But I'm glad you've put it down here."), {"tara": {"face": "angada", "clip": "Talk_1"}})
-s.shot(6.4, raw([0.0, 1.45, 3.4], [0.0, 1.25, 0.6], to=[0.0, 1.45, 3.1]), None, {"tara": {"face": (0, 20), "clip": "Idle", "hands": "hand:angada", "blend": 0}, "angada": {"face": (0, 20), "clip": "Idle", "blend": 0}}, fov=38)
+s.shot(6.4, raw([0.0, 1.6, 4.7], [0.0, 1.42, 0.6], to=[0.0, 1.6, 4.3]), None, {"tara": {"face": (0, 20), "clip": "Idle", "hands": "hand:angada", "blend": 0}, "angada": {"face": (0, 20), "clip": "Idle", "blend": 0}}, fov=38)
 s.save()
 
 # Dinner on the roof (rw_home_5, home_things "long_table"): the table along z, its top 0.74 high, benches at x -1.02 and 1.02 (they sit on their edge); the empty place at x 1.02, z 0.4
@@ -181,19 +181,19 @@ s.shot(7.0, raw([-0.75, 1.35, 1.2], [0.85, 0.85, 0.4], to=[-0.55, 1.3, 1.1]), No
 s.save()
 
 # The hill of the great lamp (rw_home_5): the lamp stands in the middle, 2.4 m high; the crowd at -z, the valley at +z
-s = Stage("ch11_both_hills", "Chapter 11, 'On both hills', by the great lamp of rw_home_5; the valley at +z.", {
-    "angada": (None, 0.55, -1.55, "child"), "child": ("runner", -0.55, -1.75, "angada", {"who": "child"}), "dadhimukha": ("runner", 1.75, -1.7, "angada", {"who": "dadhimukha"}), "chapala": (None, -2.6, -2.6, (0, 0)), "laghu_lame": (None, -3.4, -2.4, (0, 0)),
-    "jambavan": (None, 2.9, -3.0, (0, 0)), "tara": (None, 3.6, -2.4, (0, 0)), "splinter": "thing:splinter", "toy": "thing:small_mace"})
-s.shot(5.4, raw([3.4, 2.2, -5.6], [0.2, 1.3, -1.2], to=[3.0, 2.1, -5.1]), None, {"dadhimukha": {"clip": "Give_Out"}, "splinter": {"show": True, "in_hands": ["dadhimukha", "R"]}, "toy": {"show": True, "fist": ["child", "L"]}}, [(2.4, "angada", {"face": "dadhimukha", "clip": "Take_Out"}), (3.6, "splinter", {"in_hands": ["angada", "R"]})], fov=42)
-s.shot(4.0, over("child", "angada", -1), ("angada", "Here. You do it this year."), {"angada": {"face": "child", "clip": "Give_Low"}})
-s.shot(3.6, on("child", 24, 1.6), ("child", "What if I drop it?"), {"child": {"clip": "Look_Up"}})
-s.shot(7.0, over("child", "angada", -1), ("angada", "Then we'll light it again. Put your feet apart. Bend your knees a bit. That's right."), {"angada": {"clip": "Talk_1"}, "child": {"clip": "Idle"}})
-s.shot(6.0, raw([-2.6, 1.2, -3.4], [-0.2, 1.4, -0.5], to=[-2.4, 1.25, -3.1]), None, {"child": {"at": (-0.35, -1.0), "face": (0, 0), "clip": "Look_Up", "blend": 0, "hands": {"R": [-0.12, 1.42, -0.62]}}, "splinter": {"in_hands": ["child", "R"]}, "angada": {"at": (0.55, -1.5), "face": (0, 0), "clip": "Idle", "blend": 0}, "dadhimukha": {"clip": "Idle"}},
-       fx=[[2.6, "extra:great_lamp:light", [0, 2.4, 0], 1.0]], fov=40)
-s.shot(4.4, on("child", -20, 1.8), None, {"child": {"clip": "Clap", "hands": {}}, "splinter": {"show": False}})
-s.shot(10.0, raw([0.6, 3.2, -6.0], [-3.0, 4.0, 60.0], to=[0.4, 3.4, -5.2]), None, {"child": {"clip": "Idle"}}, fx=[[1.0, "hills", [0, 0, 0], 9, 7.0]], fov=46)
-s.shot(5.4, two("child", "angada", 1, 2.6), [(1.6, "angada", "Live long.")], {"angada": {"at": (0.2, -1.05), "face": "child", "clip": "Bless_Out", "hands": "bless:child", "blend": 0}, "child": {"at": (-0.42, -1.05), "face": "angada", "blend": 0}})
-s.shot(8.0, raw([1.0, 2.0, -6.8], [0.0, 1.9, 9.0], to=[1.0, 2.1, -7.4]), None, {"child": {"walk": (-7, -7), "speed": 2.4, "clip": "Jog_Fwd", "blend": 0}, "angada": {"at": (0.0, 2.0), "face": (0, 60), "clip": "Idle", "hands": {}, "blend": 0}, "chapala": {"at": (-2.6, 0.0), "walk": (-0.95, 2.1), "speed": 0.95, "face": (0, 60), "blend": 0}, "laghu_lame": {"at": (2.9, 0.0), "walk": (1.0, 2.0), "speed": 0.8, "face": (0, 60), "blend": 0}}, fov=40)
+s = Stage("ch11_both_hills", "Chapter 11, 'On both hills', by the great lamp of rw_home_5 (its bowl 1.15 m high); the valley at +z, the rim 9 m off.", {
+    "angada": (None, 0.55, -1.75, "child"), "child": ("runner", -0.55, -1.75, "angada", {"who": "child"}), "dadhimukha": ("runner", 1.75, -1.7, "angada", {"who": "dadhimukha"}), "chapala": (None, -2.6, -2.6, (0, 0)), "laghu_lame": (None, -3.4, -2.4, (0, 0)),
+    "jambavan": (None, 3.9, -1.6, (0, 0)), "tara": (None, 3.1, -0.4, (0, 0)), "splinter": "thing:splinter", "toy": "thing:small_mace"})
+s.shot(5.4, raw([-1.3, 1.75, -5.4], [0.7, 1.25, -1.5], to=[-1.1, 1.7, -4.9]), None, {"dadhimukha": {"clip": "Give_Out"}, "splinter": {"show": True, "in_hands": ["dadhimukha", "R"]}, "toy": {"show": True, "fist": ["child", "L"]}}, [(2.4, "angada", {"face": "dadhimukha", "clip": "Take_Out"}), (3.6, "splinter", {"in_hands": ["angada", "R"]})], fov=42)
+s.shot(4.0, raw([-1.5, 1.35, -3.1], [0.45, 1.55, -1.75], to=[-1.4, 1.35, -3.0]), ("angada", "Here. You do it this year."), {"angada": {"face": "child", "clip": "Give_Low"}}, fov=38)
+s.shot(3.6, raw([0.25, 1.05, -3.2], [-0.5, 0.92, -1.75], to=[0.2, 1.05, -3.1]), ("child", "What if I drop it?"), {"child": {"clip": "Look_Up"}}, fov=34)
+s.shot(7.0, raw([-1.5, 1.35, -3.1], [0.45, 1.55, -1.75], to=[-1.35, 1.35, -2.95]), ("angada", "Then we'll light it again. Put your feet apart. Bend your knees a bit. That's right."), {"angada": {"clip": "Talk_1"}, "child": {"clip": "Idle"}}, fov=38)
+s.shot(6.0, raw([-2.9, 1.25, -2.3], [-0.1, 1.15, -0.75], to=[-2.7, 1.25, -2.1]), None, {"child": {"at": (-0.3, -1.22), "face": (0, 0), "clip": "Look_Up", "blend": 0, "hands": {"R": [-0.12, 1.24, -0.88]}}, "splinter": {"in_hands": ["child", "R"]}, "angada": {"at": (0.55, -1.75), "face": (0, 0), "clip": "Idle", "blend": 0}, "dadhimukha": {"clip": "Idle"}},
+       fx=[[2.6, "extra:great_lamp:light", [0, 1.1, 0], 1.0]], fov=40)
+s.shot(4.4, raw([-2.0, 1.05, -1.0], [-0.3, 0.9, -1.2], to=[-1.9, 1.05, -1.0]), None, {"child": {"clip": "Clap", "hands": {}}, "splinter": {"show": False}}, fov=36)
+s.shot(10.0, raw([1.2, 2.6, 5.6], [-2.0, 5.0, 60.0], to=[0.9, 2.7, 6.2]), None, {"child": {"clip": "Idle"}}, fx=[[1.0, "hills", [0, 0, 0], 9, 7.0]], fov=50)
+s.shot(5.4, raw([-1.25, 1.25, -3.7], [-0.1, 1.15, -1.3], to=[-1.15, 1.25, -3.5]), [(1.6, "angada", "Live long.")], {"angada": {"at": (0.25, -1.45), "face": "child", "clip": "Bless_Out", "hands": "bless:child", "blend": 0}, "child": {"at": (-0.42, -1.45), "face": "angada", "blend": 0}}, fov=38)
+s.shot(9.0, raw([0.9, 1.95, 3.0], [0.0, 1.9, 14.0], to=[0.9, 2.05, 2.5]), None, {"child": {"at": (-1.6, 1.0), "walk": (-7, -6), "speed": 2.4, "clip": "Jog_Fwd", "blend": 0}, "angada": {"at": (0.0, 7.6), "face": (0, 60), "clip": "Idle", "hands": {}, "blend": 0}, "chapala": {"at": (-2.8, 4.6), "walk": (-1.0, 7.6), "speed": 0.95, "face": (0, 60), "blend": 0}, "laghu_lame": {"at": (2.8, 4.8), "walk": (1.0, 7.5), "speed": 0.8, "face": (0, 60), "blend": 0}}, fov=42)
 s.save()
 
 # The lane in Lanka (rw_home_1): the house at +z, its step's edge at z 0.25, 0.45 m high; the jackfruit tree stands at -3.3, 0.3

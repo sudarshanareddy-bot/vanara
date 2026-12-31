@@ -453,6 +453,11 @@ func _stays(dt: float) -> void:
 		finish()
 
 
+## Where the goal's sign stands: the place to sit down.
+func sign_at() -> Vector3:
+	return lv.ground([d.rest.at[0], d.rest.at[1]]) + Vector3(0, 1.4, 0) if not d.rest.is_empty() else position
+
+
 ## People who stand about keep their place; he goes round them (level.gd).
 func standing() -> Array:
 	return _all.filter(func(p): return p.node and _busy.get("p") != p).map(func(p): return p.node)

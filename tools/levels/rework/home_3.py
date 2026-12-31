@@ -40,6 +40,7 @@ for p in people:  # nobody here wears a city dweller's body from the north: vana
 L.extra("street_life", "life", people=people, chats=[
     {"at": [2.5, 202], "near": 7.0, "when": [], "lines": [["sita", "Come with us, all of you. There is room, and I would like you to see my home.", 4.8], ["sugriva", "They've been packing since they saw us in the sky.", 3.6]]}],
     rest={"at": [SEAT[0], SEAT[1], 4.5], "yaw": 0, "when": ["done:truth"], "tip": "Sit down beside her", "ends": True, "up": "Go back to the chariot together"}, opens=["stay"])
+L.view("behind", (SEAT[0], SEAT[1] + 0.5), (6, 5), yaw=0, shows=9, tilt=9, high=2.1, climb=True, when=["done:truth"])  # over their heads at the river
 L.step("solve", "flowers", "Flowers for the river", 1, "Pick flowers on the mango hill", area=[HILL[0], HILL[1], 9], entry=list(FLOWERS))
 L.d["tasks"].append(staged("ch11_truth", "truth", "What he didn't tell his mother", "Go down to the river steps, to your mother", [STEPS[0], STEPS[1] - 3.2, 3.0], [STEPS[0], STEPS[1] - 1.0], 0, after="flowers", room=9.0))
 L.d["tasks"].append({"type": "solve", "id": "stay", "title": "By the river", "goal": "Sit down beside her", "area": [SEAT[0], SEAT[1], 5], "entry": list(SEAT), "main": True, "after": "truth"})

@@ -655,5 +655,6 @@
   "dinner": [{"say": "They are all waiting. Go to the table"}],
   "hill": [{"say": "Take the steps up the hill. The girl and Chapala walk ahead of you"}],
   "both_hills": [{"say": "Go to the great lamp"}],
+  "stay": [{"say": "[s_interact]  Sit down at the edge of the hill, and look over the valley"}],
   "race": [{"say": "Run through the garlands, one after the other, before the time is over"}]}
 }

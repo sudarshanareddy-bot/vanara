@@ -29,12 +29,46 @@ func begin() -> void:
 	for i in 7:
 		marks.append([-0.24, 0.80 + i * 0.16])
 		marks.append([0.24, 0.76 + i * 0.155])
+	_faces = rock.mesh.generate_triangle_mesh()
+	_rock = rock.transform
 	for q in marks:
+		_scratch(self, q[0], q[1], 0.20 if q[0] != 0.0 else 0.13, cut)
+	if d.has("third"): # two fresh lines, one above the other, once these facts hold (The Lamps of Ayodhya)
+		_third = Node3D.new()
+		add_child(_third)
+		for y in [1.84, 1.95]:
+			_scratch(_third, 0.0, y, 0.22, cut)
+		_third.visible = false
+
+
+var _faces: TriangleMesh
+var _rock: Transform3D
+var _third: Node3D
+
+
+func _process(_dt: float) -> void:
+	if _third and not _third.visible and lv.story.holds(d.third):
+		_third.visible = true
+
+
+## A cut line in short pieces, each laid on the stone where it really is: nothing stands off from the rock.
+func _scratch(on_: Node3D, x: float, y: float, wide: float, cut: Material) -> void:
+	var bits := 5
+	var back := _rock.affine_inverse()
+	for i in bits:
+		var px := x + (i - (bits - 1) * 0.5) * wide / bits
+		var py := y + 0.06 * sin(y * 17.0) * (px - x)
+		var hit := _faces.intersect_ray(back * Vector3(px, py, 3.0), (back.basis * Vector3(0, 0, -1)).normalized())
+		if hit.is_empty():
+			continue
+		var p: Vector3 = _rock * (hit.position as Vector3)
+		var out: Vector3 = (_rock.basis.inverse().transposed() * (hit.normal as Vector3)).normalized()
+		if out.z < 0.0:
+			out = -out
 		var m := MeshInstance3D.new()
 		var b := BoxMesh.new()
-		b.size = Vector3(0.20 if q[0] != 0.0 else 0.13, 0.016, 0.02)
+		b.size = Vector3(wide / bits * 1.12, 0.016, 0.012)
 		m.mesh = b
 		m.material_override = cut
-		m.position = Vector3(q[0], q[1], deep * (0.86 - 0.22 * absf(q[1] - 1.2)))
-		m.rotation.z = 0.06 * sin(q[1] * 17.0)
-		add_child(m)
+		m.transform = Transform3D(Basis.looking_at(-out, Vector3.UP), p)
+		on_.add_child(m)

@@ -55,9 +55,9 @@ leads = [{"id": "girl", "who": ["child", "chapala"], "way": UP, "when": ["done:d
 chats = [{"at": [31, 124], "near": 6.0, "when": ["done:rock", "!done:dinner"], "lines": [["tara", "Four dishes are still standing about in the lane, and everybody is hungry.", 4.4], ["jambavan", "I'm not hungry. I'm only standing here.", 3.4]]}]
 
 d["extras"] += [
-    {"do": "height_rock", "id": "rock_seen", "at": ROCK, "yaw": -90, "what": "", "tip": "Look at the rock", "near": 2.0, "when": ["done:rock"], "says": "Three rows now."},
+    {"do": "height_rock", "id": "rock_seen", "at": ROCK, "yaw": -90, "what": "", "tip": "Look at the rock", "near": 2.0, "when": ["done:rock"], "third": ["done:rock"], "says": "Three rows now."},
     {"do": "home_things", "id": "things", "at": [0, 0], "things": [["long_table", *TABLE, 0, 1.0], ["parapet", *ROOF, 0, 6.0, 7.0], ["heap", 200, 0, 0, 0.01]][:2]},
-    {"do": "great_lamp", "id": "great_lamp", "at": LAMP, "lit": ["done:both_hills"]},
+    {"do": "great_lamp", "id": "great_lamp", "at": LAMP, "lit": ["done:both_hills"], "opens_view": 40, "yaw": 14},
     {"do": "answering_fires", "id": "answer", "at": LAMP, "when": ["done:both_hills"], "fires": [[70, 430, 92, 0.1], [-40, 300, 30, 0.2], [130, 330, 46, 0.3], [-90, 400, 38, 0.4], [170, 440, 52, 0.5], [10, 480, 60, 0.6], [-150, 340, 40, 0.7]], "tells": ""},
     {"do": "street_life", "id": "life", "at": [0, 0], "people": people, "chats": chats, "leads": leads, "opens": ["stay"],
      "rest": {"at": [30, 206, 5.0], "yaw": 14, "when": ["done:both_hills"], "tip": "Sit down and look over the valley", "ends": True, "up": "Good night"}},
@@ -69,10 +69,10 @@ d["tasks"] = [
     {"type": "carry", "id": "dishes", "title": "The table on the roof", "goal": "Carry the four dishes to the table", "area": [30, 104, 34], "entry": [30, 117], "after": "rock", "main": True, "what": "basket", "makes": "",
      "items": DISHES, "to": [[TABLE[0] + (0.33 if k % 2 else -0.33), TABLE[1] - 2.55 + 0.62 * (k // 2), 0.74] for k in range(4)],  # at the near end: he need not climb over a bench
      "each": [["Tara", "That's the rice. Your uncle cooked it. Be kind."], ["Nila", "Not so near the edge."], ["Tara", "Mangoes. Put them where Laghu can't reach them."], ["Jambavan", "At last! I mean, there's no hurry."]]},
-    staged("ch11_dinner", "dinner", "Dinner", "Sit down at the table", [ROOF[0] - 3.0, ROOF[1] - 4.0, 3.2], TABLE, 0, after="dishes", room=12.0, back=[18, 134]),
+    staged("ch11_dinner", "dinner", "Dinner", "Sit down at the table", [ROOF[0] - 3.0, ROOF[1] - 4.0, 3.2], TABLE, 0, after="dishes", room=12.0, even="land", back=[18, 134]),
     {"type": "reach", "id": "hill", "title": "One year later", "goal": "Take the girl up to the great lamp", "area": [27, 190, 4], "after": "dinner", "main": True},
-    staged("ch11_both_hills", "both_hills", "On both hills", "Go to the lamp", [29, 193, 4], LAMP, 14, after="hill", room=6.0, back=[30.4, 201.5]),
-    {"type": "solve", "id": "stay", "title": "On both hills", "goal": "", "area": [30, 206, 5], "entry": [30, 206], "main": True, "after": "both_hills"},
+    staged("ch11_both_hills", "both_hills", "On both hills", "Go to the lamp", [29, 193, 4], LAMP, 14, after="hill", room=6.0, even="land", back=[30.4, 201.5]),
+    {"type": "solve", "id": "stay", "title": "On both hills", "goal": "Stay here as long as you like", "area": [30, 206, 5], "entry": [30, 206], "main": True, "after": "both_hills"},
     next(copy.deepcopy(t) for t in H.d["tasks"] if t["id"] == "race"),
 ]
 d["ending"] = {"quiet": True, "title": "LIVE LONG", "page": "The Lamps of Ayodhya", "kicker": "The Way Home", "says": "The Ramayana goes on after this evening. This story ends here, with the lamps."}
