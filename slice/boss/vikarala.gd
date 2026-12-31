@@ -26,6 +26,7 @@ var _thrown := 0
 var _sent: Array = [] ## stones that fly back at him: {node, from, t}
 var _felled := 0
 var _splash: Array[Node3D] = []
+var _soot: StandardMaterial3D ## what blackens him when he is a man
 
 
 func prepare(p: Dictionary, a: SliceArena, from_stage := 0) -> void:
@@ -39,10 +40,21 @@ func prepare(p: Dictionary, a: SliceArena, from_stage := 0) -> void:
 		if from_stage >= 2:
 			n.topple(Vector3(q[0], 0, q[1]))
 	_was = position
+	if outlaw: # the rope he came over the wall by, and climbs again
+		var up: float = p.get("high", [0, 13.4, 4.4])[2] + tall() * 0.9
+		_line = SliceLord.rope()
+		level.add_child(_line)
+		_line.scale.y = up
+		_line.position = level.ground([_wall().x, _wall().z]) + Vector3(0, up * 0.5, 0) + (_wall() - arena.centre).normalized() * 0.25
+
+
+var _line: MeshInstance3D
 
 
 func _clean() -> void:
 	super()
+	if is_instance_valid(_line):
+		_line.queue_free()
 	for n in lamps:
 		if is_instance_valid(n):
 			if n.box:
@@ -86,9 +98,21 @@ func _every_frame(dt: float) -> void:
 
 
 func _paint(k: float) -> void:
+	if _soot != null: # actor.gd lays its flash over him when he is struck, and takes it away again
+		for m in meshes:
+			if is_instance_valid(m) and m.material_overlay == null:
+				m.material_overlay = _soot
 	if absf(k - dark) < 0.001:
 		return
 	dark = k
+	if outlaw: # a man cannot vanish: black with soot he is a dark shape, and only his axe still gleams
+		if _soot == null:
+			_soot = StandardMaterial3D.new()
+			_soot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_soot.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			flash_mat.next_pass = _soot
+		_soot.albedo_color = Color(0.03, 0.045, 0.08, dark * 0.93)
+		return
 	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		m.transparency = dark * 0.95
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if dark > 0.3 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -110,7 +134,7 @@ func _traces(dt: float) -> void:
 		_breath_in = 1.5
 		var mouth := position + Vector3(0, lift + tall() * 0.82, 0) + forward() * 0.7
 		SliceBits.of(level).throw("puff", 7, mouth, {"spread": 25.0, "speed": [0.5, 1.2], "fall": -0.3, "drag": 1.0, "life": [0.7, 1.3], "size": [0.2, 0.45], "colours": [Color(0.6, 0.68, 0.8, 0.4)]})
-		for s in [-0.14, 0.14]: # and his eyes
+		for s in ([] if outlaw else [-0.14, 0.14]): # and his eyes
 			SliceBits.of(level).star(mouth + forward().rotated(Vector3.UP, PI / 2) * s + Vector3(0, 0.12, 0), 0.22, Color(2.4, 0.9, 0.3), 0.35)
 	elif _breath_in < -3.0:
 		_breath_in = 0.4
@@ -231,7 +255,7 @@ func _on_climbs(dt: float, _to: Vector3, _dist: float) -> void:
 	if lift <= 0.0:
 		st_t = 3.0
 		_climb_from = position
-		level.audio.play_at("growl0", position, 0.0, 0.6)
+		_voice("growl0", position, 0.0, 0.6)
 		_once("wall", "He is up on the wall, somewhere in the dark. A lit lamp would show him, and a parry sends a stone back")
 	turn_towards(there - arena.centre, dt, 14.0)
 	lift = move_toward(lift, plan.get("high", [0, 13.4, 4.4])[2], dt * 5.0)
@@ -263,7 +287,7 @@ func _on_onwall(dt: float, to: Vector3, _dist: float) -> void:
 		_set_state("leaps")
 		_mark("ring", _landing(), 0.0, {"far": 4.2})
 		wind = 1.0
-		level.audio.play_at("roar", position, -3.0, 0.8)
+		_voice("roar", position, -3.0, 0.8)
 
 
 ## Between two stones he keeps them flying (lord.gd lets go of what he holds in any other state than "hurl").
@@ -364,7 +388,7 @@ func _go_fells() -> void:
 	_felled = 0
 	_set_state("fells")
 	play_action("Boss_Roar", 1.0, 0.12)
-	level.audio.play_at("roar", position, 2.0, 0.7)
+	_voice("roar", position, 2.0, 0.7)
 
 
 func _on_fells(_dt: float, _to: Vector3, _dist: float) -> void:

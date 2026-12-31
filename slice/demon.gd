@@ -101,6 +101,7 @@ var _been_t := 0.0
 
 var own_look := {} ## what differs from KINDS: a boss, or somebody who only looks like him
 var look := {} ## his line in SliceRakshasa.KINDS
+var outlaw := false ## a man, no rakshasa (outlaws.gd)
 var gear: Array[ShaderMaterial] = [] ## what he wears and holds: his eyes glow through it
 var arrow: MeshInstance3D ## on the string while he draws
 var lift := 0.0 ## metres he is off the ground in a leap (bosses)
@@ -184,7 +185,8 @@ func setup(lv: Node3D, k: String) -> void:
 
 
 func _new_look() -> void:
-	look = SliceRakshasa.KINDS[kind].merged(own_look, true)
+	outlaw = own_look.get("man", false) or own_look.is_empty() and SliceOutlaws.here(level) and SliceOutlaws.LOOKS.has(kind)
+	look = (SliceOutlaws.look(level, kind) if outlaw and own_look.is_empty() else SliceRakshasa.KINDS[kind]).merged(own_look, true)
 	var flat := PolyGame.on and PolyDemon.can(look)
 	if flat:
 		PolyDemon.build(self, look)
@@ -442,6 +444,15 @@ static func smoke_ring(col: Color, size: float) -> GPUParticles3D:
 	return p
 
 
+## His voice: a rakshasa growls and roars, a man only groans and shouts.
+func _voice(what: String, at: Vector3, loud := 0.0, high := 1.0) -> void:
+	if outlaw:
+		loud -= 3.0
+		high = clampf(high, 0.8, 1.25) * (0.62 if heavy() else 0.74)
+		what = "hurt"
+	level.audio.play_at(what, at, loud, high)
+
+
 func wake() -> void:
 	if state != "dormant":
 		return
@@ -453,7 +464,7 @@ func wake() -> void:
 	SliceFx.burst(level, global_position + Vector3(0, 0.3, 0), "ash", Vector3.UP, 1.0 if kind != "brute" else 2.2)
 	if kind == "spy":
 		SliceDread.veil(level, global_position, 1.8, SliceDread.HEX, 0.9)
-	level.audio.play_at("roar" if kind == "brute" else ("growl%d" % (randi() % 2)), global_position, 0.0 if kind == "brute" else -4.0, 1.0 if kind != "spy" else 1.5)
+	_voice("roar" if kind == "brute" else ("growl%d" % (randi() % 2)), global_position, 0.0 if kind == "brute" else -4.0, 1.0 if kind != "spy" else 1.5)
 
 
 ## Waits in camp until it sees, hears or feels him.
@@ -481,7 +492,7 @@ func rouse(call_others := true) -> void:
 	_startle = 0.0 if hunting else _start_up()
 	chased = true
 	level.on_roused(self, hunting)
-	level.audio.play_at("growl%d" % (randi() % 2), global_position, -2.0, 1.0 if kind != "spy" else 1.5)
+	_voice("growl%d" % (randi() % 2), global_position, -2.0, 1.0 if kind != "spy" else 1.5)
 	if call_others:
 		for d in level.demons:
 			if is_instance_valid(d) and d != self and d.group == group and not d.dead and d.position.distance_to(position) < level.shout_of(group):
@@ -555,7 +566,7 @@ func tick(dt: float) -> void:
 		if _dissolve < 0.9 and _dissolve + dt >= 0.9:
 			level.turn_to_ash(self)
 		_dissolve += dt
-		sink = maxf(0.0, _dissolve - 1.7)
+		sink = maxf(0.0, _dissolve - 1.7) if not outlaw else 0.0
 		if carried:
 			fly = Vector3.ZERO
 		_give_way()
@@ -573,7 +584,7 @@ func tick(dt: float) -> void:
 			for s in m.mesh.get_surface_count():
 				var mat := m.get_surface_override_material(s)
 				if mat is ShaderMaterial:
-					mat.set_shader_parameter("burn", clampf((_dissolve - 0.9) * 1.1, 0, 1))
+					mat.set_shader_parameter("fades" if outlaw else "burn", clampf((_dissolve - 0.9) * 1.1, 0, 1))
 		if _dissolve > 2.9:
 			queue_free()
 		tick_common(dt)
@@ -976,7 +987,7 @@ func _finish(dt: float, before: Vector3) -> void:
 	if _growl_t <= 0.0 and state == "chase":
 		_growl_t = randf_range(4.0, 9.0)
 		if melee():
-			level.audio.play_at("growl%d" % (randi() % 2), global_position, -10.0, randf_range(0.85, 1.15) * (0.7 if heavy() else 1.25 if kind == "scout" else 1.0))
+			_voice("growl%d" % (randi() % 2), global_position, -10.0, randf_range(0.85, 1.15) * (0.7 if heavy() else 1.25 if kind == "scout" else 1.0))
 	tick_common(dt)
 	if dt > 0.0:
 		_going = _going.lerp((position - _stood_at) * Vector3(1, 0, 1) / dt if _stood_at != Vector3.INF and _stood_at.distance_to(position) < 1.5 else Vector3.ZERO, clampf(dt * 12.0, 0, 1))
@@ -1178,7 +1189,7 @@ func _choose_attack(dist: float) -> void:
 	else:
 		_attack_clip("Sword_Attack" if kind == "brute" else ("Zombie_Scratch" if randf() < 0.6 else "Punch_Cross"))
 	if heavy():
-		level.audio.play_at("growl0", global_position, -2.0, 0.6)
+		_voice("growl0", global_position, -2.0, 0.6)
 
 
 var _last_blow := ""
@@ -1198,7 +1209,7 @@ func _start_slam() -> void:
 	telegraph = SliceMark.new() # the same charcoal and embers as under a boss, as wide as the shock runs
 	level.add_child(telegraph)
 	telegraph.lay(level, "ring", target_pos, 0.0, {"far": 4.6 if kind == "brute" else 2.8})
-	level.audio.play_at("roar", global_position, -6.0 if kind == "brute" else -10.0, 1.3)
+	_voice("roar", global_position, -6.0 if kind == "brute" else -10.0, 1.3)
 
 
 ## The arrow lies from his drawing hand to the bow, and its tip glints.
@@ -1749,7 +1760,7 @@ func fall_in(to: Vector3) -> void:
 	fly = to * 1.5 + Vector3.DOWN * 2.0
 	play_action("Hit_Knockback", 1.3, 0.05)
 	action_left = 9.0
-	level.audio.play_at("growl1", position, 0.0, 1.3)
+	_voice("growl1", position, 0.0, 1.3)
 
 
 ## Knocked, thrown or lured into the river: iron and horns do not swim.
@@ -1773,7 +1784,7 @@ func net_him() -> void:
 	_slide = Vector3.ZERO
 	_set_state("held")
 	seized = true
-	level.audio.play_at("growl0", position, 0.0, 1.35)
+	_voice("growl0", position, 0.0, 1.35)
 
 
 func out_of_net() -> void:
@@ -1813,7 +1824,7 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 		fly = away * 5.0 + Vector3.UP * 6.0
 		play_action("Hit_Knockback", 1.1, 0.05)
 		action_left = 9.0
-		level.audio.play_at("roar", global_position, -8.0, 1.3)
+		_voice("roar", global_position, -8.0, 1.3)
 		return
 	if heavy() and hp >= max_hp * 0.3 or heavy() and _was_stunned:
 		# only what would throw another man makes him stagger
@@ -1919,7 +1930,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 			stop_action()
 			_set_state("exposed")
 			cd = 1.5
-			level.audio.play_at("roar", global_position, -4.0, 1.2)
+			_voice("roar", global_position, -4.0, 1.2)
 			level.hud.toast("Vikata loses his footing! Strike now")
 	if hp <= 0.0 and look.has("friend"):
 		return _yields()
@@ -1964,7 +1975,7 @@ func _check_phases() -> void:
 	if not enraged and f < 0.5:
 		enraged = true
 		level.hud.toast("Vikata is enraged")
-		level.audio.play_at("roar", global_position, 0.0, 0.85)
+		_voice("roar", global_position, 0.0, 0.85)
 		if aura:
 			aura.amount = 60
 		if eye_light:

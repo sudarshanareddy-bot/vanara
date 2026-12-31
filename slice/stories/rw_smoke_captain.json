@@ -1,5 +1,34 @@
 {
  "about": "The Smoke Captain",
  "cast": {},
- "talks": []
+ "talks": [],
+ "barks": [
+  {
+   "id": "b_vikata",
+   "when": [
+    "stage:boss"
+   ],
+   "who": "vikata",
+   "says": "So you're Vali's boy. My man at the gate told you to ask your father about his friends. Did you?",
+   "now": true
+  },
+  {
+   "id": "b_answer",
+   "when": [
+    "said:b_vikata"
+   ],
+   "who": "angada",
+   "says": "I did. He didn't believe me.",
+   "now": true
+  },
+  {
+   "id": "b_heard",
+   "when": [
+    "said:b_answer"
+   ],
+   "who": "vikata",
+   "says": "That's what I heard.",
+   "now": true
+  }
+ ]
 }

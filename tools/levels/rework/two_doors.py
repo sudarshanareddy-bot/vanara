@@ -40,7 +40,7 @@ L.extra("twin_court", "courtC", C, wall=[-5, 17], sides=[[1, -8, 12], [-1, -8, 6
 L.lamp("steps", "The Steps of the Twins", 0, 4, 1)
 L.lamp("court", "The Door of Two", 4, -8, -4)
 L.says("closed", "elder", 0, """
-elder: Angada, wait! Your two scouts heard somebody calling in the temple. They went in, and the great door shut behind them.
+elder: Angada, wait! Robbers have broken into the temple. Your two scouts went in after them, and the great door shut behind them.
 angada: Then open it.
 elder: I can't. The bars are on this side, so they can't lift them from in there. And every bar needs two people. It was built for the Ashvins, the twin gods. They never went anywhere without each other.
 angada: Well, there's only me.
@@ -49,7 +49,7 @@ elder: Is it true, what they're saying? That the king nearly killed his brother 
 angada: Sugriva came to our gate and wanted a fight. He got one.
 elder: They used to play in here when they were boys. Those two could open every door in the place.
 """, goal="Speak with the old keeper", dx=1.5, dz=4)
-L.fight("watch", "Those Who Shut the Door", 1, "warrior scout scout", "Defeat the rakshasas before the altar", late=True)
+L.fight("watch", "The Temple Robbers", 1, "warrior scout scout", "Defeat the robbers before the altar", late=True)
 L.step("gift", "altar", "The Altar of the Twins", 1, "Pray to the Ashvins", gives="ashvins", area=L.at(1, 0, 3) + [4])
 
 # ------------------------------------------------ the first court: he stands and holds

@@ -1330,7 +1330,7 @@
    "type": "fight",
    "id": "looters",
    "title": "Thieves in the Orchard",
-   "goal": "Drive the rakshasas out of the orchard",
+   "goal": "Drive the thieves out of the orchard",
    "area": [
     1,
     16,

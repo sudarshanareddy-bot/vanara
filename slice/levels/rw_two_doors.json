@@ -64,9 +64,9 @@
 		{
 			"type": "fight",
 			"id": "watch",
-			"title": "Those Who Shut the Door",
+			"title": "The Temple Robbers",
 			"kicker": "CHAPTER TWO",
-			"goal": "Defeat the rakshasas before the altar",
+			"goal": "Defeat the robbers before the altar",
 			"area": [0, 24, 7],
 			"entry": [0, 24],
 			"after": "t_closed",

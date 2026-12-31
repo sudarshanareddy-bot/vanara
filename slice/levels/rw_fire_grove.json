@@ -6,7 +6,7 @@
  "number": 2,
  "intro": "Kishkindha, the kingdom of the vanaras, at the end of that night.",
  "source": "Side story, after Valmiki's Ramayana, Aranya Kanda 54",
- "goal": "Drive the rakshasas out of the grove",
+ "goal": "Drive the hunters out of the grove",
  "seed": 2031,
  "mix": false,
  "realm": "jungle",
@@ -1250,7 +1250,7 @@
    "type": "fight",
    "id": "road",
    "title": "The Burning Road",
-   "goal": "Drive the rakshasas off the road",
+   "goal": "Drive the hunters off the road",
    "area": [
     0,
     27,
@@ -2325,7 +2325,7 @@
      -4.6,
      37
     ],
-    "asks": "Three more rakshasas are carrying fire towards the trees that still stand.",
+    "asks": "Three more hunters are carrying fire towards the trees that still stand.",
     "reward": "all your health back",
     "heals": 1.0,
     "when": [
@@ -2441,7 +2441,7 @@
   }
  ],
  "boss": {
-  "file": "vikata",
+  "file": "karkasha",
   "at": [
    0,
    194
@@ -2450,12 +2450,12 @@
   "ring": 14.6,
   "wake": 12,
   "lamp": "smoke",
-  "goal": "Defeat Vikata",
+  "goal": "Defeat Karkasha",
   "when": [
    "said:gate"
   ],
-  "calls": "Vikata calls his warriors",
-  "calls_none": "Vikata calls, and nobody comes"
+  "calls": "Karkasha whistles for his men",
+  "calls_none": "Karkasha whistles, and nobody comes"
  },
  "views": [
   {
@@ -2499,7 +2499,7 @@
   }
  ],
  "ending": {
-  "title": "VIKATA IS DEFEATED",
+  "title": "KARKASHA IS DEFEATED",
   "page": "The Grove Is Free",
   "kicker": "",
   "says": "Angada goes home to tell his mother."
@@ -2519,7 +2519,7 @@
   },
   {
    "do": "done:road",
-   "goal": "Drive the rakshasas off the road"
+   "goal": "Drive the hunters off the road"
   },
   {
    "do": "done:rows",
@@ -2559,7 +2559,7 @@
   },
   {
    "do": "camp:boss",
-   "goal": "Defeat Vikata"
+   "goal": "Defeat Karkasha"
   },
   {
    "do": "said:seal",

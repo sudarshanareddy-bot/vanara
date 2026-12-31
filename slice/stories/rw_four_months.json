@@ -23,7 +23,13 @@
 			"lines": [
 				["elder", "One, two, three. That's all of them. That's all of them! Where were you going in this weather, sir?"],
 				["angada", "Up to the cave."],
-				["elder", "To Rama? Then you'll be in good hands. I met him on the hill last week, and he carried my wood for me."]
+				["elder", "To Rama? Then you'll be in good hands. I met him on the hill last week, and he carried my wood for me."],
+				[
+					"elder",
+					"But there are men with axes up on the ridge. They've been asking everybody where his cave is, and they wouldn't say who's paying them."
+				],
+				["angada", "Then I'll go over the ridge. Is there still a road?"],
+				["elder", "It's under water. Climb the old gate, you can see from up there what's still dry."]
 			]
 		}
 	]

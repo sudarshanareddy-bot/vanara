@@ -847,7 +847,7 @@ func finished(stats: Dictionary) -> void:
 	var box := _sheet(740.0, 150.0, 90.0, 200.0)
 	box.add_theme_constant_override("separation", 10)
 	_writing(box, bye.says, 26)
-	for r in [] if bye.get("quiet", false) else [["Time", clock(stats.time)], ["Rakshasas defeated", str(stats.kills)], ["Falls", str(stats.deaths)]]:
+	for r in [] if bye.get("quiet", false) else [["Time", clock(stats.time)], ["Enemies defeated", str(stats.kills)], ["Falls", str(stats.deaths)]]:
 		var row := Control.new()
 		row.custom_minimum_size.y = 46
 		row.draw.connect(func():

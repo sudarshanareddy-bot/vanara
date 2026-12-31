@@ -1467,7 +1467,7 @@
     },
     "cues": [
      [
-      1.4,
+      1.75,
       "rama",
       {
        "clip": "Shoulder",
@@ -3212,7 +3212,7 @@
   "when": [
    "extra:altar"
   ],
-  "calls": "Two warriors come through the gate",
+  "calls": "Two of his men come through the gate",
   "calls_none": ""
  },
  "lamps": [
@@ -3686,7 +3686,7 @@
      40.5
     ],
     "near": 14,
-    "asks": "Three rakshasa hunters are laying snares under a mango tree.",
+    "asks": "Three hunters are laying snares under a mango tree.",
     "reward": "all your health back, and two mangoes",
     "heals": 1.0,
     "bag": {

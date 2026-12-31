@@ -31,9 +31,9 @@ s.shot(5.6, raw([0.75, 1.40, 1.30], [0.02, 0.95, 0.45], to=[0.70, 1.36, 1.22]), 
 s.shot(6.0, raw([-2.5, 1.5, 0.0], [0.0, 1.28, 0.3], to=[-2.4, 1.48, 0.0]), None, {"angada": {"clip": "Uncover", "eyes": None}}, [(1.4, "covered", {"show": True}), (1.4, "bare", {"show": False}), (1.4, "cloth", {"show": False, "in_hands": None}), (2.0, "angada", {"clip": "Bow_Head", "blend": 0.8})])
 s.save()
 
-s = Stage("ch3_north_wall", "Chapter 3, 'Under the north wall', in the rain: flat 6 m, the wall at +z from z = 3.2, a stone to sit on at [0.9, 2.2] (0.42 m high, placed by this scene). Then the fight with Vikarala.", {
+s = Stage("ch3_north_wall", "Chapter 3, 'Under the north wall', in the rain: flat 6 m, the wall at +z from z = 3.2, a stone to sit on at [0.9, 2.2] (0.42 m high, placed by this scene). Then the fight with Karkasha.", {
     "potter": ("runner", 0.5, 1.6, (0.5, 9), {"who": "worker2"}), "shuka": ("runner", 0.5, 1.6, (0.5, 9), {"who": "shuka", "hidden": True}), "angada": (None, 0, -5.0, "potter"), "stone": ("prop:stone", 0.9, 2.2, {"size": 0.62}),
-    "bird": ("parrot", 0.5, 1.6, {"hidden": True}), "vikarala": ("runner", 0, 6, (0, -9), {"who": "r_vikarala", "hidden": True})})
+    "bird": ("parrot", 0.5, 1.6, {"hidden": True}), "karkasha": ("runner", 0, 6, (0, -9), {"who": "o_karkasha", "holds": "broadaxe", "size": 1.13, "hidden": True})})
 s.shot(4.4, raw([-1.5, 1.7, -6.0], [0.3, 1.4, 0.6], to=[-1.3, 1.7, -3.8]), None, {"angada": {"walk": (0, -1.1), "over": 3.4, "clip": "Jog_Fwd", "soft": [0, 0.5]}})
 s.shot(5.2, raw([0.2, 1.65, -0.9], [0.5, 1.5, 1.6]), None, {"potter": {"face": "angada", "turns": 2.5}, "angada": {"at": (-0.9, -1.1)}},
        [(2.6, "potter", {"show": False}), (2.6, "shuka", {"show": True, "face": "angada", "turns": 99})], fx=[[2.45, "flash", [0.5, 1.2, 1.6], 0.5], [2.5, "water", [0.5, 1.6, 1.6], 1.0], [2.55, "smoke", [0.5, 1.0, 1.6], 0.5]])
@@ -49,12 +49,12 @@ s.shot(4.0, on("shuka", 24, 2.2, up=-0.16), None, {"shuka": {"clip": "Bench_Palm
 s.shot(5.2, over("angada", "shuka", 1, apart=33, high=0.0), ("shuka", "It'll stop tonight. Go and look at what your king is doing."), {"shuka": {"clip": "Bench_Talk", "eyes": "angada"}})
 s.shot(3.6, on("angada", 28, 1.9), None, {"angada": {"clip": "Idle", "eyes": [-14, 9, -20]}})
 s.shot(5.8, over("angada", "shuka", 1, apart=33, high=0.0), ("shuka", "You don't look as if you sleep well either, Angada. What is it that you haven't told anybody?"), {"shuka": {"clip": "Bench_Talk"}, "angada": {"eyes": "shuka"}})
-s.shot(5.6, raw([-1.6, 0.9, -3.4], [0.2, 2.2, 1.2], to=[-1.5, 0.8, -3.2], till=[0.2, 3.0, 1.6]), [(2.4, "vikarala", "Come, little bird. The king of Lanka is waiting.")], {"angada": {"clip": "Sword_Idle", "armed": True}, "vikarala": {"show": True, "from": [0.6, 3.4, 4.6], "face": (0, -9), "clip": "Idle"}, "shuka": {"clip": "Bench"}}, fov=46)
+s.shot(5.6, raw([-1.6, 0.9, -3.4], [0.2, 2.2, 1.2], to=[-1.5, 0.8, -3.2], till=[0.2, 3.0, 1.6]), [(2.4, "karkasha", "Come on, little bird. They're paying me to bring you home.")], {"angada": {"clip": "Sword_Idle", "armed": True}, "karkasha": {"show": True, "from": [0.6, 3.4, 4.6], "face": (0, -9), "clip": "Idle"}, "shuka": {"clip": "Bench"}}, fov=46)
 s.shot(5.2, raw([-1.7, 1.1, -0.8], [0.8, 1.4, 1.9], till=[0.8, 3.4, 2.4]), None, {"shuka": {"clip": "Clap_Once", "at": (0.9, 1.6)}, "angada": {"clip": "Idle"}}, [(0.7, "shuka", {"show": False}), (0.7, "bird", {"show": True, "from": [0.9, 1.1, 1.6], "go": [1.6, 6.5, 6.5], "over": 3.4, "ease": False, "face": [2, 12]})],
        fov=44, fx=[[0.62, "flash", [0.9, 1.2, 1.6], 0.4], [0.7, "leaves", [0.9, 1.3, 1.6], 0.7]])
 s.save()
 
-s = Stage("ch3_rain_stops", "Chapter 3, after the fight with Vikarala, on the same ground. The last drops, then none.", {"angada": (None, 0, 0, (0, 9))})
+s = Stage("ch3_rain_stops", "Chapter 3, after the fight with Karkasha, on the same ground. The last drops, then none.", {"angada": (None, 0, 0, (0, 9))})
 s.shot(6.5, on("angada", 32, 2.7, up=-0.34), None, {"angada": {"clip": "Idle"}}, [(1.4, "angada", {"clip": "Palm"})])
 s.shot(4.0, raw([-0.6, 1.3, -1.7], [0.1, 1.9, 1.0], till=[0.1, 2.5, 1.0]), None, {"angada": {"clip": "Palm_Stay", "eyes": [0, 14, 20]}}, fov=42)
 s.save()

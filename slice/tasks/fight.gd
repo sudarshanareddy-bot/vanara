@@ -9,7 +9,7 @@ var _owed := false ## the guards are still to come
 
 
 func first() -> Dictionary:
-	return {"goal": "Drive the rakshasas out", "more": []}
+	return {"goal": "Drive the enemies out", "more": []}
 
 
 ## "late": true: they come only when their hour has come, and stand in nobody's way before it. "awake": true: they come for him at once ("awake": 4.5: so many seconds after the level began).

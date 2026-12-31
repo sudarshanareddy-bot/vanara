@@ -4,7 +4,7 @@
 	"id": "rw_drowned_fort",
 	"name": "The Drowned Fort",
 	"kicker": "CHAPTER THREE",
-	"intro": "Rakshasas have shut the iron gate of the old river fort. Behind it the river is rising.",
+	"intro": "Outlaws have shut the iron gate of the old river fort. Behind it the river is rising.",
 	"number": 12,
 	"chapter": 3,
 	"source": "Side story",
@@ -605,7 +605,7 @@
 			"guards": [{"kind": "brute", "at": [4, 124]}, {"kind": "warrior", "at": [-6, 124]}, {"kind": "archer", "at": [9, 118]}]
 		}
 	],
-	"places": [{"id": "start", "name": "The start", "what": "Rakshasas have shut the iron gate of the old river fort. Behind it the river is rising."}],
+	"places": [{"id": "start", "name": "The start", "what": "Outlaws have shut the iron gate of the old river fort. Behind it the river is rising."}],
 	"silt": true,
 	"gift": "indra",
 	"grown": {"indra": 1},

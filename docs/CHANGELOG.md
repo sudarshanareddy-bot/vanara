@@ -22,6 +22,14 @@ Reddy: "a build and unlock powers/special moves tree". The names Dhanvin and Bha
 - `level.bhakti_wave` is now `level.wave_out` (the blast alone); `hero.bhakti_wave` is still what the button does.
 - Checks: `tools/check.sh styles`, or one part with `EXTRA="--blocky old-world only=dhanvin"`. A robot wins a camp of five with each way (`only=camp_bhakta`); without the moves it loses with the bow and with devotion alone.
 
+## Not in a build yet, 31 December: hunters and outlaws in Kishkindha, no rakshasas (chapters 1 to 4)
+Reddy: "Doesn't make sense to have rakshasas in Kishkinda. They should be hunters or other bad characters ... They should encounter rakshasas when they head south."
+- Nine men with their own bodies and weapons (`slice/characters/o_*`, built by `tools/outlaws/build.py`). `slice/outlaws.gd` puts them in the place of every ordinary enemy in chapters 1 to 4, also of levels made later. They run or give up like men, and leave no smoke.
+- Karkasha, the hunters' leader, is fought twice: in the burning grove (smoke pots; he gets away) and at the palace by night (black with soot, over the wall on a rope). The Tree-Feller is a man of 2.5 m. All three are spared.
+- My choice, not Valmiki's: Vikata pays them in secret, Shuka spies. Vikata is the only rakshasa before chapter 5.
+- The Sage's Curse: the first band of rakshasas is seen from the cistern before it is fought; Jambavan says how they differ from hunters.
+- Reasons added: Tara hears that Vali did not believe the seal; the men on the ridge look for Rama's cave; from the old gate he looks for a dry way; Vikata hides in the smoke of his pits.
+
 ## Not in a build yet, 31 December: common sense, story and "why does he do this"
 Reddy: fix whatever makes no sense while building.
 - The Drowned Fort: bronze in the floor runs from every pillar to its gate (`fort_water` "bands"), torn masts lie about ("torn"). The Stolen Shadows: a ship behind the reef (`landings` "ship") until its boats burn. The Chained Sea Beasts: the keepers hold a real beast at their horn (`chained` "pulls"); it swims away when they are gone.
