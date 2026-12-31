@@ -5,6 +5,7 @@ extends Node3D
 
 var hero: SliceHero
 var fig: SliceVanara
+var weary := 1.0 ## how fast his wings still beat (extras/sky_chase.gd)
 var _clip := ""
 
 
@@ -38,7 +39,7 @@ func _process(_dt: float) -> void:
 		pace = clampf(going / 2.2, 0.7, 2.2)
 	elif hero.crouching:
 		want = "crouch" if fig.anim.has_animation("crouch") else "idle"
-	fig.anim.speed_scale = pace
+	fig.anim.speed_scale = pace * weary
 	if want != _clip and fig.anim.has_animation(want):
 		_clip = want
 		fig.anim.play(want, 0.22)

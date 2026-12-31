@@ -148,7 +148,7 @@ func _enter(id: String, c: Dictionary) -> void:
 	elif look.begins_with("prop:"):
 		fig = SliceProps.make(look.get_slice(":", 1), c.get("glow", false))
 	elif look.begins_with("thing:"):
-		fig = SliceStageThings.make(look.get_slice(":", 1))
+		fig = SliceStageThings.make(look.get_slice(":", 1), lv)
 	elif look == "arrow":
 		fig = _arrow()
 	elif look == "lamp":

@@ -111,6 +111,8 @@ func deed(kind: String, what: String, quiet := false) -> bool:
 	var line: Dictionary = book.deeds[kind]
 	if not quiet and kind != "chant": # a stone gives less the second time, see chant()
 		_fill(line.fills)
+	if not lv.hero.me.get("gifts", true): # Jatayu's deeds are not Angada's
+		return false
 	if lv.plan.mine or not lv.progress.keeps: # levels of his own making do not make him a saint
 		return false
 	var id := "%s:%s" % [kind, what if kind == "lore" else lv.plan.id + "/" + what]

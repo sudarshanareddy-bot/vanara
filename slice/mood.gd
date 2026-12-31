@@ -111,7 +111,7 @@ func _living(id: String) -> bool:
 # ------------------------------------------------------------------ each frame
 func tick(dt: float) -> void:
 	for s in sites:
-		if not _living(s.id):
+		if not (s.alive.call() if s.has("alive") else _living(s.id)): # an extra may hold land sick for a reason of its own
 			if not s.beaten and lv.elapsed < 1.0: # beaten in an earlier sitting: long since green
 				s.beaten = true
 				s.front = s.reach + 4.0

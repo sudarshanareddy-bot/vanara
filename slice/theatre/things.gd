@@ -14,7 +14,7 @@ const PEARL := Color(0.95, 0.93, 0.88)
 static var _mats := {}
 
 
-static func make(kind: String) -> Node3D:
+static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 	var n := Node3D.new()
 	match kind:
 		"golden_bundle": _bundle(n)
@@ -28,7 +28,7 @@ static func make(kind: String) -> Node3D:
 		"hiding_rock": _rocks(n, [[0.0, 0.0, 0.0, 1.3, 1.25, 0.6], [1.35, 0.0, -0.1, 0.75, 0.8, 0.55], [-1.3, 0.0, 0.05, 0.6, 0.6, 0.5]], 8)
 		"bones": _bones(n)
 		"sala": _sala(n)
-		"watch_tree": _watch_tree(n)
+		"watch_tree": _watch_tree(n, lv)
 		"flowers": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02, MARIGOLD)
 		"flowers_wide": _garland(n, false, [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], 0.185, -0.19, 0.055, MARIGOLD)
 		"flowers_held": _garland(n, true, [], 0.0, 0.0, 0.0, MARIGOLD)
@@ -277,22 +277,62 @@ static func _sala(n: Node3D) -> void:
 
 
 ## Laghu's tree: a trunk and one broad bough at 5 metres, with leaves above and behind.
-static func _watch_tree(n: Node3D) -> void:
-	var bark := _mat(Color(0.33, 0.23, 0.16), 0.95)
-	_body(n, [[Vector3(0, -0.4, -0.9), 1.0, 1.0], [Vector3(0, 1.0, -0.9), 0.66, 0.66], [Vector3(0, 5.0, -0.9), 0.50, 0.50], [Vector3(-0.2, 10.0, -1.0), 0.32, 0.32]], 9, 0.08, 7, bark)
-	var last := Vector3(0, 4.55, -0.9)
-	for q in [[0.05, 4.72, 0.0], [0.1, 4.80, 1.0], [0.3, 5.0, 2.4], [0.4, 5.4, 3.8]]:
+static func _watch_tree(n: Node3D, lv: SliceLevel = null) -> void:
+	var bark := StandardMaterial3D.new()
+	bark.albedo_texture = load("res://slice/assets/env/lite/jacaranda_jacaranda_tree_trunk_diff_1k.jpg")
+	bark.uv1_triplanar = true
+	bark.uv1_scale = Vector3.ONE * 0.45
+	bark.roughness = 0.95
+	_body(n, [[Vector3(0, -0.4, -0.9), 1.25, 1.2], [Vector3(0, 0.3, -0.9), 0.86, 0.84], [Vector3(0, 1.2, -0.9), 0.66, 0.66], [Vector3(0.03, 3.0, -0.9), 0.56, 0.57], [Vector3(0, 4.6, -0.9), 0.52, 0.56], [Vector3(-0.04, 6.2, -0.92), 0.42, 0.42], [Vector3(-0.1, 7.8, -0.95), 0.32, 0.32]], 18, 0.07, 7, bark)
+	var last := Vector3(0, 4.5, -0.9)
+	for q in [[0.05, 4.72, 0.0], [0.1, 4.80, 1.0], [0.3, 5.0, 2.4], [0.4, 5.4, 3.8], [0.35, 5.95, 4.9]]:
 		var next := Vector3(q[0], q[1], q[2])
-		_rod(n, last, next, 0.30 - 0.055 * maxf(last.z, 0.0), 0.30 - 0.055 * maxf(next.z, 0.0), bark, 8)
+		_rod(n, last, next, 0.30 - 0.055 * maxf(last.z, 0.0), 0.30 - 0.055 * maxf(next.z, 0.0), bark, 14)
+		var knee := SphereMesh.new() # no crack where the bough bends
+		knee.radius = 0.30 - 0.055 * maxf(next.z, 0.0)
+		knee.height = knee.radius * 2.0
+		var k := MeshInstance3D.new()
+		k.mesh = knee
+		k.material_override = bark
+		k.position = next
+		k.set_meta("dressed", true)
+		n.add_child(k)
 		last = next
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 21
-	for i in 16:
-		var o := Vector3(rng.randf_range(-2.6, 2.6), rng.randf_range(7.6, 10.5), rng.randf_range(-3.2, 1.2))
-		if i < 4:
-			o = [Vector3(0.5, 5.7, 4.2), Vector3(-0.4, 5.9, 3.9), Vector3(-2.0, 5.4, -2.2), Vector3(2.0, 6.2, -2.4)][i]
-		var w := rng.randf_range(0.8, 1.4) * (0.6 if i < 4 else 1.0)
-		_body(n, [[o + Vector3(0, -w * 0.45, 0), w * 0.5, w * 0.5], [o, w, w], [o + Vector3(0, w * 0.5, 0), w * 0.75, w * 0.75], [o + Vector3(0, w * 0.8, 0), w * 0.2, w * 0.2]], 7, 0.18, i, _mat(Color(0.24, 0.42, 0.13).lightened(rng.randf() * 0.12), 0.9))
+	# where it stands on, how tall, turned and leaned: every leaf hangs on wood that grows out of the trunk or the bough
+	for t in [[Vector3(-0.08, 6.6, -0.94), 7.0, 0.4, Vector3(0, 1, 0)], [Vector3(0.05, 5.9, -0.9), 4.2, 2.0, Vector3(-0.9, 0.8, -0.5)], [Vector3(0, 6.6, -0.9), 3.6, 4.1, Vector3(0.7, 0.9, -1.0)],
+			[Vector3(0.35, 5.85, 4.75), 1.7, 1.1, Vector3(-0.5, 0.6, 0.9)], [Vector3(0.38, 5.35, 3.7), 1.5, 5.0, Vector3(0.9, 0.35, 0.6)]]:
+		_twig(n, lv, t[0], t[1], t[2], t[3], bark)
+
+
+## A real mango tree of the forest, small, as a branch.
+static func _twig(n: Node3D, lv: SliceLevel, at: Vector3, tall: float, turn: float, way: Vector3, bark: Material) -> void:
+	if lv == null: # on a bare floor, without a level
+		return
+	lv._mm_load("k_mango")
+	var e: Dictionary = lv._mm["k_mango"][0]
+	var limbs := lv._limbs(e.parts)
+	var foot := Vector3.ZERO
+	var many := 0
+	for part in e.parts:
+		if part[0] == limbs:
+			for v: Vector3 in limbs.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				var p: Vector3 = part[1] * v
+				if p.y < e.h * 0.06:
+					foot += p
+					many += 1
+	foot /= maxi(many, 1)
+	var y := way.normalized()
+	var x := y.cross(Vector3.BACK if absf(y.z) < 0.9 else Vector3.RIGHT).normalized()
+	var b := (Basis(x, y, x.cross(y)) * Basis(Vector3.UP, turn)).scaled(Vector3.ONE * tall / e.h)
+	for part in e.parts:
+		var m := MeshInstance3D.new()
+		m.mesh = part[0]
+		m.transform = Transform3D(b, at - b * foot) * (part[1] as Transform3D)
+		for i in m.mesh.get_surface_count():
+			var was: Material = m.mesh.surface_get_material(i)
+			if was and (was.resource_name.ends_with("cast_wood") or was.resource_name.ends_with("cast_branches")):
+				m.set_surface_override_material(i, bark)
+		n.add_child(m)
 
 
 static func _two(c: Color) -> StandardMaterial3D:
