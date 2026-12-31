@@ -222,9 +222,8 @@ func _earned(by: Dictionary) -> bool:
 		return true
 	if by.has("level"):
 		return d.level >= int(by.level)
-	if str(by.done).begins_with("level:"): # a whole level, in any journey
-		var rec: Dictionary = SliceSave.data.get("levels", {}).get(str(by.done).substr(6), {})
-		return int(rec.get("done", 0)) > 0
+	if str(by.done).begins_with("level:"): # a whole level, in any journey. "once": the level that gave it in the old game
+		return [by.done, by.get("once", "")].any(func(id): return int(SliceSave.data.get("levels", {}).get(str(id).substr(6), {}).get("done", 0)) > 0)
 	return did("help", by.done) or lv.is_done(by.done)
 
 
@@ -263,7 +262,7 @@ func raise_shield() -> void:
 	if h.dead or not h.takedown.is_empty() or not h.finishing.is_empty():
 		return
 	if not has("shield"):
-		lv.hud.toast(plain("Good deeds, like lighting lamps and freeing captives, will give you the Rama Nama shield").replace("the Shield of", "the shield of"))
+		lv.hud.toast(plain("Good deeds, like lighting lamps and keeping promises, will give you the Rama Nama shield").replace("the Shield of", "the shield of"))
 		return
 	var p := power("shield")
 	if shield.left > 0.0:

@@ -78,6 +78,19 @@ func feat(kind: String, what: String) -> void:
 		lv.progress.want()
 
 
+## A step of the level is done: was it a fight? (slice/mission.gd, slice/tasks/task.gd)
+func step_over(m: Dictionary) -> void:
+	var kind := fight(m)
+	if kind != "":
+		feat(kind, "step_" + str(m.id))
+
+
+static func fight(m: Dictionary) -> String:
+	if not m.get("type", "") in ["fight", "sneak", "defend"]:
+		return ""
+	return "big_camp" if (m.get("guards", []) as Array).size() >= 4 else "camp"
+
+
 func _count(id: String, worth: int) -> bool:
 	if id in d.feats:
 		return false
@@ -151,7 +164,7 @@ func bar(id: String) -> String:
 	if m.has("many") and count(m.way) < int(m.many):
 		return "First learn %d other moves of %s" % [m.many, w.name]
 	if m.has("wants") and not lv.devotion.has(m.wants) and not lv.playground:
-		return SliceDevotion.plain("Keep doing good deeds, like lighting lamps and freeing captives, until they give you the Rama Nama shield").replace("the Shield of", "the shield of")
+		return SliceDevotion.plain("Keep doing good deeds, like lighting lamps and keeping promises, until they give you the Rama Nama shield").replace("the Shield of", "the shield of")
 	var lacks := int(m.cost) - unused(w.coin)
 	if lacks > 0:
 		if w.coin == "flower":

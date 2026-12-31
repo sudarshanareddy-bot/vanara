@@ -321,6 +321,7 @@ func _finish() -> void:
 	done = true
 	lv.hud.step_over(id)
 	lv.devotion.deed("help", id)
+	lv.styles.step_over(d)
 	lv.checkpoint = lv.world.collide(_at(d.get("ends", d.entry)), 0.5).p
 	lv.scouts_freed = lv.scouts_freed or d.weakens_boss
 	lv.hero.bhakti = minf(lv.hero.max_bhakti, lv.hero.bhakti + 25.0)

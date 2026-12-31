@@ -60,6 +60,12 @@ func run(from: Node, level: SliceLevel) -> void:
 		own.h = h
 		await own.whole()
 		return
+	var earns := "earn" in OS.get_cmdline_user_args() # what this level really gives: devotion, lessons, powers
+	if earns:
+		lv.progress.keeps = true
+		lv.progress.going = true
+		lv.devotion.d = SliceDevotion.SHAPE.duplicate(true)
+		lv.styles.d = SliceStyles.SHAPE.duplicate(true)
 	_watch_curtain()
 	await _from()
 	var turns := 0
@@ -108,6 +114,9 @@ func run(from: Node, level: SliceLevel) -> void:
 	await _shoot("end")
 	t._check(lv.stage == "won", "%s ends" % lv.plan.id)
 	t._check(_dark_most < 1.5, "the picture is never left black (longest %.1f s%s)" % [_dark_most, ", " + _dark_at if _dark_most > 0.5 else ""])
+	if earns:
+		await t._frames(40)
+		print("EARN %s: %d points of devotion, powers %s, deeds %d; %d for lessons from %s" % [lv.plan.id, lv.devotion.d.points, lv.devotion.d.powers, lv.devotion.d.deeds.size(), lv.styles.d.points, lv.styles.d.feats])
 	print("  %s: %.0f s of play for the robot, set down %d times where he could not walk" % [lv.plan.id, lv.elapsed, _carried])
 
 
