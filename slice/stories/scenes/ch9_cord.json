@@ -1,0 +1,8 @@
+{"about": "The Stealer of Faces, 'The cord': 5 m of trench.", "at": [0, 0], "turn": 0, "cast": {"angada": {"look": "runner", "at": [0.0, -1.2], "face": [0.0, 0.0]}, "cord": {"look": "thing:knot_cord", "at": [0.0, -0.35], "face": [0.0, 49.65]}, "chapala": {"look": "chapala", "at": [4.2, -4.0], "face": [0.0, -1.2]}},
+"shots": [
+{"secs": 3.6, "from": [0.8, 0.7, 0.9], "to": [0.7, 0.6, 0.7], "at": [0.0, 0.25, -0.4], "fov": 40, "do": {"angada": {"from": [0.0, 0.0, -2.2], "go": [0.0, 0.0, -0.95], "over": 1.44, "steps": true, "soft": [0.35, 0.45], "clip": "Walk", "then": "Kneel", "face": [0.0, 5.3]}}, "heads": []},
+{"secs": 3.8, "from": [1.4, 1.3, 1.1], "to": [1.2, 1.3, 0.9], "at": [0.0, 1.0, -0.9], "fov": 38, "do": {"angada": {"clip": "Kneel"}, "cord": {"in_hands": ["angada", "both"], "within": 0.5}}, "heads": ["angada"]},
+{"secs": 4.4, "from": [0.017, 1.63, -0.158], "to": [0.121, 1.63, -0.252], "at": [1.5, 1.55, -1.5], "fov": 34, "speaker": "chapala", "says": ["Chapala", "He never takes that off."], "do": {"angada": {"face": "chapala", "clip": "Hold"}, "chapala": {"from": [2.9, 0.0, -2.6], "go": [1.5, 0.0, -1.5], "over": 1.9, "steps": true, "soft": [0.35, 0.45], "clip": "Walk", "then": "Idle", "face": "angada", "eyes": "cord"}}},
+{"secs": 3.8, "from": [1.999, 1.97, -0.885], "to": [1.859, 1.97, -0.89], "at": [0.0, 1.89, -0.95], "fov": 34, "speaker": "angada", "says": ["Angada", "Then he left it here for us."], "do": {"angada": {"eyes": "chapala"}, "chapala": {"clip": "Idle"}}},
+{"secs": 3.6, "from": [0.4, 2.3, -4.6], "to": [0.3, 2.2, -4.2], "at": [-0.4, 1.1, 5.0], "fov": 48, "do": {"angada": {"face": [-1.5, 9.0], "eyes": null}, "chapala": {"face": [-1.5, 9.0], "eyes": null}}, "heads": []}
+]}

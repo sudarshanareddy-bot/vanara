@@ -523,7 +523,7 @@ static func dress(into: Node3D, line: Dictionary, lv: Node3D, centre: Vector3, r
 	var r := RandomNumberGenerator.new()
 	r.seed = hash(str(centre))
 	var all := Node3D.new()
-	for q in line.get("round", []):
+	for q in line.get("round", []) if not lv.plan.boss.has("yard") else []:
 		var turn := r.randf() * TAU
 		for i in int(q[1]):
 			var a := turn + TAU * (i + r.randf_range(-0.22, 0.22)) / float(q[1])

@@ -25,6 +25,10 @@
 		"wall": "diamond", "pillar": "crystal", "at": [[-7.0, 5.8, 0.3, 0.9], [8.2, -1.8, 1.4, 1.0], [3.4, 8.4, 2.3, 0.85], [-6.2, -7.2, 0.9, 0.95]],
 		"round": [["teeth", 12, 6.5]], "lies": [["shards", 10], ["arrows", 4]]
 	},
+	"face_thief": {
+		"_": "The flooded shrine (extra mirror_shrine): no pillars, a long yard with pools.",
+		"wall": "diamond", "at": [], "lies": [["shards", 6]]
+	},
 	"kumbhakarna": {
 		"_": "Where he walks nothing is left standing.",
 		"wall": "dust", "round": [["standard", 5, 7.0], ["spears", 5, 4.2]], "lies": [["shield", 6], ["wheel", 3], ["arrows", 5]]

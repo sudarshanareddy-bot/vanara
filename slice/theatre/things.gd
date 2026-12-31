@@ -101,6 +101,7 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"seat_rock": _slab(n, 0.46, 1.05, 0.42, 4)
 		"high_rock": _slab(n, 0.90, 1.5, 1.2, 6)
 		"cord": _turned_on_a_wheel(n, [[-0.012, 0.033], [-0.008, 0.040], [0.008, 0.040], [0.012, 0.033], [-0.012, 0.033]], _mat(Color(0.80, 0.22, 0.12), 0.9), 10)
+		"knot_cord": _knot_cord(n)
 		"his_mace": _laid_mace(n)
 		"pack": _pack(n)
 		"squirrel": return SliceSquirrel.new()
@@ -257,6 +258,29 @@ static func _body(n: Node3D, rows: Array, sides: int, rough_: float, seed_: int,
 		t.append_array([rows[0][0], at[0][i], at[0][(i + 1) % sides]])
 		t.append_array([rows[-1][0], at[-1][(i + 1) % sides], at[-1][i]])
 	return _facets(n, t, m)
+
+
+## Laghu's cord, with a knot for everything he wants to remember.
+static func _knot_cord(n: Node3D) -> void:
+	var m := _mat(Color(0.74, 0.24, 0.12), 0.95)
+	var was := Vector3.ZERO
+	for i in 19:
+		var k := i / 18.0
+		var p := Vector3(cos(k * 9.0) * (0.13 - 0.05 * k) + 0.05 * k, 0.014 + 0.01 * sin(k * 21.0), sin(k * 9.0) * (0.13 - 0.05 * k) + 0.30 * k * k)
+		if i > 0:
+			_rod(n, was, p, 0.010, 0.010, m)
+		if i % 2 == 1:
+			var b := MeshInstance3D.new()
+			var s := SphereMesh.new()
+			s.radius = 0.022
+			s.height = 0.040
+			s.radial_segments = 6
+			s.rings = 3
+			b.mesh = s
+			b.material_override = m
+			b.position = p
+			n.add_child(b)
+		was = p
 
 
 static func _rod(n: Node3D, a: Vector3, b: Vector3, ra: float, rb: float, m: Material, sides := 6) -> void:

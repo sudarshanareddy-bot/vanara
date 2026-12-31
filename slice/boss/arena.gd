@@ -154,6 +154,8 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 		entrance.begin(self, b, own)
 	level.world.ring_c = Vector2(centre.x, centre.z)
 	level.world.ring_r = ring_r
+	var yard := _yard()
+	level.world.ring_half = yard
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4(centre.x, centre.y, centre.z, ring_r))
 	if wall:
 		wall.queue_free()
@@ -171,7 +173,7 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 	c.cap_top = false
 	c.cap_bottom = false
 	c.radial_segments = 64
-	wall.mesh = c
+	wall.mesh = c if yard == Vector2.ZERO else _band(yard)
 	wall.material_override = m
 	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wall.position = centre + Vector3(0, 2.0, 0)
@@ -179,8 +181,38 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 	_fade_wall(0.0, 1.0, 0.8)
 
 
+## A ground that is not round: "yard": [half along x, half along z] in the level's boss.
+## Its +x side is a real wall, so the smoke stands only on the other three.
+func _yard() -> Vector2:
+	var y: Array = level.plan.boss.get("yard", [])
+	return Vector2(y[0], y[1]) if y.size() > 1 else Vector2.ZERO
+
+
+func _band(half: Vector2) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var o := half + Vector2(0.4, 0.4)
+	var way := [Vector2(half.x, o.y), Vector2(-o.x, o.y), Vector2(-o.x, -o.y), Vector2(half.x, -o.y)]
+	var far := 0.0
+	for i in 3:
+		var a: Vector2 = way[i]
+		var b: Vector2 = way[i + 1]
+		var n := int(a.distance_to(b))
+		for k in n:
+			var p := a.lerp(b, float(k) / n)
+			var q := a.lerp(b, float(k + 1) / n)
+			var u0 := (far + k) / 92.0 # as dense as round a ring
+			var u1 := (far + k + 1) / 92.0
+			for c in [[p, 2.5, u0, 0.0], [q, 2.5, u1, 0.0], [p, -2.5, u0, 0.5], [q, 2.5, u1, 0.0], [q, -2.5, u1, 0.5], [p, -2.5, u0, 0.5]]:
+				st.set_uv(Vector2(c[2], c[3]))
+				st.add_vertex(Vector3(c[0].x, c[1], c[0].y))
+		far += n
+	return st.commit()
+
+
 func drop() -> void:
 	level.world.ring_r = 0.0
+	level.world.ring_half = Vector2.ZERO
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
 	intro_t = -1.0
 	flood(false, 0.6)
