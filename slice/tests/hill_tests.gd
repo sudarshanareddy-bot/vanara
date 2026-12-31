@@ -88,7 +88,7 @@ func _towards(p: Vector3) -> void:
 	Input.action_press("s_up" if u > 0.0 else "s_down", absf(u))
 
 
-## Whoever falls off the bones comes up again by two trees; whoever runs on gets over, and may try again.
+## Whoever falls into the gorge comes up again by two trees; the crossing itself goes from crown to crown.
 func _gorge() -> void:
 	for m in lv.missions:
 		if m.id in ["ambush", "meet", "torch", "cutters", "axe_men"]:
@@ -112,28 +112,30 @@ func _gorge() -> void:
 		Input.action_release(a)
 	await t._frames(60)
 	t._check(h.position.y > 13.0 and h.mover.perch == null, "and he stands at the edge again (%s)" % h.position.round())
-	var b := _x("bones")
-	_put(lv.ground([54.5, 93.5]) + Vector3(0, 0.1, 0))
-	var far: Vector3 = lv.ground([71.5, 113.5])
-	var stops: Array = [b.spine[0].limb.a] + b.spine.map(func(v): return v.limb.b) + [far]
-	var at := 0
-	if "log" in OS.get_cmdline_user_args():
-		print("    ", stops.map(func(q): return "%.1f/%.1f/%.1f(%.1f)" % [q.x, q.y, q.z, lv.height_at(q.x, q.z)]))
-	for i in 400:
-		while at < stops.size() - 1 and Vector2(stops[at].x - h.position.x, stops[at].z - h.position.z).length() < 0.7:
-			at += 1
-		_towards(stops[at])
-		await t._frames(2)
-		if i % 12 == 0 and "log" in OS.get_cmdline_user_args():
-			var fl: Dictionary = lv.world.floor_at(h.position + Vector3(0, 0.5, 0), 0.6)
-			print("    at %d floor %s %.1f, " % [at, fl.kind, fl.y], "%s %s %s limb %d" % [h.position.snapped(Vector3.ONE * 0.1), h.mover.state, h.mover.floor_kind, b.spine.map(func(v): return v.limb).find(h.mover.floor_limb)])
-		if h.position.distance_to(far) < 2.5:
-			break
+	# over the gorge from crown to crown: the banyan, then two more, each a little higher, and down on the far edge
+	_put(lv.ground([57.8, 96.0]) + Vector3(0, 0.1, 0))
+	await t._frames(30)
+	var far: Vector3 = lv.ground([67.0, 112.6])
+	var last := h.position.y
+	for q in [trees[0]] + _x("crossing_trees").trees:
+		var from := h.position
+		print("    crown at %.1v, top %.1v, wide %.1f; he at %.1v" % [q.at, q.perch.top, q.perch.wide, h.position])
+		_towards(q.perch.top)
+		await _press("s_jump")
+		await _until(3.0, func(): return h.mover.perch == q.perch)
+		t._check(h.mover.perch == q.perch, "one leap of %.1f m into the crown at %s (he is %s, %s)" % [Vector2(q.at.x - from.x, q.at.z - from.z).length(), q.at.round(), h.position.round(), h.mover.state])
+		t._check(h.position.y > last - 1.0, "it is no lower than the last (%.1f after %.1f)" % [h.position.y, last])
+		last = h.position.y
+		await t._frames(20)
+	for i in 50:
+		_towards(far)
+		if i == 3 or i == 9: # a leap and a second one in the air, as a player does it
+			await _press("s_jump")
+		await t._frames(3)
 	for a in ["s_left", "s_right", "s_up", "s_down"]:
 		Input.action_release(a)
-	t._check(h.position.distance_to(far) < 3.5, "who runs on gets over the bones (%s)" % h.position.round())
-	await t._frames(90)
-	t._check(b.spine.filter(func(v): return v.down >= 0.0).size() >= 5, "and they break behind him (%d)" % b.spine.filter(func(v): return v.down >= 0.0).size())
+	await t._frames(60)
+	t._check(h.position.distance_to(far) < 5.0 and h.mover.perch == null and h.position.y > far.y - 0.5, "from the last crown he comes down on the far edge (%s, edge %s)" % [h.position.round(), far.round()])
 
 
 # ------------------------------------------------------------------ the fire
