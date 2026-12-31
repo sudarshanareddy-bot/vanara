@@ -328,3 +328,15 @@ func _goals() -> void:
 		await _snap(q[0])
 	get_parent().hud.chart.tick()
 	await _page(func(): _menu().chart(_menu().pause), "map")
+
+
+## A side goal: the card that offers it and the small line under the main goal. level=test_side
+func _side() -> void:
+	for d in lv.demons:
+		if is_instance_valid(d):
+			d.set_process(false)
+	lv.stand_at(Vector3(-8, 0, 15))
+	await _still(1.0)
+	await _snap("offer")
+	await _still(6.0)
+	await _snap("line")
