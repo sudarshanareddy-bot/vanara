@@ -64,7 +64,7 @@ func begin() -> void:
 		mm.mesh = disc
 		mm.instance_count = spots.size()
 		for i in spots.size():
-			var r := (0.075 + 0.045 * absf(sin(i * 3.3))) * (1.0 if fresh else 0.8)
+			var r := (0.12 + 0.06 * absf(sin(i * 3.3))) * (1.0 if fresh else 0.8)
 			var at := lv.ground([spots[i].x, spots[i].y]) + Vector3(0, 0.022, 0)
 			mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(0, i * 1.3, 0)).scaled(Vector3(r, 1.0, r * 0.78)), at))
 		var mi := MultiMeshInstance3D.new()

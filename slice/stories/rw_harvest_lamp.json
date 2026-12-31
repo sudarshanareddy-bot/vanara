@@ -7,10 +7,10 @@
      "!done:baskets"
     ],
     "at": [
-     2.2,
-     3.5
+     -4,
+     7
     ],
-    "yaw": 200,
+    "yaw": 20,
     "there": true
    },
    {
@@ -79,6 +79,7 @@
    "id": "orchard",
    "who": "dadhimukha",
    "when": [
+    "done:looters",
     "!said:orchard"
    ],
    "lines": [
