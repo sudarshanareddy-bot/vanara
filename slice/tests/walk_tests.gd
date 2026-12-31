@@ -93,6 +93,59 @@ func _next() -> SliceTask:
 	return null
 
 
+## Extras that this robot can play as a player does. true: it has done so.
+func _plays(x: SliceExtra) -> bool:
+	match x.d.do:
+		"stones":
+			var q := preload("res://slice/tests/stones_tests.gd").new()
+			q.t = t
+			q.lv = lv
+			q.h = h
+			q.g = lv.gifts
+			q.oc = SliceOcean.of(lv)
+			for i in 600: # what was torn out comes home first
+				if x.stones.all(func(s): return s.go.is_empty()):
+					break
+				await t._frames(1)
+			for w in q.SOLVED[x.id]:
+				await q._push(x, w)
+		"quarry":
+			if x.d.part == "heart":
+				for i in 40:
+					if x.on:
+						break
+					await _go(x.position + Vector3(-3.6, 0, -1.8), 0.6)
+					_steer(x.position)
+					await t._frames(4)
+					_stop()
+					await _press("s_attack")
+					await t._frames(30)
+			for i in 12:
+				if x.on or x.d.part == "heart":
+					break
+				for p in x._parts:
+					if not p.up and not x.on:
+						await _go(p.n.global_position, 2.3)
+						await _press("s_interact")
+						await t._frames(100)
+			await t._frames(200)
+		"slow_walk":
+			for i in 60:
+				if x.on:
+					break
+				if is_instance_valid(x.fig):
+					await _go(x.fig.position + Vector3(-1.4, 0, 0.6), 0.5)
+				await t._frames(40)
+		"long_road":
+			for z in range(int(x.d.from) + 6, int(x.d.to) - 3, 4):
+				await _go(Vector3(x.d.x, h.position.y, z), 0.8)
+		_:
+			return false
+	await t._frames(120)
+	t._check(x.on, "%s: played to its end by the robot" % x.id)
+	return true
+
+
 ## With "shots": a picture of each step a moment after it began, and of the boss now and then.
 func _shoot(what: String) -> void:
 	if not _shots:
@@ -119,7 +172,7 @@ func _reel() -> void:
 			RenderingServer.render_loop_enabled = true
 			for i in 2:
 				await RenderingServer.frame_post_draw
-			t.get_viewport().get_texture().get_image().save_jpg("res://shots/walk/%s_%03d.jpg" % [lv.plan.id, _shot_n], 0.85)
+			t.get_viewport().get_texture().get_image().save_jpg("res://shots/walk/%s_%s_%03d.jpg" % [lv.plan.id, _film[0], _shot_n], 0.85)
 			_shot_n += 1
 			RenderingServer.render_loop_enabled = false # with --fixed-fps
 			_small(true)
@@ -196,6 +249,8 @@ func _go(p: Vector3, near := 1.2) -> void:
 func _put(p: Vector3) -> void:
 	_stop()
 	h.position = lv.world.collide(lv.ground([p.x, p.z]), 0.5).p
+	if h.position.y < SliceCountry.WATER: # a bridge stands here
+		h.position.y = lv.world.floor_at(h.position + Vector3(0, 12, 0), 0.0, false).y
 	h.mover.place(h.position)
 	await t._frames(3)
 
@@ -250,6 +305,10 @@ func _do(m: SliceTask) -> void:
 		if m.d.type == "talk" and m.d.say != "":
 			lv.story.said.append(m.d.say)
 		m.done = true
+		for x in lv.extras:
+			if m.id in x.d.opens and not x.on:
+				x.solved()
+				x.on = true
 		return
 	if _rolling:
 		await _put(m._at(m.d.entry))
@@ -306,6 +365,8 @@ func _do(m: SliceTask) -> void:
 		"solve": # puzzles have robots of their own (well, hill, twin, ...); here only: does the way go on once it is solved?
 			await _go(m._at(m.d.entry if m.d.entry != null else m.d.area), 2.0)
 			for x in lv.extras:
+				if m.id in x.d.opens and not x.on and await _plays(x):
+					continue
 				if m.id in x.d.opens and not x.on:
 					x.recall({"on": true})
 					x.on = true
@@ -816,6 +877,12 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 			files = Array(a.substr(5).split(","))
 	lv.events._folk = lv.events._folk.filter(func(f: Dictionary) -> bool: return not ("done:" + take) in f.d.get("when", [])) # those who stand there only after it
 	lv.events._people()
+	for x in lv.extras:
+		if x.d.get("when", []) == ["done:" + take]: # what comes only after it
+			x.d.when = ["done:never"]
+	for x in lv.extras: # a bridge that was laid before this lies there
+		if x.d.opens.any(func(o): return lv._mission(o) != null and lv._mission(o).done):
+			x.solved()
 	lv.stage = "won" # and nothing follows
 	for m in lv.missions: # nor does the next scene, which would begin by itself
 		if m is SliceSceneStep:
@@ -910,6 +977,11 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 					s.answer(q)
 					break
 			continue
+		for a in OS.get_cmdline_user_args(): # bones=rama: where his hands, knees and head are in each picture, from the middle of the scene
+			if a.begins_with("bones=") and not ended[0] and is_instance_valid(s) and s._ending < 0.0 and s._i >= first_ and s._t > what.shots[s._i].secs * 0.7 and not due.has("bones%d" % s._i):
+				due["bones%d" % s._i] = true
+				for b in ["DEF-hand.R", "DEF-f_middle.01.R", "DEF-hand.L", "DEF-shin.L", "DEF-shin.R", "DEF-head"]:
+					print("  %d %s %s" % [s._i, b, s._turn.inverse() * (s._bone(a.substr(6), b) - s._mid)])
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs

@@ -151,6 +151,9 @@ func _ready() -> void:
 	if "part=script" in only: # orders written on the command line: slice/tests/script_tests.gd
 		await load("res://slice/tests/script_tests.gd").new().run(self, lv)
 		return
+	if "part=stones" in only: # the bridge of floating stones, chapter 8
+		await load("res://slice/tests/stones_tests.gd").new().run(self, lv)
+		return
 	if "part=beasts" in only:
 		await load("res://slice/tests/beasts_tests.gd").new().run(self, lv)
 		return

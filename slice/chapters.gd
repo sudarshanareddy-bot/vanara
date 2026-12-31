@@ -30,8 +30,8 @@ const ALL := [
 			["Valmiki's Ramayana", "Kishkindha Kanda 17 and 18", "Rama shoots Vali from hiding. Dying, Vali asks if that was just, and Rama answers him. Readers have argued about it for two thousand years."]],
 		"levels": [
 			{"name": "The Hall of Two Doors", "parts": ["rw_two_doors"], "at": [76.4613, 15.3379]},
-			{"name": "Brother Against Brother", "parts": ["c1_08_duel"], "at": [76.4808, 15.3322]},
-			{"name": "Farewell to Vali", "parts": ["c1_09_grief"], "at": [76.4769, 15.3171]}]},
+			{"name": "Brother Against Brother", "parts": ["rw_brothers"], "at": [76.4808, 15.3322]},
+			{"name": "Farewell to Vali", "parts": ["rw_farewell"], "at": [76.4769, 15.3171]}]},
 	{"name": "The Long Rain", "place": "Malyavanta hill, Hampi", "at": [76.5222, 15.3284], "wide": 2.0, "god": "indra", "gift": "Indra, lord of storms",
 		"tale": "For four months of rain no army can march. Rama waits on his hill, and the river rises.",
 		"sure": "Tradition says that Rama waited out the rains on this hill.",
@@ -60,8 +60,8 @@ const ALL := [
 			["Valmiki's Ramayana", "Kishkindha Kanda 48", "The searchers cross a land where trees have neither leaves nor fruit. The sage Kandu lost his ten year old son there, and in his anger he cursed the forest."],
 			["Side story", "An invention of this game", "In Valmiki's Ramayana nobody lifts the curse. Here Angada brings the water back."]],
 		"levels": [
-			{"name": "The Sage's Curse", "parts": ["c2_19_cursed"], "at": [77.35, 12.65]},
-			{"name": "The Falling Water", "parts": ["c2_195_falling_water"], "at": [77.78, 12.12]},
+			{"name": "The Sage's Curse", "parts": ["rw_sages_curse"], "at": [77.35, 12.65]},
+			{"name": "The Falling Water", "parts": ["rw_falling_water"], "at": [77.78, 12.12]},
 			{"name": "The Sleeping Asura", "parts": ["c2_20_asura"], "at": [78.35, 11.65]}]},
 	{"name": "The Golden Cave", "place": "Krishnapuram, at the foot of the southern hills", "at": [77.55, 9.2], "wide": 2.6, "god": "surya", "gift": "Surya, the Sun", "shrine": ["Suryanar temple, near Kumbakonam", 79.4778, 11.0297],
 		"tale": "A cave without light, and a golden palace inside it. Whoever goes in does not find the way out alone.",
@@ -71,8 +71,8 @@ const ALL := [
 			["Valmiki's Ramayana", "Kishkindha Kanda 51 and 52", "Inside lies a golden palace. Svayamprabha, \"she who shines by herself\", feeds them and leads them out with their eyes covered."]],
 		"levels": [
 			{"name": "The Lightless Cave", "parts": ["rw_c2_25_cave"], "at": [77.42, 9.28]},
-			{"name": "The House of the Sun", "parts": ["c2_27_house_of_the_sun"], "at": [77.85, 9.42]},
-			{"name": "The Palace of Maya", "parts": ["c2_26_golden", "c2_28_guardian"], "at": [77.8, 9.02]}]},
+			{"name": "The House of the Sun", "parts": ["rw_c2_26_sun"], "at": [77.85, 9.42]},
+			{"name": "The Palace of Maya", "parts": ["rw_c2_27_maya"], "at": [77.8, 9.02]}]},
 	{"name": "The Edge of the Sea", "place": "Mahendra mountain and Kanyakumari", "at": [77.6, 8.35], "wide": 2.6, "god": "agni", "gift": "Agni, the Fire", "shrine": ["Arunachala, the hill of fire", 79.07, 12.23],
 		"tale": "The land ends here. Hanuman leaps for Lanka, and Angada must keep the others alive until he returns.",
 		"sure": "Valmiki names Mahendra as the mountain of the leap. The fires on the shore are our invention.",
@@ -80,7 +80,7 @@ const ALL := [
 			["Valmiki's Ramayana", "Kishkindha Kanda 53 to 63", "The month is over and Sita is not found. Angada sits down on the shore to fast until death. Then Sampati, the old vulture, tells them where she is, and his burned wings grow again."],
 			["Valmiki's Ramayana", "Sundara Kanda 1", "Hanuman presses down on Mount Mahendra. Water bursts from the rock, the trees drop all their flowers, and he leaps for Lanka."]],
 		"levels": [
-			{"name": "Hanuman's Leap", "parts": ["c2_31_sampati", "c2_32_leap", "c3_33_mahendra"], "at": [77.42, 8.62]},
+			{"name": "Hanuman's Leap", "parts": ["rw_hanumans_leap"], "at": [77.42, 8.62]},
 			{"name": "The Waiting Fires", "parts": ["rw_waiting_fires_1", "rw_waiting_fires_2", "rw_waiting_fires_3", "rw_waiting_fires_4"], "at": [77.62, 8.1]},
 			{"name": "The Stolen Shadows", "parts": ["c3_34_camp", "c3_37_boats", "c3_39_seizer"], "at": [77.95, 8.62]},
 			{"name": "The Honey Grove", "parts": ["c3_44_feast"], "at": [77.72, 8.42]}]},
@@ -93,7 +93,7 @@ const ALL := [
 			["Later tradition", "Told all over India", "The stones floated because Rama's name was written on them."]],
 		"levels": [
 			{"name": "Rama and the Ocean", "parts": ["c4_50_message", "c4_52_anger"], "at": [79.22, 9.3]},
-			{"name": "The Smallest Builder", "parts": ["c4_53_quarry", "c4_54_plan", "c4_56_squirrel"], "at": [79.42, 9.17]},
+			{"name": "The Smallest Builder", "parts": ["rw_smallest_builder"], "at": [79.42, 9.17]},
 			{"name": "The Chained Sea Beasts", "parts": ["c4_57_sea_beasts", "c4_58_whirlpool"], "at": [79.58, 9.12]},
 			{"name": "The Far Shore", "parts": ["c4_60_shore"], "at": [79.8, 9.07]}]},
 	{"name": "The Siege of Lanka", "place": "Sigiriya, the lion rock", "at": [80.76, 7.96], "look": [80.6, 7.95], "wide": 2.6, "god": "garuda", "gift": "Garuda, king of the birds", "shrine": ["Nainativu, the serpent island", 79.77, 9.62],
@@ -105,8 +105,8 @@ const ALL := [
 			["Valmiki's Ramayana", "Yuddha Kanda 50", "Serpent arrows bind Rama and Lakshmana until Garuda comes."]],
 		"levels": [
 			{"name": "Ravana's Court", "parts": ["rw_ravanas_court"], "at": [80.76, 7.96]},
-			{"name": "The Gates of Lanka", "parts": ["rw_gates_of_lanka", "c5_68_serpents"], "at": [80.35, 8.25]},
-			{"name": "The Serpent Towers", "parts": ["c5_69_wings"], "at": [80.25, 7.75]},
+			{"name": "The Gates of Lanka", "parts": ["rw_gates_of_lanka"], "at": [80.35, 8.25]},
+			{"name": "The Serpent Towers", "parts": ["rw_serpent_towers"], "at": [80.25, 7.75]},
 			{"name": "The Stealer of Faces", "parts": ["c5_71_vajra"], "at": [80.65, 7.55]}]},
 	{"name": "The Last Battle", "place": "Ritigala hill and the field before Lanka", "at": [80.65, 8.11], "look": [80.95, 7.95], "wide": 2.6, "god": "vishvakarma", "gift": "Vishvakarma, builder of the gods. In the last battle all nine",
 		"tale": "Ravana wakes his brother Kumbhakarna, and the earth shakes under his feet. When he has fallen, only Indrajit and Ravana are left.",
@@ -115,9 +115,9 @@ const ALL := [
 			["Valmiki's Ramayana", "Yuddha Kanda 66", "The vanaras run from the giant. Angada stops them: have you forgotten who you are? In the end they stand."],
 			["Valmiki's Ramayana", "Yuddha Kanda 107 and 108", "Rama's arrow goes through Ravana's heart. \"Enmity ends with death,\" he says, and lets Vibhishana mourn his brother."]],
 		"levels": [
-			{"name": "The Waking Giant", "parts": ["c5_76_rally", "c5_78_kumbha"], "at": [81.2, 7.42]},
+			{"name": "The Waking Giant", "parts": ["rw_waking_1", "rw_waking_2"], "at": [81.2, 7.42]},
 			{"name": "The Road of the Wounded", "parts": ["c5_79_narantaka"], "at": [81.15, 8.3]},
-			{"name": "Indrajit's Last Rite", "parts": ["c5_85_falsesita", "c5_86_nikumbhila"], "at": [80.75, 8.5]},
+			{"name": "Indrajit's Last Rite", "parts": ["rw_rite_1", "rw_rite_2"], "at": [80.75, 8.5]},
 			{"name": "Rama and Ravana", "parts": ["c5_87_mahaparshva", "c5_90_final", "c6_94_raiders", "c6_95_laststand"], "at": [80.98, 7.95]}]},
 	{"name": "The Way Home", "place": "Ayodhya, and home to Kishkindha", "at": [82.2, 26.8], "wide": 4.0, "sign": "diya",
 		"tale": "The war is over. Now everyone must be brought home: Rama to Ayodhya, and Angada to Kishkindha.",

@@ -3,7 +3,7 @@ extends SliceExtra
 ## Saagara's ocean in chapter 8. One button, three steps ("grown": {"ocean": 1 to 3}): 1 a wave that carries whatever
 ## floats, 2 a road through the sea that stands while he holds it, 3 a pillar of water that bears what lies there.
 ## The place he points to decides which of them comes; the wheel (or up and down on the pad) picks another.
-## In the file: "floats" (stones, rafts), "tether" (metres from land after which the open sea carries him back).
+## In the file: "floats" ({"kind": "stone", "raft", "wreck" or "shell", "at", "yaw", "size"}: bodies in slice/sea_things.gd), "tether" (metres from land after which the open sea carries him back).
 ## Other extras: of(lv), floats, heavies, and the signals.
 
 signal waved(from: Vector3, dir: Vector3, far: float) ## a wave has set out
@@ -29,11 +29,15 @@ const NAMES := {"wave": "Wave", "road": "Open the sea", "shut": "Let the sea clo
 
 var floats: Array[Dictionary] = [] ## {id, kind, node, box, size, at: Vector3 (its middle at the water line), yaw, on: carried by, fixed}
 var heavies: Array[Dictionary] = [] ## {at: Callable -> Vector3, r}: what lies too deep for a wave; pointing at it means a pillar
+var guides: Array = [] ## extras that say where a wave may push what: steer(hero, dir), show_plan(), push(hero) (stones.gd)
+var guide: SliceExtra ## the one that has something to say this time
+var aiming := 0 ## above 0 while he aims a wave
 var mode := "wave"
 var pick := "" ## what the wheel has chosen; "" lets the place decide
 var wave := {}
 var road := {} ## {at, dir, far, left, was_in}
 var pillar := {} ## {at, low, high, up, age, node, box, sinks}
+var life: SliceSeaLife ## the living floor of the road
 var _ride := {} ## the falling water carries him: {to}
 var _said := ""
 var _t := 0.0
@@ -59,6 +63,10 @@ func water() -> float:
 
 
 func begin() -> void:
+	if lv.gifts is SlicePowers:
+		(lv.gifts as SlicePowers).ways["ocean"] = self
+	if step() > 1:
+		SliceSeaLife.shapes()
 	_froth() # made now, so that the first pillar does not stop the game
 	for q: Dictionary in d.floats:
 		add_float(q)
@@ -69,7 +77,10 @@ func begin() -> void:
 func add_float(q: Dictionary) -> Dictionary:
 	var size := SliceRealm.vec(q.get("size", [2.4, 1.5, 2.4]))
 	var node: Node3D = q.get("node")
-	if node == null:
+	if node == null and SliceSeaThings.SIZES.has(q.get("kind", "")):
+		size = SliceRealm.vec(q.get("size", SliceSeaThings.SIZES[q.kind]))
+		node = SliceSeaThings.make(q.kind, size, int(q.get("look", floats.size() % 3)))
+	elif node == null:
 		var m := MeshInstance3D.new()
 		m.mesh = SliceCauseway._block()
 		m.scale = size
@@ -139,8 +150,12 @@ func _free_at(f: Dictionary, p: Vector3) -> bool:
 
 
 # ------------------------------------------------------------------ the button
-func takes_power(what: String) -> bool:
-	return what == "ocean" and step() > 0
+func own_span() -> float:
+	return [WAVE_FAR, ROAD_FAR, ROAD_FAR][clampi(step(), 1, 3) - 1]
+
+
+func own_spots() -> Array:
+	return []
 
 
 func near_sea(p: Vector3, dir := Vector3.ZERO, far := 3.5) -> bool:
@@ -153,7 +168,10 @@ func near_sea(p: Vector3, dir := Vector3.ZERO, far := 3.5) -> bool:
 	return false
 
 
-func plan_power(pw: SlicePowers, h: SliceHero) -> void:
+func own_plan(h: SliceHero) -> bool:
+	if step() < 1:
+		return false
+	var pw := lv.gifts as SlicePowers
 	var s := step()
 	if s > 1 and pw.aim.on:
 		var turn := int(Input.is_action_just_pressed("s_pick_up")) - int(Input.is_action_just_pressed("s_pick_down"))
@@ -165,6 +183,16 @@ func plan_power(pw: SlicePowers, h: SliceHero) -> void:
 		pick = ""
 	pw.aim.point(ROAD_FAR, 0.0)
 	var a := pw.aim
+	guide = null
+	for g in guides:
+		var says: Dictionary = g.steer(h, a.dir) if pick in ["", "wave"] else {}
+		if not says.is_empty():
+			mode = "wave"
+			guide = g
+			a.ok = says.ok
+			pw.why = says.why
+			a.prey = []
+			return true
 	mode = pick if pick != "" and not (pick == "shut" and road.is_empty()) and not (pick == "road" and not road.is_empty()) else _guess(a, h)
 	match mode:
 		"lift":
@@ -179,6 +207,7 @@ func plan_power(pw: SlicePowers, h: SliceHero) -> void:
 			a.ok = near_sea(h.position, a.dir, WAVE_FAR * 0.6)
 			pw.why = "Only by the sea: Saagara must hear you"
 			a.prey = _in_lane(h.position, a.dir, WAVE_FAR)
+	return true
 
 
 func _guess(a: SliceAim, h: SliceHero) -> String:
@@ -196,8 +225,14 @@ func _guess(a: SliceAim, h: SliceHero) -> String:
 	return "wave"
 
 
-func show_power(pw: SlicePowers, h: SliceHero) -> void:
-	var a := pw.aim
+func own_show(h: SliceHero) -> void:
+	var a := (lv.gifts as SlicePowers).aim
+	aiming = 3
+	if guide:
+		var q: Dictionary = guide._plan
+		a.area("lane", h.position, {"far": 5.0, "wide": WAVE_HALF * 2.0}, Vector3(q.way.x, 0, q.way.y) if q.has("way") else a.dir)
+		guide.show_plan()
+		return
 	match mode:
 		"lift":
 			a.area("ring", a.spot, {"far": LIFT_R})
@@ -213,9 +248,14 @@ func show_power(pw: SlicePowers, h: SliceHero) -> void:
 		lv.hud.toast(NAMES[mode])
 
 
-func cast_power(pw: SlicePowers, h: SliceHero) -> bool:
+func own_cast(h: SliceHero) -> bool:
+	var pw := lv.gifts as SlicePowers
 	_said = ""
 	pw.wait["ocean"] = 1.2
+	if guide:
+		guide.push(h)
+		pw.used.emit("ocean", h.position, pw.aim.dir, WAVE_FAR)
+		return true
 	match mode:
 		"lift": raise(pw.aim.spot)
 		"road": open(_road_from(h, pw.aim.dir), pw.aim.dir)
@@ -339,6 +379,10 @@ func open(from: Vector3, dir: Vector3, far := ROAD_FAR) -> void:
 		to += 1.0
 	road = {"at": from, "dir": dir, "far": to, "left": HOLD, "in": false}
 	lv.sea.part(from, dir, to, 9999.0, ROAD_HALF)
+	if is_instance_valid(life):
+		life.queue_free()
+	life = SliceSeaLife.new(lv, from, dir, to, ROAD_HALF)
+	lv.add_child(life)
 	lv.kick(0.35)
 	lv.audio.play_at("slam", from, 1.0, 0.35)
 	opened.emit(from, dir, to)
@@ -378,6 +422,8 @@ func close(way: Vector3) -> void:
 	lv.kick(0.3)
 	var was := road
 	road = {}
+	if is_instance_valid(life):
+		life.drown(was.far / 9.0 + 1.0)
 	shut.emit(-was.dir if home else was.dir)
 
 
@@ -531,6 +577,7 @@ func _end_pillar() -> void:
 # ------------------------------------------------------------------ every frame
 func tick(dt: float) -> void:
 	_t += dt
+	aiming -= 1
 	_tick_wave(dt)
 	_tick_road(dt)
 	_tick_pillar(dt)

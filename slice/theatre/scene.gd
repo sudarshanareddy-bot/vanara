@@ -4,6 +4,7 @@ extends Node3D
 ## Brahma, the gift of Rama, the lamps on the river. Any key goes to the next
 ## picture. In a level's file ("epilogue", or a step of type "scene"):
 ##   clears       how far from the middle the bears of extras/bears.gd are not seen while it plays (5 m)
+##   floor        true: the middle lies on what stands there (a bridge), not on the ground
 ##   at, turn     the middle [x, z] and which way its own +z points (degrees)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
 ##                 twin: true (Angada's double of gold), rides: id of a chariot, bow: true, size, who: whose body he has, if not that of his own id}
@@ -82,6 +83,8 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	if d.get("even") != null: # one even floor for all, whatever the land does under it
 		_mid.y = float(d.even)
 		_even = true
+	if d.get("floor", false): # on a bridge, not on the ground under it
+		_mid.y = lv.world.floor_at(_mid + Vector3(0, 9, 0), 0.0, false).y
 	_turn = Basis(Vector3.UP, deg_to_rad(float(d.get("turn", 0.0))))
 	var h := lv.hero
 	_spot = h.position

@@ -115,11 +115,6 @@ func water_at(_p: Vector3) -> float:
 	return -INF
 
 
-## Where a quick press of this power should go by itself.
-func gift_spots(_what: String) -> Array:
-	return []
-
-
 ## A blow of his has landed: c is the move (moveset.gd), as for steps.
 func struck(_h: SliceHero, _c: Dictionary) -> void:
 	pass
@@ -177,6 +172,11 @@ func parts() -> Array:
 ## Places where this god's power would still do something, for a press of the pad without aiming (gifts/pad_aim.gd).
 func gift_spots(_what: String) -> Array:
 	return []
+
+
+## For the checks: everything lies as it does once this is solved (a bridge that is laid).
+func solved() -> void:
+	pass
 
 
 ## Where the sign over the goal hovers while something still waits for this.

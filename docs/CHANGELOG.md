@@ -283,6 +283,13 @@ Chapter 7, first level, from nothing: ten scenes of the new script, Sampati carr
 - Not yet: `slice/chapters.gd` still names the old parts; put `rw_hanumans_leap` there when the levels are joined.
 
 ## Not in a build yet, 30 December: enemies and bosses with questions of their own
+
+## Not in a build yet, 30 December: The Smallest Builder, chapter 8 (branch `claude/project-thread-orceu5`)
+Reddy, 30 Dec: levels designed round a power that grows, movable things for every power, no way round a puzzle, nothing that floats or clips.
+- LEVEL `rw_smallest_builder`: the quarry and the old shrine, the first stone, three stretches of bridge as puzzles with Saagara's wave, the evening walk with Laghu, the raid at dusk, the squirrel, the road of five days. Two finds: the names, the squirrel's store.
+- SEA: rafts, wrecks and giant shells that waves carry and he can ride; a living sea floor where the sea opens.
+- My choices: Angada pushes the first stone in instead of carrying it; three new lines for Laghu when he pours out his basket; the last stone has four strokes and rocks until sand lies in the crack.
+
 ## Not in a build yet, 30 December: old mistakes mended (branch `claude/project-thread-308zk7`)
 Reddy, 30 Dec: clipping and floating are to be looked after everywhere in the game; in "protect" tasks the others must not stand and watch; the funeral and Hanuman's kneeling must be dignified.
 - FEET (`drawn.gd`, `anim/soles.gd`): everybody's soles stand on what is really drawn: stairs, roofs, boulders, slopes; the hips sink with the lower foot. Only the picture changes, never where he stands for the game.

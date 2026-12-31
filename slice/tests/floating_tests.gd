@@ -288,6 +288,8 @@ func _clusters() -> Array[String]:
 			box = box.merge(_things[j].box)
 			if _things[j].gap < low.gap:
 				low = _things[j]
+		if low.at.y < SliceCountry.WATER and _lv.height_at(low.at.x, low.at.z) < SliceCountry.WATER - 0.5: # it floats on the sea
+			continue
 		if box.size.length() < 0.25 or low.gap < 0.0 or not _inside(low.at):
 			continue
 		if all.any(func(j): return _big.any(func(l): return (l.box as AABB).intersects(_things[j].box) and _strikes(_things[j], l))): # from the roof of a cave
