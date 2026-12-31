@@ -7,7 +7,8 @@ Reddy: the parry is too easy; tougher, or a slider to find the number with.
 - Settings, Help and comfort, under Difficulty: a slider from 1 (easy) to 10 (very hard). It moves the room to parry, the room for a clean one and the late press together, at once, also in the middle of a fight. All numbers: `slice/difficulty.gd` (`TIMING`).
 - Choosing a difficulty sets it: Easy 1, Normal 5, Hard 7; then it can be moved. Normal was 3 until now (0.5 s, now 0.38 s); Easy and Hard are as they were. Reddy's own number goes into `KINDS`, "Normal", "timing".
 - The white flash follows, 0.08 s inside the room, for enemies and bosses: about 0.67 s before the blow at 1, 0.30 at 5, 0.20 at 7, 0.08 at 10. From 7 on he must read the swing, the flash is too late to answer.
-- Not changed: hammering the button still parries nearly everything, also at 10 (18 of 20). Arrows and stones do not follow the slider.
+- Hammering the button is no parry any more (coordinator's decision): after a press that met nothing, the next one only blocks for a moment (`TIMING`, "empty": nothing at 1, 0.3 s from 5 up; each such press starts it anew). A robot hammering turned aside 1 of 24 blows at 5, before it was 20 of 20. One honest press too early does not cost him the next blow of a chain.
+- Arrows and stones follow the slider too, and flash white on their way instead of at the bow. A guard that is only held blocks them, it no longer sends them back. Not changed: the stones of Vikarala on the wall, any raised guard returns them.
 - `SliceRow` "slider" takes whole numbers with options [least, most]. Check: `tools/check.sh fight boss ui`.
 
 ## The Sleeping Asura, 31 December (branch `claude/project-thread-dfxgwi`, not joined)

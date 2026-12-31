@@ -28,6 +28,8 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _dodge_out()
 	await _parry()
 	await _parry_kinds()
+	await _hammered()
+	await _parry_bolts()
 	await _on_a_head()
 	await _kinds()
 
@@ -161,9 +163,10 @@ func _parry_kinds() -> void:
 			"arrow": lv.loose_arrow(from, h.position + Vector3(0, 0.95, 0), 11.0)
 			"stone": lv.throw_stone(from, h.position + Vector3(0, 0.95, 0), 11.0)
 			"fire": lv.spawn_bolt(from, h.position + Vector3(0, 0.95, 0), 11.0)
-		h.parry.press()
 		for i in 150:
 			await t.get_tree().process_frame
+			if h.parry.count == 0 and not h.parry.waiting() and lv.bolts.any(func(b): return b.node.global_position.distance_to(h.position) < 4.0):
+				h.parry.press()
 			if d.state != "stunned" and d.hp < was:
 				break
 		if how == "fire":
@@ -511,3 +514,89 @@ func _kinds() -> void:
 		d.take_hit(9999.0, h.position)
 		await _wait(0.2)
 		t._check(d.dead, "and he can be killed")
+
+
+## Hammering the button loses against one press at the flash; one honest press too early does not cost him the next blow.
+func _hammered() -> void:
+	SliceDemon.doubles = 0.0
+	for n in [1, 5, 10]:
+		for every in [7, 11, 17]: # frames from one press to the next
+			var met := 0
+			for k in 8:
+				var d := await _one_blow(n)
+				for i in 240:
+					await t.get_tree().process_frame
+					if (i + k * 3) % every == 0:
+						Input.action_press("s_parry")
+					elif (i + k * 3) % every == 3:
+						Input.action_release("s_parry")
+					if d.state in ["opened", "recover"]:
+						met += int(d.state == "opened")
+						break
+				Input.action_release("s_parry")
+			t._check(met >= 7 if n == 1 else met <= 2, "timing %d, hammering every %.2f s: %d of 8 turned aside" % [n, every / 60.0, met])
+	for n in [5, 10]:
+		var d := await _one_blow(n)
+		SliceDemon.doubles = 1.0 # he strikes twice
+		var early := false
+		var blow := 0
+		var was := ""
+		for i in 400:
+			await t.get_tree().process_frame
+			if d.state == "windup" and was != "windup":
+				blow += 1
+			was = d.state
+			if d.state == "windup" and not h.parry.waiting():
+				if blow == 1 and not early and d._windup() - d.st_t <= SliceDifficulty.of("parry") + 0.06:
+					early = true
+					h.parry.press()
+				elif blow == 2 and d._glinted:
+					h.parry.press()
+			if d.state in ["opened", "recover"] and blow >= 2:
+				break
+		t._check(early and blow == 2 and h.parry.count == 1, "timing %d: a press too early for the first blow, and the second is still parried (%d blows, %d)" % [n, blow, h.parry.count])
+		SliceDemon.doubles = 0.0
+	SliceDifficulty.level = 1
+
+
+func _one_blow(timing: int) -> SliceDemon:
+	SliceDifficulty.level = 1
+	SliceDifficulty.timing = timing
+	await _stand()
+	h.parry = SliceParry.new(h)
+	var d := _foe(Vector3(0, 0, 4.7))
+	h.facing = 0.0
+	d.cd = 0.0
+	return d
+
+
+## Arrows and stones flash on their way and have the same room as a weapon.
+func _parry_bolts() -> void:
+	for n in [1, 5, 10]:
+		for how in ["arrow", "stone"]:
+			for when in ["flash", "too early"]:
+				if n == 1 and when == "too early":
+					continue
+				await _one_blow(n)
+				lv.demons[0].cd = 99.0
+				lv.demons[0].position = Vector3(0, lv.height_at(0, 30), 30.0)
+				var from := h.position + Vector3(0, 1.4, 14.0)
+				if how == "arrow":
+					lv.loose_arrow(from, h.position + Vector3(0, 0.95, 0), 11.0)
+				else:
+					lv.throw_stone(from, h.position + Vector3(0, 0.95, 0), 11.0)
+				var b: Dictionary = lv.bolts.back()
+				var asked := false
+				var left := 0.0
+				for i in 120:
+					await t.get_tree().process_frame
+					if not b in lv.bolts or b.has("back"):
+						break
+					var eta: float = (b.node.global_position.distance_to(h.position + Vector3(0, 1.0, 0)) - SliceParry.REACH) / b.speed
+					if not asked and (b.has("flashed") if when == "flash" else eta <= SliceDifficulty.of("parry") + 0.07):
+						asked = true
+						left = eta
+						h.parry.press()
+				t._check(asked and h.parry.count == int(when == "flash"), "timing %d: %s, pressed %s, %.2f s before: %s" % [n, how, when, left, "flies back" if h.parry.count else "not turned aside"])
+				await _wait(0.4)
+	SliceDifficulty.level = 1
