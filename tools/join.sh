@@ -19,4 +19,4 @@ for f in $(cat /tmp/u); do git checkout -q --theirs $f; done; python3 tools/code
 git commit -qm "Merge $2 ($h)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_019sANZa7rYCraVbnvaFpnAe"; echo joined $h
+Claude-Session: https://claude.ai/code/session_019sANZa5yg1eJPQKMS5wbig"; echo joined $h
