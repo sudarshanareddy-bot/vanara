@@ -86,8 +86,8 @@ s = Stage("ch10_lakshmana", "Chapter 10, 'Lakshmana'. The field in the morning, 
     "hanuman": (None, -1.0, -2.6, FACE, {"clip": "Kneel", "hidden": True}), "vibhishana": (None, 0.0, -0.7, (0, 9)),
     "spear": ("thing:spear_of_ravana", 0, -0.32, (0, 9), {"hidden": True}), "flies": ("thing:spear_of_ravana", 0, 30, (0, -90), {"hidden": True}),
     "held": "thing:spear_held", "head_": "thing:spear_head", "butt": "thing:spear_butt",
-    "peak": ("mountain", -12.5, -14.5, (0, 0), {"hidden": True, "size": 1.3}), "peak_air": ("mountain", -30, -200, (0, 0), {"hidden": True, "size": 1.3}),
-    "han_air": ("hanuman", -30, -200, (0, 0), {"who": "hanuman", "hidden": True, "size": 5.0}), "herb": ("prop:herb", 0.30, -0.66, (0, 0), {"hidden": True, "glow": True, "size": 0.22}),})
+    "peak": ("mountain", -12.5, -14.5, (0, 0), {"hidden": True, "size": 1.3}), "peak_air": ("mountain", -30, -200, (0, 0), {"hidden": True, "size": 0.55}),
+    "han_air": ("hanuman", -30, -200, (0, 0), {"who": "hanuman", "hidden": True, "size": 1.0}), "herb": ("prop:herb", 0.30, -0.66, (0, 0), {"hidden": True, "glow": True, "size": 0.22}),})
 s.h["lakshmana"] = 0.30
 HOLDS = {"R": ["lakshmana", "DEF-hand.R", 0.0, 0.05, 0.0], "L": ["lakshmana", "DEF-hand.R", 0.02, 0.09, 0.05]}
 DOWN = {i: {"show": True, "eyes": "lakshmana"} for i in ("rama", "sushena", "angada", "hanuman")}
@@ -108,7 +108,7 @@ s.shot(11.6, raw([1.7, 1.15, 1.2], [-0.15, 0.72, -0.95], to=[1.6, 1.12, 1.05]), 
        {"head_": {"show": False}, "butt": {"show": False}, "rama": {"clip": "Knees", "eyes": "angada"}, "sushena": {"show": True, "clip": "Knees", "eyes": "lakshmana"}},
        [(3.0, "rama", {"eyes": "sushena", "gaze": 1.5}), (5.4, "sushena", {"clip": "Knees_Talk", "eyes": "rama"}), (5.6, "rama", {"eyes": "lakshmana", "gaze": 1.5}), (9.0, "sushena", {"clip": "Knees", "eyes": "hanuman", "gaze": 1.5}), (9.6, "hanuman", {"clip": "Kneel_Up"})], fov=40, heads=["rama", "sushena"])
 # 4 Hanuman is already in the air: he comes up over us, large, the others small behind him
-s.shot(2.5, raw([-0.2, 0.6, -6.8], ["hanuman", 0, 1.0, 0]), None, {"hanuman": {"from": [-1.0, 1.0, -2.6], "go": [-2.0, 30.0, -42.0], "over": 3.6, "clip": "Leap_Fly", "blend": 0, "face": FAR, "eyes": None}}, fov=50, heads=[], fx=[[0.02, "dust", [-1.0, 0.1, -2.6], 2.2], [0.03, "quake", [-1.0, 0, -2.6], 0.4]])
+s.shot(2.5, raw([-0.2, 0.6, -6.8], ["hanuman", 0, 1.0, 0]), None, {"hanuman": {"from": [-1.0, 1.0, -2.6], "go": [-9.0, 30.0, -38.0], "over": 3.6, "clip": "Leap_Fly", "blend": 0, "face": FAR, "eyes": None}}, fov=50, heads=[], fx=[[0.02, "dust", [-1.0, 0.1, -2.6], 2.2], [0.03, "quake", [-1.0, 0, -2.6], 0.4]])
 # 5 Rama's grief: his brother's hand in his, his face whole, hardly a movement
 s.shot(8.4, raw([0.95, 0.85, -1.15], [-0.47, 1.22, -0.30], to=[0.85, 0.85, -1.05]), ("rama", "I would give Lanka and everything in it for him. What is a victory to me, if he does not see it?"),
        {"hanuman": {"show": False}, "sushena": {"show": False}, "rama": {"at": (-0.52, -0.38), "face": (9, -0.38), "clip": "Knees_Hold", "eyes": "lakshmana", "hands": HOLDS}}, fov=30, heads=["rama"])
@@ -116,11 +116,12 @@ s.shot(8.4, raw([0.95, 0.85, -1.15], [-0.47, 1.22, -0.30], to=[0.85, 0.85, -1.05
 s.shot(14.0, raw([0.75, 1.2, 1.3], [0.65, 1.12, -1.7], to=[0.74, 1.18, 1.1]), [(1.0, "angada", "Grandfather. When the herbs come. Is there one for Laghu?"), (9.2, "sushena", "They only wake somebody who's still breathing, my boy.")],
        {"angada": {"at": (1.15, -1.75), "face": (0.9, 9), "eyes": "lakshmana", "clip": "Kneel"}, "sushena": {"show": True, "clip": "Knees", "eyes": "lakshmana"}},
        [(3.6, "angada", {"eyes": "sushena", "gaze": 1.2}), (6.6, "sushena", {"eyes": "angada", "gaze": 0.8}), (9.2, "sushena", {"clip": "Knees_Talk"}), (11.6, "sushena", {"clip": "Knees"}), (12.2, "angada", {"eyes": [1.1, 0.1, -0.6], "mood": 0.7, "gaze": 0.8})], fov=30, heads=["angada", "sushena"])
-# 7 the mountain comes: Hanuman towards us out of the morning, a whole green peak on his hand
-AIR = lambda up: {"show": True, "from": [-10.0, 29.0 + up, -26.0], "go": [-2.0, 25.0 + up, -4.0], "over": 7.0, "ease": False, "face": (4, 60)}
-s.shot(6.2, raw([8.0, 24.5, 9.0], ["peak_air", 0, 0.3, 0], to=[7.7, 24.5, 8.6]), None, {"han_air": {**AIR(0), "clip": "Leap_Fly", "blend": 0, "eyes": None}, "peak_air": AIR(6.0)}, fov=36, heads=[], sky=["morning", "clear", 0.0])
+# 7 the mountain comes: first his face, calm, the wind in his fur and the broken root on his palm; then the picture draws back, and it is a whole mountain
+s.shot(8.0, raw(["han_air", 1.2, 1.55, 2.5], ["han_air", -0.1, 1.80, 0], to=["han_air", 4.8, 3.0, 15.0], till=["han_air", -0.3, 3.95, 0]), None,
+       {"han_air": {"show": True, "from": [26.0, 36.0, 52.0], "go": [6.0, 30.0, 6.0], "over": 8.0, "ease": False, "clip": "Mountain_Palm", "blend": 0, "face": (-20, -60), "eyes": None, "tip": 14},
+        "peak_air": {"show": True, "in_hands": ["han_air", "R", 0, 1.27, 0, 200], "within": 0.01}}, fov=42, heads=[], sky=["morning", "clear", 0.0])
 # 8 later: the peak stands beside the tents, and they are small before it
-s.shot(5.6, raw([4.4, 1.2, 7.0], [-6.0, 4.0, -7.0], to=[4.2, 1.2, 6.6]), None, {"han_air": {"show": False}, "peak_air": {"show": False}, "peak": {"show": True},
+s.shot(5.6, raw([4.4, 1.2, 7.0], [-6.0, 4.0, -7.0], to=[4.2, 1.2, 6.6]), None, {"han_air": {"show": False}, "peak_air": {"show": False, "in_hands": None}, "peak": {"show": True},
        "hanuman": {"show": True, "from": [-3.2, 0, -3.6], "at": (-3.2, -3.6), "face": (0, 0), "clip": "Idle", "eyes": "lakshmana"}, "angada": {"at": (-0.2, 3.2), "face": FACE, "eyes": "lakshmana", "mood": 0.0},
        "sushena": {"clip": "Knees", "face": (0.1, 9), "eyes": "lakshmana"}, "rama": {"at": (-0.80, -0.38), "eyes": "lakshmana"}}, fov=50, heads=[], sky=["evening", "clear", 0.0])
 # 9 the herb, and his eyes: Sushena's hand holds it to his face; he sees whose hand holds his
@@ -156,7 +157,7 @@ s.shot(2.6, on("angada", -22, 1.7), ("angada", "At your back?"), {"rama": {"clip
 s.shot(2.2, on("rama", 22, 1.7), ("rama", "Yes."), {})
 s.shot(4.0, on("angada", -26, 1.6), ("angada", "I came to your cave with this in my hand."), {}, [(0.6, "angada", {"eyes": ["angada", -0.4, 0.9, 0.5]}), (2.6, "angada", {"eyes": "rama"})])
 s.shot(5.0, over("angada", "rama", 1), ("rama", "Yes. And you put it down, and sat beside me."), {"rama": {"clip": "Shoulder", "at": (-0.35, -0.02)}}, fov=34)
-s.shot(3.0, raw([0.7, 2.0, 3.9], [CAR[0], 2.2, CAR[1] - 0.5], to=[0.9, 2.1, 3.8]), None, {"rama": {"from": [CAR[0], 0.35, CAR[1] - 2.0], "go": [CAR[0] + 0.35, 1.0, CAR[1] - 0.30], "over": 1.5, "clip": "Walk", "then": "Idle", "face": (CAR[0], 60), "armed": True, "eyes": None}}, fov=36, heads=["rama"])
+s.shot(3.0, raw([6.0, 2.1, 4.2], [CAR[0] + 0.3, 2.2, CAR[1] - 0.8], to=[5.8, 2.2, 4.0]), None, {"rama": {"from": [CAR[0], 0.35, CAR[1] - 2.0], "go": [CAR[0] + 0.35, 1.0, CAR[1] - 0.30], "over": 1.5, "clip": "Walk", "then": "Idle", "face": (CAR[0], 60), "armed": True, "eyes": None}}, fov=36, heads=["rama"])
 s.p["rama"] = (CAR[0] + 0.35, CAR[1] - 0.30)
 s.shot(9.4, raw([1.5, 2.15, 0.35], [CAR[0] + 0.3, 2.72, CAR[1] - 0.3], to=[1.6, 2.2, 0.5]), ("rama", "When I sat by the sea, Laghu brought me a cup of water every evening. He thought that I did not notice. We will think of him today, you and I."), {"rama": {"clip": "Idle", "face": (0.2, -0.6), "eyes": "angada"}, "angada": {"at": (0.4, -0.9), "face": "gold", "eyes": "rama"}}, fov=36, heads=["rama"])
 s.shot(3.6, raw([1.35, 2.0, 0.6], [0.4, 1.86, -0.9], to=[1.25, 1.98, 0.45]), None, {"angada": {"mood": 0.6}}, fov=30, heads=["angada"])

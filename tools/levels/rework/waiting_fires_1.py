@@ -28,7 +28,7 @@ lines["c"].append({"id": "lc_near", "to": "c_near", "way": [[17.5, 168, 1.0], [2
 
 HUT = [17.5, 33]
 # at the window: he stands at z -3.1 of the hut and looks in; the sea lies behind him
-LAMP = {"at": HUT, "turn": -90, "cast": {"angada": {"look": "runner", "at": [0.9, -7.0], "face": [0, 0, -2]}, "laghu": {"look": "runner", "poly": "laghu", "at": [1.9, -7.4], "face": [0, 0, -2]}, "jug": {"look": "thing:oil_jug", "at": [0, -6, 0]}, "stick": {"look": "thing:splinter", "at": [0, -6, 0]}}, "shots": [
+LAMP = {"at": HUT, "turn": -90, "even": "land", "cast": {"angada": {"look": "runner", "at": [0.9, -7.0], "face": [0, 0, -2]}, "laghu": {"look": "runner", "poly": "laghu", "at": [1.9, -7.4], "face": [0, 0, -2]}, "jug": {"look": "thing:oil_jug", "at": [0, -6, 0]}, "stick": {"look": "thing:splinter", "at": [0, -6, 0]}}, "shots": [
     {"secs": 4.6, "from": [-4.6, 1.5, -8.6], "to": [-4.0, 1.5, -8.0], "at": [0.1, 1.5, -2.2], "fov": 44, "do": {
         "angada": {"go": [-0.05, 0, -3.15], "over": 4.2, "steps": True, "soft": [0, 0.5], "clip": "Walk", "then": "Idle"}, "laghu": {"go": [1.25, 0, -3.5], "over": 4.6, "steps": True, "soft": [0, 0.5], "clip": "Walk", "then": "Idle"}},
         "cues": [[2.6, "says", "Laghu", "Who's that for?"]]},

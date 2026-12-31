@@ -346,6 +346,9 @@ static func _hanuman() -> Dictionary:
 	var under := {"hip": [0.0, -0.30, -0.04], "cr": [-6, 0, 0], "look": [0, 26], "lh": [0.34, 0.24, 0.40], "rh": [-0.34, 0.24, 0.40], "la": [0.0, 1.0, 0.1, 0.0, 0.0, 1.0, 1], "ra": [0.0, 1.0, 0.1, 0.0, 0.0, 1.0, 1], "le": [0.9, -0.4, 0.0], "re": [-0.9, -0.4, 0.0]}
 	c["Mountain_Strain"] = {"loop": 1.3, "at": [[0.0, _over(press, under)], [0.65, _over(press, _over(under, {"hip": [0.0, -0.26, -0.02], "cr": [-9, 2, 0]}))]]}
 	c["Mountain_Bear"] = {"loop": 3.0, "at": [[0.0, _over(air, _over(under, {"hip": [0, 0.0, 0.0], "lh": [0.30, 0.56, 0.10], "rh": [-0.30, 0.56, 0.10]}))], [1.5, _over(air, _over(under, {"hip": [0, 0.03, 0.0], "cr": [-3, 0, 0], "lh": [0.30, 0.55, 0.12], "rh": [-0.30, 0.55, 0.12]}))]]}
+	# he flies with the whole mountain on his right palm, high beside his head; his face is free and looks where he is going
+	var palm := _over(soar, {"cr": [4, 2, 5], "look": [4, -6, 0], "op": [1.0, 0.55], "rh": [-0.36, 0.56, 0.04], "ra": [-0.8, 0.0, -0.5, 0.0, 1.0, 0.0, 1], "re": [-0.9, -0.5, 0.1]})
+	c["Mountain_Palm"] = {"loop": 3.2, "at": [[0.0, palm], [1.6, _over(palm, {"hip": [0.0, 0.05, 0.0], "rh": [-0.36, 0.57, 0.04], "lh": [0.39, -0.48, -0.20], "rf": [-0.12, -0.18, -4, 0.33, 68], "lf": [0.09, -0.12, 4, 0.08, 60]})]]}
 	return c
 
 

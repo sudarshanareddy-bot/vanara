@@ -49,6 +49,7 @@ L.boss("tenfaced", 4, "Hold off the ten guards at Rama's back", lamp="back", rin
 s = scene("face", "The Tenth Face", MID, "Go to him", "ch10_the_tenth_face", turn=225, r=16)
 s["after"] = "boss"
 L.meadows += [[*UP(27, t), 9] for t in range(-14, 15, 4)]  # nothing grows on the ridge: the two chariots must be seen
+L.meadows += [[0, 0, 15], [3, 22, 16]]  # no tree over Lakshmana, none in which the chariot of the gods comes down
 RIDGE = UP(27, -4)  # 4 m towards Rama's end: a hill closes the other end, and Ravana needs room to fall; the arrow is played up on the ridge; Angada turns round where he stands
 d_ = json.load(open(os.path.join(SCENES, "ch10_the_arrow.json")))
 a_ = L.step("scene", "arrow", "The Arrow", 4, "Turn round", cast=d_["cast"], shots=d_["shots"], turn=315, at=list(RIDGE), area=[MID[0], MID[1], 16], entry=list(MID), clear=[])

@@ -1083,6 +1083,8 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 			each = int(a.substr(5))
 		elif a.begins_with("shot="):
 			first_ = int(a.substr(5))
+	if take == "end": # its epilogue
+		take = ""
 	var draw := DisplayServer.get_name() != "headless" and not "movie" in OS.get_cmdline_user_args() # with godot --write-movie <file>: nothing but the film
 	if draw:
 		_small(true)
@@ -1115,7 +1117,7 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 			if m is SliceSceneStep and is_instance_valid(m._scene): # it had begun by itself
 				m._scene.stop()
 	for x in lv.extras: # what he has solved by then stands solved: the beacons burn
-		if not x.on and x.d.opens.any(func(o): return lv._mission(o) != null and lv._mission(o).done):
+		if not x.on and Array(x.d.opens if x.d.opens is Array else []).any(func(o): return lv._mission(o) != null and lv._mission(o).done):
 			x.recall({"on": true})
 	var files := [] # or scenes that belong to no level yet: file=res://slice/stories/scenes/the_reason.json,the_goodbye  "bare": only the people, on a plain floor (quick)
 	for a in OS.get_cmdline_user_args():
@@ -1127,7 +1129,7 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 		if x.d.get("when", []) == ["done:" + take]: # what comes only after it
 			x.d.when = ["done:never"]
 	for x in lv.extras: # a bridge that was laid before this lies there
-		if x.d.opens.any(func(o): return lv._mission(o) != null and lv._mission(o).done):
+		if Array(x.d.opens if x.d.opens is Array else []).any(func(o): return lv._mission(o) != null and lv._mission(o).done):
 			x.solved()
 	lv.stage = "won" # and nothing follows
 	for m in lv.missions: # nor does the next scene, which would begin by itself
@@ -1202,6 +1204,7 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	var due := {}
 	var tries := 0
 	var watch := SliceSceneWatch.new(s, name_) if "watch" in OS.get_cmdline_user_args() else null # what looks wrong only while they move
+	var places := SliceScenePlaces.new(s, name_) if "places" in OS.get_cmdline_user_args() else null # who stands in a tree, what the camera is inside of
 	RenderingServer.render_loop_enabled = not draw # between two pictures nothing is drawn: that is most of the time
 	var named := ""
 	var last_ := 999 # last=<n>: no further than this picture; drawn: sparks and dust too, which need every frame drawn
@@ -1217,6 +1220,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 		await t.get_tree().process_frame
 		if watch and not ended[0] and is_instance_valid(s) and s._ending < 0.0:
 			watch.see()
+		if places and not ended[0] and is_instance_valid(s) and s._ending < 0.0:
+			places.see()
 		if not ended[0] and is_instance_valid(s) and s._ending < 0.0 and what.shots[s._i].has("ask") and what.shots[s._i].ask[0] is String and s._t > 1.0: # the first of what he could say
 			Input.action_press("s_interact")
 			await t.get_tree().process_frame
@@ -1263,6 +1268,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	RenderingServer.render_loop_enabled = true
 	if watch:
 		watch.tell()
+	if places:
+		places.tell()
 	if not ended[0] and s._i > last_:
 		s.stop()
 	t._check(ended[0], "%s: the scene comes to its end" % lv.plan.id)

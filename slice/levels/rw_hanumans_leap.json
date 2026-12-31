@@ -294,7 +294,13 @@
 					"says": ["Angada", "I won't eat, and I won't drink. Tell my mother that I'm sorry."],
 					"secs": 5.8,
 					"speaker": "angada",
-					"do": {"angada": {"face": [0, 9], "clip": "Sit_Down", "bend": 0.0}, "hanuman": {"clip": "Idle"}},
+					"do": {
+						"nila": {"show": false},
+						"dvivida": {"show": false},
+						"mainda": {"show": false},
+						"angada": {"face": [0, 9], "clip": "Sit_Down", "bend": 0.0},
+						"hanuman": {"clip": "Idle"}
+					},
 					"cues": [[2.6, "angada", {"clip": "Sit"}]]
 				},
 				{
@@ -315,9 +321,9 @@
 					"do": {
 						"hanuman": {"go": [2.4, 0, -3.6], "steps": true, "clip": "Walk", "then": "Sit", "over": 3.4, "bend": 0.0, "face": [0, 9]},
 						"jambavan": {"go": [1.75, 0, 0.62], "steps": true, "clip": "Walk", "then": "Sit", "over": 2.4, "face": [0, 9]},
-						"mainda": {"face": [0, 9], "clip": "Sit_Down", "wait": 1.5},
-						"dvivida": {"face": [0, 9]},
-						"nila": {"face": [0, 9]},
+						"mainda": {"show": true, "face": [0, 9], "clip": "Sit_Down", "wait": 1.5},
+						"dvivida": {"show": true, "face": [0, 9]},
+						"nila": {"show": true, "face": [0, 9]},
 						"chapala": {"face": [0, 9]},
 						"laghu": {"face": [0, 9]}
 					},

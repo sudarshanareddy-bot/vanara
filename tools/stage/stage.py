@@ -108,7 +108,7 @@ class Stage:
         q = lambda v: v if isinstance(v[0], str) else r(v)  # a place in somebody's own directions stays as it is
         out = {"from": q(fr), "to": q(to or fr), "at": q(at)}
         if till:
-            out["till"] = r(till)
+            out["till"] = q(till)
         return out
 
     def _do(self, i, w, keep=True):
