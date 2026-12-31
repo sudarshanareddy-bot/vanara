@@ -100,7 +100,7 @@ func tick(dt: float) -> void:
 		tried(m.refused)
 		m.refused = ""
 	_shake = maxf(0.0, _shake - dt)
-	alpha = move_toward(alpha, 1.0 if _left > 0.0 and not talks and not lv.in_scene() else 0.0, dt * 3.0)
+	alpha = move_toward(alpha, 1.0 if _left > 0.0 and not talks and not lv.in_scene() and lv.stage != "won" else 0.0, dt * 3.0)
 	if alpha > 0.0 or visible:
 		visible = alpha > 0.0
 		queue_redraw()

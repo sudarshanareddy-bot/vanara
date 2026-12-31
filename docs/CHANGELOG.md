@@ -2,6 +2,12 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 31 December: one way into every level and one way out (branch `claude/project-thread-c7dv16`)
+Reddy on First Feel 4: "the level exit and entries are rough and poorly managed". Before: he stood at the start with the title over a slow fade; at the end the card stood for 7 seconds while nothing happened, then the buttons died and a page jumped onto the standing picture.
+- `slice/passage.gd`: he walks in while the picture opens; at the end words and Om, he walks on, one fade, then the page or the next level. Rules and keys: MAKING-LEVELS.md, "How every level begins and ends". My choice: 6 metres in, about 5 seconds out, the stick takes him over at once on the way in.
+- Playing time is written to `playing_time.csv` beside the folder "feedback" (Reddy, 30 Dec: track the whole playthrough; at 25 hours stop adding).
+- Checks: `tools/check.sh passage:<level id>`; film: `tools/passage_film.sh`.
+
 ## 0.55.0 "First Feel 4", 30 December: the joined build after Reddy's third play
 Joined on `claude/project-thread-olkydo` from First Feel 3 (957788ab), each with its own entry below or in its branch's notes:
 - the remade bodies, 69 people and both bows (`mrpd9g` a241c90); Rama, Lakshmana and Rama as king keep First Feel 3's bodies.

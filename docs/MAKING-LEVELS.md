@@ -368,6 +368,18 @@ Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant
 - In a level he walks through: `"extras": [{"do": "ashoka_grove", "id": "grove", "at": [x, z], "turn": 0, "lamps": 1, "room": 37}]` in realm `garden`; 72 m square, real trees to sit in, walls and gate. `lv.extras` ... `.grove.lit = 0..1` dims the lamps.
 - Where things are (`PLACES` in `slice/theatre/ashoka_grove.gd`): Sita's seat `[1.5, 0, -1.9]`, the bark to lean on `[0.55, 0, -1.25]`, whoever speaks with her `[0, 0, -5]`, gate `[0, 0, -31]`, lotus tank `[14, 0, 3]`, pavilion `[0, 0, 23]`. Everything within 6 m of the tree is free. Good cameras: from `[-3, 1.5, -6]` to Sita; the first sight of the place from `[2, 2.6, -19]` to `[0, 3.2, 0]`.
 
+### How every level begins and ends (Reddy, 30 Dec: "the level exit and entries are rough and poorly managed")
+
+One piece does it for all levels, `slice/passage.gd`; a level needs nothing in its file.
+- In: the picture opens from black in about a second while he walks the last 6 metres to `start`. The buttons are his from the first moment, and the stick takes him over at once. The picture is set once, under the black, and only draws back a little.
+- Out: the last goal is done (the last task, the boss's fall, or the closing scene's end). The closing words and the Om come, health, map and buttons go, he walks on, the picture closes ONCE in 1.6 s, and only on black come the closing film, the page with "Next", or the loading page. About 5 seconds in all.
+- A level whose first task is a scene around the start has no walk in: the scene tells his coming.
+- Where he comes from and goes to: in from the side away from his first goal, out the way he was going from the start. The ground is tried first: no wall, step, drop, water or edge of the land. Without room he stands, and the rest is the same.
+- To say it yourself, in the level's file: `"passage": {"in": [x, z], "out": [x, z]}`, or `"walk": false` where walking makes no sense (a boat, a cell).
+- A level must not end or begin any other way: no fade, card or `finished` of its own. `_end_card()` in level.gd is the one door out.
+- Check: `tools/check.sh passage:<level id>` (says "NO ROOM" where he only stands). Film of several levels in a row through the real menus: `tools/passage_film.sh a,b,c`, pictures in shots/passage.
+- Playing time: each stretch of play writes one line to `playing_time.csv` beside the folder "feedback": when, level, name, minutes played (no pause, menu or loading), finished or left, difficulty. Nothing is sent anywhere.
+
 ### A calm camera (Reddy, 30 Dec: "the camera movement was pretty nauseating ... breaks perspective too often")
 
 A picture that turns often, fast or by itself makes people sick, and then they stop playing. What is known (Xbox Accessibility Guideline 117 and the comfort options of It Takes Two and Split Fiction): the player must be able to switch shake and automatic camera moves down; a turn nobody asked for is the worst kind; slow and eased is bearable, a short cut through black is better than a fast sweep; the horizon stays level; turning, tilting and zooming together is worse than any one of them.
