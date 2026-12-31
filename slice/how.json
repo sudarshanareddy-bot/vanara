@@ -78,7 +78,7 @@
     {"say": "Now the door on the ledge is open. Turn the last wheel", "part": 3}],
   "moment": [
     {"say": "Two gongs must sound in the same moment. When you strike, the twin strikes too", "is": "by([-34.2, 90.1], 1.6) or its('g1').on", "part": 1},
-    {"say": "Stand on the square stone and send the twin to the lotus plate: the stone lifts you", "is": "its('g1').on or lv.hero.position.y > its('cb').position.y + 3.0", "part": 1, "spot": [[-34.2, 90.1], 1.3, "Stand here"]},
+    {"say": "Stand on the square stone and send the twin to the lotus plate: the stone lifts you", "is": "its('g1').on or by([-34.2, 90.1], 6.0) and lv.hero.position.y > its('cb').position.y + 3.0", "part": 1, "spot": [[-34.2, 90.1], 1.3, "Stand here"]},
     {"say": "[s_attack]  Strike the gong up here. He strikes the one below", "when": ["extra:g1"], "part": 1},
     {"say": "The other gong is behind bars. Send the twin to stand before them", "is": "its('g1').on and (twin_by(its('cs').out(Vector3(0, 0, 2.6)), 2.6) or its('cs').on)", "part": 2},
     {"say": "[s_interact]  Turn the wheel, then at once  [s_gift]  change places", "is": "its('g1').on and its('cs').on and by([-46.5, 91.1], 5.0)", "part": 2},
@@ -615,5 +615,16 @@
   "r_altar": [
     {"say": "Stop the wagon first. Raise a stone in its way, far from the posts:  [s_gift], then [s_attack]", "is": "its('altar').wagon.held"},
     {"say": "[s_gift], then hold [s_attack]:  raise a wall across the smoke"},
-    {"say": "[s_attack]  Strike out the post that no smoke reaches, then the next ones"}]}
+    {"say": "[s_attack]  Strike out the post that no smoke reaches, then the next ones"}]},
+"rw_honey_grove": {
+  "race": [
+    {"say": "Leap from crown to crown  [s_jump],  always to the next one with a garland"},
+    {"say": "Touch all six before the time is up. Too late? Begin again at the stone"}]},
+"rw_rama_ocean": {
+  "wood": [
+    {"say": "[s_interact]  Pick up a piece of driftwood on the beach", "is": "lv.loose.held != null"},
+    {"say": "Carry it up to the camp fire and set it down there  [s_interact]"}],
+  "water_side": [
+    {"say": "[s_interact]  Pick up the jar of water", "is": "lv.loose.held != null"},
+    {"say": "Carry it to the watch fire on the beach and set it down  [s_interact]"}]}
 }
