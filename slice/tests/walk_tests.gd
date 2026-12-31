@@ -1249,7 +1249,7 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 			x._gone()
 			x._lay(true)
 			for i in 40: # until the ground is known
-				await get_tree().physics_frame
+				await lv.get_tree().physics_frame
 	s.play(lv, what)
 	print("SCENE begins at picture ", Engine.get_process_frames())
 	var due := {}
