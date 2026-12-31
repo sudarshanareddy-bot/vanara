@@ -52,7 +52,7 @@
 		{"id": "stance", "name": "Unmoving stance", "by": {"done": "level:c5_66_roof", "lore": "A later tradition: in Ravana's court Angada plants his foot and dares them all to move it. Nobody can."}, "tell": "Stand still, and no blow moves you. Each one hurts a third less."},
 		{"id": "rally", "name": "Rally cry", "by": {"done": "level:c5_76_rally", "lore": "In Valmiki's Ramayana, when the vanaras run from the giant Kumbhakarna, it is Angada who calls them back."}, "tell": "Your Bhakti Wave heals the friends at your side. For a while they strike twice as hard."},
 		{"id": "garuda", "name": "Garuda's feather", "by": {"done": "level:c5_69_wings", "lore": "In Valmiki's Ramayana, serpent arrows bind Rama and Lakshmana. The eagle Garuda comes, and the serpents flee."}, "tell": "Poison cannot touch you any more, and nets fall off you."},
-		{"id": "sanjeevani", "name": "Sanjeevani blessing", "by": {"done": "level:c5_79_narantaka", "lore": "In Valmiki's Ramayana, Hanuman brings a mountain of healing herbs through the night, and the fallen stand up again."}, "tell": "Once in every level, when you fall, you rise again with all your strength."}
+		{"id": "sanjeevani", "name": "Sanjeevani blessing", "by": {"done": "level:rw_road_2", "lore": "In Valmiki's Ramayana, Hanuman brings a mountain of healing herbs through the night, and the fallen stand up again."}, "tell": "Once in every level, when you fall, you rise again with all your strength."}
 	],
 	"thanks": [
 		"You could have struck. I will not forget it.",

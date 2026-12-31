@@ -211,6 +211,10 @@ func _build_mountain() -> void:
 				for v in tri:
 					st.set_color(col)
 					st.add_vertex(v)
+	for s in SIDES: # its underside, where he holds it
+		for v in [p.call(0, s), p.call(0, (s + 1) % SIDES), Vector3(0, -21.0, 0)]:
+			st.set_color(Color(0.36, 0.27, 0.20))
+			st.add_vertex(v)
 	st.generate_normals()
 	var stuff := StandardMaterial3D.new()
 	stuff.vertex_color_use_as_albedo = true
@@ -388,7 +392,7 @@ func _pulls(dt: float) -> void:
 	pos.y = maxf(SliceCountry.WATER + FOOT - 2.0, high(pos.x, pos.z))
 	var held := Input.is_action_pressed("s_interact")
 	_grip = clampf(_grip + (dt if held else -dt * 0.6), 0.0, LIFT)
-	lv.guide.hold("s_interact", "Take hold of the whole mountain", _grip / LIFT)
+	lv.guide.hold("s_interact", "Lift the mountain", _grip / LIFT)
 	var k := _grip / LIFT
 	_mountain.position = at(Vector3(PEAK, SliceCountry.WATER + FOOT + 5.0 * k * k, 0)) + (Vector3(randf() - 0.5, 0, randf() - 0.5) * 0.5 * k if held else Vector3.ZERO)
 	if held:
@@ -423,7 +427,7 @@ func _bears(dt: float) -> void:
 	if _rises <= dt * 1.5:
 		pos.x = PEAK
 	pos.y = SliceCountry.WATER + FOOT - 14.0 + up
-	_mountain.position = at(Vector3(pos.x, pos.y + 24.0 + 1.62 * size, 0))
+	_mountain.position = at(Vector3(pos.x, pos.y + 20.0 + 2.05 * size, 0))
 	if _rises < 4.0 and Engine.get_process_frames() % 3 == 0:
 		SliceBits.of(lv).throw("puff", 3, _mountain.position + Vector3(randf_range(-40, 40), -14.0, randf_range(-40, 40)), {"dir": Vector3.DOWN, "spread": 20.0, "speed": [2.0, 7.0], "round": 6.0, "fall": 9.0, "drag": 0.3, "life": [1.2, 2.2], "size": [0.8, 2.6], "colours": [Color(0.42, 0.34, 0.28), Color(0.6, 0.62, 0.68)]})
 	if _rises > 6.6 and not on:
@@ -487,10 +491,11 @@ func _picture(dt: float) -> void:
 			look = here + _ahead * 26.0 + Vector3(0, 27.0, 0)
 			fov = 62.0
 			soft = 2.0
-		HOME: # from the side, the moonlit peaks behind
-			eye = at(Vector3(PEAK - 150.0, SliceCountry.WATER + 52.0, 128.0))
-			look = here + Vector3(0, 46.0, 0)
-			fov = 58.0
+		HOME: # from the pass he came through: he rises and comes towards the picture
+			eye = at(Vector3(PEAK - 205.0, 0, 34.0))
+			eye.y = maxf(SliceCountry.WATER + 44.0, high(PEAK - 205.0, 34.0) + 8.0)
+			look = here + Vector3(0, 30.0, 0)
+			fov = 60.0
 			soft = 2.0
 	eye.y = maxf(eye.y, SliceCountry.WATER + FOOT + 2.0)
 	var k := 1.0 if _fresh else 1.0 - exp(-dt * soft)

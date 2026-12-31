@@ -1141,6 +1141,7 @@ func _goal_rows(goal: String, big: int, room: float) -> PackedStringArray:
 
 func _draw_task(s: Vector2) -> void:
 	if boss_fill >= 0.0 and not boss_goal: # the bar says it
+		_draw_steps(s, 26.0 + SliceChart.R * 2.0 + 40.0, 1.0) # and how he is beaten, if somebody lists it
 		return
 	var clear := 1.0 - story_box.modulate.a if _title_up() else 1.0 # it waits for a large title
 	if clear < 0.02:
