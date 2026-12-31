@@ -3,6 +3,7 @@ extends Control
 ## One line on a sheet of leaf: a setting to change, or a place to go to.
 ## Works the same with mouse, keys and gamepad: left and right change it.
 ##   slider   0 to 1          choice   one of several words
+##            or whole numbers, when options is [least, most]
 ##   go       press it        keys     the two buttons of an action
 ##   head     a red heading   note     small words
 
@@ -89,12 +90,13 @@ func _gui_input(ev: InputEvent) -> void:
 
 
 func _slide(x: float) -> void:
-	_change(snappedf(clampf((x - _mid()) / (size.x - 86.0 - _mid()), 0.0, 1.0), 0.05))
+	var share := clampf((x - _mid()) / (size.x - 86.0 - _mid()), 0.0, 1.0)
+	_change(snappedf(share, 0.05) if options.is_empty() else roundi(lerpf(options[0], options[1], share)))
 
 
 func _step(way: int) -> void:
 	match kind:
-		"slider": _change(clampf(snappedf(value + way * 0.05, 0.05), 0.0, 1.0))
+		"slider": _change(clampf(snappedf(value + way * 0.05, 0.05), 0.0, 1.0) if options.is_empty() else clampi(int(value) + way, options[0], options[1]))
 		"choice": _change(posmod(int(value) + way, options.size()))
 		"keys":
 			part = clampi(part + way, 0, 1)
@@ -147,12 +149,12 @@ func _draw() -> void:
 		"slider":
 			var x1 := size.x - 86.0
 			draw_style_box(SliceUi.box(Color(SliceUi.INK, 0.3), 4), Rect2(x0, y - 4, x1 - x0, 8))
-			var at := lerpf(x0, x1, value)
+			var at := lerpf(x0, x1, value if options.is_empty() else inverse_lerp(options[0], options[1], value))
 			if at - x0 > 3.0:
 				draw_style_box(SliceUi.box(SliceUi.RED, 4), Rect2(x0, y - 4, at - x0, 8))
 			draw_circle(Vector2(at, y), 12.0, SliceUi.RED, true, -1.0, true)
 			draw_circle(Vector2(at, y), 5.5, SliceUi.GOLD, true, -1.0, true)
-			var t := "%d" % roundi(value * 100.0)
+			var t := "%d" % (roundi(value * 100.0) if options.is_empty() else int(value))
 			SliceUi.draw_line(self, Vector2(size.x - 18 - SliceUi.line_width(t, f, 23), y), t, f, 23, ink)
 		"choice":
 			var t: String = options[int(value)]

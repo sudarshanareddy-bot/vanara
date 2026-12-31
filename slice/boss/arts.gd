@@ -591,7 +591,6 @@ func _looses(much: float, turn := 0.0) -> void:
 	else:
 		play_action("Boss_Throw", 1.8, 0.08)
 	level.loose_arrow(from + (at - from).normalized() * 0.9, at, float(move.dmg) * much)
-	SliceParry.glint(self)
 	level.audio.play_at("swing1", position, -2.0, 1.5)
 
 
