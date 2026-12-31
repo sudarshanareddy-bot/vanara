@@ -95,8 +95,9 @@ HINTS = {"fa": {"slow": ["chapala", "There's bronze under that roof, too."]}, "f
          "fd": {"slow": ["chapala", "There's no water anywhere near that one."]}}
 for e in d["extras"]:
     e.update({"hints": HINTS[e["id"]]} if e["id"] in HINTS else {})
-for i, (z, n) in enumerate(((-32, "The Fort Road"), (-4, "The First Court"), (45.5, "The Pool"), (105, "The Gate House"))):
-    d["lamps"].append({"id": ("road", "court", "pool", "gatehouse")[i], "name": n, "at": [(-4, -13, -8, -13)[i], z], "wake": [(-2, -11, -6, -11)[i], z + 0.5]})
+# Two lamps stood 3 m behind a cross wall, which hid them from the camera (Reddy's rule on walls, 31 Dec): now 7.5 m behind it.
+for i, (z, n) in enumerate(((-32, "The Fort Road"), (-4, "The First Court"), (49.5, "The Pool"), (109.6, "The Gate House"))):
+    d["lamps"].append({"id": ("road", "court", "pool", "gatehouse")[i], "name": n, "at": [(-4, -13, -8, -15)[i], z], "wake": [(-2, -11, -6, -13)[i], z + 0.5]})
 
 for w, x, z in (("chapala", 1.6, -26.5), ("laghu", -1.4, -26.0)):
     L.stand(w, 1, x, z + 20, face=(0, -34))

@@ -551,8 +551,8 @@
 	"lamps": [
 		{"id": "road", "name": "The Fort Road", "at": [-4, -32], "wake": [-2, -31.5]},
 		{"id": "court", "name": "The First Court", "at": [-13, -4], "wake": [-11, -3.5]},
-		{"id": "pool", "name": "The Pool", "at": [-8, 45.5], "wake": [-6, 46.0]},
-		{"id": "gatehouse", "name": "The Gate House", "at": [-13, 105], "wake": [-11, 105.5]}
+		{"id": "pool", "name": "The Pool", "at": [-8, 49.5], "wake": [-6, 50.0]},
+		{"id": "gatehouse", "name": "The Gate House", "at": [-15, 109.6], "wake": [-13, 110.1]}
 	],
 	"buildings": [
 		["carved_wall", -10.25, 14, 0, 1, {"long": 15.1, "high": 9.2, "stone": "granite"}],
