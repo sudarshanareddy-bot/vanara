@@ -171,6 +171,26 @@
 			]
 		},
 		{
+			"type": "fight",
+			"id": "pickets",
+			"title": "The Pickets",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Lanka's pickets hold the edge of the field. Break through",
+			"area": [0, -22, 12],
+			"entry": [0, -32],
+			"after": "before",
+			"main": true,
+			"done": {"title": "The field lies open", "lore": ""},
+			"late": true,
+			"guards": [
+				{"kind": "shield", "at": [-2, -20]},
+				{"kind": "warrior", "at": [2, -21]},
+				{"kind": "scout", "at": [5, -18]},
+				{"kind": "archer", "at": [-4, -14]}
+			],
+			"clear": [[0, -40, 8.0]]
+		},
+		{
 			"type": "solve",
 			"id": "east",
 			"title": "The Eastern Bastion",
@@ -178,7 +198,7 @@
 			"goal": "The sun is in their eyes until a cloud comes. Run when they are blind",
 			"area": [43, 6, 24],
 			"entry": [38.7, -5],
-			"after": "before",
+			"after": "pickets",
 			"main": true,
 			"done": {"title": "Sun and Cloud", "lore": ""},
 			"clear": []
@@ -380,22 +400,47 @@
 			]
 		},
 		{
+			"type": "defend",
+			"id": "hold",
+			"title": "Hold the Standard",
+			"kicker": "CHAPTER FIVE",
+			"goal": "The gate is down and Lanka comes out. Hold Rama's standard until the host is over the field",
+			"area": [-4, 16, 14],
+			"entry": [-4, 4],
+			"after": "west",
+			"main": true,
+			"done": {"title": "The host stands on the field", "lore": ""},
+			"at": [-4, 14],
+			"what": "banner",
+			"name": "Rama's standard",
+			"hp": 300.0,
+			"every": 40.0,
+			"begin": "Plant Rama's standard",
+			"lost": "The standard is down. Raise it again when you are ready",
+			"waves": [
+				[["shield", -6, 28], ["warrior", -1, 28], ["scout", -3, 30]],
+				[["archer", -9, 29], ["archer", 2, 29], ["stalker", -4, 27], ["warrior", -2, 30]],
+				[["brute", -4, 28], ["captain", -7, 30], ["shield", -1, 30]]
+			],
+			"clear": [[0, 14, 9]]
+		},
+		{
 			"type": "line",
 			"id": "gate",
 			"title": "The Gate Opens",
 			"kicker": "CHAPTER FIVE",
-			"goal": "They are coming out. Drive them back to their gate",
+			"goal": "Drive them back to their gate",
 			"area": [0, 10, 16],
 			"entry": [0, -8],
-			"after": "west",
+			"after": "hold",
 			"main": true,
 			"done": {"title": "They run for the gate", "lore": "Rama said: whoever runs away, let him run. Nobody follows them."},
 			"from": [0, -4],
 			"to": [0, 30],
 			"wide": 14,
 			"kinds": ["warrior", "shield", "scout", "archer", "warrior", "captain", "brute", "sorcerer"],
-			"most": 5,
-			"need": 18,
+			"most": 4,
+			"need": 14,
 			"clear": [
 				[0, 14, 9],
 				[0.0, -4.0, 4.5],
@@ -1022,6 +1067,7 @@
 		{"kind": "kite", "at": [0, -40], "up": -1},
 		{"kind": "myna", "at": [0, 14], "up": -1}
 	],
+	"allies": [{"who": "chapala", "when": ["done:before"]}],
 	"camps": [
 		{"id": "c80", "at": [40, -8], "burnt": 0, "guards": [{"kind": "warrior", "at": [37, -8]}, {"kind": "scout", "at": [40, -6]}]},
 		{
@@ -1077,6 +1123,16 @@
 		{"mix": "clear", "way": [[-70, 40], [70, 40]], "wide": 10},
 		{"mix": "clear", "way": [[-70, 70], [70, 70]], "wide": 40}
 	],
+	"litter": [
+		["standard", -5, -21, 20],
+		["arrows", 3, -17, 0],
+		["fire", 6, -24, 0],
+		["chariot", -17, 14, 70],
+		["arrows", 9, 22, 0],
+		["standard", 24, 16, -30],
+		["fire", -22, 20, 0],
+		["arrows", -6, 30, 0]
+	],
 	"extras": [
 		{"do": "flag", "id": "b_east", "at": [43, 28], "opens": ["east"], "up": 10},
 		{"do": "flag", "id": "b_mid", "at": [13, 28], "opens": ["middle"], "up": 10},
@@ -1086,7 +1142,7 @@
 			"id": "light",
 			"at": [0, 0],
 			"bastions": [
-				{"id": "b_east", "at": [43, 28], "after": ["done:before"], "light": "clouds", "sun": 205, "men": ["archer", "warrior", "scout"]},
+				{"id": "b_east", "at": [43, 28], "after": ["done:pickets"], "light": "clouds", "sun": 205, "men": ["archer", "warrior", "scout"]},
 				{"id": "b_mid", "at": [13, 28], "after": ["done:east"], "light": "gate", "sun": 180, "men": ["archer", "warrior", "captain"]},
 				{
 					"id": "b_west",
@@ -1153,9 +1209,10 @@
 	"views": [
 		{
 			"look": "behind",
-			"at": [0, -46],
-			"half": [14, 13],
-			"yaw": 0,
+			"at": [0, -52],
+			"half": [30, 19],
+			"lies": 0,
+			"yaw": -45,
 			"tilt": 12,
 			"high": 2.6,
 			"shows": 20,
@@ -1165,16 +1222,16 @@
 		},
 		{
 			"look": "behind",
-			"at": [0, 4],
-			"half": [72, 34],
-			"yaw": 0,
-			"tilt": 8,
-			"high": 3.0,
-			"shows": 21,
+			"at": [0, 12],
+			"half": [74, 45],
+			"lies": 0,
+			"yaw": -45,
+			"tilt": 30,
+			"high": 1.2,
+			"shows": 24,
 			"line": false,
 			"cut": false,
-			"follow": true,
-			"when": ["done:before", "!done:west"]
+			"follow": true
 		}
 	],
 	"ending": {

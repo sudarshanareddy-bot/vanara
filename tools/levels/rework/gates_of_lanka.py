@@ -1,12 +1,16 @@
 """Chapter 9, The Gates of Lanka: light against the archers, the battle at the great gate, Indrajit's chariot, and one long night.
 Plan: rework/plans-ch9.md, words: script/new/chapter-9.md. Scenes: tools/stage/ch9.py (run it first).
-Map: ridge z -66, camp z -40, field -30..36 with three bastions at z 28, moat 40..54, wall z 57. The night ring lies at RING."""
+Map: ridge z -66, camp z -40, field -30..36 with three bastions at z 28, moat 40..54, wall z 57. The night ring lies at RING.
+The battle builds up: pickets before the field, three bastions, the cloth held at the bank, the line driven back to the gate, the chariot.
+Picture: the whole level looks one way, YAW (north-west in the land), so the great wall runs from the left of the picture to its top and
+shows its face (Reddy, 31 Dec: walls from west to north, open to the south-east, nothing tall between him and the camera)."""
 import math
 from lib import *
 from kit import *  # noqa
 
 SC = os.path.join(HERE, "../../../slice/stories/scenes")
 RING = (0, -12)
+YAW = -45
 L = Level("rw_gates_of_lanka", 67, 5, "The Gates of Lanka", [(0, -66, 8), (0, -40, 6), (0, -12, 12), (0, 14, 8), (0, 28, 6)], realm="lanka", sky=("morning", "clear"), wide=5.0,
           source="Valmiki's Ramayana, Yuddha Kanda 37 and 42 to 49. Laghu's cloths, the healer and Angada's watch are ours", intro="Four gates, and an army in front of each. The south gate is Angada's.", goal="Break open the south gate")
 L.d["land"] = {"middle": [0, 6], "half": [74, 92]}
@@ -50,12 +54,18 @@ L.lamp("camp", "The Southern Camp", 1, 6, 4)
 for i, (x, z, look) in enumerate([(-8, -38, "runner"), (-10, -35, "elder"), (8, -44, "runner"), (10, -34, "runner"), (-6, -31, "runner"), (12, -38, "runner")]):
     L.d["folk"].append({"at": [x, z], "yaw": 10 * i - 20, "look": look, "clip": "Idle", "when": ["done:before", "!done:nowhere"]})
 
+L.d["allies"] = [{"who": "chapala", "when": ["done:before"]}]
+# the pickets: the first fight, small, in the open, to learn the ground with Chapala beside him
+L.step("fight", "pickets", "The Pickets", 1, "Lanka's pickets hold the edge of the field. Break through", after="before", area=[0, -22, 12], entry=[0, -32], late=True,
+       guards=[{"kind": "shield", "at": [-2, -20]}, {"kind": "warrior", "at": [2, -21]}, {"kind": "scout", "at": [5, -18]}, {"kind": "archer", "at": [-4, -14]}], done=("The field lies open", ""))
+L.d["litter"] = [["standard", -5, -21, 20], ["arrows", 3, -17, 0], ["fire", 6, -24, 0], ["chariot", -17, 14, 70], ["arrows", 9, 22, 0], ["standard", 24, 16, -30], ["fire", -22, 20, 0], ["arrows", -6, 30, 0]]
+
 # ------------------------------------------------------------------ the three bastions
 FORTS = [("b_east", 43, "east", "The Eastern Bastion", "Sun and Cloud", "The sun is in their eyes until a cloud comes. Run when they are blind", "clouds", 205),
          ("b_mid", 13, "middle", "The Middle Bastion", "The Glare of the Gate", "The golden gate throws the light down on the field. Turn it back at them", "gate", 180),
          ("b_west", -38, "west", "The Western Bastion", "The Low Sun", "The sun stands low behind you. Hand its light on from shield to shield", "low", 165)]
 forts = []
-before = "before"
+before = "pickets"
 for id, x, step, title, done_, goal, light, sun in FORTS:
     flag(L, id, [step], at=(x, 28), up=10)
     L.step("solve", step, title, 0, goal, area=[x, 6, 24], entry=[x * 0.9, -5], clear=[], after=before, done=(done_, ""))
@@ -77,7 +87,13 @@ B.append(["stair", 61, 20, 0, 1.0, {"stone": "lanka", "wide": 2, "high": 0.6}])
 staged_step("ch9_healer", "healer", "Somebody Is Scolding", (57, 20), "Somebody is scolding under the ruined house", r=3.5, main=False, after="east")
 
 # ------------------------------------------------------------------ the gate opens the wrong way
-L.step("line", "gate", "The Gate Opens", 3, "They are coming out. Drive them back to their gate", after="west", area=[0, 10, 16], entry=[0, -8], **{"from": [0, -4], "to": [0, 30]}, wide=14, kinds=["warrior", "shield", "scout", "archer", "warrior", "captain", "brute", "sorcerer"], most=5, need=18,
+# the standard at the bank: they come out in three companies, each a different question; never more than four at once
+HOLD = [-4, 14]
+L.step("defend", "hold", "Hold the Standard", 3, "The gate is down and Lanka comes out. Hold Rama's standard until the host is over the field", after="west", area=[-4, 16, 14], entry=[-4, 4], at=HOLD, what="banner", name="Rama's standard",
+       hp=300.0, every=40.0, begin="Plant Rama's standard", lost="The standard is down. Raise it again when you are ready",
+       waves=[[["shield", -6, 28], ["warrior", -1, 28], ["scout", -3, 30]], [["archer", -9, 29], ["archer", 2, 29], ["stalker", -4, 27], ["warrior", -2, 30]], [["brute", -4, 28], ["captain", -7, 30], ["shield", -1, 30]]],  # well away from the moat: an archer who backs off must not end in it
+       done=("The host stands on the field", ""))
+L.step("line", "gate", "The Gate Opens", 3, "Drive them back to their gate", after="hold", area=[0, 10, 16], entry=[0, -8], **{"from": [0, -4], "to": [0, 30]}, wide=14, kinds=["warrior", "shield", "scout", "archer", "warrior", "captain", "brute", "sorcerer"], most=4, need=14,
        done=("They run for the gate", "Rama said: whoever runs away, let him run. Nobody follows them."))
 L.d["gifts_left"] = L.d.get("gifts_left", [])
 L.lamp("bank", "Before the Great Gate", 3, 11, -8)
@@ -110,8 +126,8 @@ L.d["lamps"][-1]["at"] = [11, 4]
 L.d["sky"]["changes"] += [{"after": "east", "time": "day"}, {"after": "middle", "time": "evening"}, {"after": "gate", "time": "dusk"}, {"after": "chariot", "time": "night"},
                           {"at": "flying", "time": "first_light"}, {"at": "watch3", "time": "night"}, {"after": "watch", "time": "sunrise"}]
 L.d["limits"] = [{"at": [0, 46.5], "half": [74, 6.5], "off": ["climb", "double"], "why": "The walls of the moat are polished smooth", "yaw": 0}]
-L.d["views"] = [{"look": "behind", "at": [0, -46], "half": [14, 13], "yaw": 0, "tilt": 12, "high": 2.6, "shows": 20, "line": False, "cut": False, "follow": True}]
-L.d["views"].append({"look": "behind", "at": [0, 4], "half": [72, 34], "yaw": 0, "tilt": 8, "high": 3.0, "shows": 21, "line": False, "cut": False, "follow": True, "when": ["done:before", "!done:west"]})
+L.d["views"] = [{"look": "behind", "at": [0, -52], "half": [30, 19], "lies": 0, "yaw": YAW, "tilt": 12, "high": 2.6, "shows": 20, "line": False, "cut": False, "follow": True},  # the ridge: low, the horizon and all of Lanka
+                {"look": "behind", "at": [0, 12], "half": [74, 45], "lies": 0, "yaw": YAW, "tilt": 30, "high": 1.2, "shows": 24, "line": False, "cut": False, "follow": True}]  # the field and the night: higher, for the fights
 L.card("fourgates", "The Serpent Arrows", "Valmiki's Ramayana", "Yuddha Kanda 44 to 49", "Angada destroys Indrajit's chariot, and Indrajit makes himself invisible and binds Rama and Lakshmana with arrows that are serpents. Sita is flown over the field in the chariot Pushpaka. Trijata sees that the brothers are alive: the chariot would not carry a widow, and she has never told a lie.\n\nLaghu's cloths, the healer in the cellar and Angada's watch are our own.", "angada", [0.5, 0.5, 0.6], when=["done:wakes"])
 L.ending("Nobody Goes Home", "The circle only moves closer together. And high above the clouds, something with great wings has turned towards Lanka.", quiet=True)
 book = os.path.join(kit.ROOT, "stories", "cards.json") if os.path.isdir(os.path.join(kit.ROOT, "stories")) else os.path.join(HERE, "../../../slice/stories/cards.json")
