@@ -9,6 +9,7 @@ var t: Node
 var lv: SliceLevel
 var h: SliceHero
 var _carried := 0
+var _far := {}
 var _shots := false
 var _film := PackedStringArray()
 var _every := 30
@@ -68,6 +69,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		if not m.done:
 			print("  he stands at %s, entered: %s, left: %s" % [h.position.snappedf(0.1), m.entered, m.foes().filter(func(q): return is_instance_valid(q) and not q.dead).map(func(q): return [q.kind, q.position.snappedf(0.1)]) if m.has_method("foes") else ""])
 			print("    he is at %s, step at %s, talk %s, hero input %s, mover %s" % [h.position, m.d.area, lv.story.talk.get("id", "-"), h.input_enabled, h.mover.state])
+			_skip("%s: could not be done, passed over" % m.id)
 			m.entered = true
 			m._finish()
 		await t._frames(20)
@@ -126,11 +128,20 @@ func _his_part() -> void:
 	var w: Variant = s.d.shots[s._i].get("waits")
 	if w is Dictionary:
 		var b := "s_interact" if w.has("hold") else "s_up"
+		var now := s._i
 		_key(b, true)
-		await t._frames(20)
+		for i in 60: # kept down as long as this picture lasts: let go in between, a held button never fills
+			await t._frames(20)
+			if not is_instance_valid(s) or s._i != now:
+				break
 		_key(b, false)
 	else:
 		await _press("s_interact")
+
+
+## What this robot did not do with its hands, so that nobody takes it for proven: grep "SKIP" in the log.
+func _skip(what: String) -> void:
+	print("    SKIP ", what)
 
 
 func _next() -> SliceTask:
@@ -287,7 +298,7 @@ func _go(p: Vector3, near := 1.2) -> void:
 			still += 1
 		if still > 60:
 			_carried += 1
-			print("    set down at %s (was at %s, %s)" % [p, h.position, h.mover.state])
+			_skip("set down at %s (was at %s, %s)" % [p, h.position, h.mover.state])
 			await _put(p)
 			break
 	_stop()
@@ -338,6 +349,9 @@ func _fair(some: Array) -> bool:
 func _slay_all(some: Array) -> void:
 	for f in some:
 		if is_instance_valid(f) and not f.dead:
+			if absf(f.position.y - h.position.y) > 4.0 and not _far.has(f):
+				_far[f] = true
+				_skip("a %s killed from %.0f m away, %.1f m higher or lower: can he get there?" % [f.kind, _flat(f.position, h.position), f.position.y - h.position.y])
 			f.take_hit(99999.0, h.position)
 			if not f.dead: # a shield turns it: then from behind
 				f.take_hit(99999.0, f.position * 2.0 - h.position)
@@ -414,6 +428,7 @@ func _do(m: SliceTask) -> void:
 					if y > best:
 						best = y
 						h.position = Vector3(p.x, y, p.z)
+				_skip("%s: set on top, at height %.1f" % [m.id, h.position.y])
 				h.mover.place(h.position)
 				h.mover.pos = h.position
 			await t._frames(20)
@@ -429,6 +444,7 @@ func _do(m: SliceTask) -> void:
 				if m.id in x.d.opens and not x.on and await _plays(x):
 					continue
 				if m.id in x.d.opens and not x.on:
+					_skip("%s: %s (%s) counts as solved, nobody pressed anything" % [m.id, x.id, x.d.do])
 					x.recall({"on": true})
 					x.on = true
 			await t._frames(30)
@@ -727,6 +743,7 @@ func _marks(m: SliceTask, limit: float) -> void:
 			if up > 1.0:
 				var y: float = lv.world.floor_at(n.position + Vector3(0, 3, 0), 0.0, false).y
 				t._check(absf(y - n.position.y) < 2.0, "%s: something stands under the mark at %s (%.1f, floor %.1f)" % [m.id, n.position, n.position.y, y])
+				_skip("%s: set on top of mark %d, %.1f m up" % [m.id, i, up])
 				h.position = Vector3(n.position.x, y, n.position.z)
 				h.mover.place(h.position)
 				h.mover.pos = h.position

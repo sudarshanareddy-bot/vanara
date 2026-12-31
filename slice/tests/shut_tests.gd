@@ -60,6 +60,8 @@ static func run(t, level: SliceLevel) -> void:
 			t._check(me._there(open, g.d.keeps), "%s: the way is free once it is open" % g.id)
 	for m in level.plan.d.tasks:
 		var at: Array = m.get("area", m.get("at", []))
+		if at.size() > 2 and float(at[2]) > 40.0: # it begins wherever he is: then the place it stands for
+			at = m.entry if m.get("entry") else at
 		if at.size() >= 2 and not m.get("over", false):
 			t._check(me._there(open, at), "%s can be reached" % m.id)
 
