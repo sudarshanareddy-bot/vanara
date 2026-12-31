@@ -240,7 +240,7 @@ static func dress_one(n: MeshInstance3D) -> void:
 	var mats: Array[Material] = []
 	for s in n.mesh.get_surface_count():
 		mats.append(n.get_active_material(s))
-	if mats.any(func(m): return _skip(m)):
+	if mats.any(func(m): return _skip(m)) or _skip(n.material_override): # the second: a streak has no surface yet when it comes
 		return
 	var ground: bool = n.mesh.get_surface_count() == 1 and n.get_parent() is SliceLevel and mats[0] is ShaderMaterial and mats[0].shader.resource_path == ""
 	if ground: # stays curved: only its grain goes

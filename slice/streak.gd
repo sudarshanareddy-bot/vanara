@@ -40,6 +40,18 @@ static func along(weapon: Node3D) -> SliceStreak:
 	return behind(weapon, far * 0.45, far)
 
 
+## A speck put together like a crescent, for the loading page (warm.gd).
+static func speck() -> ImmediateMesh:
+	var im := ImmediateMesh.new()
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.UP]:
+		im.surface_set_color(Color.WHITE)
+		im.surface_set_uv(Vector2(p.x, p.y))
+		im.surface_add_vertex(p)
+	im.surface_end()
+	return im
+
+
 func _init() -> void:
 	mesh = _im
 	top_level = true

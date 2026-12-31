@@ -19,6 +19,15 @@ run together), two companions, a blow, burst, crack or stain five times a second
 part of the level took more than 15 ms, and every look the card has to prepare during play (only with a real picture).
 `part=speed level=<id>` finds places where one step of a body is dear.
 
+## Looks prepared in mid-play (stops of 0.1 to 3 s)
+The word `looks` after any robot (`part=walk`, `twin`, `hill` ... with `level=<id>`, no picture needed) lists each kind of
+paint and shape that is drawn for the first time after loading: `FRESH LOOK`. None may be listed. The cure is a line in
+`slice/warm.gd`, or, for something that stands in the level hidden, nothing: `_hidden()` prepares it if it has a mesh and a paint.
+A thing in somebody's hand is painted differently from the same thing on the ground.
+Proven 30 Dec: the torch runner's torch on the hill (2.5 s on Reddy's PC), the water of the altar (1.2 s).
+
+`parts cheaper [pictures]` after the heavy test tries cheaper ways to draw the same picture.
+
 ## Notes from play
 The game writes `slow_moments.txt` beside the .exe: when, where, which part, how long the card took.
 Card time that jumps tenfold at the same place with the same draw calls is another program on the card.

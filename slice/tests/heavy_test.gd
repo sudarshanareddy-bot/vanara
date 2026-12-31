@@ -191,9 +191,9 @@ func _parts(when: String) -> void:
 	var sun: DirectionalLight3D = lv.get_node("Sun")
 	var vp := get_viewport()
 	var rid := vp.get_viewport_rid()
-	var plants := lv.get_children().filter(func(m): return m.has_meta("shades"))
-	var trees := lv.get_children().filter(func(m): return m is MultiMeshInstance3D and not m.has_meta("shades"))
-	var bodies: Array = lv.demons + lv.allies.bodies()
+	var plants := lv.get_children().filter(func(m): return int(m.get_meta("shades", 0)) > 1)
+	var trees := lv.get_children().filter(func(m): return int(m.get_meta("shades", 0)) == 1)
+	var bodies: Array = (lv.demons + lv.allies.bodies()).filter(func(m): return is_instance_valid(m))
 	var msaa := vp.msaa_3d
 	var far := sun.directional_shadow_max_distance
 	var tries := {
@@ -214,15 +214,21 @@ func _parts(when: String) -> void:
 		"drawn at 0.67": [func(): _size(vp, 0.67), func(): _size(vp, 1.0)],
 		"as it is, again": [func(): pass, func(): pass],
 	}
+	if "cheaper" in OS.get_cmdline_user_args():
+		tries = _cheaper(trees)
 	for k in tries:
 		tries[k][0].call()
 		for i in 12:
 			await get_tree().process_frame
 		var card := 0.0
+		var cpu := 0.0
 		for i in 40:
 			await get_tree().process_frame
 			card += RenderingServer.viewport_get_measured_render_time_gpu(rid)
-		print("  PART %s, %-22s card %5.2f ms" % [when, k, card / 40.0])
+			cpu += RenderingServer.viewport_get_measured_render_time_cpu(rid)
+		print("  PART %s, %-28s card %5.2f ms, processor for drawing %4.2f ms, %.1f M triangles" % [when, k, card / 40.0, cpu / 40.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6])
+		if o.out != "" and "pictures" in OS.get_cmdline_user_args():
+			get_viewport().get_texture().get_image().save_png("%s/part %s, %s.png" % [o.out, when, k])
 		tries[k][1].call()
 	get_tree().paused = false
 
@@ -230,3 +236,49 @@ func _parts(when: String) -> void:
 func _size(vp: Viewport, k: float) -> void:
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if k > 0.99 else Viewport.SCALING_3D_MODE_FSR
 	vp.scaling_3d_scale = k
+
+
+## With the word "cheaper": the same picture made with less work, one change after another, all of them
+## at four fifths of the size (as the game itself chooses on a slow card).
+func _cheaper(trees: Array) -> Dictionary:
+	var vp := get_viewport()
+	var sun: DirectionalLight3D = lv.get_node("Sun")
+	var ao := func(q: int, half: bool) -> void: RenderingServer.environment_set_ssao_quality(q, half, 0.5, 2, 50.0, 300.0)
+	var crowns := func(on: int) -> void: trees.map(func(m): m.cast_shadow = on)
+	var fires := func(n: int) -> void:
+		var had := 0
+		for l in get_tree().get_nodes_in_group("firelight"):
+			if l.shadow_enabled or l.has_meta("off"):
+				had += 1
+				l.set_meta("off", true)
+				l.shadow_enabled = had <= n
+	var back := func() -> void:
+		lv.apply_quality(SliceLevel.quality)
+		_size(vp, 0.8)
+		ao.call(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true)
+		crowns.call(1)
+		fires.call(9)
+	var soft := func() -> void: RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+	var split := func(k: float) -> void:
+		sun.directional_shadow_max_distance = k
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	back.call()
+	return {
+		"0.8": [func(): pass, back],
+		"0.8, edges 2x": [func(): vp.msaa_3d = Viewport.MSAA_2X, back],
+		"0.8, sun softness low": [soft, back],
+		"0.8, sun sheet 2048": [func(): RenderingServer.directional_shadow_atlas_set_size(2048, true), back],
+		"0.8, sun 45 m in 2": [func(): split.call(45.0), back],
+		"0.8, sun 36 m in 2": [func(): split.call(36.0), back],
+		"0.8, crowns no shadow": [func(): crowns.call(0), back],
+		"0.8, no contact shade": [func(): lv.env.ssao_enabled = false, back],
+		"0.8, contact shade lowest": [func(): ao.call(RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, true), back],
+		"0.8, no sun shadows": [func(): sun.shadow_enabled = false, func(): sun.shadow_enabled = true; back.call()],
+		"0.8, fires 2 shadows": [func(): fires.call(2), back],
+		"0.8, fires 1 shadow": [func(): fires.call(1), back],
+		"0.8, fires no shadow": [func(): fires.call(0), back],
+		"0.8, several": [func(): vp.msaa_3d = Viewport.MSAA_2X; soft.call(); split.call(45.0); ao.call(RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, true); fires.call(2), back],
+		"0.7, several": [func(): _size(vp, 0.7); vp.msaa_3d = Viewport.MSAA_2X; soft.call(); split.call(45.0); ao.call(RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, true); fires.call(2), back],
+		"0.7, several, no contact": [func(): _size(vp, 0.7); vp.msaa_3d = Viewport.MSAA_2X; soft.call(); split.call(45.0); lv.env.ssao_enabled = false; fires.call(2), back],
+		"0.8 again": [func(): pass, func(): back.call(); _size(vp, 1.0)],
+	}

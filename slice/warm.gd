@@ -38,6 +38,7 @@ func _make() -> void:
 	_effects()
 	_gods()
 	_things()
+	_hidden()
 	lv.audio.fetch()
 	if not lv.plan.boss.is_empty():
 		lv.arena.warm(self)
@@ -98,6 +99,34 @@ static func hold(top: Node) -> void:
 		for p in paints:
 			if p:
 				_held[p] = true
+
+
+## What stands in the level already but shows itself only later (water that begins to run, signs,
+## marks, lids): one of each kind of look, as a speck.
+func _hidden() -> void:
+	var had := {}
+	for n: MeshInstance3D in lv.find_children("*", "MeshInstance3D", true, false):
+		if n.is_visible_in_tree() or n.mesh == null or n.mesh.get_surface_count() == 0 or n.skin or is_ancestor_of(n):
+			continue
+		var m := n.mesh
+		var paint: Material = n.material_override if n.material_override else n.get_active_material(0)
+		var key := [paint.shader if paint is ShaderMaterial else paint, m.surface_get_format(0) if m is ArrayMesh else 0, n.cast_shadow]
+		if had.has(key):
+			continue
+		had[key] = true
+		var o := MeshInstance3D.new()
+		o.mesh = m
+		o.material_override = n.material_override
+		for i in n.get_surface_override_material_count():
+			o.set_surface_override_material(i, n.get_surface_override_material(i))
+		o.material_overlay = n.material_overlay
+		o.cast_shadow = n.cast_shadow
+		if n.has_meta("dressed"):
+			o.set_meta("dressed", true)
+		var big := m.get_aabb()
+		o.scale = Vector3.ONE / maxf(big.size.length(), 0.1)
+		add_child(o)
+		o.position = -big.get_center() * o.scale.x
 
 
 func _show(mesh: Mesh, mat: Material) -> void:
@@ -194,8 +223,8 @@ func _effects() -> void:
 	var quad := QuadMesh.new()
 	_show(quad, SliceFx.ring_mat(Color.BLACK))
 	_show(quad, SliceCanopy.shape())
-	_show(quad, SliceStreak.paint())
-	_show(quad, SliceGoldArc.paint())
+	_show(SliceStreak.speck(), SliceStreak.paint())
+	_show(SliceStreak.speck(), SliceGoldArc.paint())
 	_show(SliceBlaze.shape(), SliceBlaze.paint())
 	_show(SliceStealthView.shape(), SliceStealthView.fan_mat())
 	_show(quad, SliceNameShield.dome_mat())
@@ -203,6 +232,14 @@ func _effects() -> void:
 		var m := SliceMark.new()
 		add_child(m)
 		m.lay(lv, shape, lv.hero.position, 0.0, {"far": 1.0})
+	var count := Label3D.new() # a blow's number
+	count.text = "1"
+	count.font = load("res://slice/assets/fonts/Eczar.ttf")
+	count.font_size = 52
+	count.outline_size = 12
+	count.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	count.no_depth_test = true
+	add_child(count)
 	for d in [SliceFx.stain(self, at, 0.01), SliceFx.stain(self, at, 0.01, true)]:
 		d.modulate.a = 0.0
 
@@ -234,6 +271,14 @@ func _gods() -> void:
 
 func _new_gods() -> void:
 	var quad := QuadMesh.new()
+	var lines := SliceMaceLines.of(lv.hero)
+	if lines:
+		_show(lines.mesh, lines.material_override)
+	if JSON.stringify(lv.plan.d).contains("ashvins"):
+		add_child(SliceTwinStar.new())
+		var mace := PolyArms.make("mace")
+		mace.material_overlay = (lv.gifts as SliceGifts)._gilt()
+		add_child(mace)
 	for k in ["sun", "ray", "pool"]:
 		_show(quad, SliceGlory.mat(k, Color(0, 0, 0, 0)))
 	var aim := (lv.gifts as SlicePowers).aim
