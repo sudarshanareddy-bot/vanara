@@ -9,20 +9,25 @@ extends Node3D
 ##   eye  how far the eyes are open     slant  how steeply brows and eyes rise
 ##   jaw  width of the jaw              long   length of the chin
 ##   nose length of the nose            brow   how far the brows stand out
+## In the order in which Angada was given the gifts that break them.
 const KINDS := [
-	["smoke", "6d7b84", "39434a", {"eye": 0.75, "slant": 0.02, "jaw": 0.78, "long": 1.12, "nose": 0.8, "brow": 0.6}],
-	["liar", "b8742c", "2f6d63", {"eye": 0.55, "slant": 0.2, "jaw": 0.84, "long": 1.05, "nose": 1.15, "brow": 0.8}],
-	["wood", "5d4630", "7d8a4a", {"eye": 0.8, "slant": 0.08, "jaw": 0.9, "long": 1.15, "nose": 0.95, "brow": 1.2}],
-	["bull", "7a2f1c", "d8c9a4", {"eye": 0.7, "slant": 0.12, "jaw": 0.98, "long": 1.1, "nose": 1.3, "brow": 1.35}],
-	["fire", "b8260f", "f08a1c", {"eye": 0.9, "slant": 0.24, "jaw": 0.88, "long": 1.0, "nose": 1.0, "brow": 1.2}],
-	["earth", "8a7a66", "4b4138", {"eye": 0.6, "slant": 0.04, "jaw": 1.22, "long": 0.92, "nose": 0.85, "brow": 1.7}],
-	["mountain", "3f5c78", "dfe6ea", {"eye": 0.65, "slant": 0.1, "jaw": 1.1, "long": 1.0, "nose": 1.1, "brow": 1.4}],
-	["serpent", "2f7a45", "c9b13e", {"eye": 0.7, "slant": 0.26, "jaw": 0.72, "long": 0.95, "nose": 0.6, "brow": 0.9}],
-	["iron", "25262b", "7d2018", {"eye": 0.5, "slant": 0.18, "jaw": 1.02, "long": 1.05, "nose": 0.9, "brow": 1.5}],
-	["father", "c98f3a", "e8c46a", {"eye": 0.12, "slant": -0.02, "jaw": 0.96, "long": 1.0, "nose": 0.95, "brow": 0.7}],
+	["earth", "5a4c3e", "2e2620", {"eye": 0.6, "slant": 0.04, "jaw": 1.22, "long": 0.92, "nose": 0.85, "brow": 1.7}],
+	["iron", "1d1e23", "5e1610", {"eye": 0.5, "slant": 0.18, "jaw": 1.02, "long": 1.05, "nose": 0.9, "brow": 1.5}],
+	["smoke", "414d55", "1f272c", {"eye": 0.75, "slant": 0.02, "jaw": 0.78, "long": 1.12, "nose": 0.8, "brow": 0.6}],
+	["fire", "70160a", "c4560e", {"eye": 0.9, "slant": 0.24, "jaw": 0.88, "long": 1.0, "nose": 1.0, "brow": 1.2}],
+	["liar", "70441a", "1c4c46", {"eye": 0.55, "slant": 0.2, "jaw": 0.84, "long": 1.05, "nose": 1.15, "brow": 0.8}],
+	["wood", "3c2c1e", "4b552c", {"eye": 0.8, "slant": 0.08, "jaw": 0.9, "long": 1.15, "nose": 0.95, "brow": 1.2}],
+	["mountain", "293f55", "9ba8b0", {"eye": 0.65, "slant": 0.1, "jaw": 1.1, "long": 1.0, "nose": 1.1, "brow": 1.4}],
+	["serpent", "1b4a2b", "8c7626", {"eye": 0.7, "slant": 0.26, "jaw": 0.72, "long": 0.95, "nose": 0.6, "brow": 0.9}],
+	["bull", "531c10", "a8956c", {"eye": 0.7, "slant": 0.12, "jaw": 0.98, "long": 1.1, "nose": 1.3, "brow": 1.35}],
+	["father", "a8742a", "c29c48", {"eye": 0.12, "slant": -0.02, "jaw": 0.96, "long": 1.0, "nose": 0.95, "brow": 0.7}],
 ]
-const GOLD := Color(0.72, 0.44, 0.10)
-const FAN := 0.135
+const GOLD := Color(0.42, 0.26, 0.08)
+## What burns in their eyes, so that each is known from afar.
+const EYES := {"earth": "ffb040", "iron": "ff2a10", "smoke": "7fc4ff", "fire": "ffd040", "liar": "40ffd0", "wood": "b8e040", "mountain": "d8f0ff", "serpent": "c8ff30", "bull": "ff6a18"}
+const METAL := {"iron": 0.85, "liar": 0.55, "father": 0.8} ## the others are wood and stone, with gold on what stands out
+const BONE := Color(0.50, 0.43, 0.30)
+const FAN := 0.118
 const WORN := 0.168
 
 static var _made := {}
@@ -30,6 +35,7 @@ var _looks: Array[ShaderMaterial] = []
 var _faces: Array[MeshInstance3D] = []
 var _homes: Array[Transform3D] = []
 var _on := -1
+var alone := false ## only the one he wears, no fan and no ring behind it (the tenth)
 
 
 func _init() -> void:
@@ -39,8 +45,8 @@ func _init() -> void:
 	var gold := StandardMaterial3D.new()
 	gold.vertex_color_use_as_albedo = true
 	gold.vertex_color_is_srgb = true
-	gold.metallic = 0.25
-	gold.roughness = 0.5
+	gold.metallic = 0.7
+	gold.roughness = 0.6
 	ring.material_override = gold
 	ring.position = Vector3(0, 0.1, -0.13)
 	ring.name = "Ring"
@@ -49,8 +55,7 @@ func _init() -> void:
 	for i in KINDS.size():
 		var m := MeshInstance3D.new()
 		m.mesh = face(i)
-		var s := ShaderMaterial.new()
-		s.shader = load("res://slice/boss/mask.gdshader")
+		var s := look(i)
 		m.material_override = s
 		m.set_meta("dressed", true)
 		var a := (i - 4.5) * 0.39
@@ -62,6 +67,17 @@ func _init() -> void:
 		_homes.append(m.transform)
 
 
+## Old carved wood or metal, gilded where hands would touch it and black where the knife went in.
+static func look(i: int) -> ShaderMaterial:
+	var s := ShaderMaterial.new()
+	s.shader = load("res://slice/boss/mask.gdshader")
+	var id: String = KINDS[i][0]
+	s.set_shader_parameter("metal", METAL.get(id, 0.05))
+	s.set_shader_parameter("cut", 0.35 if id == "father" else 1.0)
+	s.set_shader_parameter("seed", float(i) * 1.7)
+	return s
+
+
 ## Which mask he fights with now; the ones before it are beaten. It leaves its
 ## place in the fan and comes round on to his face.
 func show_stage(n: int) -> void:
@@ -70,6 +86,8 @@ func show_stage(n: int) -> void:
 		_looks[i].set_shader_parameter("dead", 1.0 if i < n else 0.0)
 		if i != n:
 			_faces[i].transform = _homes[i]
+	for c: Node3D in get_children():
+		c.visible = not alone or n < _faces.size() and c == _faces[n]
 	if n == _on or n >= _faces.size():
 		return
 	var first := _on < 0
@@ -142,7 +160,7 @@ static func _ring() -> ArrayMesh:
 		var q: Array[Vector3] = []
 		for k in [i, i + 1]:
 			var d := Vector3(sin(TAU * k / N), cos(TAU * k / N), 0)
-			q.append_array([d * 0.40, d * 0.415 + Vector3(0, 0, 0.016), d * 0.43, d * 0.415 - Vector3(0, 0, 0.016)])
+			q.append_array([d * 0.410, d * 0.415 + Vector3(0, 0, 0.005), d * 0.420, d * 0.415 - Vector3(0, 0, 0.005)])
 		for s in 4:
 			var t := (s + 1) % 4
 			var mid := (q[s] + q[t] + q[s + 4] + q[t + 4]) * 0.25
@@ -201,7 +219,7 @@ static func _slab(st: SurfaceTool, line: Array, z: float, deep: float, col: Colo
 
 ## The face of mask i: two halves of flat planes, about two units high. In COLOR the
 ## paint; alpha 0 marks what glows when he wears it (the eyes).
-static func face(i := 8) -> ArrayMesh:
+static func face(i := 1) -> ArrayMesh:
 	if _made.has(i):
 		return _made[i]
 	var id: String = KINDS[i][0]
@@ -215,13 +233,13 @@ static func face(i := 8) -> ArrayMesh:
 		var open: float = how.eye
 		var p := {
 			"F0": Vector3(0, 0.80, 0.40), "F1": Vector3(0, 0.42, 0.50), "N0": Vector3(0, 0.20, 0.45), "N1": Vector3(0, -0.22, 0.52 + 0.27 * how.nose), "N2": Vector3(0, -0.33, 0.57),
-			"M0": Vector3(0, -0.49, 0.60), "M1": Vector3(0, -0.60, 0.53), "M2": Vector3(0, -0.72, 0.57), "C0": Vector3(0, -0.86, 0.48), "C1": Vector3(0, -1.06, 0.53), "C2": Vector3(0, -1.28, 0.28),
+			"M0": Vector3(0, -0.49 if id == "father" else -0.44, 0.60), "M1": Vector3(0, -0.60, 0.53 if id == "father" else 0.24), "M2": Vector3(0, -0.72 if id == "father" else -0.80, 0.55), "C0": Vector3(0, -0.86, 0.48), "C1": Vector3(0, -1.06, 0.53), "C2": Vector3(0, -1.28, 0.28),
 			"A": Vector3(0.45, 0.78, 0.30), "B": Vector3(0.80, 0.62, 0.0),
 			"P": Vector3(0.13, 0.31, 0.50 + 0.08 * how.brow), "Q": Vector3(0.42, 0.47, 0.44 + 0.09 * how.brow), "R": Vector3(0.74, 0.40, 0.17 + 0.05 * how.brow),
 			"p": Vector3(0.14, 0.20, 0.46), "q": Vector3(0.41, 0.32, 0.37), "r": Vector3(0.70, 0.27, 0.17),
 			"e1": Vector3(0.17, 0.10, 0.40), "e3": Vector3(0.61, 0.15, 0.24), "et": Vector3(0.40, 0.11 + 0.15 * open, 0.385), "e4": Vector3(0.38, 0.11 - 0.08 * open, 0.395),
 			"K": Vector3(0.44, -0.10, 0.54), "L": Vector3(0.78, 0.0, 0.12), "W": Vector3(0.16, -0.26, 0.55),
-			"S": Vector3(0.31, -0.63, 0.42), "u": Vector3(0.14, -0.48, 0.58), "l": Vector3(0.15, -0.71, 0.54),
+			"S": Vector3(0.31, -0.63, 0.42), "u": Vector3(0.14, -0.48, 0.58), "l": Vector3(0.15, -0.71 if id == "father" else -0.79, 0.52),
 			"G": Vector3(0.70, -0.38, 0.06), "J": Vector3(0.58, -0.70, 0.16), "H": Vector3(0.29, -1.04, 0.38), "I": Vector3(0.24, -1.22, 0.18),
 		}
 		for k: String in p:
@@ -238,8 +256,9 @@ static func face(i := 8) -> ArrayMesh:
 		var own := other if id == "liar" and side < 0.0 else skin
 		var dark := own.darkened(0.42)
 		var brow := other if id in ["fire", "serpent", "wood"] else own.darkened(0.62)
-		var lip := own.darkened(0.3)
-		var glow := Color(1.0, 0.55, 0.12, 0.0) if not id in ["smoke", "iron"] else (Color(0.35, 0.62, 0.85, 0.0) if id == "smoke" else Color(1.0, 0.16, 0.05, 0.0))
+		var lip := own.darkened(0.3) if id == "father" else Color(0.03, 0.01, 0.01) # an open mouth, black inside
+		var glow := Color(EYES.get(id, "ffa040"))
+		glow.a = 0.0
 		if id == "father":
 			glow = dark
 		for t: Array in [
@@ -261,6 +280,22 @@ static func face(i := 8) -> ArrayMesh:
 		var up := Vector3(0, 0.15, 0.0)
 		for t: Array in [[b0, a0, b0 + up], [a0, a0 + up, b0 + up], [a0, c0, a0 + up], [c0, c0 + up, a0 + up]]:
 			_tri(st, t[0], t[1], t[2], GOLD, Vector3(0.3 * side, 0, 1))
+		# it is thick: a wall runs back from its edge
+		var edge: Array = [p.A, p.B, p.L, p.G, p.J, p.I, p.C2]
+		for k in edge.size() - 1:
+			var back := Vector3(0.94, 0.96, 0.0)
+			var a1: Vector3 = edge[k] * back + Vector3(0, 0, minf(edge[k].z, 0.1) - 0.34)
+			var b1: Vector3 = edge[k + 1] * back + Vector3(0, 0, minf(edge[k + 1].z, 0.1) - 0.34)
+			var away: Vector3 = (edge[k] + edge[k + 1]) * Vector3(1, 1, 0)
+			_tri(st, edge[k], edge[k + 1], a1, dark, away)
+			_tri(st, edge[k + 1], b1, a1, dark, away)
+		if id != "father": # heavy brows, deep folds beside the nose, teeth
+			var z := func(q: Vector3, more: float) -> Vector3: return q + Vector3(0, 0, more)
+			_horn(st, [z.call(p.P, -0.02) - Vector3(0.05 * side, 0.03, 0), z.call(p.Q, 0.03), z.call(p.R, 0.02), p.R + Vector3(0.10 * side, 0.16 + how.slant * 0.4, -0.02)], 0.085, brow, 0.25)
+			_horn(st, [p.W + Vector3(0.02 * side, 0.02, 0.02), Vector3(0.30 * side, -0.40, 0.56), p.S + Vector3(0.02 * side, 0.02, 0.05)], 0.05, own.darkened(0.2), 0.4)
+			_horn(st, [Vector3(0.05 * side, -0.45, 0.56), Vector3(0.055 * side, -0.55, 0.57)], 0.035, BONE, 0.3)
+			_horn(st, [p.u + Vector3(0.03 * side, 0.02, -0.03), p.u + Vector3(0.06 * side, -0.14, 0.05), p.u + Vector3(0.05 * side, -0.27, 0.03)], 0.055, BONE)
+			_horn(st, [p.l + Vector3(0.05 * side, -0.02, -0.02), p.l + Vector3(0.09 * side, 0.12, 0.06), p.l + Vector3(0.10 * side, 0.24, 0.05)], 0.05, BONE)
 		_crest(st, id, side, own, other, p)
 	st.generate_normals()
 	_made[i] = st.commit()
@@ -286,7 +321,7 @@ static func _crest(st: SurfaceTool, id: String, side: float, own: Color, other: 
 				_slab(st, [Vector2(q[0] * side, q[1] - 0.05), Vector2((q[0] + 0.1) * side, q[1] + 0.06), Vector2(q[0] * side, q[1] + 0.24), Vector2((q[0] - 0.1) * side, q[1] + 0.06)], 0.06, 0.05, other)
 		"bull": # wide horns, a ring through the nose
 			_horn(st, [v.call(0.55, 0.78, 0.1), v.call(1.0, 0.86, 0.1), v.call(1.32, 1.15, 0.15), v.call(1.34, 1.6, 0.25)], 0.19, other)
-			_horn(st, [v.call(0.0, -0.36, 0.8), v.call(0.13, -0.44, 0.84), v.call(0.13, -0.58, 0.84), v.call(0.0, -0.66, 0.82)], 0.035, GOLD, 1.0)
+			_horn(st, [v.call(0.0, -0.36, 0.8), v.call(0.13, -0.44, 0.84), v.call(0.13, -0.58, 0.84), v.call(0.0, -0.66, 0.82)], 0.035, GOLD.lightened(0.2), 1.0)
 			_slab(st, [Vector2(0.72 * side, 0.36), Vector2(1.16 * side, 0.3), Vector2(1.1 * side, 0.08), Vector2(0.76 * side, 0.12)], 0.02, 0.08, own.darkened(0.2))
 		"fire": # a crest of flames
 			for q in [[0.0, 0.24, 2.05], [0.3, 0.2, 1.7], [0.58, 0.18, 1.4]]:

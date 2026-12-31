@@ -981,6 +981,7 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 			what = lv._mission(take).answer()
 		for m in lv.missions: # what comes before it has been done, and its rakshasas are gone
 			m.done = take_ == "" or m.id != take_ # itself too, or the level plays it a second time over this one
+			m.entered = true # the earlier ones too: who waited between two scenes ("!entered:<the earlier scene>") is gone, or he stands there a second time
 			if m.id == take:
 				break
 		var later := false

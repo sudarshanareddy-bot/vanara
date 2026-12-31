@@ -997,7 +997,7 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 		if show_buttons and not SliceKeys.pad and level.playground == null and not level.trial: # there the numbers choose powers
 			SliceUi.draw_glyph(board, "s_weapon%d" % (i + 1), c + Vector2(-26, -30) * small, 18 if small == 1.0 else 15)
 		x -= 82.0 * small
-	if show_buttons:
+	if show_buttons and not h.laden:
 		SliceUi.draw_glyph(board, "s_wheel", Vector2(x + (14 if SliceKeys.pad else 4), at.y + 30), 17, 0.8)
 		var heavy: String = {"spear": "Throw", "sling": "Far shot", "bow": "Full draw", "tree": "Crush"}.get(h.weapon, "Heavy")
 		var y := at.y - 92.0

@@ -8,7 +8,7 @@ extends Node3D
 ##   at, turn     the middle [x, z] and which way its own +z points (degrees)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
 ##                 twin: true (Angada's double of gold), rides: id of a chariot, bow: true, size, who: whose body he has, if not that of his own id}
-##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "angada" is he himself
+##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "mountain" (a whole peak torn from the earth, 9 m at size 1); "angada" is he himself
 ##   shots        one after another: {secs, from, to, at, till, fov, says [who, words], do {id: ...}, fx [...], sky, slow, dark, cut}
 ##                places: [x, up, z] from the middle, or [id, x, up, z] in somebody's own directions
 ##                from, to: where the camera stands and moves; at, till: what it looks at
@@ -22,6 +22,10 @@ extends Node3D
 ##                [button, words, other button, words]: two to choose from; the first goes on, the second plays the shot's "stays" ({id: as in "do"}) and asks again
 ##   even         height of one even floor for all (a dam, a bridge), or "land": that of the land in the middle (under a roof); without it everybody stands on the land under him
 ##   back         [x, z], for the whole scene: where he stands when it is over (it was played somewhere else)
+##                 shut: his eyes are closed (until false)      falls: true, thing:empty_armour comes apart      in the cast, gilded: true: all gold, with the tenth face; mask: 0..9, one of the guard's faces, -1 all ten
+##                 lines: 9, every: secs   thing:nine_lines wakes      tip: degrees, how a thing lies that nobody holds
+##                 blend: secs into the clip (a cut: 0)      gaze: how fast his look may wander to new "eyes", radians a second (1.5 calm; else at once)
+##                 reach: secs his hands take to get to new "hands" places (else at once)      drops: secs, his bow slides out of his hand and falls ("drop": how far, 2 m)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
 ##   set          a room of its own for the whole scene, not the land: "kings_hall" or "kings_hall:night" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd), or "cellar" (slice/theatre/cellar.gd), or "ravanas_hall:<hour>" (slice/theatre/ravanas_hall.gd)
 ##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
@@ -58,6 +62,7 @@ var _mid := Vector3.ZERO
 var _turn := Basis()
 var _now := {} ## id -> what he is about in this shot
 var _hidden: Array = []
+var _reach := {} ## id + side -> where a hand is on its way ("reach")
 var _still: Array = [] ## rakshasas who wait until it is over
 var _made: Array[Node] = []
 var _veil: ColorRect
@@ -207,6 +212,9 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig = _armlet()
 	elif look == "peak":
 		fig = _peak()
+	elif look == "mountain":
+		fig = _mountain()
+		fig.scale = Vector3.ONE * float(c.get("size", 1.0))
 	else:
 		fig = SliceVanara.new()
 	if fig != lv.hero:
@@ -243,6 +251,11 @@ func _enter(id: String, c: Dictionary) -> void:
 			fig.set_meta("bow", bow_)
 			fig.armed = not c.get("unarmed", false)
 			bow_.visible = fig.armed
+		if c.get("gilded", false): # the last guard, in Vali's shape
+			SliceTen._gild(fig.meshes)
+			SliceTen.put_mask(fig.skel)
+		if c.has("mask"):
+			SliceTen.put_mask(fig.skel, int(c.mask))
 		if c.has("holds"):
 			var w_ := PolyArms.make(String(c.holds))
 			SliceRakshasa.hold(fig.skel, w_, "R", 1.0)
@@ -369,6 +382,81 @@ func _peak() -> Node3D:
 	l.light_energy = 3.0
 	l.omni_range = 16.0
 	l.position.y = 4.5
+	n.add_child(l)
+	return n
+
+
+## A whole mountain, torn out of the earth: green slopes, a grey crown of rock, brown
+## earth below, its trees and the glow of the healing herbs. 9 m high at size 1.
+func _mountain() -> Node3D:
+	var n := Node3D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var rows := [[-1.5, 0.4], [-0.8, 3.4], [0.0, 5.6], [1.2, 5.1], [3.0, 4.0], [5.0, 2.7], [6.8, 1.6], [8.2, 0.8], [9.0, 0.05]] # how high, how wide
+	var seg := 11
+	var pts := []
+	for r_ in rows:
+		var ring := []
+		for i in seg:
+			var a := TAU * (i + rng.randf_range(-0.25, 0.25)) / seg
+			var w: float = r_[1] * rng.randf_range(0.82, 1.15)
+			ring.append(Vector3(cos(a) * w, r_[0] + rng.randf_range(-0.3, 0.3), sin(a) * w))
+		pts.append(ring)
+	var kinds := [Color(0.34, 0.23, 0.14), Color(0.13, 0.33, 0.12), Color(0.22, 0.42, 0.15), Color(0.44, 0.43, 0.38), Color(0.6, 0.6, 0.58)] # earth, two greens, stone, the bare top
+	var tools := []
+	for k in kinds: # one surface a colour: the game's looks keep a plain colour, not one painted on the corners
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tools.append(st)
+	for j in rows.size() - 1:
+		for i in seg:
+			var a: Vector3 = pts[j][i]
+			var b: Vector3 = pts[j][(i + 1) % seg]
+			var c: Vector3 = pts[j + 1][i]
+			var e: Vector3 = pts[j + 1][(i + 1) % seg]
+			for tri in [[a, c, b], [b, c, e]]:
+				var h: float = (tri[0].y + tri[1].y + tri[2].y) / 3.0
+				var k := 0
+				if h > 6.9:
+					k = 4
+				elif h > 0.3:
+					k = 3 if rng.randf() < 0.12 else 1 + rng.randi() % 2
+				for v in tri:
+					tools[k].add_vertex(v)
+	var mesh := ArrayMesh.new()
+	for k in kinds.size():
+		tools[k].generate_normals()
+		tools[k].commit(mesh)
+		var mat: StandardMaterial3D = SliceArsenal._mat(kinds[k], 0.95, 0.0)
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+	var body := MeshInstance3D.new()
+	body.mesh = mesh
+	n.add_child(body)
+	var wide := func(h: float) -> float:
+		for j in rows.size() - 1:
+			if h <= rows[j + 1][0]:
+				return lerpf(rows[j][1], rows[j + 1][1], inverse_lerp(rows[j][0], rows[j + 1][0], h))
+		return 0.0
+	for i in 30: # its forest
+		var h := rng.randf_range(0.5, 6.4)
+		var a := TAU * i / 30.0 + rng.randf() * 0.4
+		var t := _little_tree(rng.randf_range(0.8, 1.5))
+		n.add_child(t)
+		t.position = Vector3(cos(a), 0, sin(a)) * wide.call(h) * 0.9 + Vector3.UP * (h - 0.15)
+		t.rotation.y = a
+	for i in 9: # the herbs, near the top
+		var h := rng.randf_range(5.6, 8.0)
+		var a := TAU * i / 9.0
+		var herb := SliceProps.make("herb", true)
+		n.add_child(herb)
+		herb.position = Vector3(cos(a), 0, sin(a)) * wide.call(h) + Vector3.UP * h
+		herb.scale = Vector3.ONE * rng.randf_range(1.8, 2.8)
+	var l := OmniLight3D.new()
+	l.light_color = Color(0.8, 1.0, 0.6)
+	l.light_energy = 2.0
+	l.omni_range = 9.0
+	l.position.y = 8.6
 	n.add_child(l)
 	return n
 
@@ -652,7 +740,7 @@ func _next() -> void:
 		if n.has("on"):
 			_now[id].on = n.on
 			_now[id].size = n.get("size", 1.0)
-		for k_ in ["in_hands", "in_arms", "worn", "fist", "came", "within"]:
+		for k_ in ["in_hands", "in_arms", "worn", "fist", "came", "within", "shut", "tip", "gaze", "reach"]:
 			if n.has(k_):
 				_now[id][k_] = n[k_]
 	for id in s.get("do", {}):
@@ -743,10 +831,25 @@ func answer(n: int) -> void:
 func _told(id: String, w: Dictionary) -> void:
 	if w.has("show"):
 		(figs[id] as Node3D).visible = w.show
+	if w.has("drops") and figs[id].has_meta("bow"): # his bow slides out of his hand and falls
+		var b: Node3D = figs[id].get_meta("bow")
+		var g := b.global_transform
+		b.get_parent().remove_child(b)
+		add_child(b)
+		b.global_transform = g
+		_made.append(b)
+		figs[id].remove_meta("bow")
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(b, "global_position:y", g.origin.y - float(w.get("drop", 2.0)), float(w.drops)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(b, "rotation:z", b.rotation.z + 1.2, float(w.drops)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	if w.has("armed"):
 		figs[id].armed = w.armed and d.cast[id].get("bow", false)
 		if figs[id].has_meta("bow"):
 			figs[id].get_meta("bow").visible = w.armed
+	if w.has("lines"): # thing:nine_lines wakes
+		SliceFieldThings.light(figs[id], int(w.lines), float(w.get("every", 0.6)))
+	if w.get("falls", false): # thing:empty_armour comes apart
+		SliceFieldThings.fall(figs[id])
 	if w.has("in_hands") or w.has("in_arms"):
 		_now[id].came = [figs[id].global_transform, 0.0]
 	if w.has("clip"):
@@ -1120,7 +1223,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 				feet.forget()
 		var l := SliceLimbs.on(f.skel)
 		if n.get("kneel", 0) > 0:
-			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * 1.4)
+			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * (1.4 if n.get("slowly") is bool else 1.0 / maxf(0.3, float(n.get("slowly", 0.7))))) # "slowly": true = 0.7 s, or the seconds it takes
 			_kneels(f, smoothstep(0.0, 1.0, n.down))
 		else:
 			l.sink = move_toward(l.sink, float(n.get("sink", 0.0)), dt * 0.8)
@@ -1146,10 +1249,15 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			var to := _where(n.hands[side])
 			if n.get("kneel", 0) > 0: # one who kneels folds his hands before his face at most, never over his head
 				to.y = minf(to.y, _bone(id, "DEF-head").y + 0.04 * f.global_basis.y.length())
+			if float(n.get("reach", 0.0)) > 0.0: # the hand travels there, it is not there at once
+				var key: String = id + side
+				var was: Vector3 = _reach.get(key, _bone(id, "DEF-hand." + side))
+				to = was.lerp(to, 1.0 - exp(-dt * 3.0 / float(n.reach)))
+				_reach[key] = to
 			l.aim("hand." + side, to, 1.0)
 		if SliceFace.of(f.skel):
 			SliceFace.of(f.skel).mood = float(n.get("mood", 0.0))
-			SliceFace.of(f.skel).shut = String(n.clip).ends_with("_Sleep")
+			SliceFace.of(f.skel).shut = n.get("shut", String(n.clip).ends_with("_Sleep"))
 		if f is SliceVanara: # she lies in his arms ("clip" of the one who is carried: Borne)
 			f.bears = figs.get(n.get("bears", ""))
 		if f is SliceVanara and f.eyes:
@@ -1157,6 +1265,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			f.eyes.at = (_where(e) if e is Array else _bone(e, "DEF-head") + Vector3.UP * 0.02 if figs[e] is SliceActor else (figs[e] as Node3D).global_position) if e != null else Vector3.INF
 			if e != null: # and what he shoots at
 				f.skel.set_meta("aim_at", f.eyes.at)
+			f.eyes.pace = float(n.get("gaze", 99.0))
 			f.eyes.speaks = d.shots[_i].has("says") and d.shots[_i].get("speaker", "") == id
 	elif n.get("draw", -1) is String: # an arrow on somebody's string
 		var who: SliceActor = figs[n.draw]
@@ -1180,6 +1289,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		var long: float = f.skel.get_bone_global_rest(f.skel.find_bone("DEF-hips")).origin.y * f.skel.global_basis.y.length()
 		# on his back, his head at the bearer's left elbow
 		f.global_transform = Transform3D((b_ * Basis(Vector3.UP, -PI / 2) * Basis(Vector3.RIGHT, -PI / 2)).scaled(f.scale), mid_ + b_ * Vector3(-long - 0.12 * up_, 0.10 * up_, -0.04 * up_))
+	if n.has("tip") and n.get("in_hands") == null: # a thing that lies there
+		f.rotation = Vector3(deg_to_rad(float(n.tip)), f.rotation.y, 0)
 	if n.get("worn") != null and n.has("worn"): # it moves with this bone, turned as he is: [id, bone, x, up, z, turn, tip]
 		var w_: Array = n.worn
 		var sk_: Skeleton3D = figs[w_[0]].skel
@@ -1233,7 +1344,7 @@ func _effect(f: Array) -> void:
 			lv.kick(0.12 * much)
 			lv.audio.play("hit%d" % randi_range(0, 2), -6.0)
 		"shaft": # light out of the sky: [secs, "shaft", place, width, colour]
-			var c: Color = f[4]
+			var c: Color = f[4] if f.size() > 4 and f[4] != null else Color(1.0, 0.86, 0.55)
 			var secs: float = d.shots[_i].secs - f[0]
 			SliceGodFx.daylight(self, at, much, c, secs)
 			_shine(at + Vector3(0, 3.2, 0), c, 4.0, 8.0, secs)

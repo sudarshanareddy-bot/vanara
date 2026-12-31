@@ -202,8 +202,8 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"disarm": return calm and lv.traps.near()
 		"set_trap": return not lv.bag.traps().is_empty()
 		"heal": return h.hp < h.max_hp * 0.5 and h.salves > 0
-		"light": return fight > 0
-		"heavy": return fight > 0 and learned.has("light")
+		"light": return fight > 0 and not (lv.boss is SliceTen and lv.boss._stage().get("father", false)) # there a blow is the wrong thing
+		"heavy": return fight > 0 and not lv.boss is SliceTen and learned.has("light")
 		"wave": return h.bhakti >= SliceHud.WAVE and _near(h, lv, 6.0, true) >= 2 and learned.has("heavy")
 		"shield": return lv.devotion.has("shield") and h.bhakti >= 30.0 and (not lv.bolts.is_empty() or fight > 2)
 		"ally": return fight > 1 and learned.has("light") and lv.allies.band.any(func(a): return a.ready_to_call())

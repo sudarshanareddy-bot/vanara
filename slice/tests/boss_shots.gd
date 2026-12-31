@@ -573,3 +573,75 @@ func _moves() -> void:
 			step = 100000
 			await _wait(0.5)
 	RenderingServer.frame_pre_draw.disconnect(eye)
+
+
+## The Ten-Faced Guard, face after face: what he does, the god's gift by its real button, and how he stands open.
+##   level=rw_last_2 scene=ten_faces only=1,2,10 every=12 size=480x270
+func _ten_faces() -> void:
+	_clear()
+	lv.arena.told["intro"] = true
+	h.max_hp = 99999.0
+	for f in _opt("only", "1,2,3,4,5,6,7,8,9,10").split(","):
+		var i := int(f) - 1
+		var was := step
+		step = 100000
+		if is_instance_valid(lv.boss):
+			lv.demons.erase(lv.boss)
+			lv.boss.free()
+		lv.boss = null
+		lv.stage = "roam"
+		lv.arena.reached = i
+		h.hp = 99999.0
+		h.mover.pos = lv.arena.centre + Vector3(0, 0, -6.0)
+		h.mover._go("ground")
+		lv._start_boss()
+		var v := lv.boss as SliceTen
+		v._next = ""
+		v.cd = 99.0
+		if "close" in OS.get_cmdline_user_args(): # from the side, near enough to judge bodies and arms
+			var eye := func():
+				if not is_instance_valid(v):
+					return
+				var c: Vector3 = v.global_position.lerp(h.global_position, 0.3) + Vector3(0, 1.9, 0)
+				RenderingServer.camera_set_transform(lv.cam.get_camera_rid(), Transform3D(Basis(), c + Vector3(-5.2, 0.8, -5.6)).looking_at(c, Vector3.UP))
+				RenderingServer.camera_set_perspective(lv.cam.get_camera_rid(), 42.0, 0.05, 900.0)
+			RenderingServer.frame_pre_draw.connect(eye)
+			v.tree_exiting.connect(func(): RenderingServer.frame_pre_draw.disconnect(eye))
+			lv.hud.visible = false
+		await _wait(1.4)
+		v.position = lv.arena.centre
+		if "close" in OS.get_cmdline_user_args():
+			h.mover.pos = v.position + Vector3(0, 0, -3.4)
+		var to := func() -> Vector3: return ((v.position - h.position) * Vector3(1, 0, 1))
+		h.facing = 0.0
+		folder = "face_%02d" % (i + 1)
+		DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
+		n = 0
+		step = was
+		if i == 9:
+			await _wait(4.0)
+			await _press("s_attack", 1, to.call().normalized())
+			await _wait(1.0)
+			for k in 3:
+				await _press("s_attack", 1, to.call().normalized())
+				await _wait(0.6)
+			await _press("s_interact", 1)
+			await _wait(9.6)
+			for k in 24 * 6:
+				if v == null or not is_instance_valid(v) or v._part_ == "gone":
+					break
+				await _frame(to.call().normalized())
+			continue
+		v.begin(String(v._stage().moves.keys()[0]))
+		await _wait(2.6)
+		if i == 1:
+			v.position = v._spots.filter(func(q): return q.kind == "pool")[0].at
+			h.mover.pos = v.position + Vector3(0, 0, -5.0)
+			await _wait(0.4)
+		if i == 8:
+			await _press("s_gift", 3, to.call().normalized())
+			await _wait(0.4)
+			v.begin("rush")
+		else:
+			await _press("s_gift", 3, to.call().normalized())
+		await _wait(2.6)
