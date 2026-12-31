@@ -32,7 +32,9 @@ var done := false
 var offered := false ## a side goal (slice/side.gd): he has been to the place where it is offered
 var _waystone: Node3D
 var _how := 0 ## the line of "how" he cannot fall behind any more
+const TICKS := ["when", "is", "left", "at", "high", "did"]
 var _how_read := false
+var how_now := -1 ## the line that is lit (tests/how_log.gd)
 static var _hows := {}
 static var _sums := {} ## the sums in its lines, read once
 var _hold := 0.0 ## how long E is held
@@ -228,12 +230,17 @@ func show_how() -> void:
 	var l: Dictionary = d.how[now]
 	var shown: Array = d.how.filter(func(q): return not q.has("if") and q.get("part", 0) == l.get("part", 0))
 	var lit := shown.find(l)
+	how_now = now
+	var till := lit
+	while till < shown.size() - 1 and not TICKS.any(func(k): return shown[till].has(k)): # nothing ticks this one: the next is his business too
+		till += 1
 	for q in d.how:
 		if q.has("if") and asked(q["if"]) == true:
 			l = q
 			shown.insert(lit, q)
+			till = lit
 			break
-	lv.guide.steps(shown.map(func(q): return _on_pad(q.say)), lit, true)
+	lv.guide.steps(shown.map(func(q): return _on_pad(q.say)), lit, true, till)
 	if l.has("spot") and not lv.guide.marks():
 		var p: Variant = asked(l.spot[0]) if l.spot[0] is String else _at(l.spot[0])
 		if p is Vector3:
