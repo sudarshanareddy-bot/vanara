@@ -272,7 +272,7 @@ B["seizer"]["she"] = True
 # Measured 31 Dec with the test player who parries on the flash ("usual", scene=fair): with their old health
 # most took 8 to 15 minutes. These bring them to 2 to 5 minutes. (health, his blows against before)
 FAIR = {"karkasha": (1200, 1.0), "karkasha2": (1600, 1.0), "feller": (1000, 0.8), "guardian": (1000, 0.8), "indrajit3": (1000, 1.0), "vajradamshtra": (1500, 1.0),
-        "narantaka": (1300, 1.0), "mahaparshva": (1400, 0.9), "shuka": (1300, 0.9), "tenfaced": (2400, 0.9),
+        "narantaka": (1300, 1.0), "mahaparshva": (1400, 0.9), "shuka": (1300, 0.9), "tenfaced": (1900, 0.8),
         "indrajit": (1500, 1.0), "indrajit2": (1500, 1.0), "seizer": (1500, 1.0), "makara": (1500, 1.0)}
 
 for id, b in B.items():
