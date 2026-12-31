@@ -206,7 +206,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `young_2.gd` 1: The other half of the men in a crowd: young.gd with left and right changed.
 
 ## slice/boss
-- `arena.gd` 23: The ground a boss is fought on: a wall of smoke that holds the fight in, pillars to climb (and for him to run ...
+- `arena.gd` 24: The ground a boss is fought on: a wall of smoke that holds the fight in, pillars to climb (and for him to run ...
 - `arts.gd` 35: What a lord can do besides lord.gd: the moves that ask a question no other boss asks.
 - `asura.gd` 9: The Asura of the Dead Forest, as tall as a hill: the last question of Varuna's rain, all three steps of it.
 - `beast.gd` 20: Makara, the beast of the deep: a crocodile's jaws, an elephant's trunk, a fish's scales.
@@ -228,7 +228,8 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `masks.gd` 17: The Ten-Faced Guard's ten carved masks.
 - `saddle.gd` 1: Puts a rider's legs round his horse, whatever his arms are doing.
 - `shadow_hand.gd` 3: Angada's shadow, drawn out long over the ground by her who seizes shadows (arts.gd, seize): where it runs ...
-- `vikarala.gd` 16: Vikarala, the Breaker of Gates.
+- `stakes.gd` 3: Sharpened stakes that a man's people shove across the ways out, so that a fight with a man needs no wall of ...
+- `vikarala.gd` 17: Vikarala, the Breaker of Gates.
 - `vikata.gd` 11: Vikata the Smoke Captain.
 
 ## slice/characters
@@ -452,7 +453,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `bake.gd` 1: Lays every polygon body down as a finished mesh, so that nobody's first entrance stops the game.
 - `poly_angada.gd` 9: Angada in flat planes (trials/blocky/tools/sculpt/angada.py, run with RIG=...), on the bones of the Angada ...
 - `poly_archer.gd` 11: Everybody who shoots with a bow.
-- `poly_arms.gd` 29: Weapons in flat planes, after those of Indian temples and dance: the melon-headed gada, the broad khadga, ...
+- `poly_arms.gd` 30: Weapons in flat planes, after those of Indian temples and dance: the melon-headed gada, the broad khadga, ...
 - `poly_cloth.gd` 10: Cloth that hangs, swings and settles: skirts, dhotis, veils and the cloth that falls from the belt.
 - `poly_demon.gd` 4: The rakshasas in flat planes: bodies made by trials/blocky/tools/sculpt/rakshasa.py on Angada's bones, ...
 - `poly_fingers.gd` 3: The fingers of a polygon body bend on their own joints.

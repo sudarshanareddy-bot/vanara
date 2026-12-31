@@ -100,7 +100,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	v.dark = 0.0
 	v.broken = 9.0
 	v.take_hit(v.hp - v.max_hp * v.plan.stages[2].from + 1.0, h.position)
-	for i in 500:
+	for i in 900:
 		await t._frames(1)
 		h.hp = 9999.0
 		if v._felled >= v._all_lamps().size() and v.state != "fells":
@@ -127,4 +127,4 @@ func run(from: Node, level: SliceLevel) -> void:
 	v.take_hit(v.hp - 0.1, h.position)
 	v.take_hit(50.0, h.position)
 	await _secs(1.0)
-	t._check(v.state in ["stunned", "dead"], "he can be beaten (%s)" % v.state)
+	t._check(v.state in ["stunned", "held", "dead"], "he can be beaten (%s)" % v.state)

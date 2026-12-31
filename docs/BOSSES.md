@@ -33,6 +33,8 @@ Rule: each boss asks ONE question that no other boss asks, and a power chapter's
 - Say the question once, in one toast (`_once(id, words)`), as something Angada sees, not as a manual.
 - Easy, Normal, Hard: `slice/difficulty.gd` does it, no numbers of your own.
 
+A boss who is a man has no wall of smoke, no glow and never turns see-through. `"wall": "stakes"` closes the ring with sharpened stakes; with `"bars": [[x, z, yaw], ...]` and `"hold": metres` only the ways out are barred and the place's own walls hold the fight (`slice/boss/stakes.gd`).
+
 ## Checking
 `tools/check.sh arts boss` (one art: `EXTRA=only=pits tools/check.sh arts`). Fairness: `--slice-boss scene=fair level=<id> skill=usual seeds=1-3 every=9999 quick` headless. Film: `--slice-boss level=<id> scene=moves only=<move> quick every=2`.
 

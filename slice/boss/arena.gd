@@ -8,6 +8,8 @@ var level: Node3D
 var plan := {}
 var centre := Vector3.ZERO
 var ring_r := 14.6
+var stakes: SliceStakes ## instead of the wall of smoke, where a man fights
+var hold := 0.0 ## how far he may go when the walls of the place hold the fight; 0: the ring
 var told := {} ## hints already given in this game
 var pillars: Array = [] ## {node, boxes, at, hurt, top, down}
 var falls := 0 ## how often Angada fell in this stage
@@ -34,6 +36,11 @@ func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
 	look = own.get("wall", p.get("wall", "embers"))
 	centre = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
 	ring_r = r
+	hold = float(p.get("hold", 0.0))
+	if look == "stakes":
+		stakes = SliceStakes.new()
+		add_child(stakes)
+		stakes.build(lv, centre, ring_r, p.get("bars", []))
 	for q in own.get("at", plan.pillars).slice(0, int(level.plan.boss.get("pillars", 99))):
 		_raise_pillar([q[0] + at.x, q[1] + at.z] + q.slice(2), own.get("pillar", "drum")) # the file counts from the middle of his ground
 	SliceGrounds.dress(self, own, level, centre, ring_r)
@@ -153,10 +160,13 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 		entrance = SliceEntrance.new()
 		entrance.begin(self, b, own)
 	level.world.ring_c = Vector2(centre.x, centre.z)
-	level.world.ring_r = ring_r
+	level.world.ring_r = hold if hold > 0.0 else ring_r
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4(centre.x, centre.y, centre.z, ring_r))
 	if wall:
 		wall.queue_free()
+	if stakes:
+		stakes.raise()
+		return
 	var m := ShaderMaterial.new()
 	m.shader = _made(WALL)
 	m.set_shader_parameter("smoke", _smoke())
@@ -184,6 +194,8 @@ func drop() -> void:
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
 	intro_t = -1.0
 	flood(false, 0.6)
+	if stakes:
+		stakes.drop()
 	if wall:
 		_fade_wall(1.0, 0.0, 1.0)
 
@@ -253,7 +265,7 @@ static func _smoke() -> Texture2D:
 
 ## What the ring is made of, "wall" in the boss file: dark, pale and the edge on top.
 const WALLS := {
-	"embers": [], # a rakshasa's: smoke and sparks
+	"embers": [], # a rakshasa's, or a burning wood: smoke and sparks; "stakes" for a man: boss/stakes.gd
 	"spray": [Vector3(0.05, 0.17, 0.2), Vector3(0.42, 0.6, 0.64), Vector3(0.95, 1.05, 1.08)],
 	"rot": [Vector3(0.018, 0.026, 0.014), Vector3(0.15, 0.18, 0.11), Vector3(0.5, 0.85, 0.16)], # a cursed forest
 	"gold": [Vector3(0.13, 0.075, 0.015), Vector3(0.5, 0.35, 0.12), Vector3(1.5, 1.1, 0.42)],

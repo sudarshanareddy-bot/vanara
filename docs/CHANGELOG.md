@@ -5,7 +5,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 ## Not in a build yet, 31 December: hunters and outlaws in Kishkindha, no rakshasas (chapters 1 to 4)
 Reddy: "Doesn't make sense to have rakshasas in Kishkinda. They should be hunters or other bad characters ... They should encounter rakshasas when they head south."
 - Nine men with their own bodies and weapons (`slice/characters/o_*`, built by `tools/outlaws/build.py`). `slice/outlaws.gd` puts them in the place of every ordinary enemy in chapters 1 to 4, also of levels made later. They run or give up like men, and leave no smoke.
-- Karkasha, the hunters' leader, is fought twice: in the burning grove (smoke pots; he gets away) and at the palace by night (black with soot, over the wall on a rope). The Tree-Feller is a man of 2.5 m. All three are spared.
+- Karkasha, the hunters' leader, is fought twice: in the burning grove (smoke pots; he gets away) and at the palace by night (black with soot, over the wall on a rope). The Tree-Feller is a man of 2.5 m. All three are spared. No magic round them: his men bar the palace stairs, and the Tree-Feller's clearing, with sharpened stakes.
 - My choice, not Valmiki's: Vikata pays them in secret, Shuka spies. Vikata is the only rakshasa before chapter 5.
 - The Sage's Curse: the first band of rakshasas is seen from the cistern before it is fought; Jambavan says how they differ from hunters.
 - Reasons added: Tara hears that Vali did not believe the seal; the men on the ridge look for Rama's cave; from the old gate he looks for a dry way; Vikata hides in the smoke of his pits.
