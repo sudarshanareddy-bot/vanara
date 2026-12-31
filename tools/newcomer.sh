@@ -1,6 +1,7 @@
 #!/bin/bash
 # The newcomer in words: tools/newcomer.sh <seconds> <level id> ... : what the screen asked, from when to when, and which buttons it named.
 # MORE=from=<step> begins at that step.
+# In pictures (cloud: about 1 minute to the first): xvfb-run with --rendering-driver vulkan and the word "shots" before part=first; without "shots" loading alone takes over 10 minutes.
 # *** HELPED: he did not get on alone for a minute (fights, flights and holding firm are beyond him; anything else is worth a look).
 cd "$(dirname "$0")/.."; mkdir -p /tmp/t; S=$1; shift
 export MORE; printf '%s\n' "$@" | xargs -P5 -I{} sh -c 'timeout 280 godot --headless --fixed-fps 30 -- --blocky old-world --slice-tests part=first level={} skip=0 secs='$S' $MORE > /tmp/t/{}.txt 2>&1'

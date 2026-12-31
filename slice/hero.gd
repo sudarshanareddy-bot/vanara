@@ -1019,7 +1019,7 @@ func _pick_target(dir: Vector3, reach: float, cone := 55.0) -> SliceDemon:
 	for d in level.demons:
 		if not is_instance_valid(d) or d.dead or not d.visible or d.state in ["dormant", "emerge", "blink"]:
 			continue
-		var to: Vector3 = d.position - position
+		var to: Vector3 = d.met_at(position) - position
 		var rise := absf(to.y)
 		to.y = 0
 		var dist: float = to.length() - d.radius
@@ -1085,7 +1085,7 @@ func _begin_move(id: String, keep_aim := false) -> void:
 	lunge = Vector3.ZERO
 	var windup: float = maxf((mv.hit - mv.from) / mv.wind, 0.05)
 	if target:
-		var to: Vector3 = target.position - position
+		var to: Vector3 = target.met_at(position) - position
 		to.y = 0
 		if to.length() > 0.1:
 			aim = to.normalized()

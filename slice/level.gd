@@ -2143,7 +2143,7 @@ func back_to_light() -> void:
 
 ## A day of mourning: no enemies, no weapons, no hurry.
 func solemn() -> bool:
-	return plan.peace() and plan.d.ending.get("quiet", false)
+	return plan.peace() and plan.d.ending.get("quiet", false) or hero != null and hero.bears != null and hero.bears.has_method("solemn") # the last walk with Laghu
 
 
 ## The war is over: his mace hangs on his back and no button draws it ("at_rest": true in the level's file).
@@ -2761,7 +2761,8 @@ func _lean_shot(dt: float) -> void:
 			_shot_k = 0.0
 			views.settle()
 			_aim_tilt = INF
-			hud.fade_to(0.0, SliceViews.DIP * 1.6) # also when a scene has begun meanwhile: nobody else opens the picture, and it stayed black through the whole scene (Ravana's Court)
+			if not passage.left: # also when a scene began meanwhile: nobody else would open it again, and he would play on in black
+				hud.fade_to(0.0, SliceViews.DIP * 1.6)
 	if _shot_k <= 0.0:
 		if was > 0.0:
 			cam.fov = 40.0
@@ -3207,7 +3208,8 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 	for d in demons.duplicate():
 		if not is_instance_valid(d) or d.dead or d.state in ["dormant", "emerge", "blink"]:
 			continue
-		var to: Vector3 = d.global_position - center
+		var body: Vector3 = d.met_at(center)
+		var to: Vector3 = body - center
 		var rise := absf(to.y)
 		to.y = 0
 		var dist: float = to.length() - d.radius
@@ -3229,7 +3231,7 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		# a dive breaks whoever he lands on and only shakes those further out
 		var near: float = lerpf(1.0, 0.45, smoothstep(0.8, c.range, dist)) if c.has("dive") else (0.55 if d.glanced else 1.0)
 		var from := h.global_position if not slam else center
-		_hurt(d, c, near, from, d.global_position + Vector3(0, minf(d.tall() * 0.62, 1.5), 0) - to.normalized() * d.radius * 0.6)
+		_hurt(d, c, near, from, body + Vector3(0, minf(d.tall() * 0.62, 1.5), 0) - to.normalized() * d.radius * 0.6)
 		any = true
 		killed = killed or d.dead
 	grove.struck(h, c, any)
@@ -4125,6 +4127,7 @@ func _tick_bolts(dt: float) -> void:
 		bd.life -= dt
 		bd.dir.y -= bd.drop * dt
 		b.global_position += bd.dir * bd.speed * dt
+		hero.parry.warns(bd)
 		if devotion.catches(b.global_position):
 			b.queue_free()
 			bolts.erase(bd)
@@ -4137,7 +4140,7 @@ func _tick_bolts(dt: float) -> void:
 					d.take_hit(bd.dmg * 3.0 / SliceDifficulty.of("endure"), hero.global_position, 1.6, "down", 8.0)
 					hit = true
 					break
-		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 1.3 and hero.parry.returns(bd):
+		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < SliceParry.REACH and hero.parry.returns(bd):
 			continue
 		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
 			var up: bool = hero.in_crown()

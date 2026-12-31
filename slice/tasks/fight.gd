@@ -4,6 +4,7 @@ extends SliceTask
 
 
 var _came := 0 ## how many lines of "more" have come
+var _again := 7.0 ## seconds until those who stand about are sent at him again
 var _owed := false ## the guards are still to come
 
 
@@ -38,14 +39,24 @@ func tick(_dt: float) -> bool:
 	if not entered and near < 6.0:
 		_enter()
 	var left := foes().size()
-	if entered and _came < d.more.size() and left <= int(d.more[_came][0]): # [how few are left, [[kind, x, z], ...], what is told]
+	if entered and _came < d.more.size() and left <= int(d.more[_came][0]): # [how few are left, [[kind, x, z], ...], what is told, share of health given back]
 		var m: Array = d.more[_came]
 		_came += 1
 		for one: SliceDemon in _send_wave(m[1]):
 			SliceFx.burst(lv, one.position + Vector3(0, 0.6, 0), "dust", Vector3.UP, 1.2)
+			one.rouse(false) # they come for him, else they would stand far off and he looks for them
 		if m.size() > 2:
 			lv.hud.toast(m[2])
+		if m.size() > 3: # friends bring him something to drink: that share of his health comes back
+			lv.hero.hp = minf(lv.hero.max_hp, lv.hero.hp + lv.hero.max_hp * float(m[3]))
 		left = foes().size()
+	_again -= _dt
+	if entered and _came > 0 and near <= 0.0 and _again <= 0.0: # who came for him does not go back to stand guard far off, not even after his fall
+		_again = 7.0
+		for f: SliceDemon in foes():
+			if f.state == "guard":
+				f.known = lv.hero.position
+				f.rouse(false)
 	if entered and left == 0:
 		_finish()
 		return false

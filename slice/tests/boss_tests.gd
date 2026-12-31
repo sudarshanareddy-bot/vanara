@@ -292,9 +292,11 @@ func _the_flood() -> void:
 	t._check(v.state == "exposed", "when the smoke is spent, so is he (%s)" % v.state)
 
 
-## Every blow of a swing turned aside: he stands open. One missed: he goes on.
+## Every blow of a swing turned aside, pressed as his weapon flashes, on the easiest, usual and tightest timing: he stands open. One missed: he goes on.
 func _parried() -> void:
-	for miss in [false, true]:
+	for q in [[5, false], [5, true], [1, false], [10, false]]:
+		SliceDifficulty.timing = q[0]
+		var miss: bool = q[1]
 		var v := await _fight(0)
 		h.hp = h.max_hp
 		h.parry = SliceParry.new(h)
@@ -305,18 +307,20 @@ func _parried() -> void:
 		for i in 600:
 			await _frames(1)
 			_put(v.position + v.forward() * 2.6)
-			if v.state == "windup" and asked < v.blow_i and v.wind - v.st_t < 0.3:
+			if v.state == "windup" and asked < v.blow_i and v._white:
 				asked = v.blow_i
 				flashed += int(v._white)
 				if not (miss and v.blow_i == 0):
 					h.parry.press()
+				print("  timing %d: blow %d flashes %.2f s before it lands" % [q[0], v.blow_i, v.wind - v.st_t])
 			if v.state in ["exposed", "recover", "chase"]:
 				break
-		t._check(flashed == blows, "each of his %d blows flashes white (%d)" % [blows, flashed])
+		t._check(flashed == blows, "timing %d: each of his %d blows flashes white (%d)" % [q[0], blows, flashed])
 		if miss:
 			t._check(v.state != "exposed" and h.parry.count == blows - 1, "one blow not parried, and he does not open up (%s, %d)" % [v.state, h.parry.count])
 		else:
 			t._check(v.state == "exposed" and h.hp == h.max_hp and h.parry.count == blows, "every blow of the swing parried, he stands open (%s, %d of %d)" % [v.state, h.parry.count, blows])
+	SliceDifficulty.level = 1
 
 
 func _the_end() -> void:

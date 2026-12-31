@@ -45,7 +45,7 @@ var still: SliceStill ## the land rests behind the menu
 var paused := false
 var _played := false ## this land has been played in: whoever goes on gets a new one
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "calm": true, "free_look": true, "flashes": true, "quality": 1, "fps": false,
-	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": 2, "dead_zone": 1, "aim_speed": 0.5, "aim_invert": false, "difficulty": 1, "camera": 0.5, "eased": {}}
+	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": 2, "dead_zone": 1, "aim_speed": 0.5, "aim_invert": false, "difficulty": 1, "parry_timing": SliceDifficulty.KINDS[1].timing, "camera": 0.5, "eased": {}}
 var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
@@ -513,6 +513,8 @@ func _pointer() -> void:
 ## A setting was changed in the menu.
 func change(key: String, v: Variant) -> void:
 	settings[key] = v
+	if key == "difficulty":
+		settings.parry_timing = SliceDifficulty.KINDS[int(v)].timing
 	_apply_settings()
 	if key == "vibration":
 		SliceKeys.still()
@@ -534,6 +536,8 @@ func _load_settings() -> void:
 		return
 	for k in settings:
 		settings[k] = c.get_value("s", k, settings[k])
+	if not c.has_section_key("s", "parry_timing"): # kept by an older version
+		settings.parry_timing = SliceDifficulty.KINDS[clampi(int(settings.difficulty), 0, 2)].timing
 	SliceKeys.take_back(c.get_value("keys", "layouts", {}), c.get_value("keys", "custom", {}))
 	SliceCoach.learned = c.get_value("coach", "learned", {})
 
@@ -573,6 +577,7 @@ func _apply_settings() -> void:
 	SliceGaze.on = settings.free_look
 	SliceHero.hold_crouch = settings.hold_crouch
 	SliceDifficulty.level = clampi(int(settings.difficulty), 0, 2)
+	SliceDifficulty.timing = clampi(int(settings.parry_timing), 1, SliceDifficulty.TIMING.size())
 	if settings.vibration is bool: # kept by an older version: on or off
 		settings.vibration = 2 if settings.vibration else 0
 	SliceKeys.strength = [0.0, 0.45, 0.75, 1.0][int(settings.vibration)]

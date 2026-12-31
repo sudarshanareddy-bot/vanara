@@ -62,7 +62,7 @@ const ALL := [
 		"levels": [
 			{"name": "The Sage's Curse", "parts": ["rw_sages_curse"], "at": [77.35, 12.65]},
 			{"name": "The Falling Water", "parts": ["rw_falling_water"], "at": [77.78, 12.12]},
-			{"name": "The Sleeping Asura", "parts": ["c2_20_asura"], "at": [78.35, 11.65]}]},
+			{"name": "The Sleeping Asura", "parts": ["rw_sleeping_asura"], "at": [78.35, 11.65]}]},
 	{"name": "The Golden Cave", "place": "Krishnapuram, at the foot of the southern hills", "at": [77.55, 9.2], "wide": 2.6, "god": "surya", "gift": "Surya, the Sun", "shrine": ["Suryanar temple, near Kumbakonam", 79.4778, 11.0297],
 		"tale": "A cave without light, and a golden palace inside it. Whoever goes in does not find the way out alone.",
 		"sure": "Local tradition shows the cave here. In Valmiki's Ramayana it lies near the Vindhya hills. The house of the Sun is our invention.",
@@ -83,7 +83,7 @@ const ALL := [
 			{"name": "Hanuman's Leap", "parts": ["rw_hanumans_leap"], "at": [77.42, 8.62]},
 			{"name": "The Waiting Fires", "parts": ["rw_waiting_fires_1", "rw_waiting_fires_2", "rw_waiting_fires_3", "rw_waiting_fires_4"], "at": [77.62, 8.1]},
 			{"name": "The Stolen Shadows", "parts": ["rw_stolen_shadows"], "at": [77.95, 8.62]},
-			{"name": "The Honey Grove", "parts": ["c3_44_feast"], "at": [77.72, 8.42]}]},
+			{"name": "The Honey Grove", "parts": ["rw_honey_grove"], "at": [77.72, 8.42]}]},
 	{"name": "The Bridge to Lanka", "place": "Rameswaram and Dhanushkodi", "at": [79.5, 9.145], "wide": 1.5, "god": "ocean", "gift": "Saagara, the Ocean", "shrine": ["Thiruppullani", 78.82, 9.28],
 		"tale": "A hundred yojanas of sea lie between Rama and Sita. The vanaras build a road across it.",
 		"sure": "Valmiki tells of the bridge. Its line of shoals is still there today.",
@@ -92,7 +92,7 @@ const ALL := [
 			["Valmiki's Ramayana", "Yuddha Kanda 22", "Nala builds it in five days, a hundred yojanas long. Angada carries Lakshmana across."],
 			["Later tradition", "Told all over India", "The stones floated because Rama's name was written on them."]],
 		"levels": [
-			{"name": "Rama and the Ocean", "parts": ["c4_50_message", "c4_52_anger"], "at": [79.22, 9.3]},
+			{"name": "Rama and the Ocean", "parts": ["rw_rama_ocean"], "at": [79.22, 9.3]},
 			{"name": "The Smallest Builder", "parts": ["rw_smallest_builder"], "at": [79.42, 9.17]},
 			{"name": "The Chained Sea Beasts", "parts": ["rw_chained_beasts"], "at": [79.58, 9.12]},
 			{"name": "The Far Shore", "parts": ["c4_60_shore"], "at": [79.8, 9.07]}]},
