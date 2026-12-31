@@ -2,6 +2,12 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 31 December: common sense, story and "why does he do this"
+Reddy: fix whatever makes no sense while building.
+- The Drowned Fort: bronze in the floor runs from every pillar to its gate (`fort_water` "bands"), torn masts lie about ("torn"). The Stolen Shadows: a ship behind the reef (`landings` "ship") until its boats burn. The Chained Sea Beasts: the keepers hold a real beast at their horn (`chained` "pulls"); it swims away when they are gone.
+- Reasons in words: The Forbidden Hill (weeks have passed), The Hall of Two Doors (two scouts, but the bars are outside), The House of the Sun, The Palace of Maya (he looks for Sita there), The Smallest Builder (four days, 77 leagues), The Serpent Towers, Ravana's Court, Rama and the Ocean.
+- Nothing too early: notes of lore open by chapter (`devotion.gd` TOLD), the map calls a name stone "Old standing stone" before chapter 8, spared rakshasas' words fit the chapter (`path.json` thanks "from", "to"), story leaves on Shuka, the jewels and Dadhimukha.
+
 ## Not in a build yet, 31 December: "Parry timing", 1 to 10
 Reddy: the parry is too easy; tougher, or a slider to find the number with.
 - Settings, Help and comfort, under Difficulty: a slider from 1 (easy) to 10 (very hard). It moves the room to parry, the room for a clean one and the late press together, at once, also in the middle of a fight. All numbers: `slice/difficulty.gd` (`TIMING`).
