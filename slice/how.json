@@ -617,6 +617,44 @@
     {"say": "Stop the wagon first. Raise a stone in its way, far from the posts:  [s_gift], then [s_attack]", "is": "its('altar').wagon.held"},
     {"say": "[s_gift], then hold [s_attack]:  raise a wall across the smoke"},
     {"say": "[s_attack]  Strike out the post that no smoke reaches, then the next ones"}]},
+"rw_stealer_of_faces": {
+  "gap": [
+    {"say": "Strike  [s_attack]  three times in a row, and the third blow throws them back"},
+    {"say": "When a blade flashes, turn it aside  [s_parry].  He then stands open", "once": true},
+    {"say": "Their captain strikes three times. Parry all three  [s_parry]", "if": "fact('done:gap') == false and lv.hero.hp < 60"}
+  ],
+  "trench": [
+    {"say": "Parry  [s_parry]  and strike back at once"},
+    {"say": "A shield does not yield to light blows. Hold  [s_attack]  for a heavy one"}
+  ],
+  "works": [
+    {"say": "Get past the shields first  [s_dodge]"},
+    {"say": "The one with the staff keeps the others going. Take him down first"}
+  ],
+  "smoke": [
+    {"say": "Stay on the move  [s_dodge].  They come from every side"},
+    {"say": "The stalkers strike from behind. Turn round and parry  [s_parry]"}
+  ],
+  "shelter": [
+    {"say": "Leap into the trees at the edge of the camp  [s_jump]", "is": "lv.hero.mover.perch != null", "once": true},
+    {"say": "Drop on the guards one at a time, or walk in and fight"}
+  ],
+  "field": [
+    {"say": "Fight beside Nila. His fires throw them off their feet"},
+    {"say": "Strike those who burn. They cannot guard themselves"}
+  ],
+  "steps": [
+    {"say": "Two captains, one after the other. Do not strike first. Parry  [s_parry]"},
+    {"say": "After his third blow he stands open. Now strike  [s_attack]"}
+  ],
+  "laghus": [
+    {"say": "Look at how each of them stands, and remember what your friend is like"},
+    {"say": "Go to the one you believe in and kneel  [s_interact]"}
+  ],
+  "standard": [
+    {"say": "Their captain stands by the standard. Take the archer behind him first"}
+  ]
+},
 "rw_home_1": {
   "jackfruit": [
     {"say": "Walk to the end of the lane. The house with the jackfruit tree stands there"},
