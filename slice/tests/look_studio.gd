@@ -10,6 +10,7 @@ const EYES := { # eye, target
 	"well": {"play": [Vector3(0, 11, -32), Vector3(0, 10.5, 0)], "near": [Vector3(-3, 5.2, -9), Vector3(-7, 4.4, 3)], "low": [Vector3(4, 2.0, -9), Vector3(6, 4.5, 3)]},
 	"town": {"play": [Vector3(-11, 5.5, -16), Vector3(-2, 3.4, 0)], "palace": [Vector3(40, 5, -26), Vector3(40, 6, 0)], "ghat": [Vector3(-26, 3.5, -16), Vector3(-24, -0.4, -2)]},
 	"rock": {"play": [Vector3(-7, 6, -17), Vector3(0, 4.6, 0)], "things": [Vector3(14, 3.5, -10), Vector3(14, 1.3, -1)]},
+	"signs": {"play": [Vector3(0, 7.0, -12.5), Vector3(0, 1.3, 0)], "near": [Vector3(-1.7, 2.6, -6.0), Vector3(-1.7, 2.0, 0)]},
 	"pieces": {"play": [Vector3(0, 9, -13), Vector3(0, 0.8, 1)], "near": [Vector3(-6.5, 3.2, -8), Vector3(-4, 1.2, -1.5)], "right": [Vector3(5.0, 3.5, -9), Vector3(6, 1.3, 0)], "blocks": [Vector3(4, 6, 1), Vector3(-1, 1.5, 11)]},
 }
 var rock: ShaderMaterial
@@ -265,3 +266,26 @@ func _pieces() -> void:
 		P.block(n.call(q[0], q[1]), {"wide": q[2], "deep": q[3], "high": q[4], "up": q[5]}, q[5] - (0.6 if q[5] == 0.0 else 0.0), null)
 	_man(Vector3(3.4, 0, -1.5))
 	_man(Vector3(-5, 0, 9))
+
+
+## The golden signs (devotion/golden_sign.gd) beside a man-sized post: lotus, flame, bell, conch.
+## With the word "begin" early in their few seconds, else at their fullest; "dark" as at night.
+func _signs() -> void:
+	_land(func(x: float, z: float) -> float: return 0.05 * noise.get_noise_2d(x * 9.0, z * 9.0), 24.0, rock)
+	var args := OS.get_cmdline_user_args()
+	var whens := {"lotus": [1.5, 4.3], "flame": [0.7, 2.8], "bell": [0.75, 1.9], "conch": [1.0, 2.6]}
+	var x := -5.1
+	for k: String in whens:
+		var g := SliceGoldenSign.new()
+		g.kind = k
+		g.dark = 1.0 if "dark" in args else 0.0
+		g.position = Vector3(x, 2.3, 0)
+		g.ground = Vector3(x, 0, 0)
+		add_child(g)
+		g._placed = true
+		g.t = whens[k][0 if "begin" in args else 1]
+		for a in args:
+			if a.begins_with("when="):
+				g.t = float(a.substr(5))
+		_man(Vector3(x - 1.0, 0, 0.4))
+		x += 3.4
