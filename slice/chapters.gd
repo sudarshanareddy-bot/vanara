@@ -62,7 +62,7 @@ const ALL := [
 		"levels": [
 			{"name": "The Sage's Curse", "parts": ["rw_sages_curse"], "at": [77.35, 12.65]},
 			{"name": "The Falling Water", "parts": ["rw_falling_water"], "at": [77.78, 12.12]},
-			{"name": "The Sleeping Asura", "parts": ["c2_20_asura"], "at": [78.35, 11.65]}]},
+			{"name": "The Sleeping Asura", "parts": ["rw_sleeping_asura"], "at": [78.35, 11.65]}]},
 	{"name": "The Golden Cave", "place": "Krishnapuram, at the foot of the southern hills", "at": [77.55, 9.2], "wide": 2.6, "god": "surya", "gift": "Surya, the Sun", "shrine": ["Suryanar temple, near Kumbakonam", 79.4778, 11.0297],
 		"tale": "A cave without light, and a golden palace inside it. Whoever goes in does not find the way out alone.",
 		"sure": "Local tradition shows the cave here. In Valmiki's Ramayana it lies near the Vindhya hills. The house of the Sun is our invention.",

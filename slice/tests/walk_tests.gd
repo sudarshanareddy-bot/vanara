@@ -5,6 +5,8 @@ extends RefCounted
 ## finished and leads to the next, and that the level ends. It does not judge
 ## how hard or how pretty the level is.
 
+const OWN := {"rw_sleeping_asura": "asura_tests"} ## levels that a robot of their own plays from end to end
+
 var t: Node
 var lv: SliceLevel
 var h: SliceHero
@@ -41,6 +43,13 @@ func run(from: Node, level: SliceLevel) -> void:
 	for x in lv.extras: # what trees are for, tests/hill_tests.gd tries
 		if "asleep" in x:
 			x.asleep = true
+	if OWN.has(lv.plan.id): # its puzzles and its boss need hands that know them
+		var own: Variant = load("res://slice/tests/%s.gd" % OWN[lv.plan.id]).new()
+		own.t = t
+		own.lv = lv
+		own.h = h
+		await own.whole()
+		return
 	_watch_curtain()
 	await _from()
 	var turns := 0

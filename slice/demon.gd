@@ -1381,6 +1381,11 @@ func unseen() -> bool:
 	return false
 
 
+## Where a blow from there meets him: the middle of his body, but for a giant whose hand lies on the ground.
+func met_at(_from: Vector3) -> Vector3:
+	return position
+
+
 func tall() -> float:
 	return look.tall if not look.is_empty() else 3.7 if kind == "brute" else 1.85
 
