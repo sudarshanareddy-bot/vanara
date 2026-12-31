@@ -11,6 +11,7 @@ Joined on `claude/project-thread-ew6u0v` from `14sdb9` b2013dc (Four Months of R
 - The Forbidden Hill: "From Crown to Crown" gives 28 s (was 18); `side_tests.gd` allows a crown run up to 2.5 times the plain pace.
 - Checks mended, not the game: the fight test keeps its scout a scout (`tier` 0), the dying test leaves the won state first. `mango_groves` is in no chapter any more and stays as a test level.
 - Camera, small points left: Two Doors and The March of the Bears (two gentle turns 5 s apart), The Forbidden Hill (one turn too soon), The First Lamp of Harvest (tilt 41 of 40 degrees a second), A Stranger in the Palace (a boss cut).
+- PLAY and NEW GAME begin with the first level of the chapter list (`SliceCampaign.first()`; `menu.gd` named the old `prologue`, which Fire in the Sacred Grove has replaced). Old files that left the list have `"number": 0`, the new ones a number (`ui` counts by it). `prologue` and `mango_groves` stay as the checks' ground and count as chapter one for the mix of foes (`ranks.gd` `tier`); with tier 0.3 scouts became stalkers and shields, and fight, craft, bhakti, allies failed for that alone.
 - PC, trial export, The Forbidden Hill's heavy fight on High at 3440x1440: day 39, night 36, worst second 32 to 34 (before the joins 39, 38, 36).
 
 ## Not in a build yet, 31 December: the joined levels mended (first part)

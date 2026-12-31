@@ -17,6 +17,12 @@ static func all() -> Array:
 	return _all
 
 
+## The level a new game begins with. A check may name another one (`opens`).
+static var opens := ""
+static func first() -> String:
+	return opens if opens != "" else all()[0].id
+
+
 ## The level after this one: "" after the last.
 static func after(id: String) -> String:
 	for i in all().size() - 1:

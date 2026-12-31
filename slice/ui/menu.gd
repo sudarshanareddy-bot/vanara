@@ -289,14 +289,14 @@ func title() -> void:
 	logo.position *= k
 	logo.scale = Vector2.ONE * k
 	var on: bool = main.level.progress.can_continue()
-	var now := SliceCampaign.now() if SliceCampaign.begun() else "prologue"
+	var now: String = SliceCampaign.now() if SliceCampaign.begun() else SliceCampaign.first()
 	var items := []
 	if on:
-		items = [["Continue", main.begin_from.bind("continue"), "", false, ""], ["New game", anew.bind("start", "prologue"), "", false, "Start the story from its first level."]]
+		items = [["Continue", main.begin_from.bind("continue"), "", false, ""], ["New game", anew.bind("start", SliceCampaign.first()), "", false, "Start the story from its first level."]]
 	elif SliceCampaign.begun():
 		items = [["Continue", main.begin_from.bind("start", now), "", false, _named(now, SliceCampaign.title(now))]]
 	else:
-		items = [["Play", main.begin_from.bind("start", "prologue"), "", false, "The story begins in a burning grove."]]
+		items = [["Play", main.begin_from.bind("start", SliceCampaign.first()), "", false, "The story begins in a burning grove."]]
 	if PolyGame.on and not PolyGame.old_land(): # the whole journey needs no level to try things in
 		items.append(["Test level", anew.bind("start", "blocky_kishkindha") if on else main.begin_from.bind("start", "blocky_kishkindha"), "", false, "Angada and the four armies: every new thing in one place."])
 	_column(items + [

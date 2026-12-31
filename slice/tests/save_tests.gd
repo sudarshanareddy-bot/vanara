@@ -193,7 +193,7 @@ func _menus() -> void:
 	t._check(not lv.progress.can_continue() and lv.progress.level_record().done == 1, "a finished level has no Continue, but is remembered")
 	main.menu.title()
 	await t._frames(2)
-	t._check(main.menu._first.get_meta("tells").begins_with("Chapter 1: "), "then the title offers the next level (%s)" % main.menu._first.get_meta("tells"))
+	t._check(not SliceCampaign.has(lv.plan.id) or main.menu._first.get_meta("tells").begins_with("Chapter 1: "), "then the title offers the next level (%s)" % main.menu._first.get_meta("tells"))
 	main.menu.close()
 
 

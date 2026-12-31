@@ -22,6 +22,8 @@ static func tier(lv: SliceLevel) -> float:
 	var t := 0.3 # a level of one's own
 	if lv.playground:
 		t = 0.0
+	elif lv.plan.id in ["prologue", "mango_groves"]: # the old first levels: in no chapter now, the checks still stand on them as chapter one
+		t = 0.0
 	elif lv.plan.d.has("tier"):
 		t = clampf(float(lv.plan.d.tier), 0.0, 1.0)
 	else:
