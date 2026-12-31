@@ -435,6 +435,7 @@ func apply_quality(q: int) -> void:
 		vp.scaling_3d_scale = [0.6, 1.0, 1.0][q]
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q < 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q] # 2x when drawn smaller (pace.gd)
+		SlicePace.fit(vp)
 	if meadow:
 		meadow.set_quality(q)
 	if hero and hero.look:

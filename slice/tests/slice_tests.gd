@@ -12,7 +12,7 @@ var _ft_n := 0
 
 func _ready() -> void:
 	main = get_parent()
-	if "shots" in OS.get_cmdline_user_args():
+	if "shots" in OS.get_cmdline_user_args() and not "part=still" in OS.get_cmdline_user_args():
 		get_window().size = Vector2i(960, 540)
 		get_viewport().disable_3d = true
 	await get_tree().process_frame
@@ -22,6 +22,9 @@ func _ready() -> void:
 		load("res://slice/tests/speed_watch.gd").on(lv)
 	if "looks" in only: # what is drawn for the first time in the middle of play
 		load("res://slice/tests/looks_watch.gd").on(lv)
+	if "part=still" in only: # needs a real picture
+		await load("res://slice/tests/still_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=fight" in only:
 		await main._begin()
 		await _frames(5)
