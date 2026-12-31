@@ -50,6 +50,13 @@ func run(from: Node, level: SliceLevel) -> void:
 					x.solved()
 			m.call("_finish")
 			await t._frames(2)
+		if lv.missions.any(func(m): return m.id == first_ and float(m.d.get("top", 0.0)) > 0.0):
+			while is_instance_valid(lv.played) or not h.input_enabled: # a scene that had begun at the start would carry him off again
+				await t._frames(10)
+			for m in lv.missions:
+				if m.id == first_:
+					h.position = Vector3(m.d.entry[0], m.d.top + 0.2, m.d.entry[1])
+					h.mover.place(h.position)
 		if first_ == "boss":
 			h.position = lv.ground([lv.plan.boss_at.x, lv.plan.boss_at.z + 16.0]) + Vector3(0, 0.2, 0)
 	var every := float(_arg("pics", "0"))

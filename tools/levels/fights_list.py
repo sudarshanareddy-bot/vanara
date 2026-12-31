@@ -9,13 +9,12 @@ LEVELS = {
                   [g("captain", -15, 108, 60, 100), g("warrior", -13, 111, 90), g("scout", -13, 103, 90)], r=7, entry=[-4, 106], how=[PARRY]),
             key("gate_key", "The Key of the Gate", "Take their leader's key", (0, 158), "t_gate", "The gate is open", "The key turns, and the great leaves swing back."),
         ],
-        "pieces": [{"kind": "gate", "id": "grove_gate", "at": [0, 175.5], "yaw": 180, "stay": -1, "tall": 7, "wide": 4.4, "when": ["done:gate_key"], "keeps": [0, 188]},
+        # no "keeps": the river is 40 m wide and deep, who swims far round gets past the gate; nothing begins there before the key's step
+        "pieces": [{"kind": "gate", "id": "grove_gate", "at": [0, 175.5], "yaw": 180, "stay": -1, "tall": 7, "wide": 4.4, "when": ["done:gate_key"]},
                    {"kind": "block", "id": "grove_wall_a", "at": [6.7, 176], "yaw": 180, "wide": 7.6, "deep": 1.4, "high": 7},
-                   {"kind": "block", "id": "grove_wall_b", "at": [-6.7, 176], "yaw": 180, "wide": 7.6, "deep": 1.4, "high": 7},
-                   # the wall goes on through the river, else he wades round it
-                   *[{"kind": "block", "id": "river_wall_%d" % i, "at": [-59 - 5 * i, 179], "yaw": 180, "wide": 5.2, "deep": 1.4, "up": -3.0 if i < 4 else -2.0, "high": 12 if i < 4 else 19} for i in range(9)]],
+                   {"kind": "block", "id": "grove_wall_b", "at": [-6.7, 176], "yaw": 180, "wide": 7.6, "deep": 1.4, "high": 7}],
         "mounts": [{"at": [s * 17, 176], "to": [s * 95, 180], "wide": 8, "high": 13, "flat": 2, "step": 0, "rough": 0.8, "slick": True} for s in (1, -1)],
-        "limits": [{"at": x, "half": h, "off": ["climb"], "why": "The wall is polished smooth"} for x, h in (([0, 176], [14, 4]), ([-77, 179], [23, 6]))],
+        "limits": [{"at": [0, 176], "half": [14, 4], "off": ["climb"], "why": "The wall is polished smooth"}],
         "change": {"gate": {"goal": "Defeat the leader who keeps the key of the gate", "guards": [g("warrior", -4, 153), g("scout", 5, 155), g("captain", 0, 162, 180, 220), g("archer", 6, 164), g("brute", -6, 161)]}},
     },
     "rw_harvest_lamp": {
