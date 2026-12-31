@@ -383,9 +383,7 @@ func _build_environment() -> void:
 	sun.light_energy = 2.1
 	sun.rotation_degrees = Vector3(-50, 145, 0)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = [26.0, 45.0, 60.0][quality] * maxf(own_dist, 1.0)
-	if quality < 1:
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_sun_shadows(sun)
 	sun.light_volumetric_fog_energy = 0.9 # beams between the leaves
 	sun.shadow_blur = 1.6
 	add_child(sun)
@@ -405,6 +403,14 @@ func _build_environment() -> void:
 		add_child(fv)
 
 
+## Two sheets of shadow are enough: the camera hangs 14 m above him, so the first one reaches past
+## the fight and is as fine as the second of four was; four drew every tree crown up to four times (docs/SPEED.md).
+func _sun_shadows(sun: DirectionalLight3D) -> void:
+	sun.directional_shadow_max_distance = [26.0, 45.0, 45.0][quality] * maxf(own_dist, 1.0)
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_split_1 = 0.1 if quality < 1 else 0.5
+
+
 ## Graphics: Low for weak machines, Medium the game as it is meant, High with finer edges, shade and
 ## more plants. All of it changes at once but for the number of plants, which is settled when a level is built.
 ## Who fights and what must be found looks the same on each: only the land, light and air grow plainer.
@@ -414,7 +420,7 @@ func apply_quality(q: int) -> void:
 	env.volumetric_fog_enabled = q >= 1
 	env.glow_enabled = q >= 1
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][q], true)
-	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
+	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW][q])
 	RenderingServer.environment_set_volumetric_fog_volume_size(64 if q < 2 else 96, 48 if q < 2 else 64)
 	# firelight: how many fires throw shadows, how soft, and whether the flame's wandering moves them
 	SliceWeather.casters = [1, 3, 3][q] # High had 5: with five fires near, 60 fps fell to 46 on the RTX 2060
@@ -428,15 +434,14 @@ func apply_quality(q: int) -> void:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 1 else Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = [0.6, 1.0, 1.0][q]
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q < 1 else Viewport.SCREEN_SPACE_AA_DISABLED
-		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
+		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q] # 2x when drawn smaller (pace.gd)
 	if meadow:
 		meadow.set_quality(q)
 	if hero and hero.look:
 		AngadaLook.set_fur(hero.model, q)
 	var sun := get_node_or_null("Sun") as DirectionalLight3D
 	if sun:
-		sun.directional_shadow_max_distance = [26.0, 45.0, 60.0][q] * maxf(own_dist, 1.0)
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q < 1 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		_sun_shadows(sun)
 	for m in get_children():
 		if m.has_meta("shades"):
 			m.visibility_range_end = float(m.get_meta("far")) * reach(0.7, q)

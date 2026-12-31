@@ -1,0 +1,57 @@
+# E-heavy-cheaper-high, commit c0eee64, 2026-12-31 01:20:41
+# card: NVIDIA GeForce RTX 2060, 610.88, 1941 MiB, 10 %
+# open:       1 NordVPN.exe       2 blender-mcp.exe       2 blender.exe      32 chrome.exe       1 nordvpn-service.exe       2 parsecd.exe 
+# godot --path . -- --blocky old-world --slice-heavy level=rw_forbidden_hill grade=2 size=3440x1440 parts cheaper pictures out=C:/Home Projects/Vanara/map-work/speed/docs/evidence/speed/cheaper
+01:20:41 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+01:20:42 Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060
+01:20:42 
+01:20:54 Vanara 0.2.0: 100 levels, 61 characters
+01:21:20 WARNING: The "SurfaceTool.generate_lod()" method is deprecated. Consider using "ImporterMesh.generate_lods()" instead.
+01:21:20    at: generate_lod (scene/resources/surface_tool.cpp:1284)
+01:21:20    GDScript backtrace (most recent call first):
+01:21:20        [0] _planes (res://slice/poly/poly_skin.gd:558)
+01:21:20        [1] mesh_of (res://slice/poly/poly_skin.gd:468)
+01:21:20        [2] dress_one (res://slice/poly/poly_skin.gd:252)
+01:21:20        [3] dress (res://slice/poly/poly_skin.gd:49)
+01:21:20        [4] setup (res://slice/poly/poly_game.gd:46)
+01:21:20        [5] _ready (res://slice/slice_main.gd:92)
+01:21:24 HEAVY rw_forbidden_hill at 16,40: 35 trees within 25 m, graphics 2, (2150.0, 900.0)
+01:21:39   ok   wood alone                 41 a second, worst second 41, slowest picture 53 ms | card 23.2 ms, script 3.8, at most 11 | 1023 draw calls, 4.7 M triangles, 1586 MB
+01:21:54   FAIL fight by day               34 a second, worst second 30, slowest picture 91 ms | card 23.1 ms, script 7.1, at most 16 | 1227 draw calls, 6.1 M triangles, 1675 MB
+01:21:56   PART day, 0.8                          card 19.54 ms, processor for drawing 2.48 ms, 6.2 M triangles
+01:21:59   PART day, 0.8, edges 2x                card 18.58 ms, processor for drawing 2.54 ms, 6.2 M triangles
+01:22:02   PART day, 0.8, sun softness low        card 19.66 ms, processor for drawing 2.58 ms, 6.2 M triangles
+01:22:04   PART day, 0.8, sun sheet 2048          card 17.02 ms, processor for drawing 2.36 ms, 6.2 M triangles
+01:22:07   PART day, 0.8, sun 45 m in 2           card 16.52 ms, processor for drawing 1.86 ms, 3.4 M triangles
+01:22:10   PART day, 0.8, sun 36 m in 2           card 16.05 ms, processor for drawing 1.87 ms, 3.0 M triangles
+01:22:12   PART day, 0.8, crowns no shadow        card 14.98 ms, processor for drawing 1.97 ms, 3.9 M triangles
+01:22:15   PART day, 0.8, no contact shade        card 17.08 ms, processor for drawing 2.29 ms, 6.2 M triangles
+01:22:18   PART day, 0.8, contact shade lowest    card 19.20 ms, processor for drawing 2.28 ms, 6.2 M triangles
+01:22:20   PART day, 0.8, no sun shadows          card 13.53 ms, processor for drawing 1.47 ms, 1.5 M triangles
+01:22:23   PART day, 0.8, fires 2 shadows         card 19.44 ms, processor for drawing 2.22 ms, 6.2 M triangles
+01:22:26   PART day, 0.8, fires 1 shadow          card 19.35 ms, processor for drawing 2.28 ms, 6.2 M triangles
+01:22:29   PART day, 0.8, fires no shadow         card 19.42 ms, processor for drawing 2.34 ms, 6.2 M triangles
+01:22:32   PART day, 0.8, several                 card 15.06 ms, processor for drawing 1.86 ms, 3.4 M triangles
+01:22:34   PART day, 0.7, several                 card 13.57 ms, processor for drawing 1.79 ms, 3.4 M triangles
+01:22:37   PART day, 0.7, several, no contact     card 12.16 ms, processor for drawing 1.84 ms, 3.4 M triangles
+01:22:40   PART day, 0.8 again                    card 19.38 ms, processor for drawing 2.46 ms, 6.2 M triangles
+01:23:04   FAIL fight at night, 5 fires    31 a second, worst second 30, slowest picture 56 ms | card 29.1 ms, script 7.1, at most 18 | 1597 draw calls, 9.4 M triangles, 1670 MB
+01:23:06   PART night, 0.8                          card 24.23 ms, processor for drawing 3.51 ms, 9.1 M triangles
+01:23:09   PART night, 0.8, edges 2x                card 23.12 ms, processor for drawing 3.53 ms, 9.1 M triangles
+01:23:12   PART night, 0.8, sun softness low        card 23.67 ms, processor for drawing 3.56 ms, 9.1 M triangles
+01:23:14   PART night, 0.8, sun sheet 2048          card 22.37 ms, processor for drawing 3.45 ms, 9.1 M triangles
+01:23:17   PART night, 0.8, sun 45 m in 2           card 21.98 ms, processor for drawing 3.07 ms, 6.8 M triangles
+01:23:20   PART night, 0.8, sun 36 m in 2           card 21.78 ms, processor for drawing 3.12 ms, 6.5 M triangles
+01:23:23   PART night, 0.8, crowns no shadow        card 19.00 ms, processor for drawing 3.03 ms, 6.0 M triangles
+01:23:25   PART night, 0.8, no contact shade        card 21.79 ms, processor for drawing 3.35 ms, 9.1 M triangles
+01:23:28   PART night, 0.8, contact shade lowest    card 24.15 ms, processor for drawing 3.36 ms, 9.1 M triangles
+01:23:31   PART night, 0.8, no sun shadows          card 19.04 ms, processor for drawing 2.82 ms, 5.1 M triangles
+01:23:34   PART night, 0.8, fires 2 shadows         card 22.85 ms, processor for drawing 3.10 ms, 7.8 M triangles
+01:23:37   PART night, 0.8, fires 1 shadow          card 21.27 ms, processor for drawing 2.76 ms, 6.7 M triangles
+01:23:39   PART night, 0.8, fires no shadow         card 19.75 ms, processor for drawing 2.69 ms, 5.7 M triangles
+01:23:42   PART night, 0.8, several                 card 18.90 ms, processor for drawing 2.67 ms, 5.5 M triangles
+01:23:44   PART night, 0.7, several                 card 16.85 ms, processor for drawing 2.99 ms, 5.5 M triangles
+01:23:47   PART night, 0.7, several, no contact     card 15.08 ms, processor for drawing 2.93 ms, 5.5 M triangles
+01:23:50   PART night, 0.8 again                    card 24.19 ms, processor for drawing 3.30 ms, 9.1 M triangles
+01:23:52 HEAVY: FAIL (2 below the floor)
+# ended, exit 1, 01:23:56

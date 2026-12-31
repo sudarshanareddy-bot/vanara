@@ -1622,16 +1622,20 @@ var _shade := 0.0
 static var _shade_mat: ShaderMaterial
 
 
+static func shade_paint() -> ShaderMaterial:
+	if _shade_mat == null:
+		_shade_mat = ShaderMaterial.new()
+		_shade_mat.shader = load("res://slice/shade.gdshader")
+	return _shade_mat
+
+
 ## Hidden, his colours sink into the shade of the leaves.
 func _sink(dt: float) -> void:
 	var was := _shade
 	_shade = move_toward(_shade, 1.0 if hidden() else 0.0, dt * 5.0)
 	if _shade == was:
 		return
-	if _shade_mat == null:
-		_shade_mat = ShaderMaterial.new()
-		_shade_mat.shader = load("res://slice/shade.gdshader")
-	_shade_mat.set_shader_parameter("k", _shade)
+	shade_paint().set_shader_parameter("k", _shade)
 	if was == 0.0 or _shade == 0.0:
 		for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 			if m.material_overlay != null and m.material_overlay != _shade_mat:

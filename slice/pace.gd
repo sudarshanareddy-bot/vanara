@@ -79,7 +79,7 @@ func _process(_dt: float) -> void:
 
 
 ## How long the graphics card needs for a picture, over a while. If that is too long, the
-## land is drawn a little coarser (never under four fifths, signs and words stay sharp), and
+## land is drawn a little coarser (never under four fifths, on a very fine screen seven tenths; signs and words stay sharp), and
 ## finer again when there is room. Only behind the loading page: a change in the middle of
 ## play makes the card lay out all its pictures anew.
 static var card := 0.0
@@ -95,14 +95,17 @@ func _ease(_secs: float) -> void:
 static func settle(level: SliceLevel) -> void:
 	if SliceLevel.quality < 1 or card <= 0.0:
 		return
-	if card > 15.0:
-		sharp = maxf(0.8, sharp - 0.1)
+	var least := 0.7 if level.get_window().size.y > 1200 else 0.8 # so many points that nobody misses the rest
+	if card > 13.5:
+		sharp = maxf(least, sharp - 0.1)
 	elif card < 9.5:
 		sharp = minf(1.0, sharp + 0.1)
 	card = 0.0
 	var vp := level.get_viewport()
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if sharp > 0.99 else Viewport.SCALING_3D_MODE_FSR
 	vp.scaling_3d_scale = sharp
+	if SliceLevel.quality > 1: # drawn smaller, the finer edges cost more than they show
+		vp.msaa_3d = Viewport.MSAA_4X if sharp > 0.99 else Viewport.MSAA_2X
 
 
 ## What the machine and the game were busy with in the picture just gone.

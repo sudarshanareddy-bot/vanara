@@ -11,13 +11,35 @@ run together), two companions, a blow, burst, crack or stain five times a second
     Any computer, script time only: tools/check.sh heavy:rw_forbidden_hill
 
 - `parts` takes one thing after another away while all stands still, and says what each costs the card.
-- `size=1920x1080`, `secs=20`, `out=<folder>` (a picture of each part) are possible.
+- `scale=0.7` draws as the game does by itself on a slow card. `size=1920x1080`, `secs=20`, `out=<folder>` (a picture of each part) are possible.
 - It fails below 60 on average or 30 in the worst second; without a picture above 9 ms of script on average or 30 ms once.
+
+## Results on Reddy's PC, 31 Dec, 3440x1440, before the cheaper drawing
+| | wood | 14 foes, day | 14 foes, night, 5 fires |
+|---|---|---|---|
+| High, full size | 41 a second | 34 | 31 |
+| Medium | 67 | 35 | 35 |
+
+On Medium the card needs only 14 ms of the 29: the processor holds the picture back (script of the level 7 ms, bodies, bones and
+physics the rest). On High, at 0.8 of the size, 19.5 ms: sun's shadows 6, crowns in them 4.6, contact shade 2.5, edges 1.
+What was done: sun's shadows in two sheets to 45 m, edges 2x when drawn smaller, down to 0.7 of the size above 1200 lines;
+foes look for the way out of their own bodies (clear.gd) and for the ground under their soles in every other picture.
 
 ## Single jerks
 `tools/check.sh` with `EXTRA=watch`, or the word `watch` after any robot, lists every picture in which one
 part of the level took more than 15 ms, and every look the card has to prepare during play (only with a real picture).
 `part=speed level=<id>` finds places where one step of a body is dear.
+
+## Looks prepared in mid-play (stops of 0.1 to 3 s)
+The word `looks` after any robot (`part=walk`, `twin`, `hill` ... with `level=<id>`, no picture needed) lists each kind of
+paint and shape that is drawn for the first time after loading: `FRESH LOOK`. None may be listed. The cure is a line in
+`slice/warm.gd`, or, for something that stands in the level hidden, nothing: `_hidden()` prepares it if it has a mesh and a paint.
+A thing in somebody's hand is painted differently from the same thing on the ground.
+Found 31 Dec: the cracked stone that creeps over Angada's legs on the hill (2.5 to 3.2 s on Reddy's PC: its shader looks at 27 cells
+for every point, which the driver takes seconds to prepare), the water of the altar (1.2 s), the torch runner's torch.
+Coats laid over a body (`material_overlay`) are prepared in `_skins()`.
+
+`parts cheaper [pictures]` after the heavy test tries cheaper ways to draw the same picture.
 
 ## Notes from play
 The game writes `slow_moments.txt` beside the .exe: when, where, which part, how long the card took.

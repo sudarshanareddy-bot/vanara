@@ -1,0 +1,54 @@
+# C3-looks-c0eee64-layers4, commit c0eee64, 2026-12-31 01:24:20
+# NOTE: roughness_layers=4 (normal 8), empty shader store
+# card: NVIDIA GeForce RTX 2060, 610.88, 1704 MiB, 11 %
+# open:       1 NordVPN.exe       2 blender-mcp.exe       2 blender.exe      30 chrome.exe       1 nordvpn-service.exe       2 parsecd.exe 
+# godot --path . --fixed-fps 30 --resolution 1720x720 -- --blocky old-world --slice-tests part=walk level=rw_forbidden_hill watch looks grade=2
+01:24:21 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+01:24:21 Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060
+01:24:23 
+01:24:34 Vanara 0.2.0: 100 levels, 61 characters
+01:25:05 WARNING: The "SurfaceTool.generate_lod()" method is deprecated. Consider using "ImporterMesh.generate_lods()" instead.
+01:25:05    at: generate_lod (scene/resources/surface_tool.cpp:1284)
+01:25:05    GDScript backtrace (most recent call first):
+01:25:05        [0] _planes (res://slice/poly/poly_skin.gd:558)
+01:25:05        [1] mesh_of (res://slice/poly/poly_skin.gd:468)
+01:25:05        [2] dress_one (res://slice/poly/poly_skin.gd:252)
+01:25:05        [3] dress (res://slice/poly/poly_skin.gd:49)
+01:25:05        [4] setup (res://slice/poly/poly_game.gd:46)
+01:25:05        [5] _ready (res://slice/slice_main.gd:92)
+01:25:30   SLOW outside 20467 ms at 0.0 s, he is at 2,-1, talk -
+01:25:30   NEW LOOKS 604 at 0.0 s, he is at 2,-1, talk -
+01:25:30   SLOW outside 264 ms at 0.0 s, he is at 2,-1, talk -
+01:25:30   SLOW outside 305 ms at 0.0 s, he is at 2,-1, talk -
+01:25:31   SLOW outside 38 ms at 0.0 s, he is at 2,-1, talk -
+01:25:31   SLOW outside 37 ms at 0.0 s, he is at 2,-1, talk -
+01:25:31   NEW LOOKS 8 at 0.0 s, he is at 2,-1, talk -
+01:25:31   SLOW outside 37 ms at 0.0 s, he is at 2,-1, talk -
+01:25:31   SLOW outside 34 ms at 0.0 s, he is at 2,-1, talk -
+01:25:31   SLOW outside 36 ms at 0.0 s, he is at 2,-1, talk -
+01:25:31   NEW LOOKS 9 at 0.0 s, he is at 2,-1, talk -
+01:25:31   SLOW outside 34 ms at 0.0 s, he is at 2,-1, talk -
+01:25:31   NEW LOOKS 4 at 0.0 s, he is at 2,-1, talk -
+01:25:31   NEW LOOKS 2 at 0.0 s, he is at 2,-1, talk -
+01:25:31   SLOW outside 247 ms at 0.0 s, he is at 0,-4, talk -
+01:25:31   SLOW outside 58 ms at 0.1 s, he is at 0,-4, talk -
+01:25:31   NEW LOOKS 7 at 0.1 s, he is at 0,-4, talk -
+01:25:31   SLOW outside 173 ms at 0.2 s, he is at 0,-3, talk -
+01:25:32   SLOW outside 71 ms at 0.5 s, he is at 0,-2, talk -
+01:25:32   SLOW outside 38 ms at 0.9 s, he is at 1,0, talk -
+01:25:32   SLOW outside 33 ms at 0.9 s, he is at 1,0, talk -
+01:25:32   SLOW outside 36 ms at 1.2 s, he is at 1,1, talk -
+01:25:33   ok   rw_forbidden_hill: step "ambush" (fight) can be done (1 s)
+01:25:35   NEW LOOKS 1 at 3.9 s, he is at 4,1, talk border
+01:25:36   SLOW outside 30 ms at 6.6 s, he is at 4,1, talk border
+01:25:38   SLOW outside 31 ms at 8.4 s, he is at 4,1, talk -
+01:25:38   SLOW outside 37 ms at 8.5 s, he is at 4,1, talk -
+01:25:38   SLOW outside 38 ms at 8.5 s, he is at 4,1, talk -
+01:25:38   ok   rw_forbidden_hill: step "meet" (talk) can be done (7 s)
+01:25:43   SLOW outside 3264 ms at 11.0 s, he is at 7,10, talk -
+01:25:43   NEW LOOKS 3 at 11.0 s, he is at 7,10, talk -
+01:25:43   SLOW outside 83 ms at 11.0 s, he is at 7,10, talk -
+01:25:43   SLOW outside 78 ms at 11.1 s, he is at 7,10, talk -
+01:25:43   SLOW outside 78 ms at 11.1 s, he is at 7,10, talk -
+01:25:43   SLOW outside 53 ms at 11.1 s, he is at 7,10, talk -
+# stopped at the pattern, exit 1, 01:25:45

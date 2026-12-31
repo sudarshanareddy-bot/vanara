@@ -285,9 +285,7 @@ var _fix := {} ## what pose() moves: {"turn": the shaft, "rh", "lh", "re", "le"}
 func _rings_of(g: Array[Transform3D]) -> void:
 	clear._rings.clear()
 	for q: Dictionary in clear._m.rings:
-		q.now = g[sk.find_bone(q.bone)] * (q.rest as Transform3D)
-		q.inv = (q.now as Transform3D).affine_inverse()
-		clear._rings.append(q)
+		clear._rings.append(SliceClear.ring(q, sk, g[sk.find_bone(q.bone)] * (q.rest as Transform3D)))
 	if clear._m.has("row"): # Ravana's heads
 		clear._wall = g[sk.find_bone("DEF-head")] * (clear._m.row.rest as Transform3D)
 		clear._wall_inv = clear._wall.affine_inverse()

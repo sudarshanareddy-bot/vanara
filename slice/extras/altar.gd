@@ -69,6 +69,8 @@ func begin() -> void:
 	_water = MeshInstance3D.new()
 	_water.material_override = SliceWater.mat("stream.gdshader", "spring")
 	_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_water.mesh = SliceWater.stream(_pts, 0.8, 0.0, 4) # not seen yet, but there: warm.gd prepares what is hidden
+	_water.visible = false
 	add_child(_water)
 	_pool = SliceWater.pool(3.4)
 	_pool.position = way * (_long + 0.7) + Vector3(0, 0.06, 0)

@@ -53,9 +53,7 @@ func _init() -> void:
 				c._rings.clear()
 				for q: Dictionary in c._m.rings:
 					var now := sk.get_bone_global_pose(sk.find_bone(q.bone)) * (q.rest as Transform3D)
-					q.now = now
-					q.inv = now.affine_inverse()
-					c._rings.append(q)
+					c._rings.append(SliceClear.ring(q, sk, now))
 				c._see_row(sk)
 				if live and not SliceClear.REST.any(func(r: String) -> bool: return n.begins_with(r)): # what the game does about it (slice/clear.gd)
 					var r := c._held(sk, "R")

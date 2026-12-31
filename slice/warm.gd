@@ -38,6 +38,8 @@ func _make() -> void:
 	_effects()
 	_gods()
 	_things()
+	_skins()
+	_hidden()
 	lv.audio.fetch()
 	if not lv.plan.boss.is_empty():
 		lv.arena.warm(self)
@@ -100,6 +102,57 @@ static func hold(top: Node) -> void:
 				_held[p] = true
 
 
+## What is laid over a whole body later: the shade when he hides, stone on his legs, the outline of
+## a guard under a tree. The same paint on anything but a body is another look, so a body wears them all.
+func _skins() -> void:
+	if not PolyGame.on:
+		return
+	var coats: Array[ShaderMaterial] = [SliceHero.shade_paint(), SliceCanopy.shape()]
+	var stone: Script = load("res://slice/extras/stone_feet.gd")
+	for e in lv.plan.d.get("extras", []):
+		if e.get("do", "") == "stone_feet":
+			coats.append(stone.paint())
+	if JSON.stringify(lv.plan.d).contains("ashvins"):
+		coats.append((lv.gifts as SliceGifts)._gilt())
+	var under: Material = null
+	for c in coats: # copies, one over the other: what is painted in play stays free of them
+		var own := c.duplicate() as ShaderMaterial
+		own.next_pass = under
+		under = own
+	var he := PolyAngada.figure("angada", "Idle")
+	add_child(he)
+	for m in SliceActor._all(he, "MeshInstance3D"):
+		m.material_overlay = under
+
+
+## What stands in the level already but shows itself only later (water that begins to run, signs,
+## marks, lids): one of each kind of look, as a speck.
+func _hidden() -> void:
+	var had := {}
+	for n: MeshInstance3D in lv.find_children("*", "MeshInstance3D", true, false):
+		if n.is_visible_in_tree() or n.mesh == null or n.mesh.get_surface_count() == 0 or n.skin or is_ancestor_of(n):
+			continue
+		var m := n.mesh
+		var paint: Material = n.material_override if n.material_override else n.get_active_material(0)
+		var key := [paint.shader if paint is ShaderMaterial else paint, m.surface_get_format(0) if m is ArrayMesh else 0, n.cast_shadow]
+		if had.has(key):
+			continue
+		had[key] = true
+		var o := MeshInstance3D.new()
+		o.mesh = m
+		o.material_override = n.material_override
+		for i in n.get_surface_override_material_count():
+			o.set_surface_override_material(i, n.get_surface_override_material(i))
+		o.material_overlay = n.material_overlay
+		o.cast_shadow = n.cast_shadow
+		if n.has_meta("dressed"):
+			o.set_meta("dressed", true)
+		var big := m.get_aabb()
+		o.scale = Vector3.ONE / maxf(big.size.length(), 0.1)
+		add_child(o)
+		o.position = -big.get_center() * o.scale.x
+
+
 func _show(mesh: Mesh, mat: Material) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = mesh
@@ -152,6 +205,15 @@ func _people() -> void:
 		_kept[id] = a.meshes.map(func(m: MeshInstance3D) -> Mesh: return m.mesh)
 		if look.has("route"): # his skin, as a ground to climb on
 			SliceHide.of(a.skel)
+	if not looks.is_empty() and PolyGame.on and PolyDemon.can(looks[0]): # one with a torch: only what somebody holds is painted as in play
+		var bearer := SliceActor.new()
+		add_child(bearer)
+		PolyDemon.build(bearer, looks[0].duplicate())
+		SliceRakshasa.hold(bearer.skel, SliceTreeWatch.torch(), "L", 1.0, false)
+		var shield := PolyDemon.give(bearer.skel, "shield", "L") as MeshInstance3D # any camp may be mixed with shields
+		var lit := ShaderMaterial.new()
+		lit.shader = preload("res://slice/flash.gdshader")
+		shield.material_overlay = lit
 
 
 func _keep(id: String, n: Node3D) -> void:
@@ -182,21 +244,30 @@ func _effects() -> void:
 	var flame := SliceFx.fire(1.0) # with its shadows: at night any flame may throw them (flicker_light.gd)
 	add_child(flame)
 	add_child(SliceFx.sparks(1.0))
+	add_child(SliceTreeWatch.beam())
 	add_child(SliceFx.daze(1.8))
 	for i in 6:
 		SliceFx.blood_tex(i)
 	var quad := QuadMesh.new()
 	_show(quad, SliceFx.ring_mat(Color.BLACK))
 	_show(quad, SliceCanopy.shape())
-	_show(quad, SliceStreak.paint())
-	_show(quad, SliceGoldArc.paint())
+	_show(SliceStreak.speck(), SliceStreak.paint())
+	_show(SliceStreak.speck(), SliceGoldArc.paint())
 	_show(SliceBlaze.shape(), SliceBlaze.paint())
-	_show(quad, SliceStealthView.fan_mat())
+	_show(SliceStealthView.shape(), SliceStealthView.fan_mat())
 	_show(quad, SliceNameShield.dome_mat())
 	for shape in ["ring", "fan", "lane"]:
 		var m := SliceMark.new()
 		add_child(m)
 		m.lay(lv, shape, lv.hero.position, 0.0, {"far": 1.0})
+	var count := Label3D.new() # a blow's number
+	count.text = "1"
+	count.font = load("res://slice/assets/fonts/Eczar.ttf")
+	count.font_size = 52
+	count.outline_size = 12
+	count.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	count.no_depth_test = true
+	add_child(count)
 	for d in [SliceFx.stain(self, at, 0.01), SliceFx.stain(self, at, 0.01, true)]:
 		d.modulate.a = 0.0
 
@@ -228,6 +299,14 @@ func _gods() -> void:
 
 func _new_gods() -> void:
 	var quad := QuadMesh.new()
+	var lines := SliceMaceLines.of(lv.hero)
+	if lines:
+		_show(lines.mesh, lines.material_override)
+	if JSON.stringify(lv.plan.d).contains("ashvins"):
+		add_child(SliceTwinStar.new())
+		var mace := PolyArms.make("mace")
+		mace.material_overlay = (lv.gifts as SliceGifts)._gilt()
+		add_child(mace)
 	for k in ["sun", "ray", "pool"]:
 		_show(quad, SliceGlory.mat(k, Color(0, 0, 0, 0)))
 	var aim := (lv.gifts as SlicePowers).aim

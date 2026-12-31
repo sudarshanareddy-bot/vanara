@@ -14,6 +14,8 @@ var _tip := [0.0, 0.0] ## radians each foot is turned up at the toes
 var _w := 0.0
 var _on := false
 var _n := 0
+var _y := [0.0, 0.0] ## where each foot is wanted: looked up in every other picture, followed in each
+var _t := [0.0, 0.0]
 
 
 static func give(a: SliceActor, d: SliceDrawn) -> void:
@@ -52,8 +54,12 @@ func _process_modification_with_delta(dt: float) -> void:
 	var sides := ["L", "R"]
 	for i in 2:
 		var ankle := out * sk.get_bone_global_pose(sk.find_bone("DEF-foot." + sides[i])).origin
-		var toe := out * sk.get_bone_global_pose(sk.find_bone("DEF-toe." + sides[i])).origin
 		was.append(ankle)
+		if (_n + i) % 2 == 0 and not who is SliceHero:
+			_off[i] = lerpf(_off[i], _y[i], 1.0 - exp(-dt * 16.0))
+			_tip[i] = lerpf(_tip[i], _t[i], 1.0 - exp(-dt * 14.0))
+			continue
+		var toe := out * sk.get_bone_global_pose(sk.find_bone("DEF-toe." + sides[i])).origin
 		var y := 0.0
 		var tip := 0.0
 		var h := drawn.top(ankle.x, ankle.z, o.y)
@@ -70,6 +76,8 @@ func _process_modification_with_delta(dt: float) -> void:
 			if absf(t - h) > 0.25: # over an edge: the sole stays level on the higher side
 				y = maxf(h, t) - o.y
 				tip = 0.0
+		_y[i] = y
+		_t[i] = tip
 		_off[i] = lerpf(_off[i], y, 1.0 - exp(-dt * 16.0))
 		_tip[i] = lerpf(_tip[i], tip, 1.0 - exp(-dt * 14.0))
 	var hips: float = maxf(minf(_off[0], _off[1]), maxf(_off[0], _off[1]) - MOST * size)
