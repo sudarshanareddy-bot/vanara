@@ -22,6 +22,11 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Checks: `-- --slice-tests part=own level=rw_march file=march_tests` (plays all of it), `level=rw_test_wind file=wind_tests`, `tools/check.sh shut:rw_march floating:rw_march`.
 - Mended on the way: a "behind" camera area pulled him along a line.
 
+## Side goals in two more levels (31 December)
+- Fire in the Sacred Grove: The Torch Bearers (fight, right of the road before the rows) and Cool Hands (lotus cooler for the keeper's son, small lotus pond right of the road past the shrine).
+- The Forbidden Hill: The Snare Setters (three under a mango tree at the foot of the hill, dropped on from the bough) and From Crown to Crown (five garlands in a ring of crowns, 18 s). Both grounds are free of the curse.
+- The waystone's cloth is a folded band of deep violet with a knot and two loose ends. `marks` knows `perched`; lotus may stand in water for a remedy.
+
 ## 31 Dec: a power that grows says so, and nobody is shut in at the Hall of Two Doors (Reddy on First Feel 4)
 - New: slice/gifts/gift_news.gd. When the twin learns to change places, a card low in the picture shows the button, "Call him back" struck out and "Change places", and stays until he has done it once; the god's sign keeps a ring until then. Shared: any power, by `gifts.grow(..., news)`.
 - The strip of allowed moves lay over the words beside the god's sign: it now goes above them.
@@ -31,6 +36,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Gorge: the crossing read as one wall of leaves. Now four banyans with perches 8 to 9 m apart (CROSS in `tools/levels/rework/forbidden_hill.py`), each crown cut to 2.9 m round the landing place with nothing above his feet: a grove's `"stones": metres` sets `stone` in `foliage.gdshader` per tree (`grove.gd _stone`). The land's own trees keep 13 m away (`SliceExtra.no_trees`, asked in `level.gd` where trees are scattered).
 - Well: the dark rooms were flat boards with hard edges. Now a box per room with `slice/gloom.gdshader`: it darkens by how far the eye looks through the room (scene depth), so it fills the room, is thin at the open front and the shaft side, and has no edge. A lit lamp clears it outwards (`reach`, 12 m a second). The top storey shows no dark because a carved wall stands in its front.
 - Not seen in motion or on a real graphics card (gloom reads the depth picture; stills were made with the Compatibility renderer, the PC uses Forward+).
+
 
 ## 31 Dec: The Forbidden Hill after First Feel 4 (Reddy: stuck in the well, bone bridge wrong for this place, boulder before the scene)
 - Stepwell: the cut earth hid the lower floors and Angada with them (the tilted cut left the pit through its near wall): `views.gd` `earth()` now ends at a pit's floor. The side view is on only while he is down in it (`"between"`, `"ends": 15`: he comes in through its mouth). A border of stone round the mouth instead of the black slit, darker clear water, and whoever gets under the floor is set on it again.
@@ -86,6 +92,7 @@ Reddy on First Feel 4: "the level exit and entries are rough and poorly managed"
 - `pilgrim_steps` with `"landing": 1.8` is a built stair: even treads set into the slope, an unbroken kerb, a round landing with a lotus at every turn. The climb must be level that far on both sides of a turn (`with_rests` in `tools/levels/rework/harvest_lamp.py`). Without "landing" it is the old loose stair.
 - A level's own sky (`"sky": {"own": {...}}`) knows two more words: `shade` (brightness where the sun does not reach, 1 = as everywhere) and `dread` (how far the grey shadow of rakshasas lies round camps, tasks with guards and hunters). My choice for this level: shade 1.7, warm -0.3, dread 0.25, because thieves in an orchard have no camp and a guarded task of 26 m turned the whole orchard grey.
 - Checked: walk, plan, floating of rw_harvest_lamp; mood; sky.
+
 
 
 ## 0.55.0 "First Feel 4", 30 December: the joined build after Reddy's third play

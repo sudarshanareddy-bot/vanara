@@ -95,9 +95,18 @@ static func run_level(t, lv: SliceLevel) -> void:
 			for q in m._nodes:
 				long += from.distance_to(q.position)
 				from = q.position
-			t._check(m.d.secs > long / 5.6 * 1.2 and m.d.secs < long / 5.6 * 1.8, "%s: %.0f m in %.0f s is a run, not a stroll and not impossible" % [m.id, long, m.d.secs])
-			for q in m._nodes:
-				t._check(absf(q.position.y - lv.height_at(q.position.x, q.position.z)) < 0.25, "%s: a lamp stands on the ground at %.0f, %.0f" % [m.id, q.position.x, q.position.z])
+			if m.d.perched: # from crown to crown: slower than a run, every mark on a perch, the next crown within a leap
+				t._check(m.d.secs > long / 4.0 * 1.2 and m.d.secs < long / 4.0 * 2.2, "%s: %.0f m through the crowns in %.0f s is neither a stroll nor impossible" % [m.id, long, m.d.secs])
+				var last: Vector3 = m._at(m.d.entry)
+				for q in m._nodes:
+					t._check(lv.world.perches.any(func(p): return not p.closed and p.top.distance_to(q.position) < 0.3), "%s: the garland at %.0f, %.0f hangs on a perch" % [m.id, q.position.x, q.position.z])
+					var flat := Vector2(q.position.x - last.x, q.position.z - last.z).length()
+					t._check(flat < (5.0 if last == m._at(m.d.entry) else 11.5), "%s: the crown at %.0f, %.0f is within a leap (%.1f m)" % [m.id, q.position.x, q.position.z, flat])
+					last = q.position
+			else:
+				t._check(m.d.secs > long / 5.6 * 1.2 and m.d.secs < long / 5.6 * 1.8, "%s: %.0f m in %.0f s is a run, not a stroll and not impossible" % [m.id, long, m.d.secs])
+				for q in m._nodes:
+					t._check(absf(q.position.y - lv.height_at(q.position.x, q.position.z)) < 0.25, "%s: a lamp stands on the ground at %.0f, %.0f" % [m.id, q.position.x, q.position.z])
 			put.call(m._at(m.d.entry) + Vector3(1.4, 0, 0)) # beside its bell post
 			await t._frames(30)
 			Input.action_press("s_interact")

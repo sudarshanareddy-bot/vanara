@@ -222,7 +222,7 @@ func _task(m: SliceTask, seen: Dictionary) -> void:
 			for p in d.hurt:
 				_reach("A wounded one in " + what.to_lower(), p)
 			for p in d.plants:
-				_reach("A herb of " + what.to_lower(), [p[1], p[2]])
+				_reach("A herb of " + what.to_lower(), [p[1], p[2]], p[0] != "k_lotus") # lotus grows in the pond, he wades to it
 		"surge":
 			if lv.sea == null:
 				_tell(true, "%s needs the sea: choose a sea under Land, Sea" % what, d.at)

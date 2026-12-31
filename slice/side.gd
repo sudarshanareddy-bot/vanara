@@ -11,7 +11,7 @@ extends RefCounted
 ##            "when": facts from which it is offered at all (["done:altar"])}
 ## Shown by objectives.gd and hud.gd.
 
-const CLOTH := Color("a070e8")
+const CLOTH := Color("5a2aa0")
 
 
 static func place(t: SliceTask) -> Vector3:
@@ -27,35 +27,70 @@ static func mark(t: SliceTask) -> Node3D:
 	m.turned("stone", Vector3(0, 1.04, 0), [[0.0, 0.0], [0.21, 0.0], [0.23, 0.05], [0.15, 0.10], [0.17, 0.20], [0.10, 0.30], [0.0, 0.36]], 10)
 	m.put(n)
 	var cloth := MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.top_radius = 0.215
-	c.bottom_radius = 0.225
-	c.height = 0.16
-	c.radial_segments = 8
-	c.cap_top = false
-	c.cap_bottom = false
-	cloth.mesh = c
+	cloth.mesh = _cloth()
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = CLOTH
-	mat.roughness = 0.9
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.95
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.emission_enabled = true
 	mat.emission = CLOTH
-	mat.emission_energy_multiplier = 0.35
+	mat.emission_energy_multiplier = 0.06
 	cloth.material_override = mat
-	cloth.position.y = 0.78
+	cloth.position.y = 0.70
+	cloth.rotation.y = PI * 1.75 # knot and ends on the side the usual camera sees
 	cloth.name = "cloth"
 	n.add_child(cloth)
-	for k in 2: # its two ends hang down one side
-		var end := MeshInstance3D.new()
-		var b := BoxMesh.new()
-		b.size = Vector3(0.09, 0.34 - k * 0.08, 0.012)
-		end.mesh = b
-		end.material_override = mat
-		end.position = Vector3(-0.05 + k * 0.11, -0.2 + k * 0.04, 0.228)
-		end.rotation.z = -0.08 + k * 0.2
-		cloth.add_child(end)
 	return n
+
+
+## A strip of cloth wound twice round the stone and knotted: folds, a knot, two loose ends. The folds are darker.
+static func _cloth() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var grid := func(pts: Array, cols: Array, w: int, h: int) -> void: # w x h points, row by row
+		for j in h - 1:
+			for i in w - 1:
+				for q in [0, 1, w, 1, w + 1, w]:
+					var k: int = j * w + i + q
+					st.set_color(cols[k])
+					st.add_vertex(pts[k])
+	var pts := []
+	var cols := []
+	for j in 7: # the band: its edges wander, pleats run across it at a slant
+		for i in 33:
+			var a := TAU * i / 32.0
+			var v := j / 6.0
+			var fold := sin(a * 9.0 + v * 5.0) * 0.5 + sin(a * 4.0 - v * 3.0 + 1.3) * 0.5
+			var r := 0.238 + 0.022 * fold + 0.012 * sin(v * PI)
+			var y := (v - 0.5) * 0.19 + 0.014 * sin(a * 3.0 + 0.7) + 0.008 * sin(a * 7.0)
+			pts.append(Vector3(sin(a) * r, y, cos(a) * r))
+			cols.append(Color.WHITE.darkened(0.42 - 0.42 * fold))
+	grid.call(pts, cols, 33, 7)
+	for j in 6: # the knot, a flattened lump on the front
+		for i in 9:
+			var a := TAU * i / 8.0
+			var p := j / 5.0 * PI
+			pts.append(Vector3(sin(a) * sin(p) * 0.055, cos(p) * 0.045, 0.262 + cos(a) * sin(p) * 0.03))
+			cols.append(Color.WHITE.darkened(0.10 + 0.25 * absf(sin(a * 2.0))))
+	grid.call(pts.slice(231), cols.slice(231), 9, 6)
+	for e in 2: # two ends hang from the knot, one longer, each with a fold along it and a slanted hem
+		var long := 0.42 - e * 0.13
+		var lean := -0.16 + e * 0.38
+		var s := []
+		var c := []
+		for j in 8:
+			var v := j / 7.0
+			for i in 4:
+				var u := i / 3.0 - 0.5
+				var wide := 0.07 + 0.05 * v
+				var out := 0.275 + 0.03 * sin(v * 2.6) + 0.014 * absf(u) * 4.0 * (0.4 + v) * (1.0 if i % 2 == 0 else -1.0)
+				var hem := 0.03 * u * (1.0 if e == 0 else -1.0) * v
+				s.append(Vector3(lean * v + u * wide + 0.02 * sin(v * 4.0 + e), -v * long + hem - 0.02, out))
+				c.append(Color.WHITE.darkened(0.08 + (0.22 if i % 2 == 1 else 0.0) + 0.06 * e))
+		grid.call(s, c, 4, 8)
+	st.generate_normals()
+	return st.commit()
 
 
 ## He has come to the place: from now on it stands under the main goal.

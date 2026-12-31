@@ -530,6 +530,48 @@
    88.2,
    143.1,
    9.875
+  ],
+  [
+   "k_mango",
+   -0.5,
+   37.5,
+   8.5
+  ],
+  [
+   "k_mango",
+   -7,
+   41.5,
+   9
+  ],
+  [
+   "k_peepal",
+   -12.0,
+   48.0,
+   9
+  ],
+  [
+   "k_mango",
+   -4.4,
+   53.5,
+   9
+  ],
+  [
+   "k_peepal",
+   -7.3,
+   62.5,
+   9
+  ],
+  [
+   "k_mango",
+   -16.7,
+   62.5,
+   9
+  ],
+  [
+   "k_peepal",
+   -19.6,
+   53.5,
+   9
   ]
  ],
  "epilogue": {
@@ -2631,6 +2673,26 @@
      1,
      -4,
      15
+    ],
+    [
+     -6.5,
+     41.5,
+     9
+    ],
+    [
+     1.5,
+     40.5,
+     3
+    ],
+    [
+     -2.5,
+     45,
+     3
+    ],
+    [
+     -10.2,
+     46.4,
+     3
     ]
    ]
   },
@@ -3601,6 +3663,127 @@
    ],
    "after": "boss",
    "main": true
+  },
+  {
+   "type": "fight",
+   "id": "snares",
+   "title": "The Snare Setters",
+   "goal": "Drive off the snare setters",
+   "area": [
+    -6.5,
+    41.5,
+    7
+   ],
+   "entry": [
+    -6.5,
+    41.5
+   ],
+   "after": "",
+   "intro": "Drop on them from the bough above.",
+   "side": {
+    "offer": [
+     1.5,
+     40.5
+    ],
+    "near": 14,
+    "asks": "Three rakshasa hunters are laying snares under a mango tree.",
+    "reward": "all your health back, and two mangoes",
+    "heals": 1.0,
+    "bag": {
+     "mango": 2
+    },
+    "when": [
+     "done:torch"
+    ]
+   },
+   "guards": [
+    {
+     "kind": "scout",
+     "at": [
+      -8.8,
+      41.8
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -7.2,
+      39.4
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -9.3,
+      40.0
+     ]
+    }
+   ],
+   "clear": [
+    [
+     0,
+     0,
+     8.0
+    ]
+   ]
+  },
+  {
+   "type": "marks",
+   "id": "crowns",
+   "title": "From Crown to Crown",
+   "goal": "Reach all five garlands in the crowns in time",
+   "area": [
+    -12,
+    56,
+    10
+   ],
+   "entry": [
+    -10.2,
+    46.4
+   ],
+   "after": "",
+   "side": {
+    "offer": [
+     -2.5,
+     45
+    ],
+    "near": 7,
+    "asks": "Pilgrims hung garlands in these crowns before the hill was cursed.",
+    "reward": "a slightly longer leap, for good",
+    "gives": {
+     "leap": 0.05
+    },
+    "when": [
+     "done:torch"
+    ]
+   },
+   "what": "garland",
+   "perched": true,
+   "secs": 18.0,
+   "begin": "Start the run",
+   "late": "Too slow. Try again from the stone",
+   "marks": [
+    [
+     -12.0,
+     48.0
+    ],
+    [
+     -4.4,
+     53.5
+    ],
+    [
+     -7.3,
+     62.5
+    ],
+    [
+     -16.7,
+     62.5
+    ],
+    [
+     -19.6,
+     53.5
+    ]
+   ]
   }
  ],
  "story": "rw_forbidden_hill"

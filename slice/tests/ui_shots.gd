@@ -328,3 +328,30 @@ func _goals() -> void:
 		await _snap(q[0])
 	get_parent().hud.chart.tick()
 	await _page(func(): _menu().chart(_menu().pause), "map")
+
+
+## A side goal: the card that offers it and the small line under the main goal. level=test_side
+## Draws the land only for the pictures (a 3440 wide frame takes seconds without a graphics card).
+func _side() -> void:
+	get_viewport().disable_3d = true
+	for d in lv.demons:
+		if is_instance_valid(d):
+			d.process_mode = Node.PROCESS_MODE_DISABLED
+	h.mover.pos = Vector3(-3.5, 0, 7.5)
+	await _at(Vector3(-3.5, 0, 7.5))
+	await _still(3.0)
+	var hud: SliceHud = lv.hud
+	hud._say_t = 0.0
+	hud._clear_toast()
+	hud._toast_next = ""
+	hud._notes.clear()
+	for t in lv.missions: # the card exactly as slice/side.gd writes it
+		if not t.d.side.is_empty() and not t.done:
+			hud.story_box.visible = true
+			hud.story("Side goal, if you like", t.d.title, str(t.d.side.get("asks", "")) + "\nIt gives: " + str(t.d.side.get("reward", "")), 6.0, false, true)
+			break
+	await _still(1.2)
+	get_viewport().disable_3d = false
+	await _still(0.25)
+	await _snap("offer")
+	get_tree().quit()

@@ -15,6 +15,7 @@ extends SliceTask
 ## then run off, away from him.
 ## inside: [kind of animal (wildlife.gd), how many]: they sit in each cage and
 ## run or fly off when it breaks. what: "cage" for birds, "pen" for deer.
+## perched: true when every mark hangs in a tree's crown: each is put on the perch of the tree nearest to its place.
 ## marks: [x, z, metres above the ground (left out: 0)]. what: "garland" (a ring
 ## of marigolds to go through) or "mango" (a basket of fruit to pick up).
 
@@ -37,7 +38,7 @@ var _wall: SliceWorld.Box ## round one who lies on a bier
 
 func first() -> Dictionary:
 	return {"goal": "Touch every garland", "marks": [], "secs": 0.0, "what": "garland", "begin": "Start the run", "late": "Too slow. Try again from the bell",
-		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "people": "runner", "stays": 0.0, "leaves": "", "guards_first": false, "until": [], "inside": [], "stays_as": []}
+		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "people": "runner", "stays": 0.0, "leaves": "", "guards_first": false, "until": [], "inside": [], "stays_as": [], "perched": false}
 
 
 func build() -> void:
@@ -94,6 +95,14 @@ func _captive(cage: Node3D, k: int) -> SliceWildlife:
 
 func start() -> void:
 	super()
+	if d.perched: # he lands in the ring
+		for n in _nodes:
+			var best: SliceWorld.Perch
+			for p in lv.world.perches:
+				if not p.closed and (best == null or Vector2(p.foot.x - n.position.x, p.foot.z - n.position.z).length() < Vector2(best.foot.x - n.position.x, best.foot.z - n.position.z).length()):
+					best = p
+			if best and Vector2(best.foot.x - n.position.x, best.foot.z - n.position.z).length() < 4.0:
+				n.position = best.top
 	if _wall:
 		_wall.y1 = _wall.y0 + (0.0 if done else 1.9)
 	_show()
