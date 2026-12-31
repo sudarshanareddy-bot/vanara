@@ -72,16 +72,16 @@ boss("asura_giant", "The Asura of the Dead Forest", "The hill opens its eyes and
      look={"body": "brute", "right": "", "left": "", "tall": 14.0, "radius": 2.6, "tints": ["8a8468"]}, scale=1.5, pillars=[], soft=9.0, stuck=5.5, needs=3.0, held=10.0, ring_stays=20.0, last="",
      hint="From the ground no blow can wound him. The rain can hold him",
      about="Kishkindha Kanda 48: a huge asura shouts that they are all dead; Angada takes him for Ravana and kills him with his open hand.")
-boss("guardian", "Hema's Golden Guardian", "The last work of Maya, made on the day of his death. It has waited an age for one of Indra's blood.", 3300,
+boss("guardian", "Hema's Golden Guardian", "Maya left it here, so that nobody who comes in can leave. It has watched Angada since he came, and it fights as he does.", 3300,
      [stage(1.0, {"cut": 4, "still": 4, "light": 3}, "cut"),
-      stage(0.68, {"cut": 3, "mirror": 6, "light": 3, "still": 4}, "mirror", says="Three with your own face step out of the gold"),
+      stage(0.68, {"cut": 3, "mirror": 6, "light": 3, "still": 4}, "mirror", says=["Surya", "Only one of them stands in my light. Look at the ground."]),
       stage(0.36, {"cut3": 4, "mirror4": 4, "light5": 3, "still": 3, "veil": 6}, "veil", quick=1.12, says="The gold goes clear as glass. Only his shadow is left")],
      {"cut": swing((0.95, 160, 4.6, 19), (0.7, 160, 4.6, 17)), "cut3": swing((0.9, 160, 4.6, 17), (0.6, 160, 4.6, 15), (0.95, 360, 4.8, 20), tired=1.4),
       "still": stance(18), "veil": unseen(17, 4, 1.05, shadow=True, says="Gold as clear as glass! Watch for his shadow"), "light": lanes(3, 17), "light5": lanes(5, 16, spread=0.42, open=2.6),
       "mirror": copies(3, "Only the living one casts a shadow", burst=2.8, dmg=13), "mirror4": copies(4, "Four faces, one shadow!", burst=2.8, dmg=14)},
      wall="dust", look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.9, "tints": ["ffffff"]}, scale=1.1, script="arts", adorn=["gold", "crown"],
-     guard={"share": 0.25, "by": ["ashvins", "heavy", "dive", "stone"], "times": 2, "secs": 8, "says": "The gold breaks! Strike!", "hint": "Gold does not bleed. Heavy blows break it, and your twin can strike while it is looking at you"},
-     last="Son of the thunderbolt... my maker... is avenged no more...")
+     guard={"share": 0.25, "by": ["ashvins", "heavy", "dive", "stone"], "times": 2, "secs": 8, "says": "The gold breaks! Strike!", "hint": "Gold does not bleed. Heavy blows break it, and so does a blow from above"},
+     last="")
 # ---------------------------------------------------------------- chapter 3
 boss("seizer", "Chhayagrahi, the Shadow Seizer", "Whoever crosses her sea loses his shadow first, and then his life.", 3000,
      [stage(1.0, {"claw": 4, "seize": 6, "spout": 4}, "seize"),
@@ -185,7 +185,7 @@ boss("indrajit3", "Indrajit, Unseen", "His fire is out, and no spell protects hi
      about="Yuddha Kanda 87 to 90, under the banyan of Nikumbhila. He is not killed here: Lakshmana does that in the scene that follows.")
 boss("mahaparshva", "Mahaparshva", "The last general of Lanka. He has sworn to Ravana that no one on the left shall live, and Laghu holds the left.", 3700,
      [stage(1.0, {"mace": 4, "hew": 6, "rocks": 2}, "hew"), stage(0.66, {"mace": 4, "hew": 6, "rush": 3, "call": 3}, "call", says="He walks over the fallen, and does not look down"),
-      stage(0.33, {"mace3": 5, "hew": 6, "rush": 3, "quake3": 3}, "hew", quick=1.18, says="On the left the shouting has stopped")],
+      stage(0.33, {"mace3": 5, "hew": 6, "rush": 3, "quake3": 3}, "hew", quick=1.18, says="He looks only at the gate now")],
      {"mace": swing((1.0, 180, 4.8, 21), (0.75, 180, 4.8, 19)), "mace3": swing((0.85, 180, 4.8, 18), (0.6, 180, 4.8, 17), (0.95, 360, 5.0, 23), tired=1.4), "hew": hew(28), "rocks": hurl("stone", 2, 17),
       "rush": rush(1.1, 24), "quake3": quake(3, 11, open=2.2), "call": summon("warrior scout archer", "Ravana's guard closes in", 40)},
      look={"body": "brute", "right": "parashu", "left": "", "tall": 3.7, "radius": 1.1, "tints": ["a86a5a"]}, scale=1.4, script="arts", mire=5.0, adorn=["crown"], last="The gate is yours... look now... what it has cost you...",

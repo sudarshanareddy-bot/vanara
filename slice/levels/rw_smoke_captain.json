@@ -1266,7 +1266,7 @@
        0,
        "says",
        "Elder",
-       "There's a rakshasa in our temple. His name is Vikata. He paid the men who burned your grove, and he's killed nine of us."
+       "There's a rakshasa in our temple. His name is Vikata. He brought Ravana's gold to the men who burned your grove, and he's killed nine of us."
       ],
       [
        7.0,
@@ -1297,7 +1297,7 @@
      "speaker": "angada",
      "says": [
       "Angada",
-      "I let the man he paid get away once. Vikata won't get away."
+      "I've let the man he paid walk away twice. Vikata won't."
      ],
      "do": {
       "angada": {
@@ -4849,9 +4849,9 @@
  ],
  "ending": {
   "title": "THE SMOKE CAPTAIN",
-  "text": "",
+  "text": "Angada leads the search to the south. He has one month to find Sita.",
   "page": "The Smoke Captain",
-  "says": ""
+  "says": "Angada leads the search to the south. He has one month to find Sita."
  },
  "format": 1,
  "story": "rw_smoke_captain"

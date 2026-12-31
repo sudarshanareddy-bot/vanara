@@ -109,7 +109,7 @@ d = {
         {"type": "fight", "id": "thieves", "title": "The Net Thieves", "goal": "Drive the net thieves away", "area": [-26, 150, 11], "entry": [-14, 146],
          "side": {"offer": [-6, 138], "asks": "Rakshasas are carrying off the fishermen's nets. Will you stop them?", "reward": "Two pots of balm, and your wounds are washed", "bag": {"balm": 2}, "heals": 1.0, "when": ["done:song"]},
          "guards": [{"kind": "warrior", "at": [-26, 146]}, {"kind": "scout", "at": [-23, 153]}, {"kind": "shield", "at": [-30, 152]}, {"kind": "archer", "at": [-31, 157]}]}],
-    "mix": False, "ending": {"after": "lamp"},
+    "mix": False, "ending": {"after": "lamp", "title": "THE STOLEN SHADOWS", "page": "The Stolen Shadows", "text": "Sita is alive. Now Rama has to hear it.", "says": "Sita is alive. Now Rama has to hear it."},
     "plants": [{"mix": "open", "all": True, "thick": 80}],
     "trees": [["k_palm", -10, 22, 8.5], ["k_palm", -14, 46, 9], ["k_palm", -12, 76, 9.5], ["k_palm", -8, 104, 9], ["k_palm", -10, 120, 8.5], ["k_palm", -6, 170, 9.5], ["k_palm", -9, 196, 8.5], ["k_palm", -4, 224, 9], ["k_palm", -6, 246, 9.5]],
 }

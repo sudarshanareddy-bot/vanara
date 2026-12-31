@@ -43,7 +43,7 @@ well = P(134, 5)
 
 level = {
     "format": 1, "id": "rw_sages_curse", "name": "The Sage's Curse", "chapter": -1, "number": 48, "realm": "cursed", "seed": 48, "scatter_hills": False,
-    "intro": "", "goal": "Follow the dead river", "source": "Valmiki's Ramayana, Kishkindha Kanda 48, and a side story", "story": "rw_sages_curse", "mix": False,
+    "intro": "They have searched all the way to the south, and nobody has seen Sita. Here every tree is dead, and there is no water.", "goal": "Follow the dead river", "source": "Valmiki's Ramayana, Kishkindha Kanda 48, and a side story", "story": "rw_sages_curse", "mix": False,
     "land": {"middle": [46, 99], "half": [80, 133]}, "start": P(0),
     "trail": path([P(0), P(13), P(30)], 2.6) + path([P(118), P(134)], 3) + [P(105) + P(105) + [8]] + [P(134) + P(134) + [9]] + [[X, 100, X, 112, 4], [X, 190, X, 204, 6]],
     "sky": {"time": "day", "weather": "clouds", "changes": [{"after": "old_ones", "weather": "clear"}]},
@@ -87,7 +87,7 @@ level = {
         {"type": "fight", "id": "terraces", "title": "The Head of the Canyon", "goal": "Drive them from the sage's terraces", "area": [X, 203, 12], "after": "old_ones", "late": True, "main": True, "guards": [
             {"kind": "warrior", "at": [X - 5, 206]}, {"kind": "warrior", "at": [X + 5, 206]}, {"kind": "scout", "at": [X - 8, 202]}, {"kind": "shield", "at": [X, 209]}, {"kind": "scout", "at": [X + 8, 202]}]},
     ],
-    "ending": {"title": "THE FIRST RAIN", "text": "Above the canyon stands a dry wall of rock. A river once fell over it.", "page": "The First Rain", "kicker": "The Sage's Curse", "says": "Above the canyon stands a dry wall of rock. A river once fell over it."},
+    "ending": {"title": "RAIN ON THE DEAD FOREST", "text": "Above the canyon stands a dry wall of rock. A river once fell over it.", "page": "Rain on the Dead Forest", "kicker": "The Sage's Curse", "says": "Above the canyon stands a dry wall of rock. A river once fell over it."},
 }
 
 at = lambda p, yaw, when, **k: {"when": when, "at": p, "yaw": yaw, "there": True, **k}

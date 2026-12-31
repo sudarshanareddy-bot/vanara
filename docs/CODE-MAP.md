@@ -507,7 +507,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `fight.gd` 2: The task "fight": drive every one of its guards out of the place.
 - `flight.gd` 10: The step "flight": wings carry him (Garuda) through rings in the air.
 - `foot.gd` 15: The step "foot": Angada sets his foot down before a king's throne, and the champions of the hall kneel one ...
-- `gift.gd` 8: The step "gift": the place of prayer where a god lends Angada his power.
+- `gift.gd` 9: The step "gift": the place of prayer where a god lends Angada his power.
 - `kid.gd` 1: A child of the vanaras who has to be carried: he stands and shivers where he waits, and sits on the arms of ...
 - `line.gd` 5: The step "line": two armies push against each other along a line, from `from` (his own side) to `to` (theirs).
 - `marks.gd` 25: The task "marks": touch every mark, on the ground, on a bough or a roof.

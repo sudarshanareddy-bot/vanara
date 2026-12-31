@@ -14,7 +14,7 @@ rock = [4.4, 61.5, 180]
 
 level = {
     "id": "rw_sleeping_asura", "name": "The Sleeping Asura", "number": 115, "chapter": -1, "gift": "varuna", "grown": {"varuna": 3}, "realm": "cursed", "seed": 71, "scatter_hills": False,
-    "intro": "", "goal": "Follow the tracks", "source": "Valmiki's Ramayana, Kishkindha Kanda 48. The blow that hits Laghu is ours", "mix": False,
+    "intro": "There are footprints in the wet ground by the river. No man could have made them.", "goal": "Follow the tracks", "source": "Valmiki's Ramayana, Kishkindha Kanda 48. The blow that hits Laghu is ours", "mix": False,
     "land": {"middle": [0, 56], "half": [40, 78]}, "start": [0, 2],
     "trail": [],
     "sky": {"time": "evening", "weather": "clear"},

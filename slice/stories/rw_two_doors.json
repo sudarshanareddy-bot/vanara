@@ -43,5 +43,11 @@
 			]
 		}
 	],
-	"earned": [{"card": "chyavana", "when": ["done:waiting"]}]
+	"earned": [{"card": "chyavana", "when": ["done:waiting"]}],
+	"barks": [
+		{"id": "b0", "when": ["done:waiting"], "who": "ashvin1", "says": "He is over there."},
+		{"id": "b1", "when": ["done:waiting", "said:b0"], "who": "ashvin2", "says": "So you can be over there too."},
+		{"id": "b2", "when": ["done:guards", "entered:door", "!done:door"], "who": "laghu", "says": "Is somebody coming?", "now": true},
+		{"id": "b3", "when": ["said:b2", "!done:door"], "who": "chapala", "says": "Yes. He's always late, but he comes.", "now": true}
+	]
 }

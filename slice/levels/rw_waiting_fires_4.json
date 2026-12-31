@@ -1718,9 +1718,7 @@
   }
  ],
  "mix": false,
- "ending": {
-  "after": "seen"
- },
+ "ending": {"after": "seen", "text": "Three fires burn on the cliffs, so that Hanuman can find his way home.", "says": "Three fires burn on the cliffs, so that Hanuman can find his way home.", "title": "THE WAITING FIRES", "page": "The Waiting Fires"},
  "plants": [
   {
    "mix": "open",

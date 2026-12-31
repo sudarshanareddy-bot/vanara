@@ -3,7 +3,7 @@
  "script": "vikata",
  "escapes": true,
  "name": "Vikata, the Smoke Captain",
- "intro": "The Smoke Captain. Ravana's butcher of the southern woods.",
+ "intro": "He has killed nine men from inside this smoke. None of them saw him coming.",
  "hp": 1200,
  "speed": 3.6,
  "smoke_share": 0.35,

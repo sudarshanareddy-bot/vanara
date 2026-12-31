@@ -47,6 +47,7 @@ def q_run(q):
 
 d = {
     "format": 1, "id": "rw_forbidden_hill", "name": "The Forbidden Hill", "kicker": "CHAPTER ONE", "chapter": 1, "number": 6,
+    "ending": {"title": "THE FORBIDDEN HILL", "page": "The Forbidden Hill", "text": "Angada runs home. He has seen a man who could kill his father.", "says": "Angada runs home. He has seen a man who could kill his father."},
     "intro": "Some weeks after the fire. Before dawn, at the foot of the one hill where King Vali cannot go.",
     "source": "Valmiki's Ramayana, Kishkindha Kanda 6, 11 and 12, and a side story", "goal": "Climb the hill",
     "seed": 106, "mix": False, "realm": "hills", "land_look": {"water": "none"}, "start": [0, -4],

@@ -48,7 +48,14 @@ angada: Sugriva came to our gate and wanted a fight. He got one.
 elder: They used to play in here when they were boys. Those two could open every door in the place.
 """, goal="Speak with the old keeper", dx=1.5, dz=4)
 L.fight("watch", "The Temple Robbers", 1, "warrior scout scout", "Defeat the robbers before the altar", late=True)
-L.step("gift", "altar", "The Altar of the Twins", 1, "Pray to the Ashvins", gives="ashvins", area=L.at(1, 0, 3) + [4])
+L.step("gift", "altar", "The Altar of the Twins", 1, "Pray to the Ashvins", gives="ashvins", area=L.at(1, 0, 3) + [4], talk=[
+    ["Angada", "There's only me. I'm sorry. I don't know who else to ask."],
+    ["The First", "We heard you at the door."],
+    ["The Second", "You did not ask for yourself."],
+    ["The First", "We have two sons among your people."],
+    ["The First", "In all their lives, neither of them has had to open a door alone."],
+    ["Angada", "Mainda and Dvivida."],
+    ["The Second", "Nor will you."]])
 
 # ------------------------------------------------ the first court: he stands and holds
 def works(kind, id, at, **k): L.extra("twin_works", id, at, kind=kind, yaw=k.pop("yaw", Y225), **k)
@@ -140,6 +147,10 @@ angada: I told my mother that there's an archer.
 chapala: And the seven trees?
 angada: I'll tell him tonight.
 """, goal="Speak with Laghu", dx=-1.2, dz=1.2)
+L.bark("ashvin1", "He is over there.", when=["done:waiting"])
+L.bark("ashvin2", "So you can be over there too.", when=["done:waiting", "said:b0"])
+L.bark("laghu", "Is somebody coming?", when=["done:guards", "entered:door", "!done:door"], now=True)
+L.bark("chapala", "Yes. He's always late, but he comes.", when=["said:b2", "!done:door"], now=True)
 L.extra("twin_grows", "grows", steps=[
     {"when": ["done:waiting"], "to": 2, "title": "The twin has learned to change places", "says": "Call him a second time while he stands there. Now he does not come back: you and he change places.",
      "news": {"kicker": "THE ASHVINS' GIFT HAS GROWN", "button": "s_gift", "was": "Call him back", "does": "Change places", "how": "Press it again while the twin stands somewhere. You and he change places.", "first": "change_places"}},

@@ -7,7 +7,7 @@
  "realm": "cursed",
  "seed": 48,
  "scatter_hills": false,
- "intro": "",
+ "intro": "They have searched all the way to the south, and nobody has seen Sita. Here every tree is dead, and there is no water.",
  "goal": "Follow the dead river",
  "source": "Valmiki's Ramayana, Kishkindha Kanda 48, and a side story",
  "story": "rw_sages_curse",
@@ -1323,9 +1323,9 @@
   }
  ],
  "ending": {
-  "title": "THE FIRST RAIN",
+  "title": "RAIN ON THE DEAD FOREST",
   "text": "Above the canyon stands a dry wall of rock. A river once fell over it.",
-  "page": "The First Rain",
+  "page": "Rain on the Dead Forest",
   "kicker": "The Sage's Curse",
   "says": "Above the canyon stands a dry wall of rock. A river once fell over it."
  }

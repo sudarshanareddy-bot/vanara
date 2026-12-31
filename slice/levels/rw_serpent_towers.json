@@ -267,7 +267,7 @@
 			"main": true,
 			"done": {"title": "Garuda's wings", "lore": "One feather, as long as an arm. It becomes light, and lies on his back."},
 			"gives": "garuda",
-			"says": "The serpents come from up there. Children of my people are held there too. You will need wings.",
+			"talk": [["Garuda", "The serpents come from up there."], ["Garuda", "Children of my people are held there too."], ["Garuda", "You will need wings."]],
 			"clear": [[0, 0, 10]]
 		},
 		{

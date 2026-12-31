@@ -106,5 +106,5 @@ L.step("reach", "path", "The path to the cave", 9, "Go up to the cave", r=5)
 cast, shots = S.cave()
 L.scene("the_cave", "The cave", 10, cast, shots, turn=YAW, goal="Go up to the cave", area=[142.5, 133.4, 4.5])
 d["tasks"][-1]["at"] = [152, 144.4]
-L.ending("The Rain Hill", "", kicker="Four Months of Rain")
+L.ending("The Rain Hill", "That night he sleeps in the cave of the man he came to kill.", kicker="Four Months of Rain")
 L.write()
