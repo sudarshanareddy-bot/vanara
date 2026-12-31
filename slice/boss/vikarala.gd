@@ -26,6 +26,7 @@ var _thrown := 0
 var _sent: Array = [] ## stones that fly back at him: {node, from, t}
 var _felled := 0
 var _splash: Array[Node3D] = []
+var _soot: StandardMaterial3D ## what blackens him when he is a man
 
 
 func prepare(p: Dictionary, a: SliceArena, from_stage := 0) -> void:
@@ -97,11 +98,23 @@ func _every_frame(dt: float) -> void:
 
 
 func _paint(k: float) -> void:
+	if _soot != null: # actor.gd lays its flash over him when he is struck, and takes it away again
+		for m in meshes:
+			if is_instance_valid(m) and m.material_overlay == null:
+				m.material_overlay = _soot
 	if absf(k - dark) < 0.001:
 		return
 	dark = k
+	if outlaw: # a man cannot vanish: black with soot he is a dark shape, and only his axe still gleams
+		if _soot == null:
+			_soot = StandardMaterial3D.new()
+			_soot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_soot.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			flash_mat.next_pass = _soot
+		_soot.albedo_color = Color(0.03, 0.045, 0.08, dark * 0.93)
+		return
 	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		m.transparency = dark * (0.86 if outlaw else 0.95) # a man black with soot is still a shape
+		m.transparency = dark * 0.95
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if dark > 0.3 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
