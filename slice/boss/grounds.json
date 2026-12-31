@@ -43,16 +43,8 @@
 		"wall": "rite", "pillar": "banyan", "at": [[-6.4, 6.4, 0.3, 0.95], [6.4, -6.4, 1.4, 0.95], [6.4, 6.4, 2.3, 0.9], [-6.4, -6.4, 0.9, 0.95]],
 		"floor": ["altar", [0.2, 0.02, 0.014], 0.75], "light": [1.0, 0.72, 0.55, 2.2], "round": [["banyan", 8, 8.5], ["black_standard", 4, 6.5]]
 	},
-	"mahaparshva": {
-		"_": "Before the gate of Lanka.",
-		"wall": "gate", "pillar": "lanka", "at": [[-8.4, 3.4, 0.0, 0.95], [-3.4, 8.4, 0.0, 0.95], [8.4, -3.4, 0.0, 0.95], [3.4, -8.4, 0.0, 0.95]],
-		"round": [["standard", 13, 7.5]], "lies": [["shield", 7], ["arrows", 6]]
-	},
-	"tenfaced": {
-		"_": "The last day of the war: a wheel of ten spokes.",
-		"wall": "war", "pillar": "lanka", "at": [[-8.8, 0.0, 0.0, 1.0], [0.6, 8.8, 0.0, 0.9], [8.8, -0.6, 0.0, 1.0], [0.0, -8.8, 0.0, 0.9]],
-		"floor": ["wheel", [0.13, 0.018, 0.012], 0.75], "round": [["standard", 10, 8.5], ["black_standard", 6, 7.0]], "lies": [["wheel", 3], ["shield", 5], ["arrows", 7]]
-	},
+	"mahaparshva": {"_": "Before the gate of Lanka, open on every side.", "wall": "gate", "low": true, "at": [], "lies": [["shield", 7], ["arrows", 6]]},
+	"tenfaced": {"_": "An open field on the last day of the war.", "wall": "war", "low": true, "at": [], "lies": [["wheel", 4], ["shield", 6], ["arrows", 9]]},
 	"shuka": {
 		"_": "The curse of Agastya is on him, and on the place.",
 		"wall": "curse", "pillar": "stack", "at": [[-7.8, 4.4, 0.3, 0.9], [7.4, -4.6, 1.4, 0.95], [1.4, 8.8, 2.3, 0.85], [-6.6, -7.4, 0.9, 0.95]],

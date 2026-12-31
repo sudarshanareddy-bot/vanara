@@ -122,7 +122,7 @@ steps = [("ga", "fa", "The pillar under the roof", 2, "Light the bronze pillar")
 last = "first"
 for gate, x, title, i, goal in steps:
     if gate == "gd":
-        L.step("reach", "terrace", "The bell tower", 5, "Go up to the bell tower", after=last, area=[9, 90, 8], entry=[-4, 86], up=4.0)
+        L.step("reach", "terrace", "The bell tower", 5, "Go up to the bell tower", after=last, area=[9, 90, 8], entry=[-4, 86], high=4.0)
         L.talk("winning", "laghu", 5, [("laghu", "Somebody was winning here."), ("angada", "And then they were called to the wall, and nobody came back to finish it."), ("laghu", "Now he's won.")],
                title="The game on the floor", main=False, place=False, stay=False)
         cast, shots = S.mace_roof()

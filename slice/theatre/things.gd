@@ -12,6 +12,7 @@ extends RefCounted
 ##   shell (sea water in it)   grass_bed (Rama's, on the shore)   arm_ropes (worn on DEF-spine.003)
 ##   grass_blade   dish (food)   plate (covered)   blankets   cup   pack (on a back)
 ##   splinter (a burning stick of pine, held at its lower end)   sand_map (the bay with its three landing places, drawn in the sand)
+##   blanket_over (it lies over one who sleeps, his head at +z)   cord (Laghu's, a knot for every day)   grass_blade   dish (food)   blankets   cup   pack (on a back)
 ## In a scene's cast: {"look": "thing:garland"}.
 
 const GOLD := Color(0.95, 0.66, 0.20)
@@ -23,6 +24,8 @@ static var _mats := {}
 
 static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 	var n := Node3D.new()
+	if SliceFieldThings.make(kind, n):
+		return n
 	match kind:
 		"cup": # a drinking cup of brass
 			var c := Carved._put(n, Carved.turned([[0.001, 0.0], [0.03, 0.0], [0.034, 0.012], [0.046, 0.05], [0.052, 0.085], [0.048, 0.085], [0.04, 0.05], [0.02, 0.02], [0.001, 0.018]], 16), _mat(Color(0.86, 0.6, 0.2), 0.35, 0.7))
@@ -85,6 +88,8 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"last_cloud": _last_cloud(n)
 		"mace": n.add_child(_lying_mace())
 		"seat_stone": _body(n, [[Vector3(0, -0.12, 0), 0.62, 0.50], [Vector3(0, 0.12, 0), 0.60, 0.48], [Vector3(0, 0.36, 0), 0.54, 0.42], [Vector3(0, 0.44, 0), 0.44, 0.33], [Vector3(0, 0.45, 0), 0.03, 0.03]], 9, 0.10, 4, _mat(Color(0.44, 0.41, 0.38), 0.95))
+		"blanket_over": _blanket_over(n)
+		"cord": _cord(n)
 		"flowers": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02, MARIGOLD)
 		"flowers_wide": _garland(n, false, [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], 0.185, -0.19, 0.055, MARIGOLD)
 		"flowers_held": _garland(n, true, [], 0.0, 0.0, 0.0, MARIGOLD)
@@ -115,7 +120,6 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"food_bundle": _body(n, [[Vector3(0, -0.02, 0), 0.10, 0.09], [Vector3(0, 0.03, 0), 0.155, 0.14], [Vector3(0, 0.10, 0), 0.14, 0.13], [Vector3(0, 0.155, 0), 0.045, 0.045], [Vector3(0, 0.19, 0), 0.085, 0.07], [Vector3(0, 0.23, 0), 0.03, 0.05]], 10, 0.10, 8, _mat(Color(0.86, 0.72, 0.42), 0.95))
 		"seat_rock": _slab(n, 0.46, 1.05, 0.42, 4)
 		"high_rock": _slab(n, 0.90, 1.5, 1.2, 6)
-		"cord": _turned_on_a_wheel(n, [[-0.012, 0.033], [-0.008, 0.040], [0.008, 0.040], [0.012, 0.033], [-0.012, 0.033]], _mat(Color(0.80, 0.22, 0.12), 0.9), 10)
 		"his_mace": _laid_mace(n)
 		"pack": _pack(n)
 		"squirrel": return SliceSquirrel.new()
@@ -828,6 +832,59 @@ static func _pack(n: Node3D) -> void:
 	n.get_child(-1).position = Vector3(0.16, 0, -0.34)
 
 
+## Over somebody small who lies on his back: from his feet (-z) to his chest (+z), in soft folds, its hem on the ground.
+static func _blanket_over(n: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var at := func(i: int, k: int) -> Vector3:
+		var u := (i - 4) / 4.0
+		var v := (k - 5) / 5.0
+		var hem := maxf(absf(u), absf(v))
+		var y := 0.0 if hem > 0.99 else 0.27 * (1.0 - pow(absf(u), 2.6)) * (0.82 + 0.18 * v) + 0.018 * sin(i * 2.3 + k * 1.7)
+		return Vector3(u * (0.44 + 0.03 * sin(k * 1.9)), maxf(y, 0.012), v * 0.52)
+	for i in 8:
+		for k in 10:
+			var a: Vector3 = at.call(i, k)
+			var b: Vector3 = at.call(i + 1, k)
+			var c: Vector3 = at.call(i, k + 1)
+			var e: Vector3 = at.call(i + 1, k + 1)
+			for v in [a, b, c, b, e, c]:
+				st.add_vertex(v)
+	st.generate_normals()
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	var mat := _two(Color(0.42, 0.16, 0.10))
+	m.material_override = mat
+	n.add_child(m)
+
+
+## A short cord of undyed wool with knots in it, as it hangs from a hand.
+static func _cord(n: Node3D) -> void:
+	var m := _two(Color(0.80, 0.66, 0.42))
+	for i in 9:
+		var y := -i * 0.034
+		var x := 0.012 * sin(i * 1.3)
+		var s := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = 0.006
+		c.bottom_radius = 0.006
+		c.height = 0.036
+		c.radial_segments = 6
+		s.mesh = c
+		s.material_override = m
+		s.position = Vector3(x, y, 0)
+		n.add_child(s)
+		var k := MeshInstance3D.new()
+		var b := SphereMesh.new()
+		b.radius = 0.0125
+		b.height = 0.022
+		b.radial_segments = 6
+		b.rings = 3
+		k.mesh = b
+		k.material_override = m
+		k.position = Vector3(x, y - 0.017, 0)
+		n.add_child(k)
 ## Cushions to lie on, 0.2 m high; the bolsters at +x, he who lies there looks to +z.
 static func _bench(n: Node3D) -> void: # a low bench for two in the king's hall: dark wood, gold, a red cushion; 0.45 m high
 	var wood := _mat(Color(0.24, 0.12, 0.07), 0.6)

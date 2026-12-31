@@ -2564,6 +2564,82 @@
   },
   {
    "type": "fight",
+   "id": "gorge_post",
+   "title": "The Trappers' Post",
+   "goal": "Defeat the men who hold the road to the mill",
+   "area": [
+    67,
+    141,
+    9
+   ],
+   "entry": [
+    62,
+    131
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "shield",
+     "at": [
+      65,
+      138
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      70,
+      140
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      62,
+      137
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      76,
+      147
+     ],
+     "looks": [
+      200
+     ]
+    },
+    {
+     "kind": "brute",
+     "at": [
+      71,
+      144
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     67,
+     141,
+     9
+    ]
+   ],
+   "after": "bridge_a"
+  },
+  {
+   "type": "fight",
    "id": "walls",
    "title": "The Walls of the Pass",
    "goal": "Protect the bears in the pass",
@@ -2577,7 +2653,7 @@
     160
    ],
    "main": true,
-   "after": "bridge_a",
+   "after": "gorge_post",
    "late": true,
    "guards": [
     {

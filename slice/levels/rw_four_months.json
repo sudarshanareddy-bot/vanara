@@ -495,7 +495,8 @@
 				{"kind": "scout", "at": [42.7, 29.3]},
 				{"kind": "warrior", "at": [34.6, 34.0], "beat": [[34.6, 34.0], [45.4, 34.0]]}
 			],
-			"clear": [[40, 34, 10]]
+			"clear": [[40, 34, 10]],
+			"more": [[1, [["captain", 47, 42], ["scout", 44, 45], ["archer", 50, 45]], "Their leader comes down the hill!", 0.25]]
 		},
 		{
 			"type": "solve",

@@ -136,6 +136,8 @@ func power() -> bool:
 
 
 func _draw() -> void:
+	if lv.hero.laden: # somebody lies in his arms: no strip under this
+		return
 	if alpha <= 0.0:
 		return
 	var f := SliceUi.body_font()

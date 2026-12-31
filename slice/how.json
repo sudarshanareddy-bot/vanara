@@ -742,5 +742,25 @@
   "top": [
    {"say": "Walk ahead of them. The top is not far"}
   ]
- }
+ },
+	"rw_last_1": {
+		"steps": [{"say": "[s_parry]  Press as the weapon flashes white: his blow is turned aside"}, {"say": "[s_attack]  Then strike, while he stands open"}],
+		"gate_fight": [{"say": "[s_parry]  Parry the captain's three blows. When he falls, the others falter"}, {"say": "[s_dodge]  A red flash cannot be parried: get out of it"}],
+		"walk": [{"say": "Carry Laghu back to the fire where you sat with him"}]
+	},
+	"rw_last_2": {
+		"front": [{"say": "[s_attack]  Every rakshasa that falls pushes their line back"}, {"say": "[s_parry]  Shield bearers open when you parry them"}],
+		"black": [{"say": "[s_attack]  The sorcerer first: his thread of light protects the captain"}, {"say": "[s_parry]  Then parry the captain's three blows"}],
+		"drummers": [{"say": "[s_attack]  Free the drummers. Their drums lead the army forward"}, {"say": "[s_parry]  Let them come to you and turn their blows aside"}],
+		"stand": [{"say": "Follow the road to the place behind the golden chariot"}]
+	},
+	"rw_last_3": {
+		"wood": [{"say": "[s_interact]  Take up a log of sandalwood. Three are needed", "is": "lv.loose.held != null"}, {"say": "[s_interact]  Carry it to the pyre and set it down"}],
+		"to_garden": [{"say": "Leave the pyre and follow the smoke to the garden behind the palace"}],
+		"to_host": [{"say": "Follow the road down to the field, where everybody waits"}],
+		"to_edge": [{"say": "Jambavan stands apart from the others. Go to him"}],
+		"to_camp": [{"say": "Take the road back to the camp. Laghu lies there under his blanket"}],
+		"to_street": [{"say": "Follow the road into the city"}],
+		"stones": [{"say": "[s_interact]  Take up a fallen stone. There are three", "is": "lv.loose.held != null"}, {"say": "[s_interact]  Carry it to the side of the street and set it down"}]
+	}
 }

@@ -708,10 +708,12 @@ func _turn_stage() -> void:
 	stop_action()
 	anim.speed_scale = 1.0
 	_set_state("turn")
-	play_action("Boss_Roar", 1.15, 0.15)
-	_voice("roar", position, 2.0, 0.85)
+	var hushed: bool = s.get("hush", false) # he comes without a sound
+	if not hushed:
+		play_action("Boss_Roar", 1.15, 0.15)
+		_voice("roar", position, 2.0, 0.85)
+		level.kick(0.6)
 	level.slow_motion(0.5, 0.35)
-	level.kick(0.6)
 	if s.has("says"):
 		if s.says is Array: # a voice: [who, words]
 			level.hud.say(s.says[0], s.says[1], 5.0)
@@ -720,7 +722,7 @@ func _turn_stage() -> void:
 	level.on_boss_stage(stage)
 	# the roar throws him back, but does not hurt
 	var off: Vector3 = (level.hero.position - position) * Vector3(1, 0, 1)
-	if off.length() < 5.0 and level.hero.mover.grounded():
+	if off.length() < 5.0 and level.hero.mover.grounded() and not hushed:
 		_blast = off.normalized() * 11.0
 
 

@@ -350,7 +350,7 @@ func _flat(a: Vector3, b: Vector3) -> float:
 func _go(p: Vector3, near := 1.2) -> void:
 	var best := INF
 	var still := 0
-	var leaps := 0 # up a wall and down again without end: at some point he is set down
+	var leaps := 0
 	while _flat(p, h.position) > near:
 		var to := p
 		if not lv.world.open_way(h.position, p):
@@ -369,11 +369,13 @@ func _go(p: Vector3, near := 1.2) -> void:
 		else:
 			still += 1
 		if still in [18, 32, 46, 60] and "s_jump" in InputMap.get_actions(): # no way on foot: he leaps and climbs, as a player would
-			if await _leap_over(p, [0.0, 0.5, -0.5, 0.0][[18, 32, 46, 60].find(still)]) and leaps < 8:
+			if await _leap_over(p, [0.0, 0.5, -0.5, 0.0][[18, 32, 46, 60].find(still)]):
 				leaps += 1
-				best = INF
-				still = 0
-				continue
+				if leaps < 8: # up and down the same rock for ever leads nowhere
+					best = INF
+					still = 0
+					continue
+				still = 61
 		if still > 60:
 			_carried += 1
 			_skip("set down at %s (was at %s, %s)" % [p, h.position, h.mover.state])
@@ -592,7 +594,7 @@ func _do(m: SliceTask) -> void:
 					continue
 				if m.id in x.d.opens and not x.on:
 					_skip("%s: %s (%s) counts as solved, nobody pressed anything" % [m.id, x.id, x.d.do])
-					x.recall({"on": true})
+					x.recall({"on": true, "s": x.d.ends, "free": true} if x.d.do == "river_boat" and m.id == "landing" else {"on": true}) # the boat lies where the step ends, else she would fetch him back to the start
 					x.on = true
 			await t._frames(30)
 		"talk":
@@ -992,6 +994,20 @@ func _boss() -> void:
 			await _press("s_interact")
 			await t._frames(20)
 			continue
+		if b is SliceTen and b._stage().get("father", false): # no blow ends him: the mace goes down, and he walks to him, with real buttons
+			if b._part_ == "waits" and b._part_t > 2.0 and h.position.distance_to(b.position) > 6.0:
+				_stop()
+				await _press("s_interact")
+			elif b._part_ == "waits" and h.position.distance_to(b.position) <= 6.0: # room for the walk
+				_steer(h.position * 2.0 - b.position)
+			elif b._part_ == "walks":
+				_steer(b.position)
+			else:
+				_stop()
+			await t._frames(3)
+			before = lv.elapsed # they talk: nobody is idle
+			idle = 0.0
+			continue
 		if b is SliceGiant:
 			await _climb(b)
 			continue
@@ -1082,6 +1098,7 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 			what = lv._mission(take).answer()
 		for m in lv.missions: # what comes before it has been done, and its rakshasas are gone
 			m.done = take_ == "" or m.id != take_ # itself too, or the level plays it a second time over this one
+			m.entered = true # the earlier ones too: who waited between two scenes ("!entered:<the earlier scene>") is gone, or he stands there a second time
 			if m.id == take:
 				break
 		var later := false
@@ -1219,7 +1236,7 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs
-		if what.shots[s._i].get("waits") is String and s._t > secs: # he does what is asked of him
+		if (what.shots[s._i].get("waits") is String or what.shots[s._i].has("asks")) and s._t > secs: # he does what is asked of him
 			Input.action_press("s_interact")
 			await t.get_tree().process_frame
 			Input.action_release("s_interact")

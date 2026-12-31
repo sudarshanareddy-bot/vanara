@@ -64,6 +64,17 @@ Reddy: fix whatever makes no sense while building.
 - Reddy, 31 December: one steady camera; only the rescue on the beach has its own angle. Two more finds off the path (a drum on the western dune, water on the eastern one).
 - My choice, ours and not from the epic: driftwood for the camp fire, the bird hunt in three rounds, both fights, the prayer held for 15 seconds, the three groups of people on the beach.
 - Checked: walk, plan, shut, floating, camera, sight, passage, fight, tasks, and a robot that knows only the screen, start to end. `side` fails one point: its robot cannot carry water (the other robot did it). Not checked: a person, a controller, the PC, how hard the fights are for a person.
+## Not in a build yet, 31 December: "Rama and Ravana", the last battle, whole
+Three parts, `rw_last_1` to `rw_last_3`, stand in the list of levels; the four old files (c5_87, c5_90, c6_94, c6_95) stay in the folder but are not called.
+- Part 1: the fight on the causeway has a second group, the gate comes in three groups with a quarter of his health back between them; then Laghu's fall and the walk home with him.
+- Part 2: a longer field on the way to the two chariots (one fight against the king's own guard in three groups, one side fight against the drummers, two finds), then the Ten-Faced Guard at Rama's back, while Rama himself fights and defeats Ravana. No ring and no pillars, only a knee-high broken edge (`"low": true` in `slice/boss/grounds.json`).
+- The ground takes part: from the second face on stray arrows fall where a ring shows on the ground, and they hurt the guard too. From the fifth face the earth splits and the cracks flare one after the other; if he stands in one he is caught (`slice/extras/torn_field.gd`). At the tenth face all is quiet.
+- Parrying decides it: blows turned aside break a face (`turned_aside` in `slice/boss/ten.gd`; a clean one counts double). His men come once a face, few at a time. A third of Angada's health comes back at each new face.
+- Part 3, after Ravana's fall: nine scenes in the words of `script/new/chapter-10.md` (`tools/stage/ch10_after.py`), wood for the king's fire, the walk back to Laghu, the street in Lanka.
+- My choice, ours and not in the epic: the drummers' side fight, the two finds, the stones for the doorway.
+- The robot of `boss:` that knows the fight at middling skill beat the Ten-Faced Guard in 456 s with 4 falls, Mahaparshva in 119 to 251 s. Easy: 212 s, no fall. Hard: 576 s, 8 falls (one run each).
+- Not mended: when Mahaparshva dies within three seconds of coming up (only a robot does that) the picture swings fast for 0.1 s; `camera:rw_last_1` fails by it.
+
 ## Not in a build yet, 31 December: "Parry timing", 1 to 10
 Reddy: the parry is too easy; tougher, or a slider to find the number with.
 - Settings, Help and comfort, under Difficulty: a slider from 1 (easy) to 10 (very hard). It moves the room to parry, the room for a clean one and the late press together, at once, also in the middle of a fight. All numbers: `slice/difficulty.gd` (`TIMING`).

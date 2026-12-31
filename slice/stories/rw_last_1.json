@@ -1,0 +1,4 @@
+{
+	"about": "Rama and Ravana",
+	"barks": [{"id": "b0", "when": ["done:promise", "!done:gate_fight"], "who": "laghu", "says": "I can see everything from up here! Go on!"}]
+}

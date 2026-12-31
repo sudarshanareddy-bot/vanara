@@ -1300,6 +1300,68 @@
    "after": "road"
   },
   {
+   "type": "fight",
+   "id": "lane_post",
+   "title": "The Lane Guards",
+   "goal": "Defeat the leader and his men on the lane",
+   "area": [
+    -14,
+    107,
+    7
+   ],
+   "entry": [
+    -4,
+    106
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      -15,
+      108
+     ],
+     "looks": [
+      60,
+      100
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -13,
+      111
+     ],
+     "looks": [
+      90
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -13,
+      103
+     ],
+     "looks": [
+      90
+     ]
+    }
+   ],
+   "clear": [
+    [
+     -14,
+     107,
+     7
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "after": "rows"
+  },
+  {
    "type": "talk",
    "id": "t_wall",
    "title": "The Wall",
@@ -1315,7 +1377,7 @@
    ],
    "main": true,
    "say": "wall",
-   "after": "rows"
+   "after": "lane_post"
   },
   {
    "type": "sneak",
@@ -2205,7 +2267,7 @@
    "type": "fight",
    "id": "gate",
    "title": "The Camp before the Gate",
-   "goal": "Clear the way to the gate",
+   "goal": "Defeat the leader who keeps the key of the gate",
    "area": [
     0,
     157,
@@ -2233,7 +2295,7 @@
      ]
     },
     {
-     "kind": "brute",
+     "kind": "captain",
      "at": [
       0,
       162
@@ -2251,23 +2313,58 @@
      ]
     },
     {
-     "kind": "warrior",
+     "kind": "brute",
      "at": [
       -6,
       161
-     ],
-     "beat": [
-      [
-       -7,
-       158
-      ],
-      [
-       -3,
-       164
-      ]
      ]
     }
    ]
+  },
+  {
+   "type": "marks",
+   "id": "gate_key",
+   "title": "The Key of the Gate",
+   "goal": "Take their leader's key",
+   "what": "bronze_key",
+   "marks": [
+    [
+     0,
+     158
+    ]
+   ],
+   "hold": 0.5,
+   "verb": "Take the key",
+   "area": [
+    0,
+    158,
+    4
+   ],
+   "entry": [
+    0,
+    158
+   ],
+   "main": true,
+   "clear": [
+    [
+     0,
+     158,
+     2.5
+    ]
+   ],
+   "done": {
+    "title": "The gate is open",
+    "lore": "The key turns, and the great leaves swing back."
+   },
+   "how": [
+    {
+     "say": "Go to the bronze key their leader dropped"
+    },
+    {
+     "say": "Hold [s_interact]  Take the key"
+    }
+   ],
+   "after": "gate"
   },
   {
    "type": "talk",
@@ -2285,7 +2382,7 @@
    ],
    "main": true,
    "say": "gate",
-   "after": "gate"
+   "after": "gate_key"
   },
   {
    "type": "talk",
@@ -2717,16 +2814,7 @@
        "R"
       ]
      }
-    },
-    "cues": [
-     [
-      3.0,
-      "vali",
-      {
-       "eyes": "angada"
-      }
-     ]
-    ]
+    }
    },
    {
     "secs": 7.4,
@@ -3428,5 +3516,102 @@
   ]
  ],
  "format": 1,
- "story": "rw_fire_grove"
+ "story": "rw_fire_grove",
+ "pieces": [
+  {
+   "kind": "gate",
+   "id": "grove_gate",
+   "at": [
+    0,
+    175.5
+   ],
+   "yaw": 180,
+   "stay": -1,
+   "tall": 7,
+   "wide": 4.4,
+   "when": [
+    "done:gate_key"
+   ],
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "grove_wall_a",
+   "at": [
+    6.7,
+    176
+   ],
+   "yaw": 180,
+   "wide": 7.6,
+   "deep": 1.4,
+   "high": 7,
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "grove_wall_b",
+   "at": [
+    -6.7,
+    176
+   ],
+   "yaw": 180,
+   "wide": 7.6,
+   "deep": 1.4,
+   "high": 7,
+   "by": "fights"
+  }
+ ],
+ "limits": [
+  {
+   "at": [
+    0,
+    176
+   ],
+   "half": [
+    14,
+    4
+   ],
+   "off": [
+    "climb"
+   ],
+   "why": "The wall is polished smooth",
+   "by": "fights"
+  }
+ ],
+ "mounts": [
+  {
+   "at": [
+    17,
+    176
+   ],
+   "to": [
+    95,
+    180
+   ],
+   "wide": 8,
+   "high": 13,
+   "flat": 2,
+   "step": 0,
+   "rough": 0.8,
+   "slick": true,
+   "by": "fights"
+  },
+  {
+   "at": [
+    -17,
+    176
+   ],
+   "to": [
+    -95,
+    180
+   ],
+   "wide": 8,
+   "high": 13,
+   "flat": 2,
+   "step": 0,
+   "rough": 0.8,
+   "slick": true,
+   "by": "fights"
+  }
+ ]
 }

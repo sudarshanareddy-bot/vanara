@@ -411,6 +411,8 @@ func _feet() -> Array[String]:
 		var f: float = _lv.world.floor_at(Vector3(o.x, low + 0.4, o.z), 0.3, true).y
 		if a.anim and a.anim.current_animation.get_file().begins_with("Leap"):
 			continue
+		if a.global_basis.orthonormalized().y.y < 0.4: # he lies there, hurt or asleep
+			continue
 		if low - f > 0.15 or f - low > 0.15:
 			r.append("%s (plays %s) %.2f m %s the floor at %.1f, %.1f, %.1f" % [_name(a), a.anim.current_animation if a.anim else "", absf(low - f), "over" if low > f else "under", o.x, o.y, o.z])
 	return r

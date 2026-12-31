@@ -40,3 +40,13 @@ Read when a level's camera areas or buildings are changed. Counted along the dra
 | The Lamps of Ayodhya (old) | 0 | 0 | | no: streets on both sides |
 
 Also: the picture no longer sinks low by itself on every hill and roof, only on a lookout that a level names (`lookouts.gd`); no level names one today.
+
+## Looked at from the play camera (31 Dec, after the measuring)
+
+The window in walls now grows when he is hidden (`slice/veil.gd`), so a wall on the wrong side no longer hides him, foes or a puzzle. Pictures were made at the measured places.
+- Moved: the pavilion of The Hall of Two Doors, from the right of the road to the upper left (20, 13).
+- Hid him before, open now: the four cross walls of The Drowned Fort; roofs and pillars of A Stranger in the Palace; the temple gate at 18, 42 in The House of the Sun; Ravana's Court (rampart, street, roofs, both courtyards); the huts of The Waiting Fires 4.
+- Nothing hidden: Fire in the Sacred Grove, Farewell to Vali, Four Months of Rain (only inside the cave's rock, off the way), The March of the Bears, The Palace of Maya, The Waking Giant 1, The Gates of Lanka.
+- Still stand on the wrong side by the rule (they open, they were not turned): The Drowned Fort's cross walls, A Stranger in the Palace, Ravana's Court roofs, the streets of Farewell to Vali and Brother Against Brother.
+- Also looked at, nothing hidden: Brother Against Brother, The Waiting Fires 2, The Honey Grove (old).
+- Unproven: The Waiting Fires 3 (one good picture, two came out black). Not touched: The Lamps of Ayodhya.
