@@ -15,8 +15,19 @@ var _told := 0.0
 var hands: Variant ## this level's own robot, slice/tests/robots/<id>.gd; it is asked first for the steps in its STEPS
 
 
+var _now: SliceTask
+
+
+## Somebody or something stands in the middle: what counts is that the step begins.
+func _there(p: Vector3) -> bool:
+	if _now == null or not _now.d.type in ["scene", "reach"] or _now.d.area.size() < 3 or _flat(p, _now._at(_now.d.area)) > 0.5:
+		return false
+	return _now.done or _now.get("_scene") != null or _now.d.type == "scene" and _now.area_dist(h.position) < -0.5 and _flat(p, h.position) < 6.0 and _now.entered
+
+
 ## A step. A level's own robot does what it knows, with solve(robot, step); whatever it leaves open is tried in the usual way.
 func _do(m: SliceTask) -> void:
+	_now = m
 	if hands and m.id in hands.STEPS:
 		await hands.solve(self, m)
 		await t._frames(10)

@@ -362,6 +362,8 @@ func _go(p: Vector3, near := 1.2) -> void:
 	var still := 0
 	var leaps := 0
 	while _flat(p, h.position) > near:
+		if honest and _there(p):
+			break
 		var to := p
 		if not lv.world.open_way(h.position, p):
 			for q in lv.world.way(h.position, p):
@@ -398,6 +400,11 @@ func _go(p: Vector3, near := 1.2) -> void:
 			await _put(p)
 			break
 	_stop()
+
+
+## The honest robot: the step has begun although he does not stand in its very middle.
+func _there(_p: Vector3) -> bool:
+	return false
 
 
 ## Straight at it with a double leap, up any wall that stands there: true if he stands nearer to it afterwards, or higher.

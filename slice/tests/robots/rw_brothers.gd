@@ -15,6 +15,12 @@ func solve(_w: Variant, _m_: SliceTask) -> void:
 
 
 func _send(p: Vector3) -> void:
+	var from := lv.elapsed
+	while is_instance_valid(lv.gifts.twin) and lv.elapsed - from < 60.0: # called now he would only change places
+		await walker._slay()
+		await t._frames(6)
+	if lv.elapsed - from > 3.0:
+		print("    waited %.0f s for the last twin to go" % (lv.elapsed - from))
 	await walker.power(p)
 	for i in 80:
 		await t._frames(3)
@@ -33,8 +39,9 @@ func _change() -> void:
 
 
 func _over(x: SliceExtra) -> void:
-	for i in 6:
-		await walker._leap_over(x.out(Vector3(3.0, 0, 4.0)), [0.0, 0.3, -0.3][i % 3])
-		if x.out(Vector3.ZERO).distance_to(h.position) < 30.0 and (x.global_transform.affine_inverse() * h.position).z > 1.0:
+	for i in 6: # up the carved wall and over it
+		await walker._leap_over(x.out(Vector3(5.0, 0, 5.0)), [0.0, 0.3, -0.3][i % 3])
+		if (h.position - x.position).dot(x.out(Vector3(0, 0, 1)) - x.position) > 1.0:
 			break
-	await _line(x.out(Vector3(3.0, 0, 4.0)), 1.0)
+	print("    over the gate: he is at %s" % h.position.snappedf(0.1))
+	await _line(x.out(Vector3(3.0, 0, 6.0)), 1.0)
