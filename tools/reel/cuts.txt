@@ -1,0 +1,58 @@
+# seconds | shot folder (under shots/moves) | first frame | words        The hype reel, 120 s. Bars: 2.5 s up to 70 s, 1.6667 s after.
+# --- the Om: quiet jungle, meditation (10 s)
+5.0    | view_jungle  | 30   | in=1.5
+5.0    | om_om        | 120  | out=0.4
+# --- flute and tabla: the map journey (60 s)
+5.0    | map_map      | 0    | in=0.3
+2.5    | land_c1      | 60   | 
+2.5    | land_c0      | 80   | 
+2.5    | hunt_hunt    | 120  | 
+2.5    | hunt_hunt    | 440  | 
+2.5    | trees_craft  | 40   | 
+2.5    | club_craft   | 60   | 
+2.5    | map_map      | 300  | 
+0.6    | land_c2      | 60   | 
+1.9    | show_c2      | 56   | 
+2.5    | map_map      | 450  | 
+0.6    | land_c3      | 60   | 
+1.9    | show_c3      | 56   | 
+2.5    | map_map      | 600  | 
+0.6    | land_c4      | 60   | 
+1.9    | show_c4      | 56   | 
+2.5    | map_map      | 750  | 
+0.6    | land_c5      | 60   | 
+1.9    | show_c5      | 120  | 
+2.5    | map_map      | 900  | 
+0.6    | land_c6      | 60   | 
+1.9    | show_c6      | 56   | 
+2.5    | map_map      | 1050 | 
+0.6    | land_c7      | 60   | 
+1.9    | show_c7      | 56   | 
+2.5    | map_map      | 1200 | 
+0.6    | land_c8      | 60   | 
+1.9    | show_sea     | 215  | 
+2.5    | map_map      | 1350 | 
+0.6    | land_c9      | 60   | 
+1.9    | show_c9      | 56   | 
+# --- battle tabla (40 s): the last battle
+3.3333 | map_map      | 1500 | 
+5.0    | mace_mace    | 40   | 
+3.3333 | parry_parry  | 30   | 
+3.3333 | chain_chain  | 60   | 
+0.8333 | show_c6      | 150  | 
+0.8333 | show_c3      | 58   | 
+0.8333 | show_c4      | 150  | 
+0.8333 | show_c7      | 150  | 
+0.8334 | show_c2      | 170  | 
+0.8333 | show_c5      | 260  | 
+0.8333 | show_stone   | 80   | 
+0.8333 | show_sea     | 262  | 
+0.8334 | show_c9      | 150  | 
+1.6667 | mace_mace    | 600  | 
+4.5833 | story_court  | 200  | 
+2.9167 | story_court  | 1240 | 
+2.5    | story_rama   | 7620 | 
+4.1667 | story_rama   | 8380 | 
+1.6666 | story_rama   | 8900 | out=0.6
+# --- title and credit (10 s)
+10.0   | title        | 0    | 

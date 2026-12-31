@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."; mode=$1; shift
 SHOTS='
 map|map||
 jungle|hype|rw_harvest_lamp|scene=tidy,view secs=6
-om|bhakti|playground|scene=om
+om|bhakti|mango_groves|scene=tidy,om close
 c1|hype|rw_fire_grove|scene=tidy,land secs=5
 c0|hype|rw_forbidden_hill|scene=tidy,land secs=5
 c2|hype|rw_two_doors|scene=tidy,show,land god=ashvins secs=3
@@ -17,13 +17,13 @@ c6|hype|rw_c2_25_cave|scene=tidy,show,land god=surya secs=3
 c7|hype|rw_harvest_lamp|scene=tidy,show,land god=agni secs=3
 c8|hype|test_ocean|scene=tidy,show,land god=ocean secs=3
 c9|hype|rw_gates_of_lanka|scene=tidy,show,land god=garuda secs=3
-c10|hype|rw_ravanas_court|scene=tidy,land secs=4
+sea|hype|playground|scene=tidy,show god=ocean at=-35,16 dir=270
+stone|hype|playground|scene=tidy,show god=vishvakarma at=26,146
 mace|hype|playground|scene=tidy,mace blows=four,over,turn,rise,rush,dive near at=90 solo
 parry|hype|playground|scene=tidy,parry near
 chain|hype|playground|scene=tidy,chain sky=night/clear fire
-hunt|moves|playground|scene=hunt
-craft|craft|playground|scene=trees,club near
-nine|hype|playground|scene=tidy,gifts clip
+hunt|hype|playground|scene=tidy,hunt
+craft|craft|playground|scene=tidy,trees,club near
 court|hype|rw_ravanas_court|scene=tidy,story step=bends
 rama|hype|rw_forbidden_hill|scene=tidy,story step=epilogue first=19 last=29
 '

@@ -31,6 +31,16 @@ func _ready() -> void:
 	super()
 
 
+## Nothing of the hud or of the playground's own signs in the picture: scene=tidy,<others>
+func _tidy() -> void:
+	get_parent().hud.visible = false
+	for c in lv.get_children():
+		if c is SlicePlayground:
+			c._row.visible = false
+			c.set_process(false)
+			c.spots.visible = false
+
+
 func _foe(p: Vector3, hp := 400.0, still := true) -> SliceDemon:
 	var d := lv._spawn("grunt", p, "film", false)
 	d.visible = true
@@ -346,7 +356,7 @@ func _chain() -> void:
 ## Plays as a good player would: parries what comes, answers, finishes, goes on.
 func _robot(secs: float) -> void:
 	var strikes := 0
-	for i in int(secs * 24):
+	for i in int(secs * fps):
 		var free := h.finishing.is_empty() or h.finished()
 		var near: SliceDemon = null
 		var due := false
@@ -368,7 +378,7 @@ func _robot(secs: float) -> void:
 			await _press("s_interact", 1)
 			if "dbg" in OS.get_cmdline_user_args():
 				print("   after: fin ", h.finishing, " move ", h.move_id, " act ", h.action, " foe ", h._stunned(), " t ", h.parry.t, " in ", h.input_enabled, " scale ", Engine.time_scale, " gather ", h.gather, " tip ", lv.tip)
-		elif free and not h.parry.waiting() and (h.parry.counter > 0.0 or i > 34) and (not h.attacking() or h.finished()) and near.position.distance_to(h.position) < 6.0:
+		elif free and not h.parry.waiting() and (h.parry.counter > 0.0 or i > 34 * fps / 24) and (not h.attacking() or h.finished()) and near.position.distance_to(h.position) < 6.0:
 			strikes += 1
 			print("frame %d: strike" % n)
 			await _press("s_heavy" if h.parry.counter > 0.0 and strikes % 2 == 0 else "s_attack", 1, to)

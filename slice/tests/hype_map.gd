@@ -61,7 +61,11 @@ func _run() -> void:
 	root.add_child(layer)
 	var big := Label.new()
 	var small := Label.new()
-	var k := root.size.y / 1080.0
+	var k: float = map.size.y / 1080.0
+	var page := Control.new()
+	page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(page)
 	for q in [[big, "res://slice/assets/fonts/Cinzel.ttf", 78, 0.66], [small, "res://slice/assets/fonts/Mukta-SemiBold.ttf", 40, 0.765]]:
 		var l: Label = q[0]
 		l.add_theme_font_override("font", load(q[1]))
@@ -72,10 +76,12 @@ func _run() -> void:
 		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
 		l.add_theme_constant_override("shadow_offset_y", int(4 * k))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.position = Vector2(0, root.size.y * q[3])
-		l.size = Vector2(root.size.x, 10)
+		l.anchor_left = 0.0
+		l.anchor_right = 1.0
+		l.anchor_top = q[3]
+		l.anchor_bottom = q[3]
 		l.modulate.a = 0.0
-		layer.add_child(l)
+		page.add_child(l)
 	var all: Array = load("res://slice/chapters.gd").ALL
 	var place := func(n: int) -> Rect2:
 		var c: Dictionary = all[n - 1]
@@ -85,7 +91,7 @@ func _run() -> void:
 		return map._fit(Rect2(map.geo(look[0], look[1]) - s * 0.5, s))
 	map._still()
 	for c in menu._root.get_children(): # the map alone: no tabs, no line of keys
-		if c != map:
+		if c != map and c is CanvasItem:
 			c.visible = false
 	for n in range(1, 11): # every land is fetched once, so that none is blurred in the film
 		map.cam = place.call(n)

@@ -39,15 +39,6 @@ func _place() -> void:
 	lv.snap_camera()
 
 
-func _tidy() -> void:
-	get_parent().hud.visible = false
-	for c in lv.get_children():
-		if c is SlicePlayground:
-			c._row.visible = false
-			c.set_process(false)
-			c.spots.visible = false
-
-
 func _land() -> void:
 	await _place()
 	var w := _dirs()
