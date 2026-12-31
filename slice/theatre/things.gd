@@ -882,22 +882,6 @@ static func _blade(n: Node3D) -> void:
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.material_override = mat
 	n.add_child(m)
-static func _splinter(n: Node3D) -> void:
-	var stick := MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.top_radius = 0.008
-	c.bottom_radius = 0.013
-	c.height = 0.42
-	c.radial_segments = 6
-	stick.mesh = c
-	stick.material_override = SliceArsenal._mat(Color(0.32, 0.20, 0.10), 0.9)
-	stick.position.y = 0.17
-	n.add_child(stick)
-	var f := SliceFx.fire(0.10, true)
-	f.position.y = 0.40
-	n.add_child(f)
-
-
 ## A finger's furrows: the line of the shore, three strokes that come in from the sea, and a ring for the camp fire.
 static func _sand_map(n: Node3D) -> void:
 	var wet := _mat(Color(0.30, 0.22, 0.14), 0.95)
