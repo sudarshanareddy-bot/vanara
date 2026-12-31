@@ -34,6 +34,15 @@ func _on(p: Vector3, y: float) -> bool:
 func _to(p: Vector3, roofs: Object, id: String) -> bool:
 	var t := 0
 	var leapt := 0
+	var here: String = roofs.roof_at(h.position)
+	for r: Dictionary in roofs.d.roofs: # first to the edge that lies nearest to it, as anybody would
+		if r.id == here and r.has("half") and id != here:
+			var edge := Vector3(clampf(p.x, r.at[0] - r.half[0] + 0.7, r.at[0] + r.half[0] - 0.7), 0, clampf(p.z, r.at[1] - r.half[1] + 0.7, r.at[1] + r.half[1] - 0.7))
+			for i in 240:
+				if w._flat(edge, h.position) < 0.5 or h.position.y < p.y - 6.0:
+					break
+				w._steer(edge)
+				await w.t._frames(2)
 	while t < 420:
 		if _on(p, p.y) or h.mover.grounded() and absf(h.position.y - p.y) < 0.2 and roofs.roof_at(h.position) == id:
 			w._stop()
