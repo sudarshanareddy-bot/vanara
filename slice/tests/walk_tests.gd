@@ -359,7 +359,7 @@ func _go(p: Vector3, near := 1.2) -> void:
 		else:
 			still += 1
 		if still in [18, 32, 46, 60] and "s_jump" in InputMap.get_actions(): # no way on foot: he leaps and climbs, as a player would
-			if await _over(p, [0.0, 0.5, -0.5, 0.0][[18, 32, 46, 60].find(still)]):
+			if await _leap_over(p, [0.0, 0.5, -0.5, 0.0][[18, 32, 46, 60].find(still)]):
 				best = INF
 				still = 0
 				continue
@@ -372,7 +372,7 @@ func _go(p: Vector3, near := 1.2) -> void:
 
 
 ## Straight at it with a double leap, up any wall that stands there: true if he stands nearer to it afterwards, or higher.
-func _over(p: Vector3, aside := 0.0) -> bool:
+func _leap_over(p: Vector3, aside := 0.0) -> bool:
 	var from := h.position
 	var way := ((p - from) * Vector3(1, 0, 1)).rotated(Vector3.UP, aside)
 	var to := from + way
@@ -561,7 +561,7 @@ func _do(m: SliceTask) -> void:
 				for i in 12: # with his own hands and feet first
 					if m.done or h.position.y > top.y - 1.0:
 						break
-					await _over(top, [0.0, 0.4, -0.4, 0.9, -0.9][i % 5])
+					await _leap_over(top, [0.0, 0.4, -0.4, 0.9, -0.9][i % 5])
 				if not m.done and h.position.y < top.y - 1.0:
 					_skip("%s: set on top, at height %.1f" % [m.id, top.y])
 					h.position = top
