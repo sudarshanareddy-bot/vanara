@@ -387,10 +387,10 @@ func _parapet(s0: float, s1: float, l: float) -> void:
 			n.position = Vector3(mid.x, y, mid.z)
 			n.rotation.y = yaw(s)
 			var c := SliceCarver.new()
-			c.box(Vector3(0, -0.6, 0), Vector3(0.62, 0.6 + high, long - 0.06), "")
+			c.box(Vector3(0, -1.7, 0), Vector3(0.62, 1.7 + high, long - 0.06), "") # deep: the ground falls away under it
 			c.box(Vector3(0, high, 0), Vector3(0.78, 0.16, long - 0.02), "")
 			_put(c, n)
-			lv.world.add_box(Vector2(mid.x, mid.z), Vector2(0.36, long * 0.5), n.rotation.y, y - 0.6, y + high + 0.16)
+			lv.world.add_box(Vector2(mid.x, mid.z), Vector2(0.36, long * 0.5), n.rotation.y, y - 1.7, y + high + 0.16)
 		s += long
 
 

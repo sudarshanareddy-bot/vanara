@@ -279,6 +279,8 @@ func _solve(m: SliceTask) -> void:
 					await _until(func(): return row.back() > road.d.fire[0].from + 5.7 * (k - 1), 25.0)
 				var s: float = road.d.fire[0].from + 5.7 * (k + 0.5)
 				await _to(s - 4.5, -1.4, 0.9, 10.0)
+				if log_:
+					print("    %.1f wall %d: he %s, row %.1f to %.1f %s, stones %s, bowmen %d" % [lv.elapsed, k, road.where(h.position), row.back(), row.front(), row.why, g.stones().map(func(m): return snappedf(road.where(Vector3(m.box.x, 0, m.box.z) if "x" in m.box else Vector3.ZERO).x, 0.1)), road.d.fire[0].at.size()])
 				if await _raise(s, 0, 0.0, true):
 					k += 1
 				else:

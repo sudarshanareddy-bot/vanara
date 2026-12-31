@@ -615,5 +615,63 @@
   "r_altar": [
     {"say": "Stop the wagon first. Raise a stone in its way, far from the posts:  [s_gift], then [s_attack]", "is": "its('altar').wagon.held"},
     {"say": "[s_gift], then hold [s_attack]:  raise a wall across the smoke"},
-    {"say": "[s_attack]  Strike out the post that no smoke reaches, then the next ones"}]}
+    {"say": "[s_attack]  Strike out the post that no smoke reaches, then the next ones"}]},
+ "rw_road_2": {
+  "ledges": [
+   {"say": "Aim at the foot of the first ledge:  [s_gift], then [s_attack]", "is": "not lv.gifts.stones().is_empty()"},
+   {"say": "Wait until all of them have climbed up", "is": "its('road').row.back() > 14.2"},
+   {"say": "Do the same at the second ledge"}
+  ],
+  "raid_1": [
+   {"say": "Stand between the rakshasas and the wounded"},
+   {"say": "When a weapon flashes white, press  [s_parry].  The mace does the rest  [s_attack]"},
+   {"say": "Somebody is down. Go to them and hold  [s_interact]", "if": "not its('road').row.fallen().is_empty()"}
+  ],
+  "gap": [
+   {"say": "Raise stones in the gap, one beside the other:  [s_gift], then [s_attack]", "is": "lv.gifts.stones().size() >= 5"},
+   {"say": "You have five. A sixth takes away the oldest one", "is": "its('road').row.back() > 47.5"},
+   {"say": "The last of them has left the first stone. Raise it again in front"}
+  ],
+  "raid_2": [
+   {"say": "Go for whoever attacks the wounded first"},
+   {"say": "White flash:  [s_parry].  Get behind a shield, or strike hard  [s_heavy]"},
+   {"say": "Somebody is down. Go to them and hold  [s_interact]", "if": "not its('road').row.fallen().is_empty()"}
+  ],
+  "block": [
+   {"say": "The block tips over because nothing holds this end of it"},
+   {"say": "Raise a stone under this end:  [s_gift], then [s_attack]"},
+   {"say": "Still crooked? Make it higher or lower while you aim:  [s_prev]  [s_next]"}
+  ],
+  "viaduct": [
+   {"say": "Raise stones up to the old pier:  [s_gift], then [s_attack]", "is": "its('road').row.front() > 134.5"},
+   {"say": "Make them higher while you aim:  [s_prev]  [s_next].  The wounded climb only small steps"},
+   {"say": "Take away the last stone by raising a new one in front"}
+  ],
+  "raid_3": [
+   {"say": "They want Laghu. Stay at the end of the row"},
+   {"say": "White flash:  [s_parry].  Step aside from the rest  [s_dodge]"},
+   {"say": "Somebody is down. Go to them and hold  [s_interact]", "if": "not its('road').row.fallen().is_empty()"}
+  ],
+  "barrier": [
+   {"say": "Watch where the boulders roll across the road"},
+   {"say": "Raise a wall in their way:  [s_gift], then hold [s_attack]"},
+   {"say": "It stands the way you look. A boulder rolls along it into the barricade"}
+  ],
+  "raid_4": [
+   {"say": "Drive them out. White flash:  [s_parry]"},
+   {"say": "Somebody is down. Go to them and hold  [s_interact]", "if": "not its('road').row.fallen().is_empty()"}
+  ],
+  "chute": [
+   {"say": "Raise a wall beside the road, on the hill side:  [s_gift], then hold [s_attack]"},
+   {"say": "It stops the boulders. Wait until everybody is past"}
+  ],
+  "arrows": [
+   {"say": "Raise a wall beside the road, towards the city:  [s_gift], then hold [s_attack]", "is": "its('road').row.front() > 194.5"},
+   {"say": "They follow behind it. Raise the next one in front of it"},
+   {"say": "Strike an arrow back with  [s_parry]  and it hits the bowman", "if": "lv.hero.position.distance_to(its('road').at(205.0, 0.0)) < 13.0 and not its('road').d.fire[0].at.is_empty()"}
+  ],
+  "top": [
+   {"say": "Walk ahead of them. The top is not far"}
+  ]
+ }
 }

@@ -49,7 +49,7 @@ RING = [232, 284]
 road = {"do": "wounded_road", "id": "road", "way": way, "parts": parts, "base": B, "start": 12.5, "goal": 288, "people": people,
         "slabs": [{"s": 90, "long": 7.6, "turn": 4.6}],
         "chutes": [{"s": 176, "wall": 185, "every": 6.0}],
-        "fire": [{"from": FIRE[0], "to": FIRE[1], "at": [bow(199, 24.0), bow(212, 24.0)]}],
+        "fire": [{"from": FIRE[0], "to": FIRE[1], "at": [bow(202, 24.0), bow(209, 24.0)]}],
         "gift_when": ["done:one_step"], "grows": [["done:five", 2], ["done:wall", 3]],
         "yards": [[27, 43.5, 2.5, 9], [62, 87, 2.5, 10], [100, 123, 2, 6], [150, 169, 3, 10], [184, 193, 1.5, 8], [221, 306, 5.0, 8.5]],
         "raids": {"raid_1": 1, "raid_2": 2, "raid_3": 3, "raid_4": 0},
@@ -72,7 +72,7 @@ d = {"format": 1, "id": ID, "name": "The Road of the Wounded", "kicker": "CHAPTE
      "sky": {"time": "night", "weather": "rain", "changes": [{"after": "raid_4", "time": "night", "weather": "clouds"}]},
      "extras": [road, mark("m_ledges", 24.3), mark("m_gap", 57.6), mark("m_block", 97.8), mark("m_bridge", 148), mark("m_chute", 178.5), mark("m_arrows", 217.2), mark("m_top", 287.5, "front"), {"do": "road_mark", "id": "m_barrier", "s": 0, "who": "barrier", "opens": ["m_barrier"]}],
      "views": [{"look": "stage", "at": at(136.9), "half": [13.5, 3], "yaw": 90 - LEGS[3][1] + 0, "shows": 21, "tall": 8, "ends": 1.0}],
-     "lamps": [{"id": "foot", "name": "The Foot of the Road", "at": at(6, 4.6), "wake": at(6, 2)}, {"id": "broken", "name": "Before the Broken Road", "at": at(41, 7), "wake": at(41, 4.4)}, {"id": "torrent", "name": "By the Torrent", "at": at(84, 8), "wake": at(84, 5.2)},
+     "lamps": [{"id": "foot", "name": "The Foot of the Road", "at": at(6, 3.5), "wake": at(6, 1)}, {"id": "broken", "name": "Before the Broken Road", "at": at(41, 7), "wake": at(41, 4.4)}, {"id": "torrent", "name": "By the Torrent", "at": at(84, 8), "wake": at(84, 5.2)},
                {"id": "bridge", "name": "Before the Old Bridge", "at": at(120, 6.4), "wake": at(120, 4)}, {"id": "hoofs", "name": "Behind the Bridge", "at": at(166, 8), "wake": at(166, 5.4)}, {"id": "straight", "name": "The Last Straight", "at": at(224, 7.5), "wake": at(224, 5)}],
      "tasks": [
          scene("road_one_step", "one_step", "One Step", "Go to the old vanara at the ledge", 11.6, 3.4, main=True) | {"at": at(12.5), "entry": at(9)},

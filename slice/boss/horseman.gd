@@ -58,8 +58,23 @@ func _mounted() -> bool:
 	return has_node("Horse")
 
 
+## What to do now, always on the screen.
+func _tells() -> void:
+	if state in ["last_fist", "dead", "dormant"] or hp <= 1.0:
+		return
+	if _mounted():
+		if state == "skim":
+			level.guide.steps(["He cuts at you as he rides past", "White flash:  [s_parry]"], 1)
+		else:
+			level.guide.steps(["He rides away and lowers his lance", SliceTask._on_pad("Then raise a wall before you:  [s_gift], then hold [s_attack]"), "His horse falls. Strike him  [s_attack]"],
+				1 if state in ["lowers", "charge"] else 2 if state in ["exposed", "chase", "recover"] and _shied > 0 else 0)
+	else:
+		level.guide.steps(["You both have only your fists", "White flash:  [s_parry],  then strike  [s_attack]", "Step aside when he rushes at you:  [s_dodge]"], 2 if move_name == "rush" and state == "windup" else 1)
+
+
 func _every_frame(dt: float) -> void:
 	super(dt)
+	_tells()
 	if _mounted() and state in ["ride_off", "charge", "skim"]:
 		_hoofs -= dt
 		if _hoofs <= 0.0:
