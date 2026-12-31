@@ -21,7 +21,7 @@ void fragment() {
 	float soft = texture(water_f, p * 0.11).b;
 	float edge = min(UV.x, 1.0 - UV.x) * 2.0;
 	float lies = smoothstep(0.30, 0.62, edge + (soft - 0.5) * 0.9);
-	vec3 s = texture(stones, p * 0.62).rgb * vec3(0.92, 0.84, 0.74);
+	vec3 s = texture(stones, p * 0.62).rgb * vec3(0.60, 0.53, 0.45);
 	vec3 m = texture(mud, p * 0.40).rgb * vec3(0.52, 0.42, 0.34);
 	vec3 c = mix(m, s, lies);
 	float damp = max(weather.y * 0.8, smoothstep(0.6, -0.4, UV.y - wet));
@@ -29,5 +29,6 @@ void fragment() {
 	NORMAL_MAP = mix(texture(mud_n, p * 0.40).rgb, texture(stones_n, p * 0.62).rgb, lies);
 	NORMAL_MAP_DEPTH = 1.2;
 	ROUGHNESS = mix(0.95, 0.35, damp);
-	ALPHA = smoothstep(0.02, 0.30, edge + (soft - 0.5) * 0.35);
+	ALPHA = smoothstep(0.02, 0.30, edge + (soft - 0.5) * 0.35 + (dot(s, vec3(0.33)) - 0.35) * 0.3);
+	ALPHA_SCISSOR_THRESHOLD = 0.5; // solid, or the water over it could not show it
 }

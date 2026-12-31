@@ -15,7 +15,7 @@ uniform vec3 tint = vec3(1.0);
 uniform vec3 deep_tint = vec3(0.55, 0.42, 0.34); // what gathers in the hollows of the carving
 uniform float age = 0.6;
 uniform float polish = 0.0;
-uniform float alive = 1.0; // 0: nothing grows on it
+uniform float mossy = 1.0; // 0: nothing grows on it
 uniform vec3 leaf = vec3(0.86, 0.55, 0.17); // the metal: gold, or the brown of bronze
 uniform vec3 glow = vec3(0.0); // a light in it (puzzle pieces that have been touched)
 uniform vec3 paint = vec3(0.36, 0.085, 0.045);
@@ -72,7 +72,7 @@ void fragment() {
 	c *= mix(1.0, 0.62, age * (1.0 - COLOR.g) * smoothstep(0.55, 0.9, run) * (1.0 - abs(n.y)));
 	float gilt = COLOR.g * smoothstep(0.10, 0.3, hollow);
 	c = mix(c, leaf * (0.62 + 0.5 * lum) * mix(0.55, 1.0, hollow), gilt);
-	float moss = age * alive * smoothstep(0.55, 0.85, patchy * 0.6 + wide * 0.35 + max(n.y, 0.0) * 0.30 + (1.0 - hollow) * 0.25) * (1.0 - gilt);
+	float moss = age * mossy * smoothstep(0.55, 0.85, patchy * 0.6 + wide * 0.35 + max(n.y, 0.0) * 0.30 + (1.0 - hollow) * 0.25) * (1.0 - gilt);
 	c = mix(c, vec3(0.085, 0.135, 0.032) * (0.6 + lum), moss * 0.8);
 	// carving first, then the grain of the stone on it
 	vec3 wall = normalize(vec3(cn.xy * mix(0.6, 1.25, near), max(cn.z, 0.2)));

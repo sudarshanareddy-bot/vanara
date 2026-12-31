@@ -40,6 +40,8 @@ func _look() -> void:
 	var way := -lv.cam.global_basis.z
 	var at := lv.hero.global_position
 	_put -= dt
+	if lv.in_scene(): # from a scene's last picture to the play is a cut of the film
+		_put = 0.05
 	if _was != Vector3.INF and _was.distance_to(at) > 1.5:
 		_put = 1.5
 	var skip: bool = lv.in_scene() or lv.stage != "roam" and lv.stage != "boss" or _put > 0.0 or not lv.story.talk.is_empty() or lv.hud.fade.color.a > 0.3 # a talk is cut like a film; a closed picture shows nothing

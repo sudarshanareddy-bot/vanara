@@ -20,7 +20,7 @@ func _tell(bad: bool, says: String, at: Variant = null) -> void:
 
 
 func _on_land(p: Array) -> bool:
-	return lv.world.rim(p[0], p[1]) < -1.0
+	return lv.world.rim(p[0], p[1]) < -1.0 or lv.extras.any(func(x): return x.has_method("carries") and x.carries(p[0], p[1])) # or on rock that an extra has laid into the sea
 
 
 ## A cage or a pen is solid itself: only other stone counts for its mark.
@@ -141,7 +141,7 @@ func _pieces(d: Dictionary) -> void:
 			opened[o] = true
 	for s in d.tasks:
 		if s is Dictionary and s.type == "solve" and not opened.has(s.id):
-			_tell(true, "Nothing leads to the step \"%s\", so it can never be done. Choose a piece, press Opens, and click the step" % s.get("title", ""), s.entry)
+			_tell(true, "Nothing leads to the step \"%s\", so it can never be done. Choose a piece, press Opens, and click the step" % s.get("title", ""), s.get("entry", s.area))
 
 
 func _sky(s: Dictionary, seen: Dictionary) -> void:

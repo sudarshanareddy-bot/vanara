@@ -1,0 +1,341 @@
+{
+ "about": "The Sage's Curse",
+ "films": {},
+ "cast": {
+  "laghu": [
+   {
+    "when": [
+     "!said:knots"
+    ],
+    "at": [
+     1.8,
+     4.1
+    ],
+    "yaw": 215,
+    "there": true
+   },
+   {
+    "when": [
+     "done:breakers",
+     "!said:bow"
+    ],
+    "at": [
+     95.8,
+     88.0
+    ],
+    "yaw": 200,
+    "there": true
+   },
+   {
+    "when": [
+     "extra:well",
+     "!said:ask"
+    ],
+    "at": [
+     87.3,
+     97.9
+    ],
+    "yaw": 220,
+    "there": true
+   }
+  ],
+  "jambavan": [
+   {
+    "when": [
+     "!done:river"
+    ],
+    "at": [
+     5.1,
+     5.4
+    ],
+    "yaw": 215,
+    "there": true
+   },
+   {
+    "when": [
+     "done:breakers",
+     "!extra:stairs"
+    ],
+    "at": [
+     94.0,
+     107.5
+    ],
+    "yaw": 200,
+    "there": true
+   },
+   {
+    "when": [
+     "extra:stairs"
+    ],
+    "at": [
+     94.0,
+     189.6
+    ],
+    "yaw": 180,
+    "there": true,
+    "walks": true
+   }
+  ],
+  "hanuman": [
+   {
+    "when": [
+     "!done:river"
+    ],
+    "at": [
+     4.1,
+     8.1
+    ],
+    "yaw": 215,
+    "there": true
+   },
+   {
+    "when": [
+     "done:breakers",
+     "!extra:stairs"
+    ],
+    "at": [
+     100.5,
+     105.5
+    ],
+    "yaw": 220,
+    "there": true
+   },
+   {
+    "when": [
+     "extra:stairs"
+    ],
+    "at": [
+     87.0,
+     194
+    ],
+    "yaw": 160,
+    "there": true
+   }
+  ],
+  "chapala": [
+   {
+    "when": [
+     "!done:river"
+    ],
+    "at": [
+     5.8,
+     2.1
+    ],
+    "yaw": 225,
+    "there": true
+   },
+   {
+    "when": [
+     "done:breakers",
+     "!extra:stairs"
+    ],
+    "at": [
+     87.5,
+     104.5
+    ],
+    "yaw": 150,
+    "there": true
+   },
+   {
+    "when": [
+     "extra:stairs"
+    ],
+    "at": [
+     101.0,
+     195
+    ],
+    "yaw": 200,
+    "there": true
+   }
+  ],
+  "messenger": [
+   {
+    "when": [
+     "done:breakers",
+     "!extra:stairs"
+    ],
+    "at": [
+     92.1,
+     108.6
+    ],
+    "yaw": 180,
+    "there": true
+   },
+   {
+    "when": [
+     "extra:stairs"
+    ],
+    "at": [
+     92.1,
+     189.6
+    ],
+    "yaw": 180,
+    "there": true,
+    "walks": true
+   }
+  ],
+  "soldier": [
+   {
+    "when": [
+     "done:breakers",
+     "!extra:stairs"
+    ],
+    "at": [
+     95.9,
+     108.8
+    ],
+    "yaw": 190,
+    "there": true
+   },
+   {
+    "when": [
+     "extra:stairs"
+    ],
+    "at": [
+     95.9,
+     189.6
+    ],
+    "yaw": 180,
+    "there": true,
+    "walks": true
+   }
+  ]
+ },
+ "talks": [
+  {
+   "id": "knots",
+   "who": "laghu",
+   "near": 6.0,
+   "when": [
+    "!said:knots"
+   ],
+   "calls": "That's twenty knots.",
+   "lines": [
+    [
+     "laghu",
+     "That's twenty knots. We've got ten days left."
+    ],
+    [
+     "angada",
+     "I can count, Laghu."
+    ],
+    [
+     "laghu",
+     "Why is everything dead here?"
+    ],
+    [
+     "jambavan",
+     "A holy man lived here once, with his son. Kandu was his name. You could bring him a bird with a broken wing."
+    ],
+    [
+     "jambavan",
+     "Then the boy went into the forest one day, and he didn't come back."
+    ],
+    [
+     "laghu",
+     "How old was he?"
+    ],
+    [
+     "jambavan",
+     "Ten."
+    ],
+    [
+     "laghu",
+     "I'm ten."
+    ],
+    [
+     "jambavan",
+     "Yes. I know you are."
+    ],
+    [
+     "jambavan",
+     "He was so angry that he had to be angry with somebody. There was nobody there but the trees. So he cursed them, every single one, and the rivers too."
+    ],
+    [
+     "angada",
+     "Did it help him?"
+    ],
+    [
+     "jambavan",
+     "Look round you."
+    ]
+   ]
+  },
+  {
+   "id": "bow",
+   "who": "laghu",
+   "near": 4.0,
+   "when": [
+    "!said:bow",
+    "done:breakers"
+   ],
+   "calls": "My prince! There's a little bow here.",
+   "lines": [
+    [
+     "laghu",
+     "It's exactly my size."
+    ],
+    [
+     "angada",
+     "Hang it back."
+    ],
+    [
+     "laghu",
+     "I wasn't going to take it. I only wanted to know."
+    ]
+   ]
+  },
+  {
+   "id": "ask",
+   "who": "laghu",
+   "near": 5.0,
+   "when": [
+    "!said:ask",
+    "extra:well"
+   ],
+   "lines": [
+    [
+     "angada",
+     "There's no water in it."
+    ],
+    [
+     "laghu",
+     "Maybe you have to ask."
+    ],
+    [
+     "angada",
+     "I don't need anything for myself. There are eleven of us, and one of them's a child. Please."
+    ],
+    [
+     "varuna",
+     "The last man who knelt here told me never to come back."
+    ],
+    [
+     "angada",
+     "He'd lost his son."
+    ],
+    [
+     "varuna",
+     "I know. I have waited a long time for somebody to lift those stones away."
+    ],
+    [
+     "varuna",
+     "Your mother's father is my son. So I have listened to you for longer than you think. I hear what people promise, Angada."
+    ],
+    [
+     "varuna",
+     "You promised somebody that you would look after this boy."
+    ],
+    [
+     "angada",
+     "Yes."
+    ],
+    [
+     "varuna",
+     "Then tell me where it hurts, and I will come."
+    ]
+   ]
+  }
+ ],
+ "barks": []
+}

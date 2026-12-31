@@ -4,10 +4,13 @@ extends RefCounted
 ##   golden_bundle (Sita's scarf with the knot tied)   plate_king (Sugriva's, covered; plate_open: rice on it; lid)   campfire   seat_log
 ##   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
+##   clay_lamp (without its flame) and flame ("lies": it bows down)   blade (one blade of grass, lying)   wild_fire (a creeping fire)   tail_fire (the burning end of Hanuman's tail)   seal_ring (Rama's, with his name cut in the seal)   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
+##   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
 ##   cloth_red, cloth_white (Laghu's signs)   bonds (the serpents round one who lies)   toy_horse   sky_deck (Pushpaka, its front towards +z)
 ##   shell (sea water in it)   grass_bed (Rama's, on the shore)   arm_ropes (worn on DEF-spine.003)
 ##   grass_blade   dish (food)   plate (covered)   blankets   cup   pack (on a back)
+##   splinter (a burning stick of pine, held at its lower end)   sand_map (the bay with its three landing places, drawn in the sand)
 ## In a scene's cast: {"look": "thing:garland"}.
 
 const GOLD := Color(0.95, 0.66, 0.20)
@@ -20,6 +23,9 @@ static var _mats := {}
 static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 	var n := Node3D.new()
 	match kind:
+		"cup": # a drinking cup of brass
+			var c := Carved._put(n, Carved.turned([[0.001, 0.0], [0.03, 0.0], [0.034, 0.012], [0.046, 0.05], [0.052, 0.085], [0.048, 0.085], [0.04, 0.05], [0.02, 0.02], [0.001, 0.018]], 16), _mat(Color(0.86, 0.6, 0.2), 0.35, 0.7))
+			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		"golden_bundle": _bundle(n)
 		"golden_cloth": _cloth(n)
 		"garland": _garland(n, false)
@@ -41,18 +47,34 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"bonds": n.add_child(SliceSerpent.bonds(1.7))
 		"toy_horse": _toy_horse(n)
 		"sky_deck": _sky_deck(n)
+		"oil_jug": _oil_jug(n)
+		"seal_ring": _seal_ring(n)
+		"blade": _blade(n)
+		"clay_lamp":
+			SliceArsenal._lathe(n, [[0.0, 0.0], [0.045, 0.002], [0.085, 0.03], [0.095, 0.055], [0.086, 0.055], [0.05, 0.022], [0.0, 0.018]], _mat(Color(0.5, 0.2, 0.09)), 20)
+		"flame":
+			n.add_child(SliceFx.fire(0.12, false))
+			var l := OmniLight3D.new()
+			l.light_color = Color(1.0, 0.62, 0.3)
+			l.light_energy = 1.3
+			l.omni_range = 4.0
+			l.position.y = 0.3
+			n.add_child(l)
+		"wild_fire": # burning wreckage that creeps over the sand; "grow" lets it bow down or rise
+			n = WildFire.new()
+		"tail_fire": n.add_child(SliceFx.fire(0.55, true))
+		"splinter": _splinter(n)
+		"plate": _plate(n, true)
 		"plate_open": _plate(n, false)
 		"lid": SliceArsenal._lathe(n, [[0.20, 0.0], [0.205, 0.02], [0.17, 0.09], [0.08, 0.13], [0.02, 0.14], [0.03, 0.17], [0.0, 0.19]], _mat(GOLD, 0.35, 0.8), 18)
 		"campfire": _campfire(n)
 		"seat_log": _seat_log(n)
+		"splinter": _splinter(n)
+		"sand_map": _sand_map(n)
 		"cushions": _cushions(n)
 		"last_cloud": _last_cloud(n)
 		"mace": n.add_child(_lying_mace())
-		"squirrel": return SliceSquirrel.new()
-		"name_stone": n.add_child(_name_stone())
-		"load_rock": _rocks(n, [[0.0, -0.06, 0.0, 0.24, 0.27, 0.21]], 5)
-		"basket": n.add_child(_basket())
-		"flat_stone": _rocks(n, [[0.0, -0.05, 0.0, 0.24, 0.255, 0.19]], 7)
+		"seat_stone": _body(n, [[Vector3(0, -0.12, 0), 0.62, 0.50], [Vector3(0, 0.12, 0), 0.60, 0.48], [Vector3(0, 0.36, 0), 0.54, 0.42], [Vector3(0, 0.44, 0), 0.44, 0.33], [Vector3(0, 0.45, 0), 0.03, 0.03]], 9, 0.10, 4, _mat(Color(0.44, 0.41, 0.38), 0.95))
 		"flowers": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02, MARIGOLD)
 		"flowers_wide": _garland(n, false, [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], 0.185, -0.19, 0.055, MARIGOLD)
 		"flowers_held": _garland(n, true, [], 0.0, 0.0, 0.0, MARIGOLD)
@@ -68,7 +90,6 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"veena": _veena(n)
 		"grass_blade": _facets(n, PackedVector3Array([Vector3(-0.10, 0.004, -0.004), Vector3(0.0, 0.012, 0.006), Vector3(0.0, 0.012, -0.006), Vector3(0.0, 0.012, -0.006), Vector3(0.0, 0.012, 0.006), Vector3(0.15, 0.004, 0.0)]), _two(Color(0.36, 0.62, 0.14)))
 		"dish": _dish(n, true)
-		"plate": _dish(n, false)
 		"blankets": _blankets(n)
 		"cup": _cup(n)
 		"shell": _shell(n)
@@ -86,6 +107,11 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"cord": _turned_on_a_wheel(n, [[-0.012, 0.033], [-0.008, 0.040], [0.008, 0.040], [0.012, 0.033], [-0.012, 0.033]], _mat(Color(0.80, 0.22, 0.12), 0.9), 10)
 		"his_mace": _laid_mace(n)
 		"pack": _pack(n)
+		"squirrel": return SliceSquirrel.new()
+		"name_stone": n.add_child(_name_stone())
+		"load_rock": _rocks(n, [[0.0, -0.06, 0.0, 0.24, 0.27, 0.21]], 5)
+		"basket": n.add_child(_basket())
+		"flat_stone": _rocks(n, [[0.0, -0.05, 0.0, 0.24, 0.255, 0.19]], 7)
 	return n
 
 
@@ -156,6 +182,33 @@ static func _dam_stone(n: Node3D) -> void:
 		r.material_override = hemp
 		r.position = q[0]
 		n.add_child(r)
+
+
+## Tongues of fire that live in the world keep their size when their node is scaled; so the size is handed to them.
+class WildFire extends Node3D:
+	var _was := -1.0
+
+	func _init() -> void:
+		add_child(SliceFx.fire(1.25, true))
+		add_child(SliceFx.fire(0.8, false))
+		get_child(1).position = Vector3(0.15, 0, 0.8)
+
+	func _process(_dt: float) -> void:
+		var k := scale.x
+		if is_equal_approx(k, _was):
+			return
+		_was = k
+		for f in get_children():
+			var big := 1.25 if f.get_index() == 0 else 0.8
+			var m: ParticleProcessMaterial = (f.get_child(0) as GPUParticles3D).process_material
+			m.scale_min = 0.6 * k
+			m.scale_max = 1.2 * k
+			m.gravity.y = 1.6 * big * k
+			m.initial_velocity_min = 0.6 * big * k
+			m.initial_velocity_max = 1.4 * big * k
+			for l in f.get_children():
+				if l is FlickerLight:
+					l.base_energy = 2.6 * big * (0.35 + 0.65 * k)
 
 
 static func _mat(c: Color, rough := 0.85, metal := 0.0) -> StandardMaterial3D:
@@ -440,6 +493,43 @@ static func _twig(n: Node3D, lv: SliceLevel, at: Vector3, tall: float, turn: flo
 			if was and (was.resource_name.ends_with("cast_wood") or was.resource_name.ends_with("cast_branches")):
 				m.set_surface_override_material(i, bark)
 		n.add_child(m)
+
+
+static func _oil_jug(n: Node3D) -> void:
+	var clay := StandardMaterial3D.new()
+	clay.albedo_color = Color(0.40, 0.19, 0.105)
+	clay.roughness = 0.7
+	var body := MeshInstance3D.new()
+	body.mesh = load("res://slice/extras/fires.gd").turned([[0.0, -0.075], [0.04, -0.075], [0.078, -0.03], [0.082, 0.01], [0.055, 0.055], [0.026, 0.075], [0.026, 0.105], [0.042, 0.125], [0.034, 0.122], [0.0, 0.09]], 18)
+	body.material_override = clay
+	n.add_child(body)
+	var spout := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.010
+	c.bottom_radius = 0.020
+	c.height = 0.10
+	c.radial_segments = 10
+	spout.mesh = c
+	spout.material_override = clay
+	spout.position = Vector3(0, 0.055, -0.092)
+	spout.rotation.x = -0.75
+	n.add_child(spout)
+
+
+static func _splinter(n: Node3D) -> void:
+	var stick := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.008
+	c.bottom_radius = 0.013
+	c.height = 0.42
+	c.radial_segments = 6
+	stick.mesh = c
+	stick.material_override = SliceArsenal._mat(Color(0.32, 0.20, 0.10), 0.9)
+	stick.position.y = 0.17
+	n.add_child(stick)
+	var f := SliceFx.fire(0.10, true)
+	f.position.y = 0.40
+	n.add_child(f)
 
 
 ## The plate that Sugriva carries to Angada every evening.
@@ -797,3 +887,67 @@ static func _sky_deck(n: Node3D) -> void:
 	m.mesh = c.mesh()
 	m.material_override = SliceOrnate.stone("lanka", null)
 	n.add_child(m)
+
+
+## Rama's ring: a heavy band and a flat seal with fine lines cut into it.
+static func _seal_ring(n: Node3D) -> void:
+	var band := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 0.0085
+	t.outer_radius = 0.0125
+	t.rings = 28
+	t.ring_segments = 10
+	band.mesh = t
+	band.material_override = _mat(GOLD, 0.22, 1.0)
+	band.rotation.x = PI / 2
+	band.position.y = 0.0125
+	n.add_child(band)
+	SliceArsenal._lathe(n, [[0.0, 0.0225], [0.008, 0.0225], [0.0095, 0.025], [0.0092, 0.0275], [0.0078, 0.0272], [0.0, 0.0268]], _mat(GOLD, 0.25, 1.0), 20)
+	for i in 5: # his name
+		var l := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.0009, 0.0006, [0.009, 0.006, 0.008, 0.005, 0.009][i])
+		l.mesh = b
+		l.material_override = _mat(Color(0.35, 0.16, 0.03), 0.6, 0.5)
+		l.position = Vector3((i - 2) * 0.0024, 0.0271, 0.0)
+		n.add_child(l)
+	n.scale = Vector3.ONE * 1.5
+
+
+static func _blade(n: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in 9:
+		var k := i / 8.0
+		var w := 0.007 * (1.0 - k * k)
+		var p := Vector3(sin(k * 1.1) * 0.05, 0.012 + sin(k * PI) * 0.022, k * 0.24)
+		for s in [-1.0, 1.0]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(p + Vector3(w * s, 0, 0))
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	var mat := _mat(Color(0.36, 0.62, 0.12), 0.6)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.material_override = mat
+	n.add_child(m)
+## A finger's furrows: the line of the shore, three strokes that come in from the sea, and a ring for the camp fire.
+static func _sand_map(n: Node3D) -> void:
+	var wet := _mat(Color(0.30, 0.22, 0.14), 0.95)
+	var ways := [[Vector2(-0.75, 0.10), Vector2(-0.42, 0.22), Vector2(-0.1, 0.12), Vector2(0.25, 0.22), Vector2(0.75, 0.08)],
+		[Vector2(-0.55, 0.62), Vector2(-0.48, 0.30)], [Vector2(0.02, 0.66), Vector2(0.02, 0.26)], [Vector2(0.58, 0.60), Vector2(0.50, 0.26)]]
+	var fire := []
+	for i in 9:
+		fire.append(Vector2(0.02, -0.28) + Vector2.from_angle(i * TAU / 8.0) * 0.10)
+	ways.append(fire)
+	for w: Array in ways:
+		for i in w.size() - 1:
+			var a: Vector2 = w[i]
+			var b: Vector2 = w[i + 1]
+			var m := MeshInstance3D.new()
+			var q := BoxMesh.new()
+			q.size = Vector3(0.035, 0.012, a.distance_to(b) + 0.03)
+			m.mesh = q
+			m.material_override = wet
+			m.position = Vector3((a.x + b.x) * 0.5, 0.012, (a.y + b.y) * 0.5)
+			m.rotation.y = atan2(b.x - a.x, b.y - a.y)
+			n.add_child(m)

@@ -1858,6 +1858,8 @@ func _leave_ground_marks() -> void:
 
 ## effect: "", launch, down, pin. wear: how much it costs Vikata's balance.
 func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 5.0) -> void:
+	if get_meta("shade", false): # there is nothing there to strike until light falls on him (extras/shades.gd)
+		return
 	if dead or state == "dormant" or state == "emerge" or look.has("friend") and level.hushed(self):
 		return
 	if unaware():

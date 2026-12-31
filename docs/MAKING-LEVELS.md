@@ -345,6 +345,10 @@ What it cannot play counts with a guess: write `"takes": seconds` on a puzzle's 
 - `lift`: a pillar that rises (`wide deep high secs stay when`) with whoever stands on it; opened like a gate, or by his weight if nothing opens it.
 - Pieces with an `id` are kept in the save: levers, mirrors, water, gates.
 
+### Raised stones (`"grown": {"vishvakarma": 1..3}`, `"stone_heights": [0.5, 1.0, 1.5]`)
+1: one stone, a new one takes the old away. 2: five. 3: the blow's button held while aiming makes a wall (5.7 x 2.6 m, across the way he points), which costs two of the five. The stone that goes for the next one shimmers while he aims. Without `grown`: four stones, no wall.
+An extra can rule a place: `stone_level(p)` (over a gap: the height a stone's foot counts from, so that it stands level with the road), `stone_spot(p, wall)` (it clicks into its place, or `"no"`: why not), `stands_on(stone)` (somebody stands on it, so it stays). `lv.gifts.stone_between(a, b)`: what stands between two points. Arrows stop at stones, enemies do not see through them. Example: slice/extras/stone_gap.gd; check: `tools/check.sh stone:test_stone`.
+
 ### Which moves he has here (`limits`): no puzzle can be passed by (Reddy, 30 December)
 Reddy: "Make sure player can't circumvent the levels using Angada's movement or treehopping or climbing or dashing." In open country everything is free. In a puzzle, a gate's throat or a side view the place takes what would spoil it.
 - `"limits": [{"at": [x, z], "wide": 14 (or "half": [across, deep], "yaw"; or no place: the whole level), "off": ["double", "dash", "climb", "trees", "power"], "why": "The rock is wet and smooth here", "when": [facts], "until": [facts]}]`. A camera area can carry `"off"` and `"why"` itself; it always takes climbing unless it says `"climb": true`.
@@ -406,6 +410,22 @@ wide torn cloud lit from below, and all smoke leans with one wind (`"wind": [x, 
 depth give the far fires a much higher ridge (`high` 125 to 165, `wide` 700) than the near ones (30 to 55), so that they stand behind and
 above them, and make the nearest fire the biggest. Trap: an unlit colour of 0.1 already shows pale grey at night, so the ridge's colours
 are a tenth of that; and the fires' one light must not light the air (`light_volumetric_fog_energy` 0).
+### Carvings that wake in the light (`waking_carvings`, The Palace of Maya)
+- `slice/extras/waking_carvings.gd`: people of stone asleep in niches. Light on one wakes it: it lifts its head, turns to gold, raises its flag (`opens`) and opens its own stone lotuses (`rows`). Without `"stays": true` it sleeps again when the light leaves, and its lotuses shut. `"by": "sun"`: the small sun within 6.5 m is enough; else the long ray must END on it (a ray that passes by does nothing).
+- A niche is solid and stops the ray. Stand it 0.4 m inside the edge of the room, on the +x wall, `yaw` 270 (Reddy's rule on walls). Recipe that uses it: `tools/levels/rework/rw_c2_27_maya.py` (written in the level's own x, z); robot `_c2_27_maya` in `slice/tests/golden_tests.gd`: `tools/golden/par.sh rw_c2_27_maya ""`.
+- `slice/extras/rock_temple.gd` (`"do": "rock_temple"`, `at`, `area`, `sky`): the temple cut from one rock in the open court. Its front looks to -x. While he stands inside `area` [x, z, half x, half z] the weather HOLDS the sky `sky` (daylight); outside, the level's own sky comes back. Ornament `rock` (size, seed, tint, `solid` false when it hangs overhead or lies past the floor): raw rock the masons left. Keep carved niches out of the last 20 m of a tunnel that ends in a low-camera view: the camera stands there.
+- A step that is the LAST of a level ends the level the moment its flag goes up: keep a walking step after the last puzzle.
+- `slice/extras/shadow_truth.gd` (`"do": "shadow_truth"`, `things`, `lamps`): only shadows tell the truth. Golden screens and trees that look alike; `"real": false` ones throw no shadow, have no body, let the long ray through, and melt when he or the ray touches them (`opens` raises a flag). Under the earth put a `lamp` BEHIND a row of screens: the shadows then fall towards him. Show one alone first (the screen across the way into the garden).
+- A court under the open sky in a cave level: `"open_sky": [[x, z, half x, half z]]` in the level cuts the cave's roof and its hanging stones away there (`slice/vault.gd`).
+- `bench` with `"opens": flag`: the flag goes up when he gets up again (the rest before "No hurry").
+- Scenes of this level: `tools/stage/ch6_maya.py` (run it, then the recipe). The closing scene is the level's `epilogue`; it plays by itself when the guardian falls, because the boss is the last thing to do.
+
+### The long ray, mirrors on wheels, false walls (`long_ray`, chapter 6)
+- `slice/extras/long_ray.gd`, with `small_sun` in the same level. Its head lists every key: bronze `hands` he lays the sun into, `mirrors` (on a foot, or with `rail` and `stops`: he pushes them by walking against them, E turns them), sun `wheels` (`stay` seconds, `opens` a flag), false `walls`, black `pools`. The light's way is worked out from what stands there: land and solid boxes stop it, so check each ray with `do=still` (prints its corners as u, v, height).
+- A light that comes along u or v turns by a quarter on a mirror whose normal is 0, 90, 180 or 270. Slanting ones: `{"from": [x, z, y], "to": [x, z, y]}`. The ray runs 1.85 m above the floor.
+- Rows of lotuses with `"strong": true` open in the ray only; else he simply carries the small sun across.
+- `dark_ones` has `walkers` (a round, a plate his stone body holds down, mirrors he turns away); `shades`: rakshasas who can be struck only where light falls; `bench`; `great_hall`: Laghu at his mirror, called from above.
+- Try: `tools/golden/par.sh rw_c2_26_sun "from=s_court upto=s_aisle"`; pictures `tools/golden/pic.sh rw_c2_26_sun still "at=u,v;u,v" h=<hand number> m=<mirror>:<turn>:<place> flags=...` (4 GB each: two at a time at most).
 
 ### Sita's ashoka grove (one place, used in chapters 3, 7, 8, 9 and 10)
 - In a scene: `"set": "ashoka_grove:<hour>"`, hour day, evening, night, first_light or morning. It is a room of its own with its own sky, so it can be shown from the middle of any level. Places are metres from the foot of the great simshapa tree.
@@ -460,6 +480,18 @@ Rules for every level. `tools/check.sh camera:<level id>` plays the level with t
 - In a scene: `"set": "ravanas_hall:<hour>"`, night (torches and the moon) or day; `"ravanas_hall:night:empty"` leaves out the court along the pillars. Cues `doors` open its doors. Throne at +z, doors at -z; places (`PLACES` in `slice/theatre/ravanas_hall.gd`), metres from the middle of the floor: guest `[0, 0, 3]`, the king on his throne `[0, 2.71, 17]` with clip `Sitting_Idle`, the king come down `[0, 0, 7.4]`, his son and general `[3.4, 0, 8]` and `[-3.4, 0, 8]`, doors `[0, 0, -20]`. The seven steps begin at z 9.4 (0.25 m up, 0.55 m deep each). Free floor: x -5 to 5, z -20 to 9. Good cameras: from `[0, 2, -17]` to `[0, 5, 16]` (fov 62), from `[1.5, 3.6, 12.6]` to the throne `[0, 4.2, 17]`, from `[5.5, 4.5, 14.5]` over the whole court. Example: `slice/stories/scenes/ravanas_hall_look.json`.
 - In a level he walks through: extra `throne_hall` (chapter 9, Ravana's Court).
 - Ways over roofs: extra `roofs` (houses, ledges, sinking lamps, archers' windows, `garden` for what stands on a roof), bells: extra `alarm_bell`; all values at the top of the files. An extra stands at `ground(at)`: one that reckons in the land's own metres sets `position = Vector3.ZERO` in `begin()`.
+The Sage's Curse (tools/levels/rework/sages_curse.py) brought: `canyon` (a maze of beds between shale walls, from a list of ways; the signs water left), `river_stairs` (locks that rain fills: doors shut, leaves rise and lift him and `riders`, trunks drift), `dry_well`, `cistern`, `toy_boat`, `last_sip`, `dead_giant`, `dead_ring`. `SliceRiverStairs.dry("granite", lv)`: carved stone without moss, for dead land.
+
+The Falling Water (tools/levels/rework/falling_water.py) brought: `living_wall` (bowls, lips, vines that wake; `bare` keeps plants off ground where a scene is played), `water_wheel` (falling or running water turns it; it winds a lift, with `landing` a fixed bridge at its upper stop, or a river gate, and roots can lift a `block` out of it), `river_home` (`weirs` hold the river until a gate is up, trunks from the dams swim, can be ridden and knock rakshasas over; every pool he reaches is where he goes on after a fall), `fish_stone` (a find that lives again later). Plants and tufts grow nowhere an extra says `no_grass`; an extra lists in `held` what rests on wood, not on the ground. Scenes know the `fx` "splash" and "rings"; a place `[x, y, z]` with y other than 0 is measured from the middle of the scene, with 0 he stands on the ground.
+### Carrying somebody, clefts, breaking stones, the great leap (made for Hanuman's Leap)
+All keys stand at the top of each file in `slice/extras/`. Example with everything: `tools/levels/rework/hanumans_leap.py` and `leap_scenes.py`.
+- `bearer`: people who cannot walk are carried in both arms. With them he walks, never over an edge (`mover.careful`, `SliceMover.sure`), and has only the moves the strip shows. `heavy: false` leaves one jump. `"sits": "still:<clip>"` holds the first picture of a clip.
+- `clefts`: gaps in a way with slabs of rock: `stand` falls over when struck from behind, `slide` is drawn from one gap to the next. Alone he leaps over; with somebody in his arms he needs the slab. `rim`: no teeth of rock at the land's end by the sea.
+- `breaking_stones`: rocks in the surf that crack and sink behind him; whoever falls is washed back.
+- `great_leap`: a flight over the sea with a mountain that rises and a serpent mother; whoever the player is flies it. `sea_wonders.gd` builds what he meets, `rockwork.gd` slabs, stacks and columns of rock.
+- Small ones: `giant` (somebody in his great size on a peak), `bird_on_ledge`, `feather` (a find that is given to somebody who is carried), `seat` (a stone to sit on).
+- Checks: `tools/check.sh leap:rw_hanumans_leap` floods the land with every step that is possible with somebody in his arms, without and with the slabs. Pictures while the robot plays a puzzle: `--fixed-fps 60 -- --blocky old-world --slice-tests part=leap level=<id> film=<step> every=200` (shots/leap).
+- A robot for the `solve` steps of one level: `slice/tests/robots/<level id>.gd`; `walk:<id>` calls it.
 
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the
@@ -475,7 +507,7 @@ usual values: `FIRST` in `slice/pieces.gd`.
 - In code: `lv.pieces.of(id)`, `.is_on(id)`, `.asked(id)`; `lv.views.right()` and `.ahead()` say what the keys mean. Check: `tools/check.sh pieces`.
 
 ### Ornate buildings (`slice/ornate*.gd`)
-Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the front looks to -z at turn 0. Options for all: `stone` (sandstone, pale, granite, red, lanka = white marble and gold, marble, dark, cave, bronze, wood), `up` (metres above the ground), `y` (exact height), `solid` false (looks only: you set the boxes).
+Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the front looks to -z at turn 0. Options for all: `stone` (sandstone, pale, granite, red, lanka = white marble and gold, marble, dark, cave, bronze, gold, wood), `up` (metres above the ground), `y` (exact height), `solid` false (looks only: you set the boxes).
 
 | kind | options (usual value) | what it is |
 |---|---|---|
@@ -489,6 +521,10 @@ Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the f
 | `ghat` | long 8, steps 10, rise 0.28, run 0.62 | river steps down towards -z from y = 0, no seam side by side |
 | `river_pavilion` | wide 3.6, high 3 | small domed roof on pillars |
 | `statue` | high 3, who guardian, guardian2, maiden, maiden2, vanara, king | figure under a parasol he can stand on |
+| `bronze_hands` | high 2.6 | bronze woman who holds out open hands, rays behind her; `.lamps[0]` = where the small sun lies |
+| `mirror_foot` + `mirror_tall` | wide 1.7, high 2.7 (the same for both) | tall bronze mirror; put the second as a node of its own and turn it. Its face: `SliceOrnateSun.mirror_face(options)` with `SliceOrnateSun.glass()`; `.lamps[0]` = where the ray strikes; it looks to -z |
+| `golden_tree` | high 5, seed 1..n, leaves 12 | tree of gold, 15,000 triangles: few seeds, many places |
+| `floor_slab` | wide 2, thick 0.35, stone marble | slab with a gilt lotus, top at 0; 2.02 m apart |
 | `pillar_tall`, `lotus_open`, `lotus_bud` | high 5 / wide 2 | |
 
 - In code: `SliceOrnate.cut(kind, options)` gives the carver: `.mesh()`, `.solids`, `.lamps` (places for small lamps), `.perches`, `.mouths` (where a spout spits). Material: `SliceOrnate.stone(stone, lv)`.
@@ -497,6 +533,7 @@ Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the f
 
 ### Falls, pools, bowls (`slice/water.gd`)
 - `SliceWater.fall(lip, way, high, wide)`: a node; `lip` on the very edge of the cliff, `run` 0 to 1 turns it on and off. It brings spray, a boil at its foot and wet rock.
+  ALWAYS give it the cliff's stone as fifth argument (`SliceBoulders.material(lv.ground_mask)`): then it brings its own mouth, a bed worn into the rock `back` (5) metres long with banks, rocks that part the water and a round worn edge; `open` true when a brook joins from behind, else it rises in a rock pool. `lip` = the edge at water height, about 0.3 m under the land around; the land may be flat there, the rock covers the join and can be walked on. Without the stone the top looks cut off.
 - `SliceWater.pool(wide)`: a level sheet the ground cuts; move it up and down. `SliceWater.bowl(wide, rock_material, seed)`: a rock bowl with `level` 0 to 1.
 - `SliceWater.stream(points, wide)` with `mat("stream.gdshader", "spring")` (set `long` and `full`): a brook along points; `over_land(lv, from, to)` finds them.
 - Living and dead rock: `rock_alive` on any granite material or the ground: 0 dead grey shale, 1 as usual, 2 wet and mossy; `rock_life` (x, z, radius) makes it live inside a circle only.
@@ -632,7 +669,12 @@ of `shots` (camera, who does what, words, sound, sky). Every key is explained at
 the top of `slice/theatre/scene.gd`; `final()` in `tools/levels/ch5.py` is a full
 example. `"duel": [x, z]` lets Rama and Ravana fight in chariots above that place.
 To see one at once: `-- --slice-tests part=scene level=<id> [take=<step>]`; with a
-screen it leaves pictures in `shots/scene`.
+screen it leaves pictures in `shots/scene`. `takes=a,b,c each=1 leap` with `--fixed-fps 24` draws only
+what is kept: ten scenes in about ten minutes in the cloud.
+New in a shot: `"waits": "Take his hand"` (the picture stays until the player does it), `"on_land": true`
+(on a slope: heights counted from the ground looked at), `fx` `"splash"`, `do` ... `"arc": 5` (a leap that high).
+The player's own figure can sit, kneel, give and speak in scenes too (`SliceManners.lend`). Name first in the
+cast whoever another one's `"face"` means.
 
 A closing film tells its moment FIRST and ONCE. No talk, done text, lore card,
 end card or painted page of the same level may give it away or tell it again:
@@ -657,3 +699,37 @@ Example: `tools/levels/rework/river_sails.py` (The River of Sails). Everything o
 - `river_gate`: a chain between stone drums, held down by the wheels in `by`. `hold` and `rise` seconds decide what haste can do; `eddy` and `back` push the boat away, so that speed alone does not carry it over.
 - `river_quay`: `quays` (masonry, also weirs) and `isles`. `river_fog`: `banks`; a wind clears it, but not through a sail. `river_mark`: a condition is met when the boat passes s.
 - Tests: `file=river_tests only=begin|chain|isle|weir|fog|lower|narrows|alone|rail|play`; `alone` = what must NOT work. Pictures: `only=shots "spots=60:sail,341:look"` with `--fixed-fps 20 --disable-render-loop`.
+### A line that people hold (`hold_line`) and stones for ropes (`rope_stones`)
+
+Both explained at the top of their files in `slice/extras/`; used in `tools/levels/rework/waking_1.py` and `waking_2.py`.
+`hold_line`: a host runs, he takes one by the arm, a man holds only with his arms at rock or at another who holds.
+`rope_stones` kind "wagon" is the small lesson, kind "giant" the fight. `looms` places take a third number: how much
+higher he stands there (behind a wall). In a scene Angada who sits or bows is `{"look": "runner"}` under the id
+`angada` (his double knows all movements; `"look": "angada"` is the player himself, who cannot sit; no look at all
+leaves him out of the picture). One scene in pictures: `part=scene level=<id> take=<step> each=1 leap`.
+A scene written in `tools/stage/ch<n>.py` comes into a level with `scene("rite_uncle", at=[x, z], turn=0, id=..., after=...)` from
+`tools/levels/rework/scenes.py`; without a step's keys it is the epilogue (`"after"`: seconds until it begins). A picture with `ask` lets the
+player choose a question, `back` leads to it again. `"extra:<id>:<word>"` as an effect calls `cue(word)` of an extra. In the real place:
+`TAKE=<step> LAND=1 AT=x,z LEVEL=<id> tools/stage/look.sh 1 <scene>`.
+
+### The great banyan of Nikumbhila (extra `great_banyan`)
+Trunk, roots as pillars, black altar, leaves on the ground that move where somebody walks (`stir(at)`). `cue`: out, light, shake, shape, drop.
+The unseen boss under it: `slice/boss/leaf_stalker.gd`, `tools/check.sh leaves:rw_rite_2`.
+
+### Things that feed each other (extra `fed_posts`, chapter 10)
+Posts, threads of smoke (`feeds`), a rolling fire wagon (`wagon`): a struck post stays dark only if nothing feeds it. A raised wall (step 3) clicks across a thread and cuts it, any stone holds the wagon. Example: tools/levels/rework/rite_2.py, whose `solve()` proves how many walls each ring needs. Check: `tools/check.sh posts:rw_rite_2`; in real time with the rakshasas on, time and lost life for each ring: `rings_live:rw_rite_2`.
+## The two Kishkindha levels (Brother Against Brother, Farewell to Vali)
+
+- One land for both: `tools/levels/rework/kishkindha.py` (`land`, `streets`; FIELD, ISLE, STEPS). Change it there, then run `brothers.py` and `farewell.py`.
+- A scene step may play several files in a row: `"plays": ["gate_hall_1", "gate_hall_ask", ...]`. A shot with `"waits"` belongs to the player: `{"hold": words, "breaks": share}` is a button that is broken off, `{"walk": id, "way": [...]}` goes only while he walks (`slice/theatre/scene.gd`).
+- `escort`: `"stops": [{"at": point of the path, "by": extra}]`: she waits there until that extra lets her go (`leads`, `holds_on`); `"child": true` a child on her arm.
+- `allies`: `"until": facts`: goes home once nobody looks.
+- Extras: `brothers`, `fallen_beam`, `shelter_cart`, `street_gate`, `wedged_rock` (all for the twin); `long_log` (two bearers), `kings_pyre`, `river_lamps`, `flower_place`. While something else holds his hands an extra sets `lv.loose.yoke` (his pace, under 1) and must set it back to 1.
+- Robots: `tools/one_test.sh streets rw_brothers court=beam` (hall, beam, cart, gate, rock, twin, field), `tools/one_test.sh farewell rw_farewell court=log` (flowers, log, fire, lamps, scenes).
+
+### A bay held at night, shadows, a boss of the sea (The Stolen Shadows, chapter 7)
+- `landings` (keys at the top of slice/extras/landings.gd): he carries thorns, rock nets and oil from the camp to stakes on the way from the shore to the fire; boats land at night; then chains and burning boats. Each part is a `solve` step opened by a `flag` "f_<part>". The defences lie on the straight line from the landing place to the fire, on open ground, so nothing hides him.
+- `shadows`: `teach` ("throw", "carry", "ring") shows the buttons and puts the sign on the next fire; `solve` is the robot's list; `who` in a watchman's line names his body.
+- `seizer_reef`: a boss without a ring. Rocks out in the sea (`rocks`: `way`, `sea` = how far the water has risen when he stands there, `seats` where she rises), three steps, each with its own question. A fight that asks for more than blows sets `lv.hud.boss_goal = true`: the goal line stays beside the health bar.
+- In a scene `"even": "land"` puts everybody on the height of the land in the middle: needed under a roof, else they stand on it.
+- Test one part only: `EXTRA="--blocky old-world from=reef" tools/check.sh walk:<level id>`; the newcomer takes `from=` too. A camera area's `half` counts across and into the picture (with `yaw` 90: z first, then x); say `"climb": true` where he must pull himself up on something.

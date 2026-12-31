@@ -43,9 +43,10 @@ for id, (x, z), m in GRIDS:
 L.extra("long_road", "road_x", **{"from": 150.5}, to=302, x=0, half=5.0, when=["said:rain"], opens=["road"],
         days=["The first day: fourteen leagues", "The second day: twenty leagues", "The third day: twenty-one leagues", "The fourth day: twenty-two leagues", "The fifth day: twenty-three leagues"])
 L.view("behind", (0, -27), (6, 11), yaw=0, shows=20, tilt=14, high=2.2)
-L.view("above", (12.5, 1.5), (8.5, 8.5), yaw=12, shows=25, tilt=38, cut=False, line=False, secs=1.2)
+L.view("above", (12.5, 1.5), (8.5, 8.5), yaw=0, lies=12, shows=25, tilt=38, cut=False, line=False, secs=1.2)
 L.view("behind", (0, 36), (7, 12), yaw=0, shows=20, tilt=14, high=2.2)
 L.view("behind", (0, 226), (9, 77), yaw=0, shows=17, tilt=13, high=1.6)
+L.view("behind", (0, 120), (60, 190), yaw=0, shows=22, tilt=40, high=1.0, climb=True)  # everywhere else: the level looks one way, north, from its first step to its last
 
 # ------------------------------------------------ the quarry
 L.lamp("hill", "The Quarry", 0, 4, -2)

@@ -800,7 +800,7 @@ func add_box(c: Vector2, half: Vector2, yaw: float, y0: float, y1: float) -> Box
 const YARD := 6.0 ## the side of the squares in which walls are looked up
 const REACH := 3.0 ## a wall is listed in every square it comes this near to
 var _yards := {} ## square -> Array[Box]
-var _listed := {} ## Box -> where it stood when it was listed
+var _listed := {} ## Box -> [where it stood when it was listed, how far it reached]
 var _counted := -1
 
 
@@ -816,8 +816,8 @@ func near_boxes(p: Vector3) -> Array:
 
 
 func _yards_of(b: Box) -> Array[Vector2i]:
-	var c: Vector2 = _listed[b]
-	var r := b.h.length() + REACH
+	var c: Vector2 = _listed[b][0]
+	var r: float = _listed[b][1] + REACH
 	var out: Array[Vector2i] = []
 	for i in range(floori((c.x - r) / YARD), floori((c.x + r) / YARD) + 1):
 		for j in range(floori((c.y - r) / YARD), floori((c.y + r) / YARD) + 1):
@@ -826,7 +826,7 @@ func _yards_of(b: Box) -> Array[Vector2i]:
 
 
 func _list(b: Box) -> void:
-	_listed[b] = b.c
+	_listed[b] = [b.c, b.h.length()]
 	for k in _yards_of(b):
 		if not _yards.has(k):
 			_yards[k] = []
@@ -835,7 +835,7 @@ func _list(b: Box) -> void:
 
 ## Something solid walks about (an elephant): it is listed anew where it stands now.
 func moved(b: Box) -> void:
-	if _listed.has(b) and (_listed[b] as Vector2).distance_squared_to(b.c) > 0.25:
+	if _listed.has(b) and ((_listed[b][0] as Vector2).distance_squared_to(b.c) > 0.25 or absf(_listed[b][1] - b.h.length()) > 0.1):
 		for k in _yards_of(b):
 			_yards[k].erase(b)
 		_list(b)

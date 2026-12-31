@@ -13,7 +13,7 @@ level that has been worked on by hand goes into KEEP in make.py.
 import json, math, os, random
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "slice")
-CHAPTER = {1: "CHAPTER ONE", 2: "CHAPTER TWO", 3: "CHAPTER THREE", 4: "CHAPTER FOUR", 5: "CHAPTER FIVE", 6: "CHAPTER SIX"}
+CHAPTER = {1: "CHAPTER ONE", 2: "CHAPTER TWO", 3: "CHAPTER THREE", 4: "CHAPTER FOUR", 5: "CHAPTER FIVE", 6: "CHAPTER SIX", 7: "CHAPTER SEVEN", 8: "CHAPTER EIGHT", 9: "CHAPTER NINE", 10: "CHAPTER TEN", 11: "CHAPTER ELEVEN"}
 CITY = [["gopuram", -22, -34, -0.8, 2.0], ["tower_b", 16, -52, -0.7, 2.0], ["tower_a", -50, -10, -0.9, 2.2], ["hall", -40, -40, -0.8, 1.7], ["tower_c", 2, -22, -0.8, 2.0], ["stone_temple", 34, -30, -0.8, 1.9]]
 GOLD_CITY = [["lanka_tower", -22, -34, -0.8, 2.2], ["lanka_temple", 16, -52, -0.7, 2.0], ["palace_tower", -50, -10, -0.9, 2.0], ["palace_tower", -4, -20, -0.8, 1.7], ["lanka_gate", 36, -28, -0.8, 1.8], ["lanka_tower", -44, -44, -0.8, 1.7]]
 KISHKINDHA = {"name": "Kishkindha", "kind": "city", "at": [250, 190], "r": 95, "h": 54, "note": "The cave city of the vanaras", "builds": CITY, "map": [-0.52, -0.44]}
@@ -23,7 +23,7 @@ PAMPA = {"name": "Lake Pampa", "kind": "lake", "at": [64, 264], "r": 52, "note":
 VINDHYA = {"name": "The Vindhya hills", "kind": "hill", "at": [270, 330], "r": 180, "h": 130, "note": "Beyond them, the unknown south", "map": [-0.2, -0.6]}
 MAHENDRA = {"name": "Mahendra", "kind": "hill", "at": [230, 260], "r": 130, "h": 110, "note": "The hill from which Hanuman leapt", "map": [-0.4, -0.5]}
 LANKA = {"name": "Lanka", "kind": "city", "at": [250, 230], "r": 110, "h": 70, "note": "Ravana's city on the three-peaked hill", "builds": GOLD_CITY, "map": [-0.4, -0.5]}
-FAR = {1: [KISHKINDHA, RISHYAMUKHA, PRASRAVANA], 2: [VINDHYA], 3: [MAHENDRA], 4: [MAHENDRA], 5: [LANKA], 6: [LANKA]}
+FAR = {1: [KISHKINDHA, RISHYAMUKHA, PRASRAVANA], 2: [VINDHYA], 3: [MAHENDRA], 4: [MAHENDRA], 5: [LANKA], 6: [LANKA], 9: [LANKA], 10: [LANKA]}
 LIFE = {"jungle": ["peacock", "macaque", "macaque", "chital", "chital", "elephant", "blackbuck"], "hills": ["blackbuck", "blackbuck", "macaque", "peacock", "chital"],
         "garden": ["peacock", "peacock", "macaque", "macaque", "chital"], "shore": ["macaque", "peacock", "chital", "macaque"], "isle": ["macaque", "peacock", "macaque"],
         "quarry": ["blackbuck", "macaque", "blackbuck"], "golden": ["peacock", "chital", "macaque"], "lanka": ["peacock", "macaque"]}
@@ -64,6 +64,13 @@ def dist_seg(p, a, b):
 
 def r1(v):
     return round(v, 1)
+
+
+def off_line(p, a, b):
+    """How far p lies from the line a to b (x, z)."""
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / ((dx * dx + dz * dz) or 1)))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz)
 
 
 class Level:
@@ -596,6 +603,8 @@ class Level:
                 a, r = r2.uniform(0, math.tau), r2.uniform(3.5, (w[2] or 4) + 7)
                 x, z = w[0] + math.sin(a) * r, w[1] + math.cos(a) * r
                 kind = bag[(len(litter) - placed) % len(bag)]
+                if any(off_line((x, z), m["at"], m.get("to", m["at"])) < m["wide"] + 1.5 for m in d.get("mounts", [])): # nothing sticks out of a rock face
+                    continue
                 if s.far(x, z) < (-99 if kind == "arrows" else -1.5) or any(math.hypot(x - q[1], z - q[2]) < 4.5 for q in litter):
                     continue
                 if any(math.hypot(x - h[0], z - h[1]) < h[2] + 1 for h in d["hills"]) or any(math.hypot(x - k[0], z - k[1]) < k[2] + 0.8 for k in s.keep):
@@ -608,7 +617,7 @@ class Level:
             if got >= len(kinds) * 1.6 or not kinds:
                 break
             x, z = mid[0] + rng.uniform(-1, 1) * (half[0] - 10), mid[1] + rng.uniform(-1, 1) * (half[1] - 10)
-            if 0.5 < s.far(x, z) < 9 and all(math.hypot(x - h[0], z - h[1]) > h[2] for h in d["hills"]):
+            if 0.5 < s.far(x, z) < 9 and all(math.hypot(x - h[0], z - h[1]) > h[2] for h in d["hills"] + getattr(s, "no_life", [])):
                 d["animals"].append({"kind": kinds[got % len(kinds)], "at": [r1(x), r1(z)]})
                 got += 1
         if kinds:

@@ -438,6 +438,7 @@ func apply_quality(q: int) -> void:
 		vp.scaling_3d_scale = [0.6, 1.0, 1.0][q]
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q < 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q] # 2x when drawn smaller (pace.gd)
+		SlicePace.fit(vp)
 	if meadow:
 		meadow.set_quality(q)
 	if hero and hero.look:
@@ -693,6 +694,8 @@ func _ground_material() -> ShaderMaterial:
 	for k in [["low_a", r.low_a], ["low_b", r.low_b], ["sand_col", r.sand_col]]:
 		mat.set_shader_parameter(k[0], SliceRealm.col(k[1]))
 	mat.set_shader_parameter("earth_tint", SliceRealm.vec(r.earth))
+	mat.set_shader_parameter("parched", 1.0 if r.dry > 0.0 else 0.0)
+	mat.set_shader_parameter("rock_alive", 0.35 if r.dry > 0.0 else 1.0)
 	mat.set_shader_parameter("sand", r.sand)
 	mat.set_shader_parameter("paved", float(plan.d.get("paved", r.paved)))
 	if plan.realm.water in ["sea", "isle"]:
@@ -877,7 +880,7 @@ func _dress() -> void:
 ## Open ground to fight and walk on: flowers and low ferns in drifts, never tall
 ## enough to hide a foe, and nothing on the bare earth.
 func _meadow(pos: Vector3, d: float, r: float, size: float, yaw: float, drift: float, rng: RandomNumberGenerator, burnt: bool) -> void:
-	if d < -0.3 or burnt or world.cover_at(pos.x, pos.z):
+	if d < -0.3 or burnt or world.cover_at(pos.x, pos.z) or extras.any(func(q): return q.no_grass(pos.x, pos.z)):
 		return
 	if drift > 0.35:
 		if r < 0.55:
@@ -2912,7 +2915,7 @@ func _goal() -> String:
 ## Is this task done, or this camp broken?
 func is_done(id: String) -> bool:
 	var m := _mission(id)
-	return m.done if m else id in camps_broken or extras.any(func(x): return x.id == id and x.on)
+	return m.done if m else id in camps_broken or extras.any(func(x): return x.has_done(id))
 
 
 ## Everything that must be done before the end.
@@ -3090,7 +3093,7 @@ func _on_boss_dead() -> void:
 		if is_instance_valid(last_blow) and not last_blow.is_queued_for_deletion():
 			last_blow.over.connect(_epilogue)
 		else:
-			get_tree().create_timer(5.0, false).timeout.connect(_epilogue)
+			get_tree().create_timer(float(plan.d.epilogue.get("after", 5.0)), false).timeout.connect(_epilogue)
 
 
 var last_blow: SliceLastBlow

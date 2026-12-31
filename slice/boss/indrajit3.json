@@ -1,0 +1,218 @@
+{
+ "about": "Yuddha Kanda 87 to 90, under the banyan of Nikumbhila. He is not killed here: Lakshmana does that in the scene that follows.",
+ "script": "leaf_stalker",
+ "name": "Indrajit, Unseen",
+ "intro": "His fire is out, and no spell protects him now. Only his own art does: no eye can find him.",
+ "hp": 2900,
+ "speed": 4.4,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "sorcerer",
+  "right": "khadga",
+  "left": "bow",
+  "tall": 2.5,
+  "radius": 0.6,
+  "tints": [
+   "8f86b0"
+  ],
+  "poly": "r_indrajit"
+ },
+ "scale": 1.25,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "leaves",
+   "moves": {
+    "leaves": 7,
+    "snakes": 3,
+    "cut": 3
+   },
+   "near": 15
+  },
+  {
+   "from": 0.7,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "ghosts",
+   "moves": {
+    "leaves": 5,
+    "ghosts": 6,
+    "snakes": 2,
+    "cut": 3
+   },
+   "says": "He speaks one word, and there are four of him",
+   "near": 10.5
+  },
+  {
+   "from": 0.36,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.19,
+   "opener": "leaves4",
+   "moves": {
+    "leaves4": 6,
+    "arrows14": 3,
+    "ghosts4": 4,
+    "cut3": 4
+   },
+   "says": "He has the trunk at his back now",
+   "near": 7.5
+  }
+ ],
+ "moves": {
+  "arrows14": {
+   "kind": "volley",
+   "near": 3.0,
+   "far": 40.0,
+   "wind": 0.9,
+   "what": "arrow",
+   "shots": 13,
+   "radius": 1.4,
+   "dmg": 13,
+   "every": 8,
+   "each": 0.2,
+   "open": 2.29
+  },
+  "leaves": {
+   "kind": "leaves",
+   "near": 0,
+   "far": 40.0,
+   "wind": 1.0,
+   "shots": 3,
+   "walk": 3.6,
+   "fooled": 2.8,
+   "dmg": 16,
+   "every": 9,
+   "open": 3.17,
+   "says": "Nobody sees him. But the fallen leaves move where he walks"
+  },
+  "leaves4": {
+   "kind": "leaves",
+   "near": 0,
+   "far": 40.0,
+   "wind": 0.9,
+   "shots": 4,
+   "walk": 2.9,
+   "fooled": 2.8,
+   "dmg": 14,
+   "every": 9,
+   "open": 3.17,
+   "says": "Nobody sees him. But the fallen leaves move where he walks",
+   "pace": 3.6
+  },
+  "snakes": {
+   "kind": "lanes",
+   "near": 2.0,
+   "far": 40.0,
+   "wind": 1.25,
+   "count": 3,
+   "wide": 1.6,
+   "dmg": 20,
+   "every": 9
+  },
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.75,
+     "arc": 150,
+     "range": 4.0,
+     "dmg": 22
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.62,
+     "arc": 150,
+     "range": 4.0,
+     "dmg": 19
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.7,
+     "arc": 150,
+     "range": 4.0,
+     "dmg": 19
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.62,
+     "arc": 150,
+     "range": 4.0,
+     "dmg": 18
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.85,
+     "arc": 360,
+     "range": 4.2,
+     "dmg": 23
+    }
+   ],
+   "tired": 1.3
+  },
+  "ghosts": {
+   "kind": "copies",
+   "near": 0,
+   "far": 40.0,
+   "count": 3,
+   "last": 10,
+   "every": 22,
+   "open": 2.99,
+   "says": "Only one of them moves the leaves when he walks",
+   "burst": 2.6,
+   "dmg": 14
+  },
+  "ghosts4": {
+   "kind": "copies",
+   "near": 0,
+   "far": 40.0,
+   "count": 4,
+   "last": 10,
+   "every": 22,
+   "open": 2.99,
+   "says": "Four lies and one truth. Look at the leaves",
+   "burst": 2.6,
+   "dmg": 16
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "adorn": [
+  "crown"
+ ],
+ "smoky": true,
+ "guard": {
+  "share": 0.3,
+  "by": [
+   "heavy"
+  ],
+  "secs": 7,
+  "says": "Now he cannot slip away! Strike!",
+  "hint": "Your blows pass through him. Strike him while he hides, where the leaves move"
+ }
+}

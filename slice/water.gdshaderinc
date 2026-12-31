@@ -51,12 +51,21 @@ vec2 rings(vec2 p, float t, float rain) {
 	return sum * 0.75;
 }
 
+// The old way of drawing (machines without Vulkan, the cloud's pictures) counts depth from -1 to 1: without this all water is black there.
+float depth_ndc(float z) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	return z * 2.0 - 1.0;
+#else
+	return z;
+#endif
+}
+
 // What one sees through it. deep: metres from the surface straight down; path: metres the look goes through water.
 vec3 through(vec2 suv, mat4 inv_proj, mat4 inv_view, vec3 vertex, vec3 at, vec2 slope, float t, out float deep, out float path) {
-	vec4 v = inv_proj * vec4(suv * 2.0 - 1.0, texture(depth_tex, suv).r, 1.0);
+	vec4 v = inv_proj * vec4(suv * 2.0 - 1.0, depth_ndc(texture(depth_tex, suv).r), 1.0);
 	path = max(vertex.z - v.z / v.w, 0.0);
 	vec2 bent = suv + slope * clamp(path * 0.5, 0.0, 1.0) * 0.55 / max(-vertex.z, 2.0);
-	vec4 w = inv_proj * vec4(bent * 2.0 - 1.0, texture(depth_tex, bent).r, 1.0);
+	vec4 w = inv_proj * vec4(bent * 2.0 - 1.0, depth_ndc(texture(depth_tex, bent).r), 1.0);
 	if (vertex.z - w.z / w.w > 0.02) { v = w; } else { bent = suv; } // never what stands before the water
 	vec3 bottom = (inv_view * vec4(v.xyz / v.w, 1.0)).xyz;
 	path = distance(vertex, v.xyz / v.w);

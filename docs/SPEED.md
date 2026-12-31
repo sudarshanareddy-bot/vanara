@@ -41,6 +41,15 @@ Only `clear.gd` stands out (about 2.4 ms). Next to try: the 15,000 separate plan
 The word `nodes` after the heavy test lists what each kind of work on a body costs.
 In the logs of docs/evidence/speed/after the lines of F1 after "drawn at 0.8" are at full size (a fault of the test, mended); night at 0.7 is F3.
 
+## Home screen and menus
+Until v0.56.1 the whole level was drawn behind the painting of the home screen and in every pause: 47 pictures a second
+on High, 72 on Medium (3440x1369, card at 100%). Now `slice/ui/still.gd` lets the land rest there: not drawn on the home
+screen, one picture of it in a pause. Check and measure: `slice/tests/still_tests.gd` (top of the file).
+High on a very wide screen starts at 0.7 of the size and remembers what the card managed (`SlicePace.fit`, setting `eased`);
+before, the first level of every sitting ran at full size.
+Reddy's PC, 31 Dec, The Gates of Lanka, a second, one run each: High before 95 home, 87 level, 80 pause; after 599, 126 (at 0.7), 661;
+Medium after 620, 122, 648. (The 47 above is the finished exe, with whatever level the saved journey stands in behind it.)
+
 ## Single jerks
 `tools/check.sh` with `EXTRA=watch`, or the word `watch` after any robot, lists every picture in which one
 part of the level took more than 15 ms, and every look the card has to prepare during play (only with a real picture).

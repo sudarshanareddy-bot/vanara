@@ -319,6 +319,9 @@ static func make(kind: String, glow := false) -> Node3D:
 	if kind == "child" and PolyGame.on:
 		return SliceKid.new()
 	var root := Node3D.new()
+	if kind == "skin":
+		_water_skin(root)
+		return root
 	if kind in ["banner", "black_banner"]:
 		root.add_child(SliceBanner.make("rama" if kind == "banner" else "lanka"))
 	if kind == "serpent":
@@ -528,3 +531,19 @@ static func slot(r := 0.8, c := Color(1.0, 0.8, 0.35)) -> MeshInstance3D:
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
+
+
+## A goatskin for water, nearly empty: it hangs slack from its neck, a cord round it.
+static func _water_skin(root: Node3D) -> void:
+	var g := SliceGoods
+	var hide := StandardMaterial3D.new()
+	hide.albedo_texture = load(SliceLevel.ENV + "mud_cracked_dry_03/mud_cracked_dry_03_diff_1k.jpg")
+	hide.albedo_color = Color(0.62, 0.36, 0.20)
+	hide.uv1_scale = Vector3(0.6, 0.6, 1)
+	hide.roughness = 0.7
+	var bag := g._turn(root, [[0.0, -0.19], [0.055, -0.185], [0.095, -0.15], [0.105, -0.10], [0.085, -0.04], [0.045, 0.01], [0.022, 0.03], [0.020, 0.055], [0.030, 0.062], [0.0, 0.060]], hide, 14)
+	bag.scale = Vector3(1.0, 1.0, 0.55)
+	var cord := StandardMaterial3D.new()
+	cord.albedo_color = Color(0.45, 0.08, 0.04)
+	cord.roughness = 0.9
+	g._turn(root, [[0.022, 0.026], [0.029, 0.030], [0.029, 0.040], [0.022, 0.044]], cord, 12)

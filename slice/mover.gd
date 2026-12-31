@@ -24,8 +24,8 @@ var world: SliceWorld
 var state := "ground" ## ground, air, vault, wall, cliff, hoist, swim, hang, fly
 var perch: SliceWorld.Perch ## what he sits on, or null
 var slick := false ## bare rock that breaks off in his hand: he cannot even hold on (tied is set too)
+var holds := Callable() ## level.rock_holds: while he climbs something that lives on loose rock he does not go past its edge
 var slipped := 0.0 ## seconds since it last did so, counted down from 0.3
-var heavy := 0.0 ## something weighs on his feet: 0 nothing, 1 he cannot walk (extras/stone_feet.gd)
 var no_double := false ## this place gives him one jump only (limits.gd),
 var no_climb := false ## no wall and no cliff is climbed here (limits.gd "climb"; hero.gd makes `tied` of it)
 var no_haul := false ## and here he does not pull himself up on an edge either ("ledges"): a puzzle's floors are not reached from outside
@@ -93,6 +93,7 @@ func on_climb() -> bool:
 
 
 var laden := false ## his arms are full: brushing a tree or a rock he does not climb it (a jump at it still does)
+var careful := false ## he carries somebody who must not fall: no step down a ledge, no steep ground
 var lift := 0.0 ## seconds a wind or wings carry him (gifts/)
 
 
@@ -323,6 +324,8 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 		var g := world.grad(pos.x, pos.z)
 		var rise := g.dot(Vector2(want.x, want.z).normalized())
 		if rise > SliceWorld.STEEP and (laden or tied):
+			if slick:
+				slipped = 0.3
 			var hill := g.normalized()
 			step -= Vector3(hill.x, 0, hill.y) * maxf(0.0, step.dot(Vector3(hill.x, 0, hill.y)))
 			rise = 0.0
@@ -361,6 +364,18 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 	else:
 		_push_t = maxf(0.0, _push_t - h * 2.0)
 	var f := world.floor_at(to, 0.6)
+	if careful and step.length() > 0.0001 and not _safe_step(pos, to): # along the edge, never over it
+		var across_ := Vector3(-step.z, 0, step.x).normalized()
+		var found := false
+		for s in [across_, -across_]:
+			var by: Vector3 = pos + s * step.length() * 0.6 + step * 0.15
+			if step.dot(stick) > 0.0 and _safe_step(pos, by):
+				to = by
+				found = true
+				break
+		if not found:
+			to = pos
+		f = world.floor_at(to, 0.6)
 	var drop: float = pos.y - f.y
 	if drop > 0.4 + step.length() * 1.6 or drop > 0.03 and f.kind == "land" and not world.holes.is_empty() and world.in_hole(to.x, to.z):
 		pos = to
@@ -376,6 +391,27 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 		safe = pos
 	if world.sunk(pos):
 		_go("swim")
+
+
+const SURE_SLOPE := 0.85 ## how steep the ground may be under one who carries somebody
+
+
+## Can he set his foot there with somebody in his arms? Neither a ledge down nor a steep slope lies before him.
+func _safe_step(from: Vector3, to: Vector3) -> bool:
+	return sure(world, from, to)
+
+
+static func sure(w: SliceWorld, from: Vector3, to: Vector3) -> bool:
+	var way := ((to - from) * Vector3(1, 0, 1)).normalized()
+	var on := w.floor_at(Vector3(to.x, from.y, to.z), SliceWorld.STEP_UP, false)
+	if absf(on.y - from.y) > 0.5:
+		return false
+	for far in [0.35, 0.7]:
+		var p: Vector3 = to + way * far
+		var y: float = w.floor_at(Vector3(p.x, on.y, p.z), 0.7, false).y
+		if on.y - y > 0.35 + far * SURE_SLOPE:
+			return false
+	return on.kind == "box" or w.grad(to.x, to.z).length() < 1.15 or w.grad(from.x, from.z).length() > 1.15
 
 
 ## A nudge from a blow or the crowd. Never moves him while he is off the ground.
@@ -776,6 +812,8 @@ func _on_cliff(h: float, stick: Vector3, screen: Vector2) -> void:
 	var n := Vector3(-g.x, 0, -g.y) / steep
 	_n = _n.slerp(n, clampf(h * 10.0, 0, 1)).normalized() if _n.dot(n) > -0.9 else n
 	var flat := (-n * v.y / sqrt(1.0 + steep * steep) + _side(n) * v.x) * CLIMB * h
+	if v.x != 0.0 and holds.is_valid() and holds.call(pos + flat * 3.0) < 0:
+		flat = -n * v.y / sqrt(1.0 + steep * steep) * CLIMB * h
 	pos += flat
 	pos.y = world.height(pos.x, pos.z)
 	up = (Vector3(-n.x, 0, -n.z) + Vector3.UP * steep).normalized()

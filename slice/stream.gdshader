@@ -6,6 +6,7 @@ render_mode cull_disabled, shadows_disabled;
 #include "res://slice/water.gdshaderinc"
 uniform float full = 1.0; // how far along it has run
 uniform float long = 1.0;
+uniform float gone = 0.0; // how far along it has run dry from above, 0 to 1
 uniform float veil = 0.0; // 1: the thin outer curtain of a fall
 uniform float pace = 1.0;
 varying vec3 wp;
@@ -26,7 +27,8 @@ void fragment() {
 	float soft = texture(water_f, vec2(x, UV.y - t * 1.2) * 0.09).b;
 	// the head of the water feels its way forward
 	float head = full * (long + 1.6) - UV.y + (soft - 0.5) * 1.2 - 0.6 * abs(UV.x - 0.5);
-	if (head < 0.0) discard;
+	float tail = UV.y - gone * (long + 1.6) + (soft - 0.5) * 2.0;
+	if (head < 0.0 || (gone > 0.0 && tail < 0.0)) discard;
 	float bank = min(UV.x, 1.0 - UV.x) * wide;
 	float fray = texture(water_f, vec2(x * 0.22, UV.y * 0.045 - t * 0.30)).r;
 	// threads that are drawn out longer the faster it falls
@@ -52,5 +54,7 @@ void fragment() {
 	BACKLIGHT = vec3(0.20, 0.27, 0.27) * steep; // the sun shines through a fall
 	ROUGHNESS = mix(0.07, 0.75, white);
 	SPECULAR = 0.5;
+	float begin = UV.y - 0.9 * fray; // it wells up from the ground with a ragged edge, never with a straight one
+	cover *= smoothstep(0.0, 0.5, begin);
 	ALPHA = cover;
 }

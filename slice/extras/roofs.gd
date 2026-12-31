@@ -63,6 +63,8 @@ func begin() -> void:
 	if not d.peak.is_empty():
 		_make_peak()
 	_lamps()
+	if d.wakes.any(func(q): return q[0].is_empty()): # he begins up here too, not in the street below
+		again.call_deferred()
 
 
 ## The lamps of the city: a small flame on every parapet, balcony and window sill.
@@ -528,7 +530,7 @@ func _make_peak() -> void:
 	_peak.position = at + Vector3(0, 0.7, 0)
 	var k := SliceCarver.new()
 	SliceOrnate.kuta(k, Vector3.ZERO, 3.2, 5.2, 1.0)
-	_put(k, _peak, "gold")
+	_put(k, _peak, "peak_gold")
 	_peak.set_meta("box", lv.world.add_box(Vector2(at.x, at.z), Vector2(1.6, 1.6), 0.0, at.y + 0.6, at.y + 5.2))
 
 

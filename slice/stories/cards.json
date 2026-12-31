@@ -40,6 +40,11 @@
 		"root",
 		"mahendra",
 		"waiting",
+		"simshapa",
+		"tokenring",
+		"shestays",
+		"coolassnow",
+		"threefires",
 		"varuna",
 		"simhika",
 		"madhuvana",
@@ -75,6 +80,11 @@
 		"sushena",
 		"chyavana",
 		"fourgates",
+		"hundred",
+		"fishstone",
+		"sampati_wings",
+		"sandyisle",
+		"crownprince",
 		"nala_bridge",
 		"timingila",
 		"sagara",
@@ -211,7 +221,7 @@
 			"where": "Kishkindha Kanda 15",
 			"picture": "kishkindha",
 			"view": [0.5, 0.4, 0.6],
-			"text": "In Valmiki's Ramayana it is Tara who sees the danger. Angada's spies told him that Sugriva had made friends with two princes of Ayodhya, and he told his mother. She begs Vali to make peace.\n\nVali thanks her for her love, and goes. The poem calls her wise again and again; Vali's last words to Sugriva are to do whatever Tara says."
+			"text": "In Valmiki's Ramayana it is Tara who sees the danger. Angada's scouts had told him that Sugriva had made friends with two princes of Ayodhya, and he told his mother. She begs Vali to make peace.\n\nVali trusts Rama's good name, and goes. He only wants to break his brother's pride."
 		},
 		"fourwords": {
 			"title": "Four Things",
@@ -227,7 +237,7 @@
 			"where": "Kishkindha Kanda 17 and 18",
 			"picture": "search",
 			"view": [0.5, 0.5, 0.6],
-			"text": "Vali accuses Rama for almost a whole chapter: you hid, I had no quarrel with you, what will good people say? Rama answers that a younger brother's wife is like a daughter, and that Vali broke that law.\n\nVali accepts the answer. Readers have argued about it for two thousand years, and the poem lets both of them speak."
+			"text": "Vali asks Rama what wrong he ever did to him, and says that he would have brought Sita home in a day. Rama answers that Vali drove out his brother and took his brother's wife while he was still alive.\n\nVali accepts the answer. Readers have argued about it for two thousand years, and the poem lets both of them speak."
 		},
 		"pyre": {
 			"title": "The King's Pyre",
@@ -405,6 +415,46 @@
 			"view": [0.4, 0.5, 0.5],
 			"text": "The gods sent sons among the vanaras. Varuna, lord of rain, was the father of Sushena, the healer. Sushena's daughter was Tara, Angada's mother.\n\nSo Angada has Indra for a grandfather on one side and Varuna for a great-grandfather on the other."
 		},
+		"simshapa": {
+			"title": "In the Ashoka Grove",
+			"tag": "Valmiki's Ramayana",
+			"where": "Sundara Kanda 15 to 34",
+			"picture": "grove",
+			"view": [0.5, 0.5, 0.7],
+			"text": "Hanuman searches all of Lanka by night and finds Sita under a tree, guarded by rakshasis. One of them, Trijata, has dreamed that Rama will come.\n\nHe does not want to frighten her, so he stays in the tree and quietly tells Rama's story. At first Sita thinks that he is Ravana in another shape."
+		},
+		"tokenring": {
+			"title": "Rama's Ring",
+			"tag": "Valmiki's Ramayana",
+			"where": "Sundara Kanda 35 and 36",
+			"picture": "hanuman",
+			"view": [0.45, 0.5, 0.5],
+			"text": "Sita asks Hanuman to describe Rama, and he does, from head to foot. Then he gives her the ring that bears Rama's name.\n\nShe asks how Rama lives without her. Hanuman tells her that he hardly sleeps, and that he thinks of nothing else."
+		},
+		"shestays": {
+			"title": "Why Sita Stays",
+			"tag": "Valmiki's Ramayana",
+			"where": "Sundara Kanda 37 and 38",
+			"picture": "grove",
+			"view": [0.5, 0.5, 0.6],
+			"text": "Hanuman offers to carry Sita home over the sea on his back. She says no. In the epic she names the danger of the flight, she will not touch another man of her own will, and it is Rama who should come and defeat Ravana.\n\nShe gives Hanuman her jewel, so that Rama will know he has seen her. That she will not be carried off a second time is our way of saying it."
+		},
+		"coolassnow": {
+			"title": "As Cool as Snow",
+			"tag": "Valmiki's Ramayana",
+			"where": "Sundara Kanda 51 to 54",
+			"picture": "ravana",
+			"view": [0.5, 0.45, 0.7],
+			"text": "Ravana wants the messenger killed. His brother Vibhishana reminds him that a messenger may not be put to death, so they set fire to Hanuman's tail instead.\n\nSita prays to Agni to be cool to him, and the fire feels like snow. Then Hanuman leaps from roof to roof, and Lanka burns. That he spares the houses where people call for help is our addition."
+		},
+		"threefires": {
+			"title": "Three Fires on the Shore",
+			"tag": "Side story",
+			"where": "Nila: Bala Kanda 17",
+			"picture": "angada",
+			"view": [0.5, 0.45, 0.6],
+			"text": "The Ramayana says little about those who waited on the northern shore. The beacons, the lamp in the widow's window and Angada's talk with Agni are ours.\n\nNila comes from Valmiki. He is the son of Agni, the god of fire."
+		},
 		"simhika": {
 			"title": "She Who Catches Shadows",
 			"tag": "Valmiki's Ramayana",
@@ -473,7 +523,7 @@
 			"title": "Three Stripes",
 			"tag": "Later tradition",
 			"where": "Ranganatha Ramayana, and stories told in the south of India",
-			"picture": "setu",
+			"picture": "council",
 			"view": [0.4, 0.6, 0.6],
 			"text": "The squirrel is not in Valmiki's Ramayana. The Telugu Ranganatha Ramayana tells of it, and so do grandparents all over the south.\n\nThe palm squirrel of India has three light stripes down its back. People say they are the marks of Rama's fingers. The name of Rama on the floating stones is later tradition too."
 		},
@@ -677,11 +727,51 @@
 			"view": [0.5, 0.5, 0.6],
 			"text": "Angada destroys Indrajit's chariot, and Indrajit makes himself invisible and binds Rama and Lakshmana with arrows that are serpents. Sita is flown over the field in the chariot Pushpaka. Trijata sees that the brothers are alive: the chariot would not carry a widow, and she has never told a lie.\n\nLaghu's cloths, the healer in the cellar and Angada's watch are our own."
 		},
+		"fishstone": {
+			"title": "Fish in the Mountain",
+			"tag": "Side story",
+			"where": "The dead forest",
+			"picture": "grove",
+			"view": [0.5, 0.5, 0.6],
+			"text": "A river ran here once. The fish that lived in it were buried in mud, and the mud became stone.\n\nStones like this are real. High in the Himalaya lie the shells of an old sea. The river Gandaki in Nepal washes them out, black and round, and they are called shaligrama. Many families in India keep one at home and honor it as a sign of Vishnu."
+		},
+		"hundred": {
+			"title": "How Far Can You Jump?",
+			"tag": "Valmiki's Ramayana",
+			"where": "Kishkindha Kanda 65 and 66",
+			"picture": "hanuman",
+			"view": [0.5, 0.5, 0.6],
+			"text": "One after another the vanaras say how far they can leap. Angada says that he could reach the far shore, but does not know whether he could come back. Jambavan will not let the leader go.\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is."
+		},
+		"sampati_wings": {
+			"title": "Wings Near the Sun",
+			"tag": "Valmiki's Ramayana",
+			"where": "Kishkindha Kanda 56 to 63",
+			"picture": "jatayu",
+			"view": [0.6, 0.5, 0.7],
+			"text": "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which were burned. A holy man promised him that they would grow again on the day he told Rama's friends where Sita was.\n\nIn the epic it is Angada who speaks of Jatayu. Here it is Laghu."
+		},
+		"sandyisle": {
+			"title": "The Pyre on the Sand",
+			"tag": "Valmiki's Ramayana",
+			"where": "Kishkindha Kanda 25",
+			"picture": "kishkindha",
+			"view": [0.5, 0.5, 0.6],
+			"text": "In Valmiki's Ramayana Vali is carried out of the city on a litter, and the pyre is built on a sandy bank of the mountain river. Angada lights it and walks round his father, against the way of the sun, as one does for the dead. Then they all go down to the water and offer some of it to him.\n\nThe log, the lamps on the river and the memories are ours."
+		},
+		"crownprince": {
+			"title": "The Crown Prince",
+			"tag": "Valmiki's Ramayana",
+			"where": "Kishkindha Kanda 26",
+			"picture": "kishkindha",
+			"view": [0.5, 0.4, 0.6],
+			"text": "Sugriva is crowned king, and at Rama's word he makes Angada crown prince. Rama himself doesn't enter the city: he has promised his father to live in the forest for fourteen years. He waits in a cave until the rains have ended.\n\nTara and the covered plate are ours."
+		},
 		"nala_bridge": {
 			"title": "A Hundred Leagues in Five Days",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 22",
-			"picture": "setu",
+			"picture": "council",
 			"view": [0.5, 0.5, 0.6],
 			"text": "Nala is the son of Vishvakarma, the builder of the gods. He builds the bridge in five days: fourteen leagues on the first, then twenty, twenty-one, twenty-two and twenty-three.\n\nHe had kept quiet about what he could do, he says, because nobody had asked him."
 		},
@@ -689,7 +779,7 @@
 			"title": "The Great Fish",
 			"tag": "Later tradition",
 			"where": "Mahabharata and Puranas",
-			"picture": "setu",
+			"picture": "council",
 			"view": [0.5, 0.5, 0.6],
 			"text": "The old books know a fish so great that it swallows whales. They call it timingila. The Makara is the beast on which Varuna, lord of the waters, rides.\n\nThe chains, the calf and the freeing of the beasts are told only in this game."
 		},
@@ -697,7 +787,7 @@
 			"title": "Why It Is Called Saagara",
 			"tag": "Valmiki's Ramayana",
 			"where": "Bala Kanda 39 and 40, Sundara Kanda 1",
-			"picture": "setu",
+			"picture": "council",
 			"view": [0.4, 0.6, 0.6],
 			"text": "Sagara was a forefather of Rama. His sons dug up the earth in search of a lost horse, and later the river Ganga filled what they had dug.\n\nSo the ocean bears the name of Rama's family, and has not forgotten it."
 		},

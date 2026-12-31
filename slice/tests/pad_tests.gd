@@ -164,7 +164,7 @@ func _aiming() -> void:
 	a.queue_free()
 	b.queue_free()
 	await _calm(2.0)
-	await _lean(JOY_AXIS_RIGHT_X, 1.0)
+	await _lean(JOY_AXIS_RIGHT_Y, -1.0) # up; left and right turn the picture (gaze.gd)
 	await t._frames(50)
 	t._check(lv.mark._peek.length() > 3.0, "with no foe the right stick looks ahead")
 	await _calm()

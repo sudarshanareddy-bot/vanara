@@ -8,6 +8,7 @@ Rule: each boss asks ONE question that no other boss asks, and a power chapter's
 | Choosing moves, swings, parry, openings, stages, falls | `slice/boss/boss.gd` |
 | Volley, hurl, quake, lanes, copies, pull, summon, guard, looks | `slice/boss/lord.gd` (heading lists them) |
 | Moves with a question: uproot, seize, ride, gallop, stance, spikes, unseen, hew, yields | `slice/boss/arts.gd` (heading lists them), `script="arts"` |
+| Unseen, but leaves move under him; a raised wall catches his arrow; the last blow goes to a tree | `slice/boss/leaf_stalker.gd` (kind `leaves`) |
 | Giants that are climbed | `slice/boss/giant.gd` (Kumbhakarna), `beast.gd` (Makara) |
 | Marks on the ground | `slice/boss/mark.gd`: `_mark("ring" / "fan" / "lane", at, yaw, {"far", "arc", "wide"})` |
 
@@ -34,3 +35,11 @@ Rule: each boss asks ONE question that no other boss asks, and a power chapter's
 
 ## Checking
 `tools/check.sh arts boss` (one art: `EXTRA=only=pits tools/check.sh arts`). Fairness: `--slice-boss scene=fair level=<id> skill=usual seeds=1-3 every=9999 quick` headless. Film: `--slice-boss level=<id> scene=moves only=<move> quick every=2`.
+
+## Kumbhakarna of ropes and stones ("kumbha")
+
+`slice/boss/kumbha.gd` with `slice/extras/rope_stones.gd` (kind "giant"). He is climbed only while he kneels. A rope is
+wound round a standing foot, then laid round a stone that stands; hands alone are dragged along. Stage 1: one leg.
+Stage 2: both (he holds Sugriva). Stage 3: a stone holds for 2 s only, a war tower has to come down. Stones he treads
+on fall and can be heaved up again, and a used tower is pulled upright: no dead end. The talk on his shoulder is `TALK`.
+Test: `tools/check.sh waking:rw_waking_2`; `EXTRA="--blocky old-world last"` plays the third stage only.

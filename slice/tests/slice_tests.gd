@@ -12,7 +12,7 @@ var _ft_n := 0
 
 func _ready() -> void:
 	main = get_parent()
-	if "shots" in OS.get_cmdline_user_args():
+	if "shots" in OS.get_cmdline_user_args() and not "part=still" in OS.get_cmdline_user_args():
 		get_window().size = Vector2i(960, 540) if not "part=first" in OS.get_cmdline_user_args() else Vector2i(640, 360)
 		get_viewport().disable_3d = true
 	await get_tree().process_frame
@@ -22,6 +22,9 @@ func _ready() -> void:
 		load("res://slice/tests/speed_watch.gd").on(lv)
 	if "looks" in only: # what is drawn for the first time in the middle of play
 		load("res://slice/tests/looks_watch.gd").on(lv)
+	if "part=still" in only: # needs a real picture
+		await load("res://slice/tests/still_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=fight" in only:
 		await main._begin()
 		await _frames(5)
@@ -134,6 +137,9 @@ func _ready() -> void:
 	if "part=steps" in only:
 		await load("res://slice/tests/steps_tests.gd").new().run(self, lv)
 		return
+	if "part=leap" in only:
+		await load("res://slice/tests/leap_tests.gd").new().run(self, lv)
+		return
 	if "part=sea" in only:
 		await load("res://slice/tests/sea_tests.gd").new().run(self, lv)
 		return
@@ -145,6 +151,8 @@ func _ready() -> void:
 		return
 	if "part=ocean" in only: # Saagara's three steps, chapter 8
 		await load("res://slice/tests/ocean_tests.gd").new().run(self, lv)
+	if "part=script" in only: # orders written on the command line: slice/tests/script_tests.gd
+		await load("res://slice/tests/script_tests.gd").new().run(self, lv)
 		return
 	if "part=stones" in only: # the bridge of floating stones, chapter 8
 		await load("res://slice/tests/stones_tests.gd").new().run(self, lv)
@@ -164,6 +172,23 @@ func _ready() -> void:
 	if "part=stone" in only:
 		await main._begin()
 		await load("res://slice/tests/stone_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=waking" in only:
+		RenderingServer.render_loop_enabled = false
+		await main._begin()
+		await load("res://slice/tests/waking_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=leaves" in only:
+		await main._begin()
+		await load("res://slice/tests/leaves_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=rings_live" in only: # with level=rw_rite_2: the same rings in real time, rakshasas on
+		await main._begin()
+		await load("res://slice/tests/rings_live.gd").new().run(self, lv)
+		return _done()
+	if "part=posts" in only:
+		await main._begin()
+		await load("res://slice/tests/posts_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
@@ -240,6 +265,14 @@ func _ready() -> void:
 		await main._begin()
 		await load("res://slice/tests/grove_tests.gd").new().run(self, main.level)
 		return _done()
+	if "part=streets" in only:
+		await main._begin()
+		await load("res://slice/tests/streets_tests.gd").new().run(self, main.level)
+		return _done()
+	if "part=farewell" in only:
+		await main._begin()
+		await load("res://slice/tests/farewell_tests.gd").new().run(self, main.level)
+		return _done()
 	if "part=pieces" in only:
 		await load("res://slice/tests/pieces_tests.gd").new().run(self, lv)
 		return
@@ -291,9 +324,15 @@ func _ready() -> void:
 		await load("res://slice/tests/walk_tests.gd").new().newcomer(self, lv)
 		return _done()
 	if "part=scene" in only: # with level=<id>, take=<step>: a great moment by itself
+		RenderingServer.render_loop_enabled = "movie" in OS.get_cmdline_user_args() # warming up is not worth a drawn frame here
 		await main._begin()
 		await _frames(5)
-		await load("res://slice/tests/walk_tests.gd").new().scene(self, lv)
+		var takes := [""]
+		for a in only: # takes=night,morning: several, one after the other
+			if a.begins_with("takes="):
+				takes = Array(a.substr(6).split(","))
+		for one in takes:
+			await load("res://slice/tests/walk_tests.gd").new().scene(self, lv, one)
 		return _done()
 	if "part=talks" in only: # with level=<id>: a picture of every line that is spoken there
 		await main._begin()

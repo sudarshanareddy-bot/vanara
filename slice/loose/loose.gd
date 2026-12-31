@@ -264,7 +264,11 @@ func lift(h: SliceHero, th: Thing) -> void:
 
 
 func busy() -> bool:
-	return held != null or _after > 0.0
+	return held != null or _after > 0.0 or yoke < 1.0
+
+
+## Under 1: his hands belong to something else that slows him so much (a log on two shoulders, a flame): extras/long_log.gd.
+var yoke := 1.0
 
 
 ## Both hands are taken: how fast he goes.
@@ -273,7 +277,7 @@ var slow := 1.0 ## somebody slow walks beside him (extras/slow_walk.gd)
 
 func pace() -> float:
 	if held == null:
-		return slow
+		return yoke * slow
 	if _lift_t < 1.0 or _throw_t >= 0.0:
 		return 0.12
 	if held.kind == "cargo" and lv.solemn(): # nobody runs to a pyre
@@ -284,7 +288,7 @@ func pace() -> float:
 ## The buttons while he carries. True when this press was for it.
 func buttons(h: SliceHero, _move: Vector3) -> bool:
 	if held == null:
-		return false
+		return yoke < 1.0 # no jump, no blow, no dash; E is for whatever he carries
 	if _lift_t < 1.0 or _throw_t >= 0.0:
 		return true
 	if Input.is_action_just_pressed("s_interact"):
@@ -673,7 +677,7 @@ func _free(p: Vector3, r: float) -> bool:
 
 func _tick_held(dt: float) -> void:
 	_after -= dt
-	lv.hero.mover.laden = held != null
+	lv.hero.mover.laden = held != null or lv.hero.bears != null or yoke < 1.0
 	if held == null:
 		return
 	var h := lv.hero

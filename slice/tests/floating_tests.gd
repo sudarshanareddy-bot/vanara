@@ -26,6 +26,9 @@ var _big: Array[Dictionary] = [] ## the land, hills, the roof of a cave
 
 
 func run(tests: Node, lv: SliceLevel) -> void:
+	if is_instance_valid(lv.played): # a scene that opens the level plays in a room of its own, high above the land
+		(lv.played as Node3D).set_meta("hangs", true)
+		(lv.played as Node3D).visible = false
 	_lv = lv
 	await tests._frames(30)
 	for i in 4: # a scene the level begins with may play on a set of its own, high above the land
@@ -395,7 +398,7 @@ func _floors() -> Array[String]:
 func _feet() -> Array[String]:
 	var r: Array[String] = []
 	for a: Node in _lv.find_children("*", "Node3D", true, false):
-		if not a is SliceActor or not a.is_visible_in_tree() or a.has_meta("hangs"):
+		if not a is SliceActor or not a.is_visible_in_tree() or a.has_meta("hangs") or a.get_parent().has_meta("hangs"):
 			continue
 		var sk: Skeleton3D = a.get("skel")
 		if sk == null or sk.find_bone("DEF-toe.L") < 0:

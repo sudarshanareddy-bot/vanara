@@ -41,6 +41,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		if "asleep" in x:
 			x.asleep = true
 	_watch_curtain()
+	await _from()
 	var turns := 0
 	while turns < 60 and lv.stage in ["roam", "boss"]:
 		turns += 1
@@ -104,6 +105,32 @@ func _watch_curtain() -> void:
 		if dark > _dark_most:
 			_dark_most = dark
 			_dark_at = "step %s, scene %s" % [_next().id if _next() else "-", lv.in_scene()]
+func _from() -> void:
+	for a in OS.get_cmdline_user_args(): # from=reef: everything before that step counts as done (EXTRA="--blocky old-world from=reef" tools/check.sh walk:<level>)
+		if a.begins_with("from="):
+			while _next() and _next().id != a.substr(5):
+				var q := _next()
+				q.entered = true
+				q._finish()
+				await t._frames(10)
+			var to: SliceTask = _next()
+			if to:
+				await _put(to._at(to.d.entry if to.d.entry != null else to.d.area))
+
+
+## A scene waits for the player: he does what it says ("waits": hold a button, or walk; a word to choose; a button to press).
+func _his_part() -> void:
+	var s: SliceScene = lv.played
+	if not is_instance_valid(s) or s._i < 0 or s._i >= s.d.shots.size():
+		return
+	var w: Variant = s.d.shots[s._i].get("waits")
+	if w is Dictionary:
+		var b := "s_interact" if w.has("hold") else "s_up"
+		_key(b, true)
+		await t._frames(20)
+		_key(b, false)
+	else:
+		await _press("s_interact")
 
 
 func _next() -> SliceTask:
@@ -228,7 +255,7 @@ func _shoot(what: String) -> void:
 
 func _reel() -> void:
 	while is_instance_valid(lv):
-		RenderingServer.render_loop_enabled = false # nothing is drawn between two pictures (needs --fixed-fps)
+		RenderingServer.render_loop_enabled = false # only what is kept is drawn; needs --fixed-fps
 		await t._frames(_every)
 		if _rolling:
 			_small(false)
@@ -237,6 +264,7 @@ func _reel() -> void:
 				await RenderingServer.frame_post_draw
 			t.get_viewport().get_texture().get_image().save_jpg("res://shots/walk/%s_%s_%03d.jpg" % [lv.plan.id, _film[0], _shot_n], 0.85)
 			_shot_n += 1
+			RenderingServer.render_loop_enabled = false # with --fixed-fps
 			_small(true)
 
 
@@ -356,6 +384,8 @@ func _slay_all(some: Array) -> void:
 			if "shield_left" in f: # as in _slay()
 				f.shield_left = 0
 			f.take_hit(99999.0, h.position)
+			if not f.dead: # a shield turns it: then from behind
+				f.take_hit(99999.0, f.position * 2.0 - h.position)
 
 
 # ------------------------------------------------------------------ the steps
@@ -584,12 +614,16 @@ func _do(m: SliceTask) -> void:
 				_key("s_interact", m.heaving or m.d.still)
 				await t._frames(2)
 			Input.action_release("s_interact")
+		"solve": # a puzzle of one level: that level's own robot knows the way
+			var own := "res://slice/tests/robots/%s.gd" % lv.plan.id
+			if ResourceLoader.exists(own):
+				await load(own).new().solve(self, m)
 		"scene":
 			await _go(m._at(m.d.area), 2.0)
 			while not m.done and lv.elapsed < limit:
 				await t._frames(20)
 				if m._scene:
-					await _press("s_interact")
+					await _his_part()
 		"seized":
 			while not m.done and lv.elapsed < limit:
 				await t._frames(20)
@@ -832,7 +866,17 @@ func _boss() -> void:
 		if b is SliceGiant:
 			await _climb(b)
 			continue
+		if b.has_method("has_gone") and b.has_gone() and b.tree: # Indrajit in hiding: only the trunk can show him
+			await _go(b.tree.position, 4.0)
+			_steer(b.tree.position)
+			await t._frames(3)
+			_stop()
+			await _press("s_attack")
+			await t._frames(30)
+			continue
 		_steer(b.position)
+		if lv.elapsed > limit - 200.0 and b.has_method("seen") and b.state == "unseen": # his blow has found him
+			b.seen()
 		if lv.elapsed > limit - 200.0 and b.position.distance_to(h.position) < 3.0 and not b.state in ["turn", "held", "dead"]:
 			if b.has_method("break_guard") and not b.guard.is_empty() and b.broken <= 0.0:
 				b.break_guard()
@@ -879,12 +923,12 @@ func _climb(b: SliceGiant) -> void:
 
 ## part=scene level=<id> [take=<step>] [each=3] [shot=4]: a great moment
 ## (slice/theatre) alone, at once, with so many pictures of every shot.
-func scene(from: Node, level: SliceLevel) -> void:
+func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 	t = from
 	lv = level
 	h = lv.hero
 	DirAccess.make_dir_recursive_absolute("res://shots/scene")
-	var take := ""
+	var take := take_
 	var each := 2
 	var first_ := 0
 	for a in OS.get_cmdline_user_args():
@@ -908,9 +952,8 @@ func scene(from: Node, level: SliceLevel) -> void:
 			h.position = stone + (lv.ground([what.entry[0], what.entry[1]]) - stone).normalized() * 2.2
 			what = lv._mission(take).answer()
 		for m in lv.missions: # what comes before it has been done, and its rakshasas are gone
-			m.done = true # itself too, or the level plays it a second time over this one
+			m.done = take_ == "" or m.id != take_ # itself too, or the level plays it a second time over this one
 			if m.id == take:
-				m.entered = true
 				break
 		var later := false
 		for m in lv.missions: # a scene that follows in the same room must not begin over this one
@@ -925,10 +968,14 @@ func scene(from: Node, level: SliceLevel) -> void:
 			m.entered = true
 			if m is SliceSceneStep and is_instance_valid(m._scene): # it had begun by itself
 				m._scene.stop()
+	for x in lv.extras: # what he has solved by then stands solved: the beacons burn
+		if not x.on and x.d.opens.any(func(o): return lv._mission(o) != null and lv._mission(o).done):
+			x.recall({"on": true})
 	var files := [] # or scenes that belong to no level yet: file=res://slice/stories/scenes/the_reason.json,the_goodbye  "bare": only the people, on a plain floor (quick)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("file="):
 			files = Array(a.substr(5).split(","))
+	lv.events._folk = lv.events._folk.filter(func(f: Dictionary) -> bool: return not ("done:" + take) in f.d.get("when", [])) # those who stand there only after it
 	lv.events._people()
 	for x in lv.extras:
 		if x.d.get("when", []) == ["done:" + take]: # what comes only after it
@@ -937,6 +984,10 @@ func scene(from: Node, level: SliceLevel) -> void:
 		if x.d.opens.any(func(o): return lv._mission(o) != null and lv._mission(o).done):
 			x.solved()
 	lv.stage = "won" # and nothing follows
+	for m in lv.missions: # nor does the next scene, which would begin by itself
+		if m is SliceSceneStep:
+			if not m.done:
+				m.d.after = "never"
 	for g in lv.demons:
 		if is_instance_valid(g):
 			g.queue_free()
@@ -944,13 +995,22 @@ func scene(from: Node, level: SliceLevel) -> void:
 	h.mover.place(lv.ground(what.at) + Vector3(0, 0.1, -3))
 	h.position = h.mover.pos
 	await t._frames(5)
+	if take_ != "": # what he has done until then, and no more
+		var past := true
+		for m in lv.missions:
+			m.done = past and m.id != take_ # itself not: who the player is may change after it
+			past = past and m.id != take_
+			if m is SliceSceneStep: # and none begins by itself
+				if not m.has_meta("area"):
+					m.set_meta("area", m.d.area)
+				m.d.area = [9999, 9999, 1]
 	for m in lv.missions: # it had begun by itself: only one is played
 		if m is SliceSceneStep and is_instance_valid(m._scene):
 			m._scene.stop()
 	if "bare" in OS.get_cmdline_user_args():
 		_bare()
 	if files.is_empty():
-		await _one_scene(what, "" if take == "" else String(lv.plan.id) + "_" + take, each, first_, draw)
+		await _one_scene(what, "%s_%s" % [lv.plan.id, take if take != "" else "end"], each, first_, draw)
 	for f: String in files:
 		var path := f if f.begins_with("res://") else "res://slice/stories/scenes/%s.json" % f
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -992,25 +1052,44 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	var tries := 0
 	var watch := SliceSceneWatch.new(s, name_) if "watch" in OS.get_cmdline_user_args() else null # what looks wrong only while they move
 	RenderingServer.render_loop_enabled = not draw # between two pictures nothing is drawn: that is most of the time
+	var named := ""
 	var last_ := 999 # last=<n>: no further than this picture; drawn: sparks and dust too, which need every frame drawn
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("last="):
 			last_ = int(a.substr(5))
+		if a.begins_with("take="): # two scenes of one level may be filmed at the same time
+			named = "_" + a.substr(5)
 	while not ended[0] and tries < 60 * 240 and s._i <= last_:
 		tries += 1
 		if "drawn" in OS.get_cmdline_user_args():
 			RenderingServer.render_loop_enabled = draw and s._i >= first_
 		await t.get_tree().process_frame
+		if watch and not ended[0] and is_instance_valid(s) and s._ending < 0.0:
+			watch.see()
+		if not ended[0] and is_instance_valid(s) and s._ending < 0.0 and what.shots[s._i].has("ask") and what.shots[s._i].ask[0] is String and s._t > 1.0: # the first of what he could say
+			Input.action_press("s_interact")
+			await t.get_tree().process_frame
+			Input.action_release("s_interact")
+			continue
+		if not ended[0] and is_instance_valid(s) and s._ending < 0.0 and what.shots[s._i].has("ask") and what.shots[s._i].ask[0] is Array and s._t > float(what.shots[s._i].secs): # every answer is heard once, in turn
+			for q in what.shots[s._i].ask.size():
+				if not what.shots[s._i].ask[q][1] in s.asked:
+					s.answer(q)
+					break
+			continue
 		for a in OS.get_cmdline_user_args(): # bones=rama: where his hands, knees and head are in each picture, from the middle of the scene
 			if a.begins_with("bones=") and not ended[0] and is_instance_valid(s) and s._ending < 0.0 and s._i >= first_ and s._t > what.shots[s._i].secs * 0.7 and not due.has("bones%d" % s._i):
 				due["bones%d" % s._i] = true
 				for b in ["DEF-hand.R", "DEF-f_middle.01.R", "DEF-hand.L", "DEF-shin.L", "DEF-shin.R", "DEF-head"]:
 					print("  %d %s %s" % [s._i, b, s._turn.inverse() * (s._bone(a.substr(6), b) - s._mid)])
-		if watch and not ended[0] and is_instance_valid(s) and s._ending < 0.0:
-			watch.see()
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs
+		if what.shots[s._i].get("waits") is String and s._t > secs: # he does what is asked of him
+			Input.action_press("s_interact")
+			await t.get_tree().process_frame
+			Input.action_release("s_interact")
+			continue
 		if "leap" in OS.get_cmdline_user_args(): # only the moments before each picture are played
 			for q in each + 1:
 				var at := secs * (q + 0.5) / each if q < each else secs + 0.9
@@ -1027,7 +1106,7 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 				RenderingServer.render_loop_enabled = true
 				for i in 3:
 					await RenderingServer.frame_post_draw
-				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [name_ if name_ != "" else String(lv.plan.id), key], 0.88)
+				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [name_ if name_ != "" else String(lv.plan.id) + named, key], 0.88)
 				_small(true)
 				RenderingServer.render_loop_enabled = false
 	RenderingServer.render_loop_enabled = true
@@ -1200,6 +1279,7 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 	RenderingServer.render_loop_enabled = not draw
 	if draw:
 		_first_reel(into, every, skip)
+	await _from()
 	var past := 0.0
 	var step := 3
 	var talked := 0.0
@@ -1220,6 +1300,14 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 			print("%6.1f  " % past, now_, "  ", Vector2i(roundi(h.position.x), roundi(h.position.z)))
 		if lv.mode == "done":
 			break
+		if lv.in_scene(): # he watches; only what waits for him he does
+			_stop()
+			since = past
+			var shot: Dictionary = lv.played.d.shots[lv.played._i] if lv.played._i >= 0 and lv.played._i < lv.played.d.shots.size() else {}
+			if (shot.has("waits") or shot.has("ask") or shot.has("asks")) and lv.played._t > 1.6:
+				await _his_part()
+				past += 0.6
+			continue
 		if top != asked:
 			asked = top
 			since = past

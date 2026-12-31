@@ -1,0 +1,3920 @@
+{
+ "about": "Written by tools/levels/rework/rw_c2_26_sun.py; change it there.",
+ "format": 1,
+ "number": 117,
+ "chapter": 6,
+ "kicker": "The Golden Cave",
+ "camps": [],
+ "lamps": [
+  {
+   "id": "rs_hall",
+   "name": "The Black Spring",
+   "at": [
+    -18.1,
+    10.18
+   ],
+   "wake": [
+    -16.69,
+    7.35
+   ]
+  },
+  {
+   "id": "rs_aisle",
+   "name": "The Aisle of Walls",
+   "at": [
+    53.17,
+    -1.41
+   ],
+   "wake": [
+    50.91,
+    -2.83
+   ]
+  },
+  {
+   "id": "rs_shaft",
+   "name": "The Turning Hall",
+   "at": [
+    28.71,
+    36.35
+   ],
+   "wake": [
+    31.11,
+    36.77
+   ]
+  },
+  {
+   "id": "rs_top",
+   "name": "Above the Great Hall",
+   "at": [
+    7.92,
+    24.32
+   ],
+   "wake": [
+    8.49,
+    21.21
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "scene",
+   "id": "t_black",
+   "title": "",
+   "goal": "See what the old woman wants",
+   "area": [
+    2.12,
+    -4.95,
+    7.5
+   ],
+   "entry": [
+    2.12,
+    -4.95
+   ],
+   "main": true,
+   "after": "",
+   "at": [
+    2.12,
+    -6.36
+   ],
+   "turn": 45,
+   "cast": {
+    "woman3": {
+     "look": "lady",
+     "at": [
+      4.9,
+      1.7
+     ],
+     "face": [
+      2.6,
+      1.9
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      2.7,
+      1.8
+     ],
+     "face": [
+      3.2,
+      5.2
+     ]
+    },
+    "laghu": {
+     "look": "runner",
+     "at": [
+      0.4,
+      0.9
+     ],
+     "face": [
+      3.2,
+      3.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 3.4,
+     "from": [
+      0.2,
+      1.7,
+      5.4
+     ],
+     "to": [
+      0.5,
+      1.5,
+      5.0
+     ],
+     "at": [
+      2.9,
+      0.7,
+      1.9
+     ],
+     "fov": 40,
+     "do": {
+      "angada": {
+       "kneel": 1,
+       "eyes": [
+        3.0,
+        0,
+        3.4
+       ],
+       "hands": {
+        "R": [
+         2.95,
+         0.1,
+         2.65
+        ]
+       }
+      },
+      "laghu": {
+       "clip": "Idle"
+      },
+      "woman3": {
+       "from": [
+        7.6,
+        0,
+        1.2
+       ],
+       "go": [
+        4.9,
+        0,
+        1.7
+       ],
+       "over": 3.2,
+       "steps": true,
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      1.7,
+      1.5,
+      3.9
+     ],
+     "to": [
+      1.9,
+      1.5,
+      3.7
+     ],
+     "at": [
+      4.9,
+      1.35,
+      1.7
+     ],
+     "fov": 36,
+     "speaker": "woman3",
+     "says": [
+      "Old woman",
+      "Don't drink that! It's been black for three days. My grandchildren are ill from it."
+     ],
+     "do": {
+      "angada": {
+       "kneel": 0,
+       "face": "woman3",
+       "eyes": "woman3",
+       "hands": {}
+      },
+      "woman3": {
+       "face": "angada",
+       "clip": "Talk_1",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      5.9,
+      1.65,
+      3.2
+     ],
+     "to": [
+      5.7,
+      1.65,
+      3.1
+     ],
+     "at": [
+      2.7,
+      1.4,
+      1.8
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Where does it come from?"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Idle",
+       "face": "woman3",
+       "eyes": "woman3"
+      },
+      "woman3": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.8,
+     "from": [
+      2.0,
+      1.6,
+      0.0
+     ],
+     "to": [
+      1.8,
+      1.7,
+      -0.2
+     ],
+     "at": [
+      5.4,
+      1.7,
+      2.4
+     ],
+     "fov": 44,
+     "speaker": "woman3",
+     "says": [
+      "Old woman",
+      "From the House of the Sun, further in. Rakshasas have turned all its mirrors to the wall."
+     ],
+     "do": {
+      "woman3": {
+       "face": [
+        11,
+        0,
+        4.6
+       ],
+       "clip": "Point_Up",
+       "eyes": null
+      },
+      "angada": {
+       "eyes": [
+        12,
+        4,
+        4.6
+       ]
+      },
+      "laghu": {
+       "face": [
+        11,
+        0,
+        4.6
+       ]
+      }
+     }
+    },
+    {
+     "secs": 4.2,
+     "from": [
+      3.2,
+      1.6,
+      3.4
+     ],
+     "to": [
+      3.3,
+      1.6,
+      3.2
+     ],
+     "at": [
+      4.9,
+      1.4,
+      1.7
+     ],
+     "fov": 34,
+     "speaker": "woman3",
+     "says": [
+      "Old woman",
+      "The spring has never been in the dark before."
+     ],
+     "do": {
+      "woman3": {
+       "face": "angada",
+       "clip": "Bow_Head_Stay",
+       "blend": 0.4,
+       "eyes": [
+        4.0,
+        0,
+        3.6
+       ]
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      -1.2,
+      1.9,
+      -0.6
+     ],
+     "to": [
+      -0.9,
+      1.9,
+      -0.4
+     ],
+     "at": [
+      9.0,
+      2.3,
+      4.2
+     ],
+     "fov": 46,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "I can't get up there."
+     ],
+     "do": {
+      "woman3": {
+       "from": [
+        6.4,
+        0,
+        0.0
+       ],
+       "face": [
+        11,
+        0,
+        4.4
+       ]
+      },
+      "angada": {
+       "face": [
+        11,
+        0,
+        4.4
+       ],
+       "eyes": [
+        12,
+        4,
+        4.4
+       ]
+      },
+      "laghu": {
+       "clip": "Idle",
+       "face": [
+        11,
+        0,
+        4.4
+       ],
+       "eyes": [
+        11,
+        3,
+        4.4
+       ]
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      -0.7,
+      1.65,
+      2.9
+     ],
+     "to": [
+      -0.6,
+      1.65,
+      2.7
+     ],
+     "at": [
+      2.6,
+      1.45,
+      1.7
+     ],
+     "fov": 36,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "No. But somebody has to stay by that mirror down here and turn it when I shout."
+     ],
+     "do": {
+      "angada": {
+       "from": [
+        2.7,
+        0,
+        1.8
+       ],
+       "face": "laghu",
+       "clip": "Talk_2",
+       "eyes": "laghu"
+      },
+      "laghu": {
+       "face": "angada",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 4.2,
+     "from": [
+      -0.9,
+      1.6,
+      2.2
+     ],
+     "to": [
+      -0.8,
+      1.6,
+      2.1
+     ],
+     "at": [
+      2.6,
+      1.45,
+      1.7
+     ],
+     "fov": 32,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "It'd have to be somebody who can listen."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Idle",
+       "eyes": "laghu"
+      }
+     }
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      3.0,
+      1.55,
+      3.0
+     ],
+     "to": [
+      2.8,
+      1.55,
+      2.8
+     ],
+     "at": [
+      0.4,
+      1.35,
+      0.9
+     ],
+     "fov": 34,
+     "do": {
+      "laghu": {
+       "clip": "Idle",
+       "eyes": [
+        1.4,
+        0,
+        1.6
+       ]
+      }
+     }
+    },
+    {
+     "secs": 4.2,
+     "from": [
+      2.8,
+      1.55,
+      2.8
+     ],
+     "to": [
+      2.6,
+      1.55,
+      2.6
+     ],
+     "at": [
+      0.4,
+      1.4,
+      0.9
+     ],
+     "fov": 32,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "All right. Shout loudly."
+     ],
+     "do": {
+      "laghu": {
+       "eyes": "angada"
+      }
+     },
+     "cues": [
+      [
+       2.6,
+       "laghu",
+       {
+        "face": [
+         -6,
+         0,
+         -2
+        ],
+        "eyes": null
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "s_climb",
+   "title": "",
+   "goal": "Climb to the House of the Sun",
+   "area": [
+    32.53,
+    -18.38,
+    11
+   ],
+   "entry": [
+    32.53,
+    -18.38
+   ],
+   "main": true,
+   "after": "t_black"
+  },
+  {
+   "type": "solve",
+   "id": "s_court",
+   "title": "",
+   "goal": "Open the door of the court",
+   "area": [
+    33.23,
+    -17.68,
+    11
+   ],
+   "entry": [
+    33.23,
+    -17.68
+   ],
+   "main": true,
+   "after": "s_climb"
+  },
+  {
+   "type": "fight",
+   "id": "two_shades",
+   "title": "",
+   "goal": "Drive the shadows off",
+   "area": [
+    41.01,
+    7.07,
+    9
+   ],
+   "entry": [
+    48.08,
+    -5.66
+   ],
+   "main": false,
+   "after": "s_court",
+   "late": true,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      41.01,
+      8.49
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      37.12,
+      7.42
+     ]
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "s_aisle",
+   "title": "",
+   "goal": "Find the way on",
+   "area": [
+    47.38,
+    -0.71,
+    16
+   ],
+   "entry": [
+    47.38,
+    -0.71
+   ],
+   "main": true,
+   "after": "s_court"
+  },
+  {
+   "type": "solve",
+   "id": "s_shaft",
+   "title": "",
+   "goal": "Cross the shaft and open the gate",
+   "area": [
+    45.96,
+    26.16,
+    23
+   ],
+   "entry": [
+    45.96,
+    26.16
+   ],
+   "main": true,
+   "after": "s_aisle"
+  },
+  {
+   "type": "solve",
+   "id": "s_turning",
+   "title": "",
+   "goal": "Get through the stone gate",
+   "area": [
+    21.21,
+    50.91,
+    13
+   ],
+   "entry": [
+    21.21,
+    50.91
+   ],
+   "main": true,
+   "after": "s_shaft"
+  },
+  {
+   "type": "solve",
+   "id": "s_out",
+   "title": "",
+   "goal": "Go on through the hill",
+   "area": [
+    12.02,
+    20.51,
+    14
+   ],
+   "entry": [
+    12.02,
+    20.51
+   ],
+   "main": true,
+   "after": "s_turning"
+  },
+  {
+   "type": "solve",
+   "id": "s_cage",
+   "title": "",
+   "goal": "Make it safe for Laghu down there",
+   "area": [
+    13.44,
+    13.44,
+    17
+   ],
+   "entry": [
+    13.44,
+    13.44
+   ],
+   "main": true,
+   "after": "s_out"
+  },
+  {
+   "type": "solve",
+   "id": "s_wheels",
+   "title": "",
+   "goal": "Light both wheels of the sun",
+   "area": [
+    9.9,
+    9.9,
+    17
+   ],
+   "entry": [
+    9.9,
+    9.9
+   ],
+   "main": true,
+   "after": "s_cage"
+  },
+  {
+   "type": "fight",
+   "id": "shadows",
+   "title": "The Shadows",
+   "goal": "Drive the shadows out of the hall",
+   "area": [
+    0.0,
+    0.0,
+    17
+   ],
+   "entry": [
+    11.03,
+    5.37
+   ],
+   "main": true,
+   "after": "s_wheels",
+   "late": true,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      6.36,
+      -10.61
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -6.36,
+      10.61
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      9.9,
+      -1.41
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      -0.71,
+      9.19
+     ]
+    },
+    {
+     "kind": "captain",
+     "at": [
+      2.12,
+      4.95
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -13.44,
+      4.95
+     ]
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "s_spring",
+   "title": "",
+   "goal": "Let the light into the spring",
+   "area": [
+    0.0,
+    0.0,
+    20
+   ],
+   "entry": [
+    0.0,
+    0.0
+   ],
+   "main": true,
+   "after": "shadows"
+  },
+  {
+   "type": "scene",
+   "id": "t_clear",
+   "title": "",
+   "goal": "Go to the spring",
+   "area": [
+    12.02,
+    -23.33,
+    12
+   ],
+   "entry": [
+    12.02,
+    -23.33
+   ],
+   "main": true,
+   "after": "s_spring",
+   "at": [
+    9.05,
+    -21.78
+   ],
+   "turn": 45,
+   "cast": {
+    "woman3": {
+     "look": "lady",
+     "at": [
+      2.0,
+      1.5
+     ],
+     "face": [
+      5.0,
+      -0.4
+     ]
+    },
+    "child": {
+     "look": "runner",
+     "at": [
+      1.9,
+      -1.6
+     ],
+     "face": [
+      5.0,
+      -0.4
+     ],
+     "size": 0.72
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      1.8,
+      0.1
+     ],
+     "face": [
+      5.0,
+      -0.4
+     ]
+    },
+    "laghu": {
+     "look": "runner",
+     "at": [
+      -1.4,
+      0.2
+     ],
+     "face": [
+      5.0,
+      -0.4
+     ]
+    },
+    "jambavan": {
+     "look": "jambavan",
+     "at": [
+      -3.4,
+      1.6
+     ],
+     "face": [
+      5.0,
+      -0.4
+     ]
+    },
+    "nila": {
+     "look": "runner",
+     "at": [
+      -3.0,
+      -0.9
+     ],
+     "face": [
+      5.0,
+      -0.4
+     ]
+    },
+    "cup": {
+     "look": "thing:cup",
+     "at": [
+      1.6,
+      -0.1
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 3.8,
+     "from": [
+      -1.0,
+      2.6,
+      -3.6
+     ],
+     "to": [
+      -0.6,
+      2.4,
+      -3.3
+     ],
+     "at": [
+      4.0,
+      0.5,
+      0.2
+     ],
+     "fov": 46,
+     "do": {
+      "cup": {
+       "show": false
+      },
+      "woman3": {
+       "eyes": [
+        5,
+        0,
+        -0.4
+       ]
+      },
+      "child": {
+       "kneel": 1,
+       "eyes": [
+        3.6,
+        0,
+        -1.0
+       ]
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      4.3,
+      1.5,
+      1.2
+     ],
+     "to": [
+      4.1,
+      1.5,
+      1.2
+     ],
+     "at": [
+      2.0,
+      1.4,
+      1.5
+     ],
+     "fov": 36,
+     "speaker": "woman3",
+     "says": [
+      "Old woman",
+      "It's clear! Come and drink, all of you!"
+     ],
+     "do": {
+      "woman3": {
+       "clip": "Talk_1",
+       "face": [
+        -3,
+        0,
+        0.6
+       ],
+       "eyes": "jambavan"
+      },
+      "jambavan": {
+       "go": [
+        -0.4,
+        0,
+        1.9
+       ],
+       "over": 3.6,
+       "steps": true
+      },
+      "nila": {
+       "go": [
+        0.4,
+        0,
+        -1.7
+       ],
+       "over": 3.6,
+       "steps": true
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      0.0,
+      1.2,
+      -3.0
+     ],
+     "to": [
+      0.2,
+      1.5,
+      -2.9
+     ],
+     "at": [
+      4.4,
+      2.4,
+      0.4
+     ],
+     "fov": 48,
+     "says": [
+      "Surya",
+      "Thank you. I have not been able to look in here for three days."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Bow_Head_Stay",
+       "blend": 0.4
+      },
+      "woman3": {
+       "clip": "Idle",
+       "face": [
+        5,
+        0,
+        -0.4
+       ],
+       "eyes": [
+        5.2,
+        4,
+        -0.4
+       ]
+      }
+     },
+     "fx": [
+      [
+       0.3,
+       "shaft",
+       [
+        5.2,
+        0,
+        -0.4
+       ],
+       2.4,
+       "ffd890"
+      ]
+     ]
+    },
+    {
+     "secs": 3.2,
+     "from": [
+      3.9,
+      1.2,
+      1.7
+     ],
+     "to": [
+      3.7,
+      1.2,
+      1.5
+     ],
+     "at": [
+      1.9,
+      0.6,
+      0.0
+     ],
+     "fov": 36,
+     "do": {
+      "angada": {
+       "clip": "Idle",
+       "kneel": 1,
+       "eyes": [
+        2.8,
+        0,
+        -0.1
+       ],
+       "hands": {
+        "R": [
+         2.72,
+         0.14,
+         -0.05
+        ]
+       }
+      },
+      "cup": {
+       "show": true,
+       "in_hands": [
+        "angada",
+        "R",
+        0,
+        0.02,
+        0.03
+       ]
+      }
+     }
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      0.9,
+      1.6,
+      2.9
+     ],
+     "to": [
+      0.8,
+      1.6,
+      2.7
+     ],
+     "at": [
+      0.3,
+      1.25,
+      0.1
+     ],
+     "fov": 38,
+     "do": {
+      "angada": {
+       "from": [
+        0.85,
+        0,
+        0.1
+       ],
+       "kneel": 0,
+       "face": "laghu",
+       "eyes": "laghu",
+       "clip": "Give",
+       "hands": {}
+      },
+      "laghu": {
+       "from": [
+        -0.35,
+        0,
+        0.1
+       ],
+       "face": "angada",
+       "eyes": "cup"
+      }
+     }
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      1.4,
+      1.6,
+      1.9
+     ],
+     "to": [
+      1.3,
+      1.6,
+      1.8
+     ],
+     "at": [
+      -0.35,
+      1.4,
+      0.1
+     ],
+     "fov": 34,
+     "do": {
+      "cup": {
+       "in_hands": [
+        "laghu",
+        "R",
+        0,
+        0.02,
+        0.03
+       ]
+      },
+      "laghu": {
+       "clip": "Drink",
+       "eyes": null
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      1.4,
+      1.6,
+      1.9
+     ],
+     "to": [
+      1.35,
+      1.6,
+      1.85
+     ],
+     "at": [
+      -0.35,
+      1.4,
+      0.1
+     ],
+     "fov": 34,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "Thank you."
+     ],
+     "do": {
+      "cup": {
+       "in_hands": [
+        "angada",
+        "R",
+        0,
+        0.02,
+        0.03
+       ]
+      },
+      "laghu": {
+       "clip": "Idle",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      2.6,
+      1.7,
+      -1.6
+     ],
+     "to": [
+      2.5,
+      1.7,
+      -1.5
+     ],
+     "at": [
+      -0.6,
+      1.3,
+      0.4
+     ],
+     "fov": 44,
+     "do": {
+      "laghu": {
+       "eyes": null,
+       "go": [
+        -5.2,
+        0,
+        0.8
+       ],
+       "over": 5.0,
+       "steps": true
+      },
+      "angada": {
+       "face": "laghu",
+       "eyes": "laghu"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "id": "rw_c2_26_sun",
+ "name": "The House of the Sun",
+ "intro": "They have found water, and it is black. People live from this spring.",
+ "goal": "Bring the light back into the House of the Sun",
+ "source": "Ours: the House of the Sun, the black spring and the old woman",
+ "seed": 126,
+ "mix": false,
+ "realm": "cave",
+ "start": [
+  -29.56,
+  15.7
+ ],
+ "land": {
+  "middle": [
+   21,
+   12
+  ],
+  "half": [
+   65,
+   65
+  ]
+ },
+ "trail": [
+  [
+   -30.26,
+   16.4,
+   -3.54,
+   -3.54,
+   4
+  ],
+  [
+   0.0,
+   0.0,
+   20.86,
+   -18.74,
+   4
+  ],
+  [
+   21.21,
+   -18.38,
+   36.77,
+   -16.97,
+   6
+  ],
+  [
+   36.77,
+   -16.97,
+   48.08,
+   -5.66,
+   3
+  ],
+  [
+   55.15,
+   -9.9,
+   36.77,
+   8.49,
+   5
+  ],
+  [
+   49.14,
+   4.6,
+   57.63,
+   13.08,
+   3
+  ],
+  [
+   57.28,
+   14.85,
+   21.92,
+   50.2,
+   6
+  ],
+  [
+   19.8,
+   42.43,
+   14.14,
+   36.77,
+   3
+  ],
+  [
+   14.14,
+   36.77,
+   12.02,
+   17.68,
+   3
+  ],
+  [
+   24.04,
+   4.24,
+   4.24,
+   24.04,
+   4
+  ]
+ ],
+ "paved": 2.0,
+ "slab": [
+  0.34,
+  0.3,
+  0.26
+ ],
+ "loose": [
+  [
+   "pot",
+   6.51,
+   0.0
+  ],
+  [
+   "pot",
+   7.78,
+   -0.14
+  ]
+ ],
+ "sky": {
+  "time": "sun_house",
+  "weather": "clear",
+  "changes": [
+   {
+    "after": "s_spring",
+    "time": "glow"
+   }
+  ]
+ },
+ "grown": {
+  "surya": 1
+ },
+ "extras": [
+  {
+   "do": "halls",
+   "id": "halls",
+   "rooms": [
+    [
+     0.0,
+     0.0,
+     16,
+     9,
+     -135.0,
+     10
+    ],
+    [
+     11.31,
+     -24.04,
+     6.5,
+     4.5,
+     -135.0,
+     10
+    ],
+    [
+     13.79,
+     -11.67,
+     2.2,
+     3,
+     -135.0,
+     12.8
+    ],
+    [
+     17.04,
+     -14.92,
+     2.5,
+     3,
+     -135.0,
+     15.6
+    ],
+    [
+     33.94,
+     -16.97,
+     11,
+     9,
+     -135.0,
+     20
+    ],
+    [
+     20.58,
+     -18.46,
+     2.9,
+     3,
+     -135.0,
+     18.4
+    ],
+    [
+     14.14,
+     14.14,
+     16,
+     4,
+     -135.0,
+     22
+    ],
+    [
+     8.84,
+     8.84,
+     14,
+     3.5,
+     -135.0,
+     17
+    ],
+    [
+     47.38,
+     -0.71,
+     16,
+     6,
+     -135.0,
+     22
+    ],
+    [
+     57.28,
+     14.85,
+     6,
+     8,
+     -135.0,
+     26.5
+    ],
+    [
+     36.06,
+     36.06,
+     6.5,
+     8,
+     -135.0,
+     26.5
+    ],
+    [
+     20.86,
+     51.27,
+     10.5,
+     9,
+     -135.0,
+     25.5
+    ],
+    [
+     -4.6,
+     32.88,
+     6.2,
+     5,
+     -135.0,
+     22.4
+    ]
+   ],
+   "ways": [
+    [
+     [
+      -32.53,
+      18.38,
+      12,
+      2.8
+     ],
+     [
+      -24.04,
+      11.31,
+      11,
+      2.6
+     ],
+     [
+      -14.14,
+      5.66,
+      10,
+      2.8
+     ]
+    ],
+    [
+     [
+      4.53,
+      -15.27,
+      10,
+      2.4
+     ],
+     [
+      8.63,
+      -21.07,
+      10,
+      2.4
+     ]
+    ],
+    [
+     [
+      41.01,
+      -12.73,
+      20,
+      1.9
+     ],
+     [
+      46.67,
+      -7.07,
+      22,
+      1.9
+     ]
+    ],
+    [
+     [
+      48.44,
+      3.89,
+      22,
+      2.4
+     ],
+     [
+      54.8,
+      10.25,
+      26.5,
+      2.4
+     ]
+    ],
+    [
+     [
+      54.45,
+      17.68,
+      26.5,
+      8
+     ],
+     [
+      38.89,
+      33.23,
+      26.5,
+      8
+     ]
+    ],
+    [
+     [
+      32.53,
+      39.6,
+      26.5,
+      2.8
+     ],
+     [
+      26.16,
+      45.96,
+      25.5,
+      2.8
+     ]
+    ],
+    [
+     [
+      19.8,
+      42.43,
+      25.5,
+      2.7
+     ],
+     [
+      14.14,
+      36.77,
+      24.4,
+      2.6
+     ],
+     [
+      14.14,
+      28.28,
+      23.2,
+      2.6
+     ],
+     [
+      12.02,
+      20.51,
+      22,
+      2.7
+     ]
+    ],
+    [
+     [
+      2.83,
+      24.04,
+      22,
+      2.3
+     ],
+     [
+      -1.06,
+      28.64,
+      22.2,
+      2.3
+     ]
+    ]
+   ],
+   "pits": [
+    [
+     46.67,
+     25.46,
+     9.2,
+     14,
+     -135.0,
+     11
+    ]
+   ],
+   "wall": 15
+  },
+  {
+   "do": "small_sun",
+   "id": "sun",
+   "rows": [
+    {
+     "from": [
+      52.11,
+      20.01
+     ],
+     "to": [
+      41.22,
+      30.9
+     ],
+     "high": 26.5,
+     "deep": 15,
+     "gap": 2.55,
+     "strong": true
+    }
+   ],
+   "given": [
+    "start"
+   ]
+  },
+  {
+   "do": "long_ray",
+   "id": "ray",
+   "hands": [
+    {
+     "id": "h_court",
+     "at": [
+      36.77,
+      -25.46
+     ],
+     "yaw": -45.0
+    },
+    {
+     "id": "h_aisle",
+     "at": [
+      55.15,
+      -11.31
+     ],
+     "yaw": -45.0
+    },
+    {
+     "id": "h_near",
+     "at": [
+      60.81,
+      19.8
+     ],
+     "yaw": 225.0,
+     "lock": "home_again"
+    },
+    {
+     "id": "h_far",
+     "at": [
+      30.41,
+      33.23
+     ],
+     "yaw": 45.0
+    },
+    {
+     "id": "h_turn",
+     "at": [
+      30.83,
+      49.78
+     ],
+     "yaw": -45.0
+    },
+    {
+     "id": "h_top",
+     "at": [
+      21.71,
+      3.32
+     ],
+     "yaw": -45.0
+    }
+   ],
+   "mirrors": [
+    {
+     "id": "m_court",
+     "at": [
+      26.87,
+      -15.56
+     ],
+     "sets": [
+      0,
+      90,
+      180,
+      270
+     ],
+     "now": 3
+    },
+    {
+     "id": "m_aisle",
+     "rail": [
+      [
+       52.33,
+       -8.49
+      ],
+      [
+       37.48,
+       6.36
+      ]
+     ],
+     "stops": [
+      0.095,
+      0.548,
+      1.0
+     ],
+     "place": 0.095,
+     "sets": [
+      270,
+      180,
+      90,
+      0
+     ],
+     "now": 0
+    },
+    {
+     "id": "m_near",
+     "at": [
+      56.57,
+      15.56
+     ],
+     "sets": [
+      180,
+      270,
+      0,
+      90
+     ],
+     "now": 0
+    },
+    {
+     "id": "m_far",
+     "at": [
+      34.65,
+      37.48
+     ],
+     "sets": [
+      0,
+      90,
+      180,
+      270
+     ],
+     "now": 0
+    },
+    {
+     "id": "m_turn",
+     "rail": [
+      [
+       28.57,
+       52.04
+      ],
+      [
+       20.51,
+       60.1
+      ]
+     ],
+     "stops": [
+      0.0,
+      0.474,
+      1.0
+     ],
+     "place": 1.0,
+     "sets": [
+      270,
+      180,
+      90,
+      0
+     ],
+     "now": 0,
+     "dark": 0
+    },
+    {
+     "id": "m_top",
+     "rail": [
+      [
+       12.52,
+       12.52
+      ],
+      [
+       15.27,
+       15.27
+      ]
+     ],
+     "stops": [
+      0.0,
+      1.0
+     ],
+     "place": 0.0,
+     "aim_at": 0.0,
+     "now": 0,
+     "sets": [
+      270,
+      {
+       "from": [
+        21.71,
+        3.32,
+        23.85
+       ],
+       "to": [
+        -7.5,
+        5.23,
+        11.3
+       ]
+      },
+      {
+       "from": [
+        21.71,
+        3.32,
+        23.85
+       ],
+       "to": [
+        -3.54,
+        -3.54,
+        11.85
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "at": [
+      -3.54,
+      -3.54
+     ],
+     "who": "laghu",
+     "now": 0,
+     "sets": [
+      225.0,
+      {
+       "from": [
+        12.52,
+        12.52,
+        23.85
+       ],
+       "to": [
+        16.62,
+        1.06,
+        18.85
+       ]
+      },
+      {
+       "from": [
+        12.52,
+        12.52,
+        23.85
+       ],
+       "to": [
+        1.06,
+        16.62,
+        18.85
+       ]
+      },
+      {
+       "from": [
+        12.52,
+        12.52,
+        23.85
+       ],
+       "to": [
+        12.09,
+        -9.97,
+        11.6
+       ]
+      },
+      {
+       "from": [
+        12.52,
+        12.52,
+        23.85
+       ],
+       "to": [
+        -10.68,
+        11.38,
+        11.6
+       ]
+      },
+      {
+       "from": [
+        12.52,
+        12.52,
+        23.85
+       ],
+       "to": [
+        8.06,
+        3.82,
+        11.6
+       ]
+      },
+      {
+       "from": [
+        12.52,
+        12.52,
+        23.85
+       ],
+       "to": [
+        12.45,
+        -25.74,
+        11.85
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m6",
+     "at": [
+      16.62,
+      1.06
+     ],
+     "sets": [
+      45.0,
+      {
+       "from": [
+        -3.54,
+        -3.54,
+        11.85
+       ],
+       "to": [
+        8.06,
+        5.23,
+        17.6
+       ]
+      },
+      {
+       "from": [
+        -3.54,
+        -3.54,
+        11.85
+       ],
+       "to": [
+        14.14,
+        7.64,
+        19.5
+       ]
+      }
+     ],
+     "now": 0
+    },
+    {
+     "id": "m7",
+     "rail": [
+      [
+       5.59,
+       12.09
+      ],
+      [
+       1.06,
+       16.62
+      ]
+     ],
+     "stops": [
+      0.0,
+      1.0
+     ],
+     "place": 0.0,
+     "aim_at": 1.0,
+     "sets": [
+      45.0,
+      {
+       "from": [
+        -3.54,
+        -3.54,
+        11.85
+       ],
+       "to": [
+        5.23,
+        8.06,
+        17.6
+       ]
+      },
+      {
+       "from": [
+        -3.54,
+        -3.54,
+        11.85
+       ],
+       "to": [
+        7.64,
+        14.14,
+        19.5
+       ]
+      }
+     ],
+     "now": 0
+    }
+   ],
+   "wheels": [
+    {
+     "id": "w_court",
+     "at": [
+      35.07,
+      -7.35
+     ],
+     "yaw": 225.0,
+     "r": 1.3,
+     "y": 21.950000000000003,
+     "post": true,
+     "opens": "w1"
+    },
+    {
+     "id": "w_left",
+     "at": [
+      14.14,
+      7.64
+     ],
+     "yaw": 225.0,
+     "r": 1.45,
+     "y": 19.5,
+     "stay": 40,
+     "opens": "wl"
+    },
+    {
+     "id": "w_right",
+     "at": [
+      7.64,
+      14.14
+     ],
+     "yaw": 225.0,
+     "r": 1.45,
+     "y": 19.5,
+     "stay": 40,
+     "opens": "wr"
+    }
+   ],
+   "walls": [
+    {
+     "id": "f_aisle",
+     "at": [
+      49.85,
+      5.3
+     ],
+     "yaw": 225.0,
+     "size": [
+      5.0,
+      6.6,
+      0.7
+     ],
+     "carve": "lotus",
+     "opens": "behind"
+    },
+    {
+     "id": "f_garden",
+     "at": [
+      1.7,
+      25.17
+     ],
+     "yaw": 135.0,
+     "size": [
+      5.0,
+      4.6,
+      0.6
+     ],
+     "carve": "lotus",
+     "opens": "garden"
+    }
+   ],
+   "pools": [
+    {
+     "id": "p_court",
+     "at": [
+      32.24,
+      -12.45
+     ],
+     "r": 2.7
+    },
+    {
+     "id": "p_spring",
+     "at": [
+      12.45,
+      -25.74
+     ],
+     "r": 2.7,
+     "opens": "spring"
+    },
+    {
+     "id": "p_hall",
+     "at": [
+      8.2,
+      -5.09
+     ],
+     "r": 2.9
+    }
+   ],
+   "gold": 0.45
+  },
+  {
+   "do": "flag",
+   "id": "w1",
+   "opens": [
+    "s_court"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "behind",
+   "opens": [
+    "s_aisle"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "home_again",
+   "opens": [
+    "s_shaft"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "held",
+   "opens": []
+  },
+  {
+   "do": "flag",
+   "id": "past4",
+   "near": [
+    14.85,
+    37.48,
+    3.2
+   ],
+   "opens": [
+    "s_turning"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "up_here",
+   "near": [
+    32.53,
+    -18.38,
+    9.5
+   ],
+   "opens": [
+    "s_climb"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "at_top",
+   "near": [
+    12.02,
+    17.68,
+    4.5
+   ],
+   "opens": [
+    "s_out"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "caged",
+   "opens": [
+    "s_cage"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "wl"
+  },
+  {
+   "do": "flag",
+   "id": "wr"
+  },
+  {
+   "do": "flag",
+   "id": "both",
+   "when": [
+    "extra:wl",
+    "extra:wr"
+   ],
+   "opens": [
+    "s_wheels"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "spring",
+   "opens": [
+    "s_spring"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "garden"
+  },
+  {
+   "do": "temple_door",
+   "id": "d1",
+   "at": [
+    42.85,
+    -10.89
+   ],
+   "yaw": 45.0,
+   "when": [
+    "extra:w1"
+   ]
+  },
+  {
+   "do": "temple_door",
+   "id": "d3",
+   "at": [
+    30.12,
+    42.0
+   ],
+   "yaw": -45.0,
+   "when": [
+    "extra:home_again"
+   ]
+  },
+  {
+   "do": "temple_door",
+   "id": "d4",
+   "at": [
+    17.39,
+    40.02
+   ],
+   "yaw": 225.0,
+   "when": [
+    "extra:held"
+   ],
+   "falls": true,
+   "wide": 3.6,
+   "gold": 0.7
+  },
+  {
+   "do": "temple_door",
+   "id": "d5",
+   "at": [
+    6.65,
+    -18.24
+   ],
+   "yaw": 135.0,
+   "when": [
+    "extra:both"
+   ],
+   "falls": true,
+   "wide": 3.8,
+   "gold": 0.8
+  },
+  {
+   "do": "dark_ones",
+   "id": "dark",
+   "walkers": [
+    {
+     "id": "breaker",
+     "at": [
+      15.56,
+      55.15
+     ],
+     "loop": [
+      [
+       15.27,
+       55.44
+      ],
+      [
+       25.03,
+       45.68
+      ],
+      [
+       21.5,
+       42.14
+      ],
+      [
+       11.74,
+       51.9
+      ]
+     ],
+     "pace": 1.9,
+     "plate": [
+      19.8,
+      50.91,
+      2.0
+     ],
+     "opens": "held",
+     "turns": [
+      "m_turn"
+     ],
+     "big": 1.6
+    },
+    {
+     "id": "aisle",
+     "at": [
+      -5.66,
+      12.73
+     ],
+     "loop": [
+      [
+       -5.37,
+       13.01
+      ],
+      [
+       -10.75,
+       7.64
+      ],
+      [
+       -4.24,
+       2.83
+      ],
+      [
+       0.0,
+       7.07
+      ]
+     ],
+     "pace": 1.5,
+     "when": [
+      "extra:at_top"
+     ],
+     "big": 1.6
+    }
+   ]
+  },
+  {
+   "do": "shades",
+   "id": "shades",
+   "groups": [
+    "two_shades",
+    "shadows"
+   ]
+  },
+  {
+   "do": "great_hall",
+   "id": "hall",
+   "after": [
+    "done:t_black"
+   ],
+   "mirror": "m3",
+   "home": [
+    -2.76,
+    -5.16
+   ],
+   "hide": [
+    -0.71,
+    -10.04
+   ],
+   "lever": [
+    -7.64,
+    -2.55
+   ],
+   "cage": [
+    -7.5,
+    5.23
+   ],
+   "lift": [
+    -3.5,
+    14.32
+   ],
+   "rise": 7.0,
+   "sets": {
+    "left": 1,
+    "right": 2,
+    "sweeps": [
+     3,
+     4,
+     5
+    ],
+    "spring": 6
+   }
+  },
+  {
+   "do": "ray_given",
+   "id": "given",
+   "when": [
+    "done:t_clear"
+   ],
+   "title": "The Long Ray",
+   "says": "The small sun can go out as a ray now, and mirrors carry it on."
+  },
+  {
+   "do": "bench",
+   "id": "bench",
+   "at": [
+    -3.25,
+    34.93
+   ],
+   "yaw": 225.0
+  },
+  {
+   "do": "ornaments",
+   "id": "deco",
+   "items": [
+    {
+     "k": "kerb",
+     "at": [
+      16.58,
+      -2.93
+     ],
+     "to": [
+      -2.93,
+      16.58
+     ],
+     "high": 0.1,
+     "wide": 1.1,
+     "down": 7.0
+    },
+    {
+     "k": "kerb",
+     "at": [
+      22.95,
+      0.6
+     ],
+     "to": [
+      0.6,
+      22.95
+     ],
+     "high": 0.1,
+     "wide": 1.1,
+     "down": 5.0
+    },
+    {
+     "k": "kerb",
+     "at": [
+      10.75,
+      -12.45
+     ],
+     "to": [
+      14.57,
+      -8.63
+     ],
+     "high": 0.1,
+     "wide": 1.1,
+     "down": 2.8
+    },
+    {
+     "k": "kerb",
+     "at": [
+      13.82,
+      -15.52
+     ],
+     "to": [
+      17.64,
+      -11.7
+     ],
+     "high": 0.1,
+     "wide": 1.1,
+     "down": 2.8
+    },
+    {
+     "k": "kerb",
+     "at": [
+      17.04,
+      -18.74
+     ],
+     "to": [
+      20.86,
+      -14.92
+     ],
+     "high": 0.1,
+     "wide": 1.1,
+     "down": 2.8
+    },
+    {
+     "k": "kerb",
+     "at": [
+      25.1,
+      -17.89
+     ],
+     "to": [
+      21.57,
+      -14.35
+     ],
+     "high": 0.1,
+     "wide": 1.1,
+     "down": 1.6
+    },
+    {
+     "k": "pillar",
+     "at": [
+      14.35,
+      -3.46
+     ],
+     "turn": 225.0,
+     "tall": 7.0,
+     "thick": 0.62
+    },
+    {
+     "k": "pillar",
+     "at": [
+      8.41,
+      2.47
+     ],
+     "turn": 225.0,
+     "tall": 7.0,
+     "thick": 0.62
+    },
+    {
+     "k": "pillar",
+     "at": [
+      2.47,
+      8.41
+     ],
+     "turn": 225.0,
+     "tall": 7.0,
+     "thick": 0.62
+    },
+    {
+     "k": "pillar",
+     "at": [
+      15.41,
+      -4.81
+     ],
+     "turn": 225.0,
+     "tall": 14.5,
+     "thick": 0.95
+    },
+    {
+     "k": "pillar",
+     "at": [
+      -5.59,
+      16.19
+     ],
+     "turn": 225.0,
+     "tall": 14.5,
+     "thick": 0.95
+    },
+    {
+     "k": "panel",
+     "at": [
+      18.74,
+      -0.92
+     ],
+     "turn": -45.0,
+     "up": -7.2,
+     "size": [
+      7.0,
+      12.8,
+      0.8
+     ],
+     "carve": "lotus"
+    },
+    {
+     "k": "panel",
+     "at": [
+      -0.92,
+      18.74
+     ],
+     "turn": -45.0,
+     "up": -7.2,
+     "size": [
+      7.0,
+      12.8,
+      0.8
+     ],
+     "carve": "lotus"
+    },
+    {
+     "k": "pillar",
+     "at": [
+      26.3,
+      5.66
+     ],
+     "turn": 225.0,
+     "tall": 7.2,
+     "thick": 0.6
+    },
+    {
+     "k": "pillar",
+     "at": [
+      5.66,
+      26.3
+     ],
+     "turn": 225.0,
+     "tall": 7.2,
+     "thick": 0.6
+    },
+    {
+     "k": "bowl",
+     "at": [
+      14.99,
+      -5.66
+     ],
+     "turn": 0,
+     "big": 0.8
+    },
+    {
+     "k": "bowl",
+     "at": [
+      -10.25,
+      -1.06
+     ],
+     "turn": 0,
+     "big": 0.8
+    },
+    {
+     "k": "lotus_floor",
+     "at": [
+      1.84,
+      1.84
+     ],
+     "turn": 0,
+     "r": 2.6
+    },
+    {
+     "k": "panel",
+     "at": [
+      26.16,
+      7.21
+     ],
+     "turn": 225.0,
+     "size": [
+      4.2,
+      4.6,
+      0.7
+     ],
+     "carve": "sun"
+    },
+    {
+     "k": "pillar",
+     "at": [
+      46.24,
+      -18.81
+     ],
+     "turn": 225.0,
+     "tall": 7.0
+    },
+    {
+     "k": "pillar",
+     "at": [
+      38.18,
+      -10.75
+     ],
+     "turn": 225.0,
+     "tall": 7.0
+    },
+    {
+     "k": "pillar",
+     "at": [
+      32.24,
+      -4.53
+     ],
+     "turn": 225.0,
+     "tall": 7.0
+    },
+    {
+     "k": "pillar",
+     "at": [
+      35.64,
+      -29.42
+     ],
+     "turn": 225.0,
+     "tall": 4.6
+    },
+    {
+     "k": "panel",
+     "at": [
+      46.32,
+      -17.18
+     ],
+     "turn": 225.0,
+     "size": [
+      0.8,
+      5,
+      0.8
+     ],
+     "carve": "vine"
+    },
+    {
+     "k": "spires",
+     "at": [
+      29.27,
+      -8.06
+     ],
+     "turn": 225.0,
+     "many": 3,
+     "tall": 1.4,
+     "r": 1.0
+    },
+    {
+     "k": "panel",
+     "at": [
+      56.57,
+      -1.41
+     ],
+     "turn": 225.0,
+     "size": [
+      5.0,
+      6.6,
+      0.7
+     ],
+     "carve": "courses",
+     "gold": 0.0
+    },
+    {
+     "k": "spires",
+     "at": [
+      55.37,
+      -3.18
+     ],
+     "turn": 225.0,
+     "many": 4,
+     "tall": 0.7,
+     "r": 1.1
+    },
+    {
+     "k": "panel",
+     "at": [
+      43.13,
+      12.02
+     ],
+     "turn": 225.0,
+     "size": [
+      5.0,
+      6.6,
+      0.7
+     ],
+     "carve": "courses",
+     "gold": 0.0
+    },
+    {
+     "k": "spires",
+     "at": [
+      41.93,
+      10.25
+     ],
+     "turn": 225.0,
+     "many": 4,
+     "tall": 0.7,
+     "r": 1.1
+    },
+    {
+     "k": "pillar",
+     "at": [
+      59.26,
+      -4.95
+     ],
+     "turn": 225.0,
+     "tall": 7.2,
+     "thick": 0.62
+    },
+    {
+     "k": "pillar",
+     "at": [
+      52.96,
+      1.34
+     ],
+     "turn": 225.0,
+     "tall": 7.2,
+     "thick": 0.62
+    },
+    {
+     "k": "pillar",
+     "at": [
+      45.96,
+      8.34
+     ],
+     "turn": 225.0,
+     "tall": 7.2,
+     "thick": 0.62
+    },
+    {
+     "k": "pillar",
+     "at": [
+      40.59,
+      13.72
+     ],
+     "turn": 225.0,
+     "tall": 7.2,
+     "thick": 0.62
+    },
+    {
+     "k": "kerb",
+     "at": [
+      48.14,
+      12.67
+     ],
+     "to": [
+      59.45,
+      23.99
+     ],
+     "high": 0.12,
+     "wide": 1.8,
+     "down": 16.0
+    },
+    {
+     "k": "kerb",
+     "at": [
+      33.88,
+      26.93
+     ],
+     "to": [
+      45.2,
+      38.24
+     ],
+     "high": 0.12,
+     "wide": 1.8,
+     "down": 16.0
+    },
+    {
+     "k": "pillar",
+     "at": [
+      65.2,
+      16.26
+     ],
+     "turn": 225.0,
+     "tall": 7.4
+    },
+    {
+     "k": "pillar",
+     "at": [
+      44.26,
+      37.19
+     ],
+     "turn": 225.0,
+     "tall": 7.4
+    },
+    {
+     "k": "pillar",
+     "at": [
+      37.05,
+      44.41
+     ],
+     "turn": 225.0,
+     "tall": 7.4
+    },
+    {
+     "k": "panel",
+     "at": [
+      41.3,
+      41.58
+     ],
+     "turn": 225.0,
+     "size": [
+      5.2,
+      5.0,
+      0.7
+     ],
+     "carve": "sun"
+    },
+    {
+     "k": "spires",
+     "at": [
+      56.21,
+      6.72
+     ],
+     "turn": 225.0,
+     "many": 4,
+     "tall": 2.4,
+     "r": 1.2
+    },
+    {
+     "k": "pillar",
+     "at": [
+      29.34,
+      54.09
+     ],
+     "turn": 225.0,
+     "tall": 7.0
+    },
+    {
+     "k": "pillar",
+     "at": [
+      23.69,
+      59.75
+     ],
+     "turn": 225.0,
+     "tall": 7.0
+    },
+    {
+     "k": "pillar",
+     "at": [
+      12.66,
+      55.93
+     ],
+     "turn": 225.0,
+     "tall": 5.0
+    },
+    {
+     "k": "pillar",
+     "at": [
+      22.2,
+      40.02
+     ],
+     "turn": 225.0,
+     "tall": 4.6
+    },
+    {
+     "k": "bowl",
+     "at": [
+      9.62,
+      52.04
+     ],
+     "turn": 0,
+     "big": 0.8
+    },
+    {
+     "k": "lotus_floor",
+     "at": [
+      19.8,
+      50.91
+     ],
+     "turn": 0,
+     "r": 2.1
+    },
+    {
+     "k": "tree",
+     "at": [
+      -0.07,
+      32.46
+     ],
+     "turn": 225.0,
+     "big": 0.85
+    },
+    {
+     "k": "tree",
+     "at": [
+      -5.87,
+      37.97
+     ],
+     "turn": 225.0,
+     "big": 0.7
+    },
+    {
+     "k": "panel",
+     "at": [
+      27.22,
+      57.63
+     ],
+     "turn": 225.0,
+     "size": [
+      5.6,
+      5.6,
+      0.7
+     ],
+     "carve": "sun"
+    },
+    {
+     "k": "panel",
+     "at": [
+      36.35,
+      -6.65
+     ],
+     "turn": 225.0,
+     "size": [
+      5.0,
+      5.2,
+      0.7
+     ],
+     "carve": "lotus"
+    },
+    {
+     "k": "panel",
+     "at": [
+      62.65,
+      20.79
+     ],
+     "turn": 225.0,
+     "size": [
+      5.4,
+      5.4,
+      0.7
+     ],
+     "carve": "lotus"
+    },
+    {
+     "k": "panel",
+     "at": [
+      20.51,
+      13.44
+     ],
+     "turn": 225.0,
+     "size": [
+      4.6,
+      4.8,
+      0.7
+     ],
+     "carve": "vine"
+    },
+    {
+     "k": "panel",
+     "at": [
+      15.84,
+      -22.34
+     ],
+     "turn": 225.0,
+     "size": [
+      4.2,
+      4.2,
+      0.7
+     ],
+     "carve": "lotus"
+    },
+    {
+     "k": "paving",
+     "at": [
+      -30.26,
+      16.4
+     ],
+     "way": [
+      [
+       -30.26,
+       16.4
+      ],
+      [
+       -24.04,
+       11.31
+      ],
+      [
+       -14.14,
+       5.66
+      ],
+      [
+       -5.94,
+       -1.7
+      ]
+     ]
+    },
+    {
+     "k": "paving",
+     "at": [
+      4.53,
+      -15.27
+     ],
+     "way": [
+      [
+       4.53,
+       -15.27
+      ],
+      [
+       8.34,
+       -20.65
+      ]
+     ]
+    },
+    {
+     "k": "paving",
+     "at": [
+      41.3,
+      -12.45
+     ],
+     "way": [
+      [
+       41.3,
+       -12.45
+      ],
+      [
+       47.38,
+       -6.36
+      ]
+     ]
+    },
+    {
+     "k": "paving",
+     "at": [
+      50.42,
+      5.87
+     ],
+     "way": [
+      [
+       50.42,
+       5.87
+      ],
+      [
+       54.09,
+       9.55
+      ],
+      [
+       55.58,
+       12.3
+      ]
+     ]
+    },
+    {
+     "k": "paving",
+     "at": [
+      39.88,
+      32.24
+     ],
+     "way": [
+      [
+       39.88,
+       32.24
+      ],
+      [
+       36.06,
+       36.06
+      ]
+     ]
+    },
+    {
+     "k": "paving",
+     "at": [
+      33.23,
+      38.89
+     ],
+     "way": [
+      [
+       33.23,
+       38.89
+      ],
+      [
+       26.87,
+       45.25
+      ]
+     ]
+    },
+    {
+     "k": "paving",
+     "at": [
+      19.09,
+      41.72
+     ],
+     "way": [
+      [
+       19.09,
+       41.72
+      ],
+      [
+       14.14,
+       36.77
+      ],
+      [
+       14.14,
+       28.28
+      ],
+      [
+       12.3,
+       20.79
+      ]
+     ]
+    },
+    {
+     "k": "deep_water",
+     "up": 8,
+     "at": [
+      46.67,
+      25.46
+     ],
+     "turn": 45,
+     "size": [
+      20.4,
+      30
+     ]
+    },
+    {
+     "k": "kerb",
+     "at": [
+      30.12,
+      -10.32
+     ],
+     "to": [
+      31.1,
+      -9.67
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      31.1,
+      -9.67
+     ],
+     "to": [
+      32.24,
+      -9.45
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      32.24,
+      -9.45
+     ],
+     "to": [
+      33.39,
+      -9.67
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      33.39,
+      -9.67
+     ],
+     "to": [
+      34.37,
+      -10.32
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      34.37,
+      -10.32
+     ],
+     "to": [
+      35.02,
+      -11.3
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      35.02,
+      -11.3
+     ],
+     "to": [
+      35.24,
+      -12.45
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      35.24,
+      -12.45
+     ],
+     "to": [
+      35.02,
+      -13.59
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      35.02,
+      -13.59
+     ],
+     "to": [
+      34.37,
+      -14.57
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      34.37,
+      -14.57
+     ],
+     "to": [
+      33.39,
+      -15.22
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      33.39,
+      -15.22
+     ],
+     "to": [
+      32.24,
+      -15.45
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      32.24,
+      -15.45
+     ],
+     "to": [
+      31.1,
+      -15.22
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      31.1,
+      -15.22
+     ],
+     "to": [
+      30.12,
+      -14.57
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      30.12,
+      -14.57
+     ],
+     "to": [
+      29.47,
+      -13.59
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      29.47,
+      -13.59
+     ],
+     "to": [
+      29.24,
+      -12.45
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      29.24,
+      -12.45
+     ],
+     "to": [
+      29.47,
+      -11.3
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      29.47,
+      -11.3
+     ],
+     "to": [
+      30.12,
+      -10.32
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      10.32,
+      -23.62
+     ],
+     "to": [
+      11.3,
+      -22.97
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      11.3,
+      -22.97
+     ],
+     "to": [
+      12.45,
+      -22.74
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      12.45,
+      -22.74
+     ],
+     "to": [
+      13.59,
+      -22.97
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      13.59,
+      -22.97
+     ],
+     "to": [
+      14.57,
+      -23.62
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      14.57,
+      -23.62
+     ],
+     "to": [
+      15.22,
+      -24.59
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      15.22,
+      -24.59
+     ],
+     "to": [
+      15.45,
+      -25.74
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      15.45,
+      -25.74
+     ],
+     "to": [
+      15.22,
+      -26.89
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      15.22,
+      -26.89
+     ],
+     "to": [
+      14.57,
+      -27.86
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      14.57,
+      -27.86
+     ],
+     "to": [
+      13.59,
+      -28.51
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      13.59,
+      -28.51
+     ],
+     "to": [
+      12.45,
+      -28.74
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      12.45,
+      -28.74
+     ],
+     "to": [
+      11.3,
+      -28.51
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      11.3,
+      -28.51
+     ],
+     "to": [
+      10.32,
+      -27.86
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      10.32,
+      -27.86
+     ],
+     "to": [
+      9.67,
+      -26.89
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      9.67,
+      -26.89
+     ],
+     "to": [
+      9.45,
+      -25.74
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      9.45,
+      -25.74
+     ],
+     "to": [
+      9.67,
+      -24.59
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      9.67,
+      -24.59
+     ],
+     "to": [
+      10.32,
+      -23.62
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      5.94,
+      -2.83
+     ],
+     "to": [
+      6.98,
+      -2.13
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      6.98,
+      -2.13
+     ],
+     "to": [
+      8.2,
+      -1.89
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      8.2,
+      -1.89
+     ],
+     "to": [
+      9.43,
+      -2.13
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      9.43,
+      -2.13
+     ],
+     "to": [
+      10.47,
+      -2.83
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      10.47,
+      -2.83
+     ],
+     "to": [
+      11.16,
+      -3.87
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      11.16,
+      -3.87
+     ],
+     "to": [
+      11.4,
+      -5.09
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      11.4,
+      -5.09
+     ],
+     "to": [
+      11.16,
+      -6.32
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      11.16,
+      -6.32
+     ],
+     "to": [
+      10.47,
+      -7.35
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      10.47,
+      -7.35
+     ],
+     "to": [
+      9.43,
+      -8.05
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      9.43,
+      -8.05
+     ],
+     "to": [
+      8.2,
+      -8.29
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      8.2,
+      -8.29
+     ],
+     "to": [
+      6.98,
+      -8.05
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      6.98,
+      -8.05
+     ],
+     "to": [
+      5.94,
+      -7.35
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      5.94,
+      -7.35
+     ],
+     "to": [
+      5.25,
+      -6.32
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      5.25,
+      -6.32
+     ],
+     "to": [
+      5.0,
+      -5.09
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      5.0,
+      -5.09
+     ],
+     "to": [
+      5.25,
+      -3.87
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    },
+    {
+     "k": "kerb",
+     "at": [
+      5.25,
+      -3.87
+     ],
+     "to": [
+      5.94,
+      -2.83
+     ],
+     "high": 0.12,
+     "wide": 0.8,
+     "down": 0.4
+    }
+   ],
+   "gold": 0.42,
+   "tint": [
+    0.6,
+    0.52,
+    0.42
+   ],
+   "worms": 260,
+   "roots": 30
+  }
+ ],
+ "views": [
+  {
+   "look": "behind",
+   "at": [
+    -13.01,
+    3.96
+   ],
+   "half": [
+    4,
+    9
+   ],
+   "yaw": 135.0,
+   "shows": 15,
+   "tilt": 17,
+   "high": 2.0,
+   "line": false,
+   "follow": true,
+   "cut": false,
+   "when": [
+    "!done:t_black"
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "off": [
+    "climb"
+   ],
+   "why": "The stone is polished smooth here"
+  }
+ ],
+ "keeps": [
+  {
+   "id": "d1",
+   "at": [
+    45.96,
+    -7.78
+   ]
+  },
+  {
+   "id": "f_aisle",
+   "at": [
+    53.39,
+    8.84
+   ]
+  },
+  {
+   "id": "row",
+   "at": [
+    35.36,
+    31.11
+   ]
+  },
+  {
+   "id": "d3",
+   "at": [
+    26.87,
+    45.25
+   ]
+  },
+  {
+   "id": "d4",
+   "at": [
+    14.14,
+    36.77
+   ]
+  },
+  {
+   "id": "gallery",
+   "at": [
+    12.73,
+    4.24
+   ]
+  },
+  {
+   "id": "top",
+   "at": [
+    19.09,
+    10.61
+   ]
+  }
+ ],
+ "ending": {
+  "title": "CLEAR WATER",
+  "text": "The village has its spring again.",
+  "page": "Clear Water",
+  "kicker": "The House of the Sun",
+  "says": "The village has its spring again."
+ },
+ "places": [
+  {
+   "id": "start",
+   "name": "The black spring",
+   "what": "There is water at last, and nobody can drink it."
+  }
+ ]
+}

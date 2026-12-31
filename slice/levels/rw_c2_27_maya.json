@@ -1,0 +1,3508 @@
+{
+ "about": "Written by tools/levels/rework/rw_c2_27_maya.py; change it there.",
+ "format": 1,
+ "number": 118,
+ "chapter": 6,
+ "kicker": "The Golden Cave",
+ "camps": [],
+ "lamps": [
+  {
+   "id": "rm_front",
+   "name": "The Sleeping Door",
+   "at": [
+    -19,
+    4.4
+   ],
+   "wake": [
+    -19,
+    2.6
+   ]
+  },
+  {
+   "id": "rm_sower",
+   "name": "The Hall of the Sower",
+   "at": [
+    19.4,
+    -1.6
+   ],
+   "wake": [
+    20.5,
+    0
+   ]
+  },
+  {
+   "id": "rm_garden",
+   "name": "The Golden Garden",
+   "at": [
+    28.5,
+    43
+   ],
+   "wake": [
+    27,
+    43.5
+   ]
+  },
+  {
+   "id": "rm_court",
+   "name": "The Temple under the Sky",
+   "at": [
+    66,
+    49
+   ],
+   "wake": [
+    66,
+    51
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "solve",
+   "id": "s_front",
+   "title": "",
+   "goal": "Wake the keepers of the door",
+   "area": [
+    4,
+    2,
+    9
+   ],
+   "entry": [
+    4,
+    2
+   ],
+   "main": true,
+   "after": ""
+  },
+  {
+   "type": "solve",
+   "id": "s_sower",
+   "title": "",
+   "goal": "Find a way over the shaft",
+   "area": [
+    26,
+    2,
+    10
+   ],
+   "entry": [
+    26,
+    2
+   ],
+   "main": true,
+   "after": "s_front"
+  },
+  {
+   "type": "solve",
+   "id": "s_gate",
+   "title": "",
+   "goal": "Open the gate on the other side",
+   "area": [
+    26,
+    24,
+    10
+   ],
+   "entry": [
+    26,
+    24
+   ],
+   "main": true,
+   "after": "s_sower"
+  },
+  {
+   "type": "solve",
+   "id": "s_on",
+   "title": "",
+   "goal": "Go on into the palace",
+   "area": [
+    24,
+    36,
+    5
+   ],
+   "entry": [
+    24,
+    36
+   ],
+   "main": true,
+   "after": "s_gate"
+  },
+  {
+   "type": "scene",
+   "id": "t_apple",
+   "title": "",
+   "goal": "Go into the golden garden",
+   "area": [
+    24,
+    43.5,
+    3.5
+   ],
+   "entry": [
+    24,
+    43.5
+   ],
+   "main": true,
+   "after": "s_on",
+   "at": [
+    24,
+    44
+   ],
+   "turn": 0,
+   "cast": {
+    "nila": {
+     "look": "runner",
+     "at": [
+      -2.6,
+      2.6
+     ],
+     "face": [
+      -2.6,
+      9.0
+     ]
+    },
+    "chapala": {
+     "look": "chapala",
+     "at": [
+      -1.2,
+      1.5
+     ],
+     "face": [
+      -2.6,
+      2.6
+     ]
+    },
+    "jambavan": {
+     "look": "jambavan",
+     "at": [
+      3.2,
+      0.6
+     ],
+     "face": [
+      5.5,
+      0.5
+     ]
+    },
+    "dvivida": {
+     "look": "runner",
+     "at": [
+      1.0,
+      2.4
+     ],
+     "face": [
+      1.0,
+      9.0
+     ]
+    },
+    "mainda": {
+     "look": "runner",
+     "at": [
+      2.4,
+      -1.6
+     ],
+     "face": [
+      1.0,
+      2.4
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.0,
+      -1.8
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.0,
+     "from": [
+      -0.6,
+      2.4,
+      -6.2
+     ],
+     "to": [
+      -0.4,
+      2.3,
+      -5.6
+     ],
+     "at": [
+      0.4,
+      1.4,
+      2.0
+     ],
+     "fov": 48,
+     "do": {
+      "dvivida": {
+       "go": [
+        1.0,
+        0.0,
+        3.3
+       ],
+       "over": 2.2,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        1.0,
+        7.8
+       ]
+      },
+      "mainda": {
+       "clip": "Talk_3"
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      0.073,
+      1.67,
+      1.339
+     ],
+     "to": [
+      0.012,
+      1.67,
+      1.387
+     ],
+     "at": [
+      -2.723,
+      1.77,
+      2.298
+     ],
+     "fov": 34,
+     "speaker": "nila",
+     "says": [
+      "Nila",
+      "There's a man over there who won't get out of my way."
+     ],
+     "do": {
+      "nila": {
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 2.8,
+     "from": [
+      -3.057,
+      1.91,
+      3.799
+     ],
+     "to": [
+      -2.997,
+      1.91,
+      3.751
+     ],
+     "at": [
+      -1.464,
+      1.53,
+      1.31
+     ],
+     "fov": 34,
+     "speaker": "chapala",
+     "says": [
+      "Chapala",
+      "That's a mirror, Nila."
+     ],
+     "do": {
+      "chapala": {
+       "clip": "Talk_2"
+      },
+      "nila": {
+       "face": "chapala",
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 2.8,
+     "from": [
+      -1.598,
+      1.87,
+      0.986
+     ],
+     "to": [
+      -1.668,
+      1.87,
+      1.099
+     ],
+     "at": [
+      -2.6,
+      1.79,
+      2.6
+     ],
+     "fov": 34,
+     "speaker": "nila",
+     "says": [
+      "Nila",
+      "I know that now."
+     ],
+     "do": {
+      "nila": {
+       "clip": "Bow_Head"
+      },
+      "chapala": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      2.163,
+      2.07,
+      -1.34
+     ],
+     "to": [
+      2.235,
+      2.07,
+      -1.204
+     ],
+     "at": [
+      3.2,
+      1.99,
+      0.6
+     ],
+     "fov": 34,
+     "speaker": "jambavan",
+     "says": [
+      "Jambavan",
+      "Nobody touch the fruit."
+     ],
+     "do": {
+      "jambavan": {
+       "face": "angada",
+       "clip": "Talk_2"
+      },
+      "angada": {
+       "face": "jambavan"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "s_wall",
+   "title": "",
+   "goal": "Find the way through the golden wall",
+   "area": [
+    24,
+    46,
+    7
+   ],
+   "entry": [
+    24,
+    46
+   ],
+   "main": true,
+   "after": "t_apple"
+  },
+  {
+   "type": "scene",
+   "id": "t_table",
+   "title": "",
+   "goal": "Somebody has laid a table",
+   "area": [
+    20,
+    52.5,
+    4
+   ],
+   "entry": [
+    20,
+    52.5
+   ],
+   "main": true,
+   "after": "s_wall",
+   "at": [
+    19,
+    55.5
+   ],
+   "turn": 0,
+   "cast": {
+    "svayamprabha": {
+     "look": "lady",
+     "at": [
+      0.0,
+      -3.5
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      1.6,
+      -1.4
+     ],
+     "face": [
+      0.0,
+      -1.4
+     ]
+    },
+    "mainda": {
+     "look": "runner",
+     "at": [
+      1.6,
+      0.6
+     ],
+     "face": [
+      0.0,
+      0.6
+     ]
+    },
+    "laghu_lame": {
+     "look": "chapala",
+     "at": [
+      -1.6,
+      -0.9
+     ],
+     "face": [
+      0.0,
+      -0.9
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      -1.6,
+      1.9
+     ],
+     "face": [
+      0.0,
+      1.9
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.0,
+     "from": [
+      0.541,
+      1.62,
+      -0.957
+     ],
+     "to": [
+      0.503,
+      1.62,
+      -1.135
+     ],
+     "at": [
+      0.0,
+      1.54,
+      -3.5
+     ],
+     "fov": 40,
+     "speaker": "svayamprabha",
+     "says": [
+      "Svayamprabha",
+      "Sit down and eat. You can tell me who you are afterwards."
+     ],
+     "do": {
+      "svayamprabha": {
+       "clip": "Give"
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      3.6,
+      1.9,
+      3.6
+     ],
+     "to": [
+      3.3,
+      1.8,
+      3.3
+     ],
+     "at": [
+      0.0,
+      0.9,
+      -0.6
+     ],
+     "fov": 46,
+     "do": {
+      "svayamprabha": {
+       "clip": "Idle"
+      },
+      "mainda": {
+       "clip": "Loll_Sleep"
+      },
+      "hanuman": {
+       "clip": "Sit_Eat"
+      },
+      "angada": {
+       "clip": "Sit_Eat"
+      },
+      "laghu_lame": {
+       "clip": "Sit_Eat"
+      }
+     }
+    },
+    {
+     "secs": 3.2,
+     "from": [
+      -0.569,
+      1.62,
+      -1.375
+     ],
+     "to": [
+      -0.53,
+      1.62,
+      -1.524
+     ],
+     "at": [
+      0.0,
+      1.54,
+      -3.5
+     ],
+     "fov": 34,
+     "speaker": "svayamprabha",
+     "says": [
+      "Svayamprabha",
+      "Now. Who are you?"
+     ],
+     "do": {
+      "svayamprabha": {
+       "clip": "Talk_Ask"
+      },
+      "hanuman": {
+       "clip": "Sit"
+      },
+      "angada": {
+       "clip": "Sit"
+      },
+      "laghu_lame": {
+       "clip": "Sit"
+      }
+     }
+    },
+    {
+     "secs": 6.6,
+     "from": [
+      -0.348,
+      1.054,
+      -2.423
+     ],
+     "to": [
+      -0.212,
+      1.054,
+      -2.351
+     ],
+     "at": [
+      1.6,
+      0.974,
+      -1.4
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "We are looking for Sita, the wife of Rama. Ravana took her from their house in the forest."
+     ],
+     "do": {
+      "hanuman": {
+       "face": "svayamprabha"
+      }
+     }
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      0.886,
+      1.054,
+      -3.691
+     ],
+     "to": [
+      0.936,
+      1.054,
+      -3.531
+     ],
+     "at": [
+      1.6,
+      0.974,
+      -1.4
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "We were dying of thirst, Mother. You have saved our lives."
+     ]
+    },
+    {
+     "secs": 5.2,
+     "from": [
+      -2.718,
+      1.35,
+      2.716
+     ],
+     "to": [
+      -2.696,
+      1.35,
+      2.642
+     ],
+     "at": [
+      1.096,
+      1.52,
+      -2.895
+     ],
+     "fov": 40,
+     "speaker": "svayamprabha",
+     "says": [
+      "Svayamprabha",
+      "And you, at the end of the table? You haven't said anything."
+     ],
+     "do": {
+      "svayamprabha": {
+       "face": "angada",
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      0.254,
+      1.054,
+      2.649
+     ],
+     "to": [
+      0.125,
+      1.054,
+      2.597
+     ],
+     "at": [
+      -1.6,
+      0.974,
+      1.9
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "My name's Angada. My father was king of the vanaras. He's dead."
+     ],
+     "do": {
+      "svayamprabha": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      0.052,
+      1.62,
+      -1.501
+     ],
+     "to": [
+      0.049,
+      1.62,
+      -1.641
+     ],
+     "at": [
+      0.0,
+      1.54,
+      -3.5
+     ],
+     "fov": 34,
+     "speaker": "svayamprabha",
+     "says": [
+      "Svayamprabha",
+      "And the rest?"
+     ]
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      0.227,
+      1.054,
+      1.087
+     ],
+     "to": [
+      0.099,
+      1.054,
+      1.143
+     ],
+     "at": [
+      -1.6,
+      0.974,
+      1.9
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "That's all."
+     ],
+     "do": {
+      "angada": {
+       "eyes": [
+        0,
+        0.8,
+        1.9
+       ]
+      }
+     }
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      1.9,
+      1.5,
+      0.4
+     ],
+     "to": [
+      1.9,
+      1.5,
+      0.4
+     ],
+     "at": [
+      -1.6,
+      0.8,
+      0.5
+     ],
+     "fov": 40,
+     "do": {
+      "svayamprabha": {
+       "eyes": "laghu_lame"
+      }
+     }
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      -1.098,
+      1.62,
+      -1.479
+     ],
+     "to": [
+      -1.021,
+      1.62,
+      -1.62
+     ],
+     "at": [
+      0.0,
+      1.54,
+      -3.5
+     ],
+     "fov": 34,
+     "speaker": "svayamprabha",
+     "says": [
+      "Svayamprabha",
+      "Then stay until you've remembered it. There's no hurry in this place."
+     ],
+     "do": {
+      "svayamprabha": {
+       "clip": "Talk_2",
+       "eyes": "angada"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "s_rest",
+   "title": "",
+   "goal": "",
+   "area": [
+    16.5,
+    60.5,
+    4
+   ],
+   "entry": [
+    16.5,
+    60.5
+   ],
+   "main": true,
+   "after": "t_table"
+  },
+  {
+   "type": "scene",
+   "id": "t_hurry",
+   "title": "",
+   "goal": "",
+   "area": [
+    20,
+    58,
+    30
+   ],
+   "entry": [
+    20,
+    58
+   ],
+   "main": true,
+   "after": "s_rest",
+   "at": [
+    16.5,
+    60.5
+   ],
+   "turn": 0,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      4.0,
+      -2.0
+     ],
+     "clip": "Loll"
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      5.0,
+      -3.4
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "laghu_lame": {
+     "look": "chapala",
+     "at": [
+      10.0,
+      -4.5
+     ],
+     "face": [
+      20.0,
+      -4.5
+     ],
+     "hidden": true
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.6,
+     "from": [
+      -2.6,
+      1.3,
+      -2.8
+     ],
+     "to": [
+      -2.4,
+      1.3,
+      -2.6
+     ],
+     "at": [
+      0.6,
+      0.7,
+      0.0
+     ],
+     "fov": 44,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "We ought to leave soon."
+     ],
+     "do": {
+      "hanuman": {
+       "go": [
+        1.9,
+        0.0,
+        -1.2
+       ],
+       "over": 3.2,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -13.6,
+        9.8
+       ]
+      }
+     }
+    },
+    {
+     "secs": 2.6,
+     "from": [
+      1.375,
+      1.19,
+      -1.452
+     ],
+     "to": [
+      1.279,
+      1.19,
+      -1.351
+     ],
+     "at": [
+      0.0,
+      0.61,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Tomorrow."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Loll_Talk"
+      }
+     }
+    },
+    {
+     "secs": 3.2,
+     "from": [
+      -0.054,
+      1.97,
+      -0.775
+     ],
+     "to": [
+      0.083,
+      1.97,
+      -0.805
+     ],
+     "at": [
+      1.9,
+      1.89,
+      -1.2
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "You said that yesterday."
+     ],
+     "do": {
+      "hanuman": {
+       "face": "angada",
+       "clip": "Talk_1"
+      },
+      "angada": {
+       "clip": "Loll"
+      }
+     }
+    },
+    {
+     "secs": 7.4,
+     "from": [
+      2.077,
+      1.19,
+      -0.313
+     ],
+     "to": [
+      1.931,
+      1.19,
+      -0.291
+     ],
+     "at": [
+      0.0,
+      0.61,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Did I? They're tired, Hanuman. Look at them. Let them have one more day."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Loll_Talk"
+      },
+      "hanuman": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 7.0,
+     "from": [
+      12.0,
+      1.5,
+      -1.6
+     ],
+     "to": [
+      12.6,
+      1.5,
+      -1.9
+     ],
+     "at": [
+      16.0,
+      1.0,
+      -4.5
+     ],
+     "fov": 42,
+     "do": {
+      "hanuman": {
+       "show": false
+      },
+      "angada": {
+       "clip": "Loll_Sleep"
+      },
+      "laghu_lame": {
+       "go": [
+        19.4,
+        0.0,
+        -4.5
+       ],
+       "over": 12.1,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Haul",
+       "face": [
+        66.4,
+        -4.5
+       ],
+       "show": true
+      }
+     }
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      15.6,
+      1.5,
+      -2.4
+     ],
+     "to": [
+      15.6,
+      1.5,
+      -2.4
+     ],
+     "at": [
+      19.4,
+      1.0,
+      -4.5
+     ],
+     "fov": 40,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "What are you doing?"
+     ],
+     "do": {
+      "angada": {
+       "from": [
+        17.3,
+        0.0,
+        -3.6
+       ],
+       "face": "laghu_lame",
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 2.8,
+     "from": [
+      18.322,
+      1.23,
+      -3.059
+     ],
+     "to": [
+      18.397,
+      1.23,
+      -3.16
+     ],
+     "at": [
+      19.4,
+      1.15,
+      -4.5
+     ],
+     "fov": 34,
+     "speaker": "laghu_lame",
+     "says": [
+      "Laghu",
+      "I'm going on."
+     ],
+     "do": {
+      "laghu_lame": {
+       "face": "angada",
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 2.6,
+     "from": [
+      19.299,
+      1.97,
+      -3.537
+     ],
+     "to": [
+      19.159,
+      1.97,
+      -3.542
+     ],
+     "at": [
+      17.3,
+      1.89,
+      -3.6
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "On your own?"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_Ask"
+      }
+     }
+    },
+    {
+     "secs": 8.4,
+     "from": [
+      18.202,
+      1.23,
+      -3.294
+     ],
+     "to": [
+      18.286,
+      1.23,
+      -3.378
+     ],
+     "at": [
+      19.4,
+      1.15,
+      -4.5
+     ],
+     "fov": 34,
+     "speaker": "laghu_lame",
+     "says": [
+      "Laghu",
+      "She looked at me. When he was carrying her away, she looked right at me, and then she threw her things down."
+     ],
+     "do": {
+      "laghu_lame": {
+       "clip": "Talk_1"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 6.8,
+     "from": [
+      21.136,
+      1.23,
+      -3.727
+     ],
+     "to": [
+      21.014,
+      1.23,
+      -3.781
+     ],
+     "at": [
+      19.4,
+      1.15,
+      -4.5
+     ],
+     "fov": 34,
+     "speaker": "laghu_lame",
+     "says": [
+      "Laghu",
+      "She thought I'd tell somebody. I can't just sit here and eat."
+     ],
+     "do": {
+      "laghu_lame": {
+       "face": [
+        20.3,
+        -4.5
+       ],
+       "clip": "Haul"
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      18.695,
+      1.97,
+      -4.738
+     ],
+     "to": [
+      18.597,
+      1.97,
+      -4.658
+     ],
+     "at": [
+      17.3,
+      1.89,
+      -3.6
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "How long have we been here?"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Bow_Head"
+      }
+     }
+    },
+    {
+     "secs": 7.0,
+     "from": [
+      15.808,
+      2.01,
+      -4.288
+     ],
+     "to": [
+      15.879,
+      2.01,
+      -4.318
+     ],
+     "at": [
+      19.383,
+      1.13,
+      -3.883
+     ],
+     "fov": 34,
+     "speaker": "laghu_lame",
+     "says": [
+      "Laghu",
+      "I don't know. There's no night here. I've run out of cord."
+     ],
+     "do": {
+      "laghu_lame": {
+       "face": "angada",
+       "clip": "Idle"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      16.2,
+      1.7,
+      -6.6
+     ],
+     "to": [
+      16.2,
+      1.7,
+      -6.6
+     ],
+     "at": [
+      19.6,
+      1.1,
+      -4.3
+     ],
+     "fov": 42,
+     "do": {
+      "angada": {
+       "go": [
+        19.5,
+        0.0,
+        -3.5
+       ],
+       "over": 2.4,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Haul",
+       "face": [
+        30.5,
+        -3.0
+       ]
+      },
+      "laghu_lame": {
+       "face": [
+        20.3,
+        -4.5
+       ],
+       "clip": "Haul"
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      17.422,
+      1.97,
+      -4.7
+     ],
+     "to": [
+      17.567,
+      1.97,
+      -4.616
+     ],
+     "at": [
+      19.5,
+      1.89,
+      -3.5
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Everybody up! We're leaving!"
+     ],
+     "do": {
+      "angada": {
+       "face": [
+        0.0,
+        -3.5
+       ],
+       "clip": "Talk_2"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "s_court",
+   "title": "",
+   "goal": "Follow the carved people to the light",
+   "area": [
+    68,
+    56,
+    8
+   ],
+   "entry": [
+    68,
+    56
+   ],
+   "main": true,
+   "after": "t_hurry"
+  },
+  {
+   "type": "solve",
+   "id": "s_noon",
+   "title": "",
+   "goal": "Bring the light to the sun wheel in the temple's foot",
+   "area": [
+    92,
+    56,
+    16
+   ],
+   "entry": [
+    92,
+    56
+   ],
+   "main": true,
+   "after": "s_court"
+  },
+  {
+   "type": "scene",
+   "id": "t_guardian",
+   "title": "",
+   "goal": "Go back to the golden statue",
+   "area": [
+    74,
+    56,
+    9
+   ],
+   "entry": [
+    74,
+    56
+   ],
+   "main": true,
+   "after": "s_noon",
+   "at": [
+    74,
+    56
+   ],
+   "turn": 0,
+   "cast": {
+    "guardian": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      -9.0,
+      0.0
+     ],
+     "who": "r_guardian",
+     "size": 1.5
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      -5.0,
+      0.4
+     ],
+     "face": [
+      0.0,
+      0.0
+     ],
+     "holds": "mace"
+    },
+    "svayamprabha": {
+     "look": "lady",
+     "at": [
+      -6.2,
+      -1.6
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.4,
+     "from": [
+      -8.6,
+      1.9,
+      2.6
+     ],
+     "to": [
+      -8.2,
+      1.9,
+      2.4
+     ],
+     "at": [
+      0.0,
+      2.4,
+      0.0
+     ],
+     "fov": 44,
+     "do": {
+      "guardian": {
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 9.6,
+     "from": [
+      -4.491,
+      1.62,
+      -0.214
+     ],
+     "to": [
+      -4.611,
+      1.62,
+      -0.311
+     ],
+     "at": [
+      -6.2,
+      1.54,
+      -1.6
+     ],
+     "fov": 34,
+     "speaker": "svayamprabha",
+     "says": [
+      "Svayamprabha",
+      "I was afraid of this. Nobody who comes in here is supposed to leave. That was Maya's law, and he left somebody to keep it."
+     ],
+     "do": {
+      "svayamprabha": {
+       "face": "angada",
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      -5.312,
+      1.97,
+      -1.576
+     ],
+     "to": [
+      -5.29,
+      1.97,
+      -1.437
+     ],
+     "at": [
+      -5.0,
+      1.89,
+      0.4
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "How does it fight?"
+     ],
+     "do": {
+      "angada": {
+       "face": "svayamprabha",
+       "clip": "Talk_Ask"
+      },
+      "svayamprabha": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 6.6,
+     "from": [
+      -5.658,
+      1.62,
+      0.429
+     ],
+     "to": [
+      -5.696,
+      1.62,
+      0.287
+     ],
+     "at": [
+      -6.2,
+      1.54,
+      -1.6
+     ],
+     "fov": 34,
+     "speaker": "svayamprabha",
+     "says": [
+      "Svayamprabha",
+      "Exactly as you do. It has been watching you since you came."
+     ],
+     "do": {
+      "svayamprabha": {
+       "clip": "Talk_2"
+      },
+      "angada": {
+       "face": "guardian",
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      -7.4,
+      1.4,
+      -2.2
+     ],
+     "to": [
+      -7.4,
+      1.4,
+      -2.2
+     ],
+     "at": [
+      -1.0,
+      2.2,
+      0.1
+     ],
+     "fov": 46,
+     "do": {
+      "angada": {
+       "clip": "Idle"
+      },
+      "guardian": {
+       "clip": "Idle"
+      },
+      "svayamprabha": {
+       "show": false
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "id": "rw_c2_27_maya",
+ "name": "The Palace of Maya",
+ "intro": "Behind the House of the Sun the hill goes on, and somebody has cut a door into it.",
+ "goal": "Find the way through the palace under the earth",
+ "source": "Valmiki's Ramayana, Kishkindha Kanda 50 to 53; the carvings that wake, the guardian and Laghu at the door are ours",
+ "seed": 127,
+ "mix": false,
+ "realm": "cave",
+ "start": [
+  -24,
+  2
+ ],
+ "land": {
+  "middle": [
+   47,
+   29
+  ],
+  "half": [
+   85,
+   55
+  ]
+ },
+ "open_sky": [
+  [
+   93,
+   56,
+   27,
+   16
+  ]
+ ],
+ "trail": [
+  [
+   -28,
+   2,
+   -8,
+   2,
+   3
+  ],
+  [
+   -8,
+   2,
+   6,
+   2,
+   4
+  ],
+  [
+   6,
+   2,
+   18,
+   2,
+   3
+  ],
+  [
+   18,
+   2,
+   22,
+   8,
+   4
+  ],
+  [
+   22,
+   8,
+   22,
+   20,
+   3
+  ],
+  [
+   22,
+   20,
+   24,
+   30,
+   4
+  ],
+  [
+   24,
+   30,
+   24,
+   46,
+   3
+  ],
+  [
+   24,
+   50,
+   34,
+   56,
+   3
+  ],
+  [
+   37,
+   56,
+   62,
+   56,
+   3
+  ],
+  [
+   62,
+   56,
+   80,
+   56,
+   5
+  ]
+ ],
+ "paved": 2.0,
+ "slab": [
+  0.34,
+  0.3,
+  0.26
+ ],
+ "loose": [
+  [
+   "pot",
+   -5.6,
+   -11.5
+  ],
+  [
+   "pot",
+   -6.2,
+   -10.4
+  ]
+ ],
+ "sky": {
+  "time": "sun_house",
+  "weather": "clear"
+ },
+ "grown": {
+  "surya": 2
+ },
+ "extras": [
+  {
+   "do": "halls",
+   "id": "halls",
+   "rooms": [
+    [
+     0,
+     0,
+     8,
+     17,
+     0,
+     10.0
+    ],
+    [
+     26,
+     2,
+     9,
+     6,
+     0,
+     10.0
+    ],
+    [
+     26,
+     25,
+     9,
+     5,
+     0,
+     10.0
+    ],
+    [
+     24,
+     53,
+     12,
+     12,
+     0,
+     10.0
+    ],
+    [
+     92,
+     56,
+     30,
+     19,
+     0,
+     10.0
+    ]
+   ],
+   "ways": [
+    [
+     [
+      -30,
+      2,
+      10.0,
+      3.2
+     ],
+     [
+      -7,
+      2,
+      10.0,
+      3.2
+     ]
+    ],
+    [
+     [
+      7,
+      2,
+      10.0,
+      2.1
+     ],
+     [
+      18,
+      2,
+      10.0,
+      2.1
+     ]
+    ],
+    [
+     [
+      26,
+      6,
+      10.0,
+      9
+     ],
+     [
+      26,
+      22,
+      10.0,
+      9
+     ]
+    ],
+    [
+     [
+      24,
+      29,
+      10.0,
+      2.2
+     ],
+     [
+      24,
+      41,
+      10.0,
+      2.2
+     ]
+    ],
+    [
+     [
+      36,
+      56,
+      10.0,
+      2.4
+     ],
+     [
+      63,
+      56,
+      10.0,
+      2.4
+     ]
+    ]
+   ],
+   "pits": [
+    [
+     26,
+     14,
+     11.5,
+     6,
+     0,
+     -4
+    ]
+   ],
+   "wall": 15
+  },
+  {
+   "do": "small_sun",
+   "id": "sun",
+   "rows": [],
+   "given": [
+    "start"
+   ]
+  },
+  {
+   "do": "long_ray",
+   "id": "ray",
+   "hands": [
+    {
+     "id": "h_sower",
+     "at": [
+      30,
+      -1.6
+     ],
+     "yaw": 0
+    },
+    {
+     "id": "h_court",
+     "at": [
+      86.5,
+      72
+     ],
+     "yaw": 180
+    }
+   ],
+   "mirrors": [
+    {
+     "id": "m_push",
+     "rail": [
+      [
+       26.4,
+       3
+      ],
+      [
+       30,
+       3
+      ]
+     ],
+     "stops": [
+      0.0,
+      1.0
+     ],
+     "place": 1.0,
+     "sets": [
+      135,
+      315
+     ],
+     "now": 0
+    },
+    {
+     "id": "m_far",
+     "at": [
+      30,
+      24
+     ],
+     "sets": [
+      315,
+      135
+     ],
+     "now": 0
+    },
+    {
+     "id": "m_cart",
+     "rail": [
+      [
+       86.5,
+       68
+      ],
+      [
+       86.5,
+       44
+      ]
+     ],
+     "stops": [
+      0.0,
+      1.0
+     ],
+     "place": 0.0,
+     "sets": [
+      45
+     ],
+     "now": 0
+    },
+    {
+     "id": "m_south",
+     "at": [
+      112.5,
+      44
+     ],
+     "sets": [
+      135,
+      315
+     ],
+     "now": 0
+    }
+   ],
+   "wheels": [
+    {
+     "id": "w_noon",
+     "at": [
+      112.5,
+      49.1
+     ],
+     "yaw": 180,
+     "r": 0.75,
+     "stay": -1,
+     "opens": "noon"
+    }
+   ],
+   "walls": [],
+   "pools": [],
+   "gold": 0.5
+  },
+  {
+   "do": "waking_carvings",
+   "id": "carvings",
+   "carvings": [
+    {
+     "id": "k_left",
+     "at": [
+      7.6,
+      -1.9
+     ],
+     "yaw": 270.0,
+     "size": [
+      2.5,
+      4.4
+     ],
+     "who": "soldier",
+     "by": "sun",
+     "stays": true,
+     "opens": "kl"
+    },
+    {
+     "id": "k_right",
+     "at": [
+      7.6,
+      5.9
+     ],
+     "yaw": 270.0,
+     "size": [
+      2.5,
+      4.4
+     ],
+     "who": "soldier",
+     "by": "sun",
+     "stays": true,
+     "opens": "kr"
+    },
+    {
+     "id": "sower",
+     "at": [
+      34.6,
+      3
+     ],
+     "yaw": 270.0,
+     "size": [
+      3.0,
+      5.0
+     ],
+     "who": "tara",
+     "opens": "sown",
+     "rows": [
+      {
+       "from": [
+        22,
+        9.5
+       ],
+       "to": [
+        22,
+        18.5
+       ],
+       "high": 10.0,
+       "deep": 13,
+       "gap": 2.25
+      }
+     ]
+    },
+    {
+     "id": "porter",
+     "at": [
+      34.6,
+      24
+     ],
+     "yaw": 270.0,
+     "size": [
+      3.0,
+      5.0
+     ],
+     "who": "jambavan",
+     "stays": true,
+     "opens": "gate"
+    },
+    {
+     "id": "w0",
+     "at": [
+      38.6,
+      58.0
+     ],
+     "yaw": 180,
+     "size": [
+      2.4,
+      4.2
+     ],
+     "who": "hermit",
+     "by": "sun",
+     "stays": true,
+     "opens": "w0"
+    },
+    {
+     "id": "w1",
+     "at": [
+      41.6,
+      58.0
+     ],
+     "yaw": 180,
+     "size": [
+      2.4,
+      4.2
+     ],
+     "who": "soldier",
+     "by": "sun",
+     "stays": true,
+     "opens": "w1"
+    }
+   ],
+   "gold": 0.5
+  },
+  {
+   "do": "shadow_truth",
+   "id": "shadows",
+   "things": [
+    {
+     "id": "g0",
+     "k": "screen",
+     "at": [
+      14.4,
+      48.0
+     ],
+     "turn": 180,
+     "size": [
+      4.8,
+      3.4,
+      0.5
+     ],
+     "carve": "lotus",
+     "real": true
+    },
+    {
+     "id": "g1",
+     "k": "screen",
+     "at": [
+      19.2,
+      48.0
+     ],
+     "turn": 180,
+     "size": [
+      4.8,
+      3.4,
+      0.5
+     ],
+     "carve": "sun",
+     "real": true
+    },
+    {
+     "id": "g2",
+     "k": "screen",
+     "at": [
+      24.0,
+      48.0
+     ],
+     "turn": 180,
+     "size": [
+      4.8,
+      3.4,
+      0.5
+     ],
+     "carve": "vine",
+     "real": true
+    },
+    {
+     "id": "g3",
+     "k": "screen",
+     "at": [
+      28.799999999999997,
+      48.0
+     ],
+     "turn": 180,
+     "size": [
+      4.8,
+      3.4,
+      0.5
+     ],
+     "carve": "sun",
+     "real": false,
+     "opens": "through"
+    },
+    {
+     "id": "g4",
+     "k": "screen",
+     "at": [
+      33.6,
+      48.0
+     ],
+     "turn": 180,
+     "size": [
+      4.8,
+      3.4,
+      0.5
+     ],
+     "carve": "lotus",
+     "real": true
+    },
+    {
+     "id": "g_first",
+     "k": "screen",
+     "at": [
+      24,
+      36
+     ],
+     "turn": 180,
+     "size": [
+      4.4,
+      3.4,
+      0.5
+     ],
+     "carve": "sun",
+     "real": false,
+     "opens": "lesson"
+    },
+    {
+     "id": "c_north",
+     "k": "screen",
+     "at": [
+      95,
+      68
+     ],
+     "turn": 90,
+     "size": [
+      5.0,
+      3.6,
+      0.5
+     ],
+     "carve": "sun",
+     "real": true
+    },
+    {
+     "id": "c_south",
+     "k": "screen",
+     "at": [
+      95,
+      44
+     ],
+     "turn": 90,
+     "size": [
+      5.0,
+      3.6,
+      0.5
+     ],
+     "carve": "sun",
+     "real": false
+    }
+   ],
+   "lamps": [
+    {
+     "at": [
+      24,
+      39.6
+     ],
+     "up": 1.3,
+     "reach": 14,
+     "bright": 4.0
+    },
+    {
+     "at": [
+      24,
+      55
+     ],
+     "up": 1.4,
+     "reach": 24,
+     "bright": 6.0
+    }
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "kl"
+  },
+  {
+   "do": "flag",
+   "id": "kr"
+  },
+  {
+   "do": "flag",
+   "id": "keepers",
+   "when": [
+    "extra:kl",
+    "extra:kr"
+   ],
+   "opens": [
+    "s_front"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "sown",
+   "opens": [
+    "s_sower"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "gate",
+   "opens": [
+    "s_gate"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "lesson",
+   "opens": [
+    "s_on"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "through",
+   "opens": [
+    "s_wall"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "rested",
+   "opens": [
+    "s_rest"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "w0"
+  },
+  {
+   "do": "flag",
+   "id": "w1"
+  },
+  {
+   "do": "flag",
+   "id": "court",
+   "near": [
+    68,
+    56,
+    5
+   ],
+   "opens": [
+    "s_court"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "noon",
+   "opens": [
+    "s_noon"
+   ]
+  },
+  {
+   "do": "rock_temple",
+   "id": "temple",
+   "at": [
+    104,
+    56
+   ],
+   "area": [
+    93,
+    56,
+    30.5,
+    20
+   ],
+   "tint": [
+    0.8,
+    0.68,
+    0.5
+   ],
+   "gold": 0.3
+  },
+  {
+   "do": "bench",
+   "id": "rest",
+   "at": [
+    16.5,
+    60.5
+   ],
+   "yaw": 135,
+   "tip": "Sit down and rest",
+   "opens": "rested"
+  },
+  {
+   "do": "temple_door",
+   "id": "d_front",
+   "at": [
+    8.8,
+    2
+   ],
+   "yaw": 90,
+   "when": [
+    "extra:keepers"
+   ],
+   "wide": 3.6,
+   "gold": 0.6
+  },
+  {
+   "do": "temple_door",
+   "id": "d_gate",
+   "at": [
+    24,
+    30.8
+   ],
+   "yaw": 0,
+   "when": [
+    "extra:gate"
+   ],
+   "wide": 3.6,
+   "gold": 0.7
+  },
+  {
+   "do": "temple_door",
+   "id": "d_out",
+   "at": [
+    36.8,
+    56
+   ],
+   "yaw": 90,
+   "when": [
+    "done:t_hurry"
+   ],
+   "wide": 3.6,
+   "gold": 0.9
+  },
+  {
+   "do": "ornaments",
+   "id": "deco",
+   "items": [
+    {
+     "k": "pillar",
+     "at": [
+      5.5,
+      -14
+     ],
+     "turn": 270.0,
+     "tall": 13.0,
+     "thick": 1.7
+    },
+    {
+     "k": "pillar",
+     "at": [
+      5.5,
+      -9
+     ],
+     "turn": 270.0,
+     "tall": 13.0,
+     "thick": 1.7
+    },
+    {
+     "k": "pillar",
+     "at": [
+      5.5,
+      -4.5
+     ],
+     "turn": 270.0,
+     "tall": 13.0,
+     "thick": 1.7
+    },
+    {
+     "k": "pillar",
+     "at": [
+      5.5,
+      8.5
+     ],
+     "turn": 270.0,
+     "tall": 13.0,
+     "thick": 1.7
+    },
+    {
+     "k": "pillar",
+     "at": [
+      5.5,
+      13
+     ],
+     "turn": 270.0,
+     "tall": 13.0,
+     "thick": 1.7
+    },
+    {
+     "k": "panel",
+     "at": [
+      7.7,
+      -11.5
+     ],
+     "turn": 270.0,
+     "size": [
+      3.4,
+      6.6,
+      0.7
+     ],
+     "carve": "lotus"
+    },
+    {
+     "k": "panel",
+     "at": [
+      7.7,
+      -6.8
+     ],
+     "turn": 270.0,
+     "size": [
+      3.0,
+      6.6,
+      0.7
+     ],
+     "carve": "vine"
+    },
+    {
+     "k": "panel",
+     "at": [
+      7.7,
+      10.8
+     ],
+     "turn": 270.0,
+     "size": [
+      3.0,
+      6.6,
+      0.7
+     ],
+     "carve": "vine"
+    },
+    {
+     "k": "panel",
+     "at": [
+      7.7,
+      15.0
+     ],
+     "turn": 270.0,
+     "size": [
+      2.6,
+      6.6,
+      0.7
+     ],
+     "carve": "lotus"
+    },
+    {
+     "k": "panel",
+     "at": [
+      7.9,
+      2
+     ],
+     "turn": 270.0,
+     "up": 5.3,
+     "size": [
+      4.6,
+      4.6,
+      0.6
+     ],
+     "carve": "sun"
+    },
+    {
+     "k": "lotus_floor",
+     "at": [
+      2.2,
+      2
+     ],
+     "turn": 0,
+     "r": 2.5
+    },
+    {
+     "k": "spires",
+     "at": [
+      -6.2,
+      14.6
+     ],
+     "turn": 270.0,
+     "many": 4,
+     "tall": 2.2,
+     "r": 1.2
+    },
+    {
+     "k": "spires",
+     "at": [
+      -6.6,
+      -3
+     ],
+     "turn": 270.0,
+     "many": 3,
+     "tall": 1.2,
+     "r": 1.0
+    },
+    {
+     "k": "rock",
+     "at": [
+      3.6,
+      -11.5
+     ],
+     "turn": 0,
+     "up": 14.6,
+     "size": [
+      11,
+      5.5,
+      13
+     ],
+     "seed": 3,
+     "solid": false,
+     "tint": [
+      0.85,
+      0.74,
+      0.62
+     ]
+    },
+    {
+     "k": "rock",
+     "at": [
+      3.6,
+      1.5
+     ],
+     "turn": 0,
+     "up": 14.6,
+     "size": [
+      11,
+      5.5,
+      15
+     ],
+     "seed": 8,
+     "solid": false,
+     "tint": [
+      0.85,
+      0.74,
+      0.62
+     ]
+    },
+    {
+     "k": "rock",
+     "at": [
+      3.6,
+      13.5
+     ],
+     "turn": 0,
+     "up": 14.6,
+     "size": [
+      11,
+      5.5,
+      12
+     ],
+     "seed": 5,
+     "solid": false,
+     "tint": [
+      0.85,
+      0.74,
+      0.62
+     ]
+    },
+    {
+     "k": "rock",
+     "at": [
+      7.4,
+      -17.2
+     ],
+     "turn": 0,
+     "up": 3,
+     "size": [
+      5,
+      14,
+      5
+     ],
+     "seed": 11,
+     "solid": false
+    },
+    {
+     "k": "rock",
+     "at": [
+      7.4,
+      17.4
+     ],
+     "turn": 0,
+     "up": 3,
+     "size": [
+      5,
+      14,
+      5
+     ],
+     "seed": 12,
+     "solid": false
+    },
+    {
+     "k": "figure",
+     "at": [
+      6.3,
+      -6.8
+     ],
+     "turn": 270.0,
+     "who": "soldier",
+     "big": 1.9,
+     "bronze": false
+    },
+    {
+     "k": "figure",
+     "at": [
+      6.3,
+      10.8
+     ],
+     "turn": 270.0,
+     "who": "hermit",
+     "big": 1.9,
+     "bronze": false
+    },
+    {
+     "k": "paving",
+     "at": [
+      -28,
+      2
+     ],
+     "way": [
+      [
+       -28,
+       2
+      ],
+      [
+       -8,
+       2
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       17,
+       2
+      ]
+     ]
+    },
+    {
+     "k": "kerb",
+     "at": [
+      17.4,
+      7.12
+     ],
+     "to": [
+      34.6,
+      7.12
+     ],
+     "high": 0.12,
+     "wide": 1.8,
+     "down": 14.0
+    },
+    {
+     "k": "kerb",
+     "at": [
+      17.4,
+      20.88
+     ],
+     "to": [
+      34.6,
+      20.88
+     ],
+     "high": 0.12,
+     "wide": 1.8,
+     "down": 14.0
+    },
+    {
+     "k": "deep_water",
+     "up": 8,
+     "at": [
+      26,
+      14
+     ],
+     "turn": 0,
+     "size": [
+      25,
+      14
+     ]
+    },
+    {
+     "k": "pillar",
+     "at": [
+      33.5,
+      -2.6
+     ],
+     "turn": 270.0,
+     "tall": 7.4,
+     "thick": 0.7
+    },
+    {
+     "k": "pillar",
+     "at": [
+      33.5,
+      28.6
+     ],
+     "turn": 270.0,
+     "tall": 7.4,
+     "thick": 0.7
+    },
+    {
+     "k": "pillar",
+     "at": [
+      19.6,
+      28.9
+     ],
+     "turn": 180,
+     "tall": 7.0,
+     "thick": 0.62
+    },
+    {
+     "k": "pillar",
+     "at": [
+      28.6,
+      28.9
+     ],
+     "turn": 180,
+     "tall": 7.0,
+     "thick": 0.62
+    },
+    {
+     "k": "panel",
+     "at": [
+      34.7,
+      -0.2
+     ],
+     "turn": 270.0,
+     "size": [
+      2.2,
+      5.6,
+      0.7
+     ],
+     "carve": "vine"
+    },
+    {
+     "k": "panel",
+     "at": [
+      24,
+      30.2
+     ],
+     "turn": 180,
+     "up": 5.2,
+     "size": [
+      4.2,
+      4.2,
+      0.6
+     ],
+     "carve": "sun"
+    },
+    {
+     "k": "lotus_floor",
+     "at": [
+      24,
+      25
+     ],
+     "turn": 0,
+     "r": 2.0
+    },
+    {
+     "k": "paving",
+     "at": [
+      17,
+      2
+     ],
+     "way": [
+      [
+       17,
+       2
+      ],
+      [
+       22,
+       4
+      ],
+      [
+       22,
+       7
+      ]
+     ]
+    },
+    {
+     "k": "paving",
+     "at": [
+      22,
+      21
+     ],
+     "way": [
+      [
+       22,
+       21
+      ],
+      [
+       24,
+       26
+      ],
+      [
+       24,
+       40
+      ]
+     ]
+    },
+    {
+     "k": "pillar",
+     "at": [
+      22.3,
+      35.2
+     ],
+     "turn": 180,
+     "tall": 1.5,
+     "thick": 0.34
+    },
+    {
+     "k": "pillar",
+     "at": [
+      25.7,
+      35.2
+     ],
+     "turn": 180,
+     "tall": 1.5,
+     "thick": 0.34
+    },
+    {
+     "k": "tree",
+     "at": [
+      14.5,
+      44
+     ],
+     "turn": 0,
+     "big": 1.0
+    },
+    {
+     "k": "tree",
+     "at": [
+      33.5,
+      44.5
+     ],
+     "turn": 0,
+     "big": 1.1
+    },
+    {
+     "k": "tree",
+     "at": [
+      14,
+      52
+     ],
+     "turn": 0,
+     "big": 0.9
+    },
+    {
+     "k": "tree",
+     "at": [
+      20,
+      62.5
+     ],
+     "turn": 0,
+     "big": 1.0
+    },
+    {
+     "k": "tree",
+     "at": [
+      33.5,
+      63
+     ],
+     "turn": 0,
+     "big": 1.2
+    },
+    {
+     "k": "tree",
+     "at": [
+      15,
+      58.5
+     ],
+     "turn": 0,
+     "big": 1.3
+    },
+    {
+     "k": "panel",
+     "at": [
+      18,
+      64.6
+     ],
+     "turn": 180,
+     "size": [
+      5.0,
+      5.0,
+      0.6
+     ],
+     "carve": "lotus"
+    },
+    {
+     "k": "panel",
+     "at": [
+      30,
+      64.6
+     ],
+     "turn": 180,
+     "size": [
+      5.0,
+      5.0,
+      0.6
+     ],
+     "carve": "vine"
+    },
+    {
+     "k": "lotus_floor",
+     "at": [
+      24,
+      56
+     ],
+     "turn": 0,
+     "r": 2.6
+    },
+    {
+     "k": "panel",
+     "at": [
+      19,
+      55.5
+     ],
+     "turn": 0,
+     "size": [
+      1.3,
+      0.75,
+      5.0
+     ],
+     "carve": "frieze",
+     "gold": 0.8
+    },
+    {
+     "k": "paving",
+     "at": [
+      24,
+      40
+     ],
+     "way": [
+      [
+       24,
+       40
+      ],
+      [
+       24,
+       50
+      ],
+      [
+       30,
+       56
+      ],
+      [
+       35,
+       56
+      ]
+     ]
+    },
+    {
+     "k": "rock",
+     "at": [
+      123,
+      56
+     ],
+     "turn": 0,
+     "size": [
+      8,
+      44,
+      34
+     ],
+     "seed": 21,
+     "solid": false
+    },
+    {
+     "k": "paving",
+     "at": [
+      36,
+      56
+     ],
+     "way": [
+      [
+       36,
+       56
+      ],
+      [
+       64,
+       56
+      ],
+      [
+       92,
+       56
+      ]
+     ]
+    }
+   ],
+   "gold": 0.5,
+   "tint": [
+    0.6,
+    0.52,
+    0.42
+   ],
+   "worms": 160,
+   "roots": 16
+  }
+ ],
+ "views": [
+  {
+   "look": "behind",
+   "at": [
+    -15,
+    2
+   ],
+   "half": [
+    4.5,
+    11
+   ],
+   "yaw": 90,
+   "shows": 25,
+   "tilt": 9,
+   "high": 2.2,
+   "line": false,
+   "follow": true,
+   "cut": false
+  },
+  {
+   "look": "behind",
+   "at": [
+    65,
+    56
+   ],
+   "half": [
+    9,
+    8
+   ],
+   "yaw": 45,
+   "shows": 24,
+   "tilt": -5,
+   "high": 1.6,
+   "line": false,
+   "follow": true,
+   "cut": false,
+   "lies": 90
+  }
+ ],
+ "limits": [
+  {
+   "off": [
+    "climb"
+   ],
+   "why": "The stone is polished smooth here"
+  }
+ ],
+ "boss": {
+  "file": "guardian",
+  "at": [
+   74,
+   56
+  ],
+  "ring": 11.0,
+  "burnt": 0,
+  "lamp": "rm_court",
+  "goal": "Defeat the golden guardian",
+  "when": [
+   "done:t_guardian"
+  ]
+ },
+ "epilogue": {
+  "at": [
+   74,
+   56
+  ],
+  "turn": 0,
+  "cast": {
+   "guardian": {
+    "look": "runner",
+    "at": [
+     0.0,
+     0.0
+    ],
+    "face": [
+     0.0,
+     -9.0
+    ],
+    "who": "angada",
+    "size": 1.5,
+    "fallen": 1
+   },
+   "angada": {
+    "look": "runner",
+    "at": [
+     -1.6,
+     0.6
+    ],
+    "face": [
+     0.0,
+     0.0
+    ],
+    "holds": "mace"
+   },
+   "laghu_lame": {
+    "look": "chapala",
+    "at": [
+     -9.0,
+     4.0
+    ],
+    "face": [
+     -1.6,
+     0.6
+    ]
+   },
+   "svayamprabha": {
+    "look": "lady",
+    "at": [
+     -5.4,
+     -2.2
+    ],
+    "face": [
+     -1.6,
+     0.6
+    ]
+   },
+   "hanuman": {
+    "look": "hanuman",
+    "at": [
+     -7.6,
+     -2.6
+    ],
+    "face": [
+     -5.4,
+     -2.2
+    ]
+   },
+   "jambavan": {
+    "look": "jambavan",
+    "at": [
+     -8.4,
+     -0.8
+    ],
+    "face": [
+     -5.4,
+     -2.2
+    ]
+   }
+  },
+  "shots": [
+   {
+    "secs": 5.0,
+    "from": [
+     -1.2,
+     1.5,
+     2.6
+    ],
+    "to": [
+     -1.3,
+     1.6,
+     2.8
+    ],
+    "at": [
+     -0.2,
+     0.4,
+     0.0
+    ],
+    "fov": 40,
+    "do": {
+     "angada": {
+      "clip": "Bow_Head",
+      "eyes": "guardian"
+     }
+    }
+   },
+   {
+    "secs": 4.6,
+    "from": [
+     -5.0,
+     1.7,
+     3.6
+    ],
+    "to": [
+     -5.0,
+     1.7,
+     3.6
+    ],
+    "at": [
+     -2.4,
+     1.5,
+     0.6
+    ],
+    "fov": 42,
+    "do": {
+     "angada": {
+      "go": [
+       -3.2,
+       0.0,
+       0.6
+      ],
+      "over": 1.8,
+      "steps": true,
+      "soft": [
+       0.35,
+       0.45
+      ],
+      "clip": "Back",
+      "then": "Idle",
+      "face": "guardian"
+     }
+    }
+   },
+   {
+    "secs": 3.6,
+    "from": [
+     -7.595,
+     1.23,
+     2.576
+    ],
+    "to": [
+     -7.694,
+     1.23,
+     2.676
+    ],
+    "at": [
+     -9.0,
+     1.15,
+     4.0
+    ],
+    "fov": 34,
+    "do": {
+     "laghu_lame": {
+      "eyes": "angada"
+     }
+    }
+   },
+   {
+    "secs": 9.4,
+    "from": [
+     -3.559,
+     1.62,
+     -0.821
+    ],
+    "to": [
+     -3.688,
+     1.62,
+     -0.917
+    ],
+    "at": [
+     -5.4,
+     1.54,
+     -2.2
+    ],
+    "fov": 34,
+    "speaker": "svayamprabha",
+    "says": [
+     "Svayamprabha",
+     "Nobody can walk out of here with open eyes. Put your hands over them, all of you, and don't look until I tell you."
+    ],
+    "do": {
+     "svayamprabha": {
+      "clip": "Talk_1"
+     },
+     "angada": {
+      "face": "svayamprabha",
+      "clip": "Idle"
+     }
+    }
+   },
+   {
+    "secs": 8.0,
+    "from": [
+     -3.823,
+     1.97,
+     -1.3
+    ],
+    "to": [
+     -3.78,
+     1.97,
+     -1.167
+    ],
+    "at": [
+     -3.2,
+     1.89,
+     0.6
+    ],
+    "fov": 34,
+    "speaker": "surya",
+    "says": [
+     "Surya",
+     "You can put it down now. I am outside. I have been waiting for you."
+    ],
+    "do": {
+     "svayamprabha": {
+      "clip": "Idle"
+     }
+    },
+    "fx": [
+     [
+      0.3,
+      "god:home",
+      [
+       -3.2,
+       1.3,
+       0.6
+      ],
+      1,
+      "surya"
+     ]
+    ]
+   },
+   {
+    "secs": 4.0,
+    "from": [
+     -5.069,
+     1.97,
+     -0.561
+    ],
+    "to": [
+     -4.938,
+     1.97,
+     -0.479
+    ],
+    "at": [
+     -3.2,
+     1.89,
+     0.6
+    ],
+    "fov": 34,
+    "do": {
+     "angada": {
+      "clip": "Uncover"
+     },
+     "hanuman": {
+      "clip": "Uncover"
+     },
+     "jambavan": {
+      "clip": "Uncover"
+     }
+    }
+   },
+   {
+    "secs": 8.6,
+    "from": [
+     -5.069,
+     1.97,
+     -0.561
+    ],
+    "to": [
+     -4.938,
+     1.97,
+     -0.479
+    ],
+    "at": [
+     -3.2,
+     1.89,
+     0.6
+    ],
+    "fov": 34,
+    "speaker": "svayamprabha",
+    "says": [
+     "Svayamprabha",
+     "I wish you well, all of you. And you at the end of the table: don't wait too long with the rest."
+    ],
+    "dark": true
+   },
+   {
+    "secs": 6.6,
+    "from": [
+     -5.069,
+     1.97,
+     -0.561
+    ],
+    "to": [
+     -4.938,
+     1.97,
+     -0.479
+    ],
+    "at": [
+     -3.2,
+     1.89,
+     0.6
+    ],
+    "fov": 34,
+    "speaker": "jambavan",
+    "says": [
+     "Jambavan",
+     "Angada. Those trees weren't in flower when we went in."
+    ],
+    "dark": true
+   },
+   {
+    "secs": 4.6,
+    "from": [
+     -5.069,
+     1.97,
+     -0.561
+    ],
+    "to": [
+     -4.938,
+     1.97,
+     -0.479
+    ],
+    "at": [
+     -3.2,
+     1.89,
+     0.6
+    ],
+    "fov": 34,
+    "speaker": "angada",
+    "says": [
+     "Angada",
+     "The month is over."
+    ],
+    "dark": true
+   }
+  ]
+ },
+ "ending": {
+  "title": "THE PALACE OF MAYA",
+  "text": "The month is over.",
+  "page": "The Palace of Maya",
+  "kicker": "The Golden Cave",
+  "says": "They walked out of the earth with their eyes closed. Before them lay the southern ocean, and the trees were in flower. The month that Sugriva had given them was over."
+ },
+ "places": [
+  {
+   "id": "start",
+   "name": "Before the door",
+   "what": "A door as high as a tree, cut into the rock, deep under the earth."
+  },
+  {
+   "id": "garden",
+   "name": "The golden garden",
+   "what": "Trees of gold under the earth. Nothing here throws a shadow unless it is really there."
+  }
+ ]
+}

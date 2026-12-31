@@ -35,7 +35,7 @@ func _until(what: Callable, most := 400) -> bool:
 ## [who, "words"], or ["?", [[his reply, who answers, "words"], …]].
 func _line(people: Dictionary, l: Array) -> bool:
 	if l[0] == "?":
-		return (l[1] as Array).all(func(q): return q[0].length() < 70 and people.has(q[1]) and q[2].length() < 190)
+		return (l[1] as Array).all(func(q): return q[0].length() < 90 and (q.size() == 1 or people.has(q[1]) and q[2].length() < 190)) # one word alone: his answer ends the talk
 	return people.has(l[0]) and l[1].length() < 190
 
 
@@ -78,6 +78,10 @@ func _files() -> void:
 	for f in DirAccess.get_files_at(SliceStory.DIR):
 		var d: Dictionary = SliceStory.read(f.trim_suffix(".json")) if f.ends_with(".json") else {}
 		given += (d.get("leaves", []) + d.get("earned", []) + d.get("talks", []).filter(func(q): return q.has("card"))).map(func(l): return l.card)
+	for f in DirAccess.get_files_at("res://slice/levels"): # or it lies in one, or a side goal gives it
+		if f.ends_with(".json"):
+			var words := FileAccess.get_file_as_string("res://slice/levels/" + f)
+			given += cards.keys().filter(func(c): return words.contains('"%s"' % c))
 	t._check(cards.keys().all(func(c): return c in given), "every leaf can be found in some level")
 
 

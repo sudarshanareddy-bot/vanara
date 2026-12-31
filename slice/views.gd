@@ -60,6 +60,7 @@ var _pace := 1.0 ## seconds for the flight from the usual picture into an area, 
 var _dip := -1.0 ## seconds since the picture began to close for a big turn
 var dark := false ## it is closed, or opening again: what it does now nobody sees
 var _lit := 0.0
+var _told := false ## a scene played a moment ago
 
 
 func setup(level: SliceLevel) -> void:
@@ -327,6 +328,9 @@ func lean(cam: Camera3D, dt: float) -> void:
 	if list.is_empty():
 		return
 	var real := dt / maxf(Engine.time_scale, 0.1)
+	if _told and not lv.in_scene(): # a scene is over: the area he stands in has its picture at once, not by a turn from the usual one
+		snap()
+	_told = lv.in_scene()
 	_fresh += real
 	var to := _pick()
 	var differs := to.is_empty() != now.is_empty() or not to.is_empty() and not is_same(to, now)

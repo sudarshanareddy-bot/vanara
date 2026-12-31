@@ -114,6 +114,7 @@ static func tower_front(c: SliceCarver, o: Dictionary, g: float) -> void:
 		c.slab(Vector3(0, y, (wall + b) * 0.5), w + 0.2, (b - wall) * 0.5 + 0.2, true)
 		if top:
 			SliceOrnate.shala(c, Vector3(0, y, wall + (b - wall) * 0.5), w * 1.7, (b - wall) * 0.85, 3.8, g)
+			c.solid(0, (wall + b) * 0.5, w * 0.85, (b - wall) * 0.425, y, y + 3.2) # nobody walks into the vault
 			for s in [-1.0, 1.0]:
 				lion(c, Vector3(s * (w - 0.35), y, wall + 0.4), 1.7, g)
 			continue

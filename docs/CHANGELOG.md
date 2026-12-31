@@ -9,6 +9,15 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Reddy, 31 December: one steady camera; only the rescue on the beach has its own angle. Two more finds off the path (a drum on the western dune, water on the eastern one).
 - My choice, ours and not from the epic: driftwood for the camp fire, the bird hunt in three rounds, both fights, the prayer held for 15 seconds, the three groups of people on the beach.
 - Checked: walk, plan, shut, floating, camera, sight, passage, fight, tasks, and a robot that knows only the screen, start to end. `side` fails one point: its robot cannot carry water (the other robot did it). Not checked: a person, a controller, the PC, how hard the fights are for a person.
+## 0.57.0 "End to End", 31 December: the whole journey can be played from the first level to the last page
+Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against Brother and Farewell to Vali (`w79nxz`), The Sage's Curse (`h4kdnh`), The Falling Water (`2v9uch`), The House of the Sun and The Palace of Maya (`td2kyb`, holds `ek2l4k`), Hanuman's Leap (`9t8a84`), The Waiting Fires (`glxd30`), The Smallest Builder (`orceu5`), The Serpent Towers (`qig6h8`), The Waking Giant (`kybp5q`), Indrajit's Last Rite (`hmsxbb`), the frame rate work (`8arnqc`).
+- Still in their old version: The Sleeping Asura, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Chained Sea Beasts, The Far Shore, The Stealer of Faces, The Road of the Wounded, Rama and Ravana, The Lamps of Ayodhya.
+- Nothing told twice: `c5_68_serpents` is out (The Gates of Lanka tells the binding). My choice: `c3_34_camp` is out too (first night on the shore and Agni's gift: The Waiting Fires has both).
+- The Waiting Fires, part 2: the third roof was out of reach for Hanuman's leap; the roof before it is wider, the third a little lower.
+- The Serpent Towers: the picture follows the wings at 42 degrees a second at most (it whirled at 194 and jumped 16 times) and stands still while he circles in warm air; he turns a little wider (`wings.gd`).
+- Menus at rest draw at most 120 pictures a second (`ui/still.gd`).
+- One scene file knows two forms of `ask` and of `waits` now, both kept (`theatre/scene.gd`). `thing:ring` is the small ring, `thing:seal_ring` Rama's with his name.
+- New check `tools/chain.sh`: opens every level in order, calls it done, presses "Next", to the last page.
 
 ## Not in a build yet, 31 December: The Chained Sea Beasts (chapter 8), playable from start to end
 - The goal line, the sign and the button at the foot of the screen now follow every step of the four puzzles (`extras/ocean.gd` `lead`, `extras/chained.gd` and `extras/makara.gd` `_lead`). While he aims, the screen says what the water will do, or why it will not.
@@ -16,6 +25,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Both scenes mended: Angada was missing from most of the first one, the Makara from the last. The first bridge begins on the beach, the last one closes by itself and reaches the third sandbank; nobody runs through the closing scene.
 - My choice: no deer on the sandbanks. Weak still: the great wave and the pillar look like glass or ice.
 - Checked: one robot run from start to end (`EXTRA="--blocky old-world leg=0" tools/check.sh chained:rw_chained_beasts`), walk, shut, floating, plan, passage, ocean, save. Not checked: a person, a controller, the PC.
+
 ## After First Feel 5, 31 December: Ravana's Court and The Gates of Lanka, Reddy's playtest, first part
 - Black screen after the court scene: a leaning shot closed the picture and never opened it when the next scene had already begun (`level.gd` `_lean_shot`). Any level could do it. It always opens now, `hud.gd` opens a picture that stays shut over 2.5 s, and `walk` fails on it.
 - New shared guidance, `guide.gd`: big held button, steps under the goal, marked place (MAKING-LEVELS.md, "Telling the player what to do").
@@ -24,6 +34,12 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - The Gates of Lanka: the towers could not be climbed at all with real buttons (the camera area switched climbing off). Now vines on a face without light; the beam ends above his head; tower one is led step by step, two and three with less help.
 - Goals (`objectives.gd`): beating a side camp made the goal jump to the boss in every level without a written journey.
 
+
+
+## The Stolen Shadows built anew (31 December, branch claude/project-thread-i2u9tm, not joined yet)
+- New level `rw_stolen_shadows` in place of three old files: two nights by the signal fire with defences he places himself, the ring of light, the frozen watchmen, five scenes (`tools/stage/ch7.py`).
+- The Shadow Seizer (Reddy: no more circles with four pillars, no more same moves): a chain of rocks in the sea that drown one after another. First she reaches for his shadow, then the shadows she stole stand up and only light sends them home, at last her arms and the great fire. My choice, all numbers too. The old ring fight stays in `slice/boss/seizer.json` for the arena.
+- From The Waiting Fires (glxd30): `fires.gd`, `widow_hut.gd`, `rework/stage.py`, the thing "splinter".
 ## 0.56.1 "First Feel 5", 31 December: faults seen in the exported game
 - After "Play" the loading page stood half faded over the menu while the first level was built. It appears whole at once now (`ui/menu.gd` `_open`: no fade for the page "wait") and stays, with no black frames, until the level is ready (`slice_main.gd` `begin_from`, and the page is put up again right after the reload). The old picture cards before the first level told what Fire in the Sacred Grove now plays, so there are none.
 - White glowing dots in Sita's garden ("The blade of grass"): the level's rain fell through the scene's own room, 160 m above the land, close to the camera. A scene in a room of its own shuts the land's rain, rings and fireflies out (`weather/rain.gd` `shut`, `theatre/scene.gd` `_build_room`, `_clear`): every level with a room in rain.
@@ -32,6 +48,14 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Second round, after the trial on the PC: the white dots were NOT the rain (that mend stays, it is right anyway). They were the ashoka flowers: `ashoka_bloom.gdshader` raised the petal colour to a power; with smoothed edges (High) the colour is read a little outside a petal, its blue goes below 0, the result is no number at all and the glow spreads it as a white ball. Now `max(c, 0)` first; the same in `boss/mask.gdshader`. TRAP for every shader: never `pow` a colour that comes from the mesh without `max(..., 0.0)`.
 - The tree's cracks glow less (1.4 at most, falling from the strike on).
 - Checked: walk of the three levels, plan and floating of the court, passage of the first level. Not seen in the cloud: the garden scene and the tree (pictures there take too long); looked at in the exported game on the PC.
+
+
+## The Palace of Maya, first part, 31 December (branch `claude/project-thread-wzhwot`, not joined)
+New from scratch as a cave temple (Reddy, 30 Dec 23:56: cave temples like Ajanta and Ellora): `rw_c2_27_maya`, recipe `tools/levels/rework/rw_c2_27_maya.py`. The House of the Sun (`ek2l4k` eec327f) joined into the base first.
+- The front: he walks straight at it under a low camera; five great pillars, a door between two keepers of stone who wake in the small sun.
+- The hall of the sower: a shaft right across, the carved wall on the +x side (Reddy's rule on walls). The ray on the sower opens her lotuses over the shaft; the ray sent on to the porter opens the gate; both at once is not possible, so the far mirror is turned first.
+- New piece `slice/extras/waking_carvings.gd`. Robot `_c2_27_maya` plays it start to end; floating passes.
+- My choices: the carvings (keepers, sower, porter), all sizes and the camera of the approach. Not checked: a person playing, controller, save in the middle, speed on the PC. Left: everything after the first hall.
 
 ## 0.56.0 "First Feel 5", 31 December: the joined build of the night
 Joined on `claude/project-thread-ew6u0v` from `14sdb9` b2013dc (Four Months of Rain, The Drowned Fort, The March of the Bears, The River of Sails on First Feel 4), each with its own entry below:
@@ -118,6 +142,11 @@ Chapter 9's first level, made from nothing: `tools/levels/rework/ravanas_court.p
 - THE FOOT (`tasks/foot.gd`, `still`): he wins by doing nothing; striking is the temptation.
 - THE ROOFS (`extras/roofs.gd`): roofs, ledges, hanging lamps that sink, archers in windows, flowers and pavilions; who falls stands on the last roof again. THE BELLS (`extras/alarm_bell.gd`): the rope's peg, and the bell on whoever stands beneath.
 - My choices: the captains' order, the three bells, the clay army on the palace roof, where the fights are.
+
+## Not in a build yet, 30 December: Brother Against Brother and Farewell to Vali (branch `claude/project-thread-7ybsj8`)
+- Both built from nothing on one land (`tools/levels/rework/kishkindha.py`). BROTHER AGAINST BROTHER: the hall, a mother and her child under the brothers' fight (beam, roofed cart, grating, wedged rock, each for two), the twin's parting, the field. FAREWELL: three places he loved, a log for two bearers, the pyre, four lamps, the plate, first rain. No fight in it.
+- The twin and people in Angada's care walk round what stands in their line.
+- My choice: no climbing, double jump or trees in the streets while the brothers fight. Not checked: most pictures, a human hand, speed on Reddy's PC.
 
 ## Not in a build yet, 30 December: scenes of chapters 3 and 4 (branch `claude/project-thread-gunebm`)
 
@@ -216,12 +245,24 @@ Reddy: "make the controls remappable ... i want to be able to test out controls"
 - Right stick: speed when aiming a god's power, and up and down turned over.
 - With a controller in hand a row changes the controller's button at once, not the key.
 - Checks: `tools/check.sh ui pad aim:playground` (every button on every move in every layout).
+## Not in a build yet, 30 December: The House of the Sun, new from scratch
+- Level `rw_c2_26_sun` (recipe `tools/levels/rework/rw_c2_26_sun.py`): a ring from the black spring up to the sun and back to where it began. One idea, light wants to go on: bronze servants hold the small sun and make a long ray, mirrors on wheels send it on, sun wheels open doors, false walls come apart, black water clears. Laghu waits below at the last mirror and turns it when he is called.
+- New extras: `long_ray` (how to use it: MAKING-LEVELS.md), `shades` (rakshasas without a body until light falls on them; it lasts 7 s after the light is gone), `great_hall`, `bench`, `ray_given`; `dark_ones` can walk a round and stand on plates; ornaments know a golden `tree`. New sky `sun_house`.
+- Two staged talks: `black_water`, `clear_water`.
+- Tried by robots: whole way, careless player, the last fight (`part=golden level=rw_c2_26_sun from=shadows upto=shadows fight=2`: parries and stays near the ray, wins 2 of 3; `fight=1` only hits, loses).
 
 ## Not in a build yet, 30 December: The Lightless Cave, new from scratch
 Reddy: "build it all"; no way round, nothing floats, the power is the puzzle.
 - One light, five people: carry the small sun, leave it, call it back. Stone lotuses open in it, creatures turn to stone in it and serve as stairs and weights, the others walk only where it shines. Level `rw_c2_25_cave`, recipe `tools/levels/rework/rw_c2_25_cave.py`, parts in `slice/extras/` (halls, small_sun, stone_lotus, dark_ones, party, temple_door, last_water, flag, ornaments, carved).
 - My choices: a fall costs 4 life and puts him back at the edge; the rock cannot be climbed here; seven ghouls in the long hall.
 - Checks: `tools/check.sh plan:rw_c2_25_cave shut:rw_c2_25_cave floating:rw_c2_25_cave`; a robot plays it: `tools/golden/par.sh rw_c2_25_cave "" "do=careless stage=0 seed=1"` (stages 0 to 4). Pictures: `tools/golden/tour.sh rw_c2_25_cave "u,v;u,v"`.
+## Not in a build yet, 30 December: a richer world
+Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".
+- WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
+- TOP OF THE FALLS (Reddy: "looks weird"): the water comes out of a pool in a worn bed of rock, is parted by boulders and bends over a round edge.
+- ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
+- ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
+- My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
 
 
 ## Not in a build yet, 30 December: Ravana's Court (branch `claude/project-thread-ncqqy8`)
@@ -247,6 +288,38 @@ Reddy, 30 Dec: "pay attention to effects animations (not just for angada) throug
 - SORCERERS: the spell gathers in the hands, flies as a knot of cold fire (`boss/hex_bolt.gd`), breaks on what it meets.
 - WORLD: leaves, chips, stones, ash, embers can be seen from the play camera; a blow shows which way it went; who falls into water throws up a crown.
 - Not checked: speed on Reddy's card (no graphics card in the cloud).
+
+
+## Not in a build yet, 30 December: chapter 5, The Sage's Curse
+- A dead canyon with three forks (stones, roots and drift show where the river ran), a cistern that breaks in the fight, the boy's well, Varuna's first gift, then the river stair: rain fills a lock, its doors shut, lotus leaves rise and carry. Trunks jam doors and drift out; cracked locks stay full only under water from above. Finds: a toy boat, a green shoot.
+- Recipe `tools/levels/rework/sages_curse.py`; parts in `slice/extras/`: canyon, river_stairs, dry_well, cistern, toy_boat, last_sip, dead_giant, dead_ring.
+- Shared mends: `ornate.gdshader` failed to compile together with the living land (two things called "alive"; now `mossy`); a talk with a companion points to where he tells it, not to him.
+- My choices: river locks with doors instead of leaves sliding over sills, all numbers.
+- Checks: `tools/check.sh plan:rw_sages_curse shut:rw_sages_curse floating:rw_sages_curse`.
+
+## Not in a build yet, 30 December: chapter 5, The Falling Water
+Reddy: rain, vines as the way up and the puzzle stay, all else new.
+- Four dry faces, each a puzzle of where the water runs (`extras/living_wall.gd`, `vines.gd`, `terraces.gd`), then he leads the river home with a cloud that follows his hand (`extras/river_home.gd`, step 3 of Varuna in `powers.gd`). Green comes back wherever water is (`life.gd`), at the end the whole valley.
+- Shared: `extras/grows.gd` (any god's power grows inside a level), `extras/goes_up.gd` (somebody climbs before his eyes), `part=script` (plays any level by a list of orders), water is no longer black on machines without Vulkan.
+- My choices: all numbers; dead branches break until the river is home, so no trees as a way round; dry golden morning, green evening.
+- Finished 30 December: water wheel with a lift to a hidden shelf (fish pressed in stone; living fish once the river is home), a weir whose gate a second wheel lifts after roots have pulled a stone out of it, trunks that swim down the river; pools set into the rock. Scenes "A leader drinks last", "Stand still", "They drink" staged (`tools/levels/rework/falling_water_scenes.py`, movements in `slice/anim/water_stagings.gd`). A robot played it from start to end in one go; saved and opened again half way down the river.
+- Checks: `tools/check.sh plan:rw_falling_water shut:rw_falling_water floating:rw_falling_water`.
+
+## Not in a build yet, 30 December: a richer world
+Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".
+- WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
+- TOP OF THE FALLS (Reddy: "looks weird"): the water comes out of a pool in a worn bed of rock, is parted by boulders and bends over a round edge.
+- ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
+- ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
+- My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
+
+## Not in a build yet, 30 December: Hanuman's Leap, new
+Chapter 7, first level, from nothing: ten scenes of the new script, Sampati carried down his cliff (the way has to be made with slabs of rock), the breaking stones in the surf, the hermit and the child on the cracking mountain, and the leap as Hanuman: Mainaka, Surasa, the golden city.
+- Shared: carrying (`hero.bears`, `mover.careful`), limits "jump" and "strike", walls that change their size are listed anew (`world.moved`), scenes that wait for the player, Jambavan can sit.
+- My choices: no enemy but one small band on the beach; Surasa's jaws give 7 seconds, and she opens again if he is late.
+- Not yet: `slice/chapters.gd` still names the old parts; put `rw_hanumans_leap` there when the levels are joined.
+
+## Not in a build yet, 30 December: enemies and bosses with questions of their own
 
 ## Not in a build yet, 30 December: The Smallest Builder, chapter 8 (branch `claude/project-thread-orceu5`)
 Reddy, 30 Dec: levels designed round a power that grows, movable things for every power, no way round a puzzle, nothing that floats or clips.
@@ -292,6 +365,9 @@ Reddy: "build it all"; enemies a real challenge, more than two at once; every bo
 - BOSSES (`boss/arts.gd`, `docs/BOSSES.md`): eleven bosses lose the shared slam and get moves of their own. Vikata is unchanged.
 - My choices: all numbers; kinds are mixed into old levels by themselves unless a level says `"mix": false`.
 - Checks: `tools/check.sh ranks treewatch arts fight`. How hard: `godot --headless --fixed-fps 60 -- --slice-tests part=trial`. Films: `--slice-fight scene=ranks|watch`.
+
+
+
 ## Not in a build yet, 30 December: a richer world
 Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".
 - WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
@@ -300,6 +376,8 @@ Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to 
 - My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
 
 ## 30 December: trees, camera areas, his movement
+
+
 ## Not in a build yet, 30 December: the mace, and an arc for every weapon
 Reddy: better attack animations for the mace, and the arc behind it as in the Hanuman trailer; effects for everybody, not only Angada.
 - THE SWINGS (`slice/anim/blows.gd`, Gada_*): deeper wind-up, hips first and the mace last, a follow-through that goes past its end and settles. The third blow is a full turn with the mace (it was a kick; my choice), the fourth he leaps into the air for, the charged one goes higher. A leaping strike has poses of its own (Gada_Dive, Gada_Crash). When each blow lands, its reach and damage are as before.
@@ -309,7 +387,12 @@ Reddy: better attack animations for the mace, and the arc behind it as in the Ha
 - Wisps of air at a dodge and a double jump; tapered tails on arrows and stones; a ring and a conch for the Rally Cry; Garuda's feather shows when it turns poison away; thinner smoke round Vikata. With much Bhakti the arc sheds gold.
 - Film: `--slice-fight scene=mace blows=four,over,turn,rise,rush,dive [near at=90] solo`, `scene=extras`. Check: `EXTRA="--blocky old-world" tools/check.sh fight allies`.
 
+
+
 ## Not in a build yet, 30 December: trees, camera areas, his movement
+
+## 30 December: trees, camera areas, his movement
+
 Reddy: jump straight onto a tree and from perch to perch like Monkey King; no flicker at a camera border; no climbing while the camera is switched; trees must not look goofy; animations need care.
 - TREES (`world.gd` Perch, `mover.gd` "vault", `canopy.gd`): one jump at a tree puts him on its top, the next jump on the marked tree (12 m). Climbing up trunks is gone; cliffs and ruins stay climbable. [Hang] hangs him by the tail under the crown and brings him back up, an attack dives, a dodge drops him.
 - The marker is a pale, see-through lotus. The crown bends under his weight, its leaves stay whole under him; none fill the screen when he swings back up.

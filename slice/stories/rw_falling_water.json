@@ -1,0 +1,135 @@
+{
+ "about": "The Falling Water",
+ "films": {},
+ "cast": {
+  "laghu": [
+   {
+    "when": [
+     "!extra:laghu_up"
+    ],
+    "at": [
+     3.4,
+     29.5
+    ],
+    "yaw": 200,
+    "there": true
+   },
+   {
+    "when": [
+     "extra:laghu_up",
+     "!extra:river"
+    ],
+    "at": [
+     5.4,
+     50.2
+    ],
+    "yaw": 200,
+    "walks": true,
+    "there": true
+   },
+   {
+    "when": [
+     "extra:river"
+    ],
+    "at": [
+     5.0,
+     27.0
+    ],
+    "yaw": 300,
+    "there": true
+   }
+  ],
+  "chapala": [
+   {
+    "when": [
+     "!extra:river"
+    ],
+    "at": [
+     -3.6,
+     28.6
+    ],
+    "yaw": 150,
+    "there": true
+   },
+   {
+    "when": [
+     "extra:river"
+    ],
+    "at": [
+     -4.2,
+     26.4
+    ],
+    "yaw": 60,
+    "there": true
+   }
+  ],
+  "jambavan": [
+   {
+    "when": [
+     "!extra:river"
+    ],
+    "at": [
+     -5.6,
+     31.4
+    ],
+    "yaw": 130,
+    "there": true
+   },
+   {
+    "when": [
+     "extra:river"
+    ],
+    "at": [
+     -1.6,
+     30.4
+    ],
+    "yaw": 180,
+    "there": true
+   }
+  ],
+  "hanuman": [
+   {
+    "when": [
+     "!extra:river"
+    ],
+    "at": [
+     5.8,
+     32.0
+    ],
+    "yaw": 230,
+    "there": true
+   },
+   {
+    "when": [
+     "extra:river"
+    ],
+    "at": [
+     2.6,
+     30.6
+    ],
+    "yaw": 200,
+    "there": true
+   }
+  ]
+ },
+ "talks": [],
+ "barks": [
+  {
+   "id": "slow",
+   "who": "varuna",
+   "when": [
+    "extra:a",
+    "!entered:up1"
+   ],
+   "says": "Do not hurry it."
+  },
+  {
+   "id": "please",
+   "who": "angada",
+   "when": [
+    "done:top"
+   ],
+   "says": "Please."
+  }
+ ]
+}

@@ -92,7 +92,7 @@ func _title_and_play() -> void:
 			if parts.size() > 1:
 				t._check(SliceCampaign.goes_on(parts[0]) == parts[1] and SliceCampaign.goes_on(parts[-1]) == "", "%s: several files, played one after the other" % q.name)
 				t._check(SlicePlan.open(parts[1]).title == q.name, "and they all bear its name")
-	t._check(SlicePlan.open("c5_69_wings").d.kicker == "CHAPTER NINE", "and knows its chapter")
+	t._check(SlicePlan.open("rw_ravanas_court").d.kicker == "CHAPTER NINE", "and knows its chapter")
 	await _key(KEY_E)
 	await t._frames(3)
 	var one: Array = SliceChapters.ALL[1].levels

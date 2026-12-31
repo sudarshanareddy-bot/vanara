@@ -115,7 +115,7 @@ func _open(name_: String, back: Callable, shade := 0.0) -> void:
 		var a := Color(SliceUi.SHADE, 0.82)
 		var b := Color(SliceUi.SHADE, 0.0)
 		veil.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(s.x * 0.62, 0), Vector2(s.x * 0.5, s.y), Vector2(0, s.y)]), PackedColorArray([a, b, b, a])))
-	if name_ in ["title", "wait"]:
+	if name_ in ["title", "wait"] or name_ != "journey" and main.level.mode == "title" and covers(): # the journey has its map
 		_picture(name_ == "wait")
 	_root.add_child(veil)
 	var foot := Control.new()
@@ -320,11 +320,16 @@ func title() -> void:
 ## The picture behind the home and loading screen. Any other picture may take its place:
 ## slice/ui/art/home.jpg (and loading.jpg, if the loading screen should have its own),
 ## 16:9, the left third quiet, for the menu lies there. Without one, the land itself is seen.
+const HOME := "res://slice/ui/art/home.jpg"
+func covers() -> bool:
+	return PolyGame.on and ResourceLoader.exists(HOME)
+
+
 func _picture(waits: bool) -> void:
 	var file := "res://slice/ui/art/loading.jpg"
 	if not waits or not ResourceLoader.exists(file):
-		file = "res://slice/ui/art/home.jpg"
-	if not PolyGame.on or not ResourceLoader.exists(file):
+		file = HOME
+	if not covers():
 		return
 	var pic := TextureRect.new()
 	pic.texture = load(file)

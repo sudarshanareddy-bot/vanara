@@ -44,11 +44,12 @@ static func run(t, level: SliceLevel) -> void:
 		t._check(not me._there(shut, q.at), "%s: cannot be passed by" % q.get("id", str(q.at)))
 	if t.fails > 0:
 		me._way(gates + level.plan.d.keeps.map(func(q): return {"id": q.get("id", ""), "d": {"keeps": q.at}}))
-	for x in level.extras:
-		x.solved()
 	for x in level.extras: # a power that the level itself gives him on the way
 		if POWERS.has(x.d.get("power", "")):
 			me.gift = POWERS[x.d.power]
+	for x in level.extras:
+		x.all_open()
+		x.solved()
 	me._read([], false)
 	for x in level.extras:
 		if not x.crossing().is_empty():
@@ -95,7 +96,7 @@ func _floating(t) -> void:
 		for q in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2.ZERO]:
 			var p := b.world(b.h * q * 0.95, b.y0)
 			gap = maxf(gap, b.y0 - w.height(p.x, p.z))
-		if gap < 0.06 or w.boxes.any(func(o): return o != b and o.y1 > b.y0 - 0.5 and o.y0 < b.y0 and o.local(Vector3(b.c.x, 0, b.c.y)).abs().x < o.h.x + b.h.x + 0.02 and o.local(Vector3(b.c.x, 0, b.c.y)).abs().y < o.h.y + b.h.y + 0.02): # what touches a wall is fixed to it
+		if gap < 0.06 or w.boxes.any(func(o): return o != b and o.y1 > b.y0 - 0.45 and o.y0 < b.y0 and o.local(Vector3(b.c.x, 0, b.c.y)).abs().x < o.h.x + b.h.x + 0.03 and o.local(Vector3(b.c.x, 0, b.c.y)).abs().y < o.h.y + b.h.y + 0.03): # a ledge that touches the wall hangs from it
 			continue
 		n += 1
 		if n <= 12:

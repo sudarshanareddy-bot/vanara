@@ -41,10 +41,11 @@ var level: SliceLevel
 var hud: SliceHud
 var menu: SliceMenu
 var film: SliceFilm
+var still: SliceStill ## the land rests behind the menu
 var paused := false
 var _played := false ## this land has been played in: whoever goes on gets a new one
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "calm": true, "free_look": true, "flashes": true, "quality": 1, "fps": false,
-	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": 2, "dead_zone": 1, "aim_speed": 0.5, "aim_invert": false, "difficulty": 1, "camera": 0.5}
+	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": 2, "dead_zone": 1, "aim_speed": 0.5, "aim_invert": false, "difficulty": 1, "camera": 0.5, "eased": {}}
 var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
@@ -62,6 +63,8 @@ func _ready() -> void:
 	if not _testing:
 		_load_settings()
 		SliceDesk.settle()
+	SlicePace.on = not _testing or "still" in args
+	SlicePace.known = settings.eased
 	SliceDesk.by_itself = not _testing
 	setup_input()
 	if _testing: # checks never touch the player's own journey
@@ -109,6 +112,10 @@ func _ready() -> void:
 	notes.main = self
 	add_child(notes)
 	level.story.reads.connect(_read)
+	if not _testing or "still" in args: # checks look at the land behind the menu
+		still = SliceStill.new()
+		still.main = self
+		add_child(still)
 	_apply_settings()
 	hud.set_play_visible(false)
 	level.finished.connect(_on_finished)
@@ -116,6 +123,8 @@ func _ready() -> void:
 		add_child(SliceRound.new())
 	if "--slice-passage" in args: # films beginnings and ends, level after level (tests/passage_film.gd)
 		add_child(load("res://slice/tests/passage_film.gd").new())
+	if "--slice-chain" in args: # from level to level to the end of the journey (tests/chain.gd)
+		add_child(load("res://slice/tests/chain.gd").new())
 	if "--slice-tests" in args:
 		add_child(load("res://slice/tests/slice_tests.gd").new())
 		return
@@ -377,6 +386,7 @@ func _begin(place := "start") -> void:
 	menu.close()
 	hud.fade.color.a = 1.0
 	SlicePace.settle(level)
+	save_settings()
 	if not _testing or "loading" in OS.get_cmdline_user_args():
 		menu.wait_for(level.plan.title) # a dark screen would look as if the game had stopped
 	await SliceWarm.run(level)
@@ -476,7 +486,7 @@ func _on_finished(stats: Dictionary) -> void:
 	level.hero.input_enabled = false
 	hud.set_play_visible(false)
 	await _show("ending")
-	var on := SliceCampaign.goes_on(level.plan.id) if not SliceDesk.trying and not _testing else ""
+	var on := SliceCampaign.goes_on(level.plan.id) if not SliceDesk.trying and (not _testing or "chain" in OS.get_cmdline_user_args()) else ""
 	if on != "": # the same level goes on in another place
 		begin_from("start", on)
 		return
@@ -505,6 +515,8 @@ func change(key: String, v: Variant) -> void:
 		level.apply_quality(int(v))
 	if key == "camera":
 		level.show_own_dist()
+	if still:
+		still.again()
 	save_settings()
 
 

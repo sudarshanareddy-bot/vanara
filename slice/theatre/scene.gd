@@ -3,11 +3,11 @@ extends Node3D
 ## A great moment, played on the spot by the people themselves: the arrow of
 ## Brahma, the gift of Rama, the lamps on the river. Any key goes to the next
 ## picture. In a level's file ("epilogue", or a step of type "scene"):
-##   floor        true: the middle lies on what stands there (a bridge), not on the ground
 ##   clears       how far from the middle the bears of extras/bears.gd are not seen while it plays (5 m)
+##   floor        true: the middle lies on what stands there (a bridge), not on the ground
 ##   at, turn     the middle [x, z] and which way its own +z points (degrees)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
-##                 rides: id of a chariot, bow: true, size, who: whose body he has, if not that of his own id}
+##                 twin: true (Angada's double of gold), rides: id of a chariot, bow: true, size, who: whose body he has, if not that of his own id}
 ##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "angada" is he himself
 ##   shots        one after another: {secs, from, to, at, till, fov, says [who, words], do {id: ...}, fx [...], sky, slow, dark, cut}
 ##                places: [x, up, z] from the middle, or [id, x, up, z] in somebody's own directions
@@ -19,7 +19,7 @@ extends Node3D
 ##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
 ##                 blend: secs into the clip (a cut: 0)
 ##   asks         [button, words], in a shot: it waits until he presses that button ("Sit down")
-##   even         height of one even floor for all (a dam, a bridge); without it everybody stands on the land under him
+##   even         height of one even floor for all (a dam, a bridge), or "land": that of the land in the middle (under a roof); without it everybody stands on the land under him
 ##   back         [x, z], for the whole scene: where he stands when it is over (it was played somewhere else)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
 ##   set          a room of its own for the whole scene, not the land: "kings_hall" or "kings_hall:night" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd), or "cellar" (slice/theatre/cellar.gd), or "ravanas_hall:<hour>" (slice/theatre/ravanas_hall.gd)
@@ -31,8 +31,17 @@ extends Node3D
 ##                in the cast, holds: "mace" (any weapon of slice/poly/poly_arms.gd in the right hand; "armed": false puts it away), unarmed: true (his bow is not in his hand yet)
 ##                in_arms: id    he is carried across that one's two arms (clips Bear, Bear_Walk)      armed: true or false, he has his bow in the hand or puts it away
 ##                a clip with a way in (slice/anim/shared.gd) goes on by itself: Kneel_Down > Kneel
+##   ask          [[words, picture], ...]  the player chooses what Angada says; the film goes on at the picture with that "name". Its last one may say "back": the
+##                name of the picture that asks, and he may choose again. A picture with "ends": true is the last that is played.
+##   waits        the player's own part; no other key goes on from there:
+##                {"hold": words, "breaks": 0..1, "fx": [...], "cues": [[secs after it broke, id, {...}]], "after": secs}  a button to hold that never fills: at `breaks` it is torn away
+##                {"walk": id, "way": [[x, z], ...], "pace": m/s, "clip": while he goes, "stands": while he does not, "says": words}  he goes only while the player walks, and there the picture ends
+##                double: true   in the cast, for look "hanuman" while he is the player: a figure of its own plays him (all clips of slice/anim/shared.gd)
+##   id, then     a picture's name, and the name of the one that follows it instead of the next in the list
+##   ask          also as [who, [[words, name of the picture that follows], ...]]: the player chooses; the picture stays until he has. What he has chosen is not offered again;
+##                a name that begins with "!" is offered only after at least one of the others
 ##   heads        [ids] whose heads must be whole in the picture, instead of the one who speaks and the one it looks at
-##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
+##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and extra:<id>:<word> (an extra of the level does something, its cue()), shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps, splash, rings (on water)
 
 signal over
 
@@ -60,6 +69,7 @@ var _far := 0.0
 var _bolt: SliceWonderStay
 var _alone := OS.get_cmdline_user_args().has("watch") ## a test looks on: no one is there to press a button
 var _even := false ## "even" was given: heights count from there, not from the land under each foot
+var _gone := {} ## what he has chosen already (the form [who, choices])
 var room: Node3D ## the set, if it is not played on the land
 
 
@@ -71,7 +81,7 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	lv.call_off()
 	_mid = lv.ground([d.at[0], d.at[1]])
 	if d.get("even") != null: # one even floor for all, whatever the land does under it
-		_mid.y = float(d.even)
+		_mid.y = lv.world.height(_mid.x, _mid.z) if d.even is String else float(d.even) # "land": as high as the land in the middle, under roofs too
 		_even = true
 	elif d.get("floor", false): # on a bridge, not on the ground under it
 		_mid.y = lv.world.floor_at(_mid + Vector3(0, 9, 0), 0.0, false).y
@@ -88,6 +98,8 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 		_hide(w)
 	if h.shadow:
 		h.shadow.visible = false
+	if d.cast.has(lv.hero.me.who) and not d.cast[lv.hero.me.who].get("look", lv.hero.me.who) in ["player", lv.hero.me.who]: # his double plays
+		_hide(h)
 	for n in lv.story._cast.values():
 		_hide(n.get("fig"))
 	for a in lv.allies.band:
@@ -122,7 +134,7 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	_curtain()
 	if lv.events:
 		lv.events.settle()
-	if not d.cast.keys().any(func(id): return d.cast[id].get("look", id) in ["player", lv.hero.me.who]): # his double plays him, or he is not there at all
+	if not d.cast.keys().any(func(id): return not d.cast[id].get("double", false) and d.cast[id].get("look", id) in ["player", lv.hero.me.who]): # his double plays him, or he is not there at all
 		_hide(lv.hero)
 	for id in d.cast:
 		_enter(id, d.cast[id])
@@ -132,6 +144,7 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 
 ## High above the land, with its own light: of the level only the people are left.
 func _build_room(what: String) -> void:
+	set_meta("hangs", true)
 	_mid.y += 160.0
 	lv.weather._air.shut = true # the land's rain fell through the room as large white dots (Sita's garden, First Feel 5)
 	lv.weather._air.show_rain(lv.weather.now)
@@ -173,8 +186,9 @@ func _hide(n: Variant) -> void:
 func _enter(id: String, c: Dictionary) -> void:
 	var look: String = c.look if c.has("look") else id
 	var fig: Node3D
-	if look in ["player", lv.hero.me.who]:
+	if look in ["player", lv.hero.me.who] and not c.get("double", false):
 		fig = lv.hero
+		SliceManners.lend(lv.hero)
 	elif look.begins_with("chariot:"):
 		fig = SliceChariot.new(look.get_slice(":", 1))
 	elif look.begins_with("prop:"):
@@ -207,8 +221,13 @@ func _enter(id: String, c: Dictionary) -> void:
 			if SliceCharacters.of(who).is_empty() and PolyGame.of_crowd(look, c.get("tint", ""), figs.size()) != "":
 				who = PolyGame.of_crowd(look, c.get("tint", ""), figs.size())
 			fig.set_meta("who", who)
+		if c.get("twin", false): # the Ashvins, in Angada's own shape
+			fig.set_meta("who", "angada")
 		fig.setup(look, Color(c.get("tint", "ffffff")))
 		fig.near(true)
+		if c.get("twin", false):
+			for m in fig.meshes:
+				(m as MeshInstance3D).material_overlay = lv.gifts._gilt()
 		fig.scale = Vector3.ONE * size
 		if room: # here everything he does is written down
 			fig._now_and_then = INF
@@ -611,7 +630,9 @@ func _face_light(s: Dictionary, from: Vector3, at: Vector3, cut: bool, dt: float
 
 
 func _next() -> void:
-	_i += 1
+	var was_: Dictionary = d.shots[_i] if _i >= 0 else {}
+	_i = d.shots.size() if was_.get("ends", false) else _named(_to) if _to != "" else _named(was_.back) if was_.has("back") else _named(was_.then) if was_.get("then") is String and was_.then != "" else _i + 1
+	_to = ""
 	_t = 0.0
 	Engine.time_scale = 1.0
 	if _i >= d.shots.size():
@@ -642,6 +663,7 @@ func _next() -> void:
 			_look(f, w.face, 1.0)
 		if w.has("act"):
 			f.play_action(w.act, float(w.get("speed", 1.0)), 0.15)
+	lv.hud.scene(true, s.has("waits"))
 	_cued = 0
 	if room and _i == 0:
 		room.set_doors(0.0 if room is SliceRavanasHall else 1.0)
@@ -650,12 +672,65 @@ func _next() -> void:
 		_mouth(s, s.says[1])
 	elif _i > 0 and (d.shots[_i - 1].has("says") or d.shots[_i - 1].get("cues", []).any(func(c): return c[1] == "says")):
 		lv.hud.say("", "", 0.0)
+	if s.has("ask") and s.ask[0] is Array:
+		_open_ask(s.ask)
 	if s.has("sky"):
 		lv.weather.hold = [s.sky[0], s.sky[1], float(s.sky[2]) if s.sky.size() > 2 else 1.0]
 		if s.sky.size() < 3:
 			lv.weather.show_now(s.sky[0], s.sky[1])
 	Engine.time_scale = float(s.get("slow", 1.0))
 	_cam = [_where(s.from), _where(s.at)]
+
+
+# ------------------------------------------------------------------ the player chooses what Angada says
+var asked: Array = [] ## the pictures he has already been led to by his choice
+var _to := "" ## the picture that comes next
+var _pick := 0
+var _moved := false
+var _box: SliceTalkBox
+
+
+func _named(what: String) -> int:
+	for i in d.shots.size():
+		if d.shots[i].get("name", d.shots[i].get("id", "")) == what:
+			return i
+	push_error("no picture is called " + what)
+	return d.shots.size()
+
+
+func _open_ask(all: Array) -> void:
+	if _box == null:
+		_box = SliceTalkBox.new()
+		add_child(_box)
+	_pick = 0
+	while _pick < all.size() - 1 and all[_pick][1] in asked: # what he has not asked yet lies nearest
+		_pick += 1
+	_moved = true
+	_show_ask(all)
+
+
+func _show_ask(all: Array) -> void:
+	_box.choose(all.map(func(q): return q[0] if not q[1] in asked else q[0] + "  (asked)"), _pick, lv.hero.me.name)
+
+
+func _asks(all: Array) -> void:
+	var y := Input.get_axis("s_up", "s_down")
+	if absf(y) > 0.5 and not _moved:
+		_pick = posmod(_pick + (1 if y > 0.0 else -1), all.size())
+		_show_ask(all)
+		lv.audio.play("click", -16.0)
+	_moved = absf(y) > 0.5
+	if _t > 0.4 and ["s_interact", "s_jump", "ui_accept"].any(func(a): return Input.is_action_just_pressed(a)):
+		answer(_pick)
+
+
+func answer(n: int) -> void:
+	var q: Array = d.shots[_i].ask[n]
+	asked.append(q[1])
+	_to = q[1]
+	_box.close()
+	lv.audio.play("click", -12.0)
+	_next()
 
 
 func _told(id: String, w: Dictionary) -> void:
@@ -671,6 +746,86 @@ func _told(id: String, w: Dictionary) -> void:
 		_now[id].pose = []
 		_now[id].erase("blend")
 	_now[id].merge(w, true)
+
+
+## The player's own part of the story. True once it is over.
+var _part := {}
+var _ask: Control
+
+
+func _waits(w: Dictionary, dt: float) -> bool:
+	if _part.get("shot", -1) != _i:
+		_part = {"shot": _i, "k": 0.0, "broke": -1.0, "gone": 0.0, "cued": 0, "a": 0.0}
+		if _ask:
+			_ask.queue_free()
+		_ask = Control.new()
+		_ask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ask.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_layer.add_child(_ask)
+		_ask.draw.connect(_draw_ask.bind(w))
+	_ask.queue_redraw()
+	if w.has("hold"):
+		if _part.broke < 0.0:
+			_part.a = move_toward(_part.a, 1.0 if _t > float(w.get("from", 0.8)) else 0.0, dt * 1.6)
+			if _t > float(w.get("from", 0.8)):
+				_part.k = clampf(_part.k + dt * (0.36 if Input.is_action_pressed("s_interact") else -0.5), 0.0, 1.0)
+			if _part.k >= float(w.breaks):
+				_part.broke = 0.0
+				for f in w.get("fx", []):
+					_effect(f)
+			return false
+		_part.broke += dt
+		_part.a = move_toward(_part.a, 0.0, dt * 0.7)
+		var all: Array = w.get("cues", [])
+		while _part.cued < all.size() and _part.broke >= float(all[_part.cued][0]):
+			var c: Array = all[_part.cued]
+			_part.cued += 1
+			_told(c[1], c[2])
+			_now[c[1]].start = figs[c[1]].global_position
+			_now[c[1]].since = _t
+		return _part.broke > float(w.get("after", 3.0))
+	# he walks as far as the player walks, and stops when the player stops
+	var way: Array = w.way
+	var long := 0.0
+	for i in way.size() - 1:
+		long += Vector2(way[i][0], way[i][1]).distance_to(Vector2(way[i + 1][0], way[i + 1][1]))
+	var goes := _t > 0.8 and Input.get_vector("s_left", "s_right", "s_up", "s_down").length() > 0.3
+	_part.a = move_toward(_part.a, 0.0 if goes or _t < 1.6 else 1.0, dt * 1.5)
+	_part.speed = move_toward(_part.get("speed", 0.0), float(w.pace) if goes else 0.0, dt * float(w.pace) * 3.0)
+	_part.gone += _part.speed * dt
+	var left: float = _part.gone
+	var f: SliceActor = figs[w.walk]
+	for i in way.size() - 1:
+		var a := Vector2(way[i][0], way[i][1])
+		var b := Vector2(way[i + 1][0], way[i + 1][1])
+		if left <= a.distance_to(b) or i == way.size() - 2:
+			var p := a.lerp(b, clampf(left / a.distance_to(b), 0.0, 1.0))
+			_place(f, _where([p.x, 0.0, p.y]))
+			_look(f, [b.x + (b - a).x, b.y + (b - a).y], clampf(dt * 4.0, 0.0, 1.0))
+			break
+		left -= a.distance_to(b)
+	var n: Dictionary = _now[w.walk]
+	n.clip = w.get("clip", "Walk") if _part.speed > 0.08 else w.get("stands", "Idle")
+	n.rate = f.stride_rate(n.clip, _part.speed) if _part.speed > 0.08 and f is SliceVanara else 1.0
+	n.blend = 0.35
+	return _part.gone >= long
+
+
+func _draw_ask(w: Dictionary) -> void:
+	var a: float = _part.get("a", 0.0)
+	if a <= 0.0:
+		return
+	var font: Font = lv.hud.font_body
+	var words: String = "[s_interact]  " + w.hold if w.has("hold") else String(w.get("says", ""))
+	var s := _ask.size
+	var wide := SliceUi.line_width(words, font, 25)
+	var y := s.y * 0.79
+	_ask.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.8 * a), 25, Color(SliceUi.GOLD, 0.5 * a), 1), Rect2(s.x * 0.5 - wide * 0.5 - 28, y - 25, wide + 56, 50))
+	SliceUi.draw_line(_ask, Vector2((s.x - wide) * 0.5, y), words, font, 25, Color(SliceUi.IVORY, a))
+	if w.has("hold"):
+		var bar := Rect2(s.x * 0.5 - wide * 0.5, y + 32, wide, 4)
+		_ask.draw_rect(bar, Color(SliceUi.SHADE, 0.7 * a))
+		_ask.draw_rect(Rect2(bar.position, Vector2(wide * _part.k, 4)), Color(SliceUi.GOLD, a))
 
 
 ## Whoever has a face that moves speaks the words himself.
@@ -782,10 +937,19 @@ func _process(real: float) -> void:
 	var e := smoothstep(0.0, 1.0, k) if s.get("ease", true) else k
 	var from := _where(s.from).lerp(_where(s.get("to", s.from)), e)
 	var at := _where(s.at).lerp(_where(s.get("till", s.at)), e)
+	if s.get("on_land", false) and not room: # on a slope: heights are counted from the ground at which the picture looks
+		var lies := lv.height_at(at.x, at.z) - _mid.y
+		for q in [["from", "to"], ["at", "till"]]:
+			if not s.get(q[1], s[q[0]])[0] is String:
+				if q[0] == "from":
+					from.y += lies
+				else:
+					at.y += lies
 	if not room:
 		from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.25)
 	at = _whole(s, from, at, float(s.get("fov", 38.0)), was <= 0.0, dt)
 	lv.frame_shot(from, at, float(s.get("fov", 38.0)), 1.0, 99.0)
+	RenderingServer.global_shader_parameter_set.call_deferred("hero_chest", from + (at - from).limit_length(3.0)) # whoever stands behind somebody here is simply behind him: no glow through the others
 	_face_light(s, from, at, was <= 0.0, dt)
 	# darkness at the first picture and wherever it is asked for
 	var dark := 0.0
@@ -796,7 +960,23 @@ func _process(real: float) -> void:
 	_veil.color = Color(1.0, 0.96, 0.88, white) if white > 0.0 else Color(0, 0, 0, dark)
 	for i in 2:
 		_bars[i].modulate.a = move_toward(_bars[i].modulate.a, 1.0, dt * 2.0)
+	if s.has("ask"):
+		if s.ask[0] is String:
+			_asks_who(s, dt)
+		else:
+			_asks(s.ask)
+		return
+	if s.get("waits") is Dictionary:
+		if _waits(s.waits, dt):
+			_next()
+		return
 	var pressed := false
+	if s.has("waits"): # the picture stays until he does it himself: "waits": "Take his hand"
+		lv.hud.prompt("[s_interact]  " + s.waits)
+		if _t > 0.6 and Input.is_action_just_pressed("s_interact"):
+			lv.hud.prompt("")
+			_next()
+		return
 	if _t > 0.4:
 		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
 			pressed = pressed or Input.is_action_just_pressed(a)
@@ -806,6 +986,29 @@ func _process(real: float) -> void:
 		if pressed:
 			_next()
 	elif pressed or _t >= float(s.secs):
+		_next()
+
+
+## What he could say next, one under the other; the picture stands still in the meantime.
+func _asks_who(s: Dictionary, _dt: float) -> void:
+	var opts: Array = s.ask[1].filter(func(o): return not _gone.has(o[1]) and (not String(o[1]).begins_with("!") or s.ask[1].any(func(q): return _gone.has(q[1]))))
+	if _box == null:
+		_box = SliceTalkBox.new()
+		add_child(_box)
+		_pick = 0
+		_box.choose(opts.map(func(o): return o[0]), 0, s.ask[0])
+	var y := Input.get_axis("s_up", "s_down")
+	if absf(y) > 0.5 and not _moved:
+		_pick = posmod(_pick + (1 if y > 0.0 else -1), opts.size())
+		_box.choose(opts.map(func(o): return o[0]), _pick, s.ask[0])
+		lv.audio.play("click", -16.0)
+	_moved = absf(y) > 0.5
+	if _t > 0.5 and (Input.is_action_just_pressed("s_interact") or Input.is_action_just_pressed("s_jump") or Input.is_action_just_pressed("ui_accept")):
+		var o: Array = opts[_pick]
+		_gone[o[1]] = true
+		_to = String(o[1]).trim_prefix("!")
+		_box.queue_free()
+		_box = null
 		_next()
 
 
@@ -825,6 +1028,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		var at: Vector3 = (n.start as Vector3).lerp(to, q)
 		if n.has("falls"): # it drops like a weight
 			at.y = lerpf(n.start.y, to.y, q * q)
+		if n.has("arc"): # a leap: so many metres higher in the middle
+			at.y += float(n.arc) * 4.0 * q * (1.0 - q)
 		if not free and not n.has("falls") and not room and not _even:
 			at.y = lv.world.floor_at(Vector3(at.x, _mid.y + 3.0, at.z), 0.0, false).y
 		n.speed = Vector2(at.x - f.global_position.x, at.z - f.global_position.z).length() / maxf(dt, 0.001) if gone < secs else 0.0
@@ -1017,6 +1222,11 @@ func _effect(f: Array) -> void:
 			_shine(at, f[4], 2.2 * much, 3.5, 3.0)
 		"hills": # fires answer from hill to hill: [secs, "hills", [0, 0, 0], how many, over how many seconds]
 			_answer(int(f[3]), float(f[4]) if f.size() > 4 else 5.0)
+		"splash": # water thrown up; on the sea, wherever the place lies
+			if lv.height_at(at.x, at.z) < SliceCountry.WATER:
+				at.y = SliceCountry.WATER
+			SliceFx.splash(lv, at, much)
+			lv.audio.play_at("slam", at, -8.0, 1.5)
 		"petals":
 			_rain_of_flowers()
 		"strike": # Indra, without a sound: [secs, "strike", place]
@@ -1032,9 +1242,17 @@ func _effect(f: Array) -> void:
 		"bolt_out":
 			if is_instance_valid(_bolt):
 				_bolt.end()
+		"splash": # somebody falls into water, or beats it: [secs, "splash", place, strength]
+			SliceWaterWork.splash(lv, at, much)
+		"rings": # rings run out over the water: [secs, "rings", place, how wide]
+			SliceWaterWork.ring(self, at, much)
 		_:
 			if f[1].begins_with("god:"): # a god's gift comes, grows or goes home (gift_light.gd): [secs, "god:come", place, 1, "vayu"]
 				_god(f, at)
+			elif f[1].begins_with("extra:"):
+				for x in lv.extras:
+					if x.id == f[1].get_slice(":", 1):
+						x.cue(f[1].get_slice(":", 2), at, self)
 			elif f[1].begins_with("sound:"):
 				lv.audio.tone(f[1].get_slice(":", 1), f[2] if f.size() > 2 and not f[2] is Array else -4.0, f[3] if f.size() > 3 else 1.0)
 			else:
@@ -1199,6 +1417,12 @@ func _curtain() -> void:
 
 func _close() -> void:
 	_i = d.shots.size() - 1
+	if d.get("goes_on", false): # another scene follows at once: no look at the play in between
+		on = false
+		_clear()
+		over.emit()
+		queue_free()
+		return
 	_ending = 0.0
 
 

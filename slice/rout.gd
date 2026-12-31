@@ -44,7 +44,7 @@ func setup(level: SliceLevel) -> void:
 
 
 func _place(at: Array) -> Vector3:
-	return lv.ground(at)
+	return lv.ground(at) + Vector3(0, at[2] if at.size() > 2 else 0.0, 0) # a third number: he stands higher there, behind a wall that hides his feet
 
 
 func _face(k: float) -> void:
@@ -75,7 +75,7 @@ func _loom(dt: float) -> void:
 		return
 	var speed := 2.6
 	giant.position += way.normalized() * minf(speed * dt, way.length())
-	giant.position.y = lv.height_at(giant.position.x, giant.position.z)
+	giant.position.y = move_toward(giant.position.y, to.y, dt * 0.6)
 	giant.rotation.y = lerp_angle(giant.rotation.y, atan2(way.x, way.z), minf(dt, 1.0))
 	giant.play_clip("Walk", 0.8, speed / (STRIDE * _tall))
 	# the foot that is now the lower one has just come down

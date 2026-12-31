@@ -1,0 +1,39 @@
+{
+	"about": "Chapter 2, 'The garland', between garland_1 and garland_2: the player walks the four steps to Sugriva with his father's garland. Nobody hurries him.",
+	"at": [0, 0],
+	"turn": 0,
+	"cast": {
+		"rock": {"look": "thing:leaning_rock", "at": [0, 0]},
+		"vali": {"look": "king", "at": [0, 0], "face": [0, 20], "size": 1.07, "clip": "Wounded"},
+		"loop": {"look": "thing:garland_held"},
+		"shaft": {"look": "thing:shaft"},
+		"rama": {"look": "prince", "at": [2.7, 2.6], "face": "vali", "bow": true},
+		"lakshmana": {"look": "prince", "at": [3.8, 1.5], "face": "vali", "bow": true},
+		"sugriva": {"look": "king", "at": [-2.1, 1.9], "face": [0, 2.0], "clip": "Knees_Low"},
+		"angada": {"look": "runner", "at": [0.45, 1.95], "face": "sugriva", "clip": "Hold"}
+	},
+	"shots": [
+		{
+			"secs": 60,
+			"from": [1.75, 1.62, 3.75],
+			"to": [1.45, 1.5, 3.35],
+			"at": [-0.95, 1.0, 1.85],
+			"fov": 38,
+			"heads": ["sugriva"],
+			"do": {
+				"loop": {"in_hands": ["angada", "both"], "within": 0.01},
+				"shaft": {"worn": ["vali", "DEF-spine.003", -0.07, 0.02, 0.17, -12, -14]},
+				"vali": {"eyes": "angada"},
+				"angada": {"clip": "Hold", "blend": 0}
+			},
+			"waits": {
+				"walk": "angada",
+				"way": [[0.45, 1.95], [-0.35, 2.12], [-1.08, 1.95]],
+				"pace": 0.5,
+				"clip": "Bear_Walk",
+				"stands": "Hold",
+				"says": "Walk to your uncle"
+			}
+		}
+	]
+}

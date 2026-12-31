@@ -1,0 +1,19 @@
+{
+	"about": "The Waking Giant",
+	"cast": {"nala": [{"when": ["done:breath", "!done:s_wagon"], "at": [-1.6, 23.0], "yaw": 43}, {"when": ["done:s_wagon"], "at": [-1.6, 53.2], "yaw": 127}]},
+	"talks": [
+		{
+			"id": "ropes",
+			"who": "nala",
+			"when": ["done:s_wagon", "!said:ropes"],
+			"lines": [
+				["nala", "Did you see that? They were nearly dragged off their feet, and that stone didn't even notice."],
+				["angada", "The old gate stood out there on the plain. Its pillars are still lying in the grass."],
+				["nala", "They're heavy."],
+				["angada", "They only have to stand. Your people hold the ropes, and I'll run them round his legs."],
+				["nala", "And if he treads on a stone?"],
+				["angada", "Then I'll put it up again."]
+			]
+		}
+	]
+}

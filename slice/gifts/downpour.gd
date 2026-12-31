@@ -40,6 +40,7 @@ uniform float r = 4.0;
 uniform float grown = 0.0;
 uniform float gone = 0.0;
 uniform float rain = 1.0;
+uniform float thick = 0.93;
 void fragment() {
 	vec2 p = UV;
 	float d = length(p);
@@ -57,7 +58,7 @@ void fragment() {
 	ALBEDO = mix(mud, vec3(0.10, 0.13, 0.13), pool * 0.7) + ring * 0.35;
 	ROUGHNESS = mix(0.5, 0.06, pool);
 	SPECULAR = 0.65;
-	ALPHA = on * 0.93 * (1.0 - gone);
+	ALPHA = on * thick * (1.0 - gone);
 }
 """
 
@@ -73,6 +74,7 @@ void vertex() {
 	VERTEX.xz += 0.05 * up * sin(TIME * 1.7 + NODE_POSITION_WORLD.x + INSTANCE_CUSTOM.y * 9.0);
 }
 void fragment() {
+	NORMAL = FRONT_FACING ? NORMAL : -NORMAL; // the engine turns it over on the far side of a blade: it stays lit from above
 	ALBEDO = COLOR.rgb * mix(0.55, 1.15, clamp(up, 0.0, 1.0));
 	ROUGHNESS = 0.8;
 	BACKLIGHT = COLOR.rgb * 0.35;
@@ -165,6 +167,20 @@ var lv: SliceLevel
 var _r := 4.0
 
 
+## Mud and green where the wandering cloud has been.
+static func soak(level: SliceLevel, at: Vector3, r: float, mud: float) -> void:
+	var m := mat(MUD)
+	m.set_shader_parameter("thick", 0.45)
+	m.set_shader_parameter("r", r)
+	var ground := SliceGlory.put(level, _drape(level, at, r + 1.0), m)
+	ground.global_position = Vector3(at.x, 0, at.z)
+	var tw := ground.create_tween()
+	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("grown", v), 0.0, 1.0, 0.8)
+	tw.tween_interval(maxf(mud - 0.8, 0.1))
+	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("gone", v), 0.0, 1.0, 1.6)
+	tw.tween_callback(ground.queue_free)
+
+
 func _start(level: SliceLevel, r: float, mud: float) -> void:
 	lv = level
 	_r = r
@@ -200,8 +216,11 @@ static func _drape(lv: SliceLevel, at: Vector3, r: float) -> ArrayMesh:
 			var y := lv.height_at(at.x + x, at.z + z)
 			st.append(Vector3(x, (y if y > SliceCountry.WATER + 0.05 else y - 0.5) + 0.07, z)) # no mud floats on water
 			uv.append(Vector2(x, z))
-			if i < n and j < n:
-				var k := j * (n + 1) + i
+	for j in n:
+		for i in n:
+			var k := j * (n + 1) + i
+			var ys := [st[k].y, st[k + 1].y, st[k + n + 1].y, st[k + n + 2].y]
+			if ys.max() - ys.min() < r / n * 2.4: # mud lies on the land, it does not hang down a cliff
 				ix.append_array([k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1])
 	return SliceAim._mesh(st, uv, ix)
 
@@ -213,7 +232,7 @@ func _green() -> void:
 		var a := randf() * TAU
 		var p := global_position + Vector3(cos(a), 0, sin(a)) * _r * sqrt(randf()) * 1.05
 		p.y = lv.height_at(p.x, p.z)
-		if p.y > SliceCountry.WATER + 0.05 and absf(p.y - global_position.y) < 2.0 and lv.world.pond_at(p.x, p.z) < 0.0:
+		if p.y > SliceCountry.WATER + 0.05 and absf(p.y - global_position.y) < 2.0 and lv.world.pond_at(p.x, p.z) < 0.0 and not lv.extras.any(func(q): return q.no_grass(p.x, p.z)):
 			spots.append(p)
 	if spots.is_empty():
 		return

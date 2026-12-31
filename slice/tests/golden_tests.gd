@@ -17,6 +17,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	for a in OS.get_cmdline_user_args():
 		if "=" in a:
 			o[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	print("    begins ", Time.get_ticks_msec())
 	await t.main._begin()
 	h = lv.hero
 	await frames(20)
@@ -25,6 +26,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		t.main.film.process_mode = Node.PROCESS_MODE_DISABLED
 		# between pictures nothing is drawn, only played (else a run takes minutes without a graphics card)
 		t.get_viewport().disable_3d = not o.has("film")
+	print("    plays ", Time.get_ticks_msec())
 	var id: String = "_" + str(lv.plan.d.id).trim_prefix("rw_").trim_prefix("test_")
 	if o.has("do"):
 		await call("_" + o.do)
@@ -46,7 +48,7 @@ func frames(n: int) -> void:
 func snap(what: String) -> void:
 	if o.has("shot"):
 		t.get_viewport().disable_3d = false
-		await frames(3)
+		await frames(int(o.get("warm", "4")))
 		await _save(what)
 		t.get_viewport().disable_3d = not o.has("film")
 
@@ -158,7 +160,72 @@ func _small_sun() -> void:
 	await check(h.position.y > 5.5, "a careless step costs a moment (%s)" % h.position)
 
 
+## The long ray on its test ground.
+func _long_ray() -> void:
+	var sun = extra("small_sun")
+	var ray = extra("long_ray")
+	sun.give()
+	await to(5, 0.5)
+	await check(not await to(30, 0, 3.0), "the wall holds")
+	await to(-8.8, 3.2, 8.0, 0.3)
+	await press("s_gift")
+	await frames(30)
+	await check(ray.held == 0 and sun.how == "hands", "the sun lies in his hands")
+	await check(ray.reached.size() == 1, "the light falls on the back of the first mirror (%s)" % [ray.path])
+	await snap("r1")
+	await to(-7.6, 5)
+	await go(at(3, 5).x, at(3, 5).z, 7.0, 0.8)
+	await frames(60)
+	await snap("r2_push")
+	print("    place %.2f" % ray.mirrors[0].place)
+	await to(-1.5, 2.6)
+	await go(at(1.6, 5).x, at(1.6, 5).z, 0.6, 0.5)
+	await press("s_interact")
+	await press("s_interact", 40)
+	await frames(60)
+	print("    path %s now %d" % [ray.path.map(func(q): return [snappedf((q.z - q.x) * 0.7071, 0.1), snappedf((q.z + q.x) * 0.7071, 0.1), snappedf(q.y, 0.1)]), ray.mirrors[0].now])
+	await snap("r3")
+	ray.mirrors[0].place = 1.0
+	ray.recall({"mirrors": [["m1", 2, 1.0]]})
+	await frames(200)
+	print("    path %s" % [ray.path.map(func(q): return [snappedf((q.z - q.x) * 0.7071, 0.1), snappedf((q.z + q.x) * 0.7071, 0.1), snappedf(q.y, 0.1)])])
+	await check(ray.walls[0].gone, "the false wall comes apart")
+	await check(has("extra:f1"), "the wheel turns")
+	await to(12, -2)
+	await snap("r4")
+	await check(await to(30, 0), "over the flowers")
+	await snap("r5")
+	await press("s_gift")
+	await frames(120)
+	await check(ray.path.is_empty() and sun.how == "hand", "it comes when he calls")
+
+
 # ------------------------------------------------------------------ places written as in tools/levels/rework/kit6.py: u right, v up the picture
+## do=still at=u,v;u,v : he stands there; with a light laid into hand "h" and mirrors as in "m=id:now:place,..."
+func _still() -> void:
+	var sun = extra("small_sun")
+	var ray = extra("long_ray")
+	sun.give()
+	for f in str(o.get("flags", "")).split(",", false):
+		for x in lv.extras:
+			if x.id == f:
+				x.finish()
+	await frames(300)
+	for q in str(o.get("m", "")).split(",", false):
+		ray.recall({"on": true, "mirrors": [[q.get_slice(":", 0), int(q.get_slice(":", 1)), float(q.get_slice(":", 2))]]})
+	if o.has("h"):
+		sun.how = "hands"
+		ray.held = int(o.h)
+		sun.at = ray.hands[int(o.h)].at
+	var n := 0
+	for s in str(o.at).split(";"):
+		await put(float(s.get_slice(",", 0)), float(s.get_slice(",", 1)))
+		await frames(int(o.get("wait", "80")))
+		print("    path %s" % [ray.path.map(func(q): return [snappedf((q.z - q.x) * 0.7071, 0.1), snappedf((q.z + q.x) * 0.7071, 0.1), snappedf(q.y, 0.1)])])
+		await snap("%ss%02d" % [o.get("tag", ""), n])
+		n += 1
+
+
 func at(u: float, v: float) -> Vector3:
 	return lv.ground([(v - u) * sqrt(0.5), (v + u) * sqrt(0.5)])
 
@@ -348,9 +415,346 @@ func _hall() -> void:
 	await check(h.hp > 0.0, "%d falls, %.0f life left" % [halls.fell, h.hp])
 
 
+# ------------------------------------------------------------------ The House of the Sun
+## Everything up to there is done; he stands before the next thing.
+func _done_till(step: String, u: float, v: float) -> void:
+	extra("small_sun").give()
+	for q in lv.missions:
+		if q.id == step:
+			break
+		if not q.done:
+			q._finish()
+		for x in lv.extras:
+			if q.id in x.d.get("opens", []) and not x.on:
+				x.finish()
+	await put(u, v)
+	await frames(30)
+
+
+func lay(id_: String) -> void: ## he walks up to the figure and lays the sun into her hands
+	var ray = extra("long_ray")
+	var q: Dictionary = ray.piece(id_)
+	var foot: Vector3 = q.foot
+	var side: Vector3 = (h.position - foot) * Vector3(1, 0, 1)
+	var stand: Vector3 = foot + side.normalized() * 1.7
+	await go(stand.x, stand.z, 8.0, 0.4)
+	await press("s_gift")
+	await frames(10)
+	await check(ray.held >= 0 and ray.hands[ray.held].id == id_, "the sun lies in the hands %s (he %.1f m away)" % [id_, h.position.distance_to(foot)])
+
+
+func turn_to(id_: String, want: int, u: float, v: float) -> void:
+	var m: Dictionary = extra("long_ray").piece(id_)
+	await to(u, v, 8.0, 0.4)
+	for i in 5:
+		if m.now == want:
+			return
+		await press("s_interact")
+		await frames(35)
+		if o.has("tell"):
+			print("    light: pressed, now %d, tip %s, hero %s %s %s" % [m.now, lv.tip, h.action, h.mover.state, h.input_enabled])
+	if m.now == want:
+		return
+	await check(false, "%s turns to %d (it is %d, he at %s)" % [id_, want, m.now, h.position])
+
+
+func push(id_: String, place: float, u: float, v: float, u2: float, v2: float) -> void: ## from u, v towards u2, v2 until it is there
+	var m: Dictionary = extra("long_ray").piece(id_)
+	await to(u, v, 8.0, 0.3)
+	var p := at(u2, v2)
+	for i in 900:
+		steer(p.x, p.z)
+		await frames(1)
+		if o.has("tell") and i % 20 == 0:
+			print("    light: push %d place %.3f he %s %s '%s' wait %.2f stick %s tip %s" % [i, m.place, h.position.snappedf(0.01), h.mover.state, h.action, m.wait, extra("long_ray")._world_stick().snappedf(0.01), lv.tip])
+		if absf(m.place - place) < 0.012:
+			break
+	stop()
+	await frames(50)
+	await check(absf(m.place - place) < 0.01, "%s rolls to %.2f (%.3f; he at %s, %s %s)" % [id_, place, m.place, h.position.snappedf(0.1), h.mover.state, h.action])
+
+
+func way_of_light() -> Array:
+	return extra("long_ray").path.map(func(q): return [snappedf((q.z - q.x) * 0.7071, 0.1), snappedf((q.z + q.x) * 0.7071, 0.1), snappedf(q.y, 0.1)])
+
+
+func _c2_26_sun() -> void: ## from=<step> begins there, upto=<step> ends there
+	var parts := ["t_black", "s_court", "s_aisle", "s_shaft", "s_turning", "s_cage", "s_wheels", "shadows", "s_spring"]
+	var begins := maxi(parts.find(str(o.get("from", "t_black"))), 0)
+	for i in range(begins, parts.size()):
+		await call("_sun_" + parts[i], i == begins)
+		if parts[i] == str(o.get("upto", "")):
+			return
+
+
+func _sun_t_black(_f: bool) -> void:
+	await to(24, -8.6)
+	await to(14, -6)
+	await snap("h00_first_sight")
+	await to(0, -2)
+	await check(await until(func(): return has("done:t_black"), 70), "the old woman, Angada and Laghu")
+	await to(-12, 1.5)
+	await check(not await to(-18, 1.5, 2.0), "the first step is too high to walk")
+	for q in [[-18.0, 1.5], [-22.6, 1.5], [-27.6, 1.5], [-28, 7.0]]:
+		await to(q[0] + 2.9 if q[1] < 2.0 else q[0], 1.5 if q[1] < 2.0 else 3.4, 3.0)
+		await leap(q[0], q[1])
+		await frames(30)
+	await check(h.position.y > 19.5, "up the broken stair (%.1f)" % h.position.y)
+
+
+func _sun_s_court(first: bool) -> void:
+	if first:
+		await _done_till("s_court", -36, 9)
+	await to(-41, 6)
+	await lay("h_court")
+	await turn_to("m_court", 1, -31.4, 6.6)
+	await frames(30)
+	print("    light ", way_of_light())
+	await check(await until(func(): return has("extra:w1"), 3), "the wheel of the court turns")
+	await frames(60)
+	await snap("h01_court")
+	await check(extra("long_ray").pools[0].goes, "the black pool clears")
+	await press("s_gift")
+	await to(-38, 18)
+	await to(-38, 25)
+	await check(h.position.y > 20.5, "through the door")
+
+
+func _sun_s_aisle(first: bool) -> void:
+	if first:
+		await _done_till("s_aisle", -38, 27)
+	for x in lv.demons:
+		if is_instance_valid(x) and x.group == "two_shades":
+			x.die(Vector3.UP)
+	await to(-38, 28.8)
+	await to(-44.6, 28.8)
+	await lay("h_aisle")
+	await to(-44.6, 29.0)
+	await push("m_aisle", 0.548, -42.7, 31, -30, 31)
+	await turn_to("m_aisle", 2, -32.6, 29.6)
+	print("    light ", way_of_light())
+	await snap("h02_aisle")
+	await check(await until(func(): return has("extra:behind"), 4), "the false wall comes apart")
+	await press("s_gift")
+	await to(-34, 34)
+	await to(-31.5, 37)
+	await to(-31.5, 46)
+	await check(h.position.y > 25.5, "and behind it the way goes on")
+
+
+func _sun_s_shaft(first: bool) -> void:
+	if first:
+		await _done_till("s_shaft", -31.5, 46)
+	await to(-32, 54)
+	await lay("h_near")
+	await turn_to("m_near", 2, -30.4, 49.7)
+	print("    light ", way_of_light())
+	await frames(60)
+	await to(-26.4, 51)
+	await snap("h03_shaft")
+	await check(await to(-3, 50.4, 12.0), "over the flowers in the ray (%.1f high)" % h.position.y)
+	await press("s_gift")
+	await frames(60)
+	await to(0, 47)
+	await lay("h_far")
+	await turn_to("m_far", 2, 0.4, 49.6)
+	await frames(30)
+	print("    light ", way_of_light())
+	await check(await until(func(): return has("extra:home_again"), 3), "the light comes home, and the gate opens")
+	await snap("h04_home_again")
+	await press("s_gift")
+	await to(4.4, 49.4)
+	await to(5.5, 51)
+	await to(13, 51)
+	await check(h.position.y < 26.2, "through the gate")
+
+
+func _sun_s_turning(first: bool) -> void:
+	if first:
+		await _done_till("s_turning", 13, 51)
+	var ray = extra("long_ray")
+	var b: Dictionary = extra("dark_ones").beasts[0]
+	await to(13.4, 54.4)
+	await lay("h_turn")
+	await turn_to("m_turn", 1, 26.6, 55.4)
+	await push("m_turn", 0.474, 29.9, 57, 16, 57)
+	await snap("h05_turning")
+	var ok := false
+	for i in 14: # he looks where it stands; if it stands in the wrong place he takes the light away and tries again
+		await until(func(): return b.still, 12)
+		await frames(20)
+		if has("extra:held"):
+			ok = true
+			break
+		print("    it stands at u %.1f v %.1f, mirror now %d" % [(b.at.z - b.at.x) * 0.7071, (b.at.z + b.at.x) * 0.7071, ray.piece("m_turn").now])
+		await turn_to("m_turn", 0, 23.2, 55.7)
+		await frames(100)
+		await turn_to("m_turn", 1, 23.2, 55.7)
+	await check(ok, "it stands as stone on the lotus and holds the gate open")
+	await frames(90)
+	await to(17, 52, 4.0)
+	await to(16, 43)
+	await to(16, 36.5)
+	await check(await until(func(): return has("extra:past4"), 2), "through the stone gate")
+	await press("s_gift")
+	await frames(60)
+
+
+func _sun_s_cage(first: bool) -> void:
+	if first:
+		await _done_till("s_out", 10, 30)
+	var ray = extra("long_ray")
+	var hall = extra("great_hall")
+	await to(6, 23)
+	await to(3, 21)
+	await frames(30)
+	await check(has("extra:at_top"), "out above the great hall")
+	await snap("h06_above")
+	await to(-10, 20.4)
+	await lay("h_top")
+	await to(1.9, 20.4)
+	await until(func(): return hall._may_call(), 3)
+	await press("s_interact")
+	await frames(20)
+	await check(hall.calls == 1 and not hall.caged, "too early: not yet")
+	await turn_to("m_top", 1, 1.3, 19.3)
+	print("    light ", way_of_light())
+	await check(await until(func(): return hall.trapped(), 40), "it walks into the ray, inside the ring (%s)" % [extra("dark_ones").beasts.map(func(b): return [b.still, b.k, snappedf((b.at.z - b.at.x) * 0.7071, 0.1), snappedf((b.at.z + b.at.x) * 0.7071, 0.1)])])
+	await to(4.6, 20.4)
+	await frames(80)
+	await press("s_interact")
+	await check(await until(func(): return hall.caged, 15), "Laghu shuts the spears round it")
+	await snap("h07_caged")
+
+
+func _sun_s_wheels(first: bool) -> void:
+	if first:
+		await _done_till("s_wheels", 4, 20.4)
+		extra("great_hall").recall({"on": false, "caged": true})
+		await lay("h_top")
+	var hall = extra("great_hall")
+	await turn_to("m_top", 2, 1.3, 19.3)
+	print("    light ", way_of_light())
+	await to(-6, 20)
+	await to(-6, 13)
+	await frames(40)
+	await check(h.position.y > 16 and h.position.y < 18, "down on the gallery (%.1f)" % h.position.y)
+	await turn_to("m6", 2, -9.4, 11.2)
+	await to(0, 11.4)
+	await push("m7", 1.0, 3.0, 12.5, 12, 12.5)
+	await turn_to("m7", 2, 9.4, 11.2)
+	await to(4, 12)
+	for i in 2:
+		await until(func(): return hall._may_call(), 6)
+		await press("s_interact")
+		await until(func(): return hall._then == "", 8)
+		await frames(80)
+		print("    light ", way_of_light())
+		if i == 0:
+			await snap("h08_left_wheel")
+	await check(await until(func(): return has("extra:both"), 5), "both wheels turn")
+	await snap("h09_both_wheels")
+
+
+func _sun_shadows(first: bool) -> void:
+	if first:
+		await _done_till("shadows", 4, 12)
+		extra("great_hall").recall({"on": false, "caged": true})
+		var ray = extra("long_ray")
+		extra("small_sun").how = "hands"
+		ray.held = 5
+		ray.recall({"on": true, "mirrors": [["m_top", 2, 0.0]]})
+	var hall = extra("great_hall")
+	await to(4, 7, 4.0)
+	await until(func(): return hall._may_call(), 6)
+	await press("s_interact")
+	await until(func(): return hall._then == "", 8)
+	await frames(90)
+	print("    light ", way_of_light())
+	await snap("h10_shadows")
+	print("    shades: ", lv.demons.filter(func(x): return is_instance_valid(x) and x.group == "shadows").map(func(x): return [x.kind, x.state, x.get_meta("shade", false)]))
+	if o.has("fight"): # fight=1: he really fights, plainly, calling to Laghu for light now and then
+		await _fight_shadows()
+	for k in 60: # the fight itself is tried elsewhere
+		for x in lv.demons:
+			if is_instance_valid(x) and not x.dead and x.group == "shadows":
+				x.set_meta("shade", false)
+				x.die(Vector3.UP)
+				break
+		await frames(15)
+	await check(await until(func(): return has("done:shadows"), 10), "the hall is free")
+
+
+func _fight_shadows() -> void:
+	var low: float = h.hp
+	var ray = extra("long_ray")
+	var solid := 0
+	var all := 0
+	var t := 0
+	while t < 150 * 60:
+		var foes: Array = lv.demons.filter(func(x): return is_instance_valid(x) and not x.dead and x.group == "shadows")
+		if foes.is_empty() or h.dead:
+			break
+		foes.sort_custom(func(a, b): return a.position.distance_to(h.position) < b.position.distance_to(h.position))
+		var way: Vector3 = (foes[0].position - h.position) * Vector3(1, 0, 1)
+		if t % 900 < 20 and extra("great_hall")._may_call():
+			await press("s_interact")
+		all += 1
+		if o.has("tell") and all % 40 == 1:
+			print("    light at %.0f s, he %.0f,%.0f,%.0f life %.0f, ray %s, foes %s" % [t / 60.0, (h.position.z - h.position.x) * 0.7071, (h.position.z + h.position.x) * 0.7071, h.position.y, h.hp, ray.path.slice(2).map(func(q): return [int((q.z - q.x) * 0.7071), int((q.z + q.x) * 0.7071), int(q.y)]), foes.map(func(x): return "%s %s %d,%d,%d %s" % [x.kind, x.state, (x.position.z - x.position.x) * 0.7071, (x.position.z + x.position.x) * 0.7071, x.position.y, "dark" if x.get_meta("shade", false) else "body"])])
+		solid += 0 if foes[0].get_meta("shade", false) else 1
+		var blow: Array = foes.filter(func(x): return x.state == "windup" and x.position.distance_to(h.position) < 4.5 and x.st_t > x._windup() - 0.24)
+		if not blow.is_empty() and str(o.fight) == "2": # fight=2: he parries what he sees coming, four times in five
+			await press("s_parry" if randf() < 0.8 else "s_attack")
+			await frames(10)
+			t += 12
+		elif foes[0].get_meta("shade", false) and str(o.fight) == "2" and way.length() < 5.0: # and strikes no smoke: he draws them into the light
+			var line: Array = ray.path
+			var best := Vector3.INF
+			for i in line.size() - 1:
+				var q := Geometry3D.get_closest_point_to_segment(h.position, line[i], line[i + 1])
+				if absf(q.y - h.position.y) < 3.0 and q.distance_to(h.position) < best.distance_to(h.position):
+					best = q
+			if best != Vector3.INF:
+				await go(best.x, best.z, 0.3, 0.6)
+			await frames(6)
+			t += 18
+		elif way.length() > 2.4:
+			await go(foes[0].position.x, foes[0].position.z, 0.4, 2.0)
+			t += 24
+		else:
+			h.rotation.y = atan2(way.x, way.z)
+			await press("s_attack")
+			await frames(14)
+			t += 18
+		low = minf(low, h.hp)
+	var left: int = lv.demons.filter(func(x): return is_instance_valid(x) and not x.dead and x.group == "shadows").size()
+	print("    light in the fight: %d left after %.0f s, life %.0f of %.0f, lowest %.0f, dead %s, the nearest one had a body %d%% of the time" % [left, t / 60.0, h.hp, h.max_hp, low, h.dead, 100 * solid / maxi(all, 1)])
+
+
+func _sun_s_spring(first: bool) -> void:
+	if first:
+		await _done_till("s_spring", 4, -2)
+		extra("great_hall").recall({"on": false, "caged": true})
+		extra("small_sun").how = "hands"
+		extra("long_ray").held = 5
+		extra("long_ray").recall({"on": true, "mirrors": [["m_top", 2, 0.0]]})
+	var hall = extra("great_hall")
+	await until(func(): return hall._may_call(), 6)
+	await press("s_interact")
+	await check(await until(func(): return has("extra:spring"), 12), "the light runs into the spring")
+	print("    light ", way_of_light())
+	await frames(200)
+	await snap("h11_spring")
+	await to(-6, -6.4)
+	await to(-14, -7.6)
+	await to(-20, -8.6)
+	await check(await until(func(): return has("done:t_clear"), 60), "they drink")
+
+
 ## Somebody who does not think: runs, leaps, dodges, strikes and throws the light about, minutes long, biased towards
 ## where it goes on. Afterwards everything must still be in order. stages in the level's own words below.
-const RUSH := {"_c2_25_cave": [[-32, 20, -10, 15, []], [-5, 14, 16, 14, ["over1"]], [30, 12, 44, 11, ["over1", "over2"]], [36, -14, 9, -15, ["over1", "over2", "up_there"]], [2, -17, -34, -18, ["over1", "over2", "up_there", "over4"]]]}
+const RUSH := {"_c2_26_sun": [[-36, 9, -38, 28, []], [-38, 29, -31, 46, ["w1"]], [-31, 48, 12, 51, ["w1", "behind"]], [14, 50, 16, 36, ["home_again"]], [4, 21, -27, -9, ["at_top"]]], "_c2_25_cave": [[-32, 20, -10, 15, []], [-5, 14, 16, 14, ["over1"]], [30, 12, 44, 11, ["over1", "over2"]], [36, -14, 9, -15, ["over1", "over2", "up_there"]], [2, -17, -34, -18, ["over1", "over2", "up_there", "over4"]]]}
 
 
 func _careless() -> void:
@@ -418,3 +822,109 @@ func _block() -> void:
 	for x in lv.demons:
 		if is_instance_valid(x) and x.position.distance_to(h.position) < 5.0:
 			print("    demon ", x.kind, x.state, x.position)
+
+
+## The Palace of Maya, as far as it is built: the front, the hall of the sower. Places in the level's own x, z.
+func _c2_27_maya() -> void:
+	var carv = extra("waking_carvings")
+	var uv := func(x: float, z: float) -> Array: return [(z - x) * 0.7071, (z + x) * 0.7071]
+	await check(not has("extra:keepers"), "the door is shut while he is far away")
+	await go(-6, 2)
+	await check(not carv.piece("k_left").awake, "the keepers sleep while the light is far")
+	await go(2.5, 2)
+	await frames(90)
+	await check(has("extra:keepers"), "both keepers wake in the small sun, the door opens")
+	await way([[12, 2], [20, 2]], 10.0)
+	await check(h.position.x > 18.5, "he is in the hall of the sower (x %.1f)" % h.position.x)
+	await go(22, 7.0)
+	await go(22, 12.0, 3.0)
+	await frames(60)
+	await check(h.position.z < 9.5, "without light nobody crosses the shaft (z %.1f)" % h.position.z)
+	await go(26, 0)
+	await lay("h_sower")
+	await frames(120)
+	await check(carv.piece("sower").awake and has("extra:sown"), "the ray ends on the sower and she wakes")
+	await way([[22, 7.0], [22, 21.0]], 12.0)
+	await check(h.position.z > 20.0 and h.position.y > 9.5, "her lotuses carry him over (z %.1f)" % h.position.z)
+	var q: Array = uv.call(28.4, 24.0)
+	await turn_to("m_far", 1, q[0], q[1])
+	await check(not has("extra:gate"), "the far mirror is turned, but no light comes to it yet")
+	await way([[22, 21.0], [22, 7.0]], 12.0)
+	var a: Array = uv.call(31.5, 3.0)
+	var b: Array = uv.call(22.0, 3.0)
+	await push("m_push", 0.0, a[0], a[1], b[0], b[1])
+	await frames(150)
+	await check(has("extra:gate") and carv.piece("porter").awake, "the ray crosses the shaft, the porter wakes, the gate opens")
+	await check(not carv.piece("sower").awake, "the sower sleeps again: the lotuses are shut")
+	await way([[28, 5.6], [24.4, 5.6]], 8.0)
+	a = uv.call(24.6, 3.0)
+	b = uv.call(34.0, 3.0)
+	await push("m_push", 1.0, a[0], a[1], b[0], b[1])
+	await frames(120)
+	await way([[22, 7.0], [22, 21.0], [24, 27], [24, 34.0]], 16.0)
+	await check(h.position.z > 32.5, "he walks out through the gate (z %.1f)" % h.position.z)
+	var temple = extra("rock_temple")
+	var shadows = extra("shadow_truth")
+	var over := [false]
+	lv.finished.connect(func(_s): over[0] = true)
+	await check(not temple.day, "under the earth there is no daylight")
+	await press("s_gift") # he calls the small sun back out of the bronze hands
+	await frames(90)
+	await check(not has("extra:lesson"), "a golden screen shuts the way into the garden")
+	await way([[24, 34], [24, 39]], 8.0)
+	await frames(100)
+	await check(has("extra:lesson") and h.position.z > 37.0, "it threw no shadow: he walks through it and it melts (z %.1f)" % h.position.z)
+	await go(24, 43.5)
+	await check(await until(func(): return has("done:t_apple"), 60), "the golden apple")
+	await go(19.2, 45.5)
+	await go(19.2, 50.0, 3.0)
+	await check(h.position.z < 47.8, "a screen with a shadow is a wall (z %.1f)" % h.position.z)
+	await way([[28.8, 45.5], [28.8, 51.0]], 10.0)
+	await frames(100)
+	await check(has("extra:through") and h.position.z > 49.0, "the one without a shadow lets him through (z %.1f)" % h.position.z)
+	await go(20.6, 52.3)
+	await check(await until(func(): return has("done:t_table"), 120), "Svayamprabha's table")
+	await go(34, 56, 4.0)
+	await go(38, 56, 3.0)
+	await check(h.position.x < 36.6, "the great door is barred (x %.1f)" % h.position.x)
+	await go(17.5, 59.5, 10.0, 0.3)
+	await press("s_interact")
+	await frames(200)
+	await check(extra("bench")._sits and not has("extra:rested"), "he sits under the tree as long as the player likes")
+	await go(19.5, 58.0, 3.0)
+	await frames(30)
+	await check(has("extra:rested"), "nobody gets him up but the player")
+	await check(await until(func(): return has("done:t_hurry"), 150), "No hurry: Hanuman, then Laghu at the door")
+	await way([[30, 56], [45, 56], [52, 56]], 16.0)
+	await frames(60)
+	await check(carv.piece("w0").awake and carv.piece("w1").awake, "the carved people in the tunnel wake as he passes with the small sun")
+	await way([[62, 56], [70, 56]], 14.0)
+	await frames(30)
+	await check(temple.day and h.position.x > 66.0, "he steps out into the open court and it is day (x %.1f)" % h.position.x)
+	await way([[80, 66], [84, 70.5]], 10.0)
+	await lay("h_court")
+	await frames(120)
+	await check(not has("extra:noon"), "in the north lane the screen has a shadow: it stops the ray")
+	var a2: Array = uv.call(86.5, 70.0)
+	var b2: Array = uv.call(86.5, 40.0)
+	await push("m_cart", 1.0, a2[0], a2[1], b2[0], b2[1])
+	await frames(150)
+	await check(shadows.piece("c_south").gone >= 1.0, "in the south lane the screen without a shadow melts in the ray")
+	await check(not has("extra:noon"), "the last mirror still looks the wrong way")
+	var q2: Array = uv.call(110.8, 42.4)
+	await way([[84, 41], [90, 41], [108, 41.5]], 16.0)
+	await turn_to("m_south", 1, q2[0], q2[1])
+	await frames(120)
+	await check(has("extra:noon"), "the ray comes to the sun wheel in the temple's foot")
+	await way([[90, 42], [80, 52], [76, 56]], 16.0)
+	await check(await until(func(): return has("done:t_guardian"), 90), "the golden guardian turns its head")
+	await check(await until(func(): return lv.boss != null and is_instance_valid(lv.boss), 20), "the guardian comes")
+	await frames(240)
+	await check(lv.stage == "boss", "the fight begins (stage %s)" % lv.stage)
+	for i in 14: # stage by stage
+		h.hp = h.max_hp
+		if lv.stage == "boss" and is_instance_valid(lv.boss):
+			lv.boss.take_hit(99999.0, h.position, 1.0, "", 0.0)
+		await frames(100)
+	await check(await until(func(): return lv.stage == "won", 30), "the guardian falls")
+	await check(await until(func(): return over[0], 150), "Close your eyes, and the words of the end")
