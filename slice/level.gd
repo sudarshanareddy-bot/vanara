@@ -2863,6 +2863,11 @@ func _tick_stage(dt: float) -> void:
 		if not m.waits() and m.tick(dt):
 			busy = true
 			objectives.busy = m
+	if stage == "roam" and not in_scene() and story.talk.is_empty():
+		for m in missions:
+			if m == objectives.busy or (objectives.busy == null or not objectives.busy.d.main) and m.d.main and not m.done and not m.waits():
+				m.show_how()
+				break
 	if stage == "roam" and tip == "":
 		for l in lamps:
 			if l.reach(hp):
