@@ -216,12 +216,12 @@ boss("shuka", "Shuka of the Borrowed Forms", "He has no king now, and no home, a
      look={"body": "sorcerer", "right": "staff", "left": "", "tall": 2.3, "radius": 0.6, "tints": ["8fb070"]}, scale=1.15, script="arts", fires=4, lit=2, end="mercy", last="Strike, son of Vali. I beg you. Let me not wake again and remember.",
      about="Fought once and not killed: Angada puts the mace down. The curse is from the Adhyatma Ramayana.")
 
-def tough(b, dmg=1.2, hp=1.12, pause=0.72, opens=0.88):
+def tough(b, dmg=1.2, hp=1.12, pause=0.72, opens=0.88, quick=1.06):
     """After the first playtest: less breath between his moves, harder blows, shorter openings."""
     b["hp"] = int(round(b["hp"] * hp, -2))
     for s in b["stages"]:
         s["pause"] = [round(x * pause, 2) for x in s["pause"]]
-        s["quick"] = round(s["quick"] * 1.06, 2)
+        s["quick"] = round(s["quick"] * quick, 2)
     for m in b["moves"].values():
         if "dmg" in m:
             m["dmg"] = round(m["dmg"] * dmg)
@@ -248,10 +248,18 @@ POLY = {"asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", 
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
 
+# Measured 31 Dec with the test player who parries on the flash ("usual", scene=fair): with their old health
+# most took 8 to 15 minutes. These bring them to 2 to 5 minutes. (health, his blows against before)
+FAIR = {"feller": (1000, 0.8), "guardian": (1100, 0.85), "indrajit3": (1200, 1.0), "vajradamshtra": (1500, 1.0),
+        "narantaka": (1500, 1.0), "mahaparshva": (1400, 0.9), "shuka": (1300, 0.9), "tenfaced": (2400, 0.9),
+        "indrajit": (1500, 1.0), "indrajit2": (1500, 1.0), "seizer": (1500, 1.0), "makara": (1500, 1.0)}
+
 for id, b in B.items():
     if id in POLY:
         b.setdefault("look", {})["poly"] = POLY[id]
     tough(b, **{"asura": {"dmg": 1.12, "hp": 1.05}, "shuka": {"dmg": 1.1, "hp": 1.0}}.get(id, {}))
+    if id in FAIR:
+        tough(b, FAIR[id][1], FAIR[id][0] / b["hp"], 1.0, 1.0, 1.0)
     with open(os.path.join(OUT, id + ".json"), "w") as f:
         json.dump(b, f, indent=1, ensure_ascii=False)
         f.write("\n")

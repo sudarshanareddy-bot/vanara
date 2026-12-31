@@ -3,7 +3,7 @@
  "script": "giant",
  "name": "Makara of the Deep",
  "intro": "The chains of Ravana are sunk into its flesh. It is mad with pain, and it is devouring the bridge.",
- "hp": 3400,
+ "hp": 1500,
  "speed": 0.0,
  "smoke_share": 0.35,
  "open_bonus": 1.35,

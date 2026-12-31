@@ -3,7 +3,7 @@
  "script": "arts",
  "name": "Indrajit, Son of Ravana",
  "intro": "He bound the king of the gods in chains, and took the name Conqueror of Indra. Indra's grandson stands before him.",
- "hp": 3400,
+ "hp": 1500,
  "speed": 4.2,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
