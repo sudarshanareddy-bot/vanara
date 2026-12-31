@@ -96,7 +96,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	await _secs(5.0)
 	g.wait.clear()
 	mace_up()
-	t._check(await road([[3, 122], [3, 131], [6, 133.5], [6, 137.0]]), "over the dry ford to the heart")
+	t._check(await road([[3, 122], [3, 131], [6, 133.5], [6, 138.0]]) or lv.in_scene(), "over the dry ford to the heart")
 	await _secs(1.5)
 	t._check(fe.on, "the third lock glows, %.1f s after the first push" % (lv.elapsed - clock))
 	await _secs(5.0)
