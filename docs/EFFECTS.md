@@ -44,3 +44,12 @@ Each god in his own way, as the script tells it; quiet, no signs in the air, no 
 ## Bosses and sorcerers (`boss/dread.gd`)
 Colour: `SliceStreak.of_boss(plan)`; sorcerers `SliceDread.HEX`. `quake` + `shake` (ring on the ground), `lane` (fire, water, snakes, lightning by boss), `drag` (pull; away: storm), `veil` (turns to smoke), `called` (helpers), `false_one`, `comet`, `gathers`; `SliceShadowHand.reach`; `SliceHexBolt`. Only looks: who is hit is decided in lord.gd, arts.gd, demon.gd.
 Film: `one=quake,lanes,spout,snakes,lightning,pull,storm,seize,veil,called,falseone,comet,hex`; the world: `one=burst_dust` (any kind), `bhakti,struck,falls,impact,plunge`.
+
+## A memory in dots of paint (`fx/paint_memory.gd`), a trial of 31 Dec, in no level
+Somebody who is no longer there gathers out of dots of paint that rise from the grass, stands there for a
+moment while the whole picture is painted in dabs, and drifts apart again. Works for anybody with a body.
+- Code: `var m := SlicePaintMemory.of(figure)`, then `m.come(secs)`, `m.world(1.0, secs)`, `m.go(secs)`.
+- In a scene: cast `"hidden": true`, and `"fx": [[1.2, "memory:come", "vali", 8.6], [9.6, "memory:world", "vali", 2.6, 1.0]]`, later `[0.8, "memory:go", "vali", 6.5], [1.6, "memory:world", "vali", 3.0, 0.0]`.
+- Example: `slice/stories/scenes/memory_of_vali.json`. Pictures: `tools/stage/memory_look.sh 5` (6 minutes, sheet `/tmp/look_memory_of_vali.jpg`); film: `tools/stage/memory_film.sh`.
+- To tune: in `paint_dot.gdshader` `broad`, `fleck`, `kept`, `left` (flecks on a face hide it: keep `left` low); in `paint_world.gdshader` `dots`, `shows`.
+- Traps: he throws no shadow while remembered. Building reads his whole mesh once (about 0.2 s for Vali's 150,000 points): call `come` during a cut or a still moment. The painted world lies under words and bars but over nothing else; one at a time.
