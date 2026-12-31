@@ -166,8 +166,19 @@ func horn(m: SliceTask) -> void:
 			break
 		await open("keepers")
 		await go(23.6, 95)
-		while is_instance_valid(q.bearer) and not q.bearer.dead and not h.dead and q._came:
-			await w._blow([q.bearer])
+		var until: float = lv.elapsed + 60.0
+		while is_instance_valid(q.bearer) and not q.bearer.dead and not h.dead and q._came and lv.elapsed < until:
+			if await w.play._defends():
+				continue
+			w._steer(q.bearer.position)
+			await t._frames(2)
+			if w._flat(q.bearer.position, h.position) < q.bearer.radius + 2.0:
+				w._stop()
+				await w._press("s_attack", 2)
+				await t._frames(8)
+		w._stop()
+		if is_instance_valid(q.bearer) and not q.bearer.dead:
+			print("    the horn-bearer stands at %s %s hp %d, he is at %s" % [q.bearer.position.snappedf(0.1), q.bearer.state, q.bearer.hp, h.position.snappedf(0.1)])
 		if oc.barred == "" and not oc.road.is_empty():
 			await cast(h.position + Vector3(0.3, 0, -8), "shut")
 			await secs(6.0)
