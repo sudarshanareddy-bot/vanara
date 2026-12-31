@@ -17,6 +17,8 @@ var _fell := -1.0
 var _side := Vector3.ZERO
 var _line := Vector3.ZERO
 var _done := false
+var _cut := false ## another shot was up when the film began
+var _wait := 0.0 ## seconds that shot still stays
 
 
 static func on(level: SliceLevel, b: SliceBoss) -> SliceLastBlow:
@@ -29,6 +31,9 @@ static func on(level: SliceLevel, b: SliceBoss) -> SliceLastBlow:
 
 func _ready() -> void:
 	lv.hud.scene(true)
+	_cut = lv._shot_k > 0.0
+	if _cut:
+		_wait = 0.55 - (lv._clock - lv._shot_since)
 	if boss is SliceGiant and boss.beast:
 		_apart()
 		return
@@ -161,6 +166,14 @@ func _process(dt: float) -> void:
 		if _fell - real < FALL: # a cut, not a flight
 			lv.cut_shot(from, at)
 	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.5)
+	if _wait > 0.0: # his face came up only now: it stays a moment, two cuts on top of each other are a flicker
+		_wait -= real
+		lv._shot_new = 3
+		_cut = _wait <= 0.0
+		return
+	if _cut: # from another shot a cut, never a whip round
+		_cut = false
+		lv.cut_shot(from, at)
 	lv.frame_shot(from, at, fov, 1.0 - exp(-real * 7.0), 4.5)
 
 

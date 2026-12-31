@@ -92,9 +92,9 @@ for z, long, high in ((-11.4, 7.0, 5.2), (-4.4, 7.0, 3.4), (5.2, 6.0, 2.6), (12.
     B.append(["carved_wall", sx + 12.2, round(sz + z, 1), round(math.pi / 2, 3), 1.0, {"stone": "granite", "long": long, "high": high, "up": -0.4}])
 B.append(["mandapa_ruin", sx + 19, sz + 9, -1.57, 1.1])
 B.append(["statue", sx + 9.6, sz + 13.2, 2.6, 1.0, {"stone": "granite", "high": 3, "who": "guardian"}])
-for x, z in ((-13.5, -15.5), (-13.2, 15.8), (7.0, 17.6)):
+for x, z in ((8.0, -17.4), (7.0, 17.6)):
     B.append(["rail", sx + x, sz + z, 0.3 * x, 1.0, {"stone": "granite", "long": 3}])
-L.keep += [[sx, sz, 19], [sx, sz + 14, 10]]
+L.keep += [[sx, sz, 19], [sx, sz + 14, 10], [sx - 19, sz - 12, 13], [sx - 20, sz + 2, 13], [sx - 8, sz - 22, 9]]  # the eye stands on the south-west side: nothing in its way
 staged_step("ch9_two", "two", "Two Laghus", (sx, sz), "Follow the cord into the shrine", r=9)
 T, F = [sx + 4, sz + 3], [sx - 4, sz + 3]
 L.d["folk"] += [{"at": F, "yaw": 160, "look": "chapala", "who": "laghu", "clip": "Idle", "when": ["done:two", "!done:laghus"]}, {"at": T, "yaw": 200, "look": "chapala", "who": "laghu", "clip": "Idle", "when": ["done:two", "!done:laghus"]}]
@@ -107,6 +107,7 @@ staged_step("ch9_bird", "bird", "A Green Bird", (sx, sz), "It is over", r=18, af
 
 # ------------------------------------------------------------------ the cliff
 staged_step("ch9_brothers", "brothers", "Brothers", CLIFF, "Go up to the cliff. Vibhishana is sitting there alone", r=5)
+L.step("reach", "edge", "Alone", 0, "Walk a few steps along the cliff", area=[-12, 257, 1.6], entry=[-11, 258], clear=[])
 staged_step("ch9_wings_go", "wings", "The Feather", CLIFF, "Stay a little", r=9)
 L.d["folk"].append({"at": [CLIFF[0] - 0.75, CLIFF[1] + 0.8], "yaw": 0, "look": "prince", "tint": "6a86a0", "who": "vibhishana", "clip": "Sit", "when": ["done:bird", "!done:brothers"]})
 L.d["sky"]["own"] = {"mist": 0.25}

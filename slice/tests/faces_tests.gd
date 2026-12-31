@@ -92,6 +92,8 @@ func _one(dir: Vector3) -> void:
 	else:
 		_stop()
 	n += 1
+	if n % 300 == 0 and "beat" in OS.get_cmdline_user_args(): # does the game itself still go on, and how fast?
+		print("    beat %s at %.0f s, wall %.0f s, nodes %d, he %s %s hp %.0f, foes %s, boss %s" % [_step, lv.elapsed, Time.get_ticks_msec() / 1000.0, t.get_tree().get_node_count(), h.position.snappedf(0.1), h.mover.state, h.hp, _foes(40.0).map(func(q): return [q.kind, q.state, q.position.snappedf(0.1)]), [lv.boss.state, lv.boss.move_id, lv.boss.hp] if is_instance_valid(lv.boss) else ""])
 	if _pic > 0.0:
 		await _snap()
 	await t.get_tree().process_frame
@@ -133,6 +135,7 @@ func _press(a: String, long := 3, dir := Vector3.ZERO) -> void:
 
 ## Towards a place, fighting whoever comes near. False: time is up.
 func _walk(p: Vector3, near: float, secs: float, stop := Callable()) -> bool:
+	await _one(Vector3.ZERO) # always at least one frame: who calls it again and again must not stop the game
 	var until := lv.elapsed + secs
 	var way: Array = []
 	while _flat(p, h.position) > near:
@@ -219,6 +222,9 @@ func _part(m: SliceTask) -> void:
 			await _walk(at, 1.0, 200.0, func(): return lv.in_scene() or m.done)
 			while not m.done and lv.elapsed < until:
 				await _one(Vector3.ZERO)
+		"reach":
+			await _walk(at, minf(m.d.area[2] * 0.6, 3.0), 200.0, func(): return m.done)
+			await _wait(0.5)
 		"solve":
 			if "wrong" in OS.get_cmdline_user_args(): # the false one first
 				var q: SliceExtra = lv.extras.filter(func(e): return e.id == "laghu_choice")[0]

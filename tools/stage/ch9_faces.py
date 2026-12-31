@@ -87,15 +87,15 @@ s.shot(4.8, raw([4.4, 1.7, -0.6], [-0.6, 1.6, 2.2], to=[4.1, 1.7, -0.4]), ("anga
 s.save()
 
 # ---------------------------------------------------------------- the broken wall is at x = 7.4, 1.5 m high at z 1
-s = Stage("ch9_bird", "The Stealer of Faces, the green bird on the broken wall (x 7.4, 1.75 m high, z 1).", {"angada": (None, 0.4, -1.4, (3, 2)), "vajra": ("general", 2.6, 1.6, (2.6, -9), {"who": "r_vajra", "size": 1.5, "fallen": 1}), "bird": ("parrot", 5.0, 1.0, "angada", {"even": 1})})
+s = Stage("ch9_bird", "The Stealer of Faces, the green bird on the broken wall (x 7.4, 1.75 m high, z 1).", {"angada": (None, 0.4, -1.4, (5, 1)), "vajra": ("general", 2.6, 1.6, (2.6, -9), {"who": "r_vajra", "size": 1.5, "fallen": 1}), "bird": ("parrot", 5.0, 1.0, "angada", {"even": 1})})
 STONE = [5.0, 1.0]
 s.d["cast"]["bird"]["at"] = [5.0, 1.14, 1.0]
 s.d["cast"]["seat"] = {"look": "thing:hiding_rock", "at": [5.2, 1.1], "face": [5.2, 60]}
 s.shot(5.0, raw([-1.6, 1.9, -4.4], [3.4, 0.9, 1.6], to=[-1.2, 1.8, -3.9]), None, fov=46, heads=[])
 s.shot(5.0, raw([3.4, 1.35, -0.9], [5.0, 1.45, 1.0], to=[3.6, 1.35, -0.7]), None, fov=36, heads=[])
-s.shot(3.4, on("angada", 18, 2.0), ("angada", "It's over, Shuka."), {"angada": {"face": (5, 1), "eyes": [5.0, 1.45, 1.0]}})
+s.shot(3.4, on("angada", 18, 2.0), ("angada", "It's over, Shuka."), {"angada": {"eyes": [5.0, 1.45, 1.0]}})
 s.shot(4.6, raw([3.7, 1.4, -0.4], [5.0, 1.45, 1.0]), ("bird", "I thought I'd be glad."), fov=30, heads=[])
-s.shot(5.0, raw([-1.4, 1.5, -3.4], [3.6, 2.2, 1.4], till=[10, 6, 14]), None, {"bird": {"go": [16, 9, 26], "over": 4.6, "face": (16, 26), "clip": "flap"}}, fov=50, heads=[])
+s.shot(5.0, raw([-1.8, 1.3, -4.4], [4.6, 3.0, 3.6], to=[-1.9, 1.3, -4.6]), None, {"bird": {"go": [16, 9, 26], "over": 4.6, "face": (16, 26), "clip": "flap"}}, fov=50, heads=[])
 s.save()
 
 # ---------------------------------------------------------------- the edge of the cliff is at z 2; Lanka lies towards +z

@@ -2665,6 +2665,7 @@ var _shot_fov := 40.0
 var _shot_k := 0.0
 var _shot_new := 0
 var _shot_pace := 1.6
+var _shot_since := 0.0 ## when this shot came up
 
 
 ## Whoever wants the picture (a foot that nobody moves, a climb on a giant) asks
@@ -2672,6 +2673,8 @@ var _shot_pace := 1.6
 func frame_shot(from: Vector3, at: Vector3, fov := 40.0, follow := 1.0, pace := 1.6) -> void:
 	from = _free_eye(from, at)
 	var want := Transform3D(Basis(), from).looking_at(at)
+	if _shot_k <= 0.0:
+		_shot_since = _clock
 	_shot = want if _shot_k <= 0.0 or _eye_jump else _shot.interpolate_with(want, clampf(follow, 0.0, 1.0))
 	_eye_jump = false
 	_shot_fov = fov
