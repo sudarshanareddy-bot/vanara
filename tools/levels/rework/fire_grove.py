@@ -136,5 +136,16 @@ story = {
         {"id": "b_kneels", "when": ["camp:boss"], "who": "vikata", "says": "Go home, boy. Ask your father what kind of friends he has.", "now": True}],
     "earned": [{"card": "shuka", "when": ["said:seal"]}, {"card": "jewels", "when": ["done:tree"]}],
 }
+# ------------------------------------------------ side goals (slice/side.gd): right of the road as the screen shows it (-x), open ground, outside the rows and the camp
+d["tasks"] += [
+    {"type": "fight", "id": "torches", "title": "The Torch Bearers", "goal": "Stop the torch bearers", "area": [-17, 42, 7], "entry": [-17, 42], "after": "",
+     "side": {"offer": [-4.6, 40], "asks": "Three more rakshasas are carrying fire towards the trees that still stand.", "reward": "all your health back", "heals": 1.0, "when": ["done:road"]},
+     "guards": [{"kind": "scout", "at": [-18.5, 43.5]}, {"kind": "warrior", "at": [-16, 44.5]}, {"kind": "scout", "at": [-19.5, 40.5]}], "clear": [[0, 0, 8.0]]},
+    {"type": "remedy", "id": "keeper", "title": "Cool Hands", "goal": "Make a lotus cooler for the keeper's son", "area": [-13, 126, 5], "entry": [-13, 126], "after": "", "makes": "lotus_cooler",
+     "side": {"offer": [-3.6, 122], "asks": "An old deer keeper kneels beside his son, whose hands are burnt.", "reward": "two lotus coolers, and you can make them anywhere now", "bag": {"lotus_cooler": 2}, "when": ["done:rows"]},
+     "hurt": [[-15, 124.5, 70]], "plants": [["k_lotus", -17.5, 130.5, 0.9], ["k_lotus", -14.2, 133.2, 0.8], ["k_banana", -21, 125.5, 2.6], ["k_banana2", -22.3, 127.2, 2.4]], "healer": "elder", "name": "Old keeper",
+     "says": "My son carried the fawns out of the burning rows. Look at his hands. Lotus cools a burn, and it grows in the pond right here, but I can't leave him.", "learns": "Lotus petals cool a burn and calm the mind.", "thanks": "That's better already. Thank you, prince.", "clear": [[0, 0, 6]]}]
+d["ponds"] = d.get("ponds", []) + [[-16.5, 132, 4.2, 0.5]]
+d["trail"] += [[-17, 42, -17, 42, 7.5], [-13, 126, -13, 126, 5.5], [-4.6, 40, -4.6, 40, 2.5], [-3.6, 122, -3.6, 122, 2.5]]
 leaps(crowns + road)
 write(d, story)
