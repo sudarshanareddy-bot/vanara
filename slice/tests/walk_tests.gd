@@ -353,6 +353,8 @@ func _fair(some: Array) -> bool:
 func _slay_all(some: Array) -> void:
 	for f in some:
 		if is_instance_valid(f) and not f.dead:
+			if "shield_left" in f: # as in _slay()
+				f.shield_left = 0
 			f.take_hit(99999.0, h.position)
 
 
@@ -1166,6 +1168,7 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 			into = a.substr(3)
 		elif a.begins_with("skip="):
 			skip = float(a.substr(5))
+	RenderingServer.render_loop_enabled = DisplayServer.get_name() == "headless" # nothing is drawn before its first picture: that took many minutes without a graphics card
 	for a in OS.get_cmdline_user_args(): # from=<step>: the steps before it are over
 		if a.begins_with("from="):
 			for m in lv.missions:

@@ -60,7 +60,7 @@ func tick(dt: float) -> void:
 	if not lv.guide.spot(g, 1.5, "Sit down here"):
 		_rise(h)
 		return
-	lv.guide.hold("s_interact", "Hold: fold your hands and pray", _k)
+	lv.guide.hold("s_interact", "Fold your hands and pray", _k)
 	if Input.is_action_pressed("s_interact") and still:
 		if _down <= 0.0:
 			lv.call_off()

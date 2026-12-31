@@ -35,7 +35,7 @@ scene("ch8_end_of_land", "land", "The End of the Land", "Go down through the cam
 L.lamp("camp", "The Camp by the Sea", CAMP, -9, -3)
 L.step("carry", "wood", "Wood for the Fire", CAMP, "Bring driftwood to the camp fire", area=[0, 20, 26], entry=[0, 30], items=[[-14, 41], [13, 43], [24, 36]], to=[[4, -4, 0]], what="timber", name="driftwood", makes="fire", pace=0.8, clear=[],
        intro="The sea has left dry wood along the beach.", done=("The fire burns", "It can be seen from far out on the water."), sky={"time": "evening", "weather": "clear"})
-scene("ch8_man_in_the_sky", "sky_man", "The Man in the Sky", "Somebody is coming over the sea. Go to Rama on the beach", (0, 33), 8, sky={"time": "morning", "weather": "clear"})
+scene("ch8_man_in_the_sky", "sky_man", "The Man in the Sky", "Somebody is coming over the sea. Go to Rama on the beach", (0, 47), 8, sky={"time": "morning", "weather": "clear"})
 L.card("vibhishana", "The Brother Who Came Over the Sea", "Valmiki's Ramayana", "Yuddha Kanda 17 to 19", "Vibhishana tells his brother Ravana to give Sita back. Ravana insults him, and he leaves Lanka through the air with four companions.\n\nSugriva, Angada and Jambavan are suspicious. Hanuman speaks for him. Rama says that he protects everybody who comes to him and asks for it, even if it were Ravana himself. He has Vibhishana crowned king of Lanka with water from the sea.", "council", [0.55, 0.45, 0.5])
 
 # ------------------------------------------------ the green bird
@@ -61,8 +61,9 @@ L.extra("grass_bed", "bed", BED, lies=LIES, evenings=[["done:shuka"], ["done:eve
 scene("ch8_first_evening", "evening1", "The First Evening", "Go to Rama by the sea", (BED[0] - 2.4, BED[1] - 2.6), 5)
 L.lamp("watch_lamp", "The Watch Fire", CAMP, -26, 8)
 L.step("reach", "second", "The Second Evening", RISE, "Go quietly past Rama, along the beach, to the watch fire", area=[-31, 14, 6], entry=[-6, 27], clear=[[-31, 14, 13]], intro="In the camp they only whisper now.", sky={"time": "night", "weather": "clear"})
-L.fight("watch", "The Second Night", RISE, "scout scout warrior archer", "Drive them off before they reach the camp", late=True, area=[-34, 12, 14], entry=[-36, 11], clear=[[-34, 12, 14]],
-        intro="They have come along the shore in the dark. Nobody shall disturb him tonight.", done=("It is quiet again", "Rama has not moved."), more=[[1, [["brute", -48, 14], ["warrior", -46, 4], ["archer", -49, 22]], "More of them are coming along the beach"]])
+L.fight("watch", "The Second Night", RISE, "scout scout warrior archer", "Drive them off before they reach the camp", late=True, area=[-34, 12, 11], entry=[-36, 11], clear=[[-34, 12, 14]],
+        intro="They have come along the shore in the dark. Nobody shall disturb him tonight.", done=("It is quiet again", "Rama has not moved."), more=[[1, [["captain", -47, 13], ["warrior", -46, 7], ["warrior", -44, 18], ["archer", -49, 22]], "More of them come along the beach. Parry their captain!"],
+              [0, [["brute", -48, 14], ["shield", -46, 7], ["scout", -43, 19], ["scout", -44, 3]], "The watch brings you water. The strongest come last.", 0.5]])
 L.d["tasks"][-1]["guards"] = [{"kind": k, "at": p} for k, p in (("scout", [-43, 10]), ("scout", [-42, 17]), ("warrior", [-46, 13]), ("archer", [-49, 8]))]
 L.d["tasks"][-1]["sky"] = None
 del L.d["tasks"][-1]["sky"]
@@ -86,10 +87,8 @@ L.step("solve", "beach", "Take As Long As You Need", RISE, "Bring everybody up f
 scene("ch8_the_ocean", "ocean", "The Ocean", "Go to Rama", (BED[0] - 2, BED[1] + 1), 12, main=True)
 L.card("ocean_speaks", "The Ocean Speaks", "Valmiki's Ramayana", "Yuddha Kanda 21 and 22", "Rama draws the bow, and the sea begins to boil and smoke. The Ocean rises and stands before him with folded hands. It is his nature, he says, to be deep. But he names Nala, the son of the gods' builder, and promises to bear the bridge that Nala builds.\n\nThe arrow cannot go back. Rama asks where it may fall, and sends it far to the north. The families on the beach are ours.", "council", [0.4, 0.5, 0.6], when=["done:ocean"])
 
-# ------------------------------------------------ cameras: low behind him where the sea is the thing to see
-L.view("behind", (0, -58), (16, 27), yaw=0, shows=23, tilt=19, high=2.0, climb=True)
+# ------------------------------------------------ one steady camera (Reddy, 31 Dec); only the rescue looks out over the sea
 L.view("behind", (0, 56), (40, 45), yaw=0, shows=34, tilt=28, high=2.4, when=["done:bow", "!done:beach"], climb=True)
-L.view("behind", (3, 17), (8, 6), yaw=0, shows=27, tilt=25, high=2.0, when=["done:watch", "!done:third"], climb=True)
 
 # ------------------------------------------------ the camp
 AWN = [(-20, -20, 40, "a63a12"), (-29, -17, 60, "8a6a3a"), (-22, 2, 100, "b5651d"), (27, -3, 250, "8c2f1b"), (24, -24, 300, "b5651d"), (3, -38, 180, "a63a12"), (-10, -40, 160, "8c2f1b")]
@@ -105,7 +104,11 @@ for n, (x, z, yaw, clip, when) in enumerate(FOLK):
 L.stand("sugriva", CAMP, 6.0, 10.5, face=(0, -16))
 L.bark("lakshmana", "Softly.", when=["done:evening1", "!done:second"])
 
+L.extra("find", "quiet_drum", (-27, -50), what="drum", tip="Look", near=2.4, says="Somebody has carried the big drum all the way out here, so that nobody beats it while Rama waits.", tells="The camp keeps quiet for him", gives={"mend": 0.2})
+L.extra("find", "high_water", (27, -46), what="jar", tip="Look", near=2.4, says="Fresh water, and a leaf over it against the sand. For whoever comes up here to look at the sea.", tells="Somebody thought of the next one", gives={"petals": 1})
 L.extra("find", "nest", (33, 30), what="turtle", tip="Look", near=2.4, says="She has come up out of the sea to lay her eggs. Nobody has disturbed her.", tells="The army has walked round her", gives={"petals": 1})
-L.side("carry", "water_side", "Water for the Watch", (-24, -2), "Bring water to the men at the watch fire", offer=(-15, -9), asks="The watch has nothing to drink", reward="A healing salve", heals=30, items=[[-17, -8]], to=[[-29, 12.5, 0]], what="water", name="a jar of water", when=["done:sky_man", "!done:second"], clear=[])
+L.side("carry", "water_side", "Water for the Watch", (-24, -2), "Bring water to the men at the watch fire", offer=(-15, -9), asks="The watch has nothing to drink", reward="half your health back", heals=0.5, items=[[-17, -8]], to=[[-29, 12.5, 0]], what="water", name="a jar of water", when=["done:sky_man", "!done:second"], clear=[])
+L.side("fight", "spies", "The Others Who Came", (32, 7), "Drive the spies out of the palms", r=7, offer=(17, 5), when=["done:bird", "!done:second"], asks="Shuka did not come alone. Something moves among the palms.", reward="all your health back", heals=1.0,
+       intro="Their captain strikes three times. Parry him, and the others lose heart.", guards=[{"kind": "captain", "at": [34, 7]}, {"kind": "scout", "at": [32, 11]}, {"kind": "scout", "at": [35, 3]}, {"kind": "stalker", "at": [37, 9]}])
 L.ending("I Can Carry", "Tomorrow Nala begins to build.")
 L.done()
