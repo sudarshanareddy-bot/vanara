@@ -57,6 +57,8 @@ func near(p: Vector3, r: float, secs := 9.0) -> bool:
 					break
 		w._steer(to)
 		await t._frames(2)
+		if lv.stage == "boss" and await w.play._defends():
+			continue
 	w._stop()
 	return w._flat(p, h.position) <= r
 
@@ -74,10 +76,19 @@ func boss(walker: Variant, b: Variant) -> bool:
 		return true
 	for a in ["s_attack", "s_interact"]:
 		Input.action_release(a)
+	if await w.play._defends():
+		return true
 	var wants_tower: bool = g.stage == 2 and x.towers.any(func(o): return o.down <= 0.0 and o.at.distance_to(g.position) < 24.0)
+	if g.stage == 2 and not wants_tower and x.hold < 0: # he is led to a tower first
+		for o in x.towers:
+			if o.down <= 0.0:
+				await near(o.at + (g.position - o.at).normalized() * 6.0, 2.0, 2.0)
+				await t._frames(4)
+				return true
 	if x.hold < 0:
 		var i := stone_for(g)
-		if i >= 0 and x.stones[i].state != "stands" and not wants_tower:
+		var ready: int = x.stones.filter(func(q): return q.state == "stands" and q.leg == "").size()
+		if i >= 0 and ready + g.bound.size() < g.stage + 1 and not wants_tower: # first all the stones he needs, then the ropes
 			await heave(i)
 			return true
 		var team := -1
@@ -117,6 +128,6 @@ func stone_for(g: SliceGiant) -> int:
 	var best := -1
 	for i in x.stones.size():
 		var q: Dictionary = x.stones[i]
-		if q.leg == "" and (best < 0 or q.at.distance_to(g.position) < x.stones[best].at.distance_to(g.position)):
+		if q.leg == "" and q.state == "lies" and (best < 0 or q.at.distance_to(g.position) < x.stones[best].at.distance_to(g.position)):
 			best = i
 	return best
