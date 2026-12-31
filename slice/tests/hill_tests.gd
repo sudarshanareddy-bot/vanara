@@ -257,7 +257,7 @@ func _feller() -> void:
 		return
 	await t._frames(60)
 	h.input_enabled = true
-	t._check(g.standing().size() == 9, "nine trees stand")
+	t._check(g.still_up().size() == 9, "nine trees stand")
 	var tree: Dictionary = g.trees[3]
 	_sit(tree)
 	await t._frames(5)
@@ -271,10 +271,10 @@ func _feller() -> void:
 	b._set_state("chase")
 	b.hp = b.max_hp * 0.71
 	b.take_hit(200.0, h.position)
-	t._check(await _until(6.0, func(): return g.standing().size() == 5), "five are left (%d)" % g.standing().size())
+	t._check(await _until(6.0, func(): return g.still_up().size() == 5), "five are left (%d)" % g.still_up().size())
 	await _until(5.0, func(): return b.state == "chase")
 	b.take_hit(3000.0, h.position)
-	t._check(await _until(6.0, func(): return g.standing().size() == 1), "one is left (%d)" % g.standing().size())
+	t._check(await _until(6.0, func(): return g.still_up().size() == 1), "one is left (%d)" % g.still_up().size())
 	await _until(5.0, func(): return b.state == "chase")
 	b.take_hit(3000.0, h.position)
 	t._check(b.stage == 2 and not b.dead, "he cannot fall before the last tree")
