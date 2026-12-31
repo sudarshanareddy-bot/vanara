@@ -961,7 +961,11 @@ func _process(real: float) -> void:
 	for i in 2:
 		_bars[i].modulate.a = move_toward(_bars[i].modulate.a, 1.0, dt * 2.0)
 	if s.has("ask"):
-		return _asks_who(s, dt) if s.ask[0] is String else _asks(s.ask)
+		if s.ask[0] is String:
+			_asks_who(s, dt)
+		else:
+			_asks(s.ask)
+		return
 	if s.get("waits") is Dictionary:
 		if _waits(s.waits, dt):
 			_next()
