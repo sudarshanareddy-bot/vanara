@@ -60,11 +60,10 @@ level = {
         {"do": "dry_well", "id": "well", "at": well, "when": ["said:bow"], "talk": "ask", "opens": ["stones"], "title": "The rain",
          "says": "It falls where you lay it, and dry things remember that they were alive."}],
     "views": [
-        {"look": "behind", "at": P(5), "half": [9, 11], "yaw": 45, "tilt": 7, "high": 2, "shows": 15, "line": False, "cut": False, "follow": True},
         {"look": "behind", "at": P(60, -2), "half": [38, 44], "yaw": 45, "tilt": 36, "high": 1.5, "shows": 19, "line": False, "cut": False, "follow": True, "secs": 1.4},
-        {"look": "behind", "at": P(126, 0), "half": [22, 22], "yaw": 45, "tilt": 30, "high": 1.5, "shows": 20, "line": False, "cut": False, "follow": True, "secs": 1.4},
+        {"look": "behind", "at": P(126, 0), "half": [22, 22], "yaw": 45, "tilt": 36, "high": 1.5, "shows": 19, "line": False, "cut": False, "follow": True, "secs": 1.4},
         {"look": "wall", "at": [X, 150], "half": [14, 41], "yaw": 0, "shows": 25, "tilt": 40, "high": 3.0, "line": False, "follow": True, "cut": False, "climb": True, "secs": 1.6},
-        {"look": "wall", "at": [X, 204], "half": [15, 12], "yaw": 0, "shows": 24, "tilt": 24, "high": 4.0, "line": False, "follow": True, "cut": False, "climb": True, "secs": 2.0}],
+        {"look": "wall", "at": [X, 204], "half": [15, 12], "yaw": 0, "shows": 25, "tilt": 40, "high": 4.0, "line": False, "follow": True, "cut": False, "climb": True, "secs": 2.0}],
     "lamps": [{"id": "edge", "name": "The Rim of the Canyon", "at": P(9, -3.4), "wake": P(8, -1.6)}, {"id": "bed", "name": "The Last Cistern", "at": P(93, -5), "wake": P(93, -3)},
               {"id": "hut", "name": "The Boy's Hut", "at": P(124, 6), "wake": P(124, 4)}, {"id": "sill", "name": "The River Stair", "at": [X - 8.5, 153], "wake": [X - 6.8, 153]},
               {"id": "head", "name": "The Head of the Canyon", "at": [X + 9.5, 190], "wake": [X + 7.8, 190]}],

@@ -572,21 +572,7 @@
    ]
   }
  ],
- "views": [
-  {
-   "at": [
-    0,
-    229
-   ],
-   "half": [
-    15,
-    25
-   ],
-   "yaw": 20,
-   "look": "behind",
-   "shows": 20
-  }
- ],
+ "views": [],
  "lamps": [
   {
    "id": "slope",

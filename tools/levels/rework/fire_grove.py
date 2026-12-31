@@ -81,8 +81,7 @@ d = {
         {"type": "talk", "id": "t_gate", "title": "Before the Gate", "goal": "Talk to Chapala at the old gate", "area": [0, 170, 6], "entry": [0, 166], "main": True, "say": "gate", "after": "gate"},
         {"type": "talk", "id": "t_seal", "title": "The Seal", "goal": "Look at what he left behind", "area": [0, 194, 9], "entry": [0, 190], "main": True, "say": "seal", "after": "boss"}],
     "boss": {"file": "karkasha", "at": [0, 194], "burnt": 16, "ring": 14.6, "wake": 12, "lamp": "smoke", "goal": "Defeat Karkasha", "when": ["said:gate"], "calls": "Karkasha whistles for his men", "calls_none": "Karkasha whistles, and nobody comes"},
-    "views": [{"at": [4, 70], "half": [26, 24], "yaw": 45, "look": "behind", "shows": 31, "tilt": 40, "high": 1, "line": False, "cut": False, "follow": True, "climb": True, "secs": 2.0},
-        {"at": [4, 134], "half": [8, 13], "yaw": 45, "look": "behind", "shows": 24, "tilt": 9, "high": 3.4, "line": False, "cut": False, "follow": True, "climb": True}],
+    "views": [{"at": [4, 70], "half": [26, 24], "yaw": 45, "look": "behind", "shows": 31, "tilt": 40, "high": 1, "line": False, "cut": False, "follow": True, "climb": True, "secs": 2.0}],
     "ending": {"title": "KARKASHA IS DEFEATED", "page": "The Grove Is Free", "kicker": "", "says": "Angada goes home to tell his mother."},
 }
 d["journey"] = [

@@ -1080,21 +1080,7 @@
    ]
   }
  ],
- "views": [
-  {
-   "at": [
-    0,
-    4
-   ],
-   "half": [
-    6,
-    10
-   ],
-   "yaw": 0,
-   "look": "behind",
-   "shows": 16
-  }
- ],
+ "views": [],
  "lamps": [
   {
    "id": "field",

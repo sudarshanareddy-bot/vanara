@@ -2477,25 +2477,6 @@
    "follow": true,
    "climb": true,
    "secs": 2.0
-  },
-  {
-   "at": [
-    4,
-    134
-   ],
-   "half": [
-    8,
-    13
-   ],
-   "yaw": 45,
-   "look": "behind",
-   "shows": 24,
-   "tilt": 9,
-   "high": 3.4,
-   "line": false,
-   "cut": false,
-   "follow": true,
-   "climb": true
   }
  ],
  "ending": {

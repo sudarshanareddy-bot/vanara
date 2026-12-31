@@ -118,7 +118,7 @@ write({
               {"id": "rw_eyes", "name": "The Shaft of Eyes", "at": p(28.6, 8), "wake": p(30, 9)},
               {"id": "rw_stone", "name": "The Hall of the Heavy Stone", "at": p(37.4, -18), "wake": p(36, -16)},
               {"id": "rw_long", "name": "Before the Long Hall", "at": p(-51.6, -14.6), "wake": p(-51.5, -17)}],
-    "views": [{"look": "behind", "at": p(-40, -18), "half": [5, 9.5], "yaw": LEFT, "shows": 15, "tilt": 18, "high": 2.0, "line": False, "follow": True, "cut": False}],
+    "views": [],
     "limits": [{"off": ["climb"], "why": "The rock is wet and smooth here"}],
     "keeps": [{"id": "d2", "at": p(24, 13.5)}, {"id": "ledge", "at": p(37, 27.6)}, {"id": "d3", "at": p(50, 9)}, {"id": "d4", "at": p(8, -15.4)}],
     "tasks": [

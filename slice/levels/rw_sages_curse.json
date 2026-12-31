@@ -599,24 +599,6 @@
   {
    "look": "behind",
    "at": [
-    3.5,
-    3.5
-   ],
-   "half": [
-    9,
-    11
-   ],
-   "yaw": 45,
-   "tilt": 7,
-   "high": 2,
-   "shows": 15,
-   "line": false,
-   "cut": false,
-   "follow": true
-  },
-  {
-   "look": "behind",
-   "at": [
     43.8,
     41.0
    ],
@@ -644,9 +626,9 @@
     22
    ],
    "yaw": 45,
-   "tilt": 30,
+   "tilt": 36,
    "high": 1.5,
-   "shows": 20,
+   "shows": 19,
    "line": false,
    "cut": false,
    "follow": true,
@@ -683,8 +665,8 @@
     12
    ],
    "yaw": 0,
-   "shows": 24,
-   "tilt": 24,
+   "shows": 25,
+   "tilt": 40,
    "high": 4.0,
    "line": false,
    "follow": true,
