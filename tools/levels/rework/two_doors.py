@@ -40,9 +40,9 @@ L.extra("twin_court", "courtC", C, wall=[-5, 17], sides=[[1, -8, 12], [-1, -8, 6
 L.lamp("steps", "The Steps of the Twins", 0, 4, 1)
 L.lamp("court", "The Door of Two", 4, -8, -4)
 L.says("closed", "elder", 0, """
-elder: Angada, wait! Your two scouts went into the temple, and the great door shut behind them.
+elder: Angada, wait! Your two scouts heard somebody calling in the temple. They went in, and the great door shut behind them.
 angada: Then open it.
-elder: I can't. Every door in there needs two people. It was built for the Ashvins, the twin gods. They never went anywhere without each other.
+elder: I can't. The bars are on this side, so they can't lift them from in there. And every bar needs two people. It was built for the Ashvins, the twin gods. They never went anywhere without each other.
 angada: Well, there's only me.
 elder: Go in anyway. They've helped people before, if they came for somebody else and not for themselves.
 elder: Is it true, what they're saying? That the king nearly killed his brother this morning?
