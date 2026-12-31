@@ -313,6 +313,7 @@ The leaves of mango, banyan and peepal are painted clusters (`slice/leaves.gd`, 
 The camera looks from the south-west and from above, so a tree up to 8 m south-west of a path or a guard stands in front of them. Wild trees no longer grow there (`_covers_the_way` in level.gd); the trees a file names are yours to place: beside the path on its far side, a guard on the camera's side of his tree, never behind it. `tools/check.sh sight:<level id>` walks the path and visits every guard's post, names each tree that covers something, and fails above 12% of the path or one hidden guard.
 
 ### Treetops in the play (Reddy, 30 December: "use that tree hopping mechanic smartly")
+- A crossing from crown to crown (The Forbidden Hill, the gorge): 4 or 5 crowns 4 to 6 m apart, in a zigzag, each a little higher, the first within 4 m of the edge, the last within 4.5 m of the far edge. Place them by their PERCH, not their trunk (`part=hill` prints both; a tree's fifth number turns it). A tree for whoever falls stands under the first crown.
 Trees are a road and a way of fighting that only a vanara has. Only where it suits the place, each time with another twist.
 - A camp from above: 5 to 8 crowns in a ring 8 to 11 m apart, one of them over the guard who walks alone. He looks down, waits, drops, is up again unseen. A guard who looks up on his round and an archer who shoots him off his perch are the answer to it; a camp that has felled its trees must be taken another way.
 - Goals: follow somebody through the crowns without being seen, cross above a patrol, reach a prisoner from above.
@@ -358,6 +359,7 @@ Reddy: "Make sure player can't circumvent the levels using Angada's movement or 
 `{"look": "stage", "at": [x, z], "half": [length / 2, 3], "yaw": the way the camera looks, "shows": 20, "tall": 8}`. He and all who fight there stand on one line. One comes in and out only at its two ends; crossing it does not turn the picture. The picture goes along with him. Nothing tall grows between it and the camera. No free climbing.
 - It needs a reason he can see: a ledge along a palace front, a gallery in a cliff, a bridge. Close both long sides with the building itself or a drop, so that the line is the only way there is. Its background is the finest thing in the level.
 - Everything in it is a thing of that world: ledges are carved cornices, steps are broken pillars. No plain blocks. Each gap below 7 m across, each step below 3.5 m up; what only a power solves is clearly more.
+- A pit seen from the side (the stepwell of The Forbidden Hill): `"cut": true`, `"between": [low, high]` with high a little under its rim, `"ends"` as large as its half length. Then the side view is on only while he is down in it, and the cut earth ends at its floor.
 - `"look": "wall"`: square to a cliff or a tall front and up it with him, no line, climbing allowed.
 - Example: slice/levels/test_parts.json; check: `tools/check.sh parts:test_parts`.
 

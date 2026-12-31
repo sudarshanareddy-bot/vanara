@@ -251,6 +251,12 @@ static func earth(level: SliceLevel, v: Dictionary) -> MeshInstance3D:
 			var gap: float = (p.near - (q - eye.origin).dot(look)) / look.dot(way)
 			q += way * gap
 			q.y = level.height_at(q.x, q.z)
+		if v.look == "stage": # a pit seen from the side (a stepwell): the earth ends at its floor, not where the tilted cut happens to leave its near wall
+			var inn := mid + side * at - way * (float(v.half[1]) - 0.5)
+			var low := level.height_at(inn.x, inn.z)
+			if low < q.y - 1.0:
+				q.y = low + 0.5
+				q += way * ((p.near - (q - eye.origin).dot(look)) / look.dot(way))
 		q += way * 0.12
 		st.add_vertex(q)
 		st.add_vertex(Vector3(q.x, q.y - 30.0, q.z))
