@@ -45,7 +45,7 @@ func no_grass(_x: float, _z: float) -> bool:
 func begin() -> void:
 	position = Vector3.ZERO
 	for n in lv.get_children(): # the land lies far below now
-		if n is GeometryInstance3D or n is SlicePond or n is SliceFar or n in [lv.meadow, lv.boulders, lv.buildings, lv.flutter]:
+		if n is GeometryInstance3D or n is SlicePond or n is SliceFar or n is SliceBoulders or n is SliceFlutter or n in [lv.meadow, lv.buildings]:
 			n.visible = false
 	for x in lv.extras:
 		if x.has_method("_by_name"):
@@ -349,13 +349,6 @@ func _process(dt: float) -> void:
 
 func tick(_dt: float) -> void:
 	var h := lv.hero
-	for q in d.stops:
-		if q.has("opens") and gone > float(q.at) - 14.0 and not told.has(q.opens) and lv.story.holds(q.after):
-			told[q.opens] = true
-			for m in lv.missions:
-				if m.id == q.opens and not m.done:
-					m.entered = true
-					m._finish()
 	if looks:
 		_sights()
 		lv.tip = "[s_interact]  Look up again"
@@ -367,6 +360,18 @@ func tick(_dt: float) -> void:
 	lv.tip = "[s_interact]  Look down"
 	if Input.is_action_just_pressed("s_interact"):
 		_look(true)
+
+
+## Each stop is a part of its own: over that place the step it opens is done.
+func parts() -> Array:
+	return d.stops.filter(func(q): return q.has("opens")).map(func(q): return {"id": "stop_" + str(q.opens), "opens": [q.opens]})
+
+
+func has_done(part: String) -> bool:
+	for q in d.stops:
+		if part == "stop_" + str(q.get("opens", "")):
+			return gone > float(q.at) - 14.0 and lv.story.holds(q.after)
+	return super(part)
 
 
 func at_rail(p: Vector3) -> bool:

@@ -22,6 +22,7 @@ var _due := 0.0
 var _quiet := 0.0
 var _dark: ColorRect
 var _rests := -1.0
+var _up := -1.0 ## seconds since he has had enough of sitting ("ends")
 var _lamps: SliceExtra
 var _hidden := false
 
@@ -434,21 +435,21 @@ func _night(dt: float) -> void:
 
 ## He sits, and nothing hurries him; the button, and it grows dark.
 func _stays(dt: float) -> void:
+	if on:
+		return
 	_rests += dt
 	var h := lv.hero
-	if h.action == "" and not on:
+	if h.action == "":
 		_act(h, ["Sit"], 1.0)
-	if not on:
+	if _up < 0.0:
 		if _rests > 5.0:
 			lv.tip = "[s_interact]  " + str(d.rest.get("up", "Go on"))
 			if Input.is_action_just_pressed("s_interact"):
-				_rests = 0.0
-				on = true # counted when it is dark
+				_up = 0.0
 		return
-	lv.hud.fade.color = Color(0, 0, 0, smoothstep(0.0, 2.2, _rests))
-	if _rests > 2.4 and not has_meta("over"):
-		set_meta("over", true)
-		on = false
+	_up += dt
+	lv.hud.fade.color = Color(0, 0, 0, smoothstep(0.0, 2.2, _up))
+	if _up > 2.4:
 		finish()
 
 

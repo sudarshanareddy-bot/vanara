@@ -1,0 +1,1090 @@
+{
+ "id": "rw_home_2",
+ "name": "The Lamps of Ayodhya",
+ "kicker": "CHAPTER ELEVEN",
+ "intro": "The flying chariot, over the sea. There is room in it for everybody.",
+ "goal": "Look down over the rail",
+ "chapter": -1,
+ "seed": 29,
+ "realm": "garden",
+ "source": "Valmiki's Ramayana, Yuddha Kanda 123",
+ "land": {
+  "middle": [
+   0,
+   0
+  ],
+  "half": [
+   30,
+   34
+  ]
+ },
+ "country": {
+  "hills": 0.0,
+  "places": []
+ },
+ "scatter_hills": false,
+ "land_look": {
+  "dread": 0.0,
+  "life": false,
+  "thin": 0.0
+ },
+ "town": true,
+ "at_rest": true,
+ "courts": [
+  [
+   0,
+   0,
+   30,
+   34
+  ]
+ ],
+ "start": [
+  0,
+  -4.5
+ ],
+ "passage": {
+  "walk": false
+ },
+ "trail": [
+  [
+   0,
+   -5,
+   0,
+   5,
+   3.0
+  ]
+ ],
+ "limits": [
+  {
+   "off": [
+    "double",
+    "dash",
+    "climb",
+    "trees"
+   ],
+   "why": "The chariot flies high, and the rail is low"
+  }
+ ],
+ "sky": {
+  "time": "morning",
+  "weather": "clear",
+  "changes": []
+ },
+ "buildings": [],
+ "extras": [
+  {
+   "do": "sky_deck",
+   "id": "deck",
+   "at": [
+    0,
+    0
+   ],
+   "sights": [
+    {
+     "at": 0,
+     "who": "vibhishana",
+     "name": "Vibhishana",
+     "says": "From up here one can't see what is broken. I'll remember it like this, and then I'll go back and mend it.",
+     "secs": 5.8
+    },
+    {
+     "at": 330,
+     "who": "nala",
+     "name": "Nala",
+     "says": "Look how thin it is! And the whole army walked over that.",
+     "secs": 4.2
+    },
+    {
+     "at": 990,
+     "who": "laghu_lame",
+     "name": "Laghu",
+     "says": "That's our camp. You can still see where the fires were.",
+     "secs": 4.0
+    },
+    {
+     "at": 1150,
+     "who": "jambavan",
+     "name": "Jambavan",
+     "says": "That's the mountain Hanuman leapt from. It has been a little lower ever since.",
+     "secs": 4.8
+    },
+    {
+     "at": 1400,
+     "who": "chapala",
+     "name": "Chapala",
+     "says": "Somewhere under those hills there's a golden garden, and nobody would ever guess it.",
+     "secs": 4.8
+    },
+    {
+     "at": 2020,
+     "who": "sugriva",
+     "name": "Sugriva",
+     "says": "That's my hill. I used to sit up there in the evening and count the lights in the city.",
+     "secs": 5.0
+    },
+    {
+     "at": 2250,
+     "who": "laghu_lame",
+     "name": "Laghu",
+     "says": "I can see our roof! No, wait. That's the palace.",
+     "secs": 4.0
+    }
+   ],
+   "stops": [
+    {
+     "at": 480,
+     "after": [],
+     "opens": "fly_1"
+    },
+    {
+     "at": 1658,
+     "after": [
+      "done:above_bridge"
+     ],
+     "opens": "fly_2"
+    },
+    {
+     "at": 2158,
+     "after": [
+      "done:above_cave"
+     ],
+     "opens": "fly_3"
+    }
+   ]
+  },
+  {
+   "do": "street_life",
+   "id": "life",
+   "at": [
+    0,
+    0
+   ],
+   "people": [
+    {
+     "who": "rama",
+     "at": [
+      0.5,
+      6.2
+     ],
+     "face": 0,
+     "clip": "Rail"
+    },
+    {
+     "who": "sita",
+     "at": [
+      -0.5,
+      6.2
+     ],
+     "face": 0,
+     "clip": "Rail"
+    },
+    {
+     "who": "lakshmana",
+     "at": [
+      2.0,
+      5.5
+     ],
+     "face": 0,
+     "clip": "Idle"
+    },
+    {
+     "who": "nala",
+     "at": [
+      -2.1,
+      5.9
+     ],
+     "face": 0,
+     "clip": "Idle"
+    },
+    {
+     "who": "hanuman",
+     "at": [
+      3.3,
+      5.6
+     ],
+     "face": 0,
+     "clip": "Idle"
+    },
+    {
+     "who": "sugriva",
+     "at": [
+      -3.5,
+      4.4
+     ],
+     "face": -90,
+     "clip": "Idle"
+    },
+    {
+     "who": "vibhishana",
+     "at": [
+      3.6,
+      1.6
+     ],
+     "face": 90,
+     "clip": "Idle"
+    },
+    {
+     "who": "laghu_lame",
+     "at": [
+      -3.3,
+      1.0
+     ],
+     "face": -90,
+     "clip": "Idle"
+    },
+    {
+     "who": "jambavan",
+     "at": [
+      2.6,
+      -3.6
+     ],
+     "face": 200,
+     "clip": "Sit"
+    },
+    {
+     "who": "chapala",
+     "at": [
+      -2.6,
+      -4.2
+     ],
+     "face": 160,
+     "clip": "Idle"
+    }
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "solve",
+   "id": "fly_1",
+   "title": "Over the sea",
+   "goal": "Look down over the rail",
+   "area": [
+    0,
+    0,
+    9
+   ],
+   "entry": [
+    0,
+    3
+   ],
+   "main": true
+  },
+  {
+   "type": "scene",
+   "id": "above_bridge",
+   "title": "From above",
+   "goal": "Go forward to Rama and Sita",
+   "area": [
+    -0.9,
+    3.4,
+    1.9
+   ],
+   "main": true,
+   "at": [
+    0,
+    0
+   ],
+   "turn": 0,
+   "cast": {
+    "rama": {
+     "look": "prince",
+     "at": [
+      0.5,
+      6.2
+     ],
+     "face": [
+      0.5,
+      99.0
+     ],
+     "clip": "Rail"
+    },
+    "sita": {
+     "look": "lady",
+     "at": [
+      -0.5,
+      6.2
+     ],
+     "face": [
+      -0.5,
+      99.0
+     ],
+     "clip": "Rail"
+    },
+    "lakshmana": {
+     "look": "prince",
+     "at": [
+      2.0,
+      5.5
+     ],
+     "face": [
+      2.0,
+      99.0
+     ]
+    },
+    "nala": {
+     "look": "runner",
+     "at": [
+      -2.1,
+      5.9
+     ],
+     "face": [
+      -2.0,
+      99.0
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      3.3,
+      5.6
+     ],
+     "face": [
+      3.3,
+      99.0
+     ]
+    },
+    "sugriva": {
+     "look": "king",
+     "at": [
+      -3.5,
+      4.4
+     ],
+     "face": [
+      -9.0,
+      9.0
+     ]
+    },
+    "vibhishana": {
+     "look": "runner",
+     "at": [
+      3.6,
+      1.6
+     ],
+     "face": [
+      9.0,
+      1.6
+     ]
+    },
+    "laghu_lame": {
+     "look": "chapala",
+     "at": [
+      -3.3,
+      1.0
+     ],
+     "face": [
+      -9.0,
+      1.0
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      -1.0,
+      3.2
+     ],
+     "face": [
+      0.0,
+      20.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 6.4,
+     "from": [
+      1.9,
+      2.5,
+      0.4
+     ],
+     "to": [
+      1.6,
+      2.4,
+      1.0
+     ],
+     "at": [
+      -0.1,
+      1.0,
+      9.0
+     ],
+     "fov": 46
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      -1.298,
+      2.1,
+      7.077
+     ],
+     "to": [
+      -1.172,
+      2.1,
+      7.015
+     ],
+     "at": [
+      0.5,
+      1.94,
+      6.2
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "That is the bridge. Nala built it for you, in five days."
+     ],
+     "do": {
+      "rama": {
+       "face": "sita",
+       "clip": "Talk_1"
+      },
+      "sita": {
+       "clip": "Rail"
+      }
+     }
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      4.6,
+      3.4,
+      5.0
+     ],
+     "to": [
+      4.6,
+      3.4,
+      5.6
+     ],
+     "at": [
+      6.0,
+      -60.0,
+      92.0
+     ],
+     "fov": 42,
+     "do": {
+      "rama": {
+       "face": [
+        0.5,
+        99.0
+       ],
+       "clip": "Rail"
+      }
+     }
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      -1.377,
+      1.75,
+      7.998
+     ],
+     "to": [
+      -1.315,
+      1.75,
+      7.872
+     ],
+     "at": [
+      -0.5,
+      1.59,
+      6.2
+     ],
+     "fov": 34,
+     "speaker": "sita",
+     "says": [
+      "Sita",
+      "There is writing on the stones."
+     ],
+     "do": {
+      "sita": {
+       "clip": "Rail"
+      }
+     }
+    },
+    {
+     "secs": 4.8,
+     "from": [
+      -0.495,
+      1.91,
+      7.093
+     ],
+     "to": [
+      -0.607,
+      1.91,
+      7.009
+     ],
+     "at": [
+      -2.1,
+      1.75,
+      5.9
+     ],
+     "fov": 34,
+     "speaker": "nala",
+     "says": [
+      "Nala",
+      "It's his name. It kept my hand steady."
+     ],
+     "do": {
+      "nala": {
+       "face": "sita",
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      -0.4,
+      1.95,
+      9.4
+     ],
+     "to": [
+      -0.3,
+      1.95,
+      9.0
+     ],
+     "at": [
+      0.0,
+      1.5,
+      6.2
+     ],
+     "fov": 36,
+     "do": {
+      "nala": {
+       "clip": "Idle"
+      },
+      "sita": {
+       "face": "rama",
+       "clip": "Idle"
+      },
+      "rama": {
+       "face": "sita",
+       "clip": "Idle"
+      }
+     }
+    }
+   ],
+   "after": "fly_1",
+   "room": 14.0
+  },
+  {
+   "type": "solve",
+   "id": "fly_2",
+   "title": "Over the hills",
+   "goal": "Look down over the rail",
+   "area": [
+    0,
+    0,
+    9
+   ],
+   "entry": [
+    0,
+    3
+   ],
+   "main": true,
+   "after": "above_bridge"
+  },
+  {
+   "type": "scene",
+   "id": "above_cave",
+   "title": "The cave of the rains",
+   "goal": "Go forward to Rama and Sita",
+   "area": [
+    -0.9,
+    3.4,
+    1.9
+   ],
+   "main": true,
+   "at": [
+    0,
+    0
+   ],
+   "turn": 0,
+   "cast": {
+    "rama": {
+     "look": "prince",
+     "at": [
+      0.5,
+      6.2
+     ],
+     "face": [
+      0.5,
+      99.0
+     ],
+     "clip": "Rail"
+    },
+    "sita": {
+     "look": "lady",
+     "at": [
+      -0.5,
+      6.2
+     ],
+     "face": [
+      -0.5,
+      99.0
+     ],
+     "clip": "Rail"
+    },
+    "lakshmana": {
+     "look": "prince",
+     "at": [
+      2.0,
+      5.5
+     ],
+     "face": [
+      2.0,
+      99.0
+     ]
+    },
+    "nala": {
+     "look": "runner",
+     "at": [
+      -2.1,
+      5.9
+     ],
+     "face": [
+      -2.0,
+      99.0
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      3.3,
+      5.6
+     ],
+     "face": [
+      3.3,
+      99.0
+     ]
+    },
+    "sugriva": {
+     "look": "king",
+     "at": [
+      -3.5,
+      4.4
+     ],
+     "face": [
+      -9.0,
+      9.0
+     ]
+    },
+    "vibhishana": {
+     "look": "runner",
+     "at": [
+      3.6,
+      1.6
+     ],
+     "face": [
+      9.0,
+      1.6
+     ]
+    },
+    "laghu_lame": {
+     "look": "chapala",
+     "at": [
+      -3.3,
+      1.0
+     ],
+     "face": [
+      -9.0,
+      1.0
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      -1.0,
+      3.2
+     ],
+     "face": [
+      0.0,
+      20.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.6,
+     "from": [
+      4.6,
+      3.4,
+      5.0
+     ],
+     "to": [
+      4.6,
+      3.4,
+      5.6
+     ],
+     "at": [
+      6.0,
+      -60.0,
+      92.0
+     ],
+     "fov": 42
+    },
+    {
+     "secs": 7.8,
+     "from": [
+      -1.298,
+      2.1,
+      7.077
+     ],
+     "to": [
+      -1.172,
+      2.1,
+      7.015
+     ],
+     "at": [
+      0.5,
+      1.94,
+      6.2
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "I waited there while it rained. I used to listen to it at night, and wonder whether you had a roof."
+     ],
+     "do": {
+      "rama": {
+       "face": "sita",
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      1.298,
+      1.8,
+      7.077
+     ],
+     "to": [
+      1.172,
+      1.8,
+      7.015
+     ],
+     "at": [
+      -0.5,
+      1.64,
+      6.2
+     ],
+     "fov": 34,
+     "speaker": "sita",
+     "says": [
+      "Sita",
+      "I had a tree. When it rained, I wondered the same about you."
+     ],
+     "do": {
+      "sita": {
+       "face": "rama",
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      -0.4,
+      1.95,
+      9.2
+     ],
+     "to": [
+      -0.3,
+      1.95,
+      8.8
+     ],
+     "at": [
+      0.0,
+      1.5,
+      6.2
+     ],
+     "fov": 36
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      4.177,
+      2.011,
+      7.998
+     ],
+     "to": [
+      4.115,
+      2.011,
+      7.872
+     ],
+     "at": [
+      3.3,
+      1.851,
+      6.2
+     ],
+     "fov": 34,
+     "do": {
+      "hanuman": {
+       "from": [
+        3.3,
+        0.0,
+        6.2
+       ],
+       "clip": "Rail"
+      }
+     }
+    }
+   ],
+   "after": "fly_2",
+   "room": 14.0
+  },
+  {
+   "type": "solve",
+   "id": "fly_3",
+   "title": "Nearly home",
+   "goal": "Look down over the rail",
+   "area": [
+    0,
+    0,
+    9
+   ],
+   "entry": [
+    0,
+    3
+   ],
+   "main": true,
+   "after": "above_cave"
+  },
+  {
+   "type": "scene",
+   "id": "above_home",
+   "title": "Kishkindha",
+   "goal": "Go forward to Rama and Sita",
+   "area": [
+    -0.9,
+    3.4,
+    1.9
+   ],
+   "main": true,
+   "at": [
+    0,
+    0
+   ],
+   "turn": 0,
+   "cast": {
+    "rama": {
+     "look": "prince",
+     "at": [
+      0.5,
+      6.2
+     ],
+     "face": [
+      0.5,
+      99.0
+     ],
+     "clip": "Rail"
+    },
+    "sita": {
+     "look": "lady",
+     "at": [
+      -0.5,
+      6.2
+     ],
+     "face": [
+      -0.5,
+      99.0
+     ],
+     "clip": "Rail"
+    },
+    "lakshmana": {
+     "look": "prince",
+     "at": [
+      2.0,
+      5.5
+     ],
+     "face": [
+      2.0,
+      99.0
+     ]
+    },
+    "nala": {
+     "look": "runner",
+     "at": [
+      -2.1,
+      5.9
+     ],
+     "face": [
+      -2.0,
+      99.0
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      3.3,
+      5.6
+     ],
+     "face": [
+      3.3,
+      99.0
+     ]
+    },
+    "sugriva": {
+     "look": "king",
+     "at": [
+      -3.5,
+      4.4
+     ],
+     "face": [
+      -9.0,
+      9.0
+     ]
+    },
+    "vibhishana": {
+     "look": "runner",
+     "at": [
+      3.6,
+      1.6
+     ],
+     "face": [
+      9.0,
+      1.6
+     ]
+    },
+    "laghu_lame": {
+     "look": "chapala",
+     "at": [
+      -3.3,
+      1.0
+     ],
+     "face": [
+      -9.0,
+      1.0
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      -1.0,
+      3.2
+     ],
+     "face": [
+      0.0,
+      20.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.4,
+     "from": [
+      4.6,
+      3.4,
+      5.0
+     ],
+     "to": [
+      4.6,
+      3.4,
+      5.6
+     ],
+     "at": [
+      6.0,
+      -60.0,
+      92.0
+     ],
+     "fov": 42,
+     "speaker": "sita",
+     "says": [
+      "Sita",
+      "What is the city down there?"
+     ]
+    },
+    {
+     "secs": 4.8,
+     "from": [
+      -1.5,
+      1.92,
+      4.434
+     ],
+     "to": [
+      -1.64,
+      1.92,
+      4.431
+     ],
+     "at": [
+      -3.5,
+      1.84,
+      4.4
+     ],
+     "fov": 34,
+     "speaker": "sugriva",
+     "says": [
+      "Sugriva",
+      "That's Kishkindha. That's home."
+     ],
+     "do": {
+      "sugriva": {
+       "face": "sita",
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 8.8,
+     "from": [
+      -2.492,
+      1.8,
+      6.027
+     ],
+     "to": [
+      -2.353,
+      1.8,
+      6.039
+     ],
+     "at": [
+      -0.5,
+      1.64,
+      6.2
+     ],
+     "fov": 34,
+     "speaker": "sita",
+     "says": [
+      "Sita",
+      "Then let us stop. I would like to take your wives with us, and Tara. Nobody should be left behind today."
+     ],
+     "do": {
+      "sita": {
+       "face": "sugriva",
+       "clip": "Talk_1"
+      },
+      "sugriva": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      -0.067,
+      1.97,
+      4.855
+     ],
+     "to": [
+      -0.132,
+      1.97,
+      4.739
+     ],
+     "at": [
+      -1.0,
+      1.89,
+      3.2
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    }
+   ],
+   "after": "fly_3",
+   "room": 14.0
+  }
+ ],
+ "format": 1
+}

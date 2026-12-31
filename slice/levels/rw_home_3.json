@@ -1,0 +1,434 @@
+{
+	"about": "Written by tools/levels/rework/home_3.py; change it there.",
+	"format": 1,
+	"id": "rw_home_3",
+	"name": "The Lamps of Ayodhya",
+	"kicker": "CHAPTER ELEVEN",
+	"intro": "Kishkindha, at noon. The chariot has come down on the field.",
+	"number": 35,
+	"chapter": -1,
+	"source": "Valmiki's Ramayana, Yuddha Kanda 123; the talk is a side story",
+	"goal": "Bring flowers to the river steps",
+	"seed": 135,
+	"realm": "garden",
+	"start": [-1.5, 203],
+	"trail": [
+		[0, 2, 0, 2, 2.4],
+		[-3.2, 4.1, -2.9, 6.3, 2.2],
+		[3.8, 0.5, 3.6, -0.8, 1.4],
+		[-1.9, 0.3, -2.6, 2.4, 2.2],
+		[0, 2, 0, 196, 3.2],
+		[0, 196, 0, 196, 3.2],
+		[0.6, 197.9, 1.9, 198.5, 1.4],
+		[1.3, 194.3, 0.3, 192.6, 2.0],
+		[0, 196, 31, 211, 3.2],
+		[31, 211, 31, 211, 2.5],
+		[27.8, 209.3, 27.7, 211.2, 1.9],
+		[30.1, 214.4, 31.8, 214.3, 1.8],
+		[34.8, 211.1, 35.5, 209.2, 2.0],
+		[31, 211, -17, 218, 3.2],
+		[-17, 218, -17, 218, 2.8],
+		[-13.8, 216.8, -13.7, 215.3, 1.4],
+		[-20.9, 215.5, -21.7, 217.5, 2.1],
+		[-18.9, 220.7, -17.8, 221.6, 1.5],
+		[0, -32, 0, 0, 5.4],
+		[0, 0, 0, 40, 5.4],
+		[0, 40, 0, 96, 5.4],
+		[0, 96, 0, 142, 5.4],
+		[0, 142, 0, 158, 5.4],
+		[0, 158, 0, 172, 5.4],
+		[0, 172, 0, 184, 5.4],
+		[0, 180, 0, 196, 2.6],
+		[0, 200, 0, 200, 5],
+		[0, 204, -17, 216, 2.2],
+		[-20, 218, -26, 219.5, 1.6],
+		[10, 200, 19, 203, 1.4],
+		[19, 203, 24, 207, 1.4],
+		[24, 207, 31, 211, 1.4]
+	],
+	"sky": {"time": "day", "weather": "clear", "changes": []},
+	"tasks": [
+		{
+			"type": "solve",
+			"id": "flowers",
+			"title": "Flowers for the river",
+			"kicker": "CHAPTER ELEVEN",
+			"goal": "Pick flowers on the mango hill",
+			"area": [31, 211, 9],
+			"entry": [33, 212],
+			"main": true,
+			"clear": [[0, 196, 5]]
+		},
+		{
+			"type": "scene",
+			"id": "truth",
+			"title": "What he didn't tell his mother",
+			"goal": "Go down to the river steps, to your mother",
+			"area": [-17, 214.8, 3.0],
+			"main": true,
+			"at": [-17, 217.0],
+			"turn": 0,
+			"cast": {"tara": {"look": "queen", "at": [0.0, 1.0], "face": [0.0, -5.2]}, "angada": {"look": "runner", "at": [0.0, -5.2], "face": [0.0, 1.0]}},
+			"shots": [
+				{
+					"secs": 5.4,
+					"from": [1.7, 1.7, 3.2],
+					"to": [1.5, 1.66, 2.9],
+					"at": [0.0, 1.35, -1.6],
+					"fov": 40,
+					"do": {
+						"angada": {"go": [0.0, 0.0, -0.75], "over": 4.59, "steps": true, "soft": [0.35, 0.45], "clip": "Walk", "then": "Idle", "face": "tara"}
+					}
+				},
+				{
+					"secs": 4.0,
+					"from": [0.68, 2.01, -1.85],
+					"to": [0.68, 2.01, -1.773],
+					"at": [-0.314, 1.57, 0.906],
+					"fov": 34,
+					"do": {"tara": {"clip": "Idle"}, "angada": {"clip": "Idle"}}
+				},
+				{
+					"secs": 6.8,
+					"from": [0.68, 1.71, 2.1],
+					"to": [0.68, 1.71, 2.023],
+					"at": [-0.314, 1.87, -0.656],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "You asked me something, that night at the gate. Whether there was anything I hadn't told him."],
+					"do": {"angada": {"clip": "Talk_1"}}
+				},
+				{
+					"secs": 2.8,
+					"from": [0.68, 2.01, -1.85],
+					"to": [0.68, 2.01, -1.773],
+					"at": [-0.314, 1.57, 0.906],
+					"fov": 34,
+					"speaker": "tara",
+					"says": ["Tara", "Yes."],
+					"do": {"angada": {"clip": "Idle"}}
+				},
+				{
+					"secs": 8.8,
+					"from": [-0.581, 1.97, 0.847],
+					"to": [-0.541, 1.97, 0.736],
+					"at": [0.0, 1.89, -0.75],
+					"fov": 34,
+					"speaker": "angada",
+					"says": [
+						"Angada",
+						"I said no. That wasn't true. I'd seen it, Mother. One arrow through seven trees. He asked me whether the man was any good, and I said: yes, he's good."
+					],
+					"do": {"angada": {"clip": "Talk_2"}}
+				},
+				{
+					"secs": 4.6,
+					"from": [1.701, 1.67, 1.59],
+					"to": [1.582, 1.67, 1.549],
+					"at": [0.0, 1.59, 1.0],
+					"fov": 34,
+					"do": {"tara": {"face": [6.0, 9.0], "clip": "Idle"}, "angada": {"clip": "Idle"}}
+				},
+				{
+					"secs": 3.0,
+					"from": [1.563, 1.67, 1.668],
+					"to": [1.454, 1.67, 1.621],
+					"at": [0.0, 1.59, 1.0],
+					"fov": 34,
+					"speaker": "tara",
+					"says": ["Tara", "I know."]
+				},
+				{
+					"secs": 3.0,
+					"from": [-0.674, 1.97, 0.919],
+					"to": [-0.627, 1.97, 0.802],
+					"at": [0.0, 1.89, -0.75],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "Who told you?"],
+					"do": {"angada": {"clip": "Talk_Ask"}}
+				},
+				{
+					"secs": 7.4,
+					"from": [0.68, 2.01, -1.85],
+					"to": [0.68, 2.01, -1.773],
+					"at": [-0.314, 1.57, 0.906],
+					"fov": 34,
+					"speaker": "tara",
+					"says": ["Tara", "Nobody. You haven't been able to lie to me since you were two. I waited for you to come and tell me yourself."],
+					"do": {"tara": {"face": "angada", "clip": "Talk_1"}, "angada": {"clip": "Idle"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [0.5, 1.9, -4.4],
+					"to": [0.4, 1.9, -4.0],
+					"at": [0.0, 1.1, 5.0],
+					"fov": 40,
+					"do": {
+						"angada": {"from": [-0.42, 0.0, 0.6], "face": [0.0, 20.0], "clip": "Idle", "blend": 0},
+						"tara": {"from": [0.42, 0.0, 0.6], "face": [0.0, 20.0], "clip": "Idle", "blend": 0}
+					}
+				},
+				{
+					"secs": 8.4,
+					"from": [1.116, 1.67, 2.26],
+					"to": [1.068, 1.67, 2.144],
+					"at": [0.42, 1.59, 0.6],
+					"fov": 34,
+					"speaker": "tara",
+					"says": [
+						"Tara",
+						"I told him that your uncle wasn't alone, and I told him who was with him. He said he'd be back before dinner gets cold."
+					],
+					"do": {"tara": {"clip": "Talk_2"}}
+				},
+				{
+					"secs": 3.6,
+					"from": [1.108, 1.97, -0.145],
+					"to": [1.001, 1.97, -0.093],
+					"at": [-0.42, 1.89, 0.6],
+					"fov": 34,
+					"do": {"angada": {"face": "tara"}, "tara": {"clip": "Idle"}}
+				},
+				{
+					"secs": 8.6,
+					"from": [-1.52, 2.01, 2.2],
+					"to": [-1.443, 2.01, 2.2],
+					"at": [0.255, 1.57, 0.419],
+					"fov": 34,
+					"speaker": "tara",
+					"says": ["Tara", "He didn't listen to me either, Angada. It was never as heavy as you thought. But I'm glad you've put it down here."],
+					"do": {"tara": {"face": "angada", "clip": "Talk_1"}}
+				},
+				{
+					"secs": 6.4,
+					"from": [0.0, 1.45, 3.4],
+					"to": [0.0, 1.45, 3.1],
+					"at": [0.0, 1.25, 0.6],
+					"fov": 38,
+					"do": {
+						"tara": {"face": [0.0, 20.0], "clip": "Idle", "hands": "hand:angada", "blend": 0},
+						"angada": {"face": [0.0, 20.0], "clip": "Idle", "blend": 0}
+					}
+				}
+			],
+			"after": "flowers",
+			"room": 9.0
+		},
+		{
+			"type": "solve",
+			"id": "stay",
+			"title": "By the river",
+			"goal": "Sit down beside her",
+			"area": [-17, 219.2, 5],
+			"entry": [-17, 219.2],
+			"main": true,
+			"after": "truth"
+		}
+	],
+	"lamps": [{"id": "field", "name": "The Field", "at": [6.5, 208], "wake": [4.5, 208.2]}],
+	"buildings": [
+		["ghat", -17, 224.2, 3.141592653589793, 1.0, {"long": 14, "steps": 11, "y": -4.6}],
+		["tower_front", 0, 164, 0, 1.0, {"wide": 22, "door": 6, "floors": 2, "gaps": true}],
+		["town_house", -18.5, 103.5, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["town_house", -19.0, 112.5, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 1, "stone": "pale"}],
+		["town_house", 18.5, 103.5, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["town_house", 19.0, 112.5, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 1, "stone": "pale"}],
+		["town_house", -11.9, 97, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["town_house", -11.4, 119, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 1, "stone": "pale"}],
+		["town_house", -11.9, 128, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 2, "stone": "sandstone"}],
+		["town_house", -11.4, 137, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 3, "stone": "sandstone"}],
+		["town_house", -11.9, 146, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 4, "stone": "pale"}],
+		["town_house", 11.4, 97, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["town_house", 11.9, 119, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 1, "stone": "pale"}],
+		["town_house", 11.4, 128, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 3, "seed": 2, "stone": "sandstone"}],
+		["town_house", 17.0, 137, 1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 5, "stone": "red"}],
+		["pillared_hall", 13, 147, 1.5707963267948966, 1.0, {"bays": [2, 2], "high": 4.4, "stone": "granite"}]
+	],
+	"palms": [[30.5, 198.3], [-26.6, 227.0], [35.7, 200.1], [-8.0, 224.8], [-28.3, 210.1], [-22.3, 228.1], [-11.6, 183.0], [10.5, 182.7]],
+	"animals": [
+		{"kind": "peacock", "at": [24.7, -17.9]},
+		{"kind": "peacock", "at": [20.7, 194.2]},
+		{"kind": "macaque", "at": [-7.3, 112.6]},
+		{"kind": "macaque", "at": [27.4, 138.1]},
+		{"kind": "chital", "at": [-31.9, 221.6]},
+		{"kind": "peacock", "at": [33.4, 38.1]},
+		{"kind": "peacock", "at": [11.0, 172.6]},
+		{"kind": "macaque", "at": [18.9, 126.4]},
+		{"kind": "kite", "at": [0, 196], "up": -1},
+		{"kind": "myna", "at": [-17, 218], "up": -1}
+	],
+	"camps": [],
+	"places": [{"id": "start", "name": "The start", "what": "Kishkindha, at noon. The chariot has come down on the field."}],
+	"mounts": [
+		{"at": [-45, -34], "wide": 27, "high": 25, "flat": 6, "step": 8, "to": [-45, 168]},
+		{"at": [45, -34], "wide": 27, "high": 27, "flat": 6, "step": 8, "to": [45, 168]},
+		{"at": [-30, 170], "wide": 17, "high": 20, "flat": 4, "step": 7, "to": [-60, 170]},
+		{"at": [22, 170], "wide": 15, "high": 19, "flat": 4, "step": 7, "to": [60, 170]},
+		{"at": [-19, 170], "wide": 17, "high": 31, "flat": 7.5, "step": 9},
+		{"at": [-30, -56], "wide": 26, "high": 24, "flat": 8, "step": 8, "to": [30, -56]},
+		{"at": [31, 211], "wide": 13, "high": 8.5, "flat": 7, "step": 5}
+	],
+	"climbs": [
+		{
+			"way": [
+				[0, -32, 6.6, 17],
+				[0, 0, 6.5, 17],
+				[0, 40, 5.4, 16],
+				[0, 96, 2.8, 16],
+				[0, 142, 0.8, 16],
+				[0, 158, 0.4, 8],
+				[0, 172, 0.3, 8],
+				[0, 184, 0.3, 14]
+			],
+			"bank": 1.5
+		},
+		{"way": [[-19, 41, 5.37, 5.5], [0, 41, 5.37, 5.5], [19, 41, 5.37, 5.5]], "bank": 1.5},
+		{"way": [[-19, 108, 2.3, 5.5], [0, 108, 2.3, 5.5], [19, 108, 2.3, 5.5]], "bank": 1.5},
+		{"way": [[0, 184, 0.3, 18], [0, 200, 0.3, 19], [0, 214, 0.2, 18]], "bank": 5},
+		{
+			"way": [[0, 203, 0.3, 6], [-8, 211, -2.2, 5], [-17, 218, -4.6, 7.5], [-28, 220, -5.4, 5.5], [-35, 222, -7.5, 5], [-45, 224, -7.35, 11]],
+			"bank": 4
+		},
+		{
+			"way": [[-17, 218, -4.6, 7.5], [-17, 221.6, -4.6, 7.5], [-17, 223.4, -5.55, 7.5], [-17, 229.4, -8.25, 7.5], [-17, 232, -8.3, 7.5]],
+			"bank": 3
+		},
+		{"way": [[10, 200, 0.3, 4], [19, 203, 2.2, 2.6], [24, 207, 5.5, 2.6], [31, 211, 8.4, 7]], "bank": 2}
+	],
+	"views": [
+		{
+			"look": "behind",
+			"at": [31, 211],
+			"half": [7, 7],
+			"yaw": -72,
+			"line": false,
+			"cut": false,
+			"tilt": 15,
+			"high": 2.8,
+			"follow": true,
+			"shows": 15,
+			"climb": true
+		}
+	],
+	"extras": [
+		{"do": "ghat_bed", "id": "steps", "at": [-17, 224.2], "long": 14, "steps": 11, "top": -4.6},
+		{"do": "home_things", "id": "things", "at": [0, 0], "things": [["chariot", 6.5, 193, 0, 1.0]]},
+		{
+			"do": "flower_place",
+			"id": "hill",
+			"at": [33, 212],
+			"kind": "mango",
+			"opens": ["flowers"],
+			"lines": [["Angada", "He used to fall asleep under this tree.", 3.6], ["Angada", "It's flowering again. It looks just as it did last year.", 4.2]]
+		},
+		{
+			"do": "street_life",
+			"id": "life",
+			"at": [0, 0],
+			"people": [
+				{"who": "sita", "at": [3.6, 201.2], "face": [6.4, 203.6], "clip": "Idle", "when": []},
+				{"who": "rama", "at": [2.2, 201.0], "face": [6, 203], "clip": "Idle", "when": []},
+				{"who": "lakshmana", "at": [1.2, 199.6], "face": [6, 203], "clip": "Idle", "when": []},
+				{"who": "hanuman", "at": [-5.0, 197.5], "face": [0, 204], "clip": "Idle", "when": []},
+				{"who": "maid1", "at": [6.4, 203.8], "face": [3.6, 201.2], "clip": "Namaste", "when": []},
+				{"who": "maid2", "at": [7.8, 203.0], "face": [3.6, 201.2], "clip": "Idle", "when": []},
+				{"who": "sugriva", "at": [8.6, 204.6], "face": [6.4, 203.8], "clip": "Talk", "when": []},
+				{"who": "nila", "at": [-7.5, 201], "face": [-3, 190], "clip": "Idle", "when": []},
+				{"who": "child", "at": [-6.0, 203.5], "face": [6.5, 193], "clip": "Look_Up", "when": []},
+				{"who": "mother", "at": [-6.9, 204.2], "face": [6.5, 193], "clip": "Idle", "when": []},
+				{"who": "soldier", "at": [5.0, 178], "face": 180, "clip": "Idle", "when": []},
+				{"who": "soldier", "at": [-5.0, 178], "face": 180, "clip": "Idle", "when": []},
+				{"who": "tara", "at": [-17, 217.8], "face": 180, "clip": "Idle", "when": ["!done:truth"]},
+				{"who": "tara", "at": [-16.25, 219.54999999999998], "face": 0, "clip": "Sit", "when": ["done:truth"]}
+			],
+			"chats": [
+				{
+					"at": [2.5, 202],
+					"near": 7.0,
+					"when": [],
+					"lines": [
+						["sita", "Come with us, all of you. There is room, and I would like you to see my home.", 4.8],
+						["sugriva", "They've been packing since they saw us in the sky.", 3.6]
+					]
+				}
+			],
+			"rest": {
+				"at": [-17, 219.2, 4.5],
+				"yaw": 0,
+				"when": ["done:truth"],
+				"tip": "Sit down beside her",
+				"ends": true,
+				"up": "Go back to the chariot together"
+			},
+			"opens": ["stay"]
+		}
+	],
+	"land": {"middle": [0, 102], "half": [66, 148]},
+	"lines": [
+		{
+			"do": "river",
+			"wide": 22,
+			"deep": 2.2,
+			"way": [[-90, 246, 100], [-62, 243, 90], [-40, 243, 80], [-17, 245.5, 100], [6, 246, 100], [30, 247, 100], [70, 246, 100]]
+		},
+		{
+			"do": "river",
+			"wide": 6,
+			"deep": 0.55,
+			"way": [[-29, 236, 100], [-32.5, 226, 100], [-33, 216, 100], [-42, 209, 100], [-56, 212, 100], [-66, 232, 120]]
+		}
+	],
+	"land_look": {"paved": 1.0, "grass": 0.8, "sand": -6.6, "sand_col": [0.98, 0.84, 0.6]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Kishkindha",
+				"kind": "city",
+				"at": [250, 190],
+				"r": 95,
+				"h": 54,
+				"note": "The cave city of the vanaras",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["tower_b", 16, -52, -0.7, 2.0],
+					["tower_a", -50, -10, -0.9, 2.2],
+					["hall", -40, -40, -0.8, 1.7],
+					["tower_c", 2, -22, -0.8, 2.0],
+					["stone_temple", 34, -30, -0.8, 1.9]
+				],
+				"map": [-0.52, -0.44]
+			},
+			{
+				"name": "Rishyamukha",
+				"kind": "hill",
+				"at": [112, 372],
+				"r": 125,
+				"h": 92,
+				"note": "The one hill Vali could never enter",
+				"map": [0.62, -0.56]
+			},
+			{
+				"name": "Prasravana",
+				"kind": "hill",
+				"at": [330, 340],
+				"r": 170,
+				"h": 120,
+				"note": "The rain hill. Its caves are dry in the monsoon",
+				"map": [0.05, -0.6]
+			}
+		]
+	},
+	"at_rest": true,
+	"ending": {
+		"title": "BY THE RIVER",
+		"text": "This time he did not go.",
+		"page": "By the River",
+		"kicker": "The Lamps of Ayodhya",
+		"says": "This time he did not go.",
+		"quiet": true
+	},
+	"meadows": [[0, 2, 7], [0, 196, 5], [31, 211, 8], [-17, 218, 8]],
+	"story": "rw_home_3"
+}

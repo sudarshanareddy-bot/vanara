@@ -156,20 +156,20 @@ s.shot(6.4, raw([0.0, 1.45, 3.4], [0.0, 1.25, 0.6], to=[0.0, 1.45, 3.1]), None, 
 s.save()
 
 # Dinner on the roof (rw_home_5, home_things "long_table"): the table along z, its top 0.74 high, benches at x -1.02 and 1.02 (they sit on their edge); the empty place at x 1.02, z 0.4
-SIDE = {"tara": (1.02, 1.2), "sugriva": (1.02, -0.4), "woman": (1.02, -1.2), "hanuman": (1.02, 2.1), "jambavan": (1.02, -2.1), "angada": (-1.02, 0.4), "laghu_lame": (-1.02, 1.2), "chapala": (-1.02, 2.0), "dadhimukha": (-1.02, -0.4), "nila": (-1.02, -1.2), "nala": (-1.02, -2.0)}
+SIDE = {"tara": (1.02, 1.2), "sugriva": (1.02, -0.4), "woman": (1.02, -1.2), "hanuman": (1.02, 2.1), "angada": (-1.02, 0.4), "laghu_lame": (-1.02, 1.2), "chapala": (-1.02, 2.0), "dadhimukha": (-1.02, -0.4), "nila": (-1.02, -1.2), "nala": (-1.02, -2.0)}
 s = Stage("ch11_dinner", "Chapter 11, 'Dinner', at the long table of rw_home_5.", {
-    **{i: (None if i in LOOK else "runner", x, z, (0, z), {"clip": "Bench"}) for i, (x, z) in SIDE.items()}, "fruit": ("thing:jackfruit", 0, 0.0), "piece": ("thing:dish", 0.55, 0.4, {"hidden": True}), "wrap": "thing:wrap", "veena": "thing:veena"})
+    **{i: (None if i in LOOK else "runner", x, z, (0, z), {"clip": "Bench"}) for i, (x, z) in SIDE.items()}, "jambavan": (None, 0.1, -3.55, (0, 0)), "fruit": ("thing:jackfruit", 0, 0.0), "piece": ("thing:dish", 0.55, 0.4, {"hidden": True}), "wrap": "thing:wrap", "veena": "thing:veena"})
 for i, w in {"woman": "woman", "dadhimukha": "dadhimukha", "nila": "nila", "nala": "nala"}.items():
     s.d["cast"][i]["who"] = w
 s.d["cast"]["fruit"].update({"hidden": False, "at": [0, 0.98, 0.0]})
 s.d["cast"]["piece"]["at"] = [0.62, 0.74, 0.4]
 face = lambda who, side=1, dist=1.7: on(who, 24 * side, dist, high=0.12)
-s.shot(6.6, raw([-3.4, 3.1, -5.4], [0.2, 0.9, 0.2], to=[-3.0, 2.8, -4.9]), None, {"jambavan": {"clip": "Bench_Taste"}, "nala": {"clip": "Bench_Pass"}, "chapala": {"clip": "Bench_Taste"}}, fov=42)
+s.shot(6.6, raw([-3.4, 3.1, -5.4], [0.2, 0.9, 0.2], to=[-3.0, 2.8, -4.9]), None, {"nala": {"clip": "Bench_Pass"}, "chapala": {"clip": "Bench_Taste"}}, fov=42)
 s.shot(3.8, face("dadhimukha"), ("dadhimukha", "Where did you get that?"), {"dadhimukha": {"clip": "Bench_Talk", "eyes": "fruit"}})
 s.shot(3.8, face("angada", -1), ("angada", "From somebody's mother."), {"angada": {"clip": "Bench_Talk", "eyes": "fruit"}, "dadhimukha": {"clip": "Bench"}})
 s.shot(6.0, raw([-0.9, 1.75, 2.9], [0.45, 0.85, 0.3], to=[-0.8, 1.7, 2.6]), None, {"angada": {"clip": "Bench_Pass"}, "fruit": {"show": False}, "laghu_lame": {"clip": "Bench"}, "hanuman": {"clip": "Bench"}}, [(2.6, "piece", {"show": True})], fov=40)
-s.shot(4.6, face("jambavan", -1), ("jambavan", "Who made this rice?"), {"jambavan": {"clip": "Bench_Taste"}, "angada": {"clip": "Bench"}})
-s.shot(3.8, face("sugriva"), None, {"sugriva": {"clip": "Bench", "eyes": [0.5, 0.74, -0.4]}, "jambavan": {"clip": "Bench"}})
+s.shot(4.6, face("jambavan", -1), ("jambavan", "Who made this rice?"), {"jambavan": {"clip": "Talk_1"}, "angada": {"clip": "Bench"}})
+s.shot(3.8, face("sugriva"), None, {"sugriva": {"clip": "Bench", "eyes": [0.5, 0.74, -0.4]}, "jambavan": {"clip": "Idle"}})
 s.shot(3.0, face("angada"), ("angada", "I like it."), {"angada": {"clip": "Bench_Taste"}})
 s.shot(4.0, face("laghu_lame", -1), ("laghu_lame", "You said you weren't going to lie any more."), {"laghu_lame": {"clip": "Bench_Talk", "eyes": "angada"}, "angada": {"clip": "Bench"}})
 s.shot(5.4, raw([-2.5, 1.9, -3.2], [0.8, 1.15, 0.0], to=[-2.3, 1.85, -2.9]), None, {"sugriva": {"clip": "Bench_Talk", "rate": 1.3, "eyes": "angada"}, "laghu_lame": {"clip": "Bench"}, "nala": {"clip": "Clap"} if False else {"clip": "Bench_Talk"}}, fov=38)
