@@ -3,6 +3,7 @@ extends SliceExtra
 ##   pillar (tall, thick), kerb (to), panel (size, carve), bowl (big, lights), wheel (r), lotus_floor (r),
 ##   figure (who, clip, big: a person of bronze or stone), hands (a wall full of handprints), arch (r), steps (n, wide), paving (way, wide), deep_water (size: at the bottom of a shaft)
 ##   spires (many, r: stones that grew from the floor), pool (r: black water), tree (big: a tree of gold)
+##   rock (size [x, y, z], seed, solid: raw rock left standing or hanging over; its middle is at `up`)
 ## "gold": 0 to 1 for all of them. "worms": how many glow worms hang on the walls of the halls.
 
 var made: Array = [] ## the nodes, one for each item
@@ -308,6 +309,14 @@ void fragment() {
 
 
 ## A person of stone or bronze: a body of the game, held in one moment of a movement.
+## A tree of gold and coloured stone, about 5 m high; big: its size.
+func _tree(n: Node3D, q: Dictionary, _m: ShaderMaterial) -> void:
+	var big := float(q.get("big", 1.0))
+	var c := SliceOrnate.cut("golden_tree", {"high": 5.0 * big, "seed": int(q.get("seed", 1 + absi(int(n.position.x * 7.0)) % 5))})
+	Carved._put(n, c.mesh(), SliceOrnate.stone("gold", lv))
+	_solid(n, Vector2(0.3, 0.3) * big, 3.0 * big)
+
+
 func _figure(n: Node3D, q: Dictionary, _m: ShaderMaterial) -> void:
 	var f := SliceVanara.new()
 	var man: Dictionary = SliceStory.read("people").get(q.get("who", "hermit"), {})
@@ -423,6 +432,46 @@ func _spires(n: Node3D, q: Dictionary, _m: ShaderMaterial) -> void:
 		if tall > 0.9:
 			var g := c.global_position
 			lv.world.add_box(Vector2(g.x, g.z), Vector2.ONE * w * 0.75, 0.0, g.y - 1.0, g.y + tall * 0.8)
+
+
+## Raw rock that the masons left: a rough lump with flat faces, its middle at the item's height.
+func _rock(n: Node3D, q: Dictionary, _m: ShaderMaterial) -> void:
+	var s: Array = q.get("size", [4.0, 3.0, 4.0])
+	var noise := FastNoiseLite.new()
+	noise.seed = int(q.get("seed", absi(hash(q.at)) % 1000))
+	noise.frequency = 0.8
+	var rows := 9
+	var cols := 14
+	var pts := []
+	for j in rows + 1:
+		var row := []
+		var a := PI * j / rows
+		for i in cols:
+			var dir := Vector3(sin(a) * cos(TAU * i / cols), cos(a), sin(a) * sin(TAU * i / cols))
+			var k := 1.0 + noise.get_noise_3dv(dir * 1.7) * 0.42 + noise.get_noise_3dv(dir * 4.5) * 0.14
+			row.append(Vector3(dir.x * float(s[0]), dir.y * float(s[1]), dir.z * float(s[2])) * 0.5 * k)
+		pts.append(row)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	for j in rows:
+		for i in cols:
+			var i2 := (i + 1) % cols
+			for v: Vector3 in [pts[j][i], pts[j][i2], pts[j + 1][i2], pts[j][i], pts[j + 1][i2], pts[j + 1][i]]:
+				st.add_vertex(v)
+	st.generate_normals()
+	var raw := StandardMaterial3D.new()
+	raw.albedo_texture = load("res://slice/assets/env/" + SliceBuildings.ROCK)
+	raw.albedo_color = SliceRealm.col(q.get("tint", [0.58, 0.52, 0.46]))
+	raw.normal_enabled = true
+	raw.normal_texture = load("res://slice/assets/env/" + SliceBuildings.ROCK_BUMPS)
+	raw.uv1_triplanar = true
+	raw.uv1_scale = Vector3.ONE * 0.25
+	raw.roughness = 0.92
+	raw.cull_mode = BaseMaterial3D.CULL_DISABLED
+	Carved._put(n, st.commit(), raw)
+	if q.get("solid", true):
+		_solid(n, Vector2(float(s[0]), float(s[2])) * 0.38, float(s[1]) * 0.4)
 
 
 ## Black still water: it mirrors the small sun.

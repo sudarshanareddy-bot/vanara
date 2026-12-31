@@ -11,6 +11,15 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - The tree's cracks glow less (1.4 at most, falling from the strike on).
 - Checked: walk of the three levels, plan and floating of the court, passage of the first level. Not seen in the cloud: the garden scene and the tree (pictures there take too long); looked at in the exported game on the PC.
 
+||||||| f1e136a9
+
+## The Palace of Maya, first part, 31 December (branch `claude/project-thread-wzhwot`, not joined)
+New from scratch as a cave temple (Reddy, 30 Dec 23:56: cave temples like Ajanta and Ellora): `rw_c2_27_maya`, recipe `tools/levels/rework/rw_c2_27_maya.py`. The House of the Sun (`ek2l4k` eec327f) joined into the base first.
+- The front: he walks straight at it under a low camera; five great pillars, a door between two keepers of stone who wake in the small sun.
+- The hall of the sower: a shaft right across, the carved wall on the +x side (Reddy's rule on walls). The ray on the sower opens her lotuses over the shaft; the ray sent on to the porter opens the gate; both at once is not possible, so the far mirror is turned first.
+- New piece `slice/extras/waking_carvings.gd`. Robot `_c2_27_maya` plays it start to end; floating passes.
+- My choices: the carvings (keepers, sower, porter), all sizes and the camera of the approach. Not checked: a person playing, controller, save in the middle, speed on the PC. Left: everything after the first hall.
+
 ## 0.56.0 "First Feel 5", 31 December: the joined build of the night
 Joined on `claude/project-thread-ew6u0v` from `14sdb9` b2013dc (Four Months of Rain, The Drowned Fort, The March of the Bears, The River of Sails on First Feel 4), each with its own entry below:
 - side goals and the notice of a grown power (`moys0f` a0a6137), Fire in the Sacred Grove (`w5pw4e` aa371fe), The First Lamp of Harvest (`gmw538` fc938e1, polish `y38g5l` 23086ba), The Gates of Lanka (`xr25ob` f790d15), characters (`pdzeqd` fa47b74, a7c7704), speed (`nepzxh` 0318c36b, fcbe4226), one way in and out of every level (`c7dv16` 084dded), The Smoke Captain (`dpo40v` 244c587), A Stranger in the Palace (`op1gql` 03c1a81), The Forbidden Hill's gorge, well and side goals (`lqazf9` 1495b6b, `b9oazr` 83f719e), golden signs (`o083rg` 1062809d), looks prepared while a level loads (`t76k8x` 234db5a).
@@ -194,12 +203,24 @@ Reddy: "make the controls remappable ... i want to be able to test out controls"
 - Right stick: speed when aiming a god's power, and up and down turned over.
 - With a controller in hand a row changes the controller's button at once, not the key.
 - Checks: `tools/check.sh ui pad aim:playground` (every button on every move in every layout).
+## Not in a build yet, 30 December: The House of the Sun, new from scratch
+- Level `rw_c2_26_sun` (recipe `tools/levels/rework/rw_c2_26_sun.py`): a ring from the black spring up to the sun and back to where it began. One idea, light wants to go on: bronze servants hold the small sun and make a long ray, mirrors on wheels send it on, sun wheels open doors, false walls come apart, black water clears. Laghu waits below at the last mirror and turns it when he is called.
+- New extras: `long_ray` (how to use it: MAKING-LEVELS.md), `shades` (rakshasas without a body until light falls on them; it lasts 7 s after the light is gone), `great_hall`, `bench`, `ray_given`; `dark_ones` can walk a round and stand on plates; ornaments know a golden `tree`. New sky `sun_house`.
+- Two staged talks: `black_water`, `clear_water`.
+- Tried by robots: whole way, careless player, the last fight (`part=golden level=rw_c2_26_sun from=shadows upto=shadows fight=2`: parries and stays near the ray, wins 2 of 3; `fight=1` only hits, loses).
 
 ## Not in a build yet, 30 December: The Lightless Cave, new from scratch
 Reddy: "build it all"; no way round, nothing floats, the power is the puzzle.
 - One light, five people: carry the small sun, leave it, call it back. Stone lotuses open in it, creatures turn to stone in it and serve as stairs and weights, the others walk only where it shines. Level `rw_c2_25_cave`, recipe `tools/levels/rework/rw_c2_25_cave.py`, parts in `slice/extras/` (halls, small_sun, stone_lotus, dark_ones, party, temple_door, last_water, flag, ornaments, carved).
 - My choices: a fall costs 4 life and puts him back at the edge; the rock cannot be climbed here; seven ghouls in the long hall.
 - Checks: `tools/check.sh plan:rw_c2_25_cave shut:rw_c2_25_cave floating:rw_c2_25_cave`; a robot plays it: `tools/golden/par.sh rw_c2_25_cave "" "do=careless stage=0 seed=1"` (stages 0 to 4). Pictures: `tools/golden/tour.sh rw_c2_25_cave "u,v;u,v"`.
+## Not in a build yet, 30 December: a richer world
+Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".
+- WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
+- TOP OF THE FALLS (Reddy: "looks weird"): the water comes out of a pool in a worn bed of rock, is parted by boulders and bends over a round edge.
+- ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
+- ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
+- My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
 
 
 ## Not in a build yet, 30 December: Ravana's Court (branch `claude/project-thread-ncqqy8`)
@@ -226,6 +247,7 @@ Reddy, 30 Dec: "pay attention to effects animations (not just for angada) throug
 - WORLD: leaves, chips, stones, ash, embers can be seen from the play camera; a blow shows which way it went; who falls into water throws up a crown.
 - Not checked: speed on Reddy's card (no graphics card in the cloud).
 
+## Not in a build yet, 30 December: enemies and bosses with questions of their own
 ## Not in a build yet, 30 December: old mistakes mended (branch `claude/project-thread-308zk7`)
 Reddy, 30 Dec: clipping and floating are to be looked after everywhere in the game; in "protect" tasks the others must not stand and watch; the funeral and Hanuman's kneeling must be dignified.
 - FEET (`drawn.gd`, `anim/soles.gd`): everybody's soles stand on what is really drawn: stairs, roofs, boulders, slopes; the hips sink with the lower foot. Only the picture changes, never where he stands for the game.

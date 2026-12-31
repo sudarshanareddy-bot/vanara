@@ -1,0 +1,397 @@
+{
+"about": "Chapter 6, 'The woman who asks for nothing': Svayamprabha's long table, lying along z from -2.5 to 2.5, 1.3 wide.",
+"at": [
+0,
+0
+],
+"turn": 0,
+"cast": {
+"svayamprabha": {
+"look": "lady",
+"at": [
+0.0,
+-3.5
+],
+"face": [
+0.0,
+0.0
+]
+},
+"hanuman": {
+"look": "hanuman",
+"at": [
+1.6,
+-1.4
+],
+"face": [
+0.0,
+-1.4
+]
+},
+"mainda": {
+"look": "runner",
+"at": [
+1.6,
+0.6
+],
+"face": [
+0.0,
+0.6
+]
+},
+"laghu_lame": {
+"look": "chapala",
+"at": [
+-1.6,
+-0.9
+],
+"face": [
+0.0,
+-0.9
+]
+},
+"angada": {
+"look": "runner",
+"at": [
+-1.6,
+1.9
+],
+"face": [
+0.0,
+1.9
+]
+}
+},
+"shots": [
+{
+"secs": 5.0,
+"from": [
+0.541,
+1.62,
+-0.957
+],
+"to": [
+0.503,
+1.62,
+-1.135
+],
+"at": [
+0.0,
+1.54,
+-3.5
+],
+"fov": 40,
+"speaker": "svayamprabha",
+"says": [
+"Svayamprabha",
+"Sit down and eat. You can tell me who you are afterwards."
+],
+"do": {
+"svayamprabha": {
+"clip": "Give"
+}
+}
+},
+{
+"secs": 5.0,
+"from": [
+3.6,
+1.9,
+3.6
+],
+"to": [
+3.3,
+1.8,
+3.3
+],
+"at": [
+0.0,
+0.9,
+-0.6
+],
+"fov": 46,
+"do": {
+"svayamprabha": {
+"clip": "Idle"
+},
+"mainda": {
+"clip": "Loll_Sleep"
+},
+"hanuman": {
+"clip": "Sit_Eat"
+},
+"angada": {
+"clip": "Sit_Eat"
+},
+"laghu_lame": {
+"clip": "Sit_Eat"
+}
+}
+},
+{
+"secs": 3.2,
+"from": [
+-0.569,
+1.62,
+-1.375
+],
+"to": [
+-0.53,
+1.62,
+-1.524
+],
+"at": [
+0.0,
+1.54,
+-3.5
+],
+"fov": 34,
+"speaker": "svayamprabha",
+"says": [
+"Svayamprabha",
+"Now. Who are you?"
+],
+"do": {
+"svayamprabha": {
+"clip": "Talk_Ask"
+},
+"hanuman": {
+"clip": "Sit"
+},
+"angada": {
+"clip": "Sit"
+},
+"laghu_lame": {
+"clip": "Sit"
+}
+}
+},
+{
+"secs": 6.6,
+"from": [
+-0.348,
+1.054,
+-2.423
+],
+"to": [
+-0.212,
+1.054,
+-2.351
+],
+"at": [
+1.6,
+0.974,
+-1.4
+],
+"fov": 34,
+"speaker": "hanuman",
+"says": [
+"Hanuman",
+"We are looking for Sita, the wife of Rama. Ravana took her from their house in the forest."
+],
+"do": {
+"hanuman": {
+"face": "svayamprabha"
+}
+}
+},
+{
+"secs": 5.4,
+"from": [
+0.886,
+1.054,
+-3.691
+],
+"to": [
+0.936,
+1.054,
+-3.531
+],
+"at": [
+1.6,
+0.974,
+-1.4
+],
+"fov": 34,
+"speaker": "hanuman",
+"says": [
+"Hanuman",
+"We were dying of thirst, Mother. You have saved our lives."
+]
+},
+{
+"secs": 5.2,
+"from": [
+-2.718,
+1.35,
+2.716
+],
+"to": [
+-2.696,
+1.35,
+2.642
+],
+"at": [
+1.096,
+1.52,
+-2.895
+],
+"fov": 40,
+"speaker": "svayamprabha",
+"says": [
+"Svayamprabha",
+"And you, at the end of the table? You haven't said anything."
+],
+"do": {
+"svayamprabha": {
+"face": "angada",
+"clip": "Talk_1"
+}
+}
+},
+{
+"secs": 6.4,
+"from": [
+0.254,
+1.054,
+2.649
+],
+"to": [
+0.125,
+1.054,
+2.597
+],
+"at": [
+-1.6,
+0.974,
+1.9
+],
+"fov": 34,
+"speaker": "angada",
+"says": [
+"Angada",
+"My name's Angada. My father was king of the vanaras. He's dead."
+],
+"do": {
+"svayamprabha": {
+"clip": "Idle"
+}
+}
+},
+{
+"secs": 4.4,
+"from": [
+0.052,
+1.62,
+-1.501
+],
+"to": [
+0.049,
+1.62,
+-1.641
+],
+"at": [
+0.0,
+1.54,
+-3.5
+],
+"fov": 34,
+"speaker": "svayamprabha",
+"says": [
+"Svayamprabha",
+"And the rest?"
+]
+},
+{
+"secs": 3.0,
+"from": [
+0.227,
+1.054,
+1.087
+],
+"to": [
+0.099,
+1.054,
+1.143
+],
+"at": [
+-1.6,
+0.974,
+1.9
+],
+"fov": 34,
+"speaker": "angada",
+"says": [
+"Angada",
+"That's all."
+],
+"do": {
+"angada": {
+"eyes": [
+0,
+0.8,
+1.9
+]
+}
+}
+},
+{
+"secs": 4.0,
+"from": [
+1.9,
+1.5,
+0.4
+],
+"to": [
+1.9,
+1.5,
+0.4
+],
+"at": [
+-1.6,
+0.8,
+0.5
+],
+"fov": 40,
+"do": {
+"svayamprabha": {
+"eyes": "laghu_lame"
+}
+}
+},
+{
+"secs": 6.4,
+"from": [
+-1.098,
+1.62,
+-1.479
+],
+"to": [
+-1.021,
+1.62,
+-1.62
+],
+"at": [
+0.0,
+1.54,
+-3.5
+],
+"fov": 34,
+"speaker": "svayamprabha",
+"says": [
+"Svayamprabha",
+"Then stay until you've remembered it. There's no hurry in this place."
+],
+"do": {
+"svayamprabha": {
+"clip": "Talk_2",
+"eyes": "angada"
+}
+}
+}
+],
+"uv": [
+19,
+55.5
+]
+}

@@ -1,0 +1,202 @@
+{
+"about": "Chapter 6, 'The golden guardian': the forecourt of the temple; the golden statue at [0, 0], the tunnel at -x.",
+"at": [
+0,
+0
+],
+"turn": 0,
+"cast": {
+"guardian": {
+"look": "runner",
+"at": [
+0.0,
+0.0
+],
+"face": [
+-9.0,
+0.0
+],
+"who": "r_guardian",
+"size": 1.5
+},
+"angada": {
+"look": "runner",
+"at": [
+-5.0,
+0.4
+],
+"face": [
+0.0,
+0.0
+],
+"holds": "mace"
+},
+"svayamprabha": {
+"look": "lady",
+"at": [
+-6.2,
+-1.6
+],
+"face": [
+0.0,
+0.0
+]
+}
+},
+"shots": [
+{
+"secs": 4.4,
+"from": [
+-8.6,
+1.9,
+2.6
+],
+"to": [
+-8.2,
+1.9,
+2.4
+],
+"at": [
+0.0,
+2.4,
+0.0
+],
+"fov": 44,
+"do": {
+"guardian": {
+"eyes": "angada"
+}
+}
+},
+{
+"secs": 9.6,
+"from": [
+-4.491,
+1.62,
+-0.214
+],
+"to": [
+-4.611,
+1.62,
+-0.311
+],
+"at": [
+-6.2,
+1.54,
+-1.6
+],
+"fov": 34,
+"speaker": "svayamprabha",
+"says": [
+"Svayamprabha",
+"I was afraid of this. Nobody who comes in here is supposed to leave. That was Maya's law, and he left somebody to keep it."
+],
+"do": {
+"svayamprabha": {
+"face": "angada",
+"clip": "Talk_1"
+}
+}
+},
+{
+"secs": 3.0,
+"from": [
+-5.312,
+1.97,
+-1.576
+],
+"to": [
+-5.29,
+1.97,
+-1.437
+],
+"at": [
+-5.0,
+1.89,
+0.4
+],
+"fov": 34,
+"speaker": "angada",
+"says": [
+"Angada",
+"How does it fight?"
+],
+"do": {
+"angada": {
+"face": "svayamprabha",
+"clip": "Talk_Ask"
+},
+"svayamprabha": {
+"clip": "Idle"
+}
+}
+},
+{
+"secs": 6.6,
+"from": [
+-5.658,
+1.62,
+0.429
+],
+"to": [
+-5.696,
+1.62,
+0.287
+],
+"at": [
+-6.2,
+1.54,
+-1.6
+],
+"fov": 34,
+"speaker": "svayamprabha",
+"says": [
+"Svayamprabha",
+"Exactly as you do. It has been watching you since you came."
+],
+"do": {
+"svayamprabha": {
+"clip": "Talk_2"
+},
+"angada": {
+"face": "guardian",
+"clip": "Idle"
+}
+}
+},
+{
+"secs": 4.0,
+"from": [
+-7.4,
+1.4,
+-2.2
+],
+"to": [
+-7.4,
+1.4,
+-2.2
+],
+"at": [
+-1.0,
+2.2,
+0.1
+],
+"fov": 46,
+"do": {
+"angada": {
+"clip": "Idle"
+},
+"guardian": {
+"clip": "Idle"
+},
+"svayamprabha": {
+"show": false
+}
+}
+}
+],
+"uv": [
+74,
+56
+]
+}

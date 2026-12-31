@@ -2,6 +2,7 @@ extends SliceExtra
 ## Surya's first step: a small sun he carries, or leaves behind, never both. One press leaves it hanging where he
 ## stands, the next calls it back to him in a straight line. Its light reaches R metres: stone lotuses open in it
 ## ("rows"), what lives in the dark stands still in it (dark_ones.gd), and his people walk only where it shines (party.gd).
+## (rows with "strong": true only stir in it; they want the long ray, long_ray.gd)
 ##   rows: {"from": [x, z], "to": [x, z], "high": height of the edge, "deep": metres of stem, "gap": from middle to middle}
 
 const R := 7.0
@@ -63,6 +64,7 @@ func begin() -> void:
 			add_child(l)
 			l.top_level = true
 			l.setup(lv, Vector3(p.x, r.high, p.y), float(r.get("deep", 12.0)) + 1.0, i * 0.5)
+			l.strong = r.get("strong", false)
 			lotuses.append(l)
 			line.append(l)
 		rows.append(line)
@@ -160,8 +162,11 @@ func tick(dt: float) -> void:
 		var breath := 1.0 + 0.03 * sin(lv.elapsed * 3.1) + 0.02 * sin(lv.elapsed * 7.7)
 		_s.light.light_energy = (3.6 + 3.0 * _pop) * breath
 		_orb.scale = Vector3.ONE * ((0.85 if how == "hand" else 1.1) + 0.6 * _pop)
+	var ray := other("long_ray")
 	for l in lotuses:
-		l.tick(dt, lit(l.position))
+		var by_ray: bool = ray != null and ray.lit(l.position)
+		var by_me := lit(l.position)
+		l.tick(dt, by_ray or by_me and not l.strong, by_me)
 
 
 func again() -> void:

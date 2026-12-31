@@ -1,0 +1,252 @@
+{
+"about": "Chapter 6, 'The golden apple': the fore-garden before the golden wall (the wall at z +4, looking at them).",
+"at": [
+0,
+0
+],
+"turn": 0,
+"cast": {
+"nila": {
+"look": "runner",
+"at": [
+-2.6,
+2.6
+],
+"face": [
+-2.6,
+9.0
+]
+},
+"chapala": {
+"look": "chapala",
+"at": [
+-1.2,
+1.5
+],
+"face": [
+-2.6,
+2.6
+]
+},
+"jambavan": {
+"look": "jambavan",
+"at": [
+3.2,
+0.6
+],
+"face": [
+5.5,
+0.5
+]
+},
+"dvivida": {
+"look": "runner",
+"at": [
+1.0,
+2.4
+],
+"face": [
+1.0,
+9.0
+]
+},
+"mainda": {
+"look": "runner",
+"at": [
+2.4,
+-1.6
+],
+"face": [
+1.0,
+2.4
+]
+},
+"angada": {
+"look": "runner",
+"at": [
+0.0,
+-1.8
+],
+"face": [
+0.0,
+9.0
+]
+}
+},
+"shots": [
+{
+"secs": 5.0,
+"from": [
+-0.6,
+2.4,
+-6.2
+],
+"to": [
+-0.4,
+2.3,
+-5.6
+],
+"at": [
+0.4,
+1.4,
+2.0
+],
+"fov": 48,
+"do": {
+"dvivida": {
+"go": [
+1.0,
+0.0,
+3.3
+],
+"over": 2.2,
+"steps": true,
+"soft": [
+0.35,
+0.45
+],
+"clip": "Walk",
+"then": "Idle",
+"face": [
+1.0,
+7.8
+]
+},
+"mainda": {
+"clip": "Talk_3"
+}
+}
+},
+{
+"secs": 3.8,
+"from": [
+0.073,
+1.67,
+1.339
+],
+"to": [
+0.012,
+1.67,
+1.387
+],
+"at": [
+-2.723,
+1.77,
+2.298
+],
+"fov": 34,
+"speaker": "nila",
+"says": [
+"Nila",
+"There's a man over there who won't get out of my way."
+],
+"do": {
+"nila": {
+"clip": "Talk_1"
+}
+}
+},
+{
+"secs": 2.8,
+"from": [
+-3.057,
+1.91,
+3.799
+],
+"to": [
+-2.997,
+1.91,
+3.751
+],
+"at": [
+-1.464,
+1.53,
+1.31
+],
+"fov": 34,
+"speaker": "chapala",
+"says": [
+"Chapala",
+"That's a mirror, Nila."
+],
+"do": {
+"chapala": {
+"clip": "Talk_2"
+},
+"nila": {
+"face": "chapala",
+"clip": "Idle"
+}
+}
+},
+{
+"secs": 2.8,
+"from": [
+-1.598,
+1.87,
+0.986
+],
+"to": [
+-1.668,
+1.87,
+1.099
+],
+"at": [
+-2.6,
+1.79,
+2.6
+],
+"fov": 34,
+"speaker": "nila",
+"says": [
+"Nila",
+"I know that now."
+],
+"do": {
+"nila": {
+"clip": "Bow_Head"
+},
+"chapala": {
+"clip": "Idle"
+}
+}
+},
+{
+"secs": 4.4,
+"from": [
+2.163,
+2.07,
+-1.34
+],
+"to": [
+2.235,
+2.07,
+-1.204
+],
+"at": [
+3.2,
+1.99,
+0.6
+],
+"fov": 34,
+"speaker": "jambavan",
+"says": [
+"Jambavan",
+"Nobody touch the fruit."
+],
+"do": {
+"jambavan": {
+"face": "angada",
+"clip": "Talk_2"
+},
+"angada": {
+"face": "jambavan"
+}
+}
+}
+],
+"uv": [
+24,
+44
+]
+}

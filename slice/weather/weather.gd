@@ -86,7 +86,7 @@ static func sky(time_: String, weather_: String) -> Dictionary:
 		"night": t.night, "stars": t.get("stars", t.night), "dark": t.sight, "sight": w.sight, "hear": w.hear,
 		"east": _col(t.get("east", [0.0, 0.0, 0.0])) * (1.0 - 0.5 * w.soft), # where the sun comes up, before it is there
 		"rain": w.rain, "wet": w.wet, "wind": w.wind, "low_mist": w.low_mist, "storm": w.storm,
-		"petals": t.petals * w.petals, "pollen": t.pollen * w.petals, "fireflies": t.fireflies * w.fireflies, "halo": t.halo,
+		"petals": t.petals * w.petals, "pollen": t.pollen * w.petals, "fireflies": t.fireflies * w.fireflies, "halo": t.halo, "roof": t.get("roof", 0.0),
 	}
 
 
@@ -118,6 +118,7 @@ func setup(level: SliceLevel) -> void:
 	add_child(_edge)
 	_dome = SliceDome.new()
 	add_child(_dome)
+	_dome.stand_in(lv.world.country)
 	_air = SliceRain.new()
 	add_child(_air)
 	_air.build(lv)

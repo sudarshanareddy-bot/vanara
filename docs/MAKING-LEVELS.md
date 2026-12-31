@@ -389,6 +389,22 @@ wide torn cloud lit from below, and all smoke leans with one wind (`"wind": [x, 
 depth give the far fires a much higher ridge (`high` 125 to 165, `wide` 700) than the near ones (30 to 55), so that they stand behind and
 above them, and make the nearest fire the biggest. Trap: an unlit colour of 0.1 already shows pale grey at night, so the ridge's colours
 are a tenth of that; and the fires' one light must not light the air (`light_volumetric_fog_energy` 0).
+### Carvings that wake in the light (`waking_carvings`, The Palace of Maya)
+- `slice/extras/waking_carvings.gd`: people of stone asleep in niches. Light on one wakes it: it lifts its head, turns to gold, raises its flag (`opens`) and opens its own stone lotuses (`rows`). Without `"stays": true` it sleeps again when the light leaves, and its lotuses shut. `"by": "sun"`: the small sun within 6.5 m is enough; else the long ray must END on it (a ray that passes by does nothing).
+- A niche is solid and stops the ray. Stand it 0.4 m inside the edge of the room, on the +x wall, `yaw` 270 (Reddy's rule on walls). Recipe that uses it: `tools/levels/rework/rw_c2_27_maya.py` (written in the level's own x, z); robot `_c2_27_maya` in `slice/tests/golden_tests.gd`: `tools/golden/par.sh rw_c2_27_maya ""`.
+- `slice/extras/rock_temple.gd` (`"do": "rock_temple"`, `at`, `area`, `sky`): the temple cut from one rock in the open court. Its front looks to -x. While he stands inside `area` [x, z, half x, half z] the weather HOLDS the sky `sky` (daylight); outside, the level's own sky comes back. Ornament `rock` (size, seed, tint, `solid` false when it hangs overhead or lies past the floor): raw rock the masons left. Keep carved niches out of the last 20 m of a tunnel that ends in a low-camera view: the camera stands there.
+- A step that is the LAST of a level ends the level the moment its flag goes up: keep a walking step after the last puzzle.
+- `slice/extras/shadow_truth.gd` (`"do": "shadow_truth"`, `things`, `lamps`): only shadows tell the truth. Golden screens and trees that look alike; `"real": false` ones throw no shadow, have no body, let the long ray through, and melt when he or the ray touches them (`opens` raises a flag). Under the earth put a `lamp` BEHIND a row of screens: the shadows then fall towards him. Show one alone first (the screen across the way into the garden).
+- A court under the open sky in a cave level: `"open_sky": [[x, z, half x, half z]]` in the level cuts the cave's roof and its hanging stones away there (`slice/vault.gd`).
+- `bench` with `"opens": flag`: the flag goes up when he gets up again (the rest before "No hurry").
+- Scenes of this level: `tools/stage/ch6_maya.py` (run it, then the recipe). The closing scene is the level's `epilogue`; it plays by itself when the guardian falls, because the boss is the last thing to do.
+
+### The long ray, mirrors on wheels, false walls (`long_ray`, chapter 6)
+- `slice/extras/long_ray.gd`, with `small_sun` in the same level. Its head lists every key: bronze `hands` he lays the sun into, `mirrors` (on a foot, or with `rail` and `stops`: he pushes them by walking against them, E turns them), sun `wheels` (`stay` seconds, `opens` a flag), false `walls`, black `pools`. The light's way is worked out from what stands there: land and solid boxes stop it, so check each ray with `do=still` (prints its corners as u, v, height).
+- A light that comes along u or v turns by a quarter on a mirror whose normal is 0, 90, 180 or 270. Slanting ones: `{"from": [x, z, y], "to": [x, z, y]}`. The ray runs 1.85 m above the floor.
+- Rows of lotuses with `"strong": true` open in the ray only; else he simply carries the small sun across.
+- `dark_ones` has `walkers` (a round, a plate his stone body holds down, mirrors he turns away); `shades`: rakshasas who can be struck only where light falls; `bench`; `great_hall`: Laghu at his mirror, called from above.
+- Try: `tools/golden/par.sh rw_c2_26_sun "from=s_court upto=s_aisle"`; pictures `tools/golden/pic.sh rw_c2_26_sun still "at=u,v;u,v" h=<hand number> m=<mirror>:<turn>:<place> flags=...` (4 GB each: two at a time at most).
 
 ### Sita's ashoka grove (one place, used in chapters 3, 7, 8, 9 and 10)
 - In a scene: `"set": "ashoka_grove:<hour>"`, hour day, evening, night, first_light or morning. It is a room of its own with its own sky, so it can be shown from the middle of any level. Places are metres from the foot of the great simshapa tree.
@@ -458,7 +474,7 @@ usual values: `FIRST` in `slice/pieces.gd`.
 - In code: `lv.pieces.of(id)`, `.is_on(id)`, `.asked(id)`; `lv.views.right()` and `.ahead()` say what the keys mean. Check: `tools/check.sh pieces`.
 
 ### Ornate buildings (`slice/ornate*.gd`)
-Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the front looks to -z at turn 0. Options for all: `stone` (sandstone, pale, granite, red, lanka = white marble and gold, marble, dark, cave, bronze, wood), `up` (metres above the ground), `y` (exact height), `solid` false (looks only: you set the boxes).
+Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the front looks to -z at turn 0. Options for all: `stone` (sandstone, pale, granite, red, lanka = white marble and gold, marble, dark, cave, bronze, gold, wood), `up` (metres above the ground), `y` (exact height), `solid` false (looks only: you set the boxes).
 
 | kind | options (usual value) | what it is |
 |---|---|---|
@@ -472,6 +488,10 @@ Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the f
 | `ghat` | long 8, steps 10, rise 0.28, run 0.62 | river steps down towards -z from y = 0, no seam side by side |
 | `river_pavilion` | wide 3.6, high 3 | small domed roof on pillars |
 | `statue` | high 3, who guardian, guardian2, maiden, maiden2, vanara, king | figure under a parasol he can stand on |
+| `bronze_hands` | high 2.6 | bronze woman who holds out open hands, rays behind her; `.lamps[0]` = where the small sun lies |
+| `mirror_foot` + `mirror_tall` | wide 1.7, high 2.7 (the same for both) | tall bronze mirror; put the second as a node of its own and turn it. Its face: `SliceOrnateSun.mirror_face(options)` with `SliceOrnateSun.glass()`; `.lamps[0]` = where the ray strikes; it looks to -z |
+| `golden_tree` | high 5, seed 1..n, leaves 12 | tree of gold, 15,000 triangles: few seeds, many places |
+| `floor_slab` | wide 2, thick 0.35, stone marble | slab with a gilt lotus, top at 0; 2.02 m apart |
 | `pillar_tall`, `lotus_open`, `lotus_bud` | high 5 / wide 2 | |
 
 - In code: `SliceOrnate.cut(kind, options)` gives the carver: `.mesh()`, `.solids`, `.lamps` (places for small lamps), `.perches`, `.mouths` (where a spout spits). Material: `SliceOrnate.stone(stone, lv)`.
@@ -480,6 +500,7 @@ Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the f
 
 ### Falls, pools, bowls (`slice/water.gd`)
 - `SliceWater.fall(lip, way, high, wide)`: a node; `lip` on the very edge of the cliff, `run` 0 to 1 turns it on and off. It brings spray, a boil at its foot and wet rock.
+  ALWAYS give it the cliff's stone as fifth argument (`SliceBoulders.material(lv.ground_mask)`): then it brings its own mouth, a bed worn into the rock `back` (5) metres long with banks, rocks that part the water and a round worn edge; `open` true when a brook joins from behind, else it rises in a rock pool. `lip` = the edge at water height, about 0.3 m under the land around; the land may be flat there, the rock covers the join and can be walked on. Without the stone the top looks cut off.
 - `SliceWater.pool(wide)`: a level sheet the ground cuts; move it up and down. `SliceWater.bowl(wide, rock_material, seed)`: a rock bowl with `level` 0 to 1.
 - `SliceWater.stream(points, wide)` with `mat("stream.gdshader", "spring")` (set `long` and `full`): a brook along points; `over_land(lv, from, to)` finds them.
 - Living and dead rock: `rock_alive` on any granite material or the ground: 0 dead grey shale, 1 as usual, 2 wet and mossy; `rock_life` (x, z, radius) makes it live inside a circle only.
