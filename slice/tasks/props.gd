@@ -181,6 +181,9 @@ static func parts(kind: String) -> Array:
 			return [["box", [1.5, 0.3, 1.5], [0, 0.15, 0], STONE, []], ["box", [1.15, 0.3, 1.15], [0, 0.43, 0], STONE.lightened(0.05), []], ["box", [0.8, 0.5, 0.8], [0, 0.8, 0], STONE, []], ["rod", [0.46, 0.3, 0.16], [0, 1.12, 0], BRASS.darkened(0.25), []], ["ring", [0.43, 0.035], [0, 1.2, 0], BRASS, []], ["rod", [0.41, 0.41, 0.02], [0, 1.195, 0], Color(0.06, 0.05, 0.045), []]] # a bowl with old ash in it, not a mirror for every fire near it
 		"herb":
 			return [["ball", [0.2, 0.26], [0, 0.18, 0], Color(0.35, 0.75, 0.35), []], ["ball", [0.09], [0.1, 0.33, 0.05], Color(0.8, 1.0, 0.7), []], ["ball", [0.08], [-0.1, 0.3, 0.02], Color(0.75, 1.0, 0.8), []]]
+		"bronze_key": # the great key of a gate, as long as an arm: it fell and stands with its bit in the earth
+			return [["rod", [0.045, 0.045, 0.85], [0, 0.42, 0], BRASS, []], ["ring", [0.19, 0.045], [0, 1.02, 0], BRASS.lightened(0.1), [90, 0, 0]], ["ball", [0.075], [0, 0.82, 0], BRASS.lightened(0.15), []], ["ball", [0.06], [0, 1.02, 0], RED, []],
+				["box", [0.24, 0.07, 0.05], [0.12, 0.2, 0], BRASS, []], ["box", [0.18, 0.07, 0.05], [0.1, 0.07, 0], BRASS, []]]
 		"jewel":
 			return [["ring", [0.24, 0.05], [0, 0.3, 0], BRASS, [90, 0, 0]], ["ball", [0.09], [0, 0.08, 0.02], Color(0.8, 0.05, 0.12), []], ["ball", [0.06], [0.18, 0.15, 0.02], Color(0.1, 0.55, 0.3), []], ["ball", [0.06], [-0.18, 0.15, 0.02], Color(0.1, 0.3, 0.75), []]]
 		"chudamani": # the jewel of Sita's hair: a pearl born of the water in a lotus of gold

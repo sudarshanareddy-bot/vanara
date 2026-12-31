@@ -711,8 +711,8 @@
     17
    ],
    "entry": [
-    11.03,
-    5.37
+    0,
+    0
    ],
    "main": true,
    "after": "s_wheels",
@@ -760,6 +760,25 @@
       4.95
      ]
     }
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "brute",
+       -7,
+       4
+      ],
+      [
+       "stalker",
+       4,
+       -7
+      ]
+     ],
+     "Two more shadows rise from the floor!",
+     0.25
+    ]
    ]
   },
   {

@@ -2184,6 +2184,82 @@
    "after": "burn"
   },
   {
+   "type": "fight",
+   "id": "beach_watch",
+   "title": "The Watch on the Long Beach",
+   "goal": "Defeat the captain and his watch",
+   "area": [
+    7,
+    100,
+    9
+   ],
+   "entry": [
+    4,
+    88
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      8,
+      105
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      4,
+      103
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      10,
+      101
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      3,
+      109
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      8,
+      99
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     7,
+     100,
+     9
+    ]
+   ],
+   "after": "song"
+  },
+  {
    "type": "scene",
    "id": "seizer",
    "title": "The Shadow Seizer",
@@ -2497,7 +2573,7 @@
      }
     }
    ],
-   "after": "song"
+   "after": "beach_watch"
   },
   {
    "type": "solve",

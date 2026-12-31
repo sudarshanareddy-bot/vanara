@@ -3249,6 +3249,19 @@
     39,
     213
    ]
+  },
+  {
+   "id": "sala",
+   "name": "Below the woodcutters' camp",
+   "at": [
+    21,
+    41
+   ],
+   "wake": [
+    23,
+    39
+   ],
+   "by": "fights"
   }
  ],
  "tasks": [
