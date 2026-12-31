@@ -56,7 +56,7 @@ func _one(w: PackedStringArray) -> void:
 			await _wait(1.2)
 		"up": # on top of what stands there: a roof, a wall
 			var p := _xz(w[1])
-			h.mover.place(lv.world.floor_at(Vector3(p.x, 60.0, p.y), 0.0, false) + Vector3(0, 0.05, 0))
+			h.mover.place(Vector3(p.x, float(lv.world.floor_at(Vector3(p.x, 60.0, p.y), 0.0, false).y) + 0.05, p.y))
 			lv.snap_camera()
 			await _wait(1.0)
 		"boss": # the level's boss comes now, and nothing hurts Angada

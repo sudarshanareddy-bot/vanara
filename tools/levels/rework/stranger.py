@@ -34,12 +34,13 @@ def hall(x, z, bays, y=Y, **k):
 # ------------------------------------------------ the walls round it all
 for s in (-1, 1):
     for i in range(6):
-        wall(s * W, -20 + i * 15.6, 15.6, True)
+        wall(s * W, -20 + i * 15.6, 15.6, True, 7.4 if s > 0 else 4.4) # the river side is the camera's side: a low wall hides nobody (a double jump rises 3.9 m)
 wall(-20.9, -22, 26.2, high=9.0); wall(20.9, -22, 26.2, high=9.0) # they meet the tower behind its ledges: its front is outside
 d["buildings"].append(["tower_front", 0, -26.5, 0, 1, {"wide": 16, "door": 6.8, "floors": 2, "stone": "pale", "y": Y}])
 wall(-20.0, 58, 34.0, high=12.4); wall(20.0, 58, 34.0, high=12.4)
 for s in (-1, 1):
-    wall(s * 17.6, 189.5, 15.5, True, 8.6, "granite"); wall(s * 17.6, 205, 15.5, True, 8.6, "granite"); wall(s * 17.6, 220.5, 15.5, True, 8.6, "granite")
+    for z in (189.5, 205, 220.5):
+        wall(s * 17.6, z, 15.5, True, 8.6 if s > 0 else 4.4, "granite")
     wall(s * 9.0, 228, 18.0, False, 8.6, "granite")
 
 # ------------------------------------------------ the garden: kitchen, music pavilion, pottery
@@ -129,7 +130,7 @@ def staged(name, id, title, goal, area, at, turn=0, sky=None, **k):
     L.step("scene", id, title, 0, goal, area=area, entry=area[:2], cast=q["cast"], shots=q["shots"], at=at, turn=turn, **({"set": q["set"]} if "set" in q else {}), **k)
 
 
-staged("ch3_three_guests", "nose", "Three guests", "Go to Chapala", [0, -10, 9], [12.1, 2.0])
+staged("ch3_three_guests", "nose", "Three guests", "Go to Chapala", [0, -10, 9], [8.5, -2.0]) # clear of the kitchen's pillars: one stood in front of Chapala
 L.step("solve", "riddle", "Three guests", 1, "Follow the three guests unseen, from the trees", area=[0, 26, 30], entry=[0, 2])
 staged("ch3_potter_named", "unmask", "The potter", "Name the spy", [-11, 40, 12], [-11, 39.9])
 L.step("solve", "roofs", "Over the roofs", 4, "Follow him over the roofs", area=[0, 190, 14], entry=[4, 75])
