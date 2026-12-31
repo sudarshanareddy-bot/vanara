@@ -110,8 +110,6 @@ func _lamps_and_border() -> void:
 		veil.position = _mid + Vector3(s * (WIDE + 3.4) * 0.5, (ROOMS[r][2] + ROOMS[r][0]) * 0.5 * FLOOR - 0.25, -DEEP + 0.9)
 		_veils.append(mat)
 	m.put(self)
-	for r in OS.get_environment("WELL_LIT").split(",", false): # TEMP
-		lit[int(r)] = true
 	_show_light(true)
 
 

@@ -11,7 +11,7 @@
 		"bundle": {"look": "thing:golden_bundle"}, "cloth": {"look": "thing:golden_cloth", "hidden": true}
 	},
 	"shots": [
-		{"secs": 4.6, "from": [3.7, 2.6, 9.9], "to": [3.5, 2.55, 9.5], "at": [0.3, 1.1, 1.6], "fov": 40,
+		{"secs": 4.6, "from": [3.7, 2.6, 9.9], "to": [3.5, 2.55, 9.5], "at": [0.5, 0.5, 2.6], "fov": 40,
 			"do": {"bundle": {"in_hands": ["sugriva", "both", 0, 0.03, 0], "within": 0.01}, "sugriva": {"clip": "Hold"}, "rama": {"clip": "Idle"}}},
 		{"secs": 5.2, "from": [1.6, 1.6, 1.75], "to": [1.45, 1.6, 1.6], "at": [-0.75, 1.42, 0.0], "fov": 34, "speaker": "sugriva", "says": ["Sugriva", "Before you decide to help me, there's something you have to see."],
 			"do": {"sugriva": {"clip": "Hold", "eyes": "rama"}, "rama": {"eyes": "sugriva"}}},
