@@ -39,9 +39,9 @@ s.save()
 # ---------------------------------------------------------------- the shelter; the real one sits bound against the back wall
 s = Stage("ch9_tied", "The Stealer of Faces, the real Nila, tied up in a shelter: flat 5 m.", {"nila": (None, 0, 1.6, "angada", {"clip": "Sit"}), "angada": (None, 0, -1.6, "nila"), "bonds": ("prop:bonds", 0, 1.3)})
 s.shot(4.4, raw([1.7, 1.6, -3.0], [0, 0.8, 1.4], to=[1.5, 1.5, -2.5]), None, {"angada": {"at": (0, -2.4), "walk": (0, 0.5), "then": "Kneel"}, "nila": {"eyes": "angada"}}, fov=42, heads=["nila"])
-s.shot(5.0, raw([1.5, 0.95, 0.2], [0, 0.62, 1.55]), ("nila", "He's been walking about with my face? What did he say?"), {"bonds": {"show": False}, "nila": {"clip": "Sit_Talk"}}, fov=38, heads=["nila"])
+s.shot(5.0, raw([2.0, 0.95, 0.75], [0, 0.68, 1.35]), ("nila", "He's been walking about with my face? What did he say?"), {"bonds": {"show": False}, "nila": {"clip": "Sit_Talk"}}, fov=38, heads=["nila"])
 s.shot(3.0, raw([-1.3, 1.1, 1.7], [0, 1.0, 0.5]), ("angada", "That I fight magnificently."), {"nila": {"clip": "Sit"}}, fov=38, heads=["angada"])
-s.shot(5.0, raw([1.3, 0.95, 0.4], [0, 0.65, 1.55]), ("nila", "And it took you until now to notice?"), {"nila": {"clip": "Sit_Talk", "eyes": "angada"}}, fov=36, heads=["nila"])
+s.shot(5.0, raw([1.7, 0.95, 0.75], [0, 0.70, 1.4]), ("nila", "And it took you until now to notice?"), {"nila": {"clip": "Sit_Talk", "eyes": "angada"}}, fov=36, heads=["nila"])
 s.save()
 
 # ---------------------------------------------------------------- mud, a cord with knots; +z is down the trench
@@ -81,7 +81,7 @@ s.shot(4.0, on("vajra", 20, 2.6), ("vajra", "Pity. You liked what I said. I saw 
 s.shot(2.8, on("angada", -20, 2.0), ("angada", "Yes. I did."), {"angada": {"eyes": "vajra"}})
 s.shot(3.8, on("vajra", 12, 2.3), ("vajra", "I can be anybody for you, you know."))
 s.shot(5.8, on("angada", 18, 2.0), ("angada", "You were somebody's wife once. You put something into the food of a holy man."))
-s.shot(3.4, on("vajra", 6, 2.3, up=0.12), None, {"vajra": {"clip": "Idle"}})
+s.shot(3.4, on("vajra", 6, 2.9, up=0.32), None, {"vajra": {"clip": "Idle"}})
 s.shot(3.4, on("vajra", 18, 2.3), ("vajra", "Shuka! Did he send you?"))
 s.shot(4.8, raw([4.4, 1.7, -0.6], [-0.6, 1.6, 2.2], to=[4.1, 1.7, -0.4]), ("angada", "No. He's too ashamed. That's why I've come."), fov=44, heads=["angada"])
 s.save()

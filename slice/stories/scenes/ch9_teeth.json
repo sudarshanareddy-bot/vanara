@@ -5,7 +5,7 @@
 {"secs": 2.8, "from": [0.607, 1.97, 1.035], "to": [0.746, 1.97, 1.046], "at": [2.6, 1.89, 1.2], "fov": 34, "speaker": "angada", "says": ["Angada", "Yes. I did."], "do": {"angada": {"eyes": "vajra"}}},
 {"secs": 3.8, "from": [-1.955, 2.87, 1.947], "to": [-2.098, 2.87, 2.02], "at": [-4.0, 2.79, 3.0], "fov": 34, "speaker": "vajra", "says": ["Vajradamshtra", "I can be anybody for you, you know."]},
 {"secs": 5.8, "from": [0.928, 1.97, 2.297], "to": [1.045, 1.97, 2.22], "at": [2.6, 1.89, 1.2], "fov": 34, "speaker": "angada", "says": ["Angada", "You were somebody's wife once. You put something into the food of a holy man."]},
-{"secs": 3.4, "from": [-1.856, 2.87, 2.166], "to": [-2.007, 2.87, 2.225], "at": [-4.0, 2.91, 3.0], "fov": 34, "do": {"vajra": {"clip": "Idle"}}},
+{"secs": 3.4, "from": [-1.297, 2.87, 1.949], "to": [-1.486, 2.87, 2.022], "at": [-4.0, 3.11, 3.0], "fov": 34, "do": {"vajra": {"clip": "Idle"}}},
 {"secs": 3.4, "from": [-2.077, 2.87, 1.739], "to": [-2.211, 2.87, 1.827], "at": [-4.0, 2.79, 3.0], "fov": 34, "speaker": "vajra", "says": ["Vajradamshtra", "Shuka! Did he send you?"]},
 {"secs": 4.8, "from": [4.4, 1.7, -0.6], "to": [4.1, 1.7, -0.4], "at": [-0.6, 1.6, 2.2], "fov": 44, "speaker": "angada", "says": ["Angada", "No. He's too ashamed. That's why I've come."], "heads": ["angada"]}
 ]}

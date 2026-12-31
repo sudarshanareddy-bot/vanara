@@ -1,7 +1,7 @@
 {"about": "The Stealer of Faces, the real Nila, tied up in a shelter: flat 5 m.", "at": [0, 0], "turn": 0, "cast": {"nila": {"look": "chapala", "at": [0.0, 1.6], "face": [0.0, -1.6], "clip": "Sit"}, "angada": {"look": "runner", "at": [0.0, -1.6], "face": [0.0, 1.6]}, "bonds": {"look": "prop:bonds", "at": [0.0, 1.3], "face": [0.0, 51.3]}},
 "shots": [
 {"secs": 4.4, "from": [1.7, 1.6, -3.0], "to": [1.5, 1.5, -2.5], "at": [0.0, 0.8, 1.4], "fov": 42, "do": {"angada": {"from": [0.0, 0.0, -2.4], "go": [0.0, 0.0, 0.5], "over": 2.87, "steps": true, "soft": [0.35, 0.45], "clip": "Walk", "then": "Kneel", "face": [0.0, 15.0]}, "nila": {"eyes": "angada"}}, "heads": ["nila"]},
-{"secs": 5.0, "from": [1.5, 0.95, 0.2], "to": [1.5, 0.95, 0.2], "at": [0.0, 0.62, 1.55], "fov": 38, "speaker": "nila", "says": ["Nila", "He's been walking about with my face? What did he say?"], "do": {"bonds": {"show": false}, "nila": {"clip": "Sit_Talk"}}, "heads": ["nila"]},
+{"secs": 5.0, "from": [2.0, 0.95, 0.75], "to": [2.0, 0.95, 0.75], "at": [0.0, 0.68, 1.35], "fov": 38, "speaker": "nila", "says": ["Nila", "He's been walking about with my face? What did he say?"], "do": {"bonds": {"show": false}, "nila": {"clip": "Sit_Talk"}}, "heads": ["nila"]},
 {"secs": 3.0, "from": [-1.3, 1.1, 1.7], "to": [-1.3, 1.1, 1.7], "at": [0.0, 1.0, 0.5], "fov": 38, "speaker": "angada", "says": ["Angada", "That I fight magnificently."], "do": {"nila": {"clip": "Sit"}}, "heads": ["angada"]},
-{"secs": 5.0, "from": [1.3, 0.95, 0.4], "to": [1.3, 0.95, 0.4], "at": [0.0, 0.65, 1.55], "fov": 36, "speaker": "nila", "says": ["Nila", "And it took you until now to notice?"], "do": {"nila": {"clip": "Sit_Talk", "eyes": "angada"}}, "heads": ["nila"]}
+{"secs": 5.0, "from": [1.7, 0.95, 0.75], "to": [1.7, 0.95, 0.75], "at": [0.0, 0.7, 1.4], "fov": 36, "speaker": "nila", "says": ["Nila", "And it took you until now to notice?"], "do": {"nila": {"clip": "Sit_Talk", "eyes": "angada"}}, "heads": ["nila"]}
 ]}

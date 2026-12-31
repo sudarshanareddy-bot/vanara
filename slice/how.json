@@ -620,7 +620,7 @@
   "gap": [
     {"say": "Strike  [s_attack]  three times in a row, and the third blow throws them back"},
     {"say": "When a blade flashes, turn it aside  [s_parry].  He then stands open", "once": true},
-    {"say": "Their captain strikes three times. Parry all three  [s_parry]", "if": "fact('done:gap') == false and lv.hero.health < 60"}
+    {"say": "Their captain strikes three times. Parry all three  [s_parry]", "if": "fact('done:gap') == false and lv.hero.hp < 60"}
   ],
   "trench": [
     {"say": "Parry  [s_parry]  and strike back at once"},

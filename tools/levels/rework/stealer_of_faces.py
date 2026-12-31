@@ -21,12 +21,12 @@ L.d["land_look"] = {"dry": 0.3, "parched": False, "thin": 0.94, "dead": 0.8, "ea
 L.d["country"] = {"hills": 0.5, "places": [{**LANKA, "at": [30, 420]}]}
 L.d["start"] = [0, -34]
 L.d["mounts"] = [
-    {"at": [2, 20], "to": [1, 82], "wide": 6.2, "high": -2.2, "flat": 4.4, "step": 0, "rough": 0.15},      # the long trench
+    {"at": [2, 20], "to": [2, 94], "wide": 6.2, "high": -2.2, "flat": 4.4, "step": 0, "rough": 0.15},      # the long trench
     {"at": [8, 163], "to": [-10, 187], "wide": 5.4, "high": -2.0, "flat": 3.7, "step": 0, "rough": 0.15},  # the muddy one
     {"at": [CLIFF[0], CLIFF[1] - 4], "wide": 24, "high": 9, "flat": 8, "step": 0, "rough": 0.3}]
 L.d["climbs"] = [{"way": [[-10, 231, 0, 3], [-10, 238, 2, 3], [-8, 247, 6, 3], [-6, 254, 9, 3.6]], "bank": 2.5}]
 B = L.d["buildings"]
-extra(L, "stakes", "stakes", at=[0, 0], rows=[[[8.4, 22], [7.9, 81], 1.5], [[-4.6, 24], [-5.2, 78], 0.8], [[13.6, 168.5], [-1.0, 189], 1.4]], gaps=[[-4.9, 34, 3.5], [8.0, 47, 3], [-5, 62, 2.5], [7.8, 70, 2.5]])
+extra(L, "stakes", "stakes", at=[0, 0], rows=[[[8.4, 22], [8.8, 80], 1.5], [[-4.6, 24], [-5.2, 78], 0.8], [[13.6, 168.5], [-1.0, 189], 1.4]], gaps=[[-4.9, 34, 3.5], [8.0, 47, 3], [-5, 62, 2.5], [7.8, 70, 2.5]])
 
 
 def staged_step(name, id, title, at, goal, r=7, turn=0, **k):
@@ -67,7 +67,7 @@ L.step("fight", "smoke", "Out of the Smoke", 5, "He has led you into an ambush. 
 # ------------------------------------------------------------------ the shelter
 B.append(["pillared_hall", 48, 104, math.pi / 2, 0.8, {"stone": "wood", "bays": [3, 1], "high": 3.6, "roof": True}])
 L.keep.append([48, 104, 8])
-L.d["trees"] += [["k_neem", 24, 97, 9], ["k_neem", 30.5, 106, 9.5], ["k_neem", 37, 95.5, 9.5], ["k_neem", 42, 113, 9]]
+L.d["trees"] += [["k_neem", 24, 97, 9], ["k_neem", 30.5, 106, 9.5], ["k_neem", 40.5, 91.5, 9.5], ["k_neem", 42, 113, 9]]
 L.lamp("lamp_shelter", "Before the Shelter", 6, -14, -6)
 L.step("fight", "shelter", "The Shelter", 6, "They are guarding something in that shelter. Get past them", area=[36, 103, 13], entry=[23, 95], late=True,
        guards=[{"kind": "warrior", "at": [30, 101], "beat": [[29, 98], [31, 109]]}, {"kind": "scout", "at": [37, 98], "beat": [[36, 97], [41, 99]]}, {"kind": "archer", "at": [42, 110], "looks": [200, 260]},
@@ -115,7 +115,7 @@ L.d["sky"]["changes"] += [{"after": "field", "time": "evening", "weather": "clou
 # ------------------------------------------------------------------ off the path, on the right of the picture
 L.d.setdefault("litter", [])
 L.d["litter"] += [["black_banner", -1.8, 58.6, 10], ["wreck", 4.8, 58.5, 80], ["fire", -2.6, 72, 0], ["fire", 4.4, 31, 0], ["arrows", 1, 26, 0], ["banner", -3.2, 24, 200], ["lances", 4.8, 44, 30], ["fire", 40, 96, 0], ["arrows", 8, 90, 0], ["black_banner", 8.6, 80, 40]]
-L.d["litter"] += [["wreck", 11.5, 30, 20], ["fire", 12.5, 32, 0], ["wreck", 12, 58, 130], ["fire", 11.4, 66, 0], ["chariot", -9, 50, 60], ["black_banner", 9.4, 40, 30], ["black_banner", 9.2, 62, 12], ["banner", -6.6, 45, 200],
+L.d["litter"] += [["wreck", 11.5, 30, 20], ["fire", 12.5, 32, 0], ["wreck", 17, 52, 130], ["fire", 11.4, 66, 0], ["chariot", -9, 50, 60], ["black_banner", 9.4, 40, 30], ["black_banner", 9.2, 62, 12], ["banner", -6.6, 45, 200],
                   ["wreck", 34, 134, 40], ["fire", 33, 137, 0], ["black_banner", 27, 143, 70], ["chariot", 20, 134, 20], ["fire", 9, 145, 0], ["black_banner", 14, 172, 20], ["fire", 3, 184, 0]]
 L.trailed = L.d["trail"]
 L.trailed += [[-4, 10, -28, 34, 3.0], [0, 84, -26, 104, 2.6], [10, 150, -18, 142, 2.6]]
@@ -138,3 +138,8 @@ cards["cards"].update(L.cards)
 cards["order"] += [c for c in L.cards if c not in cards["order"]]
 kit.dump(book, cards)
 done(L)
+# what the kit has strewn: none of Lanka's standards in our own camp, nothing big on the edge of the trench
+way = os.path.join(kit.ROOT, "levels", "rw_stealer_of_faces.json")
+d = json.load(open(way))
+d["litter"] = [q for q in d["litter"] if not (q[0] == "black_banner" and math.hypot(q[1], q[2] - 4) < 17 or  5.0 < abs(q[1] - 1.6) < 9.5 and 15 < q[2] < 100)]
+kit.dump(way, d)
