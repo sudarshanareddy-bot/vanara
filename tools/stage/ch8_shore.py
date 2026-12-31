@@ -18,9 +18,9 @@ s.save()
 s = Stage("ch8_toy_boat", "The Far Shore, 'The landing', its end: the beach after the fight; the little boat lies at [0, 0.8], a flat stone at [1.7, 1.1].", {
     "angada": (None, 0, -2.6, LAND), "chapala": (None, 2.4, -1.6, (0, 0)), "boat": ("thing:toy_boat", 0, 0.8), "stone": ("thing:seat_stone", 1.7, 1.1)})
 s.shot(4.6, raw([1.3, 0.55, 2.6], [0.0, 0.35, 0.4], to=[1.1, 0.5, 2.2]), None, {"angada": {"walk": (0, 0.1), "then": "Kneel", "eyes": [0, 0.1, 0.8]}}, fov=40, heads=[])
-s.shot(3.0, raw([-1.8, 1.5, 1.8], [0.9, 1.25, -0.8]), ("chapala", "What have you got there?"), {"angada": {"at": (0, 0.1), "clip": "Idle", "face": (0.4, 3), "blend": 0}, "boat": {"in_hands": ["angada", "both"]}, "chapala": {"walk": (1.3, -0.5), "face": "angada", "eyes": "angada"}}, fov=44, heads=["chapala"])
+s.shot(3.0, raw([1.5, 1.45, 3.2], [0.6, 1.05, -0.2]), ("chapala", "What have you got there?"), {"angada": {"at": (0, 0.1), "clip": "Idle", "face": (0.4, 3), "blend": 0, "hands": {"R": ["angada", -0.13, 1.1, 0.46], "L": ["angada", 0.13, 1.1, 0.46]}}, "boat": {"in_hands": ["angada", "both"]}, "chapala": {"walk": (1.3, -0.5), "face": "angada", "eyes": "angada"}}, fov=44, heads=["chapala"])
 s.shot(4.6, on("angada", 26, 1.8), ("angada", "A toy. Children live here too."), {"angada": {"eyes": [0, 1.0, 0.7]}, "chapala": {"clip": "Idle"}})
-s.shot(4.4, raw([4.3, 1.3, 3.5], [1.7, 0.8, 0.7], to=[4.0, 1.2, 3.2]), None, {"angada": {"at": (1.7, 0.3), "face": (1.7, 5), "clip": "Kneel", "blend": 0, "eyes": [1.7, 0.4, 1.1]}, "boat": {"in_hands": None, "from": [1.7, 0.42, 1.1], "face": (6, 2)}, "chapala": {"at": (2.7, -0.4), "face": "angada"}}, fov=40, heads=[])
+s.shot(4.4, raw([4.3, 1.3, 3.5], [1.7, 0.8, 0.7], to=[4.0, 1.2, 3.2]), None, {"angada": {"at": (1.7, 0.3), "face": (1.7, 5), "hands": {}, "clip": "Kneel", "blend": 0, "eyes": [1.7, 0.4, 1.1]}, "boat": {"in_hands": None, "from": [1.7, 0.42, 1.1], "face": (6, 2)}, "chapala": {"at": (2.7, -0.4), "face": "angada"}}, fov=40, heads=[])
 s.save()
 
 # ---------------------------------------------------------------- the Ocean goes home
@@ -28,7 +28,7 @@ s = Stage("ch8_where_sea_ends", "The Far Shore, 'Where the sea ends': the water'
     "angada": (None, 0, 1.6, SEA)})
 s.shot(5.4, raw([2.8, 1.7, 5.2], [-0.6, 1.0, -8], to=[2.4, 1.6, 4.6]), None, {"angada": {"walk": (0, -1.0), "speed": 1.0}}, sky=["evening", "clear"], fov=50, heads=[])
 s.shot(5.0, raw([-1.9, 1.3, -3.4], [0.0, 1.3, -1.0], to=[-1.7, 1.3, -3.1]), ("ocean", "This is where I end. I cannot come up there with you."), {"angada": {"at": (0, -1.0), "face": SEA, "eyes": [0, 0.2, -5]}}, fov=40, heads=["angada"], fx=[[0.3, "water", [0.6, -0.6, -4.5], 1.4]])
-s.shot(6.0, raw([1.9, 0.9, -2.8], [0.0, 0.55, -1.2], to=[1.6, 0.8, -2.6]), None, {"angada": {"clip": "Kneel_Down", "eyes": [0, 0, -1.8]}}, [(1.6, "angada", {"clip": "Kneel", "hands": {"R": ["angada", -0.12, 0.10, 0.62]}})], fx=[[2.6, "gold", [0, 0.1, -1.7]], [3.4, "water", [0, -0.8, -3.4], 1.6]], fov=42, heads=[])
+s.shot(6.0, raw([2.8, 1.25, -3.8], [0.0, 0.75, -1.2], to=[2.5, 1.15, -3.5]), None, {"angada": {"clip": "Kneel_Down", "eyes": [0, 0, -1.8]}}, [(1.6, "angada", {"clip": "Kneel", "hands": {"R": ["angada", -0.12, 0.10, 0.62]}})], fx=[[2.6, "gold", [0, 0.1, -1.7]], [3.4, "water", [0, -0.8, -3.4], 1.6]], fov=42, heads=[])
 s.shot(3.4, on("angada", -26, 1.7), ("angada", "You've carried us far enough."), {"angada": {"clip": "Kneel", "hands": {}, "eyes": [0, 0.2, -5]}}, heads=["angada"])
 s.shot(5.8, raw([1.2, 1.2, 1.4], [-0.3, 0.5, -7], to=[1.1, 1.2, 1.1]), ("ocean", "I will hold the road until you come back. However many of you there are."), fx=[[0.4, "water", [-0.6, -0.8, -5.0], 1.8]], fov=50, heads=[])
 s.shot(3.6, on("angada", -26, 1.7), ("angada", "All of us, I hope."), heads=["angada"])
@@ -40,7 +40,7 @@ CITY = [0, 26, 240]
 s = Stage("ch8_rama_in_lanka", "The Far Shore, 'Rama stands in Lanka': the top of the cliff, flat 5 m, the city at +z.", {
     "rama": (None, 0, -3.4, LAND, {"bow": True}), "lakshmana": (None, 1.9, -1.8, LAND, {"bow": True}), "hanuman": (None, -1.8, -0.6, (0, -3)), "vibhishana": (None, 4.4, 0.7, LAND), "angada": (None, -3.2, -1.6, (0, -3))})
 s.shot(5.6, raw([-2.4, 1.5, 3.0], [0.2, 1.0, -1.6], to=[-2.2, 1.4, 2.6]), None, {"rama": {"walk": (0, 0), "speed": 1.1}, "hanuman": {"clip": "Bow_Head"}, "angada": {"eyes": "rama"}, "lakshmana": {"eyes": "rama"}}, sky=["dusk", "clear"], fov=46, heads=[])
-s.shot(5.0, raw([1.9, 0.8, 1.9], [0.0, 0.6, 0.2], to=[1.7, 0.8, 1.7]), None, {"rama": {"at": (0, 0), "clip": "Kneel_Down", "eyes": [0, 0, 0.7]}}, [(1.5, "rama", {"clip": "Kneel", "hands": {"R": ["rama", -0.12, 0.05, 0.6]}})], fov=40, heads=[])
+s.shot(5.0, raw([3.0, 1.2, 3.0], [0.0, 0.8, 0.2], to=[2.7, 1.15, 2.7]), None, {"rama": {"at": (0, 0), "clip": "Kneel_Down", "eyes": [0, 0, 0.7]}}, [(1.5, "rama", {"clip": "Kneel", "hands": {"R": ["rama", -0.12, 0.05, 0.6]}})], fov=40, heads=[])
 s.shot(5.4, raw([1.5, 1.9, -4.6], [-0.4, 2.6, 30], to=[1.4, 1.9, -4.2]), None, {"rama": {"clip": "Idle", "hands": {}, "eyes": CITY, "blend": 0}, "hanuman": {"clip": "Idle", "face": LAND}}, fov=50, heads=[])
 s.shot(3.6, on("rama", 24, 1.8), ("rama", "Where is she?"), {"rama": {"eyes": CITY}})
 s.shot(6.4, raw([-0.4, 1.9, -3.6], [-1.2, 2.6, 20], to=[-0.5, 1.9, -3.2]), ("hanuman", "There, my lord. Under the highest of them."), {"hanuman": {"clip": "Point", "face": LAND, "eyes": CITY}, "rama": {"at": (0.5, 0)}}, fov=46, heads=[])
