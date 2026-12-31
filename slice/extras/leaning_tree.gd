@@ -192,7 +192,7 @@ func tick(dt: float) -> void:
 		strike()
 	if _burn > 0.0:
 		_burn = maxf(0.0, _burn - dt)
-		_mat.emission_energy_multiplier = (0.25 + 2.2 * clampf(_burn / 4.0, 0.0, 1.0)) * (0.75 + 0.25 * sin(lv.elapsed * 7.0)) * minf(_burn, 1.0)
+		_mat.emission_energy_multiplier = (0.2 + 1.2 * clampf((_burn - 4.0) / 8.0, 0.0, 1.0)) * (0.75 + 0.25 * sin(lv.elapsed * 7.0)) * minf(_burn, 1.0)
 		_mat.albedo_color = _mat.albedo_color.lerp(CHARRED, minf(dt * 1.6, 1.0))
 		for f in _fires:
 			f.scale = Vector3.ONE * clampf((_burn - 7.0) / 3.0, 0.01, 1.0)

@@ -18,7 +18,7 @@ void fragment() {
 	if (p.x * half_of < 0.0) {
 		discard;
 	}
-	vec3 paint = pow(COLOR.rgb, vec3(2.2));
+	vec3 paint = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2)); // never below 0 (see ashoka_bloom.gdshader)
 	float eye = 1.0 - COLOR.a;
 	vec2 cell = floor(p.xy * 3.0 + vec2(sin(p.y * 7.0), sin(p.x * 6.0)) * 0.35);
 	vec2 next = floor(p.xy * 3.0 + vec2(sin(p.y * 7.0), sin(p.x * 6.0)) * 0.35 + 0.05);

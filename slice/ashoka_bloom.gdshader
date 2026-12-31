@@ -26,7 +26,7 @@ void vertex() {
 
 void fragment() {
 	vec3 c = COLOR.rgb;
-	c = pow(c, vec3(2.2));
+	c = pow(max(c, vec3(0.0)), vec3(2.2)); // never below 0: at a petal's edge the smoothed picture reads the colour a little outside it, and a negative blue became a white glowing dot
 	c = mix(c, c * vec3(0.78, 0.55, 0.6), luck * 0.6);
 	ALBEDO = c * vec3(1.0, 0.82, 0.7);
 	ROUGHNESS = 0.75;
