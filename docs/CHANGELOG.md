@@ -2,6 +2,12 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.58.0 "Full Game 1", 1 January (claude/project-thread-vuwlur)
+Joined on 0.57.0: The Chained Sea Beasts, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Sleeping Asura, repairs of Ravana's Court and The Gates of Lanka, guidance lists, "Parry timing", "Your way", hunters in chapters 1 to 4, common-sense mends, calmer camera. All entries below that say "not in a build yet" with the date 31 December are in it.
+- Bosses: most took the test player 8 to 15 minutes; their health is less than half now (`FAIR` in `tools/levels/bosses.py`), 3 to 6 minutes, 0 to 2 falls. My choice.
+- The Serpent Towers: on the ground after the flight the wings tried to bring him back for ever and kept the picture black (`wings.gd`). The Sage's Curse: nobody stands in the doorway of the river stairs any more.
+- The walk robot leaps and climbs with real buttons and prints SKIP for all it does not do by hand.
+
 ## Every power is given in the new game (31 December)
 - Five powers hung on levels that are no longer in the journey: Boulder hurl now comes with The Palace of Maya, Vali's grip with The Honey Grove, Unmoving stance with Ravana's Court, Garuda's feather with The Serpent Towers, Rally cry with the first part of The Waking Giant. `"once"` in `devotion/path.json` names the old level, so an old save gets the power too.
 - Mighty leap is switched off (`"built": false`): the new levels were made and checked without it, and it could carry him past their puzzles.
