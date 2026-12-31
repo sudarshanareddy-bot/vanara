@@ -2,6 +2,11 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 31 Dec: a power that grows says so, and nobody is shut in at the Hall of Two Doors (Reddy on First Feel 4)
+- New: slice/gifts/gift_news.gd. When the twin learns to change places, a card low in the picture shows the button, "Call him back" struck out and "Change places", and stays until he has done it once; the god's sign keeps a ring until then. Shared: any power, by `gifts.grow(..., news)`.
+- The strip of allowed moves lay over the words beside the god's sign: it now goes above them.
+- Reddy's rule for a puzzle's long wall (west to north, open face to the south-east) is in MAKING-LEVELS.md; the galleries of 30 Dec already follow it. New robot check `court=stuck`.
+
 ## 30 Dec, late: the Galleries of the Twins are easy to enter (Reddy: the wall hid him, the stair was hard to find)
 - The galleries stand on the east side of the road at (12, 67.5), front to the west: seen whole from the road, the picture turns 45 degrees instead of 135 (no cut to black). Broad steps with three lamps at the south end, paving from the road, marker at their foot. Way out before the gate of the second court.
 - New: slice/veil.gd (a window in whatever is built between camera and him, all levels), slice/gaze.gd (right stick or middle mouse button turns the picture 30 degrees; setting in Comfort).

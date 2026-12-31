@@ -35,6 +35,7 @@ var pad: SlicePadAim ## the spot he moves with the right stick, and what a quick
 var _pad_t := -1.0 ## how long the button has been held without aiming yet
 var _after := false ## the attack button that sent it is still down: it must not strike too
 var _sight: SliceAim ## shows that spot, for the powers of this file (powers.gd has its own)
+var news: SliceGiftNews ## null until a power grows in this level
 var _age := 0.0 ## seconds this level has run: what a save brings back is not shown
 var _grown := {} ## name -> step it has reached in this level
 var silent := false ## the gods do not answer
@@ -113,10 +114,22 @@ func grown(id: String) -> int:
 
 
 ## It grows within a level. Whoever calls this calls it again when a save is read (an extra's recall).
-func grow(id: String, step: int, seen := true) -> void:
+## says: what a button does from now on, shown until he has done it once (gift_news.gd says what goes in it).
+func grow(id: String, step: int, seen := true, says := {}) -> void:
 	if step > grown(id) and seen and _age > 1.0:
 		SliceGiftLight.grow(lv, id)
+		if not says.is_empty():
+			told().tell(id, says)
 	_grown[id] = maxi(step, grown(id))
+
+
+## The card that says what a grown power does now (gift_news.gd). Made when first needed.
+func told() -> SliceGiftNews:
+	if news == null:
+		news = SliceGiftNews.new()
+		news.setup(lv)
+		lv.hud.root.add_child(news)
+	return news
 
 
 ## It goes home to its god, and leaves its line in the mace. to: where he is (gift_light.gd).
@@ -345,6 +358,8 @@ func use(h: SliceHero) -> bool:
 		lv.audio.play("click", -16.0)
 		return false
 	wait[id] = float(book()[id].again)
+	if news != null:
+		news.used(id)
 	h.crouch(false)
 	var dir := (lv.aim_point() - h.position) * Vector3(1, 0, 1)
 	dir = dir.normalized() if dir.length() > 0.2 else h.forward()
