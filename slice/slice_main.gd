@@ -200,6 +200,9 @@ func _ready() -> void:
 	if "--slice-model" in args:
 		add_child(load("res://slice/tests/model_shots.gd").new())
 		return
+	if "--slice-hype" in args: # films for the hype reel (tests/hype_shots.gd)
+		add_child(load("res://slice/tests/hype_shots.gd").new())
+		return
 	if "--slice-fight" in args:
 		add_child(load("res://slice/tests/fight_shots.gd").new())
 		return
