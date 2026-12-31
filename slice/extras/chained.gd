@@ -9,6 +9,9 @@ extends SliceExtra
 ## "ways" [[id, [x, z], [x, z], [facts]], ...]: roads through the sea, from bank to bank. "at": the beast, "yaw": where it looks.
 
 const BLOWS := 3.0
+const NEWS := {
+	2: {"kicker": "THE OCEAN'S GIFT HAS GROWN", "button": "s_gift", "does": "Open the sea", "how": "Stand at the water's edge and point along the chain. A road opens, and it stays while you are in it.", "first": "road"},
+	3: {"kicker": "THE OCEAN'S GIFT HAS GROWN", "button": "s_gift", "does": "Raise the water", "how": "Point at something heavy. A pillar of water rises under it and bears it for a while.", "first": "lift"}}
 
 var oc: SliceOcean
 var beast: SliceSeaBeast
@@ -30,6 +33,7 @@ var _swing := -1.0
 var foes: Array = []
 var bearer: SliceDemon
 var _came := false
+var _sign := Vector3.INF ## where he has to go or what he has to do next
 
 
 func first() -> Dictionary:
@@ -82,6 +86,8 @@ func _floor(x: float, z: float, up: float) -> Vector3:
 
 
 func sign_at() -> Vector3:
+	if _sign != Vector3.INF:
+		return _sign
 	if beast and not beast.free:
 		return beast.position + Vector3(0, SliceCountry.WATER - beast.position.y + 1.5, 0)
 	return super()
@@ -91,6 +97,117 @@ func _say(key: String, who: String, what: String, secs := 5.0) -> void:
 	if not _said.has(key):
 		_said[key] = true
 		lv.hud.say(who, what, secs, lv.hero if who == "Angada" else null)
+
+
+# ------------------------------------------------------------------ what comes next, said and shown
+func _point(goal: String, at: Vector3, tip := "", reach := 12.0, tip_at := Vector3.INF) -> void:
+	_sign = Vector3(at.x, maxf(at.y, SliceCountry.WATER) + 1.6, at.z)
+	oc.lead(d.opens[0], goal, at if tip_at == Vector3.INF else tip_at, tip, reach)
+
+
+## To the nearer end of a road of this level, and there: open it.
+func _to_road(id_: String, goal: String) -> void:
+	var e := oc.way_end(id_)
+	if not e.is_empty():
+		_point(goal, e.at, SliceOcean.with_gift("Open the sea"), 9.0)
+
+
+func _to_close(goal: String) -> void:
+	_point(goal, lv.hero.position, SliceOcean.with_gift("Let the sea close"))
+	_sign = Vector3.INF
+
+
+func _next_ring() -> Dictionary:
+	var best := {}
+	for r in rings:
+		if not r.broken and (best.is_empty() or d.part == "mother" and _ring_at(r).distance_to(lv.hero.position) < _ring_at(best).distance_to(lv.hero.position)):
+			best = r
+	return best
+
+
+func _lead() -> void:
+	_sign = Vector3.INF
+	if d.part == "horn" and on and not lv.is_done("breath"): # the sea may have set him down on either bank
+		var here := lv.hero.position.z < 106.0
+		oc.lead("breath", "Open the sea again and walk to the temple tower" if here and oc.road.is_empty() else "Go to the western edge of the temple bank", oc.way_end("keepers").at, SliceOcean.with_gift("Open the sea") if here and oc.road.is_empty() else "", 9.0)
+		return
+	if d.part == "mother" and on: # the same road leads on to the third sandbank
+		if oc.road.is_empty() and lv.story.holds(["!done:bank3"]) and lv.hero.position.x > beast_home().x:
+			oc.lead("bank3", "Open the sea once more and walk to the third sandbank", oc.way_end("temple").at, SliceOcean.with_gift("Open the sea"), 9.0)
+		return
+	if on or d.opens.is_empty() or lv.is_done(d.opens[0]) or not lv.story.holds(d.when):
+		return
+	var dry := not oc.road.is_empty()
+	if dry and d.part in ["calf", "mother"] and (d.part == "calf" or other("calf").on) and lv.story.holds(["done:breath"]) and oc.ours.get("id", "") != "temple":
+		return _to_close("Let the sea close behind you, then open it beside the temple")
+	match d.part:
+		"first":
+			if not lv.story.holds(["done:dark"]):
+				return
+			var id_: String = oc.ours.get("id", "") if dry else ""
+			var r := _next_ring()
+			if r.is_empty():
+				_to_close("Let the sea close: it can swim away now")
+			elif r.z > 0.0:
+				if not dry:
+					_to_road("one", "Stand at the water's edge and open the sea along the chain")
+				elif id_ == "one":
+					_point("Break the ring at its neck", _ring_at(r), "[s_attack]  Strike the ring", 5.0)
+				else:
+					_to_close("Let the sea close, and open it along the chain")
+			elif id_ == "two":
+				_point("Break the ring at its tail", _ring_at(r), "[s_attack]  Strike the ring", 5.0)
+			elif lv.hero.position.x < 14.0:
+				if dry:
+					_point("Go on to the second sandbank", Vector3(20, 0, 78))
+				else:
+					_to_road("one", "Go through the sea to the second sandbank")
+			elif dry:
+				_to_close("Let the sea close behind you")
+			else:
+				_to_road("two", "Open the sea again, along the chain at its tail")
+		"horn":
+			if not _came:
+				if dry:
+					_to_close("Let the sea close, and open it towards the temple tower")
+				else:
+					_to_road("keepers", "Open the sea towards the temple tower")
+			elif oc.barred != "" and is_instance_valid(bearer) and not bearer.dead:
+				_point("Silence the horn-bearer: his horn holds the sea open", bearer.position + Vector3(0, 2.4, 0))
+			elif dry:
+				_to_close("Let the sea close over the keepers")
+			else:
+				_point("Defeat the last of the keepers", foes.filter(func(x): return is_instance_valid(x) and not x.dead).map(func(x): return x.position).front() if foes.any(func(x): return is_instance_valid(x) and not x.dead) else lv.hero.position)
+		"calf":
+			if not lv.story.holds(["done:breath"]):
+				return
+			if not dry:
+				if _goal == Vector3.INF:
+					_to_road("temple", "Open the sea beside the temple" if not loose_ else "Open the sea again: the calf is not with its mother yet")
+			elif loose_ or tilt > 0.45:
+				_point("Point towards the mother and let the sea close", other("mother").beast.position, SliceOcean.with_gift("Let the sea close towards the mother"), 30.0, beast.position)
+			elif oc.on_pillar(_lift_at(), 2.6):
+				_point("The water lifts the slab", _lift_at())
+			else:
+				_point("Raise the water under the high end of the slab", _lift_at(), SliceOcean.with_gift("Raise the water under the slab"), 13.0)
+		"mother":
+			if not other("calf").on:
+				return
+			var r := _next_ring()
+			if not dry:
+				_to_road("temple", "Open the sea again and go to the mother")
+			elif r.is_empty():
+				_to_close("Let the sea close: they can swim away now")
+			elif _up > 1.2:
+				_point("Break her chains while the water bears her", _ring_at(r), "[s_attack]  Strike the chain", 5.0, r.anchor)
+			elif oc.on_pillar(beast.position, 3.2) or oc.on_pillar(beast.to_global(Vector3(0, 0, 2.6)), 2.4):
+				_point("The water lifts her", _ring_at(r))
+			else:
+				_point("She lies on her own chain: raise the water under her", beast.position + Vector3(0, 1.5, 0), SliceOcean.with_gift("Raise the water under her"), 13.0)
+
+
+func beast_home() -> Vector3:
+	return Vector3(d.at[0], 0, d.at[1])
 
 
 # ------------------------------------------------------------------ the slab over the calf
@@ -176,7 +293,9 @@ func tick(dt: float) -> void:
 	_wait -= dt
 	for g in d.grows:
 		if lv.gifts.grown("ocean") < g[1] and lv.story.holds([g[0]]):
-			lv.gifts.grow("ocean", g[1])
+			lv.gifts.grow("ocean", int(g[1]), true, NEWS[int(g[1])])
+	if not lv.in_scene():
+		_lead()
 	if d.part == "horn":
 		return _keepers()
 	if beast.gone or beast.free:
@@ -411,7 +530,7 @@ func memory() -> Dictionary:
 func recall(m: Dictionary) -> void:
 	super(m)
 	for i in rings.size():
-		if m.get("rings", [])[i]:
+		if on or i < m.get("rings", []).size() and m.rings[i]:
 			rings[i].broken = true
 			rings[i].chain.hide()
 			rings[i].collar.hide()

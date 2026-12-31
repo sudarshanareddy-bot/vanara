@@ -34,6 +34,7 @@ var guide: SliceExtra ## the one that has something to say this time
 var ways: Array[Dictionary] = [] ## roads that belong to the level: {id, a, b (at the two banks), when}; whoever points roughly along one opens exactly that one
 var ours := {} ## the one he has just opened or points along: {id, at, dir}
 var barred := "" ## not empty: something holds the road open, and this says what
+var asks := "" ## what the level needs of the water just here ("wave", ...): comes before the guess, the wheel still changes it
 var aiming := 0 ## above 0 while he aims a wave
 var mode := "wave"
 var pick := "" ## what the wheel has chosen; "" lets the place decide
@@ -42,7 +43,6 @@ var road := {} ## {at, dir, far, left, was_in}
 var pillar := {} ## {at, low, high, up, age, node, box, sinks}
 var life: SliceSeaLife ## the living floor of the road
 var _ride := {} ## the falling water carries him: {to}
-var _said := ""
 var _t := 0.0
 
 
@@ -177,7 +177,7 @@ func own_plan(h: SliceHero) -> bool:
 	var pw := lv.gifts as SlicePowers
 	var s := step()
 	if s > 1 and pw.aim.on:
-		var turn := int(Input.is_action_just_pressed("s_pick_up")) - int(Input.is_action_just_pressed("s_pick_down"))
+		var turn := int(Input.is_action_just_pressed("s_pick_up") or Input.is_action_just_pressed("s_prev")) - int(Input.is_action_just_pressed("s_pick_down") or Input.is_action_just_pressed("s_next"))
 		if turn != 0:
 			var all := ["wave", "shut" if not road.is_empty() else "road", "lift"].slice(0, s)
 			pick = all[posmod(all.find(mode) + turn, all.size())]
@@ -224,6 +224,8 @@ func own_plan(h: SliceHero) -> bool:
 
 func _guess(a: SliceAim, h: SliceHero) -> String:
 	var s := step()
+	if asks != "":
+		return asks
 	if s > 2:
 		if Vector2(a.spot.x - h.position.x, a.spot.z - h.position.z).length() < 1.8 and near_sea(h.position) :
 			return "lift"
@@ -242,6 +244,7 @@ func _guess(a: SliceAim, h: SliceHero) -> String:
 func own_show(h: SliceHero) -> void:
 	var a := (lv.gifts as SlicePowers).aim
 	aiming = 3
+	_say_buttons(a)
 	if guide:
 		var q: Dictionary = guide._plan
 		a.area("lane", h.position, {"far": 5.0, "wide": WAVE_HALF * 2.0}, Vector3(q.way.x, 0, q.way.y) if q.has("way") else a.dir)
@@ -257,15 +260,48 @@ func own_show(h: SliceHero) -> void:
 			a.area("lane", road.at if way.dot(road.dir) > 0.0 else road.at + road.dir * road.far, {"far": road.far, "wide": ROAD_HALF * 2.0}, way)
 		_:
 			a.area("lane", h.position, {"far": WAVE_FAR, "wide": WAVE_HALF * 2.0}, a.dir)
-	if step() > 1 and _said != mode:
-		_said = mode
-		lv.hud.toast(NAMES[mode])
+
+
+## While he aims, the foot of the screen says what the water will do and with which button; or why it will not.
+func _say_buttons(a: SliceAim) -> void:
+	var pw := lv.gifts as SlicePowers
+	lv.tip = ("Let go of [s_gift]" if SliceKeys.pad else "[s_attack]") + "  " + NAMES[mode] if a.ok else str(pw.why)
+	if step() > 1 and guide == null and barred == "":
+		lv.tip += "        %s  Change" % ("[s_pick_up] [s_pick_down]" if SliceKeys.pad else "[wheel]")
+
+
+## A level leads him by the hand: the goal of this step says what comes next, and close to `at` the button for it stands on the screen.
+func lead(id_: String, goal: String, at: Vector3, tip := "", reach := 12.0) -> void:
+	for m in lv.missions:
+		if m.id == id_ and not m.done:
+			m.d.goal = goal
+	if tip == "" or (lv.gifts as SlicePowers).aim.on or lv.hero.dead or not _ride.is_empty():
+		return
+	if ((lv.hero.position - at) * Vector3(1, 0, 1)).length() < reach:
+		lv.tip = tip
+
+
+## The button of the power, with what it is to do now.
+static func with_gift(does: String) -> String:
+	return ("Hold [s_gift]  " if SliceKeys.pad else "[s_gift]  ") + does
+
+
+## The end of one of the level's roads that lies nearest to him: {at, dir}.
+func way_end(id_: String) -> Dictionary:
+	var best := {}
+	for w in ways:
+		if w.id == id_:
+			for e in w.ends:
+				if best.is_empty() or e.at.distance_to(lv.hero.position) < best.at.distance_to(lv.hero.position):
+					best = e
+	return best
 
 
 func own_cast(h: SliceHero) -> bool:
 	var pw := lv.gifts as SlicePowers
-	_said = ""
 	pw.wait["ocean"] = 1.2
+	if pw.news != null:
+		pw.news.used(mode)
 	if guide:
 		guide.push(h)
 		pw.used.emit("ocean", h.position, pw.aim.dir, WAVE_FAR)

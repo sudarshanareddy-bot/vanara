@@ -29,6 +29,7 @@ var _lifted := 0.0
 var _great: Node3D
 var _beam: Node3D
 var _spine := Curve3D.new()
+var _sign := Vector3.INF ## what he has to do next is there
 
 
 func first() -> Dictionary:
@@ -74,7 +75,41 @@ func _low(x: float, z: float) -> Vector3:
 
 
 func sign_at() -> Vector3:
-	return _home() + Vector3(0, 3, 0)
+	return _sign if _sign != Vector3.INF else _home() + Vector3(0, 3, 0)
+
+
+func _point(goal: String, at: Vector3, tip := "", reach := 12.0) -> void:
+	_sign = Vector3(at.x, maxf(at.y, SliceCountry.WATER) + 1.6, at.z)
+	oc.lead(d.opens[0], goal, at, tip, reach)
+
+
+## What comes next, said and shown: one line for each step of his three chains.
+func _lead(on_road: bool) -> void:
+	oc.asks = ""
+	match chain:
+		0:
+			if state == "held":
+				_point("Strike the ring on his neck, quickly", body._pts[SliceBeast.CHAINS[0]], "[s_attack]  Strike the ring", 7.0)
+			elif not _wreck.is_empty():
+				if lv.hero.position.distance_to(_wreck.at) < 15.0:
+					oc.asks = "wave"
+				_point("Send a wave that drives the wreck into his jaws", _wreck.at, SliceOcean.with_gift("Send a wave at the wreck, towards him"), 9.0)
+		1:
+			var stone := _low(d.anchor[0], d.anchor[1])
+			if oc.road.is_empty():
+				_point("Open the sea and go down to his second chain", oc.way_end(d.way[0]).get("at", stone), SliceOcean.with_gift("Open the sea"), 10.0)
+			elif oc.ours.get("id", "") != d.way[0]:
+				_point("Let the sea close behind you, then open it beside him", stone, SliceOcean.with_gift("Let the sea close"), 60.0)
+			elif state in ["aim", "bite"] and on_road:
+				_point("Get away from the stone!", stone, "[s_dodge]  Out of the red ring", 6.0)
+			else:
+				_point("Stand on the stone that his chain runs over, and wait until he aims at you", stone)
+		2:
+			if state == "lifted":
+				oc.asks = "wave"
+				_point("Call the whole sea: send a wave at him", _neck(), SliceOcean.with_gift("Send a wave at him"), 40.0)
+			elif oc.pillar.is_empty():
+				_point("Raise the water under his neck", _under(), SliceOcean.with_gift("Raise the water under his neck"), 17.0)
 
 
 func _base() -> Vector3:
@@ -134,6 +169,8 @@ func tick(dt: float) -> void:
 		return
 	var h := lv.hero
 	var on_road := oc._in_road(h.position)
+	if not lv.in_scene():
+		_lead(on_road)
 	match state:
 		"wait":
 			_to = _home()
@@ -318,6 +355,8 @@ func _raised() -> void:
 func _waved(_from: Vector3, _dir2: Vector3, _far: float) -> void:
 	if state == "lifted":
 		_mark.hide()
+		oc.asks = ""
+		_point("The whole sea comes to help him", _neck())
 		oc._end_wave.call_deferred()
 		oc.pillar.stay = 60.0
 		lv.audio.play_at("slam", _neck(), 4.0, 0.3)
@@ -386,12 +425,25 @@ func again() -> void:
 		_go("wait")
 
 
+## He bears the bridge, also in a scene, where nothing ticks.
+func solved() -> void:
+	on = true
+	chain = 3
+	state = "carry"
+	for c in _chains:
+		c.hide()
+	body.show()
+	_carry(0.0)
+
+
 func memory() -> Dictionary:
 	return {"on": on, "chain": chain}
 
 
 func recall(m: Dictionary) -> void:
 	super(m)
+	if on:
+		return solved()
 	chain = int(m.get("chain", 0))
 	for i in 3:
 		_chains[i].visible = i >= chain and state != "sleep"

@@ -20,10 +20,11 @@ var _live := false
 var _mates: Array = []
 var _top := 0.0
 var _t := 0.0
+var _wait := 1.0
 
 
 func first() -> Dictionary:
-	return {"x": 0.0, "from": 0.0, "to": 100.0, "half": 5.0, "when": [], "days": [], "top": 0.75, "ready": 5}
+	return {"x": 0.0, "from": 0.0, "to": 100.0, "half": 5.0, "when": [], "days": [], "top": 0.75, "ready": 5, "alone": false}
 
 
 func begin() -> void:
@@ -83,8 +84,15 @@ func tick(dt: float) -> void:
 	var h := lv.hero
 	if not on and not _live and lv.story.holds(d.when):
 		_live = true
-		_run_along()
-	if _live and _next < _rows and d.from + _next * ROW < h.position.z + LEAD:
+		if not d.alone: # "alone": nobody runs beside him, and it closes by itself, a row at a time; done once it is whole
+			_run_along()
+	if _live and d.alone:
+		_wait -= dt
+		if _next < _rows and _wait <= 0.0:
+			_wait = 0.11
+			_air.append([_next, 0.0])
+			_next += 1
+	elif _live and _next < _rows and d.from + _next * ROW < h.position.z + LEAD:
 		_air.append([_next, 0.0])
 		_next += 1
 	for a in _air.duplicate():
@@ -118,7 +126,7 @@ func tick(dt: float) -> void:
 	if _live and _day < d.days.size() and h.position.z > lerpf(d.from + 4.0, d.to - 14.0, float(_day) / d.days.size()):
 		lv.hud.toast(d.days[_day], true)
 		_day += 1
-	if _live and not on and h.position.z > d.to - 7.0:
+	if _live and not on and (_next >= _rows and _air.is_empty() if d.alone else h.position.z > d.to - 7.0):
 		finish()
 
 
