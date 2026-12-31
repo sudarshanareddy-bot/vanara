@@ -57,9 +57,11 @@
     0.94
    ],
    "quick": 1.06,
+   "opener": "cut3",
    "moves": {
     "cut3": 5,
-    "thrust": 3
+    "thrust": 3,
+    "flurry": 3
    },
    "says": "The second face: bronze",
    "lends": "indra",
@@ -83,10 +85,11 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "smoke",
+   "opener": "scouts",
    "moves": {
     "smoke": 6,
-    "cut": 3
+    "cut": 3,
+    "scouts": 9
    },
    "says": "The third face: smoke",
    "lends": "vayu",
@@ -170,8 +173,9 @@
    "quick": 1.06,
    "opener": "spikes",
    "moves": {
-    "spikes": 5,
-    "cut": 4
+    "spikes": 4,
+    "flurry": 4,
+    "cut3": 3
    },
    "says": "The sixth face: thorns",
    "lends": "agni",
@@ -197,11 +201,12 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "quake",
+   "opener": "guards",
    "moves": {
     "quake": 5,
-    "rocks": 4,
-    "cut": 3
+    "rocks": 2,
+    "cut3": 4,
+    "guards": 9
    },
    "says": "The seventh face: the mountain",
    "lends": "ocean",
@@ -228,8 +233,9 @@
    "quick": 1.06,
    "opener": "snakes",
    "moves": {
-    "snakes": 6,
-    "cut": 3
+    "snakes": 5,
+    "flurry": 4,
+    "thrust": 2
    },
    "says": "The eighth face: the serpents",
    "lends": "garuda",
@@ -255,8 +261,9 @@
    "quick": 1.06,
    "opener": "rush",
    "moves": {
-    "rush": 7,
-    "cut3": 2
+    "rush": 5,
+    "flurry": 3,
+    "cut3": 3
    },
    "says": "The ninth face: the chariot",
    "lends": "vishvakarma",
@@ -295,6 +302,65 @@
   }
  ],
  "moves": {
+  "flurry": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 1.05,
+     "arc": 150,
+     "range": 4.4,
+     "dmg": 11
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.7,
+     "arc": 150,
+     "range": 4.4,
+     "dmg": 10
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.7,
+     "arc": 150,
+     "range": 4.4,
+     "dmg": 10
+    },
+    {
+     "clip": "Boss_Cleave",
+     "wind": 1.15,
+     "arc": 360,
+     "range": 4.6,
+     "dmg": 17
+    }
+   ],
+   "every": 9,
+   "tired": 1.7
+  },
+  "scouts": {
+   "kind": "summon",
+   "near": 0,
+   "far": 40.0,
+   "who": [
+    "scout",
+    "scout"
+   ],
+   "says": "Two of his men come out of the smoke",
+   "every": 45
+  },
+  "guards": {
+   "kind": "summon",
+   "near": 0,
+   "far": 40.0,
+   "who": [
+    "shield",
+    "archer"
+   ],
+   "says": "A shield and a bow come to help him. Turn the arrows back",
+   "every": 60
+  },
   "cut": {
    "kind": "swing",
    "near": 0,

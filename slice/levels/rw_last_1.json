@@ -153,10 +153,10 @@
 			"main": true,
 			"guards": [
 				{"kind": "warrior", "at": [5.7, 48.7]},
-				{"kind": "shield", "at": [7.7, 41.3]},
-				{"kind": "archer", "at": [0.3, 39.3]},
-				{"kind": "warrior", "at": [-1.7, 46.7]}
+				{"kind": "shield", "at": [5.7, 39.3]},
+				{"kind": "warrior", "at": [-2.4, 44.0], "beat": [[-2.4, 44.0], [8.4, 44.0]]}
 			],
+			"more": [[1, [["scout", 0, 56], ["warrior", 6, 56], ["archer", 3, 58]], "More of them come down from the gate. Parry them, one after the other"]],
 			"clear": [[3, 44, 10]]
 		},
 		{
@@ -173,16 +173,17 @@
 			"guards": [
 				{"kind": "shield", "at": [-3, 86]},
 				{"kind": "shield", "at": [3, 86]},
-				{"kind": "captain", "at": [0, 90]},
-				{"kind": "warrior", "at": [-7, 88]},
-				{"kind": "warrior", "at": [7, 88]},
-				{"kind": "archer", "at": [-9, 93]},
-				{"kind": "archer", "at": [9, 93]},
-				{"kind": "sorcerer", "at": [0, 94]},
-				{"kind": "scout", "at": [-10, 84]},
-				{"kind": "scout", "at": [10, 84]},
-				{"kind": "warrior", "at": [-5, 92]},
-				{"kind": "warrior", "at": [5, 92]}
+				{"kind": "captain", "at": [0, 89]},
+				{"kind": "scout", "at": [-8, 85]}
+			],
+			"more": [
+				[
+					1,
+					[["sorcerer", 0, 94], ["warrior", -6, 91], ["warrior", 6, 91], ["scout", 9, 85]],
+					"A sorcerer guards them with his thread of light. Strike him first",
+					0.25
+				],
+				[1, [["archer", -9, 93], ["archer", 9, 93], ["warrior", -4, 92], ["warrior", 4, 92]], "The last of them! Turn the arrows back", 0.25]
 			],
 			"clear": [[0, 82, 15]]
 		},
@@ -517,7 +518,8 @@
 		}
 	],
 	"extras": [
-		{"do": "signal_hill", "id": "hill", "at": [27, 58], "fight": "gate_fight", "few": 6, "gone": ["done:gate_fight"]},
+		{"do": "signal_hill", "id": "hill", "at": [27, 58], "fight": "gate_fight", "few": 4, "gone": ["done:gate_fight"]},
+		{"do": "breath", "id": "after_steps", "at": [3.0, 44.0], "when": ["done:steps"]},
 		{
 			"do": "carry_home",
 			"id": "home",
@@ -569,7 +571,7 @@
 	"boss": {
 		"file": "mahaparshva",
 		"at": [0, 82],
-		"ring": 14.0,
+		"ring": 14.5,
 		"burnt": 15.0,
 		"lamp": "won",
 		"goal": "Defeat Mahaparshva",

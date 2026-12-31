@@ -9,6 +9,8 @@ extends SliceArts
 ##   thorns   so much it hurts to strike him while the thorns stand
 ##   heavy    the ground gives way under his weight, to this share of his height; the sea lifts him
 ##   father   the tenth
+## Every face also breaks without its gift: four points of parried blows (a clean one counts two), a stray arrow of his king,
+## or fire out of the ground (slice/extras/torn_field.gd calls caught_by).
 ## "pools" in his file: water that stands in the ring from the start, [x, z, radius] from its middle.
 
 const GOLDEN := Color(0.50, 0.31, 0.10)
@@ -52,6 +54,10 @@ func _turn_stage() -> void:
 	_face_off()
 	super()
 	_face_on()
+	var h: SliceHero = level.hero # the god who goes leaves him some of his breath
+	if not h.dead:
+		h.hp = minf(h.max_hp, h.hp + h.max_hp * 0.25)
+		SliceGodFx.glow(level, h.position + Vector3(0, 1.1, 0), 0.5, Color(1.0, 0.72, 0.34), 1.6)
 
 
 ## What belongs to the face he has just put on.
@@ -83,7 +89,31 @@ func _face_off() -> void:
 			n.get_parent().queue_free()
 	_shell.clear()
 	_aloft = 0.0
+	_turned = 0
 	_deep = 0.27
+
+
+## Something of the battlefield has struck him: his face gives way.
+func caught_by(words: String) -> void:
+	if dead or guard.is_empty() or broken > 0.0 or _bodiless() or state in ["turn", "stunned", "held", "emerge", "dead", "blink", "exposed"]:
+		return
+	level.hud.toast(words)
+	break_guard()
+
+
+var _turned := 0 ## what his face has suffered from parried blows
+
+func turned_aside(clean: bool, from: Vector3) -> void:
+	super(clean, from)
+	if guard.is_empty() or broken > 0.0:
+		return
+	_turned += 2 if clean else 1
+	SliceFx.burst(level, position + Vector3(0, tall() * 0.85, 0), "gold", Vector3.UP, 0.8)
+	_once("turned", "The blow you turned aside has cracked his golden face. Again!")
+	if _turned >= 4:
+		_turned = 0
+		level.hud.toast("The face breaks! Strike!")
+		break_guard()
 
 
 func break_guard() -> void:
@@ -280,6 +310,11 @@ func _heavy(what: String, r: float) -> Node3D:
 # ------------------------------------------------------------------ the tenth face
 ## The same giant, all gold, in the shape of Vali.
 func _become_father() -> void:
+	for one in level.demons.duplicate(): # nobody stands between the two
+		if is_instance_valid(one) and one != self and one.group == group and not one.dead:
+			SliceFx.burst(level, one.position + Vector3(0, 1, 0), "ash", Vector3.UP, 1.0)
+			level.demons.erase(one)
+			one.queue_free()
 	_gild(meshes)
 	if _masks:
 		_masks.alone = true
@@ -367,7 +402,7 @@ func _lay_down() -> void:
 	h.play_action("PickUp_Table", 1.0, 0.15)
 	h.bare_hands(true)
 	h.laden = true # he walks, and does nothing else
-	h.mover.heavy = 1.0 - 1.9 / (SliceHero.SPEED * float(h.me.speed))
+	h.stone_pace = 1.9 / (SliceHero.SPEED * float(h.me.speed))
 	_mace = PolyArms.make("mace")
 	level.add_child(_mace)
 	var at := h.position + h.forward() * 0.7 + h.forward().cross(Vector3.UP) * 0.35
@@ -454,7 +489,7 @@ func _free_hands() -> void:
 	var h: SliceHero = level.hero
 	if _mace:
 		h.laden = false
-		h.mover.heavy = 0.0
+		h.stone_pace = 1.0
 		h.bare_hands(false)
 	level.gifts.silent = false
 

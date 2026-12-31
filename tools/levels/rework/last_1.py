@@ -36,17 +36,20 @@ L.lamp("won", "The Last Gate", 4, 9.5, -4)
 scene("promise", "No Promise", (0, 0), "Sit down by the fire", "ch10_no_promise", after=None)
 
 # the hill with the two cloths; he sees it before he needs it
-L.extra("signal_hill", "hill", HILL, fight="gate_fight", few=6, gone=["done:gate_fight"])
+L.extra("signal_hill", "hill", HILL, fight="gate_fight", few=4, gone=["done:gate_fight"])
 L.bark("laghu", "I can see everything from up here! Go on!", when=["done:promise", "!done:gate_fight"])
 
-L.fight("steps", "The Broken Causeway", 2, "warrior shield archer warrior", "Clear the causeway")
+L.fight("steps", "The Broken Causeway", 2, "warrior shield warrior", "Clear the causeway", more=[[1, [["scout", 0, 56], ["warrior", 6, 56], ["archer", 3, 58]], "More of them come down from the gate. Parry them, one after the other"]])
+L.extra("breath", "after_steps", L.at(2), when=["done:steps"])
+# twelve in all, never more than six at once: each group asks for another answer
+G4 = lambda x, z: L.at(4, x, z)
 L.step("fight", "gate_fight", "The Last Gate", 4, "Win the last gate", late=True,
-       guards=[{"kind": k, "at": L.at(4, x, z)} for k, x, z in [
-           ("shield", -3, 4), ("shield", 3, 4), ("captain", 0, 8), ("warrior", -7, 6), ("warrior", 7, 6), ("archer", -9, 11), ("archer", 9, 11), ("sorcerer", 0, 12), ("scout", -10, 2), ("scout", 10, 2), ("warrior", -5, 10), ("warrior", 5, 10)]])
-
+       guards=[{"kind": k, "at": G4(x, z)} for k, x, z in [("shield", -3, 4), ("shield", 3, 4), ("captain", 0, 7), ("scout", -8, 3)]],
+       more=[[1, [["sorcerer", *G4(0, 12)], ["warrior", *G4(-6, 9)], ["warrior", *G4(6, 9)], ["scout", *G4(9, 3)]], "A sorcerer guards them with his thread of light. Strike him first", 0.25],
+             [1, [["archer", *G4(-9, 11)], ["archer", *G4(9, 11)], ["warrior", *G4(-4, 10)], ["warrior", *G4(4, 10)]], "The last of them! Turn the arrows back", 0.25]])
 GATE = L.at(4, 0, -1)
 scene("stood", "I Stood", GATE, "Go on", "ch10_i_stood", r=16)
-L.boss("mahaparshva", 4, "Defeat Mahaparshva", lamp="won", ring=14.0, when=["done:stood"], hush=True,
+L.boss("mahaparshva", 4, "Defeat Mahaparshva", lamp="won", ring=14.5, when=["done:stood"], hush=True,
        own={"hp": 2100, "intro": "", "last": ""})
 s = scene("arm", "Did You See That", GATE, "Go to Laghu", "ch10_he_didnt_move_me", r=16)
 s["after"] = "boss"

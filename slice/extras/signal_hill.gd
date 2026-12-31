@@ -43,7 +43,7 @@ func tick(dt: float) -> void:
 		for m in lv.missions:
 			if m.id == d.fight and m.entered and not m.done:
 				var left := lv.demons.filter(func(e): return is_instance_valid(e) and not e.dead and e.group == m.id).size()
-				if left > 0 and left <= int(d.few) and _t > 3.0:
+				if left > 0 and left <= int(d.few) and _t > 3.0 and m._came >= m.d.more.size():
 					lv.hud.toast(d.says, true)
 					finish()
 			elif m.id == d.fight and m.done:

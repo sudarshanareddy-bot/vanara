@@ -30,7 +30,7 @@ func tick(dt: float) -> void:
 	var h := lv.hero
 	h.visible = false
 	h.laden = true
-	h.mover.heavy = 1.0 - float(d.pace) / (SliceHero.SPEED * float(h.me.speed))
+	h.stone_pace = float(d.pace) / (SliceHero.SPEED * float(h.me.speed))
 	var step: Vector3 = (h.position - _was) * Vector3(1, 0, 1)
 	_was = h.position
 	_speed = lerpf(_speed, step.length() / maxf(dt, 0.001), minf(dt * 8.0, 1.0))
@@ -116,7 +116,7 @@ func _let_go() -> void:
 	var h := lv.hero
 	h.visible = true
 	h.laden = false
-	h.mover.heavy = 0.0
+	h.stone_pace = 1.0
 	_him.put_down()
 	for v in [_him, _boy]:
 		v.queue_free()

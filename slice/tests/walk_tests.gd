@@ -891,6 +891,18 @@ func _boss() -> void:
 			await _press("s_interact")
 			await t._frames(20)
 			continue
+		if b is SliceTen and b._stage().get("father", false): # no blow ends him: the mace goes down, and he walks to him, with real buttons
+			if b._part_ == "waits" and b._part_t > 2.0 and h.position.distance_to(b.position) > 6.0:
+				_stop()
+				await _press("s_interact")
+			elif b._part_ == "waits" and h.position.distance_to(b.position) <= 6.0: # room for the walk
+				_steer(h.position * 2.0 - b.position)
+			elif b._part_ == "walks":
+				_steer(b.position)
+			else:
+				_stop()
+			await t._frames(3)
+			continue
 		if b is SliceGiant:
 			await _climb(b)
 			continue

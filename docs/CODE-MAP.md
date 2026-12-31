@@ -226,7 +226,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `masks.gd` 20: The Ten-Faced Guard's ten carved masks.
 - `saddle.gd` 1: Puts a rider's legs round his horse, whatever his arms are doing.
 - `shadow_hand.gd` 3: Angada's shadow, drawn out long over the ground by her who seizes shadows (arts.gd, seize): where it runs ...
-- `ten.gd` 17: The Ten-Faced Guard (chapter 10, Rama and Ravana): nine faces, and each is broken by the gift of one god, in ...
+- `ten.gd` 18: The Ten-Faced Guard (chapter 10, Rama and Ravana): nine faces, and each is broken by the gift of one god, in ...
 - `vikarala.gd` 15: Vikarala, the Breaker of Gates.
 - `vikata.gd` 11: Vikata the Smoke Captain.
 
@@ -404,6 +404,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `terraces.gd` 3: A valley cut into steps of rock that climb away from `at` in the direction `yaw`, between two cliffs.
 - `three_guests.gd` 9: A Stranger in the Palace: three guests, and one of them is a spy.
 - `throne_hall.gd` 5: Ravana's hall (slice/theatre/ravanas_hall.gd) as a place he walks through: far off in a corner of the land, ...
+- `torn_field.gd` 8: The field under the last battle (chapter 10, Rama and Ravana) takes part in the fight.
 - `toy_boat.gd` 2: A small thing the boy left behind: a toy boat of bark, on the dry bed.
 - `twin_bars.gd` 7: Bronze bars that stand round a court of the Ashvins until its turn comes, then sink into the ground for good.
 - `twin_cart.gd` 6: A heavy stone cart on two rails that needs two to push it: Angada at one handle, the twin (or he) at the ...
