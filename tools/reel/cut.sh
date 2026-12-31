@@ -3,17 +3,18 @@
 ## by the list tools/reel/cuts.txt, lays tools/reel/music.m4a under it and adds the title. FFMPEG = the program to use.
 ## full: 1920x1080, 60 a second -> reel.mp4, reel-small.mp4 (under 50 MB), reel-sheet.jpg (a picture every 2 s).
 ## board: from the few pictures filmed in the cloud, each cut shown as one still, small: to check order and beat.
-## cuts.txt, one cut a line:  seconds | shot folder | first frame | words   (words: in=<s> out=<s> fades, slow=<times>)
+## cuts.txt, one cut a line:  seconds | shot folder | first frame | words   (words: in=<s> out=<s> fades, slow=<times>, zoom=<times> nearer)
 cd "$(dirname "$0")/../.."; mode=${1:-full}; out=${2:-shots/reel}; F=${FFMPEG:-ffmpeg}; mkdir -p "$out/parts"; rm -f "$out"/parts/*
 W=1920; H=1080; Q=15; [ $mode = board ] && { W=640; H=360; Q=24; }
 i=0; t=0; : > "$out/list.txt"; : > "$out/times.txt"
 grep -v '^#' tools/reel/cuts.txt | grep '|' | while IFS='|' read -r secs shot first words; do
   secs=$(echo $secs); shot=$(echo $shot); first=$(echo $first); i=$((i+1)); p=$(printf "%s/parts/%03d.mp4" "$out" $i)
-  n=$(awk "BEGIN{printf \"%d\", $secs*60+0.5}"); vf="scale=$W:$H:flags=lanczos,format=yuv420p"; slow=1
+  n=$(awk "BEGIN{printf \"%d\", $secs*60+0.5}"); vf="scale=$W:$H:flags=lanczos:in_range=pc:out_range=tv,format=yuv420p"; slow=1
   for w in $words; do case $w in
     in=*) vf="$vf,fade=t=in:st=0:d=${w#in=}";;
     out=*) vf="$vf,fade=t=out:st=$(awk "BEGIN{print $secs-${w#out=}}"):d=${w#out=}";;
     slow=*) slow=${w#slow=};;
+    zoom=*) z=${w#zoom=}; vf="crop=iw/$z:ih/$z:(iw-iw/$z)/2:(ih-ih/$z)*0.6,$vf";;
   esac; done
   if [ "$shot" = black ]; then
     "$F" -nostdin -y -loglevel error -f lavfi -i "color=black:s=${W}x$H:r=60" -frames:v $n -c:v libx264 -crf $Q -pix_fmt yuv420p "$p"
@@ -26,7 +27,7 @@ grep -v '^#' tools/reel/cuts.txt | grep '|' | while IFS='|' read -r secs shot fi
     "$F" -nostdin -y -loglevel error -loop 1 -framerate 60 -i "$pic" -frames:v $n -vf "$vf" -c:v libx264 -crf $Q "$p"
   else
     rate=$(awk "BEGIN{print 60*$slow}"); [ "$slow" != 1 ] && vf="$vf,fps=60"
-    "$F" -nostdin -y -loglevel error -framerate $rate -start_number $first -i "shots/moves/$shot/%04d.jpg" -t $secs -vf "$vf" -r 60 -frames:v $n -c:v libx264 -preset medium -crf $Q "$p"
+    "$F" -nostdin -y -loglevel error -framerate $rate -start_number $first -i "shots/moves/$shot/%04d.jpg" -t $secs -vf "$vf" -r 60 -frames:v $n -c:v libx264 -preset medium -crf $Q -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 "$p"
   fi
   [ -s "$p" ] || echo "!! cut $i ($shot) made no film"
   echo "file 'parts/$(basename $p)'" >> "$out/list.txt"; echo "$secs $shot" >> "$out/times.txt"
