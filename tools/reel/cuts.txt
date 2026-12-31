@@ -6,9 +6,9 @@
 5.0    | map_map      | 0    | in=0.3
 2.5    | land_c1      | 60   | 
 2.5    | land_c0      | 0    | 
-2.5    | hunt_hunt    | 195  | 
-2.5    | hunt_hunt    | 350  | 
-2.5    | land_c7      | 0    | 
+2.5    | hunt_hunt    | 185  | 
+2.5    | hunt_hunt    | 372  | 
+2.5    | land_c6      | 20    | 
 2.5    | club_craft   | 60   | 
 2.5    | map_map      | 300  | 
 0.6    | land_c2      | 60   | 
@@ -30,7 +30,7 @@
 1.9    | show_c7      | 56   | 
 2.5    | map_map      | 1200 | 
 0.6    | land_c8      | 60   | 
-1.9    | show_sea     | 190  | 
+1.9    | show_sea     | 172  | 
 2.5    | map_map      | 1350 | 
 0.6    | land_c9      | 60   | 
 1.9    | show_c9      | 56   | 
@@ -39,20 +39,20 @@
 5.0    | mace_mace    | 40   | 
 3.3333 | parry_parry  | 10   | 
 3.3333 | chain_chain  | 60   | 
-0.8333 | gift_surya | 8 | 
-0.8333 | gift_indra | 0 | 
-0.8333 | gift_vayu | 10 | 
-0.8333 | gift_agni | 15 | 
-0.8334 | gift_ashvins | 0 | 
-0.8333 | gift_varuna | 70 | 
+0.8333 | gift_surya | 8 | zoom=1.7
+0.8333 | gift_indra | 0 | zoom=1.7
+0.8333 | gift_vayu | 10 | zoom=1.7
+0.8333 | gift_agni | 15 | zoom=1.7
+0.8334 | gift_ashvins | 0 | zoom=1.7
+0.8333 | gift_varuna | 70 | zoom=1.35
 0.8333 | show_stone | 72 | 
-0.8333 | show_sea     | 290  | 
-0.8334 | gift_garuda | 2 | 
+0.8333 | show_sea     | 276  | 
+0.8334 | gift_garuda | 46 | 
 1.6667 | mace_mace    | 600  | 
-4.5833 | story_court  | 200  | 
-2.9167 | story_court  | 1240 | 
+4.5833 | story_court  | 55  | 
+2.9167 | story_court  | 1226 | 
 2.5    | story_rama   | 7620 | 
-4.1667 | story_rama   | 8380 | 
+4.1667 | story_rama   | 8372 | 
 1.6666 | story_rama   | 8900 | out=0.6
 # --- title and credit (10 s)
 10.0   | title        | 0    | 
