@@ -3,6 +3,9 @@ extends RefCounted
 ## light feet, the sword held out as others hold a flower; the bow stays in his other hand.
 
 const B := preload("res://slice/anim/brood.gd")
+## for his scenes under the banyan (tools/stage/ch10.py)
+const SHARES := ["Knees_Down", "Knees", "Knees_Up", "Knees_Pray", "Knees_Low", "Knees_Sink", "Knees_Sunk", "Point", "Bow_Head", "Bow_Head_Stay"]
+const TEMPER := {"slow": 1.1}
 const LIFE := {"breath": 4.0, "deep": 0.8, "sway": 7.0, "wide": 0.009}
 
 

@@ -327,6 +327,7 @@ Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to 
 - My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
 
 ## 30 December: trees, camera areas, his movement
+
 ## Not in a build yet, 30 December: the mace, and an arc for every weapon
 Reddy: better attack animations for the mace, and the arc behind it as in the Hanuman trailer; effects for everybody, not only Angada.
 - THE SWINGS (`slice/anim/blows.gd`, Gada_*): deeper wind-up, hips first and the mace last, a follow-through that goes past its end and settles. The third blow is a full turn with the mace (it was a kick; my choice), the fourth he leaps into the air for, the charged one goes higher. A leaping strike has poses of its own (Gada_Dive, Gada_Crash). When each blow lands, its reach and damage are as before.
@@ -339,6 +340,8 @@ Reddy: better attack animations for the mace, and the arc behind it as in the Ha
 
 
 ## Not in a build yet, 30 December: trees, camera areas, his movement
+
+## 30 December: trees, camera areas, his movement
 Reddy: jump straight onto a tree and from perch to perch like Monkey King; no flicker at a camera border; no climbing while the camera is switched; trees must not look goofy; animations need care.
 - TREES (`world.gd` Perch, `mover.gd` "vault", `canopy.gd`): one jump at a tree puts him on its top, the next jump on the marked tree (12 m). Climbing up trunks is gone; cliffs and ruins stay climbable. [Hang] hangs him by the tail under the crown and brings him back up, an attack dives, a dodge drops him.
 - The marker is a pale, see-through lotus. The crown bends under his weight, its leaves stay whole under him; none fill the screen when he swings back up.

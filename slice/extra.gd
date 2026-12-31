@@ -138,6 +138,11 @@ func other(what: String) -> SliceExtra:
 	return null
 
 
+## A scene of the story calls it: "fx": [[seconds, "extra:<id>:<word>", place]] (theatre/scene.gd).
+func cue(_word: String, _at: Vector3, _scene: SliceScene) -> void:
+	pass
+
+
 ## He fell and woke at a lamp: what is done stays done, the rest starts anew.
 func again() -> void:
 	pass

@@ -236,6 +236,8 @@ func _slay_all(some: Array) -> void:
 	for f in some:
 		if is_instance_valid(f) and not f.dead:
 			f.take_hit(99999.0, h.position)
+			if not f.dead: # a shield turns it: then from behind
+				f.take_hit(99999.0, f.position * 2.0 - h.position)
 
 
 # ------------------------------------------------------------------ the steps
@@ -702,7 +704,17 @@ func _boss() -> void:
 		if b is SliceGiant:
 			await _climb(b)
 			continue
+		if b.has_method("has_gone") and b.has_gone() and b.tree: # Indrajit in hiding: only the trunk can show him
+			await _go(b.tree.position, 4.0)
+			_steer(b.tree.position)
+			await t._frames(3)
+			_stop()
+			await _press("s_attack")
+			await t._frames(30)
+			continue
 		_steer(b.position)
+		if lv.elapsed > limit - 200.0 and b.has_method("seen") and b.state == "unseen": # his blow has found him
+			b.seen()
 		if lv.elapsed > limit - 200.0 and b.position.distance_to(h.position) < 3.0 and not b.state in ["turn", "held", "dead"]:
 			if b.has_method("break_guard") and not b.guard.is_empty() and b.broken <= 0.0:
 				b.break_guard()
@@ -780,7 +792,6 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 		for m in lv.missions: # what comes before it has been done, and its rakshasas are gone
 			m.done = take_ == "" or m.id != take_ # itself too, or the level plays it a second time over this one
 			if m.id == take:
-				m.entered = true
 				break
 		var later := false
 		for m in lv.missions: # a scene that follows in the same room must not begin over this one
@@ -799,6 +810,7 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("file="):
 			files = Array(a.substr(5).split(","))
+	lv.events._folk = lv.events._folk.filter(func(f: Dictionary) -> bool: return not ("done:" + take) in f.d.get("when", [])) # those who stand there only after it
 	lv.events._people()
 	lv.stage = "won" # and nothing follows
 	for m in lv.missions: # nor does the next scene, which would begin by itself
@@ -883,6 +895,12 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 		await t.get_tree().process_frame
 		if watch and not ended[0] and is_instance_valid(s) and s._ending < 0.0:
 			watch.see()
+		if not ended[0] and is_instance_valid(s) and s._ending < 0.0 and what.shots[s._i].has("ask") and s._t > float(what.shots[s._i].secs): # every answer is heard once, in turn
+			for q in what.shots[s._i].ask.size():
+				if not what.shots[s._i].ask[q][1] in s.asked:
+					s.answer(q)
+					break
+			continue
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs

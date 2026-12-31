@@ -4,6 +4,7 @@ extends RefCounted
 ##   golden_bundle (Sita's scarf with the knot tied)   plate_king (Sugriva's, covered; plate_open: rice on it; lid)   campfire   seat_log
 ##   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
+##   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
 ##   cloth_red, cloth_white (Laghu's signs)   bonds (the serpents round one who lies)   toy_horse   sky_deck (Pushpaka, its front towards +z)
 ##   grass_blade   dish (food)   plate (covered)   blankets   cup   pack (on a back)
@@ -43,6 +44,9 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"bonds": n.add_child(SliceSerpent.bonds(1.7))
 		"toy_horse": _toy_horse(n)
 		"sky_deck": _sky_deck(n)
+		"oil_jug": _oil_jug(n)
+		"splinter": _splinter(n)
+		"plate": _plate(n, true)
 		"plate_open": _plate(n, false)
 		"lid": SliceArsenal._lathe(n, [[0.20, 0.0], [0.205, 0.02], [0.17, 0.09], [0.08, 0.13], [0.02, 0.14], [0.03, 0.17], [0.0, 0.19]], _mat(GOLD, 0.35, 0.8), 18)
 		"campfire": _campfire(n)
@@ -50,6 +54,7 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"cushions": _cushions(n)
 		"last_cloud": _last_cloud(n)
 		"mace": n.add_child(_lying_mace())
+		"seat_stone": _body(n, [[Vector3(0, -0.12, 0), 0.62, 0.50], [Vector3(0, 0.12, 0), 0.60, 0.48], [Vector3(0, 0.36, 0), 0.54, 0.42], [Vector3(0, 0.44, 0), 0.44, 0.33], [Vector3(0, 0.45, 0), 0.03, 0.03]], 9, 0.10, 4, _mat(Color(0.44, 0.41, 0.38), 0.95))
 		"flowers": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02, MARIGOLD)
 		"flowers_wide": _garland(n, false, [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], 0.185, -0.19, 0.055, MARIGOLD)
 		"flowers_held": _garland(n, true, [], 0.0, 0.0, 0.0, MARIGOLD)
@@ -65,7 +70,6 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"veena": _veena(n)
 		"grass_blade": _facets(n, PackedVector3Array([Vector3(-0.10, 0.004, -0.004), Vector3(0.0, 0.012, 0.006), Vector3(0.0, 0.012, -0.006), Vector3(0.0, 0.012, -0.006), Vector3(0.0, 0.012, 0.006), Vector3(0.15, 0.004, 0.0)]), _two(Color(0.36, 0.62, 0.14)))
 		"dish": _dish(n, true)
-		"plate": _dish(n, false)
 		"blankets": _blankets(n)
 		"cup": _cup(n)
 		"couch": _couch(n)
@@ -434,6 +438,43 @@ static func _twig(n: Node3D, lv: SliceLevel, at: Vector3, tall: float, turn: flo
 			if was and (was.resource_name.ends_with("cast_wood") or was.resource_name.ends_with("cast_branches")):
 				m.set_surface_override_material(i, bark)
 		n.add_child(m)
+
+
+static func _oil_jug(n: Node3D) -> void:
+	var clay := StandardMaterial3D.new()
+	clay.albedo_color = Color(0.40, 0.19, 0.105)
+	clay.roughness = 0.7
+	var body := MeshInstance3D.new()
+	body.mesh = load("res://slice/extras/fires.gd").turned([[0.0, -0.075], [0.04, -0.075], [0.078, -0.03], [0.082, 0.01], [0.055, 0.055], [0.026, 0.075], [0.026, 0.105], [0.042, 0.125], [0.034, 0.122], [0.0, 0.09]], 18)
+	body.material_override = clay
+	n.add_child(body)
+	var spout := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.010
+	c.bottom_radius = 0.020
+	c.height = 0.10
+	c.radial_segments = 10
+	spout.mesh = c
+	spout.material_override = clay
+	spout.position = Vector3(0, 0.055, -0.092)
+	spout.rotation.x = -0.75
+	n.add_child(spout)
+
+
+static func _splinter(n: Node3D) -> void:
+	var stick := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.008
+	c.bottom_radius = 0.013
+	c.height = 0.42
+	c.radial_segments = 6
+	stick.mesh = c
+	stick.material_override = SliceArsenal._mat(Color(0.32, 0.20, 0.10), 0.9)
+	stick.position.y = 0.17
+	n.add_child(stick)
+	var f := SliceFx.fire(0.10, true)
+	f.position.y = 0.40
+	n.add_child(f)
 
 
 ## The plate that Sugriva carries to Angada every evening.

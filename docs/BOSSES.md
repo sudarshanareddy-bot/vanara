@@ -8,6 +8,7 @@ Rule: each boss asks ONE question that no other boss asks, and a power chapter's
 | Choosing moves, swings, parry, openings, stages, falls | `slice/boss/boss.gd` |
 | Volley, hurl, quake, lanes, copies, pull, summon, guard, looks | `slice/boss/lord.gd` (heading lists them) |
 | Moves with a question: uproot, seize, ride, gallop, stance, spikes, unseen, hew, yields | `slice/boss/arts.gd` (heading lists them), `script="arts"` |
+| Unseen, but leaves move under him; a raised wall catches his arrow; the last blow goes to a tree | `slice/boss/leaf_stalker.gd` (kind `leaves`) |
 | Giants that are climbed | `slice/boss/giant.gd` (Kumbhakarna), `beast.gd` (Makara) |
 | Marks on the ground | `slice/boss/mark.gd`: `_mark("ring" / "fan" / "lane", at, yaw, {"far", "arc", "wide"})` |
 

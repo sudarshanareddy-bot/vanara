@@ -689,3 +689,14 @@ Both explained at the top of their files in `slice/extras/`; used in `tools/leve
 higher he stands there (behind a wall). In a scene Angada who sits or bows is `{"look": "runner"}` under the id
 `angada` (his double knows all movements; `"look": "angada"` is the player himself, who cannot sit; no look at all
 leaves him out of the picture). One scene in pictures: `part=scene level=<id> take=<step> each=1 leap`.
+A scene written in `tools/stage/ch<n>.py` comes into a level with `scene("rite_uncle", at=[x, z], turn=0, id=..., after=...)` from
+`tools/levels/rework/scenes.py`; without a step's keys it is the epilogue (`"after"`: seconds until it begins). A picture with `ask` lets the
+player choose a question, `back` leads to it again. `"extra:<id>:<word>"` as an effect calls `cue(word)` of an extra. In the real place:
+`TAKE=<step> LAND=1 AT=x,z LEVEL=<id> tools/stage/look.sh 1 <scene>`.
+
+### The great banyan of Nikumbhila (extra `great_banyan`)
+Trunk, roots as pillars, black altar, leaves on the ground that move where somebody walks (`stir(at)`). `cue`: out, light, shake, shape, drop.
+The unseen boss under it: `slice/boss/leaf_stalker.gd`, `tools/check.sh leaves:rw_rite_2`.
+
+### Things that feed each other (extra `fed_posts`, chapter 10)
+Posts, threads of smoke (`feeds`), a rolling fire wagon (`wagon`): a struck post stays dark only if nothing feeds it. A raised wall (step 3) clicks across a thread and cuts it, any stone holds the wagon. Example: tools/levels/rework/rite_2.py, whose `solve()` proves how many walls each ring needs. Check: `tools/check.sh posts:rw_rite_2`; in real time with the rakshasas on, time and lost life for each ring: `rings_live:rw_rite_2`.

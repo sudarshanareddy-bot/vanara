@@ -44,6 +44,8 @@
 	"ravana": {"name": "Ravana", "look": "ravana"},
 	"indrajit": {"name": "Indrajit", "look": "indrajit"},
 	"vikata": {"name": "Vikata", "look": "general"},
+	"agni": {"name": "Agni"},
+	"trijata": {"name": "Trijata", "look": "queen", "tint": "d8d2c8"},
 	"captain1": {"name": "Captain of the first gate", "look": "general"},
 	"captain2": {"name": "Captain of the second gate", "look": "rakshasa"},
 	"captain3": {"name": "Captain of the third gate", "look": "general"},

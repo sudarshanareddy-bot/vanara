@@ -149,6 +149,16 @@ boss("indrajit2", "Indrajit, Unseen", "He stands by the black altar, and laughs,
       "ghosts": copies(3, "Only one of them casts a shadow. Sunlight burns the others", burst=2.6, dmg=12), "ghosts5": copies(5, "Five lies and one truth", burst=2.6, dmg=13)},
      look={"body": "sorcerer", "right": "khadga", "left": "bow", "tall": 2.5, "radius": 0.6, "tints": ["8f86b0"]}, scale=1.25, speed=4.4, script="arts", adorn=["crown"], smoky=True,
      guard={"share": 0.3, "by": ["surya", "heavy"], "secs": 7, "says": "The light has found him! Strike!", "hint": "Your blows pass through him. Find him while he is unseen, or strike hard"}, last="Father... the fire... is out...")
+def leaves(dmg, shots=3, wind=1.0, walk=3.6, every=9, open=3.6, **k): return {"kind": "leaves", "near": 0, "far": 40.0, "wind": wind, "shots": shots, "walk": walk, "fooled": 2.8, "dmg": dmg, "every": every, "open": open, "says": "Nobody sees him. But the fallen leaves move where he walks", **k}
+boss("indrajit3", "Indrajit, Unseen", "His fire is out, and no spell protects him now. Only his own art does: no eye can find him.", 2600,
+     [stage(1.0, {"leaves": 7, "snakes": 3, "cut": 3}, "leaves", near=15), stage(0.7, {"leaves": 5, "ghosts": 6, "snakes": 2, "cut": 3}, "ghosts", says="He speaks one word, and there are four of him", near=10.5),
+      stage(0.36, {"leaves4": 6, "arrows14": 3, "ghosts4": 4, "cut3": 4}, "leaves4", quick=1.12, says="He has the trunk at his back now", near=7.5)],
+     {"arrows14": volley("arrow", 13, 11, 1.4, each=0.2, open=2.6), "leaves": leaves(13), "leaves4": leaves(12, 4, 0.9, 2.9, pace=3.6), "snakes": lanes(3, 17, 1.6),
+      "cut": swing((0.75, 150, 4.0, 18), (0.62, 150, 4.0, 16)), "cut3": swing((0.7, 150, 4.0, 16), (0.62, 150, 4.0, 15), (0.85, 360, 4.2, 19), tired=1.3),
+      "ghosts": copies(3, "Only one of them moves the leaves when he walks", burst=2.6, dmg=12), "ghosts4": copies(4, "Four lies and one truth. Look at the leaves", burst=2.6, dmg=13)},
+     look={"body": "sorcerer", "right": "khadga", "left": "bow", "tall": 2.5, "radius": 0.6, "tints": ["8f86b0"]}, scale=1.25, speed=4.4, script="leaf_stalker", adorn=["crown"], smoky=True, pillars=[],
+     guard={"share": 0.3, "by": ["heavy"], "secs": 7, "says": "Now he cannot slip away! Strike!", "hint": "Your blows pass through him. Strike him while he hides, where the leaves move"},
+     about="Yuddha Kanda 87 to 90, under the banyan of Nikumbhila. He is not killed here: Lakshmana does that in the scene that follows.")
 boss("mahaparshva", "Mahaparshva", "The last general of Lanka. He has sworn to Ravana that no one on the left shall live, and Laghu holds the left.", 3700,
      [stage(1.0, {"mace": 4, "hew": 6, "rocks": 2}, "hew"), stage(0.66, {"mace": 4, "hew": 6, "rush": 3, "call": 3}, "call", says="He walks over the fallen, and does not look down"),
       stage(0.33, {"mace3": 5, "hew": 6, "rush": 3, "quake3": 3}, "hew", quick=1.18, says="On the left the shouting has stopped")],
@@ -222,7 +232,7 @@ boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a
       "last": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.2, "stuck": 2.4, "strokes": 3}},
      look={"body": "vikata", "right": "parashu", "left": "", "tall": 3.9, "tints": ["8a7a5c"]}, scale=1.1, script="feller", wall="dust", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
      last="The ground... it should have taken you...", about="Side story: captain of the woodcutters on Rishyamuka.")
-POLY = {"asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
+POLY = {"asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
 

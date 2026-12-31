@@ -1,0 +1,52 @@
+{
+ "about": "Indrajit's Last Rite",
+ "cast": {
+  "lakshmana": [
+   {
+    "when": [
+     "!said:edge"
+    ],
+    "at": [
+     2.2,
+     0.4
+    ],
+    "yaw": 0
+   },
+   {
+    "when": [
+     "done:r_altar",
+     "!done:uncle"
+    ],
+    "at": [
+     3.6,
+     178
+    ],
+    "yaw": 0
+   }
+  ],
+  "vibhishana": [
+   {
+    "when": [
+     "!said:edge"
+    ],
+    "at": [
+     -1.8,
+     0.8
+    ],
+    "yaw": 0
+   },
+   {
+    "when": [
+     "done:r_altar",
+     "!done:uncle"
+    ],
+    "at": [
+     -0.6,
+     179
+    ],
+    "yaw": 0
+   }
+  ]
+ },
+ "talks": []
+}

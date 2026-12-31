@@ -3089,7 +3089,7 @@ func _on_boss_dead() -> void:
 		if is_instance_valid(last_blow) and not last_blow.is_queued_for_deletion():
 			last_blow.over.connect(_epilogue)
 		else:
-			get_tree().create_timer(5.0, false).timeout.connect(_epilogue)
+			get_tree().create_timer(float(plan.d.epilogue.get("after", 5.0)), false).timeout.connect(_epilogue)
 
 
 var last_blow: SliceLastBlow

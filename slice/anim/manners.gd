@@ -19,7 +19,7 @@ const DOWN := ["Sit", "Bench", "Knee", "Feet", "Hug", "Wounded", "Give", "Take",
 ## People of the crowd share a few ways of moving; "_2" is the same with left and right changed, so that neighbours are no doubles.
 const SETS := {"citizen1": "young", "citizen2": "young_2", "citizen3": "young", "scout": "young_2", "messenger": "young", "hillman1": "young", "hillman2": "young_2", "honey": "young_2",
 	"worker1": "young", "worker2": "young_2", "worker3": "young", "woman1": "woman", "woman2": "woman_2", "woman3": "woman", "maid1": "woman_2", "maid2": "woman", "mother": "woman_2",
-	"child_human": "child", "hermit": "elder", "pilgrim": "elder", "soldier": "guard"}
+	"child_human": "child", "hermit": "elder", "pilgrim": "elder", "soldier": "guard", "vibhishana": "guard"}
 const DIR := "res://slice/assets/anim/manners/"
 const PEOPLE := "res://slice/anim/people/"
 
@@ -130,6 +130,16 @@ static func of(who: String) -> Dictionary:
 		"vali", "angada": own = SliceStagings.of(who)
 		_: own = file_of(who).clips() if file_of(who) else {}
 	if not own.has("Idle") or who.begins_with("r_") and not who in ["r_mother", "r_shuka", "r_general"]:
+		var shares: Array = file_of(who).get_script_constant_map().get("SHARES", []) if own.has("Idle") else []
+		if not shares.is_empty(): # one of them has a great scene: these he does with empty hands
+			var bare: Dictionary = own.Idle.at[0][1].duplicate()
+			for c in ["rw", "lw", "free"]:
+				bare.erase(c)
+			bare.merge({"free": [1.0], "op": [0.5, 0.5], "rh": [-0.36, -0.58, 0.12], "lh": [0.36, -0.58, 0.12]}, true)
+			var can := SliceShared.of(bare, file_of(who).get_script_constant_map().get("TEMPER", {}))
+			for n in can:
+				if n in shares and not own.has(n):
+					own[n] = can[n]
 		return own # (those who only fight need no manners at table)
 	own.merge(SliceWaterStagings.of(who, own.Idle.at[0][1]), true)
 	var temper: Dictionary = file_of(who).get_script_constant_map().get("TEMPER", {}) if file_of(who) else {}

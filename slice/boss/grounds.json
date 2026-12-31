@@ -34,6 +34,10 @@
 		"wall": "dust", "at": [[-3.6, 3.4, 0.3, 0.95], [3.8, -3.4, 1.4, 0.9], [8.8, 7.2, 2.3, 0.95], [-9.0, -7.0, 0.9, 0.85]],
 		"floor": ["hooves", [0.05, 0.035, 0.02], 0.8], "round": [["spears", 13, 4.4], ["standard", 4, 7.0]], "lies": [["shield", 4], ["arrows", 5]]
 	},
+	"banyan": {
+		"_": "Under the great banyan (extra great_banyan): its own roots are the pillars, only the wall and his plan on the ground come from here.",
+		"wall": "rite", "pillar": "banyan", "at": [], "floor": ["altar", [0.2, 0.02, 0.014], 0.55], "light": [1.0, 0.72, 0.55, 2.0], "round": [["banyan", 8, 8.5]]
+	},
 	"indrajit2": {
 		"_": "Nikumbhila: the banyan, and the plan of his fire altar on the ground.",
 		"wall": "rite", "pillar": "banyan", "at": [[-6.4, 6.4, 0.3, 0.95], [6.4, -6.4, 1.4, 0.95], [6.4, 6.4, 2.3, 0.9], [-6.4, -6.4, 0.9, 0.95]],
