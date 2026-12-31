@@ -448,6 +448,62 @@
       "source": "made for Vanara",
       "licence": "own work",
       "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env",
+      "use": "ruined temple walls",
+      "source": "\"Free - 3D Scan of 9th Century Temple Outer Wall\" by Akhanda Setu, sketchfab.com",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env",
+      "use": "fallen temple pillars",
+      "source": "\"Free 3DScan 9th Century Pillar\" by Akhanda Setu, sketchfab.com",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env",
+      "use": "stone elephants",
+      "source": "\"Broken Elephant Statue at Hampi\" by renderman47, sketchfab.com",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env",
+      "use": "carved shrine",
+      "source": "\"Free - 3D Scan - 12th Century Bhumija Shikara\" by Akhanda Setu, sketchfab.com",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env",
+      "use": "carved pillar",
+      "source": "\"Pillar Ashapura\" by yatharth13091997, sketchfab.com",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env",
+      "use": "carved temple base",
+      "source": "\"Free - 3D Scan of 6the Century carved platform\" by Akhanda Setu, sketchfab.com",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env",
+      "use": "seated lion",
+      "source": "\"Photogrammetry of Tamil -Simma Yazhi\" by Harex-Studio, sketchfab.com",
+      "licence": "CC BY-NC 4.0",
+      "commercial_ok": false
+    },
+    {
+      "path": "the map of India and Lanka",
+      "use": "water, woods and fields on the map",
+      "source": "ESA WorldCover 10 m 2021 v200, (c) ESA WorldCover project, contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
     }
   ]
 }

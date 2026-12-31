@@ -3,7 +3,7 @@
  "script": "arts",
  "name": "The Ten-Faced Guard",
  "intro": "Ravana's last guard. It has one body and ten faces, and every face is a power that he stole. Above the field, the gods are watching.",
- "hp": 1900,
+ "hp": 1400,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
