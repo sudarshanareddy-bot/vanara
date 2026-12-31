@@ -118,7 +118,8 @@ func tick(dt: float) -> void:
 	var his: bool = twin_holds() and lv.gifts.get("_twin_goal") == Vector3.INF
 	var mine := false
 	if his:
-		lv.gifts.set("_twin_t", maxf(float(lv.gifts.get("_twin_t")), 9.0))
+		if not on: # once she is through, he may go: else the next call only brings Angada back here
+			lv.gifts.set("_twin_t", maxf(float(lv.gifts.get("_twin_t")), 9.0))
 		lv.gifts.set("_twin_foe", null)
 		_hold(twin, dt)
 	elif _at_it(h.position) and h.input_enabled and not on:

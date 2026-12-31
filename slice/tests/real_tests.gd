@@ -49,11 +49,11 @@ func hold(p: Vector3, ok: Callable, secs: float) -> bool:
 ## A whirlwind beside this pit, then in and over with the cauldron.
 func _tip(pit, i: int, from: Vector3) -> void:
 	var p: Vector3 = pit._pits[i].at
-	lv.stand_at(from)
+	await stand(from)
 	await wait(0.5)
 	await hold(p, func(): return false, 1.6)
 	t._check(await until(func(): return pit._thins[i] > 0.6, 4.0), "the whirlwind draws up the smoke of pit %d" % i)
-	lv.stand_at(p + (from - p).normalized() * 2.2)
+	await stand(p + (from - p).normalized() * 2.2)
 	await wait(0.2)
 	await tap("s_interact")
 	t._check(pit._pits[i].out, "the cauldron %d is tipped" % i)
@@ -72,7 +72,7 @@ func _smoke() -> void:
 	await ends("two_pits")
 	await to_step("third_pit")
 	var c = extra("pit_c")
-	lv.stand_at(lv.ground([-8, 262]))
+	await stand(lv.ground([-8, 262]))
 	await wait(0.5)
 	t._check(await hold(lv.ground([-15, 272]), func(): return c._lifted > 0.0, 6.0), "a steady wind on the mill lifts the grate")
 	await _tip(c, 0, lv.ground([-8, 262]))
@@ -84,7 +84,7 @@ func _oil() -> void:
 	for way in extra("oil").d.ways:
 		if way.has("end"):
 			var q: Array = way.way[-1]
-			lv.stand_at(lv.ground(q))
+			await stand(lv.ground(q))
 			await wait(0.6)
 			print("    at the %s: %s" % [way.end, lv.tip])
 			await tap("s_interact")
@@ -97,7 +97,7 @@ func _well() -> void:
 	await to_step("stones")
 	var x = extra("well")
 	var at := lv.ground(x.d.at)
-	lv.stand_at(at + Vector3(0, 0, -2.3))
+	await stand(at + Vector3(0, 0, -2.3))
 	await wait(0.5)
 	for i in 8:
 		if x.left <= 1:
@@ -139,7 +139,7 @@ func walk(p: Vector3, secs := 6.0) -> bool:
 func _lift() -> void:
 	await to_step("terrace")
 	lv.gifts.grant("indra", false)
-	lv.stand_at(lv.ground([-9, 81.5]))
+	await stand(lv.ground([-9, 81.5]))
 	await wait(1.0)
 	for q in [[-4, 81.0], [-4, 86], [-0.1, 86]]:
 		t._check(await walk(Vector3(q[0], 0, q[1])), "on foot to %s (he is at %s)" % [q, h.position.snappedf(0.1)])

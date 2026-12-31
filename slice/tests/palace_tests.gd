@@ -25,7 +25,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	await _secs(0.5)
 	# a clumsy one walks up to him
 	var cook: Dictionary = guests.guests[0]
-	lv.stand_at(lv.ground([12.5, 0.5]))
+	await stand(lv.ground([12.5, 0.5]))
 	await _secs(4.0)
 	t._check(cook.state == "home", "while Angada stands before him the cook stays at his stove (%s)" % cook.state)
 	for one in guests.guests:
@@ -37,7 +37,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	t._check(guests.guests.all(func(q): return q.heard) and not guests.proved(), "all three heard, still the clay is dark")
 	# the lamp
 	var clay: SliceExtra = ex("clay")
-	lv.stand_at(lv.ground([7.0, 38.6]))
+	await stand(lv.ground([7.0, 38.6]))
 	await _secs(0.3)
 	strike(clay.lamp().global_position.x, clay.lamp().global_position.z)
 	await _secs(0.5)
@@ -83,7 +83,7 @@ func _until(f: Callable, secs: float) -> bool:
 func _talk_to(one: Dictionary, guests: SliceExtra) -> void:
 	var a := deg_to_rad(float(one.d.face))
 	var at: Vector3 = one.way[0] + Vector3(sin(a), 0, cos(a)) * 1.8
-	lv.stand_at(at)
+	await stand(at)
 	await _secs(0.4)
 	await tap("s_interact")
 	t._check(guests.on or not guests._lines.is_empty(), "%s answers (from %s, he %s at %s; %s)" % [one.d.name, h.position, one.state, one.node.global_position, h.mover.state])
@@ -121,7 +121,7 @@ func _over(chase: SliceExtra) -> void:
 	for i in range(0, 15):
 		var q: Array = way[i]
 		if i == 0:
-			lv.stand_at(lv.ground([0, 55]))
+			await stand(lv.ground([0, 55]))
 			await _secs(0.3)
 		if q.size() > 2:
 			await go(h.position.x - (q[0] - h.position.x) * 0.3, h.position.z - (q[1] - h.position.z) * 0.3, 2.0, 0.4) # a few steps back, for the run

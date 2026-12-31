@@ -458,7 +458,7 @@ func recall(s: Dictionary) -> void:
 		_open_skins()
 	var gone: Array = s.free if s.get("free") is Array else []
 	for i in captives.size():
-		if done or float(i) in gone or i in gone:
+		if not captives[i].free and (done or float(i) in gone or i in gone):
 			captives[i].free = true
 			captives[i].bonds.queue_free()
 			captives[i].who.queue_free()

@@ -283,13 +283,30 @@
 			]
 		},
 		{
+			"type": "marks",
+			"id": "dune_oil",
+			"title": "The Oil of the Watch",
+			"goal": "Take the jar of oil from their camp",
+			"what": "jar",
+			"marks": [[11, 130]],
+			"hold": 0.5,
+			"verb": "Take the oil",
+			"area": [11, 130, 4],
+			"entry": [11, 128],
+			"main": true,
+			"clear": [[11, 130, 2.5]],
+			"done": {"title": "Now both bowls have oil", "lore": "They had taken it out of the bowls, so that no fire could burn there."},
+			"how": [{"say": "Go to the jar of oil in their camp"}, {"say": "Hold [s_interact]  Take the oil"}],
+			"after": "wreckers"
+		},
+		{
 			"type": "solve",
 			"id": "pair",
 			"title": "Two at Once",
 			"goal": "Let both bowls burn at the same time",
 			"area": [15, 157, 12],
 			"entry": [10, 152],
-			"after": "wreckers",
+			"after": "dune_oil",
 			"main": true
 		},
 		{"type": "reach", "id": "head", "title": "The Headland", "goal": "Go to the headland", "area": [12, 190, 5], "after": "pair", "main": true}

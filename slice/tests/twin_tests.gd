@@ -182,6 +182,8 @@ func run(from: Node, level: SliceLevel) -> void:
 		if court == c[0]:
 			await _ahead(c[1])
 			await _put(_m(c[1])._at(_m(c[1]).d.entry) if c[0] != "4" else Vector3(0, 0, 100))
+		elif court == "": # the fights and the key between the courts
+			await _ahead(c[1])
 		if court in ["", c[0]]:
 			await c[2].call()
 	print("    set down %d times" % _carried)

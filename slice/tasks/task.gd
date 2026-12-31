@@ -20,7 +20,7 @@ static func kinds() -> Dictionary:
 		"sneak": SliceMission, "reach": SliceReach, "marks": SliceMarks, "chase": SliceChase,
 		"escort": SliceEscort, "defend": SliceDefend, "fight": SliceFight,
 		"gift": SliceGiftStep, "carry": SliceCarry, "talk": SliceTalkStep, "alike": SliceAlike,
-		"line": SliceBattleLine, "stand": SliceStand, "foot": SliceFoot, "seized": SliceSeized, "flight": SliceFlight,
+		"line": SliceBattleLine, "stand": SliceStand, "foot": SliceFoot, "seized": SliceSeized, "bout": SliceBout, "flight": SliceFlight,
 		"scene": SliceSceneStep, "solve": SliceSolve, "span": SliceSpan, "surge": SliceSurge, "remedy": SliceRemedy,
 	}
 

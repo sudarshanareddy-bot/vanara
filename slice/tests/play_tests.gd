@@ -50,6 +50,13 @@ func run(from: Node, level: SliceLevel) -> void:
 					x.solved()
 			m.call("_finish")
 			await t._frames(2)
+		if lv.missions.any(func(m): return m.id == first_ and float(m.d.get("top", 0.0)) > 0.0):
+			while is_instance_valid(lv.played) or not h.input_enabled: # a scene that had begun at the start would carry him off again
+				await t._frames(10)
+			for m in lv.missions:
+				if m.id == first_:
+					h.position = Vector3(m.d.entry[0], m.d.top + 0.2, m.d.entry[1])
+					h.mover.place(h.position)
 		if first_ == "boss":
 			h.position = lv.ground([lv.plan.boss_at.x, lv.plan.boss_at.z + 16.0]) + Vector3(0, 0.2, 0)
 	var every := float(_arg("pics", "0"))
@@ -89,7 +96,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		if "log" in OS.get_cmdline_user_args() and lv.elapsed > told + 10.0:
 			told = lv.elapsed
 			print("      %.0f %s at %s hp %d foes %d %s %s" % [lv.elapsed, step, h.position.round(), h.hp, _foes(20.0).size(), h.mover.state, lv.tip])
-			print("        goal %s way %s open %s, next foe %s, %s" % [_goal().round(), lv.world.way(h.position, _goal()).slice(0, 3), lv.world.open_way(h.position, _goal()), _foes(60.0).slice(0, 2).map(func(f): return [f.position.round(), f.state]), "input" if h.input_enabled else "no input"])
+			print("        goal %s way %s open %s, next foe %s, %s" % [_goal().round(), lv.world.way(h.position, _goal()).slice(0, 3), lv.world.open_way(h.position, _goal()), _foes(60.0).slice(0, 2).map(func(f): return [f.position.round(), f.state]), "input" if h.input_enabled else "no input: played %s talk %s stage %s" % [str(lv.played.d.get("id", "")) + " shot %d of %d t %.1f %s" % [lv.played._i, lv.played.d.shots.size(), lv.played._t, str(lv.played.d.shots[mini(lv.played._i, lv.played.d.shots.size() - 1)]).left(500)] if is_instance_valid(lv.played) else "-", str(lv.story.talk).left(200), lv.stage]])
 		if lv.elapsed - began > 240.0:
 			break
 		await _turn()
@@ -150,6 +157,10 @@ func _turn() -> void:
 		await t._frames(6)
 		if not lv.story.talk.is_empty():
 			await _press("s_interact")
+		elif is_instance_valid(lv.played) and lv.played.get("_i") is int and lv.played._i >= 0 and lv.played._i < lv.played.d.shots.size():
+			var shot: Dictionary = lv.played.d.shots[lv.played._i]
+			if shot.has("waits") or shot.has("asks") or shot.has("ask"): # the picture stays until he does it himself
+				await _press("s_interact", 90)
 		return
 	if await _defends():
 		return
@@ -191,7 +202,29 @@ func _turn() -> void:
 		else:
 			await _walk(f.position)
 		return
+	if await _takes():
+		return
 	await _walk(_goal())
+
+
+## A key or another thing that has to be taken up: he stands beside it and holds the button.
+func _takes() -> bool:
+	if lv.stage != "roam":
+		return false
+	if lv.tip.begins_with("[s_interact]  Talk to"):
+		await _press("s_interact")
+		return true
+	for m in lv.missions:
+		if m.d.main and not m.done and not m.waits():
+			if not m is SliceMarks or m.d.hold <= 0.0 or m.d.by != "" or m.goals().is_empty():
+				return false
+			var p: Vector3 = m.goals()[0]
+			if Vector2(p.x - h.position.x, p.z - h.position.z).length() > 1.5:
+				return false
+			_stop()
+			await _press("s_interact", int((m.d.hold + 0.3) * 60.0))
+			return true
+	return false
 
 
 ## White flash: parry. Everything else that is about to land: aside.

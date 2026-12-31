@@ -2,7 +2,7 @@
 from kishkindha import *
 
 L = Level("brothers", 2, "Brother Against Brother", [(0, 2, 7), (0, 22, 6), (0, 50, 7), (0, 98, 7), (0, 120, 6), (0, 146, 9), (0, 156, 4), (0, 178, 0), FIELD + (10,)], number=8, realm="garden", sky=("evening", "clear"),
-          source="Valmiki's Ramayana, Kishkindha Kanda 14 to 24", intro="Sugriva has come back to the gate, and he is shouting for a fight.", goal="Reach your father", grown={"ashvins": 3})
+          source="Valmiki's Ramayana, Kishkindha Kanda 14 to 24", intro="Sugriva has come back to the gate, and he is shouting for a fight.", goal="Reach your father", gift="ashvins", grown={"ashvins": 3})
 land(L, slick=True)
 L.d["start"] = [0, 0]
 streets(L)

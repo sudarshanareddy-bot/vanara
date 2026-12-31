@@ -216,6 +216,40 @@
    "step": 6,
    "rough": 1.0,
    "slick": true
+  },
+  {
+   "at": [
+    20,
+    103
+   ],
+   "to": [
+    25,
+    112
+   ],
+   "wide": 9,
+   "high": 16,
+   "flat": 3,
+   "step": 0,
+   "rough": 0.8,
+   "slick": true,
+   "by": "fights"
+  },
+  {
+   "at": [
+    -20,
+    103
+   ],
+   "to": [
+    -25,
+    112
+   ],
+   "wide": 9,
+   "high": 16,
+   "flat": 3,
+   "step": 0,
+   "rough": 0.8,
+   "slick": true,
+   "by": "fights"
   }
  ],
  "shape": [
@@ -4948,11 +4982,11 @@
   {
    "at": [
     0,
-    103
+    106
    ],
    "half": [
-    30,
-    14
+    110,
+    16
    ],
    "off": [
     "climb",

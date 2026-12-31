@@ -94,7 +94,14 @@ d = {
          "lost": "They have pushed you out of the ring. Step in again",
          "who": [["Nila", "chapala", "", {"id": "nila"}], ["Mainda", "runner", "", {"id": "mainda"}], ["Dvivida", "runner", "", {"id": "dvivida", "feint": True}], ["Nila", "chapala", "", {"id": "nila", "feint": True}], ["Mainda and Dvivida", "runner", "", {"id": "mainda", "with": "runner", "with_id": "dvivida"}], ["Mainda and Dvivida", "runner", "", {"id": "mainda", "with": "runner", "with_id": "dvivida", "feint": True}]]},
         staged("ch7_pushed", "pushed", "Pushed Over", "Stay in the ring", [*S(0, 138), 6], S(0, 138), 45, after="ring"),
-        staged("ch7_keeper", "keeper", "The Keeper", "Somebody is shouting at the back fence", [*S(0, 146), 4], S(0, 146), 45, after="pushed"),
+        # Valmiki's Ramayana, Sundara Kanda 62: the old keeper comes with a tree in his hand, and Angada, who doesn't know him in his joy, throws
+        # him to the ground and hurts him badly. Ours: he knows him and takes care that nothing happens to him.
+        {"type": "bout", "id": "bout", "title": "The King's Old Keeper", "call": "Somebody is shouting at the back fence", "goal": "Throw the old keeper three times. He must not be hurt", "area": [*S(0, 145), 5], "entry": S(0, 142),
+         "from": S(0.3, 154), "after": "pushed", "main": True, "says": {
+             "begin": ["Dadhimukha", "Thieves! In the king's own grove! I'll have every one of you!"],
+             "blow": ["Angada", "No. He's my father's old uncle. Nobody strikes him."],
+             "fall": [["Dadhimukha", "Let go of me! I was guarding these trees before you were born!"], ["Angada", "Uncle, stop. Look at me. It's me!"]]}},
+        staged("ch7_keeper", "keeper", "The Keeper", "Help the old man up", [*S(0, 146), 6], S(0, 146), 45, after="bout"),
         {"type": "reach", "id": "road", "title": "The Hill of the Rain Cave", "goal": "Go up the hill to Rama", "area": [*S(0, 210), 4], "entry": S(0, 160), "after": "keeper", "main": True},
         staged("ch7_jewel", "jewel", "The Jewel", "Go to Rama", [*S(0, 215), 7], S(0, 223), YAW, after="road"),
         staged("ch7_home_late", "home", "Home, and Late", "Go to Sugriva", [*S(5, 215), 12], S(7, 217), 135, after="jewel"),
