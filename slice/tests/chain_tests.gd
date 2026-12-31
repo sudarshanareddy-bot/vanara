@@ -15,7 +15,7 @@ func run(t: Node, lv: SliceLevel) -> void:
 	t.main.hud.fade.color.a = 0.0
 	for m in lv.missions: # only the named ones are played
 		if m.id in take:
-			m.d.after = "" # some wait for the boss, who isn't fought here
+			m.d.after = "its turn" # else two of them begin at once
 		else:
 			m.done = true
 	for d in lv.demons.duplicate():
@@ -23,6 +23,7 @@ func run(t: Node, lv: SliceLevel) -> void:
 		lv.demons.erase(d)
 	for id in take:
 		var m: SliceTask = lv.missions.filter(func(q): return q.id == id)[0]
+		m.d.after = "" # some wait for the boss, who isn't fought here
 		for i in 2400:
 			if m.get("_scene") != null or m.done:
 				break
