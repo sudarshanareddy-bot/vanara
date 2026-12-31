@@ -143,5 +143,5 @@ done(L)
 # what the kit has strewn: none of Lanka's standards in our own camp, nothing big on the edge of the trench
 way = os.path.join(kit.ROOT, "levels", "rw_stealer_of_faces.json")
 d = json.load(open(way))
-d["litter"] = [q for q in d["litter"] if not (q[0] == "black_banner" and math.hypot(q[1], q[2] - 4) < 17 or  5.0 < abs(q[1] - 1.6) < 9.5 and 15 < q[2] < 100 or 158 < q[2] < 192 and q[0] in ("wreck", "chariot"))]
+d["litter"] = [q for q in d["litter"] if not (q[0] == "wreck" and math.hypot(q[1] - 5, q[2] - 12.4) < 1 or q[0] == "black_banner" and math.hypot(q[1], q[2] - 4) < 17 or  5.0 < abs(q[1] - 1.6) < 9.5 and 15 < q[2] < 100 or 158 < q[2] < 192 and q[0] in ("wreck", "chariot"))]
 kit.dump(way, d)
