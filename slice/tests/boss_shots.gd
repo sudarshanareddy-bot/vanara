@@ -257,7 +257,7 @@ func _fair() -> void:
 	var gate: Vector3 = lv.plan.boss_at + Vector3(0, 0, -7)
 	_clear()
 	for m in lv.missions: # a scene at the beginning would play into the fight
-		if m is SliceSceneStep and not m.done:
+		if m is SliceSceneStep and not m.done and m.d.get("after", "") != "boss": # those after him may bring other camera areas and limits
 			m.reset()
 			m.done = true
 	for m in lv.missions: # what the level has given him by now

@@ -206,11 +206,11 @@ boss("tenfaced", "The Ten-Faced Guard", "Ravana's last guard. It has one body an
       stage(0.7, {"lanes": 5, "cut": 4}, "lanes", says="The fourth face: the burning forest", lends="varuna", burns=True, guard=face("varuna", "The fire is out, and the mud holds him! Strike!", "The fourth face walks in flames. Let it rain on him", by=["wet"])),
       stage(0.6, {"ghosts": 6, "cut": 4, "thrust": 2}, "ghosts", says="The fifth face: the liar", lends="surya", guard=face("surya", "The Sun has found the true one! Strike!", "The fifth face is a lie. Only one of them throws a shadow in the sunlight")),
       stage(0.5, {"spikes": 4, "flurry": 4, "cut3": 3}, "spikes", says="The sixth face: thorns", lends="agni", thorns=5, guard=face("agni", "The thorns burn! Strike!", "The sixth face is thorns, and they hurt whoever strikes them. Thorns burn", by=["fire"])),
-      stage(0.4, {"quake": 5, "rocks": 2, "cut3": 4, "guards": 9}, "guards", says="The seventh face: the mountain", lends="ocean", heavy=0.13, guard=face("ocean", "The sea lifts him off his feet! Strike!", "The seventh face is so heavy that nothing moves it. Let the sea carry it, as it carried the bridge")),
+      stage(0.4, {"quake": 3, "rocks": 2, "cut3": 4, "guards": 5}, "quake", says="The seventh face: the mountain", lends="ocean", heavy=0.13, guard=face("ocean", "The sea lifts him off his feet! Strike!", "The seventh face is so heavy that nothing moves it. Let the sea carry it, as it carried the bridge")),
       stage(0.3, {"snakes": 5, "flurry": 4, "thrust": 2}, "snakes", says="The eighth face: the serpents", lends="garuda", guard=face("garuda", "The serpents flee from your wings! Strike!", "Serpents fear one bird only. Call his wings", secs=9.0)),
       stage(0.2, {"rush": 5, "flurry": 3, "cut3": 3}, "rush", says="The ninth face: the chariot", lends="vishvakarma", guard=face("stone", "He has run into the stone! Strike!", "The ninth face runs like a chariot. Raise a stone in its way")),
       stage(0.1, {"cut": 1}, "", hush=True, silent=True, father=True, wears={"poly": "vali", "right": "", "left": ""}, guard={})],
-     {"flurry": swing((1.05, 150, 4.4, 9), (0.7, 150, 4.4, 8), (0.7, 150, 4.4, 8), (1.15, 360, 4.6, 14), tired=1.7, every=9), "scouts": summon("scout scout", "Two of his men come out of the smoke", 45), "guards": summon("shield archer", "A shield and a bow come to help him. Turn the arrows back", 60),
+     {"flurry": swing((1.05, 150, 4.4, 9), (0.7, 150, 4.4, 8), (0.7, 150, 4.4, 8), (1.15, 360, 4.6, 14), tired=1.7, every=9), "scouts": summon("scout scout", "Two of his men come out of the smoke", 45, once=True), "guards": summon("shield", "One of his men comes to help him. Parry him, and he stands open", 60, once=True),
       "cut": swing((0.95, 150, 4.4, 16), (0.7, 150, 4.4, 14), tired=1.0), "cut3": swing((0.85, 150, 4.4, 15), (0.65, 150, 4.4, 14), (0.95, 360, 4.6, 17), tired=1.3), "thrust": thrusts((1.0, 6.5, 16), tired=1.1),
       "smoke": step(14, 2, "", 6), "ghosts": copies(8, "Nine of him. Only one throws a shadow", last=12, every=14), "spikes": spikes(15, 6, every=6), "rush": rush(1.05, 19, every=3),
       "lanes": lanes(4, 14, 1.4, 1.6, spread=0.5, every=5), "quake": quake(2, 12, every=6), "rocks": hurl("stone", 2, 14, 2.4, every=6), "snakes": hurl("serpent", 4, 11, 1.7, near=2.5, every=4, open=2.0)},
@@ -259,7 +259,7 @@ B["seizer"]["she"] = True
 for id, b in B.items():
     if id in POLY:
         b.setdefault("look", {})["poly"] = POLY[id]
-    tough(b, **{"asura": {"dmg": 1.12, "hp": 1.05}, "shuka": {"dmg": 1.1, "hp": 1.0}}.get(id, {}))
+    tough(b, **{"tenfaced": {"dmg": 0.9, "hp": 1.0}, "asura": {"dmg": 1.12, "hp": 1.05}, "shuka": {"dmg": 1.1, "hp": 1.0}}.get(id, {}))
     with open(os.path.join(OUT, id + ".json"), "w") as f:
         json.dump(b, f, indent=1, ensure_ascii=False)
         f.write("\n")

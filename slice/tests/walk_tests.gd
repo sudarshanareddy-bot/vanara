@@ -902,6 +902,8 @@ func _boss() -> void:
 			else:
 				_stop()
 			await t._frames(3)
+			before = lv.elapsed # they talk: nobody is idle
+			idle = 0.0
 			continue
 		if b is SliceGiant:
 			await _climb(b)

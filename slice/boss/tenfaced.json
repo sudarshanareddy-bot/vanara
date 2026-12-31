@@ -3,7 +3,7 @@
  "script": "ten",
  "name": "The Ten-Faced Guard",
  "intro": "Ravana's last guard. It has one body and ten faces, and every face is a power that he stole.",
- "hp": 4500,
+ "hp": 4000,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -201,12 +201,12 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "guards",
+   "opener": "quake",
    "moves": {
-    "quake": 5,
+    "quake": 3,
     "rocks": 2,
     "cut3": 4,
-    "guards": 9
+    "guards": 5
    },
    "says": "The seventh face: the mountain",
    "lends": "ocean",
@@ -312,28 +312,28 @@
      "wind": 1.05,
      "arc": 150,
      "range": 4.4,
-     "dmg": 11
+     "dmg": 8
     },
     {
      "clip": "Boss_Back",
      "wind": 0.7,
      "arc": 150,
      "range": 4.4,
-     "dmg": 10
+     "dmg": 7
     },
     {
      "clip": "Boss_Hew",
      "wind": 0.7,
      "arc": 150,
      "range": 4.4,
-     "dmg": 10
+     "dmg": 7
     },
     {
      "clip": "Boss_Cleave",
      "wind": 1.15,
      "arc": 360,
      "range": 4.6,
-     "dmg": 17
+     "dmg": 13
     }
    ],
    "every": 9,
@@ -348,18 +348,19 @@
     "scout"
    ],
    "says": "Two of his men come out of the smoke",
-   "every": 45
+   "every": 45,
+   "once": true
   },
   "guards": {
    "kind": "summon",
    "near": 0,
    "far": 40.0,
    "who": [
-    "shield",
-    "archer"
+    "shield"
    ],
-   "says": "A shield and a bow come to help him. Turn the arrows back",
-   "every": 60
+   "says": "One of his men comes to help him. Parry him, and he stands open",
+   "every": 60,
+   "once": true
   },
   "cut": {
    "kind": "swing",
@@ -371,14 +372,14 @@
      "wind": 0.95,
      "arc": 150,
      "range": 4.4,
-     "dmg": 19
+     "dmg": 14
     },
     {
      "clip": "Boss_Back",
      "wind": 0.7,
      "arc": 150,
      "range": 4.4,
-     "dmg": 17
+     "dmg": 13
     }
    ],
    "tired": 1.0
@@ -393,21 +394,21 @@
      "wind": 0.85,
      "arc": 150,
      "range": 4.4,
-     "dmg": 18
+     "dmg": 14
     },
     {
      "clip": "Boss_Back",
      "wind": 0.65,
      "arc": 150,
      "range": 4.4,
-     "dmg": 17
+     "dmg": 13
     },
     {
      "clip": "Boss_Hew",
      "wind": 0.95,
      "arc": 360,
      "range": 4.6,
-     "dmg": 20
+     "dmg": 15
     }
    ],
    "tired": 1.3
@@ -423,7 +424,7 @@
      "arc": 60,
      "wide": 1.7,
      "range": 6.5,
-     "dmg": 19
+     "dmg": 14
     }
    ],
    "tired": 1.1
@@ -440,7 +441,7 @@
     "wind": 0.8,
     "arc": 150,
     "range": 4.2,
-    "dmg": 17
+    "dmg": 13
    }
   },
   "ghosts": {
@@ -459,7 +460,7 @@
    "far": 20.0,
    "wind": 0.9,
    "count": 6,
-   "dmg": 18,
+   "dmg": 14,
    "every": 6
   },
   "rush": {
@@ -469,7 +470,7 @@
    "wind": 1.05,
    "width": 2.6,
    "pace": 17.0,
-   "dmg": 23,
+   "dmg": 17,
    "open": 2.82,
    "tired": 1.3,
    "every": 3
@@ -481,7 +482,7 @@
    "wind": 1.6,
    "count": 4,
    "wide": 1.4,
-   "dmg": 17,
+   "dmg": 13,
    "every": 5,
    "spread": 0.5
   },
@@ -491,7 +492,7 @@
    "far": 20.0,
    "wind": 1.1,
    "rings": 2,
-   "dmg": 14,
+   "dmg": 11,
    "every": 6
   },
   "rocks": {
@@ -502,7 +503,7 @@
    "what": "stone",
    "shots": 2,
    "radius": 2.4,
-   "dmg": 17,
+   "dmg": 13,
    "every": 6
   },
   "snakes": {
@@ -513,7 +514,7 @@
    "what": "serpent",
    "shots": 4,
    "radius": 1.7,
-   "dmg": 13,
+   "dmg": 10,
    "every": 4,
    "open": 1.76
   }

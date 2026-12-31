@@ -56,7 +56,7 @@ func _turn_stage() -> void:
 	_face_on()
 	var h: SliceHero = level.hero # the god who goes leaves him some of his breath
 	if not h.dead:
-		h.hp = minf(h.max_hp, h.hp + h.max_hp * 0.25)
+		h.hp = minf(h.max_hp, h.hp + h.max_hp * 0.35)
 		SliceGodFx.glow(level, h.position + Vector3(0, 1.1, 0), 0.5, Color(1.0, 0.72, 0.34), 1.6)
 
 
@@ -75,6 +75,16 @@ func _face_on() -> void:
 		_deep = float(s.heavy)
 	if s.get("father", false):
 		_become_father()
+
+
+## His men come once to a face, not again after every fall of Angada's.
+func _can(m: Dictionary) -> bool:
+	return super(m) and not (m.get("once", false) and (_helpers() > 0 or level.arena.told.has("men%d" % stage)))
+
+
+func _go_summon() -> void:
+	level.arena.told["men%d" % stage] = true
+	super()
 
 
 func _face_off() -> void:
