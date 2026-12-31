@@ -1,5 +1,6 @@
 {
 	"tall": 1.84,
 	"body": "gandhamadana",
-	"bearing": "guard"
+	"bearing": "guard",
+	"held": {"L": [0.011, -0.079, 0.059], "R": [-0.011, -0.079, 0.059]}
 }

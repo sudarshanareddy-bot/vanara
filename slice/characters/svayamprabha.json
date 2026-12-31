@@ -1,5 +1,6 @@
 {
 	"tall": 1.7,
 	"body": "svayamprabha",
-	"bearing": "queen"
+	"bearing": "queen",
+	"held": {"L": [0.007, -0.053, 0.04], "R": [-0.007, -0.053, 0.04]}
 }

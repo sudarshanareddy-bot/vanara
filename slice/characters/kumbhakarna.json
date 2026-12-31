@@ -1,5 +1,6 @@
 {
 	"tall": 11.0,
 	"body": "kumbhakarna_empty",
-	"cloth_clear": 0.45
+	"cloth_clear": 0.45,
+	"held": {"L": [0.039, -0.29, 0.215], "R": [-0.039, -0.29, 0.215]}
 }

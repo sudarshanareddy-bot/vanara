@@ -1,5 +1,6 @@
 {
 	"tall": 2.2,
 	"body": "ocean",
-	"bearing": "king"
+	"bearing": "king",
+	"held": {"L": [0.011, -0.085, 0.063], "R": [-0.011, -0.085, 0.063]}
 }

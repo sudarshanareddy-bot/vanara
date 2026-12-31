@@ -1,4 +1,5 @@
 {
 	"tall": 2.8,
-	"body": "ravana_empty"
+	"body": "ravana_empty",
+	"held": {"L": [0.016, -0.116, 0.087], "R": [-0.016, -0.116, 0.087]}
 }

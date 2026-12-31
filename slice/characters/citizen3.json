@@ -1,5 +1,6 @@
 {
 	"tall": 1.73,
 	"body": "citizen3",
-	"bearing": "calm"
+	"bearing": "calm",
+	"held": {"L": [0.009, -0.067, 0.05], "R": [-0.009, -0.067, 0.05]}
 }

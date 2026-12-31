@@ -1,5 +1,6 @@
 {
 	"tall": 1.95,
 	"body": "vibhishana",
-	"bearing": "calm"
+	"bearing": "calm",
+	"held": {"L": [0.012, -0.089, 0.066], "R": [-0.012, -0.089, 0.066]}
 }

@@ -1,4 +1,5 @@
 {
 	"tall": 3.7,
-	"body": "r_mahaparshva"
+	"body": "r_mahaparshva",
+	"held": {"L": [0.016, -0.118, 0.088], "R": [-0.016, -0.118, 0.088]}
 }

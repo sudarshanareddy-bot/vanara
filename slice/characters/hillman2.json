@@ -1,5 +1,6 @@
 {
 	"tall": 1.75,
 	"body": "hillman2",
-	"bearing": "ease"
+	"bearing": "ease",
+	"held": {"L": [0.01, -0.075, 0.056], "R": [-0.01, -0.075, 0.056]}
 }

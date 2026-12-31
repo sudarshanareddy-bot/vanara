@@ -1,5 +1,6 @@
 {
 	"tall": 1.72,
 	"body": "scout",
-	"bearing": "guard"
+	"bearing": "guard",
+	"held": {"L": [0.011, -0.08, 0.059], "R": [-0.011, -0.08, 0.059]}
 }

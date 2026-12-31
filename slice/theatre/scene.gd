@@ -258,6 +258,8 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig.scale = Vector3.ONE * size
 		if room: # here everything he does is written down
 			fig._now_and_then = INF
+		if id in ["chapala", "laghu", "laghu_lame", "nila", "nala"] and lv.hero.skel.has_node("Breath") and fig.skel: # they fought beside him
+			SliceBreath.of(fig.skel).spent = SliceBreath.of(lv.hero.skel).spent * 0.75
 		if c.get("bow", false):
 			if not fig.anim.has_animation("Bow_Draw"):
 				SliceRakshasa._bow_clips(fig.anim.get_animation_library(""), fig.skel)
@@ -1090,6 +1092,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		f.position.y += lift - (0.0 if n.has("go") else float(f.get_meta("lift", 0.0)))
 		f.set_meta("lift", lift)
 	if f is SliceActor:
+		var gathers: bool = n.has("go") and _t - float(n.get("since", 0.0)) - float(n.get("wait", 0.0)) < float(n.get("over", d.shots[_i].secs)) * 0.5 ## the first half of a way
 		var pose: Array = n.get("pose", [])
 		if not pose.is_empty():
 			var a: SliceActor = f
@@ -1105,7 +1108,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			var clip: String = n.clip
 			var rate := float(n.get("rate", 1.0))
 			if n.get("steps", false):
-				if float(n.get("speed", 0.0)) > 0.25: # as fast as the ground goes by under him
+				if float(n.get("speed", 0.0)) > (0.03 if gathers else 0.32): # as fast as the ground goes by under him
 					rate = f.stride_rate(clip, n.speed) if f is SliceVanara else n.speed / 1.4
 				elif n.has("then") and _t > float(n.get("since", 0.0)) + 0.3:
 					clip = n.then
@@ -1120,7 +1123,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		var feet: SliceSteps = SliceSteps.on_feet(f.skel) if f is SliceVanara or f == lv.hero else null
 		if feet: # who stands or kneels lifts his feet to turn
 			var c_: String = n.clip
-			feet.hold = not (n.get("steps", false) and float(n.get("speed", 0.0)) > 0.1) and not (n.has("go") and not n.get("steps", false)) and not n.has("in_arms") and n.get("kneel", 0) == 0 and float(n.get("fallen", 0.0)) < 0.5 and not n.has("lies") and (n.get("pose", []) as Array).is_empty() \
+			feet.hold = not (n.get("steps", false) and float(n.get("speed", 0.0)) > (0.32 if n.has("then") and not gathers else 0.1)) and not (n.has("go") and not n.get("steps", false)) and not n.has("in_arms") and n.get("kneel", 0) == 0 and float(n.get("fallen", 0.0)) < 0.5 and not n.has("lies") and (n.get("pose", []) as Array).is_empty() \
 				and not ["Sit", "Bench", "Leap", "Climb", "Carried", "Jog", "Walk", "Charge", "Fall", "Swim", "Wounded", "Dance", "Drum", "Veena"].any(func(w): return c_.begins_with(w) and not (n.get("steps", false) and n.has("then")))
 			if _first and _cut:
 				feet.forget()
@@ -1173,7 +1176,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			if e != null: # and what he shoots at
 				f.skel.set_meta("aim_at", look.at)
 			look.pace = float(n.get("gaze", 4.2))
-			if _first and _cut and e != null:
+			if _first and _cut:
 				look.snap()
 			look.speaks = heed.speaks(id)
 	elif n.get("draw", -1) is String: # an arrow on somebody's string
