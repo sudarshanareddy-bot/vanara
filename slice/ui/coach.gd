@@ -157,6 +157,8 @@ func _next(h: SliceHero, lv: SliceLevel) -> String:
 		var asks: String = {"jump": "double", "tree": "trees", "climb": "climb"}.get(q[0], "")
 		if asks != "" and lv.limits and not lv.limits.has(asks): # never taught where the place forbids it
 			continue
+		if lv.limits and lv.limits.alpha > 0.0 and not q[0] in FIGHT: # the strip of his moves is up: one lesson at a time
+			continue
 		if chase and q[0] != "jump": # breathless: only what helps him follow
 			continue
 		if not learned.has(q[0]) and _rest.get(q[0], 0.0) <= _clock and _useful(q[0], h, lv):

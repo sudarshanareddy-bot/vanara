@@ -6,7 +6,7 @@ extends SliceExtra
 ##   "lake": [x, z, x, z, half width] from one end to the other, "bed": height of the lake's floor
 ##   "ways": [{"way": [[x, z, height], ...], "half", "bank"}]   dry land, dams, islands (one point: a round one)
 ##   "levels": the four heights of the water
-##   "homes": [{"id", "at", "turn", "deck": height, "way": height of the way that leads there, "raft": [x, z, x, z] or [], "seat": [x, up, z]}]
+##   "homes": [{"id", "at", "turn", "deck": height, "way": height of the way that leads there, "raft": [x, z, x, z] or [], "seat": [x, up, z], "told": what he says to this child}]
 ##   "safe": [x, z, radius], "low": above this height a child counts as safe
 ##   "rapids": [[x, z, x, z, half]]  where the flood runs too fast to swim: it carries him back to where he last stood
 ##   "after": facts that must hold before the flood begins
@@ -349,6 +349,9 @@ func tick(dt: float) -> void:
 			continue
 		if lv.loose.held == k.thing:
 			held = k
+			if k.d.get("told", "") != "" and not k.get("heard", false): # what he says to this one when he lifts it up
+				k.heard = true
+				lv.hud.say(lv.hero.me.name, k.d.told, 7.0)
 		var p: Vector3 = lv.loose.place_of(k.thing)
 		if k.thing.state == "lies":
 			if k.thing.t > 0.4 and p.y > float(d.low) and Vector2(p.x - d.safe[0], p.z - d.safe[1]).length() < d.safe[2]:

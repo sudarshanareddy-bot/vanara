@@ -13,6 +13,10 @@ const BINS := 12 ## the ring is asked for in so many pieces,
 const GOALS := {"print": "Let rain soften the ground where he treads. When he sinks in, strike his hand",
 	"roots": "Rain on the dead roots that hang on him. When they hold him, climb to the wound",
 	"ring": "Lead the rain in a ring round him. When he sinks in, climb to his throat"}
+## The same as short steps for the hand (guide.gd): the second line once he is caught, or the ground is soft.
+const LISTS := {"print": ["Let it rain where he treads:  [s_gift], then hold [s_attack]", "Step aside. When he sinks in, strike his hand  [s_attack]"],
+	"roots": ["Rain on the dead roots that hang on him:  [s_gift], then hold [s_attack]", "The roots hold him. Climb up to the wound"],
+	"ring": ["Lead the rain in a ring round him:  [s_gift], then hold [s_attack]", "He sinks in. Climb up to his throat"]}
 const CLOSED := 10 ## and so many must be wet at once
 
 var _soft: Array = [] ## {at, t}: ground that rain has softened
@@ -107,6 +111,8 @@ func _every_frame(dt: float) -> void:
 			_grow(dt)
 	_show_roots()
 	_tell_again(dt)
+	if level.guide:
+		level.guide.steps(LISTS[asks()], 1 if rider or state in ["stunned", "held", "rest", "ridden"] or asks() == "print" and not _soft.is_empty() else 0)
 	if rider or state in ["turn", "stunned", "held", "rest", "ridden"]:
 		return
 	if asks() == "roots" and _root[0] >= 1.0 and _root[1] >= 1.0:

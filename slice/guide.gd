@@ -21,6 +21,10 @@ var fresh := 0.0 ## a step has just been done: the next one glows
 var place := Vector3.INF
 var reach := 1.0
 var words := "" ## over the place
+var of := "" ## the step (its id) whose own file gave the list; "": an extra or a boss
+var kept := false ## there was a list when the game was paused: the pause page shows all of it
+var _turn := 0 ## of several lines that are his business at once, the one on the screen
+var _turn_t := 0.0
 var _asked := -9
 var _listed := -9
 var _own := -9 ## when an extra or a boss last said its own list
@@ -91,8 +95,11 @@ func steps(lines: Array, now: int, soft := false, till := -1) -> void:
 		return
 	if not soft:
 		_own = Engine.get_process_frames()
+		of = ""
 	if _listed < Engine.get_process_frames() - STAYS or list != lines or now != at_step:
 		fresh = 1.0
+		_turn = 0
+		_turn_t = 0.0
 	_listed = Engine.get_process_frames()
 	list = lines
 	at_step = now
@@ -124,6 +131,11 @@ func lists() -> bool:
 	return _listed >= Engine.get_process_frames() - STAYS
 
 
+## The one line that stands on the screen. Where several belong together they take turns, each long enough to be read.
+func line() -> int:
+	return clampi(at_step + _turn, 0, maxi(0, list.size() - 1))
+
+
 func marks() -> bool:
 	return _placed >= Engine.get_process_frames() - STAYS
 
@@ -132,6 +144,12 @@ func _process(dt: float) -> void:
 	var real := dt / maxf(Engine.time_scale, 0.01)
 	_t += real
 	fresh = maxf(0.0, fresh - real * 0.7)
+	kept = lists()
+	if kept and till_step > at_step and not list.is_empty():
+		_turn_t += real
+		if _turn_t > 3.0 + 0.06 * str(list[line()]).length():
+			_turn_t = 0.0
+			_turn = (_turn + 1) % (mini(till_step, list.size() - 1) - at_step + 1)
 	_shows = move_toward(_shows, 1.0 if marks() and not lv.in_scene() else 0.0, real * 4.0)
 	_ring.visible = _shows > 0.0
 	if not _ring.visible:

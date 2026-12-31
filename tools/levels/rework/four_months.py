@@ -27,7 +27,7 @@ L.meadows = [[0, 0, 6], [40, 34, 10], [62, 58, 9], [124, 120, 11], [150, 142, 6]
 
 HOMES = [{"id": "mill", "at": [30, 76], "turn": 25, "deck": 0.7, "way": 0.1, "raft": [35.7, 73.3, 51.0, 69.7], "seat": [0, 0, 0]},
          {"id": "weaver", "at": [60, 100], "turn": -10, "deck": 2.2, "way": 1.7, "raft": [61.0, 93.9, 54.4, 75.0]},
-         {"id": "shy", "at": [98, 53], "turn": 80, "deck": 4.6, "way": 4.0, "raft": []}]
+         {"id": "shy", "at": [98, 53], "turn": 80, "deck": 4.6, "way": 4.0, "raft": [], "told": "You must be the shy one. That's all right. You don't have to talk. Just hold on tight."}]
 del HOMES[0]["seat"]
 d["extras"] = [
     {"do": "rain_valley", "id": "children", "at": [62, 58], "opens": ["children_done"], "lake": [33, 33, 138, 138, 41], "bed": -2.7, "levels": [-0.4, 1.2, 2.8, 4.4],

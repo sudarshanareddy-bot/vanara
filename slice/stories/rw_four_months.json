@@ -1,5 +1,6 @@
 {
 	"about": "Four Months of Rain",
+	"names": {"elder": "Old man"},
 	"cast": {
 		"elder": [{"when": ["done:way_up", "!said:help"], "at": [29.5, 27.5], "yaw": 247}, {"when": ["done:children_done"], "at": [60.8, 59.0], "yaw": 260}]
 	},
