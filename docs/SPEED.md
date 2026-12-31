@@ -25,6 +25,19 @@ physics the rest). On High, at 0.8 of the size, 19.5 ms: sun's shadows 6, crowns
 What was done: sun's shadows in two sheets to 45 m, edges 2x when drawn smaller, down to 0.7 of the size above 1200 lines;
 foes look for the way out of their own bodies (clear.gd) and for the ground under their soles in every other picture.
 
+After it (commit 9aba5f28, as the game draws by itself: High at 0.7 of the size):
+| | wood | 14 foes, day | 14 foes, night, 5 fires |
+|---|---|---|---|
+| High | 61 a second, worst second 59 | 40, worst 37 | 39, worst 37 |
+| Medium | 69 | 40 | 38 |
+
+60 is not reached in the heavy fight, about double any real one. By day the card needs 15 ms of the 25: the processor is the brake.
+Its work: level's script 7 ms, drawing 2, and what no counter showed: bodies set right after their movements (`clear.gd`, `soles.gd`,
+fingers, shoulder pieces; about 5 ms in the cloud for 25 figures) and the movements themselves (2.5).
+Since then: rakshasas outside the picture rest their fine work and, on their rounds, their limbs (`_fine()` in level.gd): 11.45 -> 10.55 ms in the cloud.
+The word `nodes` after the heavy test lists what each kind of work on a body costs.
+In the logs of docs/evidence/speed/after the lines of F1 after "drawn at 0.8" are at full size (a fault of the test, mended); night at 0.7 is F3.
+
 ## Single jerks
 `tools/check.sh` with `EXTRA=watch`, or the word `watch` after any robot, lists every picture in which one
 part of the level took more than 15 ms, and every look the card has to prepare during play (only with a real picture).
