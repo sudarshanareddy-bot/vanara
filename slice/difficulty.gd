@@ -1,20 +1,39 @@
 class_name SliceDifficulty
 extends RefCounted
-## Easy, normal, hard: chosen in Settings, changeable at any moment, also in the middle of a fight.
+## Easy, normal, hard, and how tight the parry is: chosen in Settings, changeable at any moment, also in the middle of a fight.
+##   timing  where "Parry timing" goes when this difficulty is chosen (TIMING below); the player may move it afterwards
+##   block   what is left of a blow while he holds the button
+##   hurts   how hard they hit him;  endure  how much they take
+
+const KINDS := [
+	{"name": "Easy", "timing": 1, "block": 0.1, "hurts": 0.6, "endure": 0.8},
+	{"name": "Normal", "timing": 5, "block": 0.25, "hurts": 1.0, "endure": 1.0}, # Reddy's own number goes here
+	{"name": "Hard", "timing": 7, "block": 0.5, "hurts": 1.4, "endure": 1.3},
+]
+
+## "Parry timing", 1 (easy) to 10 (very hard). 3 is what Normal was until 31 December.
 ##   parry  seconds before a blow in which the button still turns it aside; the weapon flashes just inside it
 ##   clean  pressed this shortly before the blow: a clean one, open to a finisher
 ##   late   seconds after the blow in which a press still counts
-##   block  what is left of a blow while he holds the button
-##   hurts  how hard they hit him;  endure  how much they take
-
-const KINDS := [
-	{"name": "Easy", "parry": 0.75, "clean": 0.45, "late": 0.15, "block": 0.1, "hurts": 0.6, "endure": 0.8},
-	{"name": "Normal", "parry": 0.5, "clean": 0.25, "late": 0.1, "block": 0.25, "hurts": 1.0, "endure": 1.0},
-	{"name": "Hard", "parry": 0.28, "clean": 0.12, "late": 0.0, "block": 0.5, "hurts": 1.4, "endure": 1.3},
+const TIMING := [
+	{"parry": 0.75, "clean": 0.45, "late": 0.15},
+	{"parry": 0.62, "clean": 0.34, "late": 0.125},
+	{"parry": 0.5, "clean": 0.25, "late": 0.1},
+	{"parry": 0.44, "clean": 0.215, "late": 0.075},
+	{"parry": 0.38, "clean": 0.18, "late": 0.05},
+	{"parry": 0.33, "clean": 0.15, "late": 0.025},
+	{"parry": 0.28, "clean": 0.12, "late": 0.0},
+	{"parry": 0.24, "clean": 0.1, "late": 0.0},
+	{"parry": 0.2, "clean": 0.085, "late": 0.0},
+	{"parry": 0.16, "clean": 0.07, "late": 0.0},
 ]
 
-static var level := 1
+static var level := 1:
+	set(v):
+		level = v
+		timing = KINDS[v].timing
+static var timing: int = KINDS[1].timing ## 1 to 10
 
 
 static func of(what: String) -> float:
-	return KINDS[level][what]
+	return TIMING[timing - 1][what] if TIMING[0].has(what) else KINDS[level][what]

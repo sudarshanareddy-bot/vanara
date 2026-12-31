@@ -348,6 +348,32 @@ func _sticks() -> void:
 	main.change("music", was)
 	main.toggle_pause()
 	await t._frames(6)
+	await _parry_timing()
+
+
+## "Parry timing" beside Difficulty, from the pause menu: works at once, and follows the difficulty that is chosen.
+func _parry_timing() -> void:
+	main.toggle_pause()
+	main.menu.settings(main.menu.pause, 0)
+	await t._frames(20)
+	var rows: Array = main.menu._scroll.get_child(0).get_children().filter(func(r): return r is SliceRow)
+	var hard: SliceRow = rows.filter(func(r): return r.words == "Difficulty")[0]
+	var timing: SliceRow = rows.filter(func(r): return r.words == "Parry timing")[0]
+	t._check(timing.value == SliceDifficulty.KINDS[1].timing, "the slider begins at Normal's own number (%s)" % timing.value)
+	timing.grab_focus()
+	await _push(JOY_AXIS_LEFT_X, 1.0)
+	t._check(timing.value == 6 and SliceDifficulty.timing == 6 and SliceDifficulty.level == 1, "one push moves it one number, the fight has it at once (%s)" % timing.value)
+	timing._slide(9999.0)
+	t._check(SliceDifficulty.timing == 10, "at the end it is 10")
+	timing._step(1)
+	t._check(SliceDifficulty.timing == 10, "and goes no further")
+	timing._slide(0.0)
+	t._check(SliceDifficulty.timing == 1, "at the other end 1")
+	hard._step(1)
+	t._check(timing.value == SliceDifficulty.KINDS[2].timing and SliceDifficulty.timing == timing.value and SliceDifficulty.of("hurts") > 1.0, "choosing Hard sets it to Hard's number (%s)" % timing.value)
+	main.change("difficulty", 1)
+	main.toggle_pause()
+	await t._frames(6)
 
 
 func _restart() -> void:

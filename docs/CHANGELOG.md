@@ -2,6 +2,14 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 31 December: "Parry timing", 1 to 10
+Reddy: the parry is too easy; tougher, or a slider to find the number with.
+- Settings, Help and comfort, under Difficulty: a slider from 1 (easy) to 10 (very hard). It moves the room to parry, the room for a clean one and the late press together, at once, also in the middle of a fight. All numbers: `slice/difficulty.gd` (`TIMING`).
+- Choosing a difficulty sets it: Easy 1, Normal 5, Hard 7; then it can be moved. Normal was 3 until now (0.5 s, now 0.38 s); Easy and Hard are as they were. Reddy's own number goes into `KINDS`, "Normal", "timing".
+- The white flash follows, 0.08 s inside the room, for enemies and bosses: about 0.67 s before the blow at 1, 0.30 at 5, 0.20 at 7, 0.08 at 10. From 7 on he must read the swing, the flash is too late to answer.
+- Not changed: hammering the button still parries nearly everything, also at 10 (18 of 20). Arrows and stones do not follow the slider.
+- `SliceRow` "slider" takes whole numbers with options [least, most]. Check: `tools/check.sh fight boss ui`.
+
 ## 0.57.0 "End to End", 31 December: the whole journey can be played from the first level to the last page
 Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against Brother and Farewell to Vali (`w79nxz`), The Sage's Curse (`h4kdnh`), The Falling Water (`2v9uch`), The House of the Sun and The Palace of Maya (`td2kyb`, holds `ek2l4k`), Hanuman's Leap (`9t8a84`), The Waiting Fires (`glxd30`), The Smallest Builder (`orceu5`), The Serpent Towers (`qig6h8`), The Waking Giant (`kybp5q`), Indrajit's Last Rite (`hmsxbb`), the frame rate work (`8arnqc`).
 - Still in their old version: The Sleeping Asura, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Chained Sea Beasts, The Far Shore, The Stealer of Faces, The Road of the Wounded, Rama and Ravana, The Lamps of Ayodhya.
