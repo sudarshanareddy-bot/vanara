@@ -98,7 +98,10 @@ func setup(level: SliceLevel) -> void:
 	tide = SliceBay.new(self)
 	for q in lv.plan.d.pieces:
 		_add(q)
-	for x: Dictionary in lv.plan.d.pieces + lv.plan.d.camps + lv.plan.d.extras + lv.missions.map(func(m): return m.d):
+	var parts := []
+	for x in lv.extras:
+		parts.append_array(x.parts())
+	for x: Dictionary in parts + lv.plan.d.pieces + lv.plan.d.camps + lv.plan.d.extras + lv.missions.map(func(m): return m.d):
 		for to in x.get("opens", []):
 			if not _from.has(to):
 				_from[to] = []

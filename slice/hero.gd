@@ -405,6 +405,7 @@ func tick(dt: float) -> void:
 	_sneak(dt)
 	var holds: int = level.rock_holds(mover.pos)
 	mover.slick = holds < 0
+	mover.holds = level.rock_holds
 	mover.tied = holds < 0 or holds == 0 and (level.views.ties() or mover.no_climb)
 	mover.slipped = maxf(0.0, mover.slipped - dt)
 	if mover.slipped > 0.0 and randf() < dt * 30.0:

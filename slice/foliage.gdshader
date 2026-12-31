@@ -189,8 +189,9 @@ void fragment() {
 	if (cut > 0.0 && t.a < cut || gone > (wood ? grain : 0.96)) discard; // what is folded leaves no slivers
 	// a branch pressed against the lens
 	if (1.0 - smoothstep(0.7, 1.8, length(wp - CAMERA_POSITION_WORLD)) > grain) discard;
-	vec3 c = t.rgb * tint.rgb;
-	c = mix(c, vec3(0.86, 0.50, 0.24) * dot(t.rgb, vec3(0.42, 0.45, 0.13)) * 0.95, dry);
+	float live = alive(wp.xz);
+	vec3 c = t.rgb * mix(tint.rgb, vec3(1.0), live);
+	c = mix(c, vec3(0.86, 0.50, 0.24) * dot(t.rgb, vec3(0.42, 0.45, 0.13)) * 0.95, dry * (1.0 - live));
 	ALBEDO = cut > 0.0 ? drained(c, sick * 0.62, vec3(1.0, 0.88, 0.62)) * mix(1.0, 0.85, sick) : drained(c, sick * 0.4, vec3(1.0, 0.97, 0.94));
 	if (stirs <= 0.0 && bows > 0.0 && cut > 0.0) ALBEDO *= mix(0.5, 1.1, deep);
 	ALBEDO = mix(ALBEDO, vec3(0.03, 0.026, 0.022), burnt * 0.9);

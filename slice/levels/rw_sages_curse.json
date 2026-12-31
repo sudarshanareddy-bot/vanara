@@ -1,0 +1,1032 @@
+{
+ "format": 1,
+ "id": "rw_sages_curse",
+ "name": "The Sage's Curse",
+ "chapter": -1,
+ "realm": "cursed",
+ "seed": 48,
+ "scatter_hills": false,
+ "intro": "",
+ "goal": "Follow the dead river",
+ "source": "Valmiki's Ramayana, Kishkindha Kanda 48, and a side story",
+ "story": "rw_sages_curse",
+ "mix": false,
+ "land": {
+  "middle": [
+   46,
+   99
+  ],
+  "half": [
+   80,
+   133
+  ]
+ },
+ "start": [
+  0.0,
+  0.0
+ ],
+ "trail": [
+  [
+   0.0,
+   0.0,
+   9.2,
+   9.2,
+   2.6
+  ],
+  [
+   9.2,
+   9.2,
+   21.2,
+   21.2,
+   2.6
+  ],
+  [
+   83.4,
+   83.4,
+   94.8,
+   94.8,
+   3
+  ],
+  [
+   74.2,
+   74.2,
+   74.2,
+   74.2,
+   8
+  ],
+  [
+   94.8,
+   94.8,
+   94.8,
+   94.8,
+   9
+  ],
+  [
+   94.0,
+   100,
+   94.0,
+   112,
+   4
+  ],
+  [
+   94.0,
+   190,
+   94.0,
+   204,
+   6
+  ]
+ ],
+ "sky": {
+  "time": "day",
+  "weather": "clouds",
+  "changes": [
+   {
+    "after": "old_ones",
+    "weather": "clear"
+   }
+  ]
+ },
+ "plants": [
+  {
+   "mix": "light",
+   "all": true
+  }
+ ],
+ "extras": [
+  {
+   "do": "canyon",
+   "id": "canyon",
+   "walls": 13,
+   "cliff": [
+    214,
+    40
+   ],
+   "rooms": [
+    [
+     -9.2,
+     -9.2,
+     15,
+     7
+    ],
+    [
+     0.0,
+     0.0,
+     8,
+     7
+    ],
+    [
+     24.7,
+     48.8,
+     7,
+     0
+    ],
+    [
+     64.3,
+     30.4,
+     8,
+     0
+    ],
+    [
+     48.1,
+     75.0,
+     7,
+     0
+    ],
+    [
+     74.2,
+     74.2,
+     11.5,
+     0
+    ],
+    [
+     94.8,
+     94.8,
+     15,
+     0
+    ],
+    [
+     94.0,
+     203,
+     14,
+     30
+    ]
+   ],
+   "ways": [
+    {
+     "way": [
+      [
+       0.0,
+       0.0,
+       7,
+       6
+      ],
+      [
+       9.2,
+       9.2,
+       7,
+       5
+      ],
+      [
+       21.2,
+       21.2,
+       0,
+       5.5
+      ]
+     ]
+    },
+    {
+     "way": [
+      [
+       21.2,
+       21.2,
+       0,
+       5.5
+      ],
+      [
+       34.6,
+       21.9,
+       0,
+       4.6
+      ],
+      [
+       39.6,
+       31.1,
+       0,
+       5
+      ]
+     ],
+     "stones": "round",
+     "roots": true
+    },
+    {
+     "way": [
+      [
+       21.2,
+       21.2,
+       0,
+       5.5
+      ],
+      [
+       21.2,
+       38.2,
+       0,
+       4.6
+      ],
+      [
+       24.7,
+       48.8,
+       0,
+       5
+      ]
+     ],
+     "stones": "sharp"
+    },
+    {
+     "way": [
+      [
+       39.6,
+       31.1,
+       0,
+       5
+      ],
+      [
+       40.3,
+       44.5,
+       0,
+       4.6
+      ],
+      [
+       47.4,
+       50.2,
+       0,
+       5
+      ]
+     ],
+     "stones": "both",
+     "roots": true
+    },
+    {
+     "way": [
+      [
+       39.6,
+       31.1,
+       0,
+       5
+      ],
+      [
+       54.4,
+       29.0,
+       0,
+       4.6
+      ],
+      [
+       64.3,
+       30.4,
+       0,
+       5
+      ]
+     ],
+     "stones": "both"
+    },
+    {
+     "way": [
+      [
+       47.4,
+       50.2,
+       0,
+       5
+      ],
+      [
+       60.8,
+       50.9,
+       0,
+       4.6
+      ],
+      [
+       65.8,
+       62.9,
+       0,
+       5
+      ],
+      [
+       74.2,
+       74.2,
+       0,
+       6
+      ]
+     ],
+     "stones": "round",
+     "roots": true,
+     "drift": true
+    },
+    {
+     "way": [
+      [
+       47.4,
+       50.2,
+       0,
+       5
+      ],
+      [
+       45.3,
+       65.1,
+       0,
+       4.6
+      ],
+      [
+       48.1,
+       75.0,
+       0,
+       5
+      ]
+     ],
+     "stones": "round",
+     "roots": true
+    },
+    {
+     "way": [
+      [
+       74.2,
+       74.2,
+       0,
+       6
+      ],
+      [
+       83.4,
+       83.4,
+       0,
+       5.5
+      ],
+      [
+       94.8,
+       94.8,
+       0,
+       8
+      ]
+     ],
+     "stones": "round"
+    },
+    {
+     "way": [
+      [
+       94.8,
+       94.8,
+       0,
+       13
+      ],
+      [
+       94.0,
+       106,
+       0,
+       11
+      ],
+      [
+       94.0,
+       114.0,
+       0.0,
+       12.5
+      ],
+      [
+       94.0,
+       115.2,
+       5.0,
+       12.5
+      ],
+      [
+       94.0,
+       131.0,
+       5.0,
+       12.5
+      ],
+      [
+       94.0,
+       132.2,
+       10.0,
+       12.5
+      ],
+      [
+       94.0,
+       140.8,
+       10.0,
+       12.5
+      ],
+      [
+       94.0,
+       142.0,
+       15.0,
+       12.5
+      ],
+      [
+       94.0,
+       158.0,
+       15.0,
+       12.5
+      ],
+      [
+       94.0,
+       159.2,
+       20.0,
+       12.5
+      ],
+      [
+       94.0,
+       167.8,
+       20.0,
+       12.5
+      ],
+      [
+       94.0,
+       169.0,
+       25.0,
+       12.5
+      ],
+      [
+       94.0,
+       177.6,
+       25.0,
+       12.5
+      ],
+      [
+       94.0,
+       178.79999999999998,
+       30.0,
+       12.5
+      ],
+      [
+       94.0,
+       192,
+       30,
+       12.5
+      ],
+      [
+       94.0,
+       204,
+       30,
+       14
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "do": "river_stairs",
+   "id": "stairs",
+   "at": [
+    94.0,
+    114
+   ],
+   "waits": [
+    94.0,
+    111.8
+   ],
+   "locks": [
+    {
+     "id": "one",
+     "z": 114.0,
+     "floor": 0.0,
+     "holds": 8.0
+    },
+    {
+     "id": "low",
+     "z": 131.0,
+     "floor": 5.0,
+     "cracked": true,
+     "above": "jammed",
+     "ledges": [
+      -1
+     ]
+    },
+    {
+     "id": "jammed",
+     "z": 140.8,
+     "floor": 10.0,
+     "holds": 12.0,
+     "log": true,
+     "ledges": [
+      1
+     ]
+    },
+    {
+     "id": "first",
+     "z": 158.0,
+     "floor": 15.0,
+     "cracked": true,
+     "above": "second",
+     "ledges": [
+      1
+     ]
+    },
+    {
+     "id": "second",
+     "z": 167.8,
+     "floor": 20.0,
+     "cracked": true,
+     "above": "third",
+     "log": true,
+     "ledges": [
+      -1
+     ]
+    },
+    {
+     "id": "third",
+     "z": 177.6,
+     "floor": 25.0,
+     "holds": 15.0,
+     "ledges": [
+      1
+     ]
+    }
+   ],
+   "riders": [
+    "jambavan",
+    "messenger",
+    "soldier"
+   ],
+   "when": [
+    "extra:well_given"
+   ],
+   "boat": "extra:boat",
+   "opens": [
+    "old_ones"
+   ]
+  },
+  {
+   "do": "dead_giant",
+   "id": "banyan",
+   "at": [
+    110.3,
+    86.3
+   ],
+   "high": 42
+  },
+  {
+   "do": "dead_ring",
+   "id": "ring",
+   "at": [
+    64.3,
+    30.4
+   ],
+   "r": 6.6
+  },
+  {
+   "do": "toy_boat",
+   "id": "boat",
+   "at": [
+    24.0,
+    52.3
+   ]
+  },
+  {
+   "do": "last_sip",
+   "id": "shoot",
+   "at": [
+    63.9,
+    66.2
+   ]
+  },
+  {
+   "do": "cistern",
+   "id": "tank",
+   "at": [
+    72.5,
+    80.3
+   ],
+   "half": 2.8,
+   "yaw": 45,
+   "when": [
+    "done:thieves"
+   ]
+  },
+  {
+   "do": "dry_well",
+   "id": "well",
+   "at": [
+    91.2,
+    98.3
+   ],
+   "when": [
+    "said:bow"
+   ],
+   "talk": "ask",
+   "opens": [
+    "stones"
+   ],
+   "title": "The rain",
+   "says": "It falls where you lay it, and dry things remember that they were alive."
+  }
+ ],
+ "views": [
+  {
+   "look": "behind",
+   "at": [
+    3.5,
+    3.5
+   ],
+   "half": [
+    9,
+    11
+   ],
+   "yaw": 45,
+   "tilt": 7,
+   "high": 2,
+   "shows": 15,
+   "line": false,
+   "cut": false,
+   "follow": true
+  },
+  {
+   "look": "behind",
+   "at": [
+    43.8,
+    41.0
+   ],
+   "half": [
+    38,
+    44
+   ],
+   "yaw": 45,
+   "tilt": 36,
+   "high": 1.5,
+   "shows": 19,
+   "line": false,
+   "cut": false,
+   "follow": true,
+   "secs": 1.4
+  },
+  {
+   "look": "behind",
+   "at": [
+    89.1,
+    89.1
+   ],
+   "half": [
+    22,
+    22
+   ],
+   "yaw": 45,
+   "tilt": 30,
+   "high": 1.5,
+   "shows": 20,
+   "line": false,
+   "cut": false,
+   "follow": true,
+   "secs": 1.4
+  },
+  {
+   "look": "wall",
+   "at": [
+    94.0,
+    150
+   ],
+   "half": [
+    14,
+    41
+   ],
+   "yaw": 0,
+   "shows": 25,
+   "tilt": 40,
+   "high": 3.0,
+   "line": false,
+   "follow": true,
+   "cut": false,
+   "climb": true,
+   "secs": 1.6
+  },
+  {
+   "look": "wall",
+   "at": [
+    94.0,
+    204
+   ],
+   "half": [
+    15,
+    12
+   ],
+   "yaw": 0,
+   "shows": 24,
+   "tilt": 24,
+   "high": 4.0,
+   "line": false,
+   "follow": true,
+   "cut": false,
+   "climb": true,
+   "secs": 2.0
+  }
+ ],
+ "lamps": [
+  {
+   "id": "edge",
+   "name": "The Rim of the Canyon",
+   "at": [
+    8.8,
+    4.0
+   ],
+   "wake": [
+    6.8,
+    4.5
+   ]
+  },
+  {
+   "id": "bed",
+   "name": "The Last Cistern",
+   "at": [
+    69.3,
+    62.2
+   ],
+   "wake": [
+    67.9,
+    63.6
+   ]
+  },
+  {
+   "id": "hut",
+   "name": "The Boy's Hut",
+   "at": [
+    83.4,
+    91.9
+   ],
+   "wake": [
+    84.9,
+    90.5
+   ]
+  },
+  {
+   "id": "sill",
+   "name": "The River Stair",
+   "at": [
+    85.5,
+    153
+   ],
+   "wake": [
+    87.2,
+    153
+   ]
+  },
+  {
+   "id": "head",
+   "name": "The Head of the Canyon",
+   "at": [
+    103.5,
+    190
+   ],
+   "wake": [
+    101.8,
+    190
+   ]
+  }
+ ],
+ "buildings": [
+  [
+   "hut",
+   100.4,
+   84.9,
+   0.2,
+   1.0
+  ],
+  [
+   "hill_shrine",
+   49.5,
+   79.2,
+   -2.3,
+   0.7
+  ]
+ ],
+ "pieces": [
+  {
+   "kind": "chest",
+   "id": "offering",
+   "at": [
+    46.0,
+    77.1
+   ],
+   "yaw": 225,
+   "holds": {
+    "herb": 2,
+    "resin": 1
+   }
+  }
+ ],
+ "allies": [
+  {
+   "who": "laghu",
+   "when": [
+    "said:knots"
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "off": [
+    "trees"
+   ],
+   "why": "The dead branches snap off in his hands"
+  }
+ ],
+ "keeps": [
+  {
+   "id": "stair_top",
+   "at": [
+    102.0,
+    126
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "talk",
+   "id": "knots_step",
+   "title": "Twenty Knots",
+   "goal": "Speak with Laghu",
+   "area": [
+    2.8,
+    2.8,
+    5
+   ],
+   "say": "knots",
+   "main": true
+  },
+  {
+   "type": "reach",
+   "id": "river",
+   "title": "The Dead River",
+   "goal": "Find where the river once ran",
+   "area": [
+    67.2,
+    67.2,
+    5
+   ],
+   "entry": [
+    21.2,
+    21.2
+   ],
+   "after": "knots_step",
+   "main": true
+  },
+  {
+   "type": "fight",
+   "id": "thieves",
+   "title": "The Last Water",
+   "goal": "Drive them from the cistern",
+   "area": [
+    74.2,
+    74.2,
+    11
+   ],
+   "after": "river",
+   "main": true,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      78.5,
+      74.2
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      79.5,
+      80.3
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      79.9,
+      70.0
+     ]
+    }
+   ]
+  },
+  {
+   "type": "fight",
+   "id": "breakers",
+   "title": "The Last Water",
+   "goal": "Drive them from the cistern",
+   "area": [
+    74.2,
+    74.2,
+    11
+   ],
+   "after": "thieves",
+   "late": true,
+   "main": true,
+   "guards": [
+    {
+     "kind": "brute",
+     "at": [
+      80.6,
+      80.6
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      84.1,
+      79.9
+     ]
+    }
+   ]
+  },
+  {
+   "type": "talk",
+   "id": "bow_step",
+   "title": "The Boy's Hut",
+   "goal": "Look into the hut",
+   "area": [
+    94.8,
+    87.7,
+    6
+   ],
+   "say": "bow",
+   "after": "breakers",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "stones",
+   "title": "The Well",
+   "goal": "Clear the well",
+   "area": [
+    91.2,
+    98.3,
+    6
+   ],
+   "entry": [
+    91.2,
+    98.3
+   ],
+   "after": "bow_step",
+   "main": true
+  },
+  {
+   "type": "talk",
+   "id": "ask_step",
+   "title": "The Well",
+   "goal": "Kneel at the well",
+   "area": [
+    91.2,
+    98.3,
+    6
+   ],
+   "say": "ask",
+   "after": "stones",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "old_ones",
+   "title": "The River Stair",
+   "goal": "Bring Jambavan and the others up the old river stair",
+   "area": [
+    94.0,
+    122,
+    8
+   ],
+   "entry": [
+    94.0,
+    111
+   ],
+   "after": "ask_step",
+   "main": true
+  },
+  {
+   "type": "fight",
+   "id": "terraces",
+   "title": "The Head of the Canyon",
+   "goal": "Drive them from the sage's terraces",
+   "area": [
+    94.0,
+    203,
+    12
+   ],
+   "after": "old_ones",
+   "late": true,
+   "main": true,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      89.0,
+      206
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      99.0,
+      206
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      86.0,
+      202
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      94.0,
+      209
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      102.0,
+      202
+     ]
+    }
+   ]
+  }
+ ],
+ "ending": {
+  "title": "THE FIRST RAIN",
+  "text": "Above the canyon stands a dry wall of rock. A river once fell over it.",
+  "page": "The First Rain",
+  "kicker": "The Sage's Curse",
+  "says": "Above the canyon stands a dry wall of rock. A river once fell over it."
+ }
+}

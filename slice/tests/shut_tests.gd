@@ -47,6 +47,8 @@ static func run(t, level: SliceLevel) -> void:
 	for x in level.extras: # a power that the level itself gives him on the way
 		if POWERS.has(x.d.get("power", "")):
 			me.gift = POWERS[x.d.power]
+	for x in level.extras:
+		x.all_open()
 	me._read([], false)
 	for x in level.extras:
 		if not x.crossing().is_empty():

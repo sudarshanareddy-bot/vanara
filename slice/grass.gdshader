@@ -31,7 +31,8 @@ void vertex() {
 	// under the shadow it droops and thins; burnt ground bears nothing; flowers close
 	float grown = mix(1.0, 0.8, sick);
 	if (regrow > 0.5 || bloom > 0.5) grown = 1.0 - smoothstep(0.05, 0.6, sick);
-	w = root + (w - root) * (grown + glad * 0.35);
+	float live = alive(root.xz); // where water has come back it stands tall
+	w = root + (w - root) * (grown + glad * 0.35 + live * 0.9);
 	float tall = w.y - root.y;
 	// wind: long slow gusts over the meadow, a quick flutter at the tips
 	// wind: the same gusts that run through the trees, each clump a little late in its own way, a flutter at the tips
@@ -57,6 +58,7 @@ void vertex() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(vec3(0.0, 1.0, 0.0), normalize(vec3(NORMAL.x, 0.6, NORMAL.z)), 0.25), 0.0)).xyz);
 	float m = texture(mask, root.xz * 0.03).r;
 	tone = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.85, 1.15, COLOR.r);
+	tone = mix(tone, mix(vec3(0.045, 0.105, 0.018), vec3(0.13, 0.21, 0.035), smoothstep(0.3, 0.7, m)) * mix(0.8, 1.3, COLOR.r), live);
 	petal = bloom * COLOR.b;
 	if (petal > 0.5) tone = INSTANCE_CUSTOM.rgb * mix(0.8, 1.0, COLOR.r);
 	if (COLOR.g > 0.5) tone = vec3(0.75, 0.45, 0.05);

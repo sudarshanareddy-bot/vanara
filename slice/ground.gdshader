@@ -15,6 +15,7 @@ uniform float bare = 0.0; // 1 under the earth: naked rock
 uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07); // the same greens as grass.gdshader
 uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
 uniform vec3 earth_tint = vec3(1.0);
+uniform float parched = 0.0; // 1: a land that has not seen rain for years, clay split by the sun
 uniform vec3 sand_col : source_color = vec3(0.62, 0.5, 0.33);
 uniform float paved = 0.0; // 1: the paths are laid with slabs, 2: everything is
 uniform vec3 slab : source_color = vec3(0.5, 0.45, 0.37);
@@ -59,6 +60,38 @@ void fragment() {
 	// fine speckle turns to static at this height, so the photos only shade a painted colour
 	float g_lum = dot(texture(ga, uv, 1.2).rgb, vec3(0.33));
 	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum)) * mix(1.0, g_lum * 2.6, bare);
+	float live = alive(wp.xz); // a dead land that has water again
+	green = mix(green, mix(vec3(0.045, 0.105, 0.018), vec3(0.13, 0.20, 0.035), smoothstep(0.3, 0.7, m)) * mix(0.55, 1.1, smoothstep(0.03, 0.3, g_lum)), live);
+	path *= 1.0 - 0.85 * smoothstep(0.25, 0.75, live + (texture(mask, wp.xz * 0.17).r - 0.5) * 0.9);
+	float split_on = 0.0;
+	if (parched > 0.0) {
+		vec2 q = wp.xz * 0.95 + (texture(mask, wp.xz * 0.11).rg - 0.5) * 1.5;
+		float cr = 0.0;
+		float plate = 0.0;
+		for (int o = 0; o < 2; o++) { // great plates, and each split again
+			vec2 cell = floor(q);
+			float one = 9.0;
+			float two = 9.0;
+			float id = 0.0;
+			for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+				vec2 c = cell + vec2(float(i), float(j));
+				vec2 at = c + 0.5 + 0.42 * sin(6.28 * fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5));
+				float d = distance(q, at);
+				if (d < one) { two = one; one = d; id = fract(sin(dot(c, vec2(12.9, 78.2))) * 4375.85); } else two = min(two, d);
+			}
+			cr = max(cr, (1.0 - smoothstep(0.02, o == 0 ? 0.13 : 0.10, two - one)) * (o == 0 ? 1.0 : 0.6));
+			plate += id * (o == 0 ? 0.65 : 0.35);
+			q = q * 2.3 + 7.7;
+		}
+		float where = smoothstep(0.34, 0.60, texture(mask, wp.xz * 0.021 + 0.2).r + 0.10); // elsewhere dust has blown over it
+		cr *= where;
+		float dust = texture(mask, wp.xz * 0.052).r;
+		vec3 clay = mix(vec3(0.255, 0.198, 0.140), vec3(0.40, 0.335, 0.250), smoothstep(0.3, 0.7, dust)) * mix(1.0, mix(0.80, 1.12, plate), where) * mix(0.72, 1.12, smoothstep(0.05, 0.42, g_lum));
+		clay = mix(clay, vec3(0.055, 0.040, 0.030), cr * 0.86);
+		green = mix(green, clay, parched * (1.0 - live));
+		split_on = parched * (1.0 - live);
+	}
+	path *= 1.0 - 0.8 * split_on; // where nothing grows a path hardly shows
 	vec3 pt = texture(pa, uv * 0.6, 1.0).rgb;
 	// trodden earth: broad patches of red and ochre, paler where many feet have gone, darker and damp towards the grass
 	float broad = texture(mask, wp.xz * 0.021 + 0.6).r;
@@ -153,6 +186,11 @@ void fragment() {
 	if (slope > 0.01) {
 		vec3 face = normalize(wn);
 		vec3 rock = drained(granite(wp, face, mask, moss), sick * 0.5, vec3(0.98, 0.95, 0.92));
+		if (live > 0.01) { // moss and small ferns take hold of wet rock, first in its seams and on its shelves
+			float hold = texture(mask, vec2(wp.x + wp.z, wp.y) * 0.13).r * 0.6 + texture(mask, wp.zy * 0.31 + wp.x * 0.1).r * 0.4;
+			float clad = smoothstep(0.62, 0.42, hold + 0.35 * (1.0 - live) - 0.12 * face.y) * live;
+			rock = mix(rock * mix(1.0, 0.72, live), mix(vec3(0.030, 0.075, 0.012), vec3(0.115, 0.185, 0.030), texture(mask, vec2(wp.x - wp.z, wp.y) * 0.45).r) * mix(0.6, 1.5, dot(rock, vec3(1.2))), clad * 0.88);
+		}
 		// earth and roots gather in the seams at its foot and shoulder
 		rock *= mix(0.55, 1.0, smoothstep(0.15, 0.7, slope));
 		a = mix(a, rock, slope);

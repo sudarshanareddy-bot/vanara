@@ -45,6 +45,11 @@ func lets(_p: Vector3) -> bool:
 	return true
 
 
+## Not even grass grows here, and rain leaves no mud: the bed of a stream.
+func no_grass(_x: float, _z: float) -> bool:
+	return false
+
+
 ## Can he climb here? 1: yes, whatever else says no (a vine on dead rock). -1: no, it breaks off in his hand. 0: as always.
 func rock_holds(_p: Vector3) -> int:
 	return 0
@@ -154,9 +159,29 @@ func finish() -> void:
 		lv.progress.want()
 
 
+## A mechanic with several parts of its own (three bowls, two dams): has this one done what it is for? Then "solve"
+## steps and "extra:<part>" in a "when" can ask for each by itself; parts() names them: [{"id", "opens": [...]}].
+func has_done(part: String) -> bool:
+	return on and part == id
+
+
+func parts() -> Array:
+	return []
+
+
+## Places where this god's power would still do something, for a press of the pad without aiming (gifts/pad_aim.gd).
+func gift_spots(_what: String) -> Array:
+	return []
+
+
 ## Where the sign over the goal hovers while something still waits for this.
 func sign_at() -> Vector3:
 	return global_position
+
+
+## For the check of the ways round (part=shut): from now on everything this holds shut lets him through.
+func all_open() -> void:
+	pass
 
 
 static func make(q: Dictionary) -> SliceExtra:

@@ -24,6 +24,7 @@ var world: SliceWorld
 var state := "ground" ## ground, air, vault, wall, cliff, hoist, swim, hang, fly
 var perch: SliceWorld.Perch ## what he sits on, or null
 var slick := false ## bare rock that breaks off in his hand: he cannot even hold on (tied is set too)
+var holds := Callable() ## level.rock_holds: while he climbs something that lives on loose rock he does not go past its edge
 var slipped := 0.0 ## seconds since it last did so, counted down from 0.3
 var no_double := false ## this place gives him one jump only (limits.gd),
 var no_climb := false ## no wall and no cliff is climbed here (limits.gd "climb"; hero.gd makes `tied` of it)
@@ -322,6 +323,8 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 		var g := world.grad(pos.x, pos.z)
 		var rise := g.dot(Vector2(want.x, want.z).normalized())
 		if rise > SliceWorld.STEEP and (laden or tied):
+			if slick:
+				slipped = 0.3
 			var hill := g.normalized()
 			step -= Vector3(hill.x, 0, hill.y) * maxf(0.0, step.dot(Vector3(hill.x, 0, hill.y)))
 			rise = 0.0
@@ -775,6 +778,8 @@ func _on_cliff(h: float, stick: Vector3, screen: Vector2) -> void:
 	var n := Vector3(-g.x, 0, -g.y) / steep
 	_n = _n.slerp(n, clampf(h * 10.0, 0, 1)).normalized() if _n.dot(n) > -0.9 else n
 	var flat := (-n * v.y / sqrt(1.0 + steep * steep) + _side(n) * v.x) * CLIMB * h
+	if v.x != 0.0 and holds.is_valid() and holds.call(pos + flat * 3.0) < 0:
+		flat = -n * v.y / sqrt(1.0 + steep * steep) * CLIMB * h
 	pos += flat
 	pos.y = world.height(pos.x, pos.z)
 	up = (Vector3(-n.x, 0, -n.z) + Vector3.UP * steep).normalized()

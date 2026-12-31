@@ -98,7 +98,7 @@ func _fact(w: String) -> bool:
 		"camp": return name_ in lv.camps_broken
 		"stage": return lv.stage == name_
 		"piece": return lv.pieces != null and lv.pieces.is_on(name_)
-		"extra": return lv.extras.any(func(x): return x.id == name_ and x.on)
+		"extra": return lv.extras.any(func(x): return x.has_done(name_))
 		"lamp": return lv.lamps.any(func(l): return l.id == name_ and l.lit)
 		"entered": return lv.missions.any(func(m): return m.id == name_ and m.entered)
 		"done": return lv.missions.any(func(m): return m.id == name_ and m.done)
@@ -298,6 +298,8 @@ func _people() -> void:
 			if want >= 0:
 				c.at = lv.world.collide(_ground(d.cast[who][want].at), 0.4).p
 			continue
+		if fig and c.get("led", false):
+			continue # a mechanic of this level moves him just now (extras/goes_up.gd)
 		if want != c.spot:
 			if fig and lv.allies.wants(who):
 				continue # he stays: in a moment he comes along

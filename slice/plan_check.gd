@@ -141,7 +141,7 @@ func _pieces(d: Dictionary) -> void:
 			opened[o] = true
 	for s in d.tasks:
 		if s is Dictionary and s.type == "solve" and not opened.has(s.id):
-			_tell(true, "Nothing leads to the step \"%s\", so it can never be done. Choose a piece, press Opens, and click the step" % s.get("title", ""), s.entry)
+			_tell(true, "Nothing leads to the step \"%s\", so it can never be done. Choose a piece, press Opens, and click the step" % s.get("title", ""), s.get("entry", s.area))
 
 
 func _sky(s: Dictionary, seen: Dictionary) -> void:
