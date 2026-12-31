@@ -20,7 +20,7 @@ const ALL := [
 			["Side story", "An invention of this game", "Shuka the spy sets fire to the sacred grove."]],
 		"levels": [
 			{"name": "Fire in the Sacred Grove", "parts": ["rw_fire_grove_1", "rw_fire_grove"], "at": [76.5081, 15.3525]},
-			{"name": "The First Lamp of Harvest", "parts": ["mango_groves"], "at": [76.5089, 15.368]},
+			{"name": "The First Lamp of Harvest", "parts": ["rw_harvest_lamp"], "at": [76.5089, 15.368]},
 			{"name": "The Forbidden Hill", "parts": ["rw_forbidden_hill"], "at": [76.5175, 15.345]}]},
 	{"name": "The Two Brothers", "place": "The ash mound of Nimbapuram, Hampi", "at": [76.4675, 15.3269], "wide": 2.0, "god": "ashvins", "gift": "the Ashvins, the divine twins", "shrine": ["the Sister Stones", 76.4775, 15.3385],
 		"tale": "Rama comes to the vanaras for help. It costs Angada his father.",
