@@ -21,7 +21,8 @@ extends RefCounted
 
 ## slow: 1.2 takes a fifth longer   soft: how far he bends and swings (0.8 a king)   neat: 1 knees together, small gestures (a woman in a sari)
 ## staff: his right hand never leaves his staff, so the left one speaks
-const PLAIN := {"slow": 1.0, "soft": 1.0, "neat": 0.0, "staff": false}
+## palm: metres each hand keeps further from the other when they are joined (thick hands, see SliceManners.palm)
+const PLAIN := {"slow": 1.0, "soft": 1.0, "neat": 0.0, "staff": false, "palm": 0.0}
 
 # hands: [place, where the fingers point and the palm looks]
 const OPEN := [0.95, 0.95]
@@ -62,7 +63,7 @@ static func of(stand: Dictionary, how := {}) -> Dictionary:
 	c["Stay"] = _way(rest, 5.0 * s, [
 		[0.55 * s, {"cr": [-5, -1, 0], "look": [0, 0, 0], "rh": [-0.52, -0.20, 0.24], "ra": [-0.55, 0.15, 0.6, 0.35, 0.05, -1.0, 1], "op": [0.9, rest.op[1]], "re": [-0.5, -0.8, -0.3]}],
 		[3.90 * s, {"cr": [-5, -1, 0], "look": [0, 0, 0], "rh": [-0.52, -0.21, 0.24], "ra": [-0.55, 0.15, 0.6, 0.35, 0.05, -1.0, 1], "op": [0.9, rest.op[1]], "re": [-0.5, -0.8, -0.3]}]])
-	var joined := {"rh": [-0.032, -0.14, 0.33], "lh": [0.032, -0.14, 0.33], "ra": [0.0, 0.94, 0.34, 1, 0, 0, 1], "la": [0.0, 0.94, 0.34, -1, 0, 0, 1], "op": [1, 1], "re": [-1.0, -0.7, 0.0], "le": [1.0, -0.7, 0.0]}
+	var joined := {"rh": [-0.032 - h.palm, -0.14, 0.33], "lh": [0.032 + h.palm, -0.14, 0.33], "ra": [0.0, 0.94, 0.34, 1, 0, 0, 1], "la": [0.0, 0.94, 0.34, -1, 0, 0, 1], "op": [1, 1], "re": [-1.0, -0.7, 0.0], "le": [1.0, -0.7, 0.0]}
 	c["Namaste"] = _way(rest, 4.0 * s, [
 		[0.70 * s, _o(joined, {"look": [0, 3, 0], "cr": [0, 2, 0]})],
 		[1.40 * s, _o(joined, {"look": [0, 24 * soft, 0], "cr": [0, 11 * soft, 0], "hr": [0, 7 * soft, 0], "hip": [rest.hip[0], rest.hip[1] - 0.01, rest.hip[2] - 0.03]})],

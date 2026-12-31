@@ -64,6 +64,7 @@ To see a new Angada in the real game, every movement from close by:
 | `body` | The body he has as long as there is no `.glb` (`slice/poly/cast`). |
 | `size` | 1.05 makes the new model 5 % larger, if a big head or hood fooled the measure. |
 | `held` | `{"R": [x, y, z], "L": [x, y, z]}` metres from the wrist to the middle of the closed fist. Only if a weapon does not sit right; otherwise the game measures the hand. |
+| (from `held`) | Thick hands: joined palms keep further apart by themselves (`SliceManners.palm`). After changing `held`, run `forge_manners.gd` for that name. |
 | `bow_turn` | Degrees a bow (not a shield) is turned about its own length in his fist. Rama and Lakshmana: -40, so that the string passes in front of the wrist. |
 | `cloth_clear` | For a great belly: how far a thigh may rise before it lifts the cloth. |
 

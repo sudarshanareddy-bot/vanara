@@ -1,5 +1,6 @@
 {
 	"tall": 2.0,
 	"body": "angada_empty",
-	"bearing": "angada"
+	"bearing": "angada",
+	"held": {"L": [0.011, -0.081, 0.06], "R": [-0.011, -0.081, 0.06]}
 }
