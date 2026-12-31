@@ -2,6 +2,12 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Every power is given in the new game (31 December)
+- Five powers hung on levels that are no longer in the journey: Boulder hurl now comes with The Palace of Maya, Vali's grip with The Honey Grove, Unmoving stance with Ravana's Court, Garuda's feather with The Serpent Towers, Rally cry with the first part of The Waking Giant. `"once"` in `devotion/path.json` names the old level, so an old save gets the power too.
+- Mighty leap is switched off (`"built": false`): the new levels were made and checked without it, and it could carry him past their puzzles.
+- Steps of the type fight, sneak and defend now count for lessons (`SliceStyles.step_over`); before, only the camps of old levels did. The seven flowers are spread from chapter 1 to 6 (they all came in chapter 1).
+- `tools/check.sh powers`: goes through the whole journey and fails when a power hangs on a level or step that is gone. `part=walk level=<id> earn` prints what a level really gives.
+
 ## Ways to play, second round (31 December)
 - Every move has an icon of its own: `tools/style_icons.py` draws them. Before chapter 8 the signs with Rama's name are changed for `stillness` and `silentstone` in one place, `SliceUi.icon()`.
 - Lights of Devotion do 17 harm instead of 14, and the lotus fills by 4 a second instead of 3: with the old numbers the robot lost half of its fights with Vikata.

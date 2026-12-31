@@ -8,7 +8,7 @@
 "mix": true,
 "need": [6, 12, 4],
 "feats": {"level": 6, "camp": 2, "big_camp": 4, "boss": 10, "find": 3},
-"flowers": [10, 30, 60, 110, 200, 350, 550],
+"flowers": [10, 250, 600, 1000, 1550, 2150, 3000],
 "ways": [
 {"id": "veera", "name": "Veera", "means": "The hero", "icon": "gada", "coin": "lesson", "tell": "Close to the enemy, with the mace. Turn blows aside, strike back, and never stop moving."},
 {"id": "dhanvin", "name": "Dhanvin", "means": "The archer", "icon": "bow", "coin": "lesson", "tell": "From a distance, with the bow, the sling and the spear. Good timing is worth more than strength."},

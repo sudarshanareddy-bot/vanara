@@ -269,6 +269,7 @@ func _finish() -> void:
 	done = true
 	lv.hud.step_over(id)
 	lv.devotion.deed("help", id)
+	lv.styles.step_over(d)
 	lv.scouts_freed = lv.scouts_freed or d.weakens_boss
 	lv.progress.want()
 	var gift: bool = not seen and d.gift != "" and lv.progress.gift(d.gift)
