@@ -1063,7 +1063,8 @@
 			"late": true,
 			"intro": "They saw the old bird on the beach, and nobody but one vanara with him.",
 			"clear": [[25, 20, 8.0]],
-			"mix": false
+			"mix": false,
+			"more": [[1, [["captain", 31, 24], ["shield", 28, 26]], "Their captain wades ashore!", 0.3]]
 		},
 		{
 			"type": "scene",

@@ -499,7 +499,7 @@ func _do(m: SliceTask) -> void:
 					continue
 				if m.id in x.d.opens and not x.on:
 					_skip("%s: %s (%s) counts as solved, nobody pressed anything" % [m.id, x.id, x.d.do])
-					x.recall({"on": true})
+					x.recall({"on": true, "s": x.d.ends, "free": true} if x.d.do == "river_boat" and m.id == "landing" else {"on": true}) # the boat lies where the step ends, else she would fetch him back to the start
 					x.on = true
 			await t._frames(30)
 		"talk":

@@ -1653,6 +1653,82 @@
    "main": true
   },
   {
+   "type": "fight",
+   "id": "dune_guard",
+   "title": "The Last Watch",
+   "goal": "Defeat the captain and his men on the dunes",
+   "area": [
+    11,
+    128,
+    9
+   ],
+   "entry": [
+    12,
+    117
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      11,
+      132
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      14,
+      130
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      8,
+      129
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "sorcerer",
+     "at": [
+      12,
+      137
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      7,
+      135
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     11,
+     128,
+     9
+    ]
+   ],
+   "after": "dark"
+  },
+  {
    "type": "solve",
    "id": "beacons",
    "title": "All Three",
@@ -1666,7 +1742,7 @@
     11,
     146
    ],
-   "after": "dark",
+   "after": "dune_guard",
    "main": true
   },
   {

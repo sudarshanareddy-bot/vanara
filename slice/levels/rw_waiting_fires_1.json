@@ -1223,6 +1223,72 @@
   },
   {
    "type": "fight",
+   "id": "dune_post",
+   "title": "The Watch on the Dunes",
+   "goal": "Defeat the captain and his men on the dunes",
+   "area": [
+    11,
+    126,
+    8
+   ],
+   "entry": [
+    12,
+    115
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      11,
+      130
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      14,
+      128
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      8,
+      127
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      13,
+      134
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     11,
+     126,
+     8
+    ]
+   ],
+   "after": "wet"
+  },
+  {
+   "type": "fight",
    "id": "wreckers",
    "title": "Wood Thieves",
    "goal": "Drive the rakshasas away from the ropes",
@@ -1235,7 +1301,7 @@
     11,
     143.5
    ],
-   "after": "wet",
+   "after": "dune_post",
    "main": true,
    "guards": [
     {

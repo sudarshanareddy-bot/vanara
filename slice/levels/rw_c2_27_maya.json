@@ -57,6 +57,81 @@
  ],
  "tasks": [
   {
+   "type": "fight",
+   "id": "followers",
+   "title": "Out of the Cave",
+   "goal": "Defeat the ghouls who followed you from the cave",
+   "area": [
+    0,
+    2,
+    7
+   ],
+   "entry": [
+    -9,
+    2
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "ghoul",
+     "at": [
+      -3,
+      4
+     ],
+     "looks": [
+      270
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      3,
+      6
+     ],
+     "looks": [
+      270
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      -2,
+      -4
+     ],
+     "looks": [
+      270
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      3,
+      -2
+     ],
+     "looks": [
+      270
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      4,
+      2
+     ],
+     "looks": [
+      270
+     ]
+    }
+   ],
+   "clear": [
+    [
+     0,
+     2,
+     7
+    ]
+   ]
+  },
+  {
    "type": "solve",
    "id": "s_front",
    "title": "",
@@ -71,7 +146,7 @@
     2
    ],
    "main": true,
-   "after": ""
+   "after": "followers"
   },
   {
    "type": "solve",
