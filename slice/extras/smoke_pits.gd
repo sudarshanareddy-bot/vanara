@@ -13,6 +13,8 @@ var thin := 0.0 ## 0 thick, 1 drawn away
 var _pits: Array[Dictionary] = [] ## {at, out, t, node, fire}
 var _clouds: Array = []
 var _puffs: Array[CPUParticles3D] = []
+var _beds: Array = [] ## for each cloud its three sheets of smoke that lie on the ground
+var _plumes: Array[CPUParticles3D] = [] ## the black column over each pit, seen from far
 var _in := 0.0
 var _parted := 0.0
 var _grate: Node3D
@@ -62,7 +64,7 @@ func begin() -> void:
 		var s := CPUParticles3D.new()
 		s.mesh = QuadMesh.new()
 		(s.mesh as QuadMesh).size = Vector2(3.4, 3.4)
-		s.material_override = SliceFx.billboard_mat(SliceFx.smoke_tex(), false, Color(0.10, 0.09, 0.11, 0.42))
+		s.material_override = SliceFx.billboard_mat(SliceFx.smoke_tex(), false, Color(0.10, 0.09, 0.11, 0.8))
 		s.amount = int(clampf(c[2] * c[2] * 0.55, 24, 150))
 		s.lifetime = 5.0
 		s.preprocess = 5.0
@@ -80,6 +82,44 @@ func begin() -> void:
 		add_child(s)
 		s.position = lv.ground([c[0], c[1]]) + Vector3(0, 1.3, 0)
 		_puffs.append(s)
+		var bed := []
+		for i in 3: # the same smoke as on the floor of Vikata's ground: it lies thick and parts round him
+			var m := ShaderMaterial.new()
+			m.shader = SliceArena._made(SliceArena.FLOOR.replace("vec3(0.3, 0.29, 0.285)", "vec3(0.17, 0.15, 0.14)").replace("smoothstep(1.0, 0.94, r) * 0.6;", "smoothstep(1.0, 0.8, r) * 0.9;")) # sootier and thicker than his, with a soft rim
+			m.set_shader_parameter("smoke", SliceArena._smoke())
+			m.set_shader_parameter("seed", i * 2.1 + c[0] * 0.37)
+			m.set_shader_parameter("radius", float(c[2]))
+			m.set_shader_parameter("shown", 1.0)
+			m.render_priority = i
+			var l := MeshInstance3D.new()
+			l.mesh = _sheet(c)
+			l.material_override = m
+			l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			l.set_meta("hangs", true)
+			add_child(l)
+			l.position = lv.ground([c[0], c[1]]) + Vector3(0, 0.55 + 0.6 * i, 0)
+			bed.append(l)
+		_beds.append(bed)
+	for p in _pits:
+		var s := CPUParticles3D.new()
+		s.mesh = QuadMesh.new()
+		(s.mesh as QuadMesh).size = Vector2(2.6, 2.6)
+		s.material_override = SliceFx.billboard_mat(SliceFx.smoke_tex(), false, Color(0.06, 0.055, 0.06, 0.85))
+		s.amount = 40
+		s.lifetime = 7.0
+		s.preprocess = 7.0
+		s.direction = Vector3.UP
+		s.spread = 7.0
+		s.initial_velocity_min = 1.6
+		s.initial_velocity_max = 2.2
+		s.gravity = Vector3(0.12, 0.0, 0.04)
+		s.angle_min = -180.0
+		s.angle_max = 180.0
+		s.scale_amount_min = 0.6
+		s.scale_amount_max = 1.6
+		add_child(s)
+		s.position = p.at + Vector3(0, 1.4, 0)
+		_plumes.append(s)
 	if d.by != "" and not _pits.is_empty():
 		_grate = Node3D.new()
 		add_child(_grate)
@@ -89,6 +129,23 @@ func begin() -> void:
 			SliceCarved.put(_grate, SliceCarved.rod(0.05, 2.3), SliceCarved.bronze(), Vector3(cos(a) * 1.5, 1.15, sin(a) * 1.5))
 		for y in [0.25, 2.3]:
 			SliceCarved.put(_grate, SliceCarved.turned([[1.44, 0.0], [1.56, 0.0], [1.56, 0.1], [1.44, 0.1]], 10), SliceCarved.bronze(), Vector3(0, y, 0))
+
+
+## A sheet as wide as the cloud that follows the ground under it.
+func _sheet(c: Array) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const N := 16
+	var r := float(c[2])
+	var y0: float = lv.ground([c[0], c[1]]).y
+	for j in N:
+		for i in N:
+			for k in [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]:
+				var x: float = lerpf(-r, r, float(i + k[0]) / N)
+				var z: float = lerpf(-r, r, float(j + k[1]) / N)
+				st.set_uv(Vector2(x, z))
+				st.add_vertex(Vector3(x, clampf(lv.height_at(c[0] + x, c[1] + z) - y0, -1.5, 1.0), z)) # it does not climb a cliff
+	return st.commit()
 
 
 func offers() -> String:
@@ -142,6 +199,9 @@ func tick(dt: float) -> void:
 			_thins.append(0.0)
 		_thins[i] = move_toward(_thins[i], 1.0 if want else 0.0, dt * (0.9 if want else 0.5))
 		_puffs[i].emitting = _thins[i] < 0.5
+		for l: MeshInstance3D in _beds[i]:
+			l.visible = _thins[i] < 0.98
+			(l.material_override as ShaderMaterial).set_shader_parameter("shown", 1.0 - _thins[i])
 		thin = maxf(thin, _thins[i])
 	# the pits themselves
 	if _grate:
@@ -151,6 +211,8 @@ func tick(dt: float) -> void:
 			_lifted = 10.0 # the ratchet holds it up for a while
 		_lifted = maxf(0.0, _lifted - dt)
 		_grate.position.y = move_toward(_grate.position.y, _pits[0].at.y + (2.6 if _lifted > 0.0 or on else 0.0), dt * 2.4)
+	for i in _pits.size():
+		_plumes[i].emitting = not _pits[i].out
 	for p in _pits:
 		if p.out and not on:
 			p.t += dt

@@ -218,6 +218,23 @@
    "slick": true
   }
  ],
+ "shape": [
+  {
+   "do": "flat",
+   "wide": 19,
+   "high": 0,
+   "way": [
+    [
+     3,
+     270
+    ],
+    [
+     3,
+     271
+    ]
+   ]
+  }
+ ],
  "plants": [
   {
    "mix": "light",

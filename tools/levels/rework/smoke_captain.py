@@ -52,6 +52,7 @@ d = {
     "mounts": throat(112) + throat(198) + [
         {"at": [-110, 316], "to": [70, 316], "wide": 24, "high": 46, "flat": 6, "step": 8, "rough": 1.2, "slick": True},
         {"at": [-34, 240], "to": [-34, 300], "wide": 12, "high": 22, "flat": 3, "step": 6, "rough": 1.0, "slick": True}],
+    "shape": [{"do": "flat", "wide": 19, "high": 0, "way": [[3, 270], [3, 271]]}],  # the court: Vikata's pillars need level ground
     "plants": [{"mix": "light", "all": True, "thick": 55}, {"mix": "clear", "wide": 30, "thick": 0, "way": [[0, 18], [0, 50]]}, {"mix": "open", "wide": 34, "thick": 40, "way": [[70, 250], [130, 250]]},
                {"mix": "clear", "wide": 22, "thick": 0, "way": [[0, 104], [0, 206]]}, {"mix": "clear", "wide": 30, "thick": 0, "way": [[-20, 268], [26, 268]]}],
     "trees": trees,
