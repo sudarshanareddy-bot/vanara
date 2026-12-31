@@ -62,7 +62,7 @@ seen = [
 
 
 def look(at, half, **k):
-    return {"look": "behind", "at": at, "half": half, "yaw": 90, "shows": 27, "tilt": 22, "high": 2.8, "secs": 1.6, **k}
+    return {"look": "behind", "at": at, "half": half, "yaw": 45, "lies": 90, "shows": 27, "tilt": 22, "high": 2.8, "secs": 1.6, **k}
 
 
 d = {

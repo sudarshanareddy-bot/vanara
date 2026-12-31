@@ -322,11 +322,12 @@
     10,
     9
    ],
-   "yaw": 35,
+   "yaw": 45,
    "shows": 22,
    "tilt": 20,
    "high": 2.8,
-   "secs": 1.6
+   "secs": 1.6,
+   "lies": 35
   },
   {
    "look": "behind",
@@ -338,11 +339,12 @@
     9,
     9
    ],
-   "yaw": 90,
+   "yaw": 45,
    "shows": 27,
    "tilt": 22,
    "high": 2.8,
-   "secs": 1.6
+   "secs": 1.6,
+   "lies": 90
   },
   {
    "look": "behind",
@@ -354,11 +356,12 @@
     9,
     11
    ],
-   "yaw": 90,
+   "yaw": 45,
    "shows": 27,
    "tilt": 22,
    "high": 2.8,
-   "secs": 1.6
+   "secs": 1.6,
+   "lies": 90
   },
   {
    "look": "behind",
@@ -370,11 +373,12 @@
     10,
     15
    ],
-   "yaw": 90,
+   "yaw": 45,
    "shows": 27,
    "tilt": 22,
    "high": 2.8,
-   "secs": 1.6
+   "secs": 1.6,
+   "lies": 90
   }
  ],
  "gift": "",

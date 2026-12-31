@@ -43,7 +43,7 @@ LAMP = {"at": HUT, "turn": -90, "cast": {"angada": {"look": "runner", "at": [0.9
 
 
 def look(at, half, **k):
-    return {"look": "behind", "at": at, "half": half, "yaw": 90, "shows": 27, "tilt": 22, "high": 2.8, "secs": 1.6, **k}
+    return {"look": "behind", "at": at, "half": half, "yaw": 45, "lies": 90, "shows": 27, "tilt": 22, "high": 2.8, "secs": 1.6, **k}
 
 
 d = {
@@ -59,7 +59,7 @@ d = {
                {"at": [-34, 60], "to": [-34, 150], "wide": 30, "high": 20, "flat": 6, "step": 7, "rough": 1.0}],
     "stacks": stacks + [[78, 20, 4.5, 11], [88, 48, 3, 7], [84, 122, 5, 13], [50, 196, 4, 9], [92, 176, 4, 8], [44, 118, 1.6, 2]],
     "country": {"hills": 1.0},
-    "views": [look([9, 4], [10, 9], yaw=35, tilt=20, shows=22), look([20, 66], [9, 9]), look([19, 101], [9, 11]), look([17, 157], [10, 15])],
+    "views": [look([9, 4], [10, 9], lies=35, tilt=20, shows=22), look([20, 66], [9, 9]), look([19, 101], [9, 11]), look([17, 157], [10, 15])],
     "gift": "", "powers": ["agni"],
     "extras": [
         {"do": "widow_hut", "id": "hut", "at": HUT, "turn": -90, "after": "lamp"},

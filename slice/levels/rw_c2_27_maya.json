@@ -3107,13 +3107,14 @@
     9,
     8
    ],
-   "yaw": 90,
+   "yaw": 45,
    "shows": 24,
    "tilt": -5,
    "high": 1.6,
    "line": false,
    "follow": true,
-   "cut": false
+   "cut": false,
+   "lies": 90
   }
  ],
  "limits": [
