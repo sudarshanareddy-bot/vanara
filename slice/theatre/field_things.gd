@@ -4,6 +4,7 @@ extends RefCounted
 ## the golden face with Vali's features, and the guard's armour with nobody in it.
 ##   spear_of_ravana   stands upright, its point at 0      spear_held   with his grip at 0      spear_head, spear_butt   its two halves, each with its grip at 0
 ##   nine_lines   Angada's mace on the ground, its head to +z, with the nine signs in the metal; light(it, 9, 0.6) lets them wake
+##   litter   great_pyre (it burns)   small_pyre   ring_fire, low_fire (the same fire, bowed down)   broken_step (a doorway without its stair)
 ##   father_mask       the golden face, looks to +z        empty_armour   stands as tall as Vali; fall(it) lets it come apart
 
 const DARK := Color(0.10, 0.08, 0.08)
@@ -32,9 +33,114 @@ static func make(kind: String, n: Node3D) -> bool:
 			_armour(n)
 		"nine_lines":
 			_nine(n)
+		"litter":
+			_litter(n)
+		"great_pyre":
+			_logs(n, 1.5, 6)
+			_flames(n, 0.9, 6, 2.1, true)
+		"small_pyre":
+			_logs(n, 1.0, 2)
+		"ring_fire":
+			_flames(n, 1.0, 9, 1.25, true)
+		"low_fire":
+			_flames(n, 1.35, 11, 0.42, true)
+		"broken_step":
+			_doorway(n)
 		_:
 			return false
 	return true
+
+
+static func _slab(n: Node3D, at: Vector3, size: Vector3, m: Material, turn := Vector3.ZERO) -> void:
+	var b := MeshInstance3D.new()
+	b.mesh = BoxMesh.new()
+	(b.mesh as BoxMesh).size = size
+	b.material_override = m
+	b.position = at
+	b.rotation = turn
+	b.set_meta("dressed", true)
+	n.add_child(b)
+
+
+## Vibhishana's covered litter: carved posts, a stepped roof with a gold knob, yellow curtains; its open side towards -z.
+static func _litter(n: Node3D) -> void:
+	var wood := _mat(Color(0.33, 0.17, 0.09), 0.7, 0.0)
+	var gold := _mat(GOLD, 0.4, 0.8)
+	var silk := _mat(Color(0.80, 0.52, 0.12), 0.85, 0.0)
+	_slab(n, Vector3(0, 0.42, 0), Vector3(1.7, 0.14, 1.9), wood)
+	_slab(n, Vector3(0, 0.51, 0), Vector3(1.76, 0.05, 1.96), gold)
+	for x in [-0.76, 0.76]:
+		SliceTask._rod(Vector3(x * 1.15, 0.42, -2.2), Vector3(x * 1.15, 0.42, 2.2), 0.055, wood, n)
+		for z in [-0.86, 0.86]:
+			SliceTask._rod(Vector3(x, 0.0, z), Vector3(x, 2.35, z), 0.05, wood, n)
+			SliceTask._rod(Vector3(x, 1.2, z), Vector3(x, 1.36, z), 0.08, gold, n)
+	for i in 4: # stepped like the roof of a small shrine
+		_slab(n, Vector3(0, 2.38 + 0.15 * i, 0), Vector3(1.95 - 0.42 * i, 0.15, 2.15 - 0.46 * i), wood if i % 2 else gold)
+	SliceTask._rod(Vector3(0, 2.9, 0), Vector3(0, 3.15, 0), 0.07, gold, n)
+	for i in 9: # the curtains hang in folds; in front they are drawn to both sides
+		var k := -0.72 + 0.18 * i
+		SliceTask._rod(Vector3(k, 0.55, 0.84), Vector3(k, 2.3, 0.84), 0.10, silk, n)
+		SliceTask._rod(Vector3(-0.74, 0.55, k * 1.1), Vector3(-0.74, 2.3, k * 1.1), 0.10, silk, n)
+		SliceTask._rod(Vector3(0.74, 0.55, k * 1.1), Vector3(0.74, 2.3, k * 1.1), 0.10, silk, n)
+	for x in [-0.68, -0.56, 0.56, 0.68]:
+		SliceTask._rod(Vector3(x, 0.55, -0.84), Vector3(x * 0.98, 2.3, -0.84), 0.07, silk, n)
+
+
+## Wood laid crosswise, `rows` high.
+static func _logs(n: Node3D, half: float, rows: int) -> void:
+	var wood := _mat(Color(0.30, 0.19, 0.11), 0.95, 0.0)
+	for j in rows:
+		for i in 5:
+			var k := (i - 2) * half * 0.42
+			var y := 0.11 + 0.2 * j
+			SliceTask._rod(Vector3(k, y, -half) if j % 2 else Vector3(-half, y, k), Vector3(k, y, half) if j % 2 else Vector3(half, y, k), 0.10 + 0.012 * ((i * 3 + j) % 3), wood, n)
+
+
+static func _flames(n: Node3D, r: float, many: int, size: float, light: bool) -> void:
+	for i in many:
+		var a := TAU * i / many
+		var f := SliceFx.fire(size, false)
+		n.add_child(f)
+		f.position = Vector3(cos(a) * r, 0.12, sin(a) * r)
+	if light:
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.6, 0.28)
+		l.light_energy = 3.0 * size
+		l.omni_range = 9.0
+		l.position.y = 1.4
+		n.add_child(l)
+
+
+## A doorway of Lanka a step and a half above the street; the stones before it are gone. Its front towards +z of the thing.
+static func _doorway(n: Node3D) -> void:
+	var stone := _mat(Color(0.50, 0.42, 0.34), 0.95, 0.0)
+	var dark := _mat(Color(0.09, 0.07, 0.07), 1.0, 0.0)
+	var gold := _mat(GOLD, 0.45, 0.7)
+	_slab(n, Vector3(0, 0.27, -1.2), Vector3(5.2, 0.55, 2.4), stone)
+	for x in [-1, 1]:
+		_slab(n, Vector3(x * 1.65, 1.95, -1.5), Vector3(1.9, 2.85, 1.0), stone)
+		for q in [[0.0, 0.52, 0.30], [0.30, 0.40, 2.0], [2.3, 0.56, 0.26]]:
+			_slab(n, Vector3(x * 0.95, 0.55 + q[0] + q[2] * 0.5, -0.95), Vector3(q[1], q[2], q[1]), stone)
+	_slab(n, Vector3(0, 3.3, -1.45), Vector3(5.4, 0.42, 1.3), stone)
+	_slab(n, Vector3(0, 3.60, -1.45), Vector3(4.6, 0.2, 1.1), gold)
+	_slab(n, Vector3(-1.2, 3.95, -1.5), Vector3(1.9, 0.6, 0.9), stone, Vector3(0, 0, 0.05)) # the roof above it is broken
+	_slab(n, Vector3(0, 1.85, -1.95), Vector3(1.6, 2.6, 0.1), dark)
+	for q in [[-1.5, 0.10, 0.75, 0.5], [1.25, 0.12, 0.6, -0.4], [1.9, 0.09, 1.2, 0.9]]: # what is left of the stair
+		_slab(n, Vector3(q[0], q[1], q[2]), Vector3(0.55, 0.24, 0.42), stone, Vector3(0.12, q[3], 0.08))
+
+
+## A being of warm light, in the shape of whoever wears these meshes.
+static func of_light(of: Array) -> void:
+	var g := StandardMaterial3D.new()
+	g.albedo_color = Color(1.0, 0.74, 0.40, 0.88)
+	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+	g.emission_enabled = true
+	g.emission = Color(1.0, 0.52, 0.16)
+	g.emission_energy_multiplier = 1.5
+	g.rim_enabled = true
+	g.roughness = 0.6
+	for m: MeshInstance3D in of:
+		m.material_override = g
 
 
 static func _mat(c: Color, rough: float, metal: float) -> StandardMaterial3D:

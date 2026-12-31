@@ -22,7 +22,7 @@ extends Node3D
 ##                [button, words, other button, words]: two to choose from; the first goes on, the second plays the shot's "stays" ({id: as in "do"}) and asks again
 ##   even         height of one even floor for all (a dam, a bridge), or "land": that of the land in the middle (under a roof); without it everybody stands on the land under him
 ##   back         [x, z], for the whole scene: where he stands when it is over (it was played somewhere else)
-##                 shut: his eyes are closed (until false)      falls: true, thing:empty_armour comes apart      in the cast, gilded: true: all gold, with the tenth face; mask: 0..9, one of the guard's faces, -1 all ten
+##                 shut: his eyes are closed (until false)      falls: true, thing:empty_armour comes apart      in the cast, gilded: true: all gold, with the tenth face; of_light: true: warm light; mask: 0..9, one of the guard's faces, -1 all ten
 ##                 lines: 9, every: secs   thing:nine_lines wakes      tip: degrees, how a thing lies that nobody holds
 ##                 blend: secs into the clip (a cut: 0)      gaze: how fast his look may wander to new "eyes", radians a second (1.5 calm; else at once)
 ##                 reach: secs his hands take to get to new "hands" places (else at once)      drops: secs, his bow slides out of his hand and falls ("drop": how far, 2 m)
@@ -254,6 +254,8 @@ func _enter(id: String, c: Dictionary) -> void:
 		if c.get("gilded", false): # the last guard, in Vali's shape
 			SliceTen._gild(fig.meshes)
 			SliceTen.put_mask(fig.skel)
+		if c.get("of_light", false): # Agni
+			SliceFieldThings.of_light(fig.meshes)
 		if c.has("mask"):
 			SliceTen.put_mask(fig.skel, int(c.mask))
 		if c.has("holds"):
