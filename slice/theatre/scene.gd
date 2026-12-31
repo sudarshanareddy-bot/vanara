@@ -206,6 +206,8 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig = _lamp()
 	elif look == "armlet":
 		fig = _armlet()
+	elif look == "horse":
+		fig = SliceSceneHorse.new()
 	elif look == "peak":
 		fig = _peak()
 	else:
@@ -670,7 +672,7 @@ func _next() -> void:
 			_look(f, w.face, 1.0)
 		if w.has("act"):
 			f.play_action(w.act, float(w.get("speed", 1.0)), 0.15)
-	lv.hud.scene(true, s.has("waits"))
+	lv.hud.scene(true, s.has("waits") or s.has("asks")) # "asks": the button must be on the screen
 	_cued = 0
 	if room and _i == 0:
 		room.set_doors(0.0 if room is SliceRavanasHall else 1.0)

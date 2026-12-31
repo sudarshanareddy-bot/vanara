@@ -14,6 +14,7 @@ var told := {} ## hints already given in this game
 var pillars: Array = [] ## {node, boxes, at, hurt, top, down}
 var falls := 0 ## how often Angada fell in this stage
 var reached := 0 ## the stage he starts from after a fall
+var lane := {} ## he fights on a stretch of road: "lane": {"yaw": degrees, "long", "wide"} in the level's "boss"; no wall of smoke
 var wall: MeshInstance3D
 var look := "embers" ## what the wall is made of: see WALLS
 var layers: Array[MeshInstance3D] = []
@@ -37,6 +38,11 @@ func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
 	centre = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
 	ring_r = r
 	hold = float(p.get("hold", 0.0))
+	if level.plan.boss.has("lane"):
+		var l: Dictionary = level.plan.boss.lane
+		var a := deg_to_rad(l.yaw)
+		lane = {"c": Vector2(at.x, at.z), "t": Vector2(sin(a), cos(a)), "long": float(l.long), "wide": float(l.wide)}
+		return
 	if look == "stakes":
 		stakes = SliceStakes.new()
 		add_child(stakes)
@@ -162,10 +168,15 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 	level.world.ring_c = Vector2(centre.x, centre.z)
 	level.world.ring_r = hold if hold > 0.0 else ring_r
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4(centre.x, centre.y, centre.z, ring_r))
+	level.world.ring_lane = lane
 	if wall:
 		wall.queue_free()
+		wall = null
 	if stakes:
 		stakes.raise()
+		return
+	if not lane.is_empty(): # the road itself holds them: a parapet, the rock, those who lie behind him
+		RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
 		return
 	var m := ShaderMaterial.new()
 	m.shader = _made(WALL)
@@ -192,6 +203,7 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 
 func drop() -> void:
 	level.world.ring_r = 0.0
+	level.world.ring_lane = {}
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
 	intro_t = -1.0
 	flood(false, 0.6)

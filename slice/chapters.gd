@@ -116,7 +116,7 @@ const ALL := [
 			["Valmiki's Ramayana", "Yuddha Kanda 107 and 108", "Rama's arrow goes through Ravana's heart. \"Enmity ends with death,\" he says, and lets Vibhishana mourn his brother."]],
 		"levels": [
 			{"name": "The Waking Giant", "parts": ["rw_waking_1", "rw_waking_2"], "at": [81.2, 7.42]},
-			{"name": "The Road of the Wounded", "parts": ["c5_79_narantaka"], "at": [81.15, 8.3]},
+			{"name": "The Road of the Wounded", "parts": ["rw_road_1", "rw_road_2"], "at": [81.15, 8.3]},
 			{"name": "Indrajit's Last Rite", "parts": ["rw_rite_1", "rw_rite_2"], "at": [80.75, 8.5]},
 			{"name": "Rama and Ravana", "parts": ["c5_87_mahaparshva", "c5_90_final", "c6_94_raiders", "c6_95_laststand"], "at": [80.98, 7.95]}]},
 	{"name": "The Way Home", "place": "Ayodhya, and home to Kishkindha", "at": [82.2, 26.8], "wide": 4.0, "sign": "diya",

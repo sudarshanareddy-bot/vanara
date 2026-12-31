@@ -153,6 +153,18 @@ boss("narantaka", "Narantaka", "A lance of fire, a horse as swift as thought, an
       "rush": rush(1.1, 21), "spear": volley("arrow", 5, 13, 1.4, open=2.2), "quake": quake(2, 14, open=2.0)},
      look={"body": "warrior", "right": "spear", "left": "", "tall": 3.0, "radius": 0.9, "tints": ["b05a48"]}, scale=1.35, speed=4.4, script="arts", adorn=["horse", "crown"], last="Without... a weapon...",
      about="Yuddha Kanda 69: his lance breaks on Angada's chest, Angada kills the horse and then the rider with his fist.")
+# the hill road (The Road of the Wounded): slice/boss/horseman.gd
+boss("horseman", "Narantaka", "A son of Ravana, on the fastest horse in Lanka. Nothing that stood on a road has ever stopped him.", 3100,
+     [stage(1.0, {"course": 6, "skim": 6, "sweep": 3}, "course", says=""),
+      stage(0.55, {"fists": 7, "feint": 5, "rush": 3, "block": 3}, "fists", quick=1.05, says="The horse will not rise again. He throws his broken lance away, and comes for you with his bare hands", bare=True)],
+     {"course": {"kind": "course", "near": 0, "far": 90.0, "wind": 1.45, "pace": 20.0, "dmg": 24, "passes": 2, "falls": 3, "open": 4.6, "tired": 1.6, "every": 9},
+      "skim": {"kind": "skim", "near": 0, "far": 90.0, "pace": 12.5, "dmg": 17, "every": 4},
+      "sweep": swing((0.9, 180, 4.6, 16), (0.7, 180, 4.6, 14)),
+      "fists": swing((0.7, 150, 3.8, 14), (0.62, 150, 3.8, 12), (0.62, 150, 3.8, 12), (0.85, 170, 4.0, 18), tired=1.4),
+      "feint": swing((1.15, 150, 3.8, 18), (0.6, 150, 3.8, 12), (0.95, 170, 4.0, 18), tired=1.4),
+      "rush": rush(1.1, 20), "block": hurl("stone", 2, 15, 2.0, open=2.4)},
+     look={"body": "warrior", "right": "spear", "left": "", "tall": 3.0, "radius": 0.9, "tints": ["b05a48"]}, scale=1.35, speed=4.4, script="horseman", adorn=["horse", "crown"], last="Without... a weapon...",
+     about="Yuddha Kanda 69: his lance breaks on Angada's chest, Angada kills the horse, is knocked senseless for a moment, and then kills the rider with his fist.")
 boss("indrajit2", "Indrajit, Unseen", "He stands by the black altar, and laughs, and his voice comes from every side. When his rite is done, no one can ever kill him.", 3000,
      [stage(1.0, {"veil": 6, "snakes": 3, "cut": 4}, "veil"), stage(0.7, {"veil": 5, "ghosts": 6, "snakes": 3, "cut": 3}, "ghosts", says="He speaks one word, and there are four of him"),
       stage(0.36, {"veil6": 5, "arrows14": 4, "ghosts5": 4, "hunt": 3, "cut3": 4}, "arrows14", quick=1.18, says="The fire on the altar dies. For the first time in his life he is afraid")],
@@ -277,7 +289,7 @@ boss("tide_warden", "The Warden of the Shore", "He has held this beach for Ravan
       "swell": swell(18)},
      look={"body": "vikata", "right": "spear", "left": "shield", "tall": 3.2, "radius": 0.9, "tints": ["8a94a0"]}, scale=1.1, script="tide_warden", wall="open", pillars=[], shore=108.0,
      last="The sea... has let you through...", about="Side story: a nameless captain of the watch on the beach. Valmiki's Ramayana tells of no fight at the landing.")
-POLY = {"tide_warden": "r_general", "asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
+POLY = {"horseman": "r_narantaka", "tide_warden": "r_general", "asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
 

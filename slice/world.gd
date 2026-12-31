@@ -130,6 +130,7 @@ var perches: Array[Perch] = []
 var _perches := {} ## square of PERCH_CELL metres -> its perches
 var ring_c := Vector2.ZERO ## Vikata's ring of smoke, only during his fight
 var ring_r := 0.0
+var ring_lane := {} ## the ground of a fight that is no ring but a stretch of road: {c, t (its way), long, wide}, both from the middle
 var _noise := FastNoiseLite.new()
 var _roll := FastNoiseLite.new()
 var _edge := FastNoiseLite.new()
@@ -971,6 +972,12 @@ func collide(p: Vector3, radius: float, whole := false) -> Dictionary:
 func in_ring(p: Vector3, r: float) -> Vector3:
 	if ring_r <= 0.0:
 		return p
+	if not ring_lane.is_empty():
+		var t: Vector2 = ring_lane.t
+		var n := Vector2(t.y, -t.x)
+		var q: Vector2 = Vector2(p.x, p.z) - ring_lane.c
+		var to: Vector2 = ring_lane.c + t * clampf(q.dot(t), r - ring_lane.long, ring_lane.long - r) + n * clampf(q.dot(n), r - ring_lane.wide, ring_lane.wide - r)
+		return Vector3(to.x, p.y, to.y)
 	var v := Vector2(p.x, p.z) - ring_c
 	if v.length() > ring_r - r:
 		v = v.normalized() * (ring_r - r)
@@ -1008,7 +1015,7 @@ func walk(from: Vector3, to: Vector3, radius: float, inside := false) -> Diction
 ## Whoever stands outside the smoke cannot come in; whoever is caught inside
 ## without being part of the fight may still walk out.
 func out_of_ring(from: Vector3, to: Vector3, r: float) -> Vector3:
-	if ring_r <= 0.0 or Vector2(from.x, from.z).distance_to(ring_c) < ring_r:
+	if ring_r <= 0.0 or not ring_lane.is_empty() or Vector2(from.x, from.z).distance_to(ring_c) < ring_r:
 		return to
 	var v := Vector2(to.x, to.z) - ring_c
 	if v.length() < ring_r + r:

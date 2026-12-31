@@ -45,3 +45,10 @@ wound round a standing foot, then laid round a stone that stands; hands alone ar
 Stage 2: both (he holds Sugriva). Stage 3: a stone holds for 2 s only, a war tower has to come down. Stones he treads
 on fall and can be heaved up again, and a used tower is pulled upright: no dead end. The talk on his shoulder is `TALK`.
 Test: `tools/check.sh waking:rw_waking_2`; `EXTRA="--blocky old-world last"` plays the third stage only.
+
+## A road instead of a ring ("lane"), and the horseman
+
+`"boss": {"lane": {"yaw", "long", "wide"}}` in a level: no ring, no pillars; he is kept on a straight piece of road (half lengths). Narantaka
+(`slice/boss/horseman.gd`): he rides to the far end and lowers his lance; a stone wall raised AFTER that fells the horse, three times, then
+both fight with bare fists. His last blow makes everything dark until [s_attack]. Test: `EXTRA="--blocky old-world log from=boss to=boss" tools/check.sh road:rw_road_2`.
+A boss may list what to do with `level.guide.steps`: it stands under the small map.

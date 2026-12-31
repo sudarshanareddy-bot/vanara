@@ -1,0 +1,56 @@
+{
+ "about": "The Road of the Wounded",
+ "cast": {
+  "sushena": [
+   {
+    "when": [
+     "!done:raid_1"
+    ],
+    "at": [
+     1.9,
+     10.2
+    ],
+    "yaw": 200
+   },
+   {
+    "when": [
+     "camp:boss"
+    ],
+    "at": [
+     -12.45,
+     281.22
+    ],
+    "yaw": 180
+   }
+  ]
+ },
+ "talks": [],
+ "barks": [
+  {
+   "id": "b_hoofs",
+   "when": [
+    "done:chute"
+   ],
+   "who": "laghu",
+   "says": "There it is again. It's a horse, and it's coming down to us."
+  },
+  {
+   "id": "b_boss",
+   "when": [
+    "stage:boss"
+   ],
+   "who": "chapala",
+   "says": "Angada, your mace!",
+   "now": true
+  },
+  {
+   "id": "b_won",
+   "when": [
+    "camp:boss"
+   ],
+   "who": "laghu",
+   "says": "He's down. Angada, look, it's getting light!",
+   "now": true
+  }
+ ]
+}
