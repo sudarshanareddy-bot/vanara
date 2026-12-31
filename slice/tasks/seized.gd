@@ -191,7 +191,8 @@ func _picture(h: SliceHero, dt: float) -> void:
 		return
 	var from := _spot + side * 5.2 + f * 2.2 + Vector3(0, 0.7, 0)
 	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.4)
-	lv.frame_shot(from, h.position + Vector3(0, 1.2, 0), 44.0, clampf(dt * 10.0, 0, 1))
+	# the picture stays on the men when he leaps: he leaves it at the top, then the cut to the roof (it tilted after him at 105 degrees a second)
+	lv.frame_shot(from, Vector3(h.position.x, minf(h.position.y, _spot.y + 0.5) + 1.2, h.position.z), 44.0, clampf(dt * 10.0, 0, 1))
 
 
 func _clear() -> void:
