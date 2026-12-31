@@ -233,6 +233,7 @@
 	],
 	"camps": [],
 	"places": [{"id": "start", "name": "The start", "what": "Sugriva has come back to the gate, and he is shouting for a fight."}],
+	"gift": "ashvins",
 	"grown": {"ashvins": 3},
 	"mounts": [
 		{"at": [-45, -34], "wide": 27, "high": 25, "flat": 6, "step": 8, "to": [-45, 168], "slick": true},
