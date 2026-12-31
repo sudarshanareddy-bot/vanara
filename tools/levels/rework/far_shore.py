@@ -117,6 +117,7 @@ L.side("fight", "sheds", "The Boat Sheds", (-39, 114), "Drive them away from the
 # ------------------------------------------------ one steady camera; only the walk looks along the bridge, for Rama ahead and the first sight of Lanka
 L.view("behind", (0, -6), (12, 79), yaw=0, shows=15, tilt=13, high=2.6, when=["!done:ride"], climb=True)
 L.no_life = [[0, 10, 98]]
+d["passage"] = {"walk": False} # he carries Lakshmana from the first moment
 
 # ------------------------------------------------ what stands about
 d["props"] = [["boat", -44, 110, 20, 1.0], ["boat", -48, 114, 50, 1.0], ["wreck", 22, 112, 110, 1.0], ["jar", 44.5, 127, 0, 1.0], ["campfire", 6, 194, 0, 1.0], ["campfire", -8, 192, 0, 1.0], ["sack", 9, 199, 20, 1.0], ["drum", -11, 198, 0, 1.0]]

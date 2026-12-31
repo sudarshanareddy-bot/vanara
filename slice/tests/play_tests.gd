@@ -50,6 +50,8 @@ func run(from: Node, level: SliceLevel) -> void:
 					x.solved()
 			m.call("_finish")
 			await t._frames(2)
+		if first_ == "boss":
+			h.position = lv.ground([lv.plan.boss_at.x, lv.plan.boss_at.z + 16.0]) + Vector3(0, 0.2, 0)
 	var every := float(_arg("pics", "0"))
 	var next_pic := lv.elapsed + 2.0
 	var n_pic := 0

@@ -240,7 +240,7 @@ boss("tide_warden", "The Warden of the Shore", "He has held this beach for Ravan
       stage(0.55, {"cut3": 5, "cut4": 4, "rush": 2, "swell": 5}, "swell", quick=1.06, says="He throws his shield away. Behind you the tide is coming in", tide=1.0, secs=10, wears={"poly": "r_general", "right": "khadga", "left": "khadga"}),
       stage(0.22, {"cut4": 6, "swell": 5, "cut3": 3}, "cut4", quick=1.14, says="The sea stands to his knees, and he does not give a step", tide=1.45, secs=12)],
      {"thrust": thrusts((1.0, 6.2, 17), far=7.0), "thrust2": thrusts((0.95, 6.2, 15), (0.7, 6.2, 15), far=7.0), "rush": rush(1.1, 20, open=2.4, every=9),
-      "cut3": swing((0.85, 170, 4.4, 15), (0.55, 170, 4.4, 13), (0.8, 170, 4.6, 17), tired=0.8), "cut4": swing((0.85, 170, 4.4, 13), (0.5, 170, 4.4, 12), (0.5, 170, 4.4, 12), (0.95, 360, 4.6, 18), tired=1.4),
+      "cut3": swing((0.85, 170, 4.4, 15), (0.55, 170, 4.4, 13), (0.8, 170, 4.6, 17), tired=0.8), "cut4": swing((0.85, 170, 4.4, 13), (0.56, 170, 4.4, 12), (0.56, 170, 4.4, 12), (0.95, 360, 4.6, 18), tired=1.4),
       "swell": swell(18)},
      look={"body": "vikata", "right": "spear", "left": "shield", "tall": 3.2, "radius": 0.9, "tints": ["8a94a0"]}, scale=1.1, script="tide_warden", wall="open", pillars=[], shore=108.0,
      last="The sea... has let you through...", about="Side story: a nameless captain of the watch on the beach. Valmiki's Ramayana tells of no fight at the landing.")

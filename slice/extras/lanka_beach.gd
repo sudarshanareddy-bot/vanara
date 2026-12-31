@@ -108,3 +108,8 @@ func no_trees(x: float, z: float) -> bool:
 
 func no_grass(_x: float, z: float) -> bool:
 	return z < 134.0
+
+
+## No bushes where the Warden is fought: they would hide what his feet and the marks on the sand tell.
+func keeps_clear(x: float, z: float) -> bool:
+	return Vector2(x, z - 125.0).length() < 18.0

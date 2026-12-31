@@ -183,14 +183,14 @@
     },
     {
      "clip": "Boss_Back",
-     "wind": 0.5,
+     "wind": 0.56,
      "arc": 170,
      "range": 4.4,
      "dmg": 14
     },
     {
      "clip": "Boss_Hew",
-     "wind": 0.5,
+     "wind": 0.56,
      "arc": 170,
      "range": 4.4,
      "dmg": 14

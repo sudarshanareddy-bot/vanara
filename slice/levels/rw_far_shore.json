@@ -1130,7 +1130,7 @@
 					"tells": "The crack: nobody watches it. Climb, and fall on their archers from behind",
 					"how": "Climb up through the crack: only here the rock holds",
 					"guards": [
-						["scout", 32, 165],
+						["scout", 33, 177],
 						["archer", 26, 170],
 						["archer", 38, 170],
 						["archer", 32, 174],
@@ -1213,6 +1213,7 @@
 	},
 	"grown": {"ocean": 3},
 	"gift": "ocean",
+	"passage": {"walk": false},
 	"props": [
 		["boat", -44, 110, 20, 1.0],
 		["boat", -48, 114, 50, 1.0],

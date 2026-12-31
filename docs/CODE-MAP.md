@@ -225,6 +225,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `masks.gd` 17: The Ten-Faced Guard's ten carved masks.
 - `saddle.gd` 1: Puts a rider's legs round his horse, whatever his arms are doing.
 - `shadow_hand.gd` 3: Angada's shadow, drawn out long over the ground by her who seizes shadows (arts.gd, seize): where it runs ...
+- `tide_warden.gd` 4: The Warden of the Shore (The Far Shore).
 - `vikarala.gd` 15: Vikarala, the Breaker of Gates.
 - `vikata.gd` 11: Vikata the Smoke Captain.
 
@@ -325,7 +326,9 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `kings_pyre.gd` 7: A king's pyre on the sand, and his son who lights it.
 - `lamp_cart.gd` 3: A bronze lamp on wheels: he pushes it along its track, and lightning lights it for twelve seconds.
 - `landings.gd` 28: The bay with three landing places (The Stolen Shadows): by day he carries thorns, rock nets and oil to the ...
+- `lanka_beach.gd` 4: The first beach of Lanka (The Far Shore): sea floor, a firm bed under the finished bridge, the beach, the ...
 - `last_sip.gd` 3: "Nobody will thank him": a green shoot between two stones, and one mouthful left in his water skin.
+- `last_stones.gd` 8: The last twenty steps of the bridge (The Far Shore): Nala lays stone after stone under fire, and Angada ...
 - `last_water.gd` 3: The last mouthful of water, held up to the rising sun as his father did every morning.
 - `leaning_tree.gd` 11: A dead tree that leans.
 - `living_wall.gd` 21: The Falling Water: bowls worn into a dead cliff.
@@ -343,6 +346,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `oil_trail.gd` 6: A trail of spilled oil to read (The First Lamp of Harvest).
 - `old_dam.gd` 7: The old dam below the fort (The Drowned Fort, scene "The dam"): courses of stone from bank to bank with one ...
 - `old_oar.gd` 2: An old oar that has fallen over beside a boatman's shrine.
+- `on_shoulders.gd` 6: Angada carries Lakshmana over the bridge on his shoulders, and Hanuman carries Rama far ahead of them (The ...
 - `ornaments.gd` 25: What stands in the halls under the earth.
 - `overheard.gd` 2: Small lines on the way: somebody says something when Angada comes by, or when he has not got on for a while.
 - `party.gd` 9: His people come after him along one way, in a line, as people do who are afraid of the dark: they walk where ...
@@ -392,6 +396,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `temple_door.gd` 3: A great double door of carved stone in a frame of pillars.
 - `terraces.gd` 3: A valley cut into steps of rock that climb away from `at` in the direction `yaw`, between two cliffs.
 - `three_guests.gd` 9: A Stranger in the Palace: three guests, and one of them is a spy.
+- `three_ways.gd` 5: Three ways up a cliff, and his choice (The Far Shore).
 - `throne_hall.gd` 5: Ravana's hall (slice/theatre/ravanas_hall.gd) as a place he walks through: far off in a corner of the land, ...
 - `toy_boat.gd` 2: A small thing the boy left behind: a toy boat of bark, on the dry bed.
 - `twin_bars.gd` 7: Bronze bars that stand round a court of the Ashvins until its turn comes, then sink into the ground for good.
@@ -578,6 +583,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `piece_shots.gd` 3: Looks at temple pieces one by one, on plain ground, with a man-sized post beside each.
 - `pieces_tests.gd` 8: Level builder 4 (part=pieces): every puzzle piece and camera area is placed with the builder's own calls, ...
 - `plant_shots.gd` 5: Films what the plants do when they are touched, through the real buttons and the play camera: walk (walking, ...
+- `play_tests.gd` 10: part=play level=<id>: a robot plays a whole level in one go with the real buttons only.
 - `played_tests.gd` 3: Checks that somebody else than Angada can be played (played.gd): tools/check.sh played.
 - `playground_tests.gd` 27: The powers playground (level=playground part=playground): does X show and a click do, does each of the nine ...
 - `poly_cast.gd` 4: The people of the story in flat planes, side by side in evening light.

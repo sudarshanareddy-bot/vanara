@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 31 December: The Far Shore (chapter 8), new, playable from start to end
+- The level (`tools/levels/rework/far_shore.py`, scenes `tools/stage/ch8_shore.py`): Lakshmana on Angada's shoulders over the last of the bridge; the last stones under arrows; a fight for the beach in four waves; the toy boat; three ways up the cliff, one to choose; the camp of the watch in three waves; the Warden of the Tide; the Ocean goes home; Rama stands in Lanka; the false news. It takes the place of c4_60_shore.
+- Fights lead, there is no puzzle. Each way up is held differently: shields on the stairs, room and fire pots on the dune, a climb through the crack.
+- New boss, the Warden of the Tide (`boss/tide_warden.gd`), on the open shore, no ring: spear and shield first, from 55% two swords and a rising tide; his wave is to be leapt over, or turned on him with the Ocean's gift.
+- New extras: `lanka_beach`, `on_shoulders`, `last_stones`, `three_ways` (MAKING-LEVELS.md, "By the sea"). New robot `part=play` (`tests/play_tests.gd`): plays any level with real buttons and his own health.
+- One steady camera; only the ride along the bridge looks from behind.
+- My choice, ours and not from the epic: the fights at the landing, the Warden, the waves on the bridge, the three ways, the side fight at the boat sheds, the finds.
 ## Not in a build yet, 31 December: Rama and the Ocean (chapter 8), new, playable from start to end
 - The level (`tools/levels/rework/rama_ocean.py`, scenes `tools/stage/ch8.py`): the last dune, Vibhishana comes over the sea, Shuka as a green bird is caught, three evenings beside Rama on the grass, a fight in the dark in three waves, the shared prayer, the bow, the rescue on the beach, the Ocean. It takes the place of c4_50_message and c4_52_anger.
 - New extras: `shore_land`, `bird_posts`, `grass_bed`, `shared_prayer`, `clear_beach` (MAKING-LEVELS.md, "By the sea"). In scenes nobody who holds a pose fidgets any more (`theatre/scene.gd`).
