@@ -321,6 +321,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `iron_gate.gd` 6: The iron gate that shuts the river: two bronze-bound leaves between towers, behind them the river stands ...
 - `kings_pyre.gd` 7: A king's pyre on the sand, and his son who lights it.
 - `lamp_cart.gd` 3: A bronze lamp on wheels: he pushes it along its track, and lightning lights it for twelve seconds.
+- `landings.gd` 28: The bay with three landing places (The Stolen Shadows): by day he carries thorns, rock nets and oil to the ...
 - `last_sip.gd` 3: "Nobody will thank him": a green shoot between two stones, and one mouthful left in his water skin.
 - `last_water.gd` 3: The last mouthful of water, held up to the rising sun as his father did every morning.
 - `leaning_tree.gd` 11: A dead tree that leans.
@@ -364,9 +365,10 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `rope_stones.gd` 30: Ropes, and stones that hold where hands alone are dragged along (chapter 10, The Waking Giant).
 - `sea_wonders.gd` 23: What rises out of the open sea when Hanuman flies over it: Mainaka the golden mountain, Surasa, mother of ...
 - `seat.gd` 1: A stone to sit on, worn flat on top.
+- `seizer_reef.gd` 30: The Shadow Seizer in her own sea (The Stolen Shadows): no ring, no arena.
 - `shades.gd` 4: Rakshasas who fight as shadows ("groups": the steps they belong to).
 - `shadow_truth.gd` 5: Only shadows tell the truth (The Palace of Maya, Surya's third step).
-- `shadows.gd` 6: Shadows that something in the sea reaches for (The Stolen Shadows).
+- `shadows.gd` 9: Shadows that something in the sea reaches for (The Stolen Shadows).
 - `shelter_cart.gd` 4: The temple cart of the festival, with a stone roof on four pillars.
 - `shoals.gd` 4: Sandbanks in the sea, solid ground to build and to fight on: "list" [[x, z, half wide, half long, metres ...
 - `sky_chase.gd` 17: Jatayu hunts Ravana's flying chariot: the player is the old vulture (level "player": "jatayu").
@@ -648,7 +650,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `kings_hall.gd` 11: The hall of the kings of Kishkindha, a closed room for a scene of slice/theatre/scene.gd ("set": ...
 - `ravanas_hall.gd` 11: The hall of Ravana in Lanka, the one for the whole game: white marble and gold, very high, a closed room.
 - `scene.gd` 66: A great moment, played on the spot by the people themselves: the arrow of Brahma, the gift of Rama, the lamps ...
-- `things.gd` 42: What the people in the story's scenes hand to each other and stand beside, made for a close camera: ...
+- `things.gd` 43: What the people in the story's scenes hand to each other and stand beside, made for a close camera: ...
 
 ## slice/traps
 - `bait.gd` 2: A ripe mango on a leaf.

@@ -9,6 +9,7 @@ extends RefCounted
 ##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
 ##   cloth_red, cloth_white (Laghu's signs)   bonds (the serpents round one who lies)   toy_horse   sky_deck (Pushpaka, its front towards +z)
 ##   grass_blade   dish (food)   plate (covered)   blankets   cup   pack (on a back)
+##   splinter (a burning stick of pine, held at its lower end)   sand_map (the bay with its three landing places, drawn in the sand)
 ## In a scene's cast: {"look": "thing:garland"}.
 
 const GOLD := Color(0.95, 0.66, 0.20)
@@ -67,6 +68,8 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"lid": SliceArsenal._lathe(n, [[0.20, 0.0], [0.205, 0.02], [0.17, 0.09], [0.08, 0.13], [0.02, 0.14], [0.03, 0.17], [0.0, 0.19]], _mat(GOLD, 0.35, 0.8), 18)
 		"campfire": _campfire(n)
 		"seat_log": _seat_log(n)
+		"splinter": _splinter(n)
+		"sand_map": _sand_map(n)
 		"cushions": _cushions(n)
 		"last_cloud": _last_cloud(n)
 		"mace": n.add_child(_lying_mace())
@@ -879,3 +882,40 @@ static func _blade(n: Node3D) -> void:
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.material_override = mat
 	n.add_child(m)
+static func _splinter(n: Node3D) -> void:
+	var stick := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.008
+	c.bottom_radius = 0.013
+	c.height = 0.42
+	c.radial_segments = 6
+	stick.mesh = c
+	stick.material_override = SliceArsenal._mat(Color(0.32, 0.20, 0.10), 0.9)
+	stick.position.y = 0.17
+	n.add_child(stick)
+	var f := SliceFx.fire(0.10, true)
+	f.position.y = 0.40
+	n.add_child(f)
+
+
+## A finger's furrows: the line of the shore, three strokes that come in from the sea, and a ring for the camp fire.
+static func _sand_map(n: Node3D) -> void:
+	var wet := _mat(Color(0.30, 0.22, 0.14), 0.95)
+	var ways := [[Vector2(-0.75, 0.10), Vector2(-0.42, 0.22), Vector2(-0.1, 0.12), Vector2(0.25, 0.22), Vector2(0.75, 0.08)],
+		[Vector2(-0.55, 0.62), Vector2(-0.48, 0.30)], [Vector2(0.02, 0.66), Vector2(0.02, 0.26)], [Vector2(0.58, 0.60), Vector2(0.50, 0.26)]]
+	var fire := []
+	for i in 9:
+		fire.append(Vector2(0.02, -0.28) + Vector2.from_angle(i * TAU / 8.0) * 0.10)
+	ways.append(fire)
+	for w: Array in ways:
+		for i in w.size() - 1:
+			var a: Vector2 = w[i]
+			var b: Vector2 = w[i + 1]
+			var m := MeshInstance3D.new()
+			var q := BoxMesh.new()
+			q.size = Vector3(0.035, 0.012, a.distance_to(b) + 0.03)
+			m.mesh = q
+			m.material_override = wet
+			m.position = Vector3((a.x + b.x) * 0.5, 0.012, (a.y + b.y) * 0.5)
+			m.rotation.y = atan2(b.x - a.x, b.y - a.y)
+			n.add_child(m)

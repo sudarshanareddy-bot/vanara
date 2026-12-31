@@ -725,3 +725,10 @@ Posts, threads of smoke (`feeds`), a rolling fire wagon (`wagon`): a struck post
 - `allies`: `"until": facts`: goes home once nobody looks.
 - Extras: `brothers`, `fallen_beam`, `shelter_cart`, `street_gate`, `wedged_rock` (all for the twin); `long_log` (two bearers), `kings_pyre`, `river_lamps`, `flower_place`. While something else holds his hands an extra sets `lv.loose.yoke` (his pace, under 1) and must set it back to 1.
 - Robots: `tools/one_test.sh streets rw_brothers court=beam` (hall, beam, cart, gate, rock, twin, field), `tools/one_test.sh farewell rw_farewell court=log` (flowers, log, fire, lamps, scenes).
+
+### A bay held at night, shadows, a boss of the sea (The Stolen Shadows, chapter 7)
+- `landings` (keys at the top of slice/extras/landings.gd): he carries thorns, rock nets and oil from the camp to stakes on the way from the shore to the fire; boats land at night; then chains and burning boats. Each part is a `solve` step opened by a `flag` "f_<part>". The defences lie on the straight line from the landing place to the fire, on open ground, so nothing hides him.
+- `shadows`: `teach` ("throw", "carry", "ring") shows the buttons and puts the sign on the next fire; `solve` is the robot's list; `who` in a watchman's line names his body.
+- `seizer_reef`: a boss without a ring. Rocks out in the sea (`rocks`: `way`, `sea` = how far the water has risen when he stands there, `seats` where she rises), three steps, each with its own question. A fight that asks for more than blows sets `lv.hud.boss_goal = true`: the goal line stays beside the health bar.
+- In a scene `"even": "land"` puts everybody on the height of the land in the middle: needed under a roof, else they stand on it.
+- Test one part only: `EXTRA="--blocky old-world from=reef" tools/check.sh walk:<level id>`; the newcomer takes `from=` too. A camera area's `half` counts across and into the picture (with `yaw` 90: z first, then x); say `"climb": true` where he must pull himself up on something.

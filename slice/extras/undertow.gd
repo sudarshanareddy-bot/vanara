@@ -21,6 +21,8 @@ func tick(dt: float) -> void:
 	if _last != Vector3.INF and _last.distance_to(h.position) > 5.0: # a scene or a lamp has set him somewhere else: what was his dry place counts no more
 		_safe = Vector3.INF
 	_last = h.position
+	if lv.extras.any(func(x): return x.has_method("holds_sea") and x.holds_sea()):
+		return
 	var deep := SliceCountry.WATER - h.position.y
 	if m.grounded() and deep < 0.1:
 		_hold += dt

@@ -31,6 +31,7 @@ var font_title: Font
 var font_body: Font
 var boss_name := ""
 var boss_fill := -1.0
+var boss_goal := false ## his goal stays on the screen beside the bar: a fight that asks for more than blows
 var boss_ghost := 1.0
 var boss_enraged := false
 var boss_marks: Array = [0.7, 0.35] ## where a new stage of his begins
@@ -1135,7 +1136,7 @@ func _goal_rows(goal: String, big: int, room: float) -> PackedStringArray:
 
 
 func _draw_task(s: Vector2) -> void:
-	if boss_fill >= 0.0: # the bar says it
+	if boss_fill >= 0.0 and not boss_goal: # the bar says it
 		return
 	var clear := 1.0 - story_box.modulate.a if _title_up() else 1.0 # it waits for a large title
 	if clear < 0.02:

@@ -2,6 +2,8 @@ extends SliceExtra
 ## Shadows that something in the sea reaches for (The Stolen Shadows). Each fire of an extra "fires" throws them away
 ## from itself, long and black. A watchman whose shadow reaches the water stands like stone; once it does not, he is free.
 ##   watch: {"id", "at": [x, z], "yaw", "look": a body from vanara.gd}
+##   teach: throw (a small flame), carry (call one home, throw it on) or ring: the buttons for it, shown while he is near
+##   solve: what the test robot does: [["throw", bowl], ["call", bowl], ["ring", [x, z]]]
 ##   dusk: which way shadows fall while no fire is near, in degrees; long: metres; all freed: done, "opens" hears of it.
 
 const SHADE := """
@@ -31,7 +33,7 @@ var watch: Array = []
 
 
 func first() -> Dictionary:
-	return {"watch": [], "dusk": 90.0, "long": 9.0}
+	return {"watch": [], "dusk": 90.0, "long": 9.0, "teach": "", "solve": [], "when": []}
 
 
 func begin() -> void:
@@ -40,6 +42,8 @@ func begin() -> void:
 	for q in d.watch:
 		var w := SlicePlan.filled(q, {"yaw": 90.0, "look": "runner", "id": ""})
 		var v := SliceVanara.new()
+		if w.has("who"):
+			v.set_meta("who", w.who)
 		add_child(v)
 		v.setup(w.look)
 		v.position = lv.ground(w.at)
@@ -54,7 +58,10 @@ func begin() -> void:
 func _still() -> void:
 	for c in watch:
 		if c.held:
-			c.who.play_clip("idle")
+			c.who.play_clip("idle", 0.0)
+			c.who.anim.advance(0.4)
+			for i in 3: # a scene may begin at once: the shadow lies there already
+				follow(c, 1.0)
 			c.who.anim.speed_scale = 0.0
 
 
@@ -139,8 +146,96 @@ func tick(dt: float) -> void:
 			c.who.anim.speed_scale = 1.0
 			SliceBits.of(lv).wave(c.who.position, 2.4, Color(1.6, 1.2, 0.6), 0.5, true, 0.8)
 			lv.audio.play_at("ward", c.who.position, -2.0, 1.2)
+	_teach()
 	if not on and not watch.is_empty() and watch.all(func(c): return not c.held):
 		finish()
+
+
+const LANDINGS := preload("res://slice/extras/landings.gd")
+
+
+## The buttons for what helps here, as long as somebody near him is still held.
+func _teach() -> void:
+	if d.teach == "" or on or not lv.story.holds(d.when) or lv.tip != "":
+		return
+	if not watch.any(func(c): return c.held and c.who.position.distance_to(lv.hero.position) < 15.0):
+		return
+	match d.teach:
+		"throw": lv.tip = LANDINGS.throw_words() + ":  light the bowl on the sea side"
+		"ring": lv.tip = LANDINGS.ring_words() + ":  stand between the men and the sea"
+		"carry":
+			var w: Object = lv.gifts.ways.get("agni") if lv.gifts is SlicePowers else null
+			if w and not w.held.is_empty():
+				lv.tip = LANDINGS.throw_words() + " at a dark bowl:  throw the flame there"
+			elif w and not w.bowls.values().any(func(b): return b.burns):
+				lv.tip = LANDINGS.throw_words() + ":  light the pile of wood again"
+			else:
+				lv.tip = LANDINGS.throw_words() + " at a burning fire:  call the flame to you"
+
+
+## Where the next fire belongs or is to be fetched: the sign stands there while he learns it.
+func _next_fire() -> Vector3:
+	if d.teach == "" or not lv.story.holds(d.when) or d.solve.is_empty():
+		return Vector3.INF
+	if d.teach == "ring":
+		return lv.ground(d.solve[0][1])
+	var w: Object = lv.gifts.ways.get("agni") if lv.gifts is SlicePowers else null
+	if w == null or not w.bowls.has(d.solve[0][1]):
+		return Vector3.INF
+	var carries: bool = not w.held.is_empty()
+	for s in d.solve:
+		var b: Dictionary = w.bowls[s[1]]
+		if s[0] == "throw" and not b.burns and (d.teach == "throw" or carries):
+			if d.teach == "throw" or watch.any(func(c): return c.held and c.who.position.distance_to(w.top(b)) < 9.0):
+				return w.top(b)
+	if d.teach == "carry" and not carries:
+		for b in w.bowls.values():
+			if b.burns:
+				return w.top(b)
+		return w.top(w.bowls[d.solve[0][1]]) # all dark: the small bowl can be lit again
+	return Vector3.INF
+
+
+## The first who is still held.
+func sign_at() -> Vector3:
+	var best := super()
+	var fire := _next_fire()
+	if fire != Vector3.INF:
+		return fire + Vector3(0, 1.2, 0)
+	var least := INF
+	for c in watch:
+		var far: float = c.who.position.distance_to(lv.hero.position)
+		if c.held and far < least:
+			least = far
+			best = c.who.position + Vector3(0, 2.0, 0)
+	return best
+
+
+## The test robot (tests/walk_tests.gd).
+func robot(w: Object, m: SliceTask) -> bool:
+	if not m.id in d.opens:
+		return false
+	var h := lv.hero
+	for step: Array in d.solve:
+		if step[0] == "ring":
+			await w._go(lv.ground(step[1]), 0.8)
+			w._stop()
+			w._slay()
+			lv.gifts._kindle(h)
+			await w.t._frames(150)
+			continue
+		var f: SliceExtra = lv.extras.filter(func(x): return x.has_method("lights") and x.bowls.has(step[1]))[0]
+		var at: Vector3 = f.top(f.bowls[step[1]])
+		await w._go(at + Vector3(-5.0, 0, 0), 2.0)
+		w._stop()
+		w._slay()
+		await w.t._frames(30)
+		lv.gifts.aim.fixed = at
+		lv.gifts.use(h)
+		lv.gifts.aim.fixed = Vector3.INF
+		await w.t._frames(170)
+	w.t._check(on, "%s: every shadow is free (%s)" % [m.id, watch.map(func(c): return not c.held)])
+	return true
 
 
 func memory() -> Dictionary:
@@ -153,3 +248,7 @@ func recall(m: Dictionary) -> void:
 		if c.id in m.get("free", []):
 			c.held = false
 			c.who.anim.speed_scale = 1.0
+
+
+func offers() -> String:
+	return "stolen shadows" if d.teach != "" and not on and lv.story.holds(d.when) and lv.hero.position.distance_to(sign_at()) < 40.0 else ""

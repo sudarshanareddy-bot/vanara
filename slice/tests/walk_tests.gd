@@ -41,6 +41,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		if "asleep" in x:
 			x.asleep = true
 	_watch_curtain()
+	await _from()
 	var turns := 0
 	while turns < 60 and lv.stage in ["roam", "boss"]:
 		turns += 1
@@ -104,6 +105,17 @@ func _watch_curtain() -> void:
 		if dark > _dark_most:
 			_dark_most = dark
 			_dark_at = "step %s, scene %s" % [_next().id if _next() else "-", lv.in_scene()]
+func _from() -> void:
+	for a in OS.get_cmdline_user_args(): # from=reef: everything before that step counts as done (EXTRA="--blocky old-world from=reef" tools/check.sh walk:<level>)
+		if a.begins_with("from="):
+			while _next() and _next().id != a.substr(5):
+				var q := _next()
+				q.entered = true
+				q._finish()
+				await t._frames(10)
+			var to: SliceTask = _next()
+			if to:
+				await _put(to._at(to.d.entry if to.d.entry != null else to.d.area))
 
 
 func _next() -> SliceTask:
@@ -1206,6 +1218,7 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 	RenderingServer.render_loop_enabled = not draw
 	if draw:
 		_first_reel(into, every, skip)
+	await _from()
 	var past := 0.0
 	var step := 3
 	var talked := 0.0

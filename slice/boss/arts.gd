@@ -458,11 +458,19 @@ func _fire_by(p: Vector3, far := 11.0) -> Dictionary:
 
 ## Where Angada's shadow falls: away from the nearest fire, or else towards her.
 func _shadow_way(to: Vector3) -> Vector3:
+	if _in_ring(): # light from all sides: no shadow at all
+		return to.normalized()
 	var f := _fire_by(level.hero.position)
 	if f.is_empty():
 		return -to.normalized()
 	var way: Vector3 = (level.hero.position - f.at) * Vector3(1, 0, 1)
 	return way.normalized() if way.length() > 0.2 else to.normalized()
+
+
+## Does he stand in Agni's ring of light (extras/fires.gd, third step)?
+func _in_ring() -> bool:
+	var w: Object = level.gifts.ways.get("agni") if level.gifts is SlicePowers else null
+	return w != null and not w.ring.is_empty() and _flat_far(w.ring.at, level.hero.position) < 3.8
 
 
 func _go_seize() -> void:
@@ -488,6 +496,9 @@ func _on_seize(dt: float, to: Vector3, dist: float) -> void:
 	var towards := way.angle_to(-to) < deg_to_rad(75.0)
 	var long := clampf(st_t / wind, 0.15, 1.0) * (minf(dist, 9.0) if towards else 5.0)
 	_strip.reach(level, h.position, way, long, towards, SliceStreak.of_boss(plan))
+	if towards and level.gifts.now() == "agni":
+		var land: GDScript = load("res://slice/extras/landings.gd")
+		level.tip = land.ring_words() + ":  the ring of fire" if level.gifts.grown("agni") >= 3 else land.throw_words() + ":  light a bowl, and stand so that it is between you and her"
 	if st_t < wind:
 		return
 	if st_t > wind + move.get("last", 3.6):
