@@ -210,6 +210,10 @@ func _people() -> void:
 		add_child(bearer)
 		PolyDemon.build(bearer, looks[0].duplicate())
 		SliceRakshasa.hold(bearer.skel, SliceTreeWatch.torch(), "L", 1.0, false)
+		var shield := PolyDemon.give(bearer.skel, "shield", "L") as MeshInstance3D # any camp may be mixed with shields
+		var lit := ShaderMaterial.new()
+		lit.shader = preload("res://slice/flash.gdshader")
+		shield.material_overlay = lit
 
 
 func _keep(id: String, n: Node3D) -> void:
