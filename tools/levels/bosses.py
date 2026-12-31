@@ -122,6 +122,29 @@ boss("vajradamshtra", "Vajradamshtra, Diamond Tusk", "He wore a dead woman's fac
      look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.4, "tints": ["9aa6b8"]}, scale=0.95, adorn=["crystals", "crown"],
      script="arts", guard={"share": 0.2, "by": ["dive", "stone"], "times": 2, "secs": 9, "says": "The diamond cracks! Strike!", "hint": "No blow from the front can cut him. Come down on him from above"},
      last="The hermit... so it was he... who sent you...", about="Killed by Angada in a sword duel, Yuddha Kanda 54.")
+# The Stealer of Faces, chapter 9: every face fights as its owner does (slice/boss/facetaker.gd)
+def mask(says, **wears): return {"kind": "mask", "near": 0, "far": 60.0, "wears": wears, "says": says}
+def thrust(wind, dmg, reach=5.4): return {"clip": "Boss_Lunge", "wind": wind, "arc": 60, "range": reach, "wide": 1.6, "dmg": dmg}
+boss("face_thief", "Vajradamshtra, Diamond Tusk", "He can take any face that he has seen. Under all of them there is none of his own.", 2400,
+     [stage(1.0, {"club": 6, "fires": 4, "lanes": 2}, "nila", pause=(0.5, 0.9)),
+      stage(0.76, {"spear": 6, "spring": 3, "crowd": 5}, "chapala", pause=(0.45, 0.85), says="Nila's face tears like a cloth"),
+      stage(0.5, {"mace": 5, "mace3": 4, "stance": 3, "dash": 3}, "angada", pause=(0.6, 1.0), says="He strikes the old wall, and the water breaks in"),
+      stage(0.25, {"sword": 5, "sword4": 5, "dash": 2, "grow": 3, "shards": 2}, "none", quick=1.08, pause=(0.4, 0.8), says="He reaches for another face. There is none left",
+            guard={"share": 0.3, "by": ["parry", "dive", "heavy"], "times": 3, "cracks": 3, "secs": 8, "says": "The diamond is broken! Strike!", "hint": "Your blows glance off the diamond. Parry his sword, and it cracks"})],
+     {"nila": mask("Nila's face, and Nila's fire. But fire dies in water: stand in a pool when he throws", poly="nila", right="club", tall=2.35),
+      "club": swing((0.9, 150, 4.0, 17), (0.65, 150, 4.0, 15)), "fires": {**hurl("fire", 3, 12, 2.3, 1.0, near=2.0, every=11, open=1.6), "kind": "fires", "stays": 6.0}, "lanes": lanes(3, 16, 1.5, open=2.2),
+      "chapala": mask("Chapala's face, and Chapala's spear. She strikes quickly, and three times", poly="chapala", right="spear", tall=2.2),
+      "spear": {"kind": "swing", "near": 0, "far": 6.4, "blows": [thrust(0.78, 14), thrust(0.6, 13), thrust(0.85, 17, 6.0)], "tired": 0.9},
+      "spring": {**step(17, 2, every=9), "says": "He is gone. Watch for the spear"},
+      "crowd": {**copies(4, "Five of her. Only one leaves diamond light on the ground. Strike that one", every=17, open=3.6), "glint": True, "burst": 2.2, "dmg": 10},
+      "angada": mask("Your own face. He waits for you to strike first, and he strikes back", poly="angada", right="gada", tall=2.35),
+      "mace": swing((0.85, 160, 4.2, 18), (0.62, 160, 4.2, 16)), "mace3": swing((0.75, 160, 4.2, 15), (0.95, 160, 4.2, 16), (0.6, 170, 4.4, 20), every=5, tired=1.2),
+      "stance": {"kind": "stance", "near": 0, "far": 9.0, "last": 1.9, "dmg": 12, "every": 11, "open": 2.8}, "dash": rush(1.05, 21, every=8),
+      "none": {"kind": "mask", "near": 0, "far": 60.0, "wears": {}, "says": "No face at all, only diamond. Parry his sword, and it cracks"},
+      "sword": swing((0.85, 170, 4.4, 18), (0.65, 170, 4.4, 17)), "sword4": swing((0.8, 170, 4.4, 15), (0.6, 170, 4.4, 14), (0.95, 170, 4.4, 15), (0.62, 180, 4.6, 19), every=6, tired=1.3),
+      "grow": spikes(17), "shards": volley("jewel", 6, 12, 1.5, open=2.0)},
+     look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.1, "tints": ["9aa6b8"]}, scale=0.95, adorn=[],
+     script="facetaker", last="", about="Chapter 9: the faces are ours, from \"a conjurer\" (Yuddha Kanda 53, 54) and the Adhyatma Ramayana. Angada kills him in single combat.")
 boss("kumbhakarna", "Kumbhakarna", "He told Ravana that this war was wrong. He came to die in it, for he would not leave his brother alone.", 4000,
      [stage(1.0, {"palm": 5, "stomp": 3, "quake": 3, "trample": 3}, "palm", pause=(1.0, 1.5)), stage(0.75, {"palm2": 5, "trample": 4, "stomp": 2, "rocks": 4}, "rocks", pause=(0.9, 1.3), says="He has felt you. He tears at his own shoulder to reach you"),
       stage(0.5, {"palm2": 5, "trample": 4, "quake": 4, "rocks": 3}, "quake", pause=(0.9, 1.3), says="Half his armour lies broken in the sand"),
@@ -298,7 +321,7 @@ boss("tide_warden", "The Warden of the Shore", "He has held this beach for Ravan
      look={"body": "vikata", "right": "spear", "left": "shield", "tall": 3.2, "radius": 0.9, "tints": ["8a94a0"]}, scale=1.1, script="tide_warden", wall="open", pillars=[], shore=108.0,
      last="The sea... has let you through...", about="Side story: a nameless captain of the watch on the beach. Valmiki's Ramayana tells of no fight at the landing.")
 POLY = {"horseman": "r_narantaka", "tide_warden": "r_general", "asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
-        "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}
+        "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "face_thief": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
 
 # Measured 31 Dec with the test player who parries on the flash ("usual", scene=fair): with their old health

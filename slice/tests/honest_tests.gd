@@ -167,10 +167,16 @@ func run(from: Node, level: SliceLevel) -> void:
 		if m.id == _arg("to", "-"):
 			break
 		_step_id = m.id
+		_doing = m
+		for x in lv.extras:
+			if x.has_method("door_to") and not m.goals().is_empty() and x.door_to(m.goals()[0]) != Vector3.INF:
+				await _go(x.door_to(m.goals()[0]), 3.0)
+				await t._frames(150)
 		var began := lv.elapsed
 		var fell := falls
 		var open := unproven.size()
 		await _do(m)
+		_doing = null
 		_stop()
 		for a in ["s_interact", "s_attack", "s_gift", "s_jump", "s_crouch"]:
 			if InputMap.has_action(a):
@@ -185,6 +191,12 @@ func run(from: Node, level: SliceLevel) -> void:
 			m._finish()
 		print("  %s %-14s %-7s %4.0f s  falls %d" % ["ok  " if unproven.size() == open else "OPEN", m.id, m.d.type, lv.elapsed - began, falls - fell])
 		await t._frames(20)
+		if _arg("quit_after", "") != "" and turns >= int(_arg("quit_after", "1")): # closes the window as a player does; go on with: keep
+			await t._frames(60)
+			t.main.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+			print("  QUIT %s after %s at %s, %d hp, %d falls; unproven: %s" % [lv.plan.id, m.id, h.position.snappedf(0.1), int(h.hp), falls, ", ".join(unproven)])
+			OS.kill(OS.get_process_id())
+			return
 	if not lv.plan.boss.is_empty() and not lv.plan.boss.has("when") and not "boss" in lv.camps_broken and lv.stage != "won" and _arg("to", "") == "":
 		_step_id = "boss"
 		await _boss()
@@ -205,8 +217,17 @@ func _arg(name_: String, or_else: String) -> String:
 	return or_else
 
 
+## Tells of every leap through space: whether the game did it (a scene, a fall into water) or a robot that cheats is for the reader to judge.
 func _watch_him() -> void:
+	var was := h.position
+	var life := h.max_hp
 	while is_instance_valid(lv) and is_instance_valid(h):
+		if h.position.distance_to(was) > 2.0 and not lv.in_scene():
+			print("    JUMP in %s: %s to %s (%s, input %s)" % [_step_id, was.snappedf(0.1), h.position.snappedf(0.1), h.mover.state, h.input_enabled])
+		was = h.position
+		if h.max_hp > life * 1.5:
+			print("    JUMP in %s: life made %d" % [_step_id, h.max_hp])
+		life = h.max_hp
 		if h.dead and not _dead:
 			falls += 1
 			_afresh = true

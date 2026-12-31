@@ -33,6 +33,16 @@ const KINDS := {
 		"says": {"join": ["These old bones still have a fight in them."], "wait": ["Good. I will sit a while."], "come": ["I am coming, child."], "call": ["Come and try an old bear!"],
 			"down": ["I was faster when the world was young."], "up": ["Kind of you, child."], "behind": ["Mind your back, child!"],
 			"hush": ["A bear does not tiptoe. Go on."], "smoke": ["Patience, Angada. Watch him."], "won": ["Well fought."]}},
+	"nila": {"title": "Nila", "look": "chapala", "tall": 1.85, "holds": "", "hp": 200.0, "dmg": 0.7, "reach": 2.3, "every": 2.2, "speed": 5.8, "fires": 7.0,
+		"blows": ["s1", "s2", "s1", "g_launch"], "ready": "Spear_Ready", "idle": "Idle", "run": "Jog_Fwd", "call": "fires", "again": 12.0, "feat": "throws three fires",
+		"says": {"join": ["Stay close. I'll do the burning."], "wait": ["I'll wait here."], "come": ["Coming!"], "call": ["Mind your fur!"],
+			"down": ["I'm all right. Go on!"], "up": ["Good. Where were we?"], "behind": ["Behind you!"],
+			"hush": ["I'll keep my fires down."], "smoke": ["I can't see you! Angada!"], "won": ["Is that all of them?"]}},
+	"false_nila": {"title": "Nila", "as": "nila", "look": "chapala", "tall": 1.85, "holds": "", "hp": 200.0, "dmg": 0.8, "reach": 2.3, "every": 2.0, "speed": 5.8, "fires": 6.0, "pale": true,
+		"blows": ["s1", "s2", "s1", "g_launch"], "ready": "Spear_Ready", "idle": "Idle", "run": "Jog_Fwd", "call": "fires", "again": 12.0, "feat": "throws three fires",
+		"says": {"join": ["I am with you, prince."], "wait": ["As you wish."], "come": ["At once, prince."], "call": ["With pleasure, prince."],
+			"down": ["It is nothing."], "up": ["You are too kind, prince."], "behind": ["Behind you, prince."],
+			"hush": ["As you wish."], "smoke": ["Prince?"], "won": ["Splendid, prince."]}},
 }
 const SHINES := {"hanuman": Color(1.35, 0.62, 0.2), "jambavan": Color(0.82, 0.86, 0.7)} ## the colour of his streak, so that it is not taken for Angada's
 const SLAMS := ["g4"] ## these end on the ground
@@ -77,11 +87,11 @@ func begin(level_: SliceLevel, who_: String, at: Vector3) -> void:
 	level = level_
 	who = who_
 	k = KINDS[who]
-	if SliceManners.called(who, k.look) == "laghu_lame": # he keeps up, but in a fight he can't dart about
+	if SliceManners.called(k.get("as", who), k.look) == "laghu_lame": # he keeps up, but in a fight he can't dart about
 		k = k.merged({"speed": 3.7}, true)
 	title = k.title
-	set_meta("who", who) # his own body and his own way of moving, not those of anybody with the same look
-	setup(k.look, Color(SliceStory.read("people").get(who, {}).get("tint", "ffffff")))
+	set_meta("who", k.get("as", who)) # his own body and his own way of moving, not those of anybody with the same look
+	setup(k.look, Color(SliceStory.read("people").get(k.get("as", who), {}).get("tint", "ffffff")))
 	radius = 0.62 if PolyGame.on else 0.42 # broader bodies
 	position = at
 	ward = SliceWard.new().setup(k.hp, 0.42)
@@ -398,6 +408,10 @@ func _fight(dt: float) -> void:
 	if absf(rise) > 2.2 or far > 9.0:
 		if _leap_cd <= 0.0 and (absf(rise) > 2.2 or far > 12.0) and bound_to(foe.position):
 			return
+	_fire_t -= dt
+	if k.has("fires") and _fire_t <= 0.0 and band.fair(foe):
+		_fire_t = float(k.fires) * randf_range(0.85, 1.2)
+		return _throw_fires(1)
 	# to a place where he is in nobody's way
 	_place_t -= dt
 	if _place_t <= 0.0:
@@ -553,6 +567,8 @@ func called(at: SliceDemon) -> void:
 		"volley":
 			_left = 3
 			_strike()
+		"fires":
+			_throw_fires(3)
 		"roar":
 			_set_state("call")
 			play_action("Power_Burst", 1.6, 0.15)
@@ -597,6 +613,48 @@ func _call_mountain(_dt: float) -> void:
 				band.hurt(self, d, 34.0, 2.6, "down")
 		st_t = 0.0
 	elif st_t > 0.8:
+		_after_call()
+
+
+var _fire_t := 2.0
+
+
+## Nila, the son of Agni: fire out of his bare hands. The one who only wears his face throws a pale, cold fire.
+func _throw_fires(n: int) -> void:
+	_set_state("call")
+	_hit = true
+	st_t = 0.0
+	play_action("Power_Burst", 1.8, 0.1)
+	var at: Array = lv.demons.filter(func(d): return band.fair(d) and d.position.distance_to(position) < 14.0)
+	at.sort_custom(func(a, b): return a == foe or b != foe and a.position.distance_to(position) < b.position.distance_to(position))
+	var pale: bool = k.get("pale", false)
+	for i in mini(n, at.size()):
+		var d: SliceDemon = at[i]
+		var ball := Node3D.new()
+		lv.add_child(ball)
+		var f := SliceFx.particles(16, 0.5, 0.8, SliceFx.tongues(Color(0.35, 1.0, 0.75) if pale else Color(1.55, 0.50, 0.07)), preload("res://slice/allies/ember.tres"))
+		f.local_coords = false
+		ball.add_child(f)
+		var from := position + Vector3(0, 1.3, 0) + forward() * 0.5
+		ball.position = from
+		var tw := ball.create_tween()
+		tw.tween_interval(0.25 + i * 0.16)
+		tw.tween_method(func(t: float) -> void:
+			var to: Vector3 = d.position + Vector3(0, 0.9, 0) if is_instance_valid(d) else ball.position
+			ball.position = from.lerp(to, t) + Vector3(0, sin(t * PI) * 1.6, 0), 0.0, 1.0, 0.45)
+		tw.tween_callback(func() -> void:
+			lv.audio.play_at("ignite", ball.position, -6.0, 1.3 if pale else 1.0)
+			if pale:
+				SliceBits.of(lv).throw("glow", 22, ball.position, {"spread": 180.0, "speed": [1.0, 3.4], "fall": -0.4, "drag": 1.5, "life": [0.3, 0.7], "size": [0.06, 0.16], "colours": [Color(0.5, 1.9, 1.3)]})
+			else:
+				SliceFx.burst(lv, ball.position, "embers", Vector3.UP, 1.4)
+			if is_instance_valid(self) and band.fair(d):
+				band.hurt(self, d, 13.0, 0.8, "")
+			ball.queue_free())
+
+
+func _call_fires(_dt: float) -> void:
+	if st_t > 0.7:
 		_after_call()
 
 

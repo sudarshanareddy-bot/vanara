@@ -698,7 +698,7 @@ func _ground_material() -> ShaderMaterial:
 	for k in [["low_a", r.low_a], ["low_b", r.low_b], ["sand_col", r.sand_col]]:
 		mat.set_shader_parameter(k[0], SliceRealm.col(k[1]))
 	mat.set_shader_parameter("earth_tint", SliceRealm.vec(r.earth))
-	mat.set_shader_parameter("parched", 1.0 if r.dry > 0.0 else 0.0)
+	mat.set_shader_parameter("parched", 1.0 if r.get("parched", r.dry > 0.0) else 0.0) # a field can be bare without being a dried up lake
 	mat.set_shader_parameter("rock_alive", 0.35 if r.dry > 0.0 else 1.0)
 	mat.set_shader_parameter("sand", r.sand)
 	mat.set_shader_parameter("paved", float(plan.d.get("paved", r.paved)))
@@ -2679,6 +2679,7 @@ var _shot_fov := 40.0
 var _shot_k := 0.0
 var _shot_new := 0
 var _shot_pace := 1.6
+var _shot_since := 0.0 ## when this shot came up
 
 
 ## Whoever wants the picture (a foot that nobody moves, a climb on a giant) asks
@@ -2686,6 +2687,8 @@ var _shot_pace := 1.6
 func frame_shot(from: Vector3, at: Vector3, fov := 40.0, follow := 1.0, pace := 1.6) -> void:
 	from = _free_eye(from, at)
 	var want := Transform3D(Basis(), from).looking_at(at)
+	if _shot_k <= 0.0:
+		_shot_since = _clock
 	_shot = want if _shot_k <= 0.0 or _eye_jump else _shot.interpolate_with(want, clampf(follow, 0.0, 1.0))
 	_eye_jump = false
 	_shot_fov = fov

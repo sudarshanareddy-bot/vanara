@@ -8,7 +8,14 @@ func run(from: Node, level: SliceLevel) -> void:
 	lv = level
 	h = lv.hero
 	var pic := "pic" in OS.get_cmdline_user_args() # one picture of the signs at the large button, shots/first_parry.png (the land stays black)
-	RenderingServer.render_loop_enabled = not pic # only the picture is drawn; needs --fixed-fps
+	var stills := "stills" in OS.get_cmdline_user_args() # two whole pictures of the slowed moment, shots/first_parry_1.jpg and _2.jpg (use who=never)
+	RenderingServer.render_loop_enabled = not pic and not stills # only the picture is drawn; needs --fixed-fps
+	if stills: # as in look_shots.gd: a cloud computer draws a picture in seconds, not minutes
+		lv.apply_quality(1)
+		t.get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		lv.env.volumetric_fog_enabled = false
+		t.get_tree().root.disable_3d = true
+		RenderingServer.directional_shadow_atlas_set_size(1024, true)
 	var who := "kb"
 	var timing := 5
 	for a in OS.get_cmdline_user_args():
@@ -25,7 +32,13 @@ func run(from: Node, level: SliceLevel) -> void:
 	for m in lv.missions: # the boy in the tree and Chapala, as a player goes through them
 		if m.id == "road":
 			break
-		await _do(m)
+		if stills:
+			m._finish()
+			await t._frames(20)
+		else:
+			await _do(m)
+		if stills and lv.in_scene():
+			lv.played.stop()
 		print("      ", m.id, " ", m.done)
 	var m: SliceTask = lv.missions.filter(func(q): return q.id == "road")[0]
 	t._check(not SliceCoach.learned.has("parry"), "nobody has parried before the first fight")
@@ -84,6 +97,17 @@ func run(from: Node, level: SliceLevel) -> void:
 				await RenderingServer.frame_post_draw
 			DirAccess.make_dir_recursive_absolute("res://shots")
 			t.get_viewport().get_texture().get_image().save_png("res://shots/first_parry.png")
+			return
+		if stills and asks == 1 and lead > 0.05:
+			t.get_tree().root.disable_3d = false
+			RenderingServer.render_loop_enabled = true
+			print("      drawing from %.0f s" % (Time.get_ticks_msec() * 0.001))
+			for k in 26:
+				await RenderingServer.frame_post_draw
+				if k in [11, 25]:
+					DirAccess.make_dir_recursive_absolute("res://shots")
+					t.get_viewport().get_texture().get_image().save_jpg("res://shots/first_parry_%d.jpg" % (1 if k == 11 else 2), 0.92)
+					print("      picture %d at %.0f s" % [k, Time.get_ticks_msec() * 0.001])
 			return
 		if who == "strikes" and i % 14 < 2:
 			Input.action_press("s_attack") if i % 14 == 0 else Input.action_release("s_attack")
