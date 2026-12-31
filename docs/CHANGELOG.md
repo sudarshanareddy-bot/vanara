@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## The Lamps of Ayodhya, whole, 31 December (branch `claude/project-thread-xm7xov`, not joined)
+The last level of the game, chapter 11, in five parts `rw_home_1` to `_5`. Quiet, no fight.
+- The lane in Lanka, the flying chariot over the whole way back (he looks down at every place of the game), the truth to Tara, a street and the river in Ayodhya, the last hill of Kishkindha one year later.
+- Things to do by hand: help in the lane, look down from the rail, bring flowers, carry the dishes, look for the pearls, sit as long as one likes. My choice, marked in the stories as ours: the dinner, the rock with the marks, the girl who lights the lamp.
+- After it the names over black and the home screen (`ui/last_words.gd`). My choice: the words in it.
+- For all levels: hidden weapons and blows where nobody fights (`at_rest`), an extra can keep the forest at the land's end out of a view (`sees_over`).
+
 ## Not in a build yet, 31 December: "Parry timing", 1 to 10
 Reddy: the parry is too easy; tougher, or a slider to find the number with.
 - Settings, Help and comfort, under Difficulty: a slider from 1 (easy) to 10 (very hard). It moves the room to parry, the room for a clean one and the late press together, at once, also in the middle of a fight. All numbers: `slice/difficulty.gd` (`TIMING`).

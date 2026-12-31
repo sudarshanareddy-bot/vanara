@@ -31,6 +31,11 @@ func watch(walker: Variant, m: SliceTask) -> void:
 		var s: SliceScene = m._scene if is_instance_valid(m._scene) else null
 		if s and s.on and s._i != was and s._i >= 0 and s._t > float(s.d.shots[s._i].secs) * 0.72:
 			was = s._i
+			if "where" in OS.get_cmdline_user_args(): # who really stands where, seen from the scene's own middle
+				var c := lv.get_viewport().get_camera_3d()
+				var eye := s._turn.inverse() * (c.global_position - s._mid)
+				var way := s._turn.inverse() * -c.global_basis.z
+				print("WHERE %d eye %s looks %s; %s" % [was, eye.snappedf(0.1), way.snappedf(0.01), s.figs.keys().map(func(k): return "%s %s" % [k, (s._turn.inverse() * (s.figs[k].global_position - s._mid)).snappedf(0.1)] if s.figs[k].visible else "")])
 			await pic("%s_%02d" % [m.id, was])
 		await t._frames(2)
 

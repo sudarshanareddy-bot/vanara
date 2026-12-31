@@ -20,6 +20,7 @@ var _speed := PACE
 var _stop := 0
 var _t := 0.0
 var _cam: Camera3D
+var _leant := 0.0 ## how long he has been leaning over the rail
 var _out := Vector3.FORWARD
 var _life: SliceExtra
 var _noise := FastNoiseLite.new()
@@ -404,6 +405,7 @@ func _look(yes: bool) -> void:
 		_cam.global_position = lv.cam.global_position
 		_cam.global_basis = lv.cam.global_basis
 		_cam.make_current()
+		_leant = 0.0
 	else:
 		lv.cam.make_current()
 		lv.snap_camera()
@@ -411,10 +413,11 @@ func _look(yes: bool) -> void:
 
 ## Out over the rail and down; what lies ahead comes into the picture first.
 func _aim(dt: float) -> void:
+	_leant += dt
 	var from := lv.hero.position + _out * 1.9 + Vector3.UP * 2.0
 	var at := lv.hero.position + _out * 34.0 + Vector3(0, DEEP, 40.0 if _out.z == 0.0 else 26.0 * _out.z)
 	var want := Transform3D(Basis(), from).looking_at(at)
-	_cam.global_transform = _cam.global_transform.interpolate_with(want, 1.0 - exp(-3.2 * dt))
+	_cam.global_transform = _cam.global_transform.interpolate_with(want, 1.0 - exp(-2.0 * smoothstep(0.0, 1.3, _leant) * dt)) # it sets out gently
 
 
 func _sights() -> void:

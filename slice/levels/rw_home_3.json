@@ -322,7 +322,8 @@
 			"follow": true,
 			"shows": 9,
 			"climb": true,
-			"when": ["done:truth"]
+			"when": ["done:truth"],
+			"secs": 4.5
 		}
 	],
 	"extras": [

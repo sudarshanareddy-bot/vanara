@@ -761,3 +761,10 @@ Example `tools/levels/rework/honey_grove.py`; all keys at the top of `slice/extr
 - `stand` with `"merry": True` for a match among friends; the fourth entry of a `who` is `{"with", "with_id", "feint", "id"}`.
 - A shot's `asks` with four entries has two buttons: the first goes on, the second plays the shot's `stays` and asks again.
 
+## The Lamps of Ayodhya: quiet levels, the chariot, the end of the game
+Five parts, `rw_home_1` to `_5`; recipes `tools/levels/rework/home_*.py`, scenes `tools/stage/ch11.py` (after changing a scene run it AND the level's recipe).
+- **A quiet level:** `"at_rest": true` leaves the mace on his back and hides the blows on the screen. People, small talks, somebody who walks ahead, a place to sit: `extras/street_life.gd`; its rest with `"ends": true` lets him sit as long as he likes and then ends the part.
+- **Flying over the land:** `extras/sky_deck.gd`. The deck is the level's ground, the small world lies 60 m below; each stop opens a "solve" step, sights are heard when he looks down there.
+- **Things of the way home** (table, terrace, small house, standing chariot): `extras/home_things.gd`. The lamp a scene lights: `extras/great_lamp.gd` (`"opens_view"` keeps trees out of the view; `sees_over()` of any extra does that for the forest at the land's end).
+- **The end of the game:** when the last file of the campaign is finished, `ui/last_words.gd` shows the names, then the home screen. Check: `godot --headless --fixed-fps 60 -- --slice-chain chain passage loading from=rw_home_5 count=1 last_words --blocky old-world` (add `skip` for an impatient hand).
+- **Stills:** the robots in `slice/tests/robots/rw_home_*.gd` keep pictures of every shot when run with a screen and `part=walk level=<id> pics only=<step>`: shots/home/.

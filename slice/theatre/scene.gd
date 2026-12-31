@@ -686,6 +686,7 @@ func _next() -> void:
 		if s.sky.size() < 3:
 			lv.weather.show_now(s.sky[0], s.sky[1])
 	Engine.time_scale = float(s.get("slow", 1.0))
+	lv._eye_turn = INF # each picture is seen from its own place, also when the one before had to step aside
 	_cam = [_where(s.from), _where(s.at)]
 
 
