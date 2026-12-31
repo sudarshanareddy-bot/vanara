@@ -302,12 +302,12 @@ func _arrow() -> Node3D:
 	for i in 3:
 		var f := MeshInstance3D.new()
 		var q := QuadMesh.new()
-		q.size = Vector2(0.09, 0.22)
+		q.size = Vector2(0.055, 0.20)
 		f.mesh = q
 		f.material_override = SliceArsenal._mat(Color(0.95, 0.9, 0.8), 0.8)
 		(f.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 		f.basis = Basis(Vector3.BACK, TAU * i / 3) * Basis(Vector3.RIGHT, PI / 2)
-		f.position = Basis(Vector3.BACK, TAU * i / 3) * Vector3(0.045, 0, 0.12)
+		f.position = Basis(Vector3.BACK, TAU * i / 3) * Vector3(0.028, 0, 0.12)
 		n.add_child(f)
 	var glow := MeshInstance3D.new()
 	var g := QuadMesh.new()

@@ -197,12 +197,12 @@ s.shot(3.0, over("angada", "tenth", 1), None, {}, fov=32, heads=["tenth"])
 s.shot(6.0, on("angada", 20, 1.55), [(0.3, "angada", "You were wrong. And I was wrong too."), (4.0, "angada", "That's all.")], {"tenth": {"show": False}}, fov=32)
 s.shot(3.4, raw([-1.5, 1.95, -0.35], [0.0, 1.90, 0.62], to=[-1.35, 1.95, -0.25]), None, {"tenth": {"show": True}, "angada": {"clip": "Mask_Take"}}, fov=36, heads=["tenth"])
 s.shot(3.2, raw([0.30, 1.95, 1.75], [0.0, 1.92, 0.0], to=[0.34, 1.97, 1.62]), None, {"tenth": {"show": False}, "face": {"show": True, "in_hands": ["angada", "both", 0, 0.0, 0.05, 180, 0], "within": 0.0}, "angada": {"clip": "Mask_Off", "blend": 0, "eyes": None}}, fov=34, heads=["angada"])
-s.shot(3.6, raw([-1.0, 2.35, -0.75], [0.05, 1.45, 0.90], to=[-0.85, 2.45, -0.55]), None, {"armour": {"show": True}, "angada": {"clip": "Mask_Hold", "eyes": [0, 1.75, 0.98]}}, fov=40, heads=[])
+s.shot(3.6, raw([-2.6, 1.35, -1.5], [0.05, 1.2, 0.75], to=[-2.4, 1.3, -1.45]), None, {"armour": {"show": True}, "angada": {"clip": "Mask_Hold", "eyes": [0, 1.75, 0.98]}}, fov=40, heads=[])
 s.shot(4.4, raw([4.3, 1.1, -0.7], [0, 1.05, 0.6], to=[4.0, 1.0, -0.6]), None, {}, [(1.5, "armour", {"falls": True})], fov=42, heads=[], fx=[[2.05, "dust", [0, 0.1, 1.0], 1.4], [2.02, "sound:hit2", -6.0, 0.6], [2.2, "sound:step", 0.0, 0.7]])
 s.shot(4.0, on("angada", -22, 1.6), None, {"angada": {"eyes": "face", "mood": 0.7}}, fov=32, heads=["angada"])
 s.shot(5.4, raw([1.9, 1.05, 1.5], [0.0, 0.75, 0.2], to=[1.75, 1.0, 1.35]), None, {"angada": {"clip": "Kneel_Keep"}}, [(0.7, "angada", {"clip": "Kneel_Set"}), (2.8, "face", {"in_hands": None, "from": [0.0, 0.07, 0.74], "tip": -90})], fov=36, heads=["angada"])
-s.shot(4.2, raw([0.30, 0.95, 1.45], [0.0, 0.06, 0.76], to=[0.26, 1.15, 1.40]), None, {"face": {"in_hands": None, "from": [0.0, 0.07, 0.74], "tip": -90}, "angada": {"clip": "Kneel"}}, fov=34, heads=[], fx=[[0.3, "dust", [0.8, 0.02, 1.4], 0.4]])
-s.shot(5.0, raw([0.9, 1.0, 2.9], [0.3, 2.0, -6.0], to=[1.0, 1.2, 3.4], till=[0.2, 3.4, -14.0]), None, {"angada": {"clip": "Kneel", "eyes": None}}, fov=46, heads=[])
+s.shot(4.2, raw([0.75, 1.0, 1.35], [0.0, 0.10, 0.70], to=[0.70, 1.1, 1.30]), None, {"armour": {"show": False}, "face": {"in_hands": None, "from": [0.0, 0.07, 0.74], "tip": -90}, "angada": {"clip": "Kneel"}}, fov=34, heads=[], fx=[[0.3, "dust", [0.8, 0.02, 1.4], 0.4]])
+s.shot(5.0, raw([0.9, 1.0, 2.9], [0.3, 1.6, -6.0], to=[1.0, 1.2, 3.4], till=[0.2, 3.0, -14.0]), None, {"armour": {"show": False}, "angada": {"clip": "Kneel", "eyes": None}}, fov=46, heads=[])
 s.save()
 
 # ================================================================== part 2 ends: the arrow
@@ -222,7 +222,7 @@ s.d["cast"]["matali"] = {"look": "prince", "who": "matali", "rides": "gold", "at
 s.p["matali"], s.h["matali"], s.clip["matali"] = (GOLD[0] - 0.45, GOLD[1] + 0.42), 2.9, "Idle"
 RH, VH = 2.93, 3.55   # where Rama's and Ravana's eyes are, above the ridge
 CHEST = {"L": ["rama", 0.17, 1.30, 0.30], "R": ["rama", -0.17, 1.30, 0.30]}
-BROW = {"L": ["rama", 0.17, 1.71, 0.21], "R": ["rama", -0.17, 1.71, 0.21]}
+BROW = {"L": ["rama", 0.17, 1.80, 0.22], "R": ["rama", -0.17, 1.80, 0.22]}
 # 0 Angada has stood with his back to it; now he turns, and behind him, high up, the two chariots stand still
 s.shot(5.6, raw([-20.9, -4.55, -0.6], [-18.0, -4.2, 0.0], to=[-20.75, -4.55, -0.55]), None, {"angada": {"eyes": None}, "rama": {"eyes": "ravana"}, "ravana": {"eyes": "rama"}},
        [(1.2, "angada", {"face": (0, 0), "turns": 2.2}), (2.4, "angada", {"eyes": [0, 3, 0], "gaze": 1.2})], fov=50, heads=[], sky=["evening", "clear", 0.0])
@@ -230,7 +230,7 @@ s.shot(5.6, raw([-20.9, -4.55, -0.6], [-18.0, -4.2, 0.0], to=[-20.75, -4.55, -0.
 s.shot(5.4, raw([-1.5, RH, -2.5], [-0.05, RH - 0.05, -6.0], to=[-1.4, RH, -2.7]), ("matali", "You know which arrow it has to be, Rama."), {"matali": {"eyes": [0, 3.4, 7.9]}, "rama": {"eyes": "ravana"}}, [(3.4, "rama", {"eyes": ["rama", 0.3, 1.2, 0.5], "gaze": 0.9})], fov=34, heads=["matali", "rama"])
 # 2 the stillness: one arrow, lifted with both hands to his forehead; his eyes close
 s.shot(8.4, raw([0.75, RH - 0.28, -4.0], [0.35, RH - 0.10, -6.3], to=[0.70, RH - 0.28, -4.15]), None, {"matali": {"show": False}, "rama": {"armed": False, "eyes": None, "hands": CHEST},
-       "shaft": {"show": True, "in_hands": ["rama", "both", 0, 0.03, 0, 90, 0]}}, [(1.8, "rama", {"hands": BROW, "reach": 1.5}), (4.6, "rama", {"shut": True})], fov=28, heads=["rama"])
+       "shaft": {"show": True, "in_hands": ["rama", "both", -0.6, 0.03, 0, 90, 0]}}, [(1.8, "rama", {"hands": BROW, "reach": 1.5}), (4.6, "rama", {"shut": True})], fov=28, heads=["rama"])
 # 3 Ravana sees it, and knows it; he looks past Rama, at the garden behind the city; then he lifts his bow once more
 s.shot(10.0, raw([-2.2, 2.5, 3.6], [0.0, VH - 0.5, 7.9], to=[-2.1, 2.5, 3.8]), None, {"ravana": {"eyes": "rama"}},
        [(2.2, "ravana", {"eyes": [-14, 2.5, -90], "gaze": 0.45}), (5.6, "ravana", {"eyes": "rama", "gaze": 0.6}), (6.6, "ravana", {"hands": {"L": ["ravana", 0.40, 1.28, 0.58], "R": ["ravana", 0.0, 1.30, 0.18]}, "reach": 1.6})], fov=40, heads=["ravana"])
