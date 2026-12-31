@@ -15,17 +15,18 @@ const KINDS := [
 ##   parry  seconds before a blow in which the button still turns it aside; the weapon flashes just inside it
 ##   clean  pressed this shortly before the blow: a clean one, open to a finisher
 ##   late   seconds after the blow in which a press still counts
+##   empty  seconds after a press that met nothing in which the next one only blocks: hammering the button is no parry
 const TIMING := [
-	{"parry": 0.75, "clean": 0.45, "late": 0.15},
-	{"parry": 0.62, "clean": 0.34, "late": 0.125},
-	{"parry": 0.5, "clean": 0.25, "late": 0.1},
-	{"parry": 0.44, "clean": 0.215, "late": 0.075},
-	{"parry": 0.38, "clean": 0.18, "late": 0.05},
-	{"parry": 0.33, "clean": 0.15, "late": 0.025},
-	{"parry": 0.28, "clean": 0.12, "late": 0.0},
-	{"parry": 0.24, "clean": 0.1, "late": 0.0},
-	{"parry": 0.2, "clean": 0.085, "late": 0.0},
-	{"parry": 0.16, "clean": 0.07, "late": 0.0},
+	{"parry": 0.75, "clean": 0.45, "late": 0.15, "empty": 0.0},
+	{"parry": 0.62, "clean": 0.34, "late": 0.125, "empty": 0.1},
+	{"parry": 0.5, "clean": 0.25, "late": 0.1, "empty": 0.2},
+	{"parry": 0.44, "clean": 0.215, "late": 0.075, "empty": 0.25},
+	{"parry": 0.38, "clean": 0.18, "late": 0.05, "empty": 0.3},
+	{"parry": 0.33, "clean": 0.15, "late": 0.025, "empty": 0.3},
+	{"parry": 0.28, "clean": 0.12, "late": 0.0, "empty": 0.3},
+	{"parry": 0.24, "clean": 0.1, "late": 0.0, "empty": 0.3},
+	{"parry": 0.2, "clean": 0.085, "late": 0.0, "empty": 0.3},
+	{"parry": 0.16, "clean": 0.07, "late": 0.0, "empty": 0.3},
 ]
 
 static var level := 1:
