@@ -56,7 +56,7 @@ func begin() -> void:
 		fire.scale = Vector3.ONE * 0.5
 		fire.position.y = 0.55
 		pot.add_child(fire)
-		lv.world.add_box(Vector2(at.x, at.z), Vector2(0.75, 0.75), 0.0, at.y, at.y + 1.2)
+		lv.world.add_box(Vector2(at.x, at.z), Vector2(0.75, 0.75), 0.0, at.y - 0.5, at.y + 1.2)
 		_pits.append({"at": at, "out": false, "t": 0.0, "node": pot, "fire": fire})
 		if d.clouds.is_empty():
 			_clouds.append([q[0], q[1], 9.0])

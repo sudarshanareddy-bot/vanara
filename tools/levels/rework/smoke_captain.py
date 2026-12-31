@@ -64,14 +64,14 @@ d = {
         {"do": "smoke_pits", "id": "pit_a", "pits": [[0, 112]], "clouds": [[0, 112, 10, 0]], "opens": ["first_pit"]},
         {"do": "smoke_pits", "id": "haze", "clouds": [[-4, 146, 10], [8, 154, 9]], "bite": 1.0, "until": ["done:f_haze"]},
         {"do": "smoke_pits", "id": "pits_b", "pits": [[-16, 184], [16, 184]], "clouds": [[-16, 184, 8.5, 0], [16, 184, 8.5, 1], [0, 198, 9.5]], "opens": ["two_pits"]},
-        {"do": "wind_wheel", "id": "mill", "at": [-17, 259], "yaw": 150, "heavy": True},
+        {"do": "wind_wheel", "id": "mill", "at": [-19, 270], "yaw": 150, "heavy": True},
         {"do": "smoke_pits", "id": "pit_c", "pits": [[-13, 264]], "clouds": [[-13, 264, 8, 0], [3, 270, 11]], "by": "mill", "opens": ["third_pit"]},
-        {"do": "find", "id": "nine", "at": [-25, 284], "what": "diya", "tip": "Light the lamp", "says": "I'm sorry we came so late.", "tells": "Nine lamps burn for the nine dead of the hill people", "gives": {"petals": 1}},
+        {"do": "find", "id": "nine", "at": [-16, 281], "what": "diya", "tip": "Light the lamp", "says": "I'm sorry we came so late.", "tells": "Nine lamps burn for the nine dead of the hill people", "gives": {"petals": 1}},
         {"do": "overheard", "id": "small", "says": [
             {"when": ["done:first_pit", "!done:two_pits"], "at": [0, 184], "r": 26, "stuck": 60, "lines": C("I saw you put that one out. And now it's burning again.")},
             {"when": ["done:archers", "!done:third_pit"], "at": [-10, 264], "r": 16, "stuck": 60, "lines": C("The chain goes up to the mill, do you see?")}]},
     ],
-    "views": [{"at": [0, 226], "half": [9, 12], "yaw": 20, "look": "behind", "shows": 20}],
+    "views": [{"at": [0, 229], "half": [15, 25], "yaw": 20, "look": "behind", "shows": 20}],  # the whole temple road and its fight: long enough that the picture rests between its two turns,
     "lamps": [{"id": "slope", "name": "The Burnt Slope", "at": [-5, -8], "wake": [-3, -8]}, {"id": "camp", "name": "The Torch Camp", "at": [-6, 96], "wake": [-4, 96]},
               {"id": "haze", "name": "The Valley of Smoke", "at": [-7, 168], "wake": [-5, 168]}, {"id": "court", "name": "The Temple Road", "at": [-6, 247], "wake": [-4, 247]},
               {"id": "field", "name": "The Great Field", "at": [84, 256], "wake": [86, 255]}],
@@ -87,7 +87,7 @@ d = {
         staged("ch4_elders", "elders", "The Elders", "Speak with the elders", [0, 6, 8], [0, 6], -90),
         {"type": "solve", "id": "wind_given", "title": "Vayu", "goal": "Go down to the whirls of ash", "area": [0, 34, 8], "entry": [0, 26], "main": True, "after": "elders", "takes": 15},
         {"type": "fight", "id": "f_camp", "title": "The Torch Camp", "goal": "Take the torch camp. The trees stand close", "area": [27, 73, 15], "main": True, "after": "wind_given", "guards": [
-            foe("captain", 28, 71), foe("warrior", 24, 76), foe("brute", 32, 75), foe("archer", 31, 67), foe("scout", 22, 68, lookout=True)]},
+            foe("captain", 28, 71), foe("warrior", 24, 76), foe("brute", 29, 79), foe("archer", 34, 73), foe("scout", 22, 68, lookout=True)]},
         {"type": "solve", "id": "first_pit", "title": "The First Pit", "goal": "Set a whirlwind on the pit and tip its cauldron", "area": [0, 112, 9], "entry": [0, 98], "main": True, "after": "f_camp", "takes": 40},
         {"type": "fight", "id": "f_haze", "title": "The Valley of Smoke", "goal": "Part the smoke and fight what hides in it", "area": [2, 150, 16], "main": True, "after": "first_pit", "guards": [
             foe("stalker", -6, 144), foe("stalker", 9, 156), foe("warrior", 0, 150), foe("sorcerer", 6, 160), foe("scout", -2, 156), foe("warrior", 10, 148)]},
