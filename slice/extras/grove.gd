@@ -3,7 +3,7 @@ extends SliceExtra
 ## "trees": [[kind, x, z, metres, turn], ...]. "axes": camps whose brutes cut the tree he sits in ("blows" strokes),
 ## "when": facts; before they are true nobody can leap into these trees (or a tree would lead past a gate).
 ## "drops": [[number of the tree, seconds after the level begins, x, z], ...] it falls by itself that way, for all to see,
-## "after": seconds he may sit in peace. A felled tree lies where it fell and can be run along.
+## "bloom": true: flame-red blossom where he lands in each. "after": seconds he may sit in peace. A felled tree lies where it fell and can be run along.
 
 const SECS := 1.5 ## a tree falls
 var trees: Array = [] ## {kind, at, tall, node, perch, limbs, down (seconds since its fall began, -1 stands), way, cut, shake}
@@ -68,7 +68,40 @@ func _stand(q: Array) -> void:
 	var before := lv.world.perches.size()
 	lv.world.add_tree(wood, stand * (e.off as Transform3D), sc, lv._wood_of(kind, e), lv._crown_of(kind, e))
 	var perch: SliceWorld.Perch = lv.world.perches[-1] if lv.world.perches.size() > before else null
+	if d.get("bloom", false) and perch:
+		_bloom(perch.top)
 	trees.append({"kind": kind, "at": at, "tall": float(q[3]), "node": n, "perch": perch, "down": -1.0, "way": Vector3.FORWARD, "cut": 0, "shake": 0.0, "r": clampf(wood[0][3] * sc, 0.2, 0.9)})
+
+
+## Flame-red blossom on the bough he lands on: a crossing from crown to crown is read from afar ("bloom": true).
+func _bloom(top: Vector3) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var ball := SphereMesh.new()
+	ball.radius = 0.17
+	ball.height = 0.26
+	ball.radial_segments = 6
+	ball.rings = 3
+	mm.mesh = ball
+	mm.instance_count = 80
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(top.x * 31.0 + top.z * 17.0)
+	for i in mm.instance_count:
+		var r := 0.7 + sqrt(rng.randf()) * 1.4 # a wreath round the place where he sits, not under his feet
+		var a := rng.randf() * TAU
+		var size := rng.randf_range(0.7, 1.5)
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * size), top + Vector3(cos(a) * r, 0.4 - (r - 0.7) * 0.3 + rng.randf() * 0.2, sin(a) * r)))
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(1.0, 0.34, 0.08)
+	m.roughness = 0.7
+	m.emission_enabled = true
+	m.emission = Color(1.0, 0.30, 0.06)
+	m.emission_energy_multiplier = 0.35
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = mm
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(n)
 
 
 ## The tree he sits in, if it is one of these.

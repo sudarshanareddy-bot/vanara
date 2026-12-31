@@ -155,6 +155,11 @@ func _ready() -> void:
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return
+	if "part=end" in only: # with level=<id>
+		await main._begin()
+		await _frames(5)
+		await EndTests.run(self, lv)
+		return _done()
 	if "part=parts" in only or "part=shut" in only or "part=well" in only or "part=hill" in only:
 		await main._begin()
 		if "part=shut" in only:

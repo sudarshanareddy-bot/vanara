@@ -15,7 +15,8 @@ OFF = ["camp:boss"]
 HUNT = [["k_peepal", -1, 22.5, 9], ["k_mango", 17, 24, 9], ["k_mango", 18, 32, 9], ["k_banyan", 26, 25, 9.5], ["k_mango", 28, 35, 9], ["k_peepal", 39.5, 36, 9.5],
         ["k_mango", 36, 44, 9], ["k_mango", 27, 46, 9], ["k_mango", 21, 39, 8.5], ["k_mango", 17, 48, 9], ["k_mango", 9, 44, 9], ["k_mango", 8, 35, 8.5], ["k_banyan", 4, 28, 9]]
 ROUND = [[9, 21], [15.5, 30.2], [25, 31], [36.2, 41.2], [26.2, 44], [10.6, 42], [4.5, 33]]
-OUT = [["k_banyan", 60.5, 99.5, 17], ["k_peepal", 51, 96, 8.5]] # out of the gorge again, for whoever fell off the bones
+OUT = [["k_banyan", 60.5, 99.5, 17], ["k_peepal", 51, 96, 8.5]] # out of the gorge again, for whoever fell; the banyan is also the first crown of the crossing
+CROSS = [["k_peepal", 58.0, 103.8, 18.6, 0], ["k_banyan", 57.9, 110.1, 18.5, 0], ["k_peepal", 63.2, 106.0, 21.1, 270]] # from crown to crown over the gorge, in a zigzag, each a little higher (Reddy, 30 Dec: no bone bridge here)
 trees = []
 # none of them between the camera (south-west, above) and the path: tools/check.sh sight:rw_forbidden_hill
 fell = [["k_mango", 23, 57, 8.5], ["k_mango", 43, 58, 8.5], ["k_mango", 30, 66, 8], ["k_mango", 41.5, 66, 9], ["k_mango", 24, 63, 8]]
@@ -72,10 +73,10 @@ d = {
         {"do": "stage_things", "id": "peak_things", "things": THINGS},
         {"do": "stone_feet", "id": "curse", "until": OFF, "free": [[1, -4, 15]]},
         {"do": "grove", "id": "camp_trees", "trees": fell, "axes": ["cutters", "axe_men"]},
-        {"do": "grove", "id": "way_out", "trees": OUT, "when": ["done:cutters"]},
+        {"do": "grove", "id": "way_out", "trees": OUT, "when": ["done:cutters"], "bloom": True},
         {"do": "grove", "id": "first_tree", "trees": [["k_peepal", 13.5, 15, 11]], "drops": [[0, 5.5, -1, 0.1]]},
         {"do": "pilgrim_steps", "id": "camp_steps", "way": [[39.5, 71.5], [46.5, 82.8], [53.5, 92.5]]},
-        {"do": "bones", "id": "bones", "from": [55, 94], "to": [70, 112], "skull": [66, 97], "loose": [2, 3, 4, 6, 7, 8, 10, 11]},
+        {"do": "grove", "id": "crossing_trees", "trees": CROSS, "when": ["done:cutters"], "bloom": True},
         {"do": "stepwell", "id": "well", "at": [84, 131], "opens": ["water"]},
         {"do": "grove", "id": "pass_trees", "trees": burn},
         {"do": "fire_climb", "id": "fire", "way": [w[:2] for w in MID[2:]], "wide": 6, "grove": "pass_trees", "lighters": ["pass"], "spouts": [spout(20, 5.2), spout(40, -5.4)], "says": "They have set the pass on fire"},
@@ -91,7 +92,7 @@ d = {
     "buildings": [["pillar_tall", 4.2, 2.6, 0.5, 1.0, {"high": 3.2, "stone": "granite"}]],
     "views": [{"at": [1, 4], "half": [8, 12], "yaw": 20, "look": "behind", "shows": 16},
         {"at": [34, 258], "half": [10, 9], "yaw": 200, "look": "behind", "shows": 18},
-        {"at": [84, 131], "half": [15, 3], "yaw": 0, "look": "stage", "shows": 30, "tall": 20, "cut": True, "ends": 6},
+        {"at": [84, 131], "half": [15, 3], "yaw": 0, "look": "stage", "shows": 30, "tall": 20, "cut": True, "ends": 15, "between": [0, 21.6]},
         {"at": [46, 203.1], "half": [13, 2.4], "yaw": 0, "look": "stage", "shows": 26, "tall": 25, "ends": 13, "between": [40, 65.7]}],
     "boss": {"takes": 150, "file": "feller", "leafy": True, "at": [46, 229], "ring": 14.5, "wake": 14, "burnt": 0, "lamp": "court", "goal": "Defeat the Tree-Feller", "helpers": 2, "when": ["extra:altar"], "calls": "Two warriors come through the gate", "calls_none": ""},
     "lamps": [{"id": "gate", "name": "The Broken Stockade", "at": [50.5, 91], "wake": [52, 92]}, {"id": "foot", "name": "The Border Stone", "at": [3, -2], "wake": [1, -3]}, {"id": "well", "name": "The Stepwell", "at": [77, 121], "wake": [79, 120]}, {"id": "tower", "name": "The Gate Tower", "at": [52, 198], "wake": [50, 197]}, {"id": "court", "name": "The Altar", "at": [37, 214], "wake": [39, 213]}],
@@ -106,7 +107,7 @@ d = {
             {"kind": "brute", "at": [30.6, 64.3], "strolls": False}, {"kind": "warrior", "at": [21.5, 63], "looks": [270, 200]}, {"kind": "scout", "at": [40.6, 65]}]},
         {"type": "fight", "id": "axe_men", "title": "The Axe Men", "goal": "Fight off the axe men", "area": [38, 64, 24], "after": "cutters", "late": True, "awake": True, "main": True, "guards": [
             {"kind": "brute", "at": [49, 86]}, {"kind": "warrior", "at": [51, 88]}, {"kind": "archer", "at": [53, 90]}, {"kind": "warrior", "at": [48.5, 88.5]}, {"kind": "brute", "at": [52, 91]}]},
-        {"type": "reach", "id": "crossing", "title": "The Bones", "goal": "Cross the gorge before the bones break", "area": [73, 117, 5], "after": "axe_men", "main": True, "guards": [
+        {"type": "reach", "id": "crossing", "title": "The Gorge", "goal": "Cross the gorge from treetop to treetop", "area": [73, 117, 5], "after": "axe_men", "main": True, "guards": [
             {"kind": "archer", "at": [76, 120]}, {"kind": "archer", "at": [71.5, 119]}, {"kind": "scout", "at": [74, 115]}]},
         {"type": "solve", "id": "water", "title": "The Stepwell", "goal": "Bring the pot of water up from the well", "area": [84, 129, 9], "entry": [84, 126], "after": "crossing", "main": True, "takes": 100},
         {"type": "reach", "id": "pass", "title": "The Burning Pass", "goal": "Up the pass, faster than the fire", "area": [47, 194, 6], "after": "water", "main": True, "guards": [

@@ -22,6 +22,20 @@ static func run(t, lv: SliceLevel) -> void:
 	t._check(absf(h.position.y - w._top) < 0.15, "he stands on the raft (%.2f, %.2f)" % [h.position.y, w._top])
 	var v: Dictionary = lv.views.now
 	t._check(v.get("look", "") == "stage", "the well is seen from the side")
+	# the dark, and the lamps he lights
+	t._check(w.lit.count(true) == 0 and w._veils[4].albedo_color.a > 0.6, "the rooms are dark at first")
+	put.call(3.6, 0.0)
+	await t._frames(20)
+	Input.action_press("s_interact")
+	await t._frames(3)
+	Input.action_release("s_interact")
+	await t._frames(90)
+	t._check(w.lit[4] and w._veils[4].albedo_color.a < 0.05 and w._glow[4][0].visible, "he lights the lamp of the room and it is seen (%s)" % [w.lit])
+	# nobody stays under the floor
+	h.mover.place(w._mid + Vector3(5.0, -0.6, 0))
+	h.position = h.mover.pos
+	await t._frames(10)
+	t._check(h.position.y > w._mid.y - 0.1, "set under the floor he stands on it again (%.2f)" % (h.position.y - w._mid.y))
 	var step := func(from_x: float, floor_: float, key: String, up: float) -> bool:
 		put.call(from_x, floor_)
 		await t._frames(20)
@@ -72,3 +86,6 @@ static func run(t, lv: SliceLevel) -> void:
 	await t._frames(120)
 	Input.action_release("s_left")
 	t._check(w.on or lv.loose.held == null, "and carries the pot out (%s, at %s)" % [w.on, h.position - w._mid])
+	await t._frames(120)
+	t._check(lv.views.now.get("look", "") != "stage", "on top of the well the picture is the usual one again (at %.1v)" % (h.position - w._mid))
+	t._check(w.lit.count(false) == 0 or not w.on, "the well stays lit when its work is done")
