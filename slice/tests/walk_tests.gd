@@ -886,6 +886,11 @@ func _boss() -> void:
 		worst = maxf(worst, idle)
 		if b.move_id != "" and not seen.has(b.move_id):
 			seen[b.move_id] = true
+		if b.state == "last_fist": # Narantaka's end: the picture is dark until he strikes
+			if lv.guide.asks():
+				await _press(lv.guide.ask.button)
+			await t._frames(6)
+			continue
 		if b.state == "stunned":
 			await _put(b.position + Vector3(1.2, 0, 0))
 			await _press("s_interact")

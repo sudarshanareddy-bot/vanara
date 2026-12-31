@@ -452,7 +452,7 @@ func _boss() -> void:
 			print("    %.1f %s %s hp %d of %d, stage %d, felled %d, %.1f m; he %d" % [lv.elapsed, b.state, b.move_id, b.hp, b.max_hp, b.stage, b._shied, b.position.distance_to(h.position), h.hp])
 		if b.state == "last_fist":
 			_steer(Vector3.ZERO)
-			if b._dark > 2.4:
+			if b._dark > (6.0 if _pics > 0.0 else 2.4): # long enough for a picture
 				await _press("s_attack")
 			await t._frames(4)
 		elif b.state in ["ride_off", "emerge"]:

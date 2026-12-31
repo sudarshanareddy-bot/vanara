@@ -336,7 +336,7 @@ func _on_last_fist(dt: float, to: Vector3, dist: float) -> void:
 		_beat_in = 0.95
 		level.audio.play_at("step", h.position, 4.0, 0.45)
 	level.guide.press("s_attack", "Get up, and strike")
-	if Input.is_action_just_pressed("s_attack") and not _ended:
+	if (Input.is_action_just_pressed("s_attack") or Input.is_action_just_pressed("s_heavy")) and not _ended:
 		_ended = true
 		_rises()
 
