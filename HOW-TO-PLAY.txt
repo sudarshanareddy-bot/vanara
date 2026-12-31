@@ -43,11 +43,9 @@ TREES
 
 NEW IN FULL GAME 1
   The whole journey can be played, from the first level to the last page.
-  Thirty of the 35 levels are new. Still in their OLD version:
-    Chapter 8:  The Far Shore
+  Thirty-two of the 35 levels are new. Still in their OLD version:
     Chapter 9:  The Stealer of Faces
     Chapter 10: The Road of the Wounded, Rama and Ravana
-    Chapter 11: The Lamps of Ayodhya
   Chapters 1 to 4: the enemies are hunters and outlaws. The rakshasas
   begin on the way south.
   YOUR WAY (Pause, Your way): three trees of moves, for the mace, for the

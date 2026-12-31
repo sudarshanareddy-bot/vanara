@@ -3,7 +3,7 @@
  "script": "tide_warden",
  "name": "The Warden of the Shore",
  "intro": "He has held this beach for Ravana for a hundred years. Nobody has ever landed on it.",
- "hp": 1700,
+ "hp": 1500,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -41,7 +41,7 @@
      "ocean",
      "heavy"
     ],
-    "times": 7,
+    "times": 4,
     "parries": 2,
     "secs": 7.5,
     "says": "His shield is down! Strike!",
