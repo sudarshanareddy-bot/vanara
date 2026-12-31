@@ -24,6 +24,10 @@ var _pace := 0.0 ## metres a second over the ground, measured here
 var _last := Vector3.INF
 var _ys: Array[float] = [] ## how high he stood in the last half second
 var _span := 0.0 ## degrees of tilt between the usual camera and the wide view, where he stands now
+var _fy: Array[float] = [] ## how high he stood in each of the last frames (0.15 s): a plunge shows here at once
+var _held: Array = [] ## camera and focus as they were when the picture began to close: nothing moves while it closes
+var _sunk := false ## the land behind him stands above the wide view's camera: he has gone down over an edge
+var snap := false ## the picture opens again: the level puts the usual camera straight on him
 var _dip := -1.0 ## the picture is closing because he dropped out of the wide view
 
 
@@ -143,6 +147,9 @@ func tick(dt: float) -> float:
 		if _dip < 0.0:
 			wide = 0.0
 			_on = 0.0
+			_held = []
+			_sunk = false
+			snap = true
 			lv._aim_tilt = INF
 			lv.hud.fade_to(0.0, SliceViews.DIP * 1.6)
 		return smoothstep(0.0, 1.0, wide)
@@ -150,13 +157,26 @@ func tick(dt: float) -> float:
 	# over a wall: flying there would tilt the picture fast and stone would hide him on the way. A calm camera closes
 	# for a moment instead (docs/MAKING-LEVELS.md, "A calm camera", rule 5).
 	var drops: bool = not _ys.is_empty() and lv.hero.position.y < _ys[0] - 2.5 # in under half a second: over an edge, not down a slope
-	if SliceViews.calm and wide > 0.12 and (drops or not _high and _span > FAR) and lv.hud.fade.color.a < 0.05:
+	_fy.append(lv.hero.position.y)
+	while _fy.size() > maxi(2, int(0.15 / maxf(dt, 0.001))):
+		_fy.pop_front()
+	drops = drops or lv.hero.position.y < _fy[0] - 1.2 # 8 m/s downwards: no slope he can run gives that
+	if SliceViews.calm and wide > 0.12 and (drops or _sunk or not _high and _span > FAR) and lv.hud.fade.color.a < 0.05:
 		_dip = SliceViews.DIP
 		lv.hud.fade_to(1.0, SliceViews.DIP)
 		return smoothstep(0.0, 1.0, wide)
 	_on = move_toward(_on, 1.0 if _high else 0.0, dt / (0.6 if _high else 0.15))
-	wide = move_toward(wide, 1.0 if _on >= 1.0 else 0.0, dt / (1.9 if _on >= 1.0 else 3.0 if SliceViews.calm else 0.7))
+	wide = move_toward(wide, 1.0 if _on >= 1.0 else 0.0, dt / (1.9 if _on >= 1.0 else clampf(_span * 1.5 / 31.0, 0.8, 3.0) if SliceViews.calm else 0.7))
 	return smoothstep(0.0, 1.0, wide)
+
+
+## While the picture closes the camera stands still: following a plunge for those few frames tilts it fast.
+func hold(pos: Vector3, focus: Vector3) -> Array:
+	if _dip < 0.0:
+		return []
+	if _held.is_empty():
+		_held = [pos, focus]
+	return _held
 
 
 ## Every frame, before tick(): where the usual camera stands.
@@ -168,7 +188,9 @@ func note(usual: Vector3, focus: Vector3) -> void:
 func eye(usual: Vector3, focus: Vector3, k: float) -> Vector3:
 	var p := deg_to_rad(PITCH)
 	var low := focus + Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)) * BACK + Vector3(0, 1.0 + BACK * sin(p), 0)
-	low.y = maxf(low.y, lv.height_at(low.x, low.z) + 1.2)
+	var land := lv.height_at(low.x, low.z) + 1.2
+	_sunk = land > low.y + 0.3 # lifting the camera over it would tilt the picture as fast as he goes down
+	low.y = maxf(low.y, land)
 	return usual.lerp(low, k)
 
 

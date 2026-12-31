@@ -2562,6 +2562,14 @@ func _tick_camera(dt: float) -> void:
 	var wide := lookouts.tick(dt) * (1.0 - low)
 	if wide > 0.0:
 		_cam_pos = lookouts.eye(_cam_pos, _cam_focus, wide)
+	var held := lookouts.hold(_cam_pos, _cam_focus)
+	if not held.is_empty():
+		_cam_pos = held[0]
+		_cam_focus = held[1]
+	elif lookouts.snap:
+		lookouts.snap = false
+		_cam_focus = focus
+		_cam_pos = _cam_target(_cam_focus)
 	if low > 0.0:
 		var a := _duck_view.x
 		_duck_pitch = lerpf(_duck_pitch, a, clampf(dt * 5.0, 0, 1))
