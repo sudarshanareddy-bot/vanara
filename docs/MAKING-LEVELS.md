@@ -732,3 +732,14 @@ Posts, threads of smoke (`feeds`), a rolling fire wagon (`wagon`): a struck post
 - `seizer_reef`: a boss without a ring. Rocks out in the sea (`rocks`: `way`, `sea` = how far the water has risen when he stands there, `seats` where she rises), three steps, each with its own question. A fight that asks for more than blows sets `lv.hud.boss_goal = true`: the goal line stays beside the health bar.
 - In a scene `"even": "land"` puts everybody on the height of the land in the middle: needed under a roof, else they stand on it.
 - Test one part only: `EXTRA="--blocky old-world from=reef" tools/check.sh walk:<level id>`; the newcomer takes `from=` too. A camera area's `half` counts across and into the picture (with `yaw` 90: z first, then x); say `"climb": true` where he must pull himself up on something.
+
+### Honey from crown to crown, bears who bend trees, a friendly pushing match (The Honey Grove, chapter 7)
+Example `tools/levels/rework/honey_grove.py`; all keys at the top of `slice/extras/honey_grove.gd`.
+- **Its `"at"` must be [0, 0]**, otherwise everything it draws stands elsewhere than it works. A crown's place is where he SITS; 7 to 11.5 m from one to the next.
+- `parts`: one step each, in order, with the crowns that count, the mat where friends wait and `helps` (how much the screen explains). `store` = endless small combs for the bears; `leans` = a young tree that bends while its bear eats; `only` = a crown reached from that bent tree alone. A store tree stands to the side of the bend, so that the young tree can be reached upright and bent.
+- In the great tree a small comb in his hand goes back by itself: his hands must be free for the great one.
+- The recipe copies the scenes into the level: after `tools/stage/ch7_grove.py` run `honey_grove.py` again, or the old pictures stay.
+- `clear`: circles without wild trees, for scenes and rings. A honey tree right on the straight way hides him: set it a step aside (`sight` tells).
+- `stand` with `"merry": True` for a match among friends; the fourth entry of a `who` is `{"with", "with_id", "feint", "id"}`.
+- A shot's `asks` with four entries has two buttons: the first goes on, the second plays the shot's `stays` and asks again.
+
