@@ -438,7 +438,7 @@ var _hunting := {} ## step -> true while its rakshasas are here
 
 
 ## Of those who come in such a step some go for the wounded: each for another one, until Angada stands in their way.
-func _raids() -> void:
+func _raids(dt: float) -> void:
 	for id_ in d.raids:
 		var foes: Array = lv.demons.filter(func(q): return is_instance_valid(q) and not q.dead and q.group == id_ and q.state != "dormant")
 		if foes.is_empty():
@@ -450,6 +450,11 @@ func _raids() -> void:
 		if not _hunting.get(id_, false):
 			_hunting[id_] = true
 			row.struck = 0
+		for q in foes: # nobody stays hanging behind the end of the yard, where the ground falls away
+			var w := where(q.position)
+			for y in d.yards:
+				if w.x > y[0] - 6.0 and w.x < y[1] + 6.0 and (w.x < y[0] + 1.0 or w.x > y[1] - 1.0):
+					q.position += (at(clampf(w.x, y[0] + 1.0, y[1] - 1.0), w.y) - at(w.x, w.y)).limit_length(3.5 * dt)
 		var after := foes.filter(func(q): return q.prey is SliceWard and is_instance_valid(q.prey) and not q.prey.down)
 		var taken := after.map(func(q): return q.prey)
 		for q in foes:
@@ -551,7 +556,7 @@ func tick(dt: float) -> void:
 	for c in chutes:
 		_chute(c, dt)
 	_archers(dt)
-	_raids()
+	_raids(dt)
 	row.tick(dt)
 	if not d.gift_when.is_empty() and not "vishvakarma" in lv.gifts.have and lv.story.holds(d.gift_when):
 		lv.gifts.lend("vishvakarma")

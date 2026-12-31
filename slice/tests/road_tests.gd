@@ -40,6 +40,11 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await t._frames(90)
 	var last := ""
 	for w in OS.get_cmdline_user_args():
+		if w.begins_with("pics="):
+			_pic = float(w.substr(5))
+			_pics_run()
+		if w.begins_with("from="):
+			_pic_of = w.substr(5) + "_"
 		if w.begins_with("from="):
 			await _from(w.substr(5))
 		if w.begins_with("to="):
@@ -83,6 +88,13 @@ func run(tests: Node, level: SliceLevel) -> void:
 			await t._frames(5)
 			i += 5
 		t._check(lv.stage == "won", "the level is over: %s after %.1f minutes" % [lv.stage, (lv.elapsed - began) / 60.0])
+
+
+func _pics_run() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots/road"))
+	while is_instance_valid(lv):
+		await t._frames(int(_pic * 60.0))
+		await _picture()
 
 
 func _from(id: String) -> void:
@@ -225,6 +237,23 @@ func _raise(s: float, high := 0, l := 0.0, wall := false) -> bool:
 
 
 var _why_was := ""
+var _said_at := 0
+var _pic := 0.0
+var _pics := 0
+
+
+## "pics=4": a picture of the play every 4 seconds, in shots/road (needs a window: tools/road_pics.sh). Drawing is off in between.
+func _picture() -> void:
+	RenderingServer.render_loop_enabled = true
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	var im: Image = lv.get_viewport().get_texture().get_image()
+	RenderingServer.render_loop_enabled = false
+	_pics += 1
+	im.save_jpg("res://shots/road/%s%04d.jpg" % [_pic_of, _pics], 0.85)
+
+
+var _pic_of := ""
 
 
 # ------------------------------------------------------------------ steps
@@ -361,6 +390,9 @@ func _fight(foes: Array) -> void:
 				_plans[d] = "done"
 		else:
 			_plans.erase(d)
+	if log_ and int(lv.elapsed / 8.0) != _said_at:
+		_said_at = int(lv.elapsed / 8.0)
+		print("    %.0f he %s hp %d; %s" % [lv.elapsed, road.where(h.position).snapped(Vector2(0.1, 0.1)), h.hp, foes.filter(func(d): return is_instance_valid(d) and not d.dead).map(func(d): return "%s %s %s %d" % [d.kind, road.where(d.position).snapped(Vector2(0.1, 0.1)), d.state, d.hp])])
 	_busy -= 1
 	if near == null:
 		_steer(Vector3.ZERO)
