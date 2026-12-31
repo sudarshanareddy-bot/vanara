@@ -3,7 +3,7 @@
  "script": "facetaker",
  "name": "Vajradamshtra, Diamond Tusk",
  "intro": "He can take any face that he has seen. Under all of them there is none of his own.",
- "hp": 4000,
+ "hp": 2400,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -53,15 +53,15 @@
   {
    "from": 0.5,
    "pause": [
-    0.32,
-    0.61
+    0.43,
+    0.72
    ],
    "quick": 1.06,
    "opener": "angada",
    "moves": {
     "mace": 5,
     "mace3": 4,
-    "stance": 4,
+    "stance": 3,
     "dash": 3
    },
    "says": "He strikes the old wall, and the water breaks in"
@@ -83,14 +83,14 @@
    },
    "says": "He reaches for another face. There is none left",
    "guard": {
-    "share": 0.22,
+    "share": 0.3,
     "by": [
      "parry",
      "dive",
      "heavy"
     ],
     "times": 3,
-    "cracks": 4,
+    "cracks": 3,
     "secs": 8,
     "says": "The diamond is broken! Strike!",
     "hint": "Your blows glance off the diamond. Parry his sword, and it cracks"
@@ -137,9 +137,9 @@
    "wind": 1.0,
    "what": "fire",
    "shots": 3,
-   "radius": 2.1,
-   "dmg": 18,
-   "every": 9,
+   "radius": 2.3,
+   "dmg": 14,
+   "every": 11,
    "open": 1.41,
    "stays": 6.0
   },
@@ -292,10 +292,10 @@
    "kind": "stance",
    "near": 0,
    "far": 9.0,
-   "last": 2.2,
-   "dmg": 19,
-   "every": 9,
-   "open": 2.29
+   "last": 1.9,
+   "dmg": 14,
+   "every": 11,
+   "open": 2.46
   },
   "dash": {
    "kind": "rush",

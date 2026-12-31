@@ -3,7 +3,8 @@ import stage
 from stage import Stage, on, over, two, raw
 
 stage.NAMES.update({"laghu2": "Laghu", "vajra": "Vajradamshtra", "false_nila": "Nila"})
-stage.TALL.update({"laghu2": 1.21, "vajra": 2.9, "false_nila": 1.85, "vibhishana": 1.95, "garuda": 2.9, "parrot": 0.3})
+stage.NAMES["bird"] = "Shuka"
+stage.TALL.update({"laghu2": 1.21, "vajra": 2.9, "false_nila": 1.85, "vibhishana": 1.95, "garuda": 2.9, "bird": 0.4})
 stage.LOOK.update({"vibhishana": "prince", "nila": "chapala", "nala": "runner", "false_nila": "chapala", "laghu2": "chapala"})
 VIB = {"tint": "6a86a0"}
 FALSE = {"who": "nila"}
@@ -74,26 +75,27 @@ s.save()
 # ---------------------------------------------------------------- he takes the face off
 VAJ = {"vajra": ("general", -4, 3.0, "angada", {"who": "r_vajra", "size": 1.5, "hidden": True})}
 s = Stage("ch9_teeth", "The Stealer of Faces, 'Teeth like diamonds': the yard, 9 m.", {"laghu2": PAIR["laghu2"], "laghu": PAIR["laghu"], **VAJ, "angada": (None, 2.6, 1.2, "laghu2"), "chapala": (None, 3.4, -0.2, "laghu")})
-s.shot(4.4, raw([-1.4, 1.5, 1.0], [-4, 1.3, 3.0], to=[-1.6, 1.4, 1.1]), None, {"laghu2": {"eyes": "angada"}, "laghu": {"walk": (4.6, -0.6)}}, [(1.4, "laghu2", {"show": False}), (1.4, "vajra", {"show": True})], fov=54, heads=[], fx=[[1.1, "smoke", [-4, 1.0, 3.0], 1.8]])
+s.h["vajra"] = 2.85
+s.shot(4.4, raw([-0.4, 1.5, 0.6], [-4, 1.6, 3.0], to=[-0.7, 1.4, 0.8]), None, {"laghu2": {"eyes": "angada"}, "laghu": {"walk": (4.6, -0.6)}}, [(1.4, "laghu2", {"show": False}), (1.4, "vajra", {"show": True})], fov=54, heads=[], fx=[[1.1, "smoke", [-4, 1.0, 3.0], 1.8]])
 s.shot(4.0, on("vajra", 20, 2.6), ("vajra", "Pity. You liked what I said. I saw it."), {"vajra": {"eyes": "angada"}, "laghu": {"show": False}, "chapala": {"show": False}})
 s.shot(2.8, on("angada", -20, 2.0), ("angada", "Yes. I did."), {"angada": {"eyes": "vajra"}})
 s.shot(3.8, on("vajra", 12, 2.3), ("vajra", "I can be anybody for you, you know."))
 s.shot(5.8, on("angada", 18, 2.0), ("angada", "You were somebody's wife once. You put something into the food of a holy man."))
-s.shot(3.4, on("vajra", 6, 2.0), None, {"vajra": {"clip": "Idle"}})
+s.shot(3.4, on("vajra", 6, 2.3, up=0.12), None, {"vajra": {"clip": "Idle"}})
 s.shot(3.4, on("vajra", 18, 2.3), ("vajra", "Shuka! Did he send you?"))
 s.shot(4.8, raw([4.4, 1.7, -0.6], [-0.6, 1.6, 2.2], to=[4.1, 1.7, -0.4]), ("angada", "No. He's too ashamed. That's why I've come."), fov=44, heads=["angada"])
 s.save()
 
 # ---------------------------------------------------------------- the broken wall is at x = 7.4, 1.5 m high at z 1
-s = Stage("ch9_bird", "The Stealer of Faces, the green bird on the broken wall (x 7.4, 1.75 m high, z 1).", {"angada": (None, 0.4, -1.4, (3, 2)), "vajra": ("general", 2.6, 1.6, (2.6, -9), {"who": "r_vajra", "size": 1.5, "fallen": 1}), "shuka": ("parrot", 5.0, 1.0, "angada", {"even": 1})})
+s = Stage("ch9_bird", "The Stealer of Faces, the green bird on the broken wall (x 7.4, 1.75 m high, z 1).", {"angada": (None, 0.4, -1.4, (3, 2)), "vajra": ("general", 2.6, 1.6, (2.6, -9), {"who": "r_vajra", "size": 1.5, "fallen": 1}), "bird": ("parrot", 5.0, 1.0, "angada", {"even": 1})})
 STONE = [5.0, 1.0]
-s.d["cast"]["shuka"]["at"] = [5.0, 1.32, 1.0]
+s.d["cast"]["bird"]["at"] = [5.0, 1.14, 1.0]
 s.d["cast"]["seat"] = {"look": "thing:hiding_rock", "at": [5.2, 1.1], "face": [5.2, 60]}
 s.shot(5.0, raw([-1.6, 1.9, -4.4], [3.4, 0.9, 1.6], to=[-1.2, 1.8, -3.9]), None, fov=46, heads=[])
 s.shot(5.0, raw([3.4, 1.35, -0.9], [5.0, 1.45, 1.0], to=[3.6, 1.35, -0.7]), None, fov=36, heads=[])
 s.shot(3.4, on("angada", 18, 2.0), ("angada", "It's over, Shuka."), {"angada": {"face": (5, 1), "eyes": [5.0, 1.45, 1.0]}})
-s.shot(4.6, raw([3.7, 1.4, -0.4], [5.0, 1.45, 1.0]), ("shuka", "I thought I'd be glad."), fov=30, heads=[])
-s.shot(5.0, raw([-1.4, 1.5, -3.4], [3.6, 2.2, 1.4], till=[10, 6, 14]), None, {"shuka": {"go": [16, 9, 26], "over": 4.6, "face": (16, 26), "clip": "flap"}}, fov=50, heads=[])
+s.shot(4.6, raw([3.7, 1.4, -0.4], [5.0, 1.45, 1.0]), ("bird", "I thought I'd be glad."), fov=30, heads=[])
+s.shot(5.0, raw([-1.4, 1.5, -3.4], [3.6, 2.2, 1.4], till=[10, 6, 14]), None, {"bird": {"go": [16, 9, 26], "over": 4.6, "face": (16, 26), "clip": "flap"}}, fov=50, heads=[])
 s.save()
 
 # ---------------------------------------------------------------- the edge of the cliff is at z 2; Lanka lies towards +z
@@ -115,10 +117,10 @@ s = Stage("ch9_wings_go", "The Stealer of Faces, Garuda takes his feather back: 
 s.d["cast"]["garuda"]["at"] = [6, 26, 60]
 s.shot(4.6, raw([0.0, 1.0, -5.0], [1.0, 4.0, 12], till=[0.8, 7.0, 20]), None, {"garuda": {"go": [0.6, 7.0, 18], "over": 4.6, "clip": "flap"}, "angada": {"eyes": [0.6, 9, 20]}}, fov=54, heads=[])
 s.shot(4.4, raw([-2.8, 1.5, -2.6], [0.6, 1.7, 1.6]), None, {"garuda": {"from": [0.6, 5.0, 9.0], "go": [0.6, 0, 3.2], "over": 2.8}, "angada": {"eyes": "garuda"}}, [(2.8, "garuda", {"clip": "Idle"})], fov=52, heads=["angada"], fx=[[2.6, "dust", [0.6, 0.2, 3.0], 1.4]])
-s.shot(5.2, raw([1.9, 1.5, 1.8], [0.55, 1.35, 0.0], to=[1.7, 1.5, 1.6]), None, {"garuda": {"clip": "Idle", "at": (0.6, 3.2)}, "angada": {"clip": "Hold"}}, [(1.8, "feather", {"show": True, "in_hands": ["angada", "both"]})], fov=38, heads=["angada"], fx=[[0.6, "gold", [0.6, 1.4, 0.2], 1.0], [1.7, "gold", [0.6, 1.2, 0.5], 0.8]])
-s.shot(4.8, on("garuda", 22, 2.6), ("garuda", "The rest of this war will be fought on the ground."), {"feather": {"in_hands": ["angada", "both"]}})
+s.shot(5.2, raw([2.1, 1.5, 2.0], [0.55, 1.12, 0.0], to=[1.9, 1.5, 1.8]), None, {"garuda": {"clip": "Idle", "at": (0.6, 3.2)}, "angada": {"clip": "Hold"}}, [(1.8, "feather", {"show": True, "in_hands": ["angada", "both"]})], fov=38, heads=["angada"], fx=[[0.6, "gold", [0.6, 1.4, 0.2], 1.0], [1.7, "gold", [0.6, 1.2, 0.5], 0.8]])
+s.shot(4.8, on("garuda", 24, 4.4), ("garuda", "The rest of this war will be fought on the ground."), {"feather": {"in_hands": ["angada", "both"]}})
 s.shot(3.6, on("angada", -20, 1.9), ("angada", "I'd have liked to keep them."), {"angada": {"clip": "Hold", "eyes": "garuda"}})
 s.shot(7.8, over("angada", "garuda", 1), ("garuda", "You do not need them. You stood on your own feet in Ravana's hall, son of Vali, and nobody could move you."))
-s.shot(4.8, raw([2.9, 1.7, 1.3], [0.6, 1.6, 1.7], to=[3.1, 1.7, 1.3]), None, {"garuda": {"clip": "bow"}, "angada": {"clip": "Idle"}}, [(1.0, "feather", {"show": False})], fov=46, heads=["angada"], fx=[[1.0, "gold", [0.6, 1.3, 0.7], 0.8]])
+s.shot(4.8, raw([5.0, 1.8, -1.2], [0.6, 1.7, 1.5], to=[5.2, 1.8, -1.3]), None, {"garuda": {"clip": "bow"}, "angada": {"clip": "Idle"}}, [(1.0, "feather", {"show": False})], fov=46, heads=["angada"], fx=[[1.0, "gold", [0.6, 1.3, 0.7], 0.8]])
 s.shot(5.4, raw([-0.4, 1.3, -4.4], [0.7, 2.6, 6], till=[1.4, 9.0, 24]), None, {"garuda": {"clip": "flap", "go": [6, 24, 50], "over": 5.0, "face": (6, 50)}, "angada": {"eyes": [4, 14, 30]}}, fov=52, heads=[], fx=[[0.2, "dust", [0.6, 0.2, 3.0], 1.6]])
 s.save()

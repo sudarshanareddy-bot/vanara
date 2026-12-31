@@ -72,7 +72,7 @@ func begin() -> void:
 		mm.set_instance_transform(i, at[i])
 	var floor_ := MultiMeshInstance3D.new()
 	floor_.multimesh = mm
-	floor_.material_override = SliceOrnate.stone("granite", lv)
+	floor_.material_override = stone(true)
 	add_child(floor_)
 	for p in d.pools: # a kerb round each, and still water in it
 		var c := Vector3(p[0], 0, p[1])
@@ -82,7 +82,7 @@ func begin() -> void:
 				var b := BoxMesh.new()
 				b.size = q[0]
 				k.mesh = b
-				k.material_override = SliceOrnate.stone("granite", lv)
+				k.material_override = stone(false)
 				k.position = c + q[1]
 				add_child(k)
 		var w := _water(p[2] * 2.0 - 0.4, p[3] * 2.0 - 0.4)
@@ -93,6 +93,20 @@ func begin() -> void:
 	_fall = SliceWater.fall(Vector3(d.spring[0], 2.3, d.spring[1]), Vector3.LEFT, 2.2, 2.6)
 	add_child(_fall)
 	_fall.visible = false
+
+
+## Plain worn slabs: the carved sheet of the walls would print its patterns on them.
+static func stone(slab: bool) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load(SliceOrnate.DIR + "sandstone_cracks/sandstone_cracks_diff_1k.jpg")
+	m.normal_enabled = true
+	m.normal_texture = load(SliceOrnate.DIR + "sandstone_cracks/sandstone_cracks_nor_gl_1k.jpg")
+	m.albedo_color = Color(0.46, 0.55, 0.66) if slab else Color(0.33, 0.38, 0.44)
+	m.roughness = 0.9
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * 0.31
+	return m
 
 
 func _water(x: float, z: float) -> MeshInstance3D:
@@ -114,7 +128,7 @@ func wet(p: Vector3) -> bool:
 
 
 func steam(at: Vector3) -> void:
-	lv.audio.play_at("splash", at, -2.0, 1.3)
+	lv.audio.play_at("slam", at, -9.0, 1.9)
 	SliceFx.splash(lv, at + Vector3(0, 0.1, 0), 1.2)
 	SliceBits.of(lv).throw("puff", 22, at + Vector3(0, 0.3, 0), {"spread": 60.0, "speed": [0.8, 2.6], "round": 0.7, "fall": -0.7, "drag": 1.4, "life": [0.8, 1.8], "size": [0.5, 1.1], "colours": [Color(0.8, 0.84, 0.86), Color(0.62, 0.67, 0.7)]})
 

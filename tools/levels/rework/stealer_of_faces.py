@@ -17,14 +17,16 @@ L = Level("rw_stealer_of_faces", 71, 5, "The Stealer of Faces",
 L.d["land"] = {"middle": [6, 116], "half": [64, 164]}
 L.d["scatter_hills"] = False
 L.d["mix"] = False
+L.d["land_look"] = {"dry": 0.3, "parched": False, "thin": 0.94, "dead": 0.8, "earth": [0.70, 0.60, 0.54]}  # trodden down, no flowers and no green ferns
 L.d["country"] = {"hills": 0.5, "places": [{**LANKA, "at": [30, 420]}]}
 L.d["start"] = [0, -34]
 L.d["mounts"] = [
-    {"at": [2, 20], "to": [1, 82], "wide": 9.5, "high": -2.0, "flat": 6.4, "step": 0, "rough": 0.15},      # the long trench
-    {"at": [8, 163], "to": [-10, 187], "wide": 7.5, "high": -1.8, "flat": 4.6, "step": 0, "rough": 0.15},  # the muddy one
+    {"at": [2, 20], "to": [1, 82], "wide": 6.2, "high": -2.2, "flat": 4.4, "step": 0, "rough": 0.15},      # the long trench
+    {"at": [8, 163], "to": [-10, 187], "wide": 5.4, "high": -2.0, "flat": 3.7, "step": 0, "rough": 0.15},  # the muddy one
     {"at": [CLIFF[0], CLIFF[1] - 4], "wide": 24, "high": 9, "flat": 8, "step": 0, "rough": 0.3}]
 L.d["climbs"] = [{"way": [[-10, 231, 0, 3], [-10, 238, 2, 3], [-8, 247, 6, 3], [-6, 254, 9, 3.6]], "bank": 2.5}]
 B = L.d["buildings"]
+extra(L, "stakes", "stakes", at=[0, 0], rows=[[[8.4, 22], [7.9, 81], 1.5], [[-4.6, 24], [-5.2, 78], 0.8], [[13.6, 168.5], [-1.0, 189], 1.4]], gaps=[[-4.9, 34, 3.5], [8.0, 47, 3], [-5, 62, 2.5], [7.8, 70, 2.5]])
 
 
 def staged_step(name, id, title, at, goal, r=7, turn=0, **k):
@@ -113,6 +115,8 @@ L.d["sky"]["changes"] += [{"after": "field", "time": "evening", "weather": "clou
 # ------------------------------------------------------------------ off the path, on the right of the picture
 L.d.setdefault("litter", [])
 L.d["litter"] += [["black_banner", -1.8, 58.6, 10], ["wreck", 4.8, 58.5, 80], ["fire", -2.6, 72, 0], ["fire", 4.4, 31, 0], ["arrows", 1, 26, 0], ["banner", -3.2, 24, 200], ["lances", 4.8, 44, 30], ["fire", 40, 96, 0], ["arrows", 8, 90, 0], ["black_banner", 8.6, 80, 40]]
+L.d["litter"] += [["wreck", 11.5, 30, 20], ["fire", 12.5, 32, 0], ["wreck", 12, 58, 130], ["fire", 11.4, 66, 0], ["chariot", -9, 50, 60], ["black_banner", 9.4, 40, 30], ["black_banner", 9.2, 62, 12], ["banner", -6.6, 45, 200],
+                  ["wreck", 34, 134, 40], ["fire", 33, 137, 0], ["black_banner", 27, 143, 70], ["chariot", 20, 134, 20], ["fire", 9, 145, 0], ["black_banner", 14, 172, 20], ["fire", 3, 184, 0]]
 L.trailed = L.d["trail"]
 L.trailed += [[-4, 10, -28, 34, 3.0], [0, 84, -26, 104, 2.6], [10, 150, -18, 142, 2.6]]
 side = {"offer": [-9, 14], "asks": "The left wing's standard lies in the mud. Win it back", "reward": "The left wing gathers round it again. Hanuman's petals for you", "gives": {"petals": 1}, "bag": {"balm": 2}, "heals": 1.0}

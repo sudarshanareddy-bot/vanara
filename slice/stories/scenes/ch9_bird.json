@@ -1,8 +1,8 @@
-{"about": "The Stealer of Faces, the green bird on the broken wall (x 7.4, 1.75 m high, z 1).", "at": [0, 0], "turn": 0, "cast": {"angada": {"look": "runner", "at": [0.4, -1.4], "face": [3.0, 2.0]}, "vajra": {"look": "general", "at": [2.6, 1.6], "face": [2.6, -9.0], "who": "r_vajra", "size": 1.5, "fallen": 1}, "shuka": {"look": "parrot", "at": [5.0, 1.32, 1.0], "face": [0.4, -1.4], "even": 1}, "seat": {"look": "thing:hiding_rock", "at": [5.2, 1.1], "face": [5.2, 60]}},
+{"about": "The Stealer of Faces, the green bird on the broken wall (x 7.4, 1.75 m high, z 1).", "at": [0, 0], "turn": 0, "cast": {"angada": {"look": "runner", "at": [0.4, -1.4], "face": [3.0, 2.0]}, "vajra": {"look": "general", "at": [2.6, 1.6], "face": [2.6, -9.0], "who": "r_vajra", "size": 1.5, "fallen": 1}, "bird": {"look": "parrot", "at": [5.0, 1.14, 1.0], "face": [0.4, -1.4], "even": 1}, "seat": {"look": "thing:hiding_rock", "at": [5.2, 1.1], "face": [5.2, 60]}},
 "shots": [
 {"secs": 5.0, "from": [-1.6, 1.9, -4.4], "to": [-1.2, 1.8, -3.9], "at": [3.4, 0.9, 1.6], "fov": 46, "heads": []},
 {"secs": 5.0, "from": [3.4, 1.35, -0.9], "to": [3.6, 1.35, -0.7], "at": [5.0, 1.45, 1.0], "fov": 36, "heads": []},
 {"secs": 3.4, "from": [2.372, 1.97, -1.068], "to": [2.234, 1.97, -1.091], "at": [0.4, 1.89, -1.4], "fov": 34, "speaker": "angada", "says": ["Angada", "It's over, Shuka."], "do": {"angada": {"face": [5.0, 1.0], "eyes": [5.0, 1.45, 1.0]}}},
-{"secs": 4.6, "from": [3.7, 1.4, -0.4], "to": [3.7, 1.4, -0.4], "at": [5.0, 1.45, 1.0], "fov": 30, "speaker": "shuka", "says": ["Shuka", "I thought I'd be glad."], "heads": []},
-{"secs": 5.0, "from": [-1.4, 1.5, -3.4], "to": [-1.4, 1.5, -3.4], "at": [3.6, 2.2, 1.4], "till": [10.0, 6.0, 14.0], "fov": 50, "do": {"shuka": {"face": [16.0, 26.0], "go": [16, 9, 26], "over": 4.6, "clip": "flap"}}, "heads": []}
+{"secs": 4.6, "from": [3.7, 1.4, -0.4], "to": [3.7, 1.4, -0.4], "at": [5.0, 1.45, 1.0], "fov": 30, "speaker": "bird", "says": ["Shuka", "I thought I'd be glad."], "heads": []},
+{"secs": 5.0, "from": [-1.4, 1.5, -3.4], "to": [-1.4, 1.5, -3.4], "at": [3.6, 2.2, 1.4], "till": [10.0, 6.0, 14.0], "fov": 50, "do": {"bird": {"face": [16.0, 26.0], "go": [16, 9, 26], "over": 4.6, "clip": "flap"}}, "heads": []}
 ]}
