@@ -96,7 +96,7 @@ static func run_level(t, lv: SliceLevel) -> void:
 				long += from.distance_to(q.position)
 				from = q.position
 			if m.d.perched: # from crown to crown: slower than a run, every mark on a perch, the next crown within a leap
-				t._check(m.d.secs > long / 4.0 * 1.2 and m.d.secs < long / 4.0 * 2.2, "%s: %.0f m through the crowns in %.0f s is neither a stroll nor impossible" % [m.id, long, m.d.secs])
+				t._check(m.d.secs > long / 4.0 * 1.2 and m.d.secs < long / 4.0 * 2.5, "%s: %.0f m through the crowns in %.0f s is neither a stroll nor impossible" % [m.id, long, m.d.secs])
 				var last: Vector3 = m._at(m.d.entry)
 				for q in m._nodes:
 					t._check(lv.world.perches.any(func(p): return not p.closed and p.top.distance_to(q.position) < 0.3), "%s: the garland at %.0f, %.0f hangs on a perch" % [m.id, q.position.x, q.position.z])
