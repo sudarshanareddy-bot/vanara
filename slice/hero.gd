@@ -58,6 +58,7 @@ var heal_left := 0.0
 var invuln := 0.0
 var power_cd := 0.0
 var input_enabled := true
+var led := Vector3.ZERO ## the level walks him this way, in or out (passage.gd); the stick comes first
 var flying := false ## wings carry him: tasks/flight.gd reads the buttons
 var mounted := false ## somebody else moves him: standing firm, climbing a giant
 var mace_head: MeshInstance3D
@@ -411,6 +412,8 @@ func tick(dt: float) -> void:
 	var screen := _stick()
 	# camera looks along +X+Z diagonal (yaw 45 degrees)
 	var move: Vector3 = level.views.way(screen)
+	if led != Vector3.ZERO and screen == Vector2.ZERO:
+		move = led
 	mover.across = level.views.right()
 	if level.views.on_line() and mover.on_climb() and absf(mover._n.dot(mover.across)) > 0.7: # up the end of a wall, not round it
 		screen.x = 0.0
@@ -1963,7 +1966,7 @@ func knock(way: Vector3) -> void:
 
 
 func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
-	if level.in_scene():
+	if level.in_scene() or level.stage == "won": # the level is won: nothing harms him on his way out
 		return false
 	if dead or invuln > 0.0 or dodge_t > 0.0:
 		if dodge_t > 0.22 and focus <= 0.0 and not dead:

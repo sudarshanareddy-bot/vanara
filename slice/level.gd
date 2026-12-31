@@ -2062,6 +2062,7 @@ func _title_scene(dt: float) -> void:
 func start_play(place := "start") -> void:
 	mode = "play"
 	progress.clear()
+	SlicePassage.of(self).begin()
 	grove.clear()
 	loose.clear()
 	traps.clear()
@@ -2103,6 +2104,8 @@ func start_play(place := "start") -> void:
 	if not quiet:
 		hud.story(SliceHud._titled(plan.d.kicker), plan.title, plan.d.intro)
 	snap_camera()
+	if place == "start" and not quiet:
+		SlicePassage.of(self).arrive()
 
 
 ## Puts him down here, wherever the level begins.
@@ -3073,7 +3076,8 @@ func _epilogue() -> void:
 		duel.queue_free()
 	var s := SliceScene.new()
 	add_child(s)
-	s.stays_dark = plan.d.ending.get("quiet", false)
+	s.stays_dark = true # it closes the level: the picture closes with it, once, and the last words come out of the dark
+	SlicePassage.of(self).dark = true
 	s.over.connect(_end_card)
 	s.play(self, plan.d.epilogue)
 
@@ -3095,17 +3099,14 @@ func _level_done() -> void:
 
 
 var own_trial: SliceEditorTrial ## set only while a level of one's own is played
+var passage: SlicePassage ## how he comes in and goes out
 var treewatch := SliceTreeWatch.new() ## who looks up into the trees
 var playground: SlicePlayground ## set only on the powers playground
 var duel: SliceDuel
 
 
 func _end_card() -> void:
-	hud.story("", plan.d.ending.get("title", plan.title), plan.d.ending.get("text", ""))
-	get_tree().create_timer(7.0, false, false, true).timeout.connect(func(): # not while the title is up
-		mode = "done"
-		audio.score.om()
-		finished.emit({"time": elapsed, "kills": hero.kills, "deaths": hero.deaths}))
+	SlicePassage.of(self).depart() # words, Om, he walks on, one fade; then `finished`
 
 
 func _on_hero_died(_h) -> void:

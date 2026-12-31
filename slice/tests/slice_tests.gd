@@ -118,6 +118,11 @@ func _ready() -> void:
 	if "part=look" in only:
 		await load("res://slice/tests/look_tests.gd").new().run(self, lv)
 		return
+	if "part=passage" in only: # with level=<id>: the shared way in and out (slice/passage.gd)
+		SlicePassage.walks = true
+		await main._begin()
+		await load("res://slice/tests/passage_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=camera" in only: # with level=<id>: every move of the picture while a robot plays it
 		await main._begin()
 		await _frames(5)

@@ -57,6 +57,7 @@ func _ready() -> void:
 		return
 	_testing = Array(args).any(func(a): return a.begins_with("--slice-"))
 	SliceSave.checked = _testing
+	SlicePassage.walks = not _testing or "passage" in args # checks begin on the level's own spot
 	add_to_group("keeps_settings")
 	if not _testing:
 		_load_settings()
@@ -113,6 +114,8 @@ func _ready() -> void:
 	level.finished.connect(_on_finished)
 	if SliceRound.wanted():
 		add_child(SliceRound.new())
+	if "--slice-passage" in args: # films beginnings and ends, level after level (tests/passage_film.gd)
+		add_child(load("res://slice/tests/passage_film.gd").new())
 	if "--slice-tests" in args:
 		add_child(load("res://slice/tests/slice_tests.gd").new())
 		return
@@ -362,6 +365,7 @@ func open_level(id: String, place := "") -> void:
 		await get_tree().process_frame
 	get_tree().paused = false
 	Engine.time_scale = 1.0
+	SlicePassage.of(level).tell("left")
 	level.audio.score.leave(get_tree().root)
 	get_tree().reload_current_scene()
 
@@ -382,7 +386,7 @@ func _begin(place := "start") -> void:
 		SliceDesk.fight = false
 		level.own_trial.fight()
 	hud.set_play_visible(true)
-	hud.fade_to(0.0, 1.6)
+	hud.fade_to(0.0, 1.1)
 	_pointer()
 
 
@@ -419,6 +423,7 @@ func last_light() -> void:
 
 func leave() -> void:
 	level.progress.save()
+	SlicePassage.of(level).tell("left")
 	SliceDesk.trying = false # tried out from the editor: back to it
 	if SliceDesk.only_play:
 		SliceDesk.close()
@@ -530,6 +535,8 @@ static func _put(text: String) -> void:
 
 
 func _exit_tree() -> void:
+	if level and is_instance_valid(level.passage):
+		level.passage.tell("left")
 	SliceScribe.finish()
 	SliceLevel.forget_fliers()
 
