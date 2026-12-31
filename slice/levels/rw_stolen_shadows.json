@@ -60,7 +60,7 @@
    },
    {
     "after": "reef",
-    "time": "night",
+    "time": "dusk",
     "weather": "clouds"
    },
    {
@@ -278,18 +278,19 @@
   {
    "look": "behind",
    "at": [
-    51,
+    50,
     238
    ],
    "half": [
-    22,
-    50
+    50,
+    23
    ],
    "yaw": 90,
-   "shows": 31,
+   "shows": 26,
    "tilt": 27,
    "high": 2.8,
-   "secs": 1.6
+   "secs": 1.6,
+   "climb": true
   }
  ],
  "gift": "agni",
@@ -1596,7 +1597,30 @@
    ],
    "high": 7,
    "after": "walls",
-   "main": true
+   "main": true,
+   "guards": [
+    {
+     "kind": "scout",
+     "at": [
+      -13,
+      53
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -17,
+      44
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      -26,
+      50
+     ]
+    }
+   ]
   },
   {
    "type": "solve",
@@ -2261,21 +2285,21 @@
     {
      "secs": 3.4,
      "from": [
-      0.5,
-      1.75,
-      6.3
+      0.9,
+      1.95,
+      7.2
      ],
      "to": [
-      0.45,
-      1.72,
-      6.0
+      0.8,
+      1.95,
+      6.8
      ],
      "at": [
-      -0.05,
-      1.5,
+      -0.1,
+      1.55,
       4.0
      ],
-     "fov": 32,
+     "fov": 40,
      "heads": [
       "angada"
      ]
@@ -2328,24 +2352,24 @@
     {
      "secs": 5.0,
      "from": [
-      -2.2,
+      -3.0,
       3.6,
-      1.0
+      0.6
      ],
      "to": [
-      -1.6,
+      -2.4,
       3.2,
-      2.4
+      1.8
      ],
      "at": [
-      0.2,
       0.0,
-      7.5
+      0.2,
+      7.0
      ],
      "till": [
-      0.2,
       0.0,
-      10.5
+      0.0,
+      9.5
      ],
      "fov": 50,
      "do": {
@@ -2392,18 +2416,18 @@
     {
      "secs": 3.0,
      "from": [
-      -0.199,
+      -0.699,
       1.23,
-      1.66
+      1.678
      ],
      "to": [
-      -0.08,
+      -0.545,
       1.23,
-      1.656
+      1.673
      ],
      "at": [
       1.5,
-      1.15,
+      1.05,
       1.6
      ],
      "fov": 34,
@@ -2460,7 +2484,7 @@
    "type": "solve",
    "id": "watch1",
    "title": "Gavaksha",
-   "goal": "Turn his shadow away from the sea",
+   "goal": "Light the bowl by the sea, so that his shadow falls away from it",
    "area": [
     22,
     132,
@@ -2477,7 +2501,7 @@
    "type": "solve",
    "id": "watch2",
    "title": "Three More",
-   "goal": "One fire, and three men who cannot move",
+   "goal": "Call the fire home and carry it to the bowls by the sea",
    "area": [
     21,
     154,
@@ -2494,7 +2518,7 @@
    "type": "solve",
    "id": "watch3",
    "title": "No Bowl",
-   "goal": "Turn four shadows at once",
+   "goal": "Set the ring of light between the four men and the sea",
    "area": [
     22,
     186,
@@ -3409,6 +3433,7 @@
     236
    ],
    "turn": -90,
+   "even": "land",
    "cast": {
     "angada": {
      "look": "runner",
@@ -3517,18 +3542,18 @@
     {
      "secs": 5.8,
      "from": [
-      -1.3,
-      1.55,
-      -4.0
+      -1.25,
+      1.45,
+      -4.1
      ],
      "to": [
-      -1.1,
-      1.5,
-      -3.8
+      -1.05,
+      1.4,
+      -3.9
      ],
      "at": [
       0.0,
-      1.2,
+      0.95,
       -2.3
      ],
      "fov": 34,
@@ -3777,18 +3802,18 @@
     {
      "secs": 6.0,
      "from": [
-      -0.9,
-      1.45,
-      -3.9
+      -0.8,
+      1.15,
+      -3.7
      ],
      "to": [
-      -0.7,
-      1.4,
-      -3.6
+      -0.65,
+      1.1,
+      -3.4
      ],
      "at": [
       -0.1,
-      1.1,
+      0.82,
       -2.1
      ],
      "fov": 30,

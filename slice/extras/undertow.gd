@@ -16,6 +16,8 @@ func tick(dt: float) -> void:
 	var m: SliceMover = h.mover
 	if not d.until.is_empty() and lv.story.holds(d.until):
 		return
+	if lv.extras.any(func(x): return x.has_method("holds_sea") and x.holds_sea()):
+		return
 	var deep := SliceCountry.WATER - h.position.y
 	if m.grounded() and deep < 0.1:
 		_hold += dt

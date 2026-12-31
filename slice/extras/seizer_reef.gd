@@ -13,11 +13,11 @@ extends SliceExtra
 const SHADOWS := preload("res://slice/extras/shadows.gd")
 const LANDINGS := preload("res://slice/extras/landings.gd")
 const HP := 1500.0
-const TALL := 3.0
+const TALL := 5.4
 const FLOORS := [0.88, 0.76, 0.62] ## on each of the first rocks she can lose so much and no more: then the sea rises
 const AFTER_SHADES := 0.36
 const LAST := [0.24, 0.12, 0.05]
-const HOLE := 2.3 ## metres of her under the water
+const HOLE := 4.7 ## metres of her under the water
 const SHADES := [2, 3, 3]
 
 var part := "" ## "", or the step he is at
@@ -127,6 +127,14 @@ func begin() -> void:
 	_v.set_meta("who", "r_seizer")
 	her.add_child(_v)
 	_v.setup("runner")
+	var glow := SliceGlory.put(her, SliceGlory.quad(2.6), SliceGlory._glow(Color(0.10, 0.75, 0.70, 0.55)))
+	glow.position = Vector3(0, 1.2, -0.25)
+	var lamp := OmniLight3D.new() # so that she is seen against the dark sea
+	lamp.light_color = Color(0.35, 1.0, 0.9)
+	lamp.light_energy = 2.2
+	lamp.omni_range = 11.0
+	lamp.position = Vector3(0, 1.6, 0.9)
+	her.add_child(lamp)
 	her.visible = false
 	_cast = SHADOWS.new()
 	_cast.lv = lv
@@ -225,6 +233,7 @@ func tick(dt: float) -> void:
 
 
 func _bar() -> void:
+	lv.hud.boss_goal = true
 	lv.hud.boss_bar("Chhayagrahi, the Shadow Seizer", hp, d.steps.find(part) > 0)
 
 
@@ -300,7 +309,7 @@ func _seat_of(i: int) -> Vector3:
 func _rise(at: Vector3) -> void:
 	_seat = at
 	her.visible = true
-	her.position = Vector3(at.x, SliceCountry.WATER - 6.0, at.z)
+	her.position = Vector3(at.x, SliceCountry.WATER - 8.5, at.z)
 	_look()
 	SliceFx.splash(lv, Vector3(at.x, SliceCountry.WATER, at.z), 4.0)
 	lv.audio.play_at("roar", at, 0.0, 0.6)
@@ -320,7 +329,7 @@ func _swim_to(dt: float) -> void:
 
 func _comes(dt: float) -> void:
 	_swim_to(dt)
-	_flag(her.position + Vector3(0, 5.0, 0))
+	_flag(her.position + Vector3(0, 6.0, 0))
 	_goal("She wants your shadow. Look which way it falls")
 	if t > (2.0 if _round == 0 else 1.2):
 		_reach()
@@ -356,6 +365,8 @@ func _reaches(dt: float) -> void:
 		_say("side", "She has changed sides! Light the other fire", 0.0)
 		t = 1.0
 	_teach()
+	if "quick" in OS.get_cmdline_user_args(): # only for a picture of her on the rock
+		return _fall_over()
 	if t < _secs():
 		return
 	_c.mesh.visible = false
@@ -430,7 +441,8 @@ func _drag() -> void:
 ## She closes her hand on the light and falls across the rock.
 func _fall_over() -> void:
 	_set_state("lies")
-	_clip("Boss_Reel", 0.7)
+	_v.stop_action()
+	_v.play_clip("idle", 0.3, 0.5)
 	lv.hud.toast("She grasps at the light and falls! Strike!")
 	lv.audio.play_at("slam", her.position, 3.0, 0.5)
 	lv.kick(0.45)
@@ -449,7 +461,7 @@ func _edge() -> Array:
 		if _off(rock, p) < 0.6:
 			break
 		p += way * 0.4
-	return [p, way]
+	return [p + Vector3(-way.z, 0, way.x) * 1.7, way] # beside the bowl, not across it
 
 
 var _lie := []
@@ -462,11 +474,10 @@ func _lies(dt: float) -> void:
 	var back := smoothstep(6.3, 7.0, t)
 	var on_it: Vector3 = _lie[0]
 	var way: Vector3 = _lie[1]
-	her.position = her.position.lerp(Vector3(on_it.x, on_it.y - 1.6, on_it.z), clampf(dt * 8.0, 0.0, 1.0))
+	her.position = her.position.lerp(Vector3(on_it.x - way.x * 1.8, on_it.y - 1.3, on_it.z - way.z * 1.8), clampf(dt * 8.0, 0.0, 1.0))
 	her.rotation = Vector3(0.0, atan2(way.x, way.z), 0.0)
-	_v.rotation.x = 1.25 * k * (1.0 - back)
-	if not _v.anim.is_playing():
-		_clip("Boss_Spent", 0.6)
+	_v.rotation.x = 1.12 * k * (1.0 - back)
+	_v.play_clip("idle", 0.3, 0.5)
 	_flag(on_it + way * 2.0 + Vector3(0, 2.2, 0))
 	_goal("Strike her while she lies on the rock")
 	lv.tip = "[s_attack]  Strike her"
@@ -486,7 +497,7 @@ func _floor() -> float:
 func struck(h: SliceHero, c: Dictionary) -> void:
 	if state == "lies" and _lie.size() == 2:
 		var a: Vector3 = _lie[0]
-		var b: Vector3 = a + _lie[1] * 4.2
+		var b: Vector3 = a + _lie[1] * 5.6
 		var p := h.position + h.forward() * 0.6
 		var near := Geometry3D.get_closest_point_to_segment(p, a, b)
 		if Vector2(near.x - p.x, near.z - p.z).length() < float(c.get("range", 2.0)) + 1.0:
@@ -568,11 +579,13 @@ func _douse() -> void:
 func _keep_dry(dt: float) -> void:
 	var h := lv.hero
 	var deep := SliceCountry.WATER - h.position.y
-	if h.dead or state in ["away", "wave"] or not (h.mover.state == "swim" or deep > 0.9):
+	if state != "away" and h.mover.grounded() and h.position.x < float(d.entry[0]) + 2.0: # he is back on the beach: from here once more
+		return _to_start(d.steps.find(part))
+	if h.dead or state == "away" or not (h.mover.state == "swim" or deep > 0.9):
 		_wet = 0.0
 		return
 	_wet += dt
-	if _wet < 0.7:
+	if _wet < (2.6 if state == "wave" else 0.7): # when he leaps he may swim the last strokes himself
 		return
 	_wet = 0.0
 	_back_on(6.0)
@@ -851,6 +864,11 @@ func again() -> void:
 		_to_start(i)
 
 
+## Out here the waves are hers: undertow.gd leaves him alone meanwhile.
+func holds_sea() -> bool:
+	return state != "away" and part in d.steps
+
+
 func offers() -> String:
 	return "the Seizer" if state != "away" and part in d.steps else ""
 
@@ -871,6 +889,8 @@ func robot(w: Object, m: SliceTask) -> bool:
 		if state != "away" and not seen.has(state + str(rock)):
 			seen[state + str(rock)] = true
 			print("    %s: %s on rock %d, she has %d%%" % [m.id, state, rock, hp * 100])
+			if "shots" in OS.get_cmdline_user_args() and not state in ["wave", "comes", "dives"]: # one picture of everything she does, a moment after it began
+				get_tree().create_timer(2.4).timeout.connect(func() -> void: w._shoot(state))
 		if state == "away" or state == "wave":
 			var next := clampi(_stood + 1, 0, rock) if state == "away" else rock
 			var p := _mid(next)

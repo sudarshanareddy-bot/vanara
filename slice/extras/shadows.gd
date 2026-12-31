@@ -58,7 +58,10 @@ func begin() -> void:
 func _still() -> void:
 	for c in watch:
 		if c.held:
-			c.who.play_clip("idle")
+			c.who.play_clip("idle", 0.0)
+			c.who.anim.advance(0.4)
+			for i in 3: # a scene may begin at once: the shadow lies there already
+				follow(c, 1.0)
 			c.who.anim.speed_scale = 0.0
 
 
@@ -164,13 +167,41 @@ func _teach() -> void:
 			var w: Object = lv.gifts.ways.get("agni") if lv.gifts is SlicePowers else null
 			if w and not w.held.is_empty():
 				lv.tip = LANDINGS.throw_words() + " at a dark bowl:  throw the flame there"
+			elif w and not w.bowls.values().any(func(b): return b.burns):
+				lv.tip = LANDINGS.throw_words() + ":  light the pile of wood again"
 			else:
 				lv.tip = LANDINGS.throw_words() + " at a burning fire:  call the flame to you"
+
+
+## Where the next fire belongs or is to be fetched: the sign stands there while he learns it.
+func _next_fire() -> Vector3:
+	if d.teach == "" or not lv.story.holds(d.when) or d.solve.is_empty():
+		return Vector3.INF
+	if d.teach == "ring":
+		return lv.ground(d.solve[0][1])
+	var w: Object = lv.gifts.ways.get("agni") if lv.gifts is SlicePowers else null
+	if w == null or not w.bowls.has(d.solve[0][1]):
+		return Vector3.INF
+	var carries: bool = not w.held.is_empty()
+	for s in d.solve:
+		var b: Dictionary = w.bowls[s[1]]
+		if s[0] == "throw" and not b.burns and (d.teach == "throw" or carries):
+			if d.teach == "throw" or watch.any(func(c): return c.held and c.who.position.distance_to(w.top(b)) < 9.0):
+				return w.top(b)
+	if d.teach == "carry" and not carries:
+		for b in w.bowls.values():
+			if b.burns:
+				return w.top(b)
+		return w.top(w.bowls[d.solve[0][1]]) # all dark: the small bowl can be lit again
+	return Vector3.INF
 
 
 ## The first who is still held.
 func sign_at() -> Vector3:
 	var best := super()
+	var fire := _next_fire()
+	if fire != Vector3.INF:
+		return fire + Vector3(0, 1.2, 0)
 	var least := INF
 	for c in watch:
 		var far: float = c.who.position.distance_to(lv.hero.position)
@@ -217,3 +248,7 @@ func recall(m: Dictionary) -> void:
 		if c.id in m.get("free", []):
 			c.held = false
 			c.who.anim.speed_scale = 1.0
+
+
+func offers() -> String:
+	return "stolen shadows" if d.teach != "" and not on and lv.story.holds(d.when) and lv.hero.position.distance_to(sign_at()) < 40.0 else ""

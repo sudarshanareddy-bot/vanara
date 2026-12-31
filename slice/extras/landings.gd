@@ -333,18 +333,20 @@ func _carry(_dt: float) -> void:
 			if load_ == "" and _standing() >= _most():
 				lv.tip = "Enough for tonight. You can still move one that stands"
 				return
-			lv.tip = "[s_interact]  Take a %s" % KINDS[k].name
+			lv.tip = "[s_interact]  Take %s %s" % ["an" if k == "oil" else "a", KINDS[k].name]
 			if press:
 				_take(k)
 			return
 	for s in _spots.values():
+		if s.get("fresh", false) and s.at.distance_to(h.position) > 5.0:
+			s.fresh = false
 		if s.at.distance_to(h.position) < 2.4:
 			if load_ != "" and s.kind == "" and (_part != "lesson" or s.id == d.first):
 				lv.tip = "[s_interact]  Put the %s here" % KINDS[load_].name
 				if press:
 					_place(s)
 				return
-			if load_ == "" and s.kind != "" and _part != "lesson":
+			if load_ == "" and s.kind != "" and _state == "wait" and not s.get("fresh", false): # only when all stand: else the screen asks him to undo what he has just done
 				lv.tip = "[s_interact]  Take the %s up again" % KINDS[s.kind].name
 				if press:
 					var k: String = s.kind
@@ -373,6 +375,7 @@ func _place(s: Dictionary) -> void:
 	var k := load_
 	_let_down()
 	_stand(s, k)
+	s.fresh = true
 	lv.hero.play_action("Interact", 1.2, 0.12)
 	SliceFx.burst(lv, s.at + Vector3(0, 0.2, 0), "dust", Vector3.UP, 1.0)
 	lv.audio.play_at("slam", s.at, -8.0, 1.4)
@@ -770,6 +773,10 @@ func robot(w: Object, m: SliceTask) -> bool:
 	var h := lv.hero
 	await w.t._frames(5)
 	while not m.done and lv.elapsed < limit:
+		if "lose" in OS.get_cmdline_user_args() and _part == "night1" and not foes().is_empty() and not _told.has("tried"): # the fire falls once: he must be able to go on
+			_told["tried"] = 0.0
+			ward.fell.emit()
+			print("    the fire fell: state %s, foes %d, standing %d" % [_state, foes().size(), _standing()])
 		if _state == "on" or not foes().is_empty():
 			var some := foes()
 			if not await w._fair(some):
@@ -811,3 +818,9 @@ func robot(w: Object, m: SliceTask) -> bool:
 		await w.t._frames(4)
 	w.t._check(m.done, "landings: %s" % m.id)
 	return true
+
+
+func offers() -> String:
+	if _state == "on":
+		return "boat at %s" % d.places[_list()[maxi(_next - 1, 0)].place].name if not _list().is_empty() else "boats land"
+	return {"lesson": "defences", "walls": "defences", "more": "defences", "free": "chains", "burn": "burning boats"}.get(_part, "")

@@ -639,3 +639,10 @@ Example: `tools/levels/rework/river_sails.py` (The River of Sails). Everything o
 - `river_gate`: a chain between stone drums, held down by the wheels in `by`. `hold` and `rise` seconds decide what haste can do; `eddy` and `back` push the boat away, so that speed alone does not carry it over.
 - `river_quay`: `quays` (masonry, also weirs) and `isles`. `river_fog`: `banks`; a wind clears it, but not through a sail. `river_mark`: a condition is met when the boat passes s.
 - Tests: `file=river_tests only=begin|chain|isle|weir|fog|lower|narrows|alone|rail|play`; `alone` = what must NOT work. Pictures: `only=shots "spots=60:sail,341:look"` with `--fixed-fps 20 --disable-render-loop`.
+
+### A bay held at night, shadows, a boss of the sea (The Stolen Shadows, chapter 7)
+- `landings` (keys at the top of slice/extras/landings.gd): he carries thorns, rock nets and oil from the camp to stakes on the way from the shore to the fire; boats land at night; then chains and burning boats. Each part is a `solve` step opened by a `flag` "f_<part>". The defences lie on the straight line from the landing place to the fire, on open ground, so nothing hides him.
+- `shadows`: `teach` ("throw", "carry", "ring") shows the buttons and puts the sign on the next fire; `solve` is the robot's list; `who` in a watchman's line names his body.
+- `seizer_reef`: a boss without a ring. Rocks out in the sea (`rocks`: `way`, `sea` = how far the water has risen when he stands there, `seats` where she rises), three steps, each with its own question. A fight that asks for more than blows sets `lv.hud.boss_goal = true`: the goal line stays beside the health bar.
+- In a scene `"even": "land"` puts everybody on the height of the land in the middle: needed under a roof, else they stand on it.
+- Test one part only: `EXTRA="--blocky old-world from=reef" tools/check.sh walk:<level id>`; the newcomer takes `from=` too. A camera area's `half` counts across and into the picture (with `yaw` 90: z first, then x); say `"climb": true` where he must pull himself up on something.
