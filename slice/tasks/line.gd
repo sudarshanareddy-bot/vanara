@@ -13,6 +13,7 @@ var _theirs: Array = []
 var _flags: Array[Node3D] = []
 var _foes: Array = []
 var _n := 0
+var _fallen := 0 ## of theirs, falls and rallies of his own not counted
 var _next_t := 0.0
 var _cry := 4.0
 var _shown := 0.35
@@ -51,6 +52,11 @@ func _clear() -> void:
 	_ours.clear()
 	_theirs.clear()
 	_flags.clear()
+
+
+## How hard they still push: their numbers run out, so whoever goes on fighting always comes through in the end.
+func _press() -> float:
+	return clampf(1.0 - _fallen / (float(d.need) * 1.5), 0.0, 1.0)
 
 
 ## A few figures on each side, always fighting; the real ones come for him.
@@ -114,9 +120,10 @@ func tick(dt: float) -> bool:
 	for f in _foes.duplicate():
 		if not is_instance_valid(f) or f.dead:
 			_foes.erase(f)
+			_fallen += 1
 			front += 1.0 / float(d.need) * (1.0 - float(d.begin))
 			lv.audio.tone("bell", -14.0, 0.8 + front * 0.5)
-	front -= dt * 0.004 * (1.0 + _foes.size() * 0.5) * (2.0 if far > 25.0 else 1.0)
+	front -= dt * 0.004 * _press() * (1.0 + _foes.size() * 0.5) * (2.0 if far > 25.0 else 1.0)
 	_next_t -= dt
 	if _next_t <= 0.0 and _foes.size() < int(d.most) and front < 1.0:
 		_next_t = 1.6
@@ -163,18 +170,20 @@ func reset() -> void:
 	if not done:
 		_send_away(_foes)
 		_foes.clear()
-		front = maxf(front - 0.1, d.begin)
+		front = maxf(front - 0.1 * _press(), d.begin)
 		_next_t = 3.0
 
 
 func memory() -> Dictionary:
 	var m := super()
 	m.front = front
+	m.fallen = _fallen
 	return m
 
 
 func recall(s: Dictionary) -> void:
 	super(s)
+	_fallen = int(s.get("fallen", 0))
 	front = clampf(float(s.get("front", d.begin)), d.begin, 0.95)
 
 

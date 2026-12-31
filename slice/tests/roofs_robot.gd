@@ -11,7 +11,7 @@ func path(walker: Object, roofs: Object, ids: Array) -> void:
 	w = walker
 	lv = roofs.lv
 	h = lv.hero
-	if ids[0] == "l1":
+	if ids[0] == "l1" and not (w.get("honest") and h.position.distance_to(Vector3(43, 15.1, 162)) < 8.0): # else he goes on from the roof where he stands
 		h.position = Vector3(43, 15.1, 162)
 		h.mover.place(h.position)
 	var i := 0

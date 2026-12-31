@@ -494,6 +494,7 @@ func tick(dt: float) -> void:
 			var m: SliceDemon = lv._spawn(SlicePlan.rakshasa(q[0]), Vector3(q[1], 0, q[2]), "roof", false)
 			m.position = Vector3(q[1], d.guards_top, q[2])
 			m.home = m.position
+			m.stand_guard()
 			_men.append(m)
 
 

@@ -176,6 +176,11 @@ func of_task(m: SliceTask) -> Dictionary:
 	var at := m.goals()
 	if at.is_empty() and m.area_dist(lv.hero.position) > 0.0: # a quiet mission is silent from afar
 		at = [m._at(m.d.entry)]
+	for x in lv.extras: # the goal lies behind a door that takes him there: the sign leads to the door
+		if not at.is_empty() and x.has_method("door_to"):
+			var door: Vector3 = x.door_to(at[0])
+			if door != Vector3.INF:
+				at = [door]
 	var state := ""
 	if m == busy: # what it says of itself, without its goal
 		state = "  ·  ".join(Array(lv.hud._task.trim_prefix(m.d.goal).split("  ", false)).map(func(b): return b.strip_edges()))

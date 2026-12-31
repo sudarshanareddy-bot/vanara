@@ -497,6 +497,7 @@ func _come(from: Vector3, dir: Vector3) -> void:
 		var p: Vector3 = from + dir * (13.0 + 3.1 * i) + side * (1.7 if i % 2 else -1.7)
 		var x: SliceDemon = lv._spawn(SlicePlan.rakshasa(d.kinds[i]), p, "horn", false)
 		x.set_meta("keeps", true)
+		x.wake() # else they stand there unseen for ever, and the sea stays open: nobody could end this step
 		foes.append(x)
 	bearer = foes[-1]
 	var horn := SliceSeaChain.collar(0.3, 0.05) # his horn, bent round like an old war horn, on his shoulder
