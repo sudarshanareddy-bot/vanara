@@ -370,6 +370,7 @@ func _go(p: Vector3, near := 1.2) -> void:
 			if _doing and _doing.done:
 				return
 			await t._frames(6)
+			await _his_part() # a picture may wait for his button
 			best = INF
 			still = 0
 			continue
