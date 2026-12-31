@@ -148,7 +148,7 @@ func _fire() -> void:
 	var was: float = f.at_
 	await t._frames(120)
 	t._check(f.at_ > was + 2.0, "it climbs (%.1f to %.1f)" % [was, f.at_])
-	t._check(lv.demons.any(func(e): return e.kind == "spy"), "sorcerers stand in the pass (%s)" % str(lv.demons.map(func(e): return e.kind)))
+	t._check(lv.demons.any(func(e): return e.kind in ["spy", "archer"]), "the men with fire stand in the pass (%s)" % str(lv.demons.map(func(e): return e.kind)))
 	var lion: Dictionary = f._spouts[0]
 	var at2: Vector2 = f.point(lion.s)
 	var by: Vector3 = lion.at + (Vector3(at2.x, lion.at.y, at2.y) - lion.at).normalized() * 1.7
@@ -290,7 +290,7 @@ func _feller() -> void:
 		b._white = false
 	b.move_name = "swing"
 	b.turned_aside(true, h.position)
-	t._check(await _until(3.0, func(): return b.state in ["stunned", "dead"] or b.dead), "three parried blows bring him to his knees (%s)" % b.state)
+	t._check(await _until(3.0, func(): return b.state in ["stunned", "held", "dead"] or b.dead), "three parried blows bring him to his knees (%s)" % b.state)
 	await _until(3.0, func(): return b.st_t > 0.7)
 	b.take_hit(50.0, h.position)
 	t._check(await _until(8.0, func(): return "boss" in lv.camps_broken), "he falls, and the level goes on")

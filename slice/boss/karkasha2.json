@@ -2,7 +2,7 @@
  "about": "Ours, not from Valmiki's Ramayana.",
  "script": "vikarala",
  "name": "Karkasha",
- "intro": "He came over the wall on a rope to fetch the spy. He has blackened himself with soot, and the night is dark.",
+ "intro": "He came over the wall on a rope to fetch the spy, and his men have barred the stairs. He is black with soot, and the night is dark.",
  "hp": 1600,
  "speed": 3.6,
  "smoke_share": 0.35,
@@ -190,5 +190,18 @@
   15.0,
   3.4
  ],
- "wall": "storm"
+ "wall": "stakes",
+ "bars": [
+  [
+   -1.7,
+   -16.0,
+   0
+  ],
+  [
+   1.7,
+   -16.0,
+   0
+  ]
+ ],
+ "hold": 30
 }

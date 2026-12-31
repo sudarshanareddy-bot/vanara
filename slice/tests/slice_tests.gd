@@ -219,7 +219,7 @@ func _ready() -> void:
 	if "part=fort" in only: # with level=rw_drowned_fort
 		await load("res://slice/tests/fort_tests.gd").new().run(self, lv)
 		return _done()
-	if "part=dark" in only: # Vikarala, with level=rw_stranger
+	if "part=dark" in only: # Karkasha in the dark, with level=rw_stranger
 		await load("res://slice/tests/dark_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=palace" in only: # with level=rw_stranger

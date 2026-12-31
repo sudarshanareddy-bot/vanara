@@ -333,6 +333,21 @@ func _broadaxe() -> void:
 	_spike(Vector3(-0.03, 0.72, 0), Vector3(-0.13, 0.73, 0), 0.026, DARK)
 
 
+func _stakes() -> void: # a beam on crossed poles, sharpened: hunters close a way with it (boss/stakes.gd)
+	var bark := Color(0.30, 0.21, 0.14)
+	var raw := Color(0.62, 0.48, 0.32)
+	_rod([Vector3(-1.72, 0.74, 0), Vector3(-0.4, 0.78, 0.02), Vector3(0.7, 0.75, -0.02), Vector3(1.72, 0.77, 0)], [0.10, 0.115, 0.11, 0.095], bark, false, 7)
+	for i in 6:
+		var x := -1.4 + i * 0.56
+		var s := 1.0 if i % 2 else -1.0
+		var up := 0.10 * sin(i * 2.3)
+		var foot := Vector3(x, -0.25, -0.72 * s)
+		var neck := Vector3(x + up, 1.36 + up, 0.60 * s)
+		_rod([foot, neck], [0.068, 0.058], bark, false, 6)
+		_spike(neck, neck + (neck - foot).normalized() * 0.34, 0.058, raw, false, 6)
+		_rod([Vector3(x - 0.09, 0.75, 0), Vector3(x + 0.09, 0.78, 0)], [0.135, 0.135], Color(0.50, 0.41, 0.27), false, 7)
+
+
 func _pike() -> void: # a boar spear with its cross bar
 	_rod([Vector3(0, -0.80, 0), Vector3(0.01, -0.1, 0), Vector3(0, 0.6, 0), Vector3(0, 1.02, 0)], [0.016, 0.0165, 0.016, 0.015], Color(0.42, 0.29, 0.17), false, 6)
 	_turn([[0.017, -0.10], [0.022, -0.06], [0.022, 0.14], [0.017, 0.18]], Color(0.22, 0.14, 0.09), false, 6)

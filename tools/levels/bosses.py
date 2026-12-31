@@ -233,7 +233,7 @@ def tough(b, dmg=1.2, hp=1.12, pause=0.72, opens=0.88, quick=1.06):
 
 # whose body each has in flat planes (slice/poly/cast), and who is a woman
 # ---------------------------------------------------------------- chapter 1, The Forbidden Hill
-boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground.", 2300,
+boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground, and his men have closed the way out with stakes.", 2300,
      [stage(1.0, {"cut": 4, "trunk": 2}, "cut"),
       stage(0.70, {"cut": 3, "trunk": 5, "trunks": 3}, "trunks", says="He had cut these trees half through before you came. Five are left", calls=True),
       stage(0.42, {"cut": 3, "trunk": 3}, "cut", says="One more tree, boy. Then you'll have to stand on the ground, and your father's curse will do the rest.", calls=True),
@@ -242,7 +242,7 @@ boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a
       "trunk": hurl("timber", 1, 16, 2.3), "trunks": hurl("timber", 2, 14, 2.3, every=8, open=2.4),
       "fell": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.0, "stuck": 2.0, "strokes": 2, "every": 2.0},
       "last": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.2, "stuck": 2.4, "strokes": 3}},
-     look={"body": "vikata", "right": "broadaxe", "left": "", "tall": 2.5, "radius": 0.75, "poly": "o_feller", "ways": "r_vikata", "man": True}, script="feller", wall="dust", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
+     look={"body": "vikata", "right": "broadaxe", "left": "", "tall": 2.5, "radius": 0.75, "poly": "o_feller", "ways": "r_vikata", "man": True}, script="feller", wall="stakes", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
      last="Enough. It was only work, boy. Somebody paid me for this hill.", end="mercy", about="Ours, not from Valmiki's Ramayana: a man, as tall as men get; captain of the woodcutters on Rishyamuka.")
 # ---------------------------------------------------------------- the hunters' leader: chapter 1, Fire in the Sacred Grove, and chapter 3, A Stranger in the Palace
 KARKASHA = {"body": "vikata", "right": "broadaxe", "left": "", "tall": 2.15, "radius": 0.6, "poly": "o_karkasha", "ways": "r_vikarala", "man": True}
@@ -256,7 +256,7 @@ boss("karkasha", "Karkasha, the Hunters' Leader", "He hunts whatever he is paid 
       "rope": {**pull(12, "He has a rope on you! Roll to slip out of it", last=3.2, every=9, open=2.4), "near": 3.0},
       "pots": {"kind": "coals", "near": 5.0, "far": 30.0, "wind": 0.95, "shots": 3, "dmg": 8, "every": 6}},
      look=dict(KARKASHA), script="karkasha", escapes=True, last="", about="Ours, not from Valmiki's Ramayana: a man who hunts and burns for pay.")
-boss("karkasha2", "Karkasha", "He came over the wall on a rope to fetch the spy. He has blackened himself with soot, and the night is dark.", 1900,
+boss("karkasha2", "Karkasha", "He came over the wall on a rope to fetch the spy, and his men have barred the stairs. He is black with soot, and the night is dark.", 1900,
      [stage(1.0, {"cut": 5, "rush": 4}, "cut", sky=7.0),
       stage(0.66, {"cut": 4, "wall": 9, "rush": 3}, "wall", says="He goes back up his rope, out of the light", sky=12.0),
       stage(0.33, {"cut3": 5, "drag": 5, "rush": 3}, "fells", quick=1.1, says="He puts out every lamp in the yard")],
@@ -264,7 +264,7 @@ boss("karkasha2", "Karkasha", "He came over the wall on a rope to fetch the spy.
       "rush": rush(1.2, 18, open=2.6, every=8), "wall": {**wall_climb(3, 13), "radius": 2.2}, "fells": {"kind": "fells", "near": 0, "far": 60.0, "every": 9999},
       "drag": {**pull(12, "He has a rope on you and drags you towards the pool. Roll to slip out of it", last=3.0, every=13, open=2.2), "kind": "drag", "near": 0}},
      look=dict(KARKASHA), script="vikarala", pillars=[], mire=4.6, end="mercy", last="Enough. Nobody pays me to die here.",
-     lamps=[[-8.5, 3.0], [8.5, 6.5], [0.5, -9.0]], pool=[4.5, 7.5], high=[-1.5, 15.0, 3.4], wall="storm", about="Ours, not from Valmiki's Ramayana.")
+     lamps=[[-8.5, 3.0], [8.5, 6.5], [0.5, -9.0]], pool=[4.5, 7.5], high=[-1.5, 15.0, 3.4], wall="stakes", bars=[[-1.7, -16.0, 0], [1.7, -16.0, 0]], hold=30, about="Ours, not from Valmiki's Ramayana.")
 POLY = {"asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True

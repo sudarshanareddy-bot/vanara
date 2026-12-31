@@ -2,7 +2,7 @@
  "about": "Ours, not from Valmiki's Ramayana: a man, as tall as men get; captain of the woodcutters on Rishyamuka.",
  "script": "feller",
  "name": "The Tree-Feller",
- "intro": "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground.",
+ "intro": "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground, and his men have closed the way out with stakes.",
  "hp": 1000,
  "speed": 3.6,
  "smoke_share": 0.35,
@@ -175,7 +175,7 @@
   "pillars": [],
   "smoke_height": 1.7
  },
- "wall": "dust",
+ "wall": "stakes",
  "trees": "court_trees",
  "altar": "altar",
  "leave": [

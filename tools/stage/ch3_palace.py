@@ -78,7 +78,7 @@ s = Stage("ch3_at_the_gate", "Chapter 3, 'At the gate': the city gate of chapter
     "lakshmana": (None, 0, -1.2, (0, 9), {"bow": True, "clip": "Nock_Low"}), "arrow": ("thing:arrow_plain", 0, 0), "angada": (None, 0.4, 9.0, (0.4, -9)), "tara": (None, -0.4, 9.5, (-0.4, -9), {"hidden": True}),
     "r1": ("runner", 1.5, 2.0, (2, 20), {"who": "citizen1"}), "r2": ("chapala", -1.4, 3.0, (-2, 20), {"who": "woman1"}), "r3": ("runner", -2.2, 1.6, (-3, 20), {"who": "citizen2"}), "r4": ("chapala", 2.2, 3.6, (3, 20), {"who": "woman2"})})
 flee = lambda x, z: {"at": (x, z), "walk": (x * 1.3, z + 11.5), "over": 3.4, "clip": "Jog_Fwd", "soft": [0, 0]}
-s.shot(3.8, raw([-2.6, 1.3, 10.5], [0.2, 1.6, 2.0]), None, {"r1": flee(1.5, 1.0), "r2": flee(-1.3, 2.4), "r3": flee(-2.4, 0.6), "r4": flee(2.3, 3.2), "angada": {"walk": (0.4, 3.0), "over": 3.8, "soft": [0, 0], "clip": "Jog_Fwd"}, "arrow": {"draw": "lakshmana"}}, fov=44, fx=[[0.1, "sound:thunder", [0, 1, -1], 0.7]])
+s.shot(3.8, raw([-2.6, 1.3, 10.5], [0.2, 1.6, 2.0]), None, {"r1": flee(1.5, 1.0), "r2": flee(-1.3, 2.4), "r3": flee(-2.4, 0.6), "r4": flee(2.3, 3.2), "angada": {"walk": (0.4, 3.0), "over": 3.8, "soft": [0, 0], "clip": "Jog_Fwd"}, "arrow": {"draw": "lakshmana"}}, fov=44, fx=[[0.1, "sound:bolt", [0, 1, -1], 0.7]])
 s.shot(4.6, raw([1.3, 1.75, 4.6], [0.05, 1.5, -1.0], to=[1.1, 1.72, 4.2]), None, {"angada": {"walk": (0.0, 0.75), "speed": 1.3, "soft": [0, 0.5]}, "r1": {"show": False}, "r2": {"show": False}, "r3": {"show": False}, "r4": {"show": False}, "lakshmana": {"clip": "Nock_Low", "eyes": "angada"}})
 s.shot(3.0, over("angada", "lakshmana", 1), ("lakshmana", "Where's the king?"), {"angada": {"face": "lakshmana"}})
 s.shot(2.8, over("lakshmana", "angada", -1), ("angada", "He's asleep."), {"angada": {"clip": "Talk_2"}})
@@ -130,5 +130,5 @@ s.shot(3.6, on("angada", 26, 1.8), ("angada", "So it's over for good? The rain?"
 s.shot(5.6, raw([-0.75, 0.75, -1.7], [0.2, 2.1, 1.6], to=[-0.7, 0.8, -1.6]), ("indra", "It has rained for four months. He would have lost patience with both of us by now."), None, fov=46)
 s.shot(5.0, on("angada", -24, 1.7), [(1.4, "angada", "He'd have told us to get up and mend the roof.")], {"angada": {"eyes": "mace"}}, [(3.2, "angada", {"eyes": CLOUD})])
 s.shot(3.2, raw([-0.75, 0.75, -1.7], [0.2, 2.1, 1.6]), ("indra", "Then go and mend it."), None, fov=46)
-s.shot(7.0, raw([1.2, 1.5, -2.6], [0.1, 1.6, 3.0], till=[0.1, 2.3, 4.0]), None, {"angada": {"clip": "Kneel_Up", "eyes": None}}, [(0.7, "mace", {"show": False}), (0.7, "angada", {"armed": True}), (2.6, "angada", {"eyes": CLOUD})], fov=44, fx=[[4.4, "sound:thunder", -20.0, 0.7]])
+s.shot(7.0, raw([1.2, 1.5, -2.6], [0.1, 1.6, 3.0], till=[0.1, 2.3, 4.0]), None, {"angada": {"clip": "Kneel_Up", "eyes": None}}, [(0.7, "mace", {"show": False}), (0.7, "angada", {"armed": True}), (2.6, "angada", {"eyes": CLOUD})], fov=44, fx=[[4.4, "sound:bolt", -20.0, 0.7]])
 s.save()

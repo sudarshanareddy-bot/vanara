@@ -776,7 +776,7 @@
 						},
 						"arrow": {"draw": "lakshmana"}
 					},
-					"fx": [[0.1, "sound:thunder", [0, 1, -1], 0.7]],
+					"fx": [[0.1, "sound:bolt", [0, 1, -1], 0.7]],
 					"sky": ["morning", "clear", 0.1]
 				},
 				{
@@ -1360,7 +1360,7 @@
 					"fov": 44,
 					"do": {"angada": {"clip": "Kneel_Up", "eyes": null}},
 					"cues": [[0.7, "mace", {"show": false}], [0.7, "angada", {"armed": true}], [2.6, "angada", {"eyes": [2, 26, 42]}]],
-					"fx": [[4.4, "sound:thunder", -20.0, 0.7]]
+					"fx": [[4.4, "sound:bolt", -20.0, 0.7]]
 				}
 			],
 			"at": [0, -40],
