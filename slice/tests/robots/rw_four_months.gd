@@ -95,8 +95,18 @@ func solve(w_: Variant, m: SliceTask) -> void:
 			for q in [["t_a", [67.6, 63.6], [80, 76]], ["t_b1", [82.8, 78.4], [96, 91.6]], ["t_c2", [99.5, 95.5], [112, 108]]]:
 				await w_._go(Vector3(q[1][0], 0, q[1][1]), 0.8)
 				await bolt(q[0])
-				if not await go(q[2][0], q[2][1], 9.0, 1.0):
-					print("    not over %s: %s" % [q[0], h.position.snappedf(0.1)])
+				var from := Vector3(q[1][0], 0, q[1][1])
+				var to := Vector3(q[2][0], 0, q[2][1])
+				for again in 4: # who slips off the trunk swims back to its foot and begins anew
+					await walker.line(from - (to - from).normalized() * 1.5, 0.5, 8.0)
+					if await walker.line(to, 1.0, 9.0):
+						break
+					print("    not over %s: %s %s" % [q[0], h.position.snappedf(0.1), h.mover.state])
+					for i in 6:
+						if h.mover.state != "swim" and walker._flat(h.position, from) < 3.0:
+							break
+						await walker._leap_over(from - (to - from).normalized() * 2.0, [0.0, 0.7, -0.7][i % 3])
+						print("      back: %s %s" % [h.position.snappedf(0.1), h.mover.state])
 			await w_._go(Vector3(113, 0, 109), 2.0)
 		"path":
 			await road([[124, 120], [138, 129]])

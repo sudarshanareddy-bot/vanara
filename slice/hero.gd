@@ -1220,7 +1220,7 @@ func _step_attack(h: float) -> void:
 			_end_attack()
 			stop_action()
 		return
-	if ct >= mv.out and not (weapon == "bow" and arrows <= 0) and (queued != "" or Input.is_action_pressed("s_attack") and input_enabled):
+	if ct >= mv.out and not (weapon == "bow" and arrows <= 0) and (queued != "" or Input.is_action_pressed("s_attack") and input_enabled and not level.gifts.aiming()): # a held button that belongs to a god's power now is no next blow
 		_chain()
 		return
 	# running on breaks off the recovery

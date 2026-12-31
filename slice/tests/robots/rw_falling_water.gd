@@ -139,7 +139,7 @@ func river(m: SliceTask) -> void:
 					to = x.place(way, minf(x.head + 2.0, y.long))
 		if lv.elapsed > told + 10.0:
 			told = lv.elapsed
-			print("    river: %s %.0f of %.0f, he %s, to %s, rain %s, held %s, near %d" % [way, x.head, y.long, h.position.snappedf(0.1), to.snappedf(0.1), lv.gifts.rain_at().snappedf(0.1), held, near.size()])
+			print("    river: %s %.0f of %.0f, he %s, to %s, rain %s, held %s, near %d" % [way, x.head, y.long, h.position.snappedf(0.1), to.snappedf(0.1), lv.gifts.rain_at().snappedf(0.1), held, near.size()], " stick %.1v way %.1v vel %.1v in %s act %s steer %.1v" % [h._stick(), lv.views.way(h._stick()), h.mover.vel, h.input_enabled, h.action, lv.views.ahead()])
 		point(to)
 		if held and not lv.gifts.aim.on and lv.gifts.get("_walk").is_empty():
 			held = false

@@ -50,7 +50,7 @@ func solve(w_: Variant, m: SliceTask) -> void:
 				await wait(7.0)
 			await stand(Vector3(77.6, 0, 149.2))
 			await blow(Vector3(80.2, 0, 154.6)) # once more for himself: it rises when the wheel stands still
-			await until(func(): return extra("drawbridge").on, 6.0)
+			await until(func(): return extra("deck_b").on, 6.0)
 			await over([[81.5, 149.8], [99.5, 156.6], [104, 160]])
 			print("    over the drawbridge after %d gusts: %d" % [blows, bears().all_at()])
 		"bridge_c":
