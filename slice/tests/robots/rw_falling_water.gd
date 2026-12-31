@@ -123,10 +123,10 @@ func river(m: SliceTask) -> void:
 		var way: String = x.trail[-1]
 		var y: Dictionary = x.ways[way]
 		var to: Vector3 = x.place(way, minf(x.head + 3.0, y.long))
-		if x.head + 2.0 > y.long: # a fork: the bed of stone
+		if x.head + 6.0 > y.long or y.kind == "earth": # a fork: the rain goes well into the bed of stone, also back out of the cracked earth
 			for q in x.ways.values():
-				if q.after == way and q.kind == "stone":
-					to = x.place(q.id, 3.0)
+				if q.after == (way if y.kind != "earth" else y.after) and q.kind != "earth":
+					to = x.place(q.id, 6.0)
 		for q in x.d.dams:
 			if q.way == way and not q.open and x.head > float(q.at) - 6.0:
 				to = q.node.global_position
@@ -139,7 +139,7 @@ func river(m: SliceTask) -> void:
 					to = x.place(way, minf(x.head + 2.0, y.long))
 		if lv.elapsed > told + 10.0:
 			told = lv.elapsed
-			print("    river: %s %.0f of %.0f, he %s, held %s, wait %s" % [way, x.head, y.long, h.position.snappedf(0.1), held, lv.gifts.wait])
+			print("    river: %s %.0f of %.0f, he %s, to %s, rain %s, held %s, near %d" % [way, x.head, y.long, h.position.snappedf(0.1), to.snappedf(0.1), lv.gifts.rain_at().snappedf(0.1), held, near.size()], " stick %.1v way %.1v vel %.1v in %s act %s steer %.1v" % [h._stick(), lv.views.way(h._stick()), h.mover.vel, h.input_enabled, h.action, lv.views.ahead()])
 		point(to)
 		if held and not lv.gifts.aim.on and lv.gifts.get("_walk").is_empty():
 			held = false

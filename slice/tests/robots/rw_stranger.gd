@@ -63,6 +63,7 @@ func solve(w_: Variant, m: SliceTask) -> void:
 			for i in 4:
 				await w_.line(Vector3(-10.0 if clay.cart.state != 0 or i > 0 else 7.0, 0, 38.6), 0.6, 25.0)
 				await _until(func(): return clay.cart.state == 0, 4.0)
+				await w_.line(Vector3(-3.0, 0, 38.6), 0.6, 5.0) # a step back: too near, and he would catch the bolt himself
 				await bolt(clay.lamp().global_position)
 				print("    lamp lit %.1f, on the clay %s, cart at %.1f state %s, he %s" % [clay.lamp().lit, clay.on, clay.cart.m, clay.cart.state, h.position.snappedf(0.1)])
 				if clay.on:
