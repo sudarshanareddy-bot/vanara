@@ -164,6 +164,8 @@ func _his_part() -> void:
 				break
 		_key(b, false)
 	else:
+		if "pics" in OS.get_cmdline_user_args(): # who photographs a scene lets every picture last
+			return
 		await _press("s_interact")
 
 
@@ -360,6 +362,8 @@ func _go(p: Vector3, near := 1.2) -> void:
 		_steer(to)
 		await _slay()
 		await _talk_on()
+		while lv.in_scene() and "pics" in OS.get_cmdline_user_args(): # it has begun on the way: his leaps would skip its pictures
+			await t._frames(6)
 		await t._frames(3)
 		var far := _flat(p, h.position)
 		if far < best - 0.3:
@@ -411,6 +415,9 @@ func _put(p: Vector3) -> void:
 func _talk_on() -> void:
 	while not lv.story.talk.is_empty():
 		_stop()
+		if lv.in_scene() and "pics" in OS.get_cmdline_user_args(): # a press would skip a picture of the scene
+			await t._frames(6)
+			continue
 		await _press("s_interact")
 		await t._frames(2)
 

@@ -17,12 +17,14 @@ d["climbs"][1]["way"] = [[33.5, -8, H.C, 6.9], [33.5, 137.5, H.C, 6.9]]  # the h
 d["lamps"] = [q for q in d["lamps"] if q["id"] in ("gate", "street", "foot")]
 d["extras"] = [e for e in d["extras"] if e["do"] == "pilgrim_steps" or e["id"] == "press_lamp"]
 d["loose"] = [q for q in d["loose"] if q[2] < 126]
+d["country"] = {**d.get("country", {}), "opens": {"at": [30.6, 201.4], "yaw": 14, "wide": 66, "far": 150},
+    "places": [{**q, "at": [112, 520], "r": 130, "h": 66} if q["name"] == "Rishyamukha" else q for q in d.get("country", {}).get("places", [])]}  # the last picture: over the valley and the river to the other hill
 d.update({
     "id": "rw_home_5", "number": 103, "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVEN", "chapter": -1, "about": "Written by tools/levels/rework/home_5.py; change it there.",
     "intro": "The hills of home, in the last light. Sugriva has asked him to come up to the old rock.", "goal": "Walk up to the rock with the scratches",
     "source": "Valmiki's Ramayana, Yuddha Kanda 128: the vanaras go home happily. The rest is a side story", "at_rest": True, "number": 35, "seed": 105,
-    "sky": {"time": "evening", "weather": "clear", "own": {"shade": 1.7, "warm": -0.2}, "changes": [{"after": "rock", "time": "dusk"}, {"after": "dinner", "time": "night"}]},
-    "views": [{"at": [30, 205.5], "half": [10, 4.5], "yaw": 14, "look": "behind", "line": False, "cut": False, "tilt": 10, "high": 2, "follow": True, "shows": 18, "when": ["done:both_hills"]}],
+    "sky": {"time": "evening", "weather": "clear", "own": {"shade": 1.7, "warm": -0.2}, "changes": [{"after": "rock", "time": "dusk"}, {"after": "dinner", "time": "night_of_lamps"}]},
+    "views": [{"at": [30, 205.5], "half": [10, 4.5], "yaw": 14, "look": "behind", "line": False, "cut": False, "tilt": 8, "high": 2.0, "follow": True, "shows": 18, "when": ["done:both_hills"]}],
 })
 
 BEFORE, AFTER = ["!done:dinner"], ["done:dinner"]
@@ -45,7 +47,7 @@ one("sugriva", 29.2, 164.6, [27, 160], "Idle", ["!done:rock"])
 for k, (x, z) in enumerate(((22.4, 190.5), (23.6, 187.6), (26.4, 186.0), (34.4, 186.2), (37.4, 188.4), (38.6, 191.6), (21.4, 193.6), (39.2, 194.8))):
     one(("maid1", "worker1", "mother", "worker2", "maid2", "elder", "soldier", "worker3")[k], x, z, LAMP, "Clap" if k % 3 == 1 else "Idle", ["done:dinner"])
 one("dadhimukha", 31.8, 194.2, [28, 190], "Idle", ["done:dinner", "!done:both_hills"])
-one("tara", 33.4, 193.2, LAMP, "Idle", ["done:dinner"]); one("jambavan", 27.0, 193.0, LAMP, "Idle", ["done:dinner"])
+one("tara", 33.4, 193.2, LAMP, "Idle", ["done:dinner"]); one("jambavan", 20.8, 196.6, LAMP, "Idle", ["done:dinner"])
 one("chapala", 27.8, 203.6, 14, "Idle", ["done:both_hills"]); one("laghu_lame", 33.0, 203.2, 14, "Idle", ["done:both_hills"])
 
 UP = [[17, 138], [12, 150], [26, 161], [13, 174], [25, 187], [28.4, 191.2]]
@@ -57,8 +59,8 @@ chats = [{"at": [31, 124], "near": 6.0, "when": ["done:rock", "!done:dinner"], "
 d["extras"] += [
     {"do": "height_rock", "id": "rock_seen", "at": ROCK, "yaw": -90, "what": "", "tip": "Look at the rock", "near": 2.0, "when": ["done:rock"], "third": ["done:rock"], "says": "Three rows now."},
     {"do": "home_things", "id": "things", "at": [0, 0], "things": [["long_table", *TABLE, 0, 1.0], ["parapet", *ROOF, 0, 6.0, 7.0], ["heap", 200, 0, 0, 0.01]][:2]},
-    {"do": "great_lamp", "id": "great_lamp", "at": LAMP, "lit": ["done:both_hills"], "opens_view": 80, "yaw": 14},
-    {"do": "answering_fires", "id": "answer", "at": LAMP, "when": ["done:both_hills"], "fires": [[70, 430, 92, 0.1], [-40, 300, 30, 0.2], [130, 330, 46, 0.3], [-90, 400, 38, 0.4], [170, 440, 52, 0.5], [10, 480, 60, 0.6], [-150, 340, 40, 0.7]], "tells": ""},
+    {"do": "great_lamp", "id": "great_lamp", "at": LAMP, "lit": ["done:both_hills"], "opens_view": 135, "yaw": 14},
+    {"do": "lamps_answer", "id": "answer", "at": [30.6, 201.4], "yaw": 14, "lit": ["done:both_hills"], "first": [112, 520], "rim": 6.0},
     {"do": "street_life", "id": "life", "at": [0, 0], "people": people, "chats": chats, "leads": leads, "opens": ["stay"],
      "rest": {"at": [30, 206, 5.0], "yaw": 14, "when": ["done:both_hills"], "tip": "Sit down and look over the valley", "ends": True, "up": "Good night"}},
 ]
@@ -67,7 +69,7 @@ top = H.C + 0.75
 d["tasks"] = [
     staged("ch11_smallest_mace", "rock", "The smallest mace", "Walk up to the rock with the scratches", [26.6, 161.6, 3.4], [ROCK[0] - 1.3, ROCK[1]], -90, room=7.0),
     {"type": "carry", "id": "dishes", "title": "The table on the roof", "goal": "Carry the four dishes to the table", "area": [30, 104, 34], "entry": [30, 117], "after": "rock", "main": True, "what": "basket", "makes": "",
-     "items": DISHES, "to": [[TABLE[0] + (0.33 if k % 2 else -0.33), TABLE[1] - 2.55 + 0.62 * (k // 2), 0.74] for k in range(4)],  # at the near end: he need not climb over a bench
+     "items": DISHES, "to": [[TABLE[0] + (0.33 if k % 2 else -0.33), TABLE[1] - 3.75 + 0.62 * (k // 2), 0.74] for k in range(4)],  # at the near end: he need not climb over a bench
      "each": [["Tara", "That's the rice. Your uncle cooked it. Be kind."], ["Nila", "Not so near the edge."], ["Tara", "Mangoes. Put them where Laghu can't reach them."], ["Jambavan", "At last! I mean, there's no hurry."]]},
     staged("ch11_dinner", "dinner", "Dinner", "Sit down at the table", [ROOF[0] - 3.0, ROOF[1] - 4.0, 3.2], TABLE, 0, after="dishes", room=12.0, even="land", back=[18, 134]),
     {"type": "reach", "id": "hill", "title": "One year later", "goal": "Take the girl up to the great lamp", "area": [27, 190, 4], "after": "dinner", "main": True},
