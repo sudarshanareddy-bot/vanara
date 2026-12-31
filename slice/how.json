@@ -20,10 +20,10 @@
     {"say": "[s_attack]  Strike him when you are close. It takes a few blows"}],
   "keeper": [
     {"say": "Walk beside Dadhimukha. He is slow, and he stops when you run ahead"},
-    {"say": "Stand between him and the hunters"}],
+    {"say": "Stand between him and the looters"}],
   "harvest_lamp": [
     {"say": "[s_interact]  Light the lamp"},
-    {"say": "Keep the hunters away from the lamp until they give up"},
+    {"say": "Keep the looters away from the lamp until they give up"},
     {"say": "[s_attack]  Strike an oil jar when they stand beside it: it burns them"}]},
 "rw_forbidden_hill": {
   "torch": [
