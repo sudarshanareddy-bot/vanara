@@ -9,6 +9,9 @@
  "goal": "Drive the hunters out of the grove",
  "seed": 2031,
  "mix": false,
+ "teach": [
+  "parry"
+ ],
  "realm": "jungle",
  "start": [
   0,

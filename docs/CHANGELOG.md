@@ -64,6 +64,12 @@ Reddy: fix whatever makes no sense while building.
 - Reddy, 31 December: one steady camera; only the rescue on the beach has its own angle. Two more finds off the path (a drum on the western dune, water on the eastern one).
 - My choice, ours and not from the epic: driftwood for the camp fire, the bird hunt in three rounds, both fights, the prayer held for 15 seconds, the three groups of people on the beach.
 - Checked: walk, plan, shut, floating, camera, sight, passage, fight, tasks, and a robot that knows only the screen, start to end. `side` fails one point: its robot cannot carry water (the other robot did it). Not checked: a person, a controller, the PC, how hard the fights are for a person.
+## Not in a build yet, 31 December: the first parry is taught in Fire in the Sacred Grove
+- New lesson, first in the list (`ui/coach.gd`, "parry"): "[s_parry]  Parry when his weapon flashes white, then strike". Every level shows it to whoever has never parried.
+- Led by the hand the first time (`ui/parry_lesson.gd`), in any level that says `"teach": ["parry"]` (now only `rw_fire_grove`): one hunter strikes alone, half a second slower, at 40% strength; at the flash time nearly stands still for about a second, whatever "Parry timing" says, and the large button "Parry now" appears. Until the first parry he neither reels nor falls, so that whoever only strikes sees it too. After 5 blows (or 60 seconds) without a parry it lets go with a kind word.
+- My choices: the numbers at the top of `ui/parry_lesson.gd`. With "Teach me the moves" off there is no lesson.
+- Check: `part=own file=parry_lesson_tests level=rw_fire_grove who=kb|pad|never|strikes timing=1..10`.
+
 ## Not in a build yet, 31 December: "Parry timing", 1 to 10
 Reddy: the parry is too easy; tougher, or a slider to find the number with.
 - Settings, Help and comfort, under Difficulty: a slider from 1 (easy) to 10 (very hard). It moves the room to parry, the room for a clean one and the late press together, at once, also in the middle of a fight. All numbers: `slice/difficulty.gd` (`TIMING`).

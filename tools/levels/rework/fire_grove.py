@@ -26,7 +26,7 @@ d = {
     "id": "rw_fire_grove", "name": "Fire in the Sacred Grove", "kicker": "CHAPTER ONE", "chapter": 1, "number": 2,
     "intro": "Kishkindha, the kingdom of the vanaras, at the end of that night.",
     "source": "Side story, after Valmiki's Ramayana, Aranya Kanda 54", "goal": "Drive the hunters out of the grove",
-    "seed": 2031, "mix": False, "realm": "jungle", "start": [0, -4],
+    "seed": 2031, "mix": False, "teach": ["parry"], "realm": "jungle", "start": [0, -4],
     "land": {"middle": [-6, 98], "half": [72, 126]},
     "sky": {"time": "last_dark", "weather": "clear", "changes": [{"after": "tree", "time": "before_dawn"}, {"after": "road", "time": "sunrise"}, {"after": "rows", "time": "day", "weather": "mist"}, {"after": "watchers", "time": "day", "weather": "clear"}, {"at": "boss", "time": "evening", "weather": "clouds"}, {"after": "boss", "time": "evening", "weather": "clear"}]},
     "country": {"hills": 1.0, "places": [
