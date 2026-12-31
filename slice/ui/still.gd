@@ -4,6 +4,7 @@ extends CanvasLayer
 ## covers it, and in a pause it stands still, so one picture of it is taken and shown. A menu then
 ## costs next to nothing. After a change of the graphics it is drawn again and a new picture taken.
 
+const CAP := 120 ## pictures a second a resting menu needs at most, if nothing else holds it back
 const LIVE := 0.5 ## seconds the land is drawn again after a change, before it rests once more
 
 var main: Node
@@ -11,6 +12,7 @@ var resting := "" ## "covered", "still", or "" while the land is drawn
 var _pic := TextureRect.new()
 var _live := 0.0
 var _taking := false
+var _fps := 0 ## the limit that held before
 
 
 func _init() -> void:
@@ -51,6 +53,8 @@ func wanted() -> String:
 
 func _process(dt: float) -> void:
 	if main.film.playing(): # it sees to the land itself
+		if resting != "":
+			Engine.max_fps = _fps
 		resting = ""
 		_pic.visible = false
 		return
@@ -65,12 +69,19 @@ func _process(dt: float) -> void:
 	_draw_land()
 	if want == "covered":
 		get_viewport().disable_3d = true
-		resting = want
+		_rest(want)
+
+
+func _rest(how: String) -> void:
+	resting = how
+	_fps = Engine.max_fps
+	Engine.max_fps = CAP if _fps == 0 else mini(_fps, CAP)
 
 
 func _draw_land() -> void:
 	if resting != "":
 		get_viewport().disable_3d = false
+		Engine.max_fps = _fps
 	resting = ""
 	_pic.visible = false
 	_pic.texture = null
@@ -92,4 +103,4 @@ func _take() -> void:
 	_pic.texture = ImageTexture.create_from_image(vp.get_texture().get_image())
 	_pic.visible = true
 	vp.disable_3d = true
-	resting = "still"
+	_rest("still")
