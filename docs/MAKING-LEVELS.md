@@ -389,6 +389,12 @@ wide torn cloud lit from below, and all smoke leans with one wind (`"wind": [x, 
 depth give the far fires a much higher ridge (`high` 125 to 165, `wide` 700) than the near ones (30 to 55), so that they stand behind and
 above them, and make the nearest fire the biggest. Trap: an unlit colour of 0.1 already shows pale grey at night, so the ridge's colours
 are a tenth of that; and the fires' one light must not light the air (`light_volumetric_fog_energy` 0).
+### The long ray, mirrors on wheels, false walls (`long_ray`, chapter 6)
+- `slice/extras/long_ray.gd`, with `small_sun` in the same level. Its head lists every key: bronze `hands` he lays the sun into, `mirrors` (on a foot, or with `rail` and `stops`: he pushes them by walking against them, E turns them), sun `wheels` (`stay` seconds, `opens` a flag), false `walls`, black `pools`. The light's way is worked out from what stands there: land and solid boxes stop it, so check each ray with `do=still` (prints its corners as u, v, height).
+- A light that comes along u or v turns by a quarter on a mirror whose normal is 0, 90, 180 or 270. Slanting ones: `{"from": [x, z, y], "to": [x, z, y]}`. The ray runs 1.85 m above the floor.
+- Rows of lotuses with `"strong": true` open in the ray only; else he simply carries the small sun across.
+- `dark_ones` has `walkers` (a round, a plate his stone body holds down, mirrors he turns away); `shades`: rakshasas who can be struck only where light falls; `bench`; `great_hall`: Laghu at his mirror, called from above.
+- Try: `tools/golden/par.sh rw_c2_26_sun "from=s_court upto=s_aisle"`; pictures `tools/golden/pic.sh rw_c2_26_sun still "at=u,v;u,v" h=<hand number> m=<mirror>:<turn>:<place> flags=...` (4 GB each: two at a time at most).
 
 ### Sita's ashoka grove (one place, used in chapters 3, 7, 8, 9 and 10)
 - In a scene: `"set": "ashoka_grove:<hour>"`, hour day, evening, night, first_light or morning. It is a room of its own with its own sky, so it can be shown from the middle of any level. Places are metres from the foot of the great simshapa tree.
@@ -458,7 +464,7 @@ usual values: `FIRST` in `slice/pieces.gd`.
 - In code: `lv.pieces.of(id)`, `.is_on(id)`, `.asked(id)`; `lv.views.right()` and `.ahead()` say what the keys mean. Check: `tools/check.sh pieces`.
 
 ### Ornate buildings (`slice/ornate*.gd`)
-Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the front looks to -z at turn 0. Options for all: `stone` (sandstone, pale, granite, red, lanka = white marble and gold, marble, dark, cave, bronze, wood), `up` (metres above the ground), `y` (exact height), `solid` false (looks only: you set the boxes).
+Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the front looks to -z at turn 0. Options for all: `stone` (sandstone, pale, granite, red, lanka = white marble and gold, marble, dark, cave, bronze, gold, wood), `up` (metres above the ground), `y` (exact height), `solid` false (looks only: you set the boxes).
 
 | kind | options (usual value) | what it is |
 |---|---|---|
@@ -472,6 +478,10 @@ Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the f
 | `ghat` | long 8, steps 10, rise 0.28, run 0.62 | river steps down towards -z from y = 0, no seam side by side |
 | `river_pavilion` | wide 3.6, high 3 | small domed roof on pillars |
 | `statue` | high 3, who guardian, guardian2, maiden, maiden2, vanara, king | figure under a parasol he can stand on |
+| `bronze_hands` | high 2.6 | bronze woman who holds out open hands, rays behind her; `.lamps[0]` = where the small sun lies |
+| `mirror_foot` + `mirror_tall` | wide 1.7, high 2.7 (the same for both) | tall bronze mirror; put the second as a node of its own and turn it. Its face: `SliceOrnateSun.mirror_face(options)` with `SliceOrnateSun.glass()`; `.lamps[0]` = where the ray strikes; it looks to -z |
+| `golden_tree` | high 5, seed 1..n, leaves 12 | tree of gold, 15,000 triangles: few seeds, many places |
+| `floor_slab` | wide 2, thick 0.35, stone marble | slab with a gilt lotus, top at 0; 2.02 m apart |
 | `pillar_tall`, `lotus_open`, `lotus_bud` | high 5 / wide 2 | |
 
 - In code: `SliceOrnate.cut(kind, options)` gives the carver: `.mesh()`, `.solids`, `.lamps` (places for small lamps), `.perches`, `.mouths` (where a spout spits). Material: `SliceOrnate.stone(stone, lv)`.
@@ -480,6 +490,7 @@ Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the f
 
 ### Falls, pools, bowls (`slice/water.gd`)
 - `SliceWater.fall(lip, way, high, wide)`: a node; `lip` on the very edge of the cliff, `run` 0 to 1 turns it on and off. It brings spray, a boil at its foot and wet rock.
+  ALWAYS give it the cliff's stone as fifth argument (`SliceBoulders.material(lv.ground_mask)`): then it brings its own mouth, a bed worn into the rock `back` (5) metres long with banks, rocks that part the water and a round worn edge; `open` true when a brook joins from behind, else it rises in a rock pool. `lip` = the edge at water height, about 0.3 m under the land around; the land may be flat there, the rock covers the join and can be walked on. Without the stone the top looks cut off.
 - `SliceWater.pool(wide)`: a level sheet the ground cuts; move it up and down. `SliceWater.bowl(wide, rock_material, seed)`: a rock bowl with `level` 0 to 1.
 - `SliceWater.stream(points, wide)` with `mat("stream.gdshader", "spring")` (set `long` and `full`): a brook along points; `over_land(lv, from, to)` finds them.
 - Living and dead rock: `rock_alive` on any granite material or the ground: 0 dead grey shale, 1 as usual, 2 wet and mossy; `rock_life` (x, z, radius) makes it live inside a circle only.

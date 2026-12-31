@@ -58,6 +58,7 @@ var lv: SliceLevel
 var open := 0.0
 var held := 0.0 ## seconds somebody stood on it just now
 var box: SliceWorld.Box
+var strong := false ## the small sun only wakes it a little: it wants the long ray
 var _mat: ShaderMaterial
 var _lit := 0.0
 var _top := 0.0
@@ -144,13 +145,13 @@ func bears() -> bool:
 	return open > 0.45
 
 
-func tick(dt: float, light: bool) -> void:
+func tick(dt: float, light: bool, near := false) -> void:
 	held = maxf(held - dt, 0.0)
 	if over(lv.hero.position) and lv.hero.mover.grounded():
 		held = 0.25
 	var was := open
-	open = move_toward(open, 1.0 if light or held > 0.0 else 0.0, dt * (3.2 if light else 1.3))
-	_lit = move_toward(_lit, 1.0 if light else 0.0, dt * 2.5)
+	open = move_toward(open, 1.0 if light or held > 0.0 else 0.2 + 0.05 * sin(lv.elapsed * 3.0) if near else 0.0, dt * (3.2 if light else 1.3))
+	_lit = move_toward(_lit, 1.0 if light else 0.3 if near else 0.0, dt * 2.5)
 	if was < 0.45 and open >= 0.45 or was >= 0.45 and open < 0.45:
 		lv.audio.play_at("click", global_position, -14.0, 0.6)
 	if open != was or _lit > 0.0:

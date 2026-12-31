@@ -3,6 +3,8 @@ extends SliceExtra
 ## be hurt, and one can stand on it. The packs of a level (guards of the kinds in "kinds") obey this too, and whoever
 ## the flying sun has passed over is dazed for a moment when the stone lets go of him.
 ##   walls: {"id", "at": [x, z] foot of the wall, "yaw": where the wall looks, "low", "high": metres, "zone": [x, z, r]}
+##   walkers: {"id", "at", "loop": [[x, z], ...] his round, "pace", "when": facts (before that he is not there), "plate": [x, z, half], "opens": flag
+##            raised while he stands on it as stone, "turns": [mirrors of long_ray.gd that he turns to the wall when they shine]}
 ##   lures: {"id", "at": [x, z], "zone": [x, z, r], "plate": [x, z, half], "opens": flag}
 
 const DOWN := 2.3 ## metres a second on a wall
@@ -15,7 +17,7 @@ var _clang := 0.0
 
 
 func first() -> Dictionary:
-	return {"walls": [], "lures": [], "kinds": ["ghoul"]}
+	return {"walls": [], "lures": [], "walkers": [], "kinds": ["ghoul"]}
 
 
 func begin() -> void:
@@ -31,6 +33,8 @@ func begin() -> void:
 		_beast(q, "wall", 1.35)
 	for q: Dictionary in d.lures:
 		_beast(q, "lure", 1.75)
+	for q: Dictionary in d.walkers:
+		_beast(q, "walk", float(q.get("big", 1.6)))
 	var sun := other("small_sun")
 	if sun:
 		sun.passed.connect(_touched)
@@ -126,6 +130,12 @@ func tick(dt: float) -> void:
 	_clang = maxf(_clang - dt, 0.0)
 	_packs(dt)
 	for b in beasts:
+		if b.d.has("when"):
+			var here: bool = lv.story.holds(b.d.when)
+			b.body.visible = here
+			if not here:
+				b.box.y1 = b.box.y0 - 30.0
+				continue
 		b.rest = maxf(b.rest - dt, 0.0)
 		var still: bool = light_on(b.at)
 		b.still = still
@@ -133,10 +143,12 @@ func tick(dt: float) -> void:
 		if not still:
 			if b.kind == "wall":
 				_crawl(b, dt)
+			elif b.kind == "walk":
+				_round(b, dt)
 			else:
 				_hunt(b, dt)
 		_place(b)
-		if b.kind == "lure":
+		if b.d.has("plate"):
 			var pl: Array = b.d.plate
 			var on_it: bool = still and absf(b.at.x - pl[0]) < pl[2] and absf(b.at.z - pl[1]) < pl[2]
 			Flag.raise(lv, b.d.opens, on_it)
@@ -190,6 +202,41 @@ func _hunt(b: Dictionary, dt: float) -> void:
 		if to != b.home:
 			_swipe(b)
 	if to != b.home and lv.hero.position.distance_to(b.at) < 1.9 and b.rest <= 0.0:
+		_swipe(b)
+
+
+## On his round, on and on; a mirror that shines draws him from it, and he turns it to the wall. Whoever stands in his way is struck.
+func _round(b: Dictionary, dt: float) -> void:
+	var body: SliceDemon = b.body
+	var to: Vector3 = lv.ground(b.d.loop[int(b.k)])
+	var ray := other("long_ray")
+	var near := 0.35
+	var shut: Dictionary = {}
+	for m in b.d.get("turns", []):
+		if ray and int(b.k) == 0 and ray.piece(m) in ray.reached and not b.get("been", false): # once in each round
+			shut = ray.piece(m)
+			to = shut.node.global_position
+			near = 1.9
+	if b.rest > 1.6:
+		return
+	var way: Vector3 = (to - b.at) * Vector3(1, 0, 1)
+	if way.length() < near:
+		if not shut.is_empty():
+			b.been = true
+			b.rest = 2.4
+			body.play_action("Zombie_Scratch", 1.2, 0.1)
+			ray.turn(shut.id, int(shut.d.get("dark", 0)))
+		else:
+			b.k = (int(b.k) + 1) % b.d.loop.size()
+			if int(b.k) == 1:
+				b.been = false
+		return
+	var pace: float = b.d.get("pace", 1.7)
+	b.at += way.normalized() * minf(pace * dt, way.length())
+	b.at.y = lv.height_at(b.at.x, b.at.z)
+	body.facing = lerp_angle(body.facing, atan2(way.x, way.z), minf(5.0 * dt, 1.0))
+	body.play_clip("Zombie_Walk_Fwd", 0.25, pace / 1.3)
+	if b.rest <= 0.0 and not lv.hero.dead and absf(lv.hero.position.y - b.at.y) < 1.5 and lv.hero.position.distance_to(b.at) < 1.9:
 		_swipe(b)
 
 
