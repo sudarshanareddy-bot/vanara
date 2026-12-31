@@ -1,5 +1,6 @@
 {
 	"tall": 2.0,
 	"body": "hanuman",
-	"bearing": "hanuman"
+	"bearing": "hanuman",
+	"held": {"L": [0.013, -0.097, 0.072], "R": [-0.013, -0.097, 0.072]}
 }

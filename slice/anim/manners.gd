@@ -119,7 +119,7 @@ static func of(who: String) -> Dictionary:
 		return own # (those who only fight need no manners at table)
 	var temper: Dictionary = file_of(who).get_script_constant_map().get("TEMPER", {}) if file_of(who) else {}
 	var stand: Dictionary = own.Idle.at[0][1]
-	var all_do := SliceShared.of(stand, {"staff": who == "jambavan"}.merged(temper, true))
+	var all_do := SliceShared.of(stand, {"staff": who == "jambavan", "palm": palm(who)}.merged(temper, true))
 	if STICKS.has(who): # for some things he lays the stick down (slice/vanara.gd)
 		var bare := _empty(who, stand)
 		var without := SliceShared.of(bare, temper)
@@ -180,6 +180,13 @@ static func _from(stand: Dictionary, secs: float, steps: Array) -> Dictionary:
 
 
 # ------------------------------------------------------------------ Hanuman
+## How much further apart his joined hands stay than Rama's, because his palms are thicker: read from
+## the middle of his fist ("held" in his card); nobody without that number keeps a distance of his own.
+static func palm(who: String) -> float:
+	var h: Dictionary = SliceCharacters.card(who).get("held", {})
+	return clampf((-float(h.L[1]) - 0.074) * 0.6, 0.0, 0.03) if h.has("L") else 0.0
+
+
 ## The strongest of them all, and the humblest. Light on his feet, chest open, every step a
 ## little spring; when he speaks his hand goes to his heart, and before Rama's name he bows.
 static func _hanuman() -> Dictionary:
@@ -187,7 +194,7 @@ static func _hanuman() -> Dictionary:
 		"rh": [-0.335, -0.595, 0.09], "lh": [0.35, -0.58, 0.07], "re": [-0.45, -0.1, -0.9], "le": [0.45, -0.1, -0.9],
 		"rf": [-0.15, -0.03, -20, 0, 0], "lf": [0.17, 0.10, 26, 0, 0], "rk": [-0.25, 0, 1], "lk": [0.3, 0, 1]}
 	var heart := {"rh": [-0.03, -0.17, 0.27], "ra": [0.90, 0.42, 0.10, -0.1, 0.05, -1.0, 1.0], "op": [0.9, 0.6], "re": [-1.0, -0.55, 0.25]}
-	var joined := {"rh": [-0.035, -0.12, 0.34], "lh": [0.035, -0.12, 0.34], "ra": [0.0, 0.94, 0.34, 1, 0, 0, 1], "la": [0.0, 0.94, 0.34, -1, 0, 0, 1], "op": [1, 1],
+	var joined := {"rh": [-0.032 - palm("hanuman"), -0.12, 0.34], "lh": [0.032 + palm("hanuman"), -0.12, 0.34], "ra": [0.0, 0.94, 0.34, 1, 0, 0, 1], "la": [0.0, 0.94, 0.34, -1, 0, 0, 1], "op": [1, 1],
 		"re": [-1.0, -0.6, 0.0], "le": [1.0, -0.6, 0.0]}
 	# the mace lies on his right shoulder
 	var armed := _over(stand, {"free": [0.0], "op": [0, 0.6], "rh": [-0.27, -0.20, 0.27], "rw": [-0.10, 0.62, -0.78], "re": [-0.8, -0.8, 0.0]})

@@ -12,6 +12,8 @@ blow, fall, weapon and scene goes on as before. To go back: take the file out ag
 
 ## For the artist
 
+New files from the 3D project: run `python3 tools/mend_noses.py slice/characters/*.glb` before the import. It closes the daylight between nose and face where a model has it, and leaves the others alone.
+
 1. **Any person-shaped body.** Any size, thin or broad, long arms or short. The game
    measures it and scales it to the height on the card.
 2. **Arms down or straight out** (A-pose or T-pose), standing straight, legs a little
@@ -62,6 +64,8 @@ To see a new Angada in the real game, every movement from close by:
 | `body` | The body he has as long as there is no `.glb` (`slice/poly/cast`). |
 | `size` | 1.05 makes the new model 5 % larger, if a big head or hood fooled the measure. |
 | `held` | `{"R": [x, y, z], "L": [x, y, z]}` metres from the wrist to the middle of the closed fist. Only if a weapon does not sit right; otherwise the game measures the hand. |
+| (from `held`) | Thick hands: joined palms keep further apart by themselves (`SliceManners.palm`). After changing `held`, run `forge_manners.gd` for that name. |
+| `bow_turn` | Degrees a bow (not a shield) is turned about its own length in his fist. Rama and Lakshmana: -40, so that the string passes in front of the wrist. |
 | `cloth_clear` | For a great belly: how far a thigh may rise before it lifts the cloth. |
 
 `_roles.json` says who in the stories wears whose body, and who stands in a crowd.

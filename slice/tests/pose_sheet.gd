@@ -1,6 +1,6 @@
 extends Node3D
 ## One picture of many moments of somebody's clips, each from the front and from the side: the quickest look at new movements.
-##   xvfb-run -a godot --rendering-driver vulkan res://slice/tests/pose_sheet.tscn -- who=rama clips=Idle,Talk_1:1.1,Give:0,Sit out=/tmp/a.png [tile=170x230] [cols=8] [bow] [turn=20,95] [high=0.95] [far=1]
+##   xvfb-run -a godot --rendering-driver vulkan res://slice/tests/pose_sheet.tscn -- who=rama clips=Idle,Talk_1:1.1,Give:0,Sit out=/tmp/a.png [tile=170x230] [cols=8] [bow] [turn=20,95] [high=0.95] [far=1] [on=hand.L] (the camera follows that bone: hand.L, hand.R, head) [mace]
 ## Without a time: the middle of the clip. "Talk_1:0.5/1.1/2" takes several moments of one. two=<who>: a second one stands before him,
 ## gap metres away (or in his arms: bears), in the clip named after "+": Bless+Knees.
 
@@ -18,6 +18,13 @@ func _ready() -> void:
 	add_child(cam)
 	var one := _body(o.who, o.has("bow"))
 	var two: SliceVanara = _body(o.two, false) if o.has("two") else null
+	if o.has("mace"):
+		SliceRakshasa.hold(one.skel, PolyArms.make("mace"), "R")
+	var on: BoneAttachment3D = null # sees the bone after the archer and the fingers have had their say
+	if o.has("on"):
+		on = BoneAttachment3D.new()
+		on.bone_name = "DEF-" + o.on
+		one.skel.add_child(on)
 	var turns: PackedStringArray = o.turn.split(",")
 	var shots := []
 	for c in o.clips.split(","):
@@ -39,6 +46,10 @@ func _ready() -> void:
 		var yaw := deg_to_rad(s[2])
 		cam.look_at_from_position(mid + Vector3(sin(yaw), 0.06, cos(yaw)) * 5.2 * float(o.far), mid)
 		for k in 14 if s[2] == float(turns[0]) else 2:
+			await get_tree().process_frame
+		if on:
+			var at: Vector3 = on.global_transform * Vector3(0, 0.06, 0)
+			cam.look_at_from_position(at + Vector3(sin(yaw), 0.15, cos(yaw)) * 5.2 * float(o.far), at)
 			await get_tree().process_frame
 		if one.bears:
 			one._bear()
