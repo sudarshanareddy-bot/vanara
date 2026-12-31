@@ -1,0 +1,116 @@
+{
+ "about": "The Stolen Shadows",
+ "cast": {
+  "jambavan": [
+   {
+    "when": [
+     "!done:song"
+    ],
+    "at": [
+     -9,
+     64
+    ],
+    "yaw": 90
+   },
+   {
+    "when": [
+     "done:song",
+     "!done:depth"
+    ],
+    "at": [
+     10,
+     126
+    ],
+    "yaw": 90
+   }
+  ],
+  "laghu": [
+   {
+    "when": [
+     "!done:song"
+    ],
+    "at": [
+     -9,
+     57
+    ],
+    "yaw": 90
+   },
+   {
+    "when": [
+     "done:song",
+     "!done:depth"
+    ],
+    "at": [
+     11.5,
+     130
+    ],
+    "yaw": 90
+   }
+  ]
+ },
+ "talks": [],
+ "barks": [
+  {
+   "id": "count",
+   "who": "chapala",
+   "when": [
+    "done:lookout"
+   ],
+   "says": "Two lamps, and both are making for the rocks. That's where they'll land tonight."
+  },
+  {
+   "id": "ringed",
+   "who": "agni",
+   "when": [
+    "done:night1"
+   ],
+   "says": "Call me round you, all the way round. Then the dark can't get behind you."
+  },
+  {
+   "id": "three",
+   "who": "chapala",
+   "when": [
+    "done:more"
+   ],
+   "says": "They'll come to all three places this time. Oil only burns when you light it, so wait for them."
+  },
+  {
+   "id": "one_fire",
+   "who": "laghu",
+   "when": [
+    "done:watch1"
+   ],
+   "says": "Three more of them, and only one fire is burning. It's on the wrong side."
+  },
+  {
+   "id": "no_bowl",
+   "who": "laghu",
+   "when": [
+    "done:watch2"
+   ],
+   "says": "There's no bowl down there at all, Angada."
+  },
+  {
+   "id": "sea_up",
+   "who": "agni",
+   "when": [
+    "done:reef"
+   ],
+   "says": "Those are people's shadows. Don't strike them. Let me take them home."
+  }
+ ],
+ "earned": [
+  {
+   "card": "simhika",
+   "when": [
+    "done:depth"
+   ]
+  },
+  {
+   "card": "shukaname",
+   "when": [
+    "done:song"
+   ]
+  }
+ ]
+}

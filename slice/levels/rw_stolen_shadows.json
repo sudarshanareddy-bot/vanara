@@ -1,0 +1,3961 @@
+{
+ "id": "rw_stolen_shadows",
+ "name": "The Stolen Shadows",
+ "kicker": "CHAPTER SEVEN",
+ "chapter": 7,
+ "number": 0,
+ "intro": "The fires burned all night. In the morning Hanuman is still not there.",
+ "source": "A side story, between Sundara Kanda 54 and 57 of Valmiki's Ramayana",
+ "goal": "Hold the bay until Hanuman comes home",
+ "seed": 77,
+ "realm": "shore",
+ "land_look": {
+  "water": "sea",
+  "side": "x",
+  "sand": 0.35,
+  "level": -2.7,
+  "bed": -8.0
+ },
+ "land": {
+  "middle": [
+   -1.5,
+   117
+  ],
+  "half": [
+   38.5,
+   138
+  ]
+ },
+ "start": [
+  4,
+  40
+ ],
+ "sky": {
+  "time": "morning",
+  "weather": "clear",
+  "changes": [
+   {
+    "after": "lesson",
+    "time": "day"
+   },
+   {
+    "after": "walls",
+    "time": "dusk"
+   },
+   {
+    "after": "lookout",
+    "time": "night"
+   },
+   {
+    "after": "ring",
+    "time": "evening"
+   },
+   {
+    "after": "more",
+    "time": "night"
+   },
+   {
+    "after": "song",
+    "time": "dusk"
+   },
+   {
+    "after": "reef",
+    "time": "night",
+    "weather": "clouds"
+   },
+   {
+    "after": "depth",
+    "time": "dusk",
+    "weather": "clear"
+   },
+   {
+    "after": "found",
+    "time": "night"
+   }
+  ]
+ },
+ "trail": [
+  [
+   4,
+   -10,
+   6,
+   10,
+   1.8
+  ],
+  [
+   6,
+   10,
+   2,
+   40,
+   1.8
+  ],
+  [
+   2,
+   40,
+   2,
+   60,
+   1.8
+  ],
+  [
+   2,
+   60,
+   4,
+   84,
+   1.8
+  ],
+  [
+   4,
+   84,
+   8,
+   110,
+   1.8
+  ],
+  [
+   8,
+   110,
+   13,
+   128,
+   1.8
+  ],
+  [
+   13,
+   128,
+   13,
+   176,
+   1.8
+  ],
+  [
+   13,
+   176,
+   16,
+   196,
+   1.8
+  ],
+  [
+   16,
+   196,
+   24,
+   199,
+   1.8
+  ],
+  [
+   -8,
+   50,
+   -15,
+   47,
+   1.8
+  ],
+  [
+   -15,
+   47,
+   -22,
+   52,
+   1.8
+  ],
+  [
+   -22,
+   52,
+   -24,
+   60,
+   1.8
+  ],
+  [
+   -24,
+   60,
+   -21,
+   66,
+   1.8
+  ]
+ ],
+ "climbs": [
+  {
+   "way": [
+    [
+     -8,
+     50,
+     0,
+     2.2
+    ],
+    [
+     -15,
+     47,
+     1.4,
+     2.2
+    ],
+    [
+     -22,
+     52,
+     4.6,
+     2.2
+    ],
+    [
+     -24,
+     60,
+     8,
+     2.4
+    ],
+    [
+     -21,
+     66,
+     9,
+     4
+    ]
+   ],
+   "bank": 2.5
+  }
+ ],
+ "mounts": [
+  {
+   "at": [
+    -22,
+    64
+   ],
+   "wide": 13,
+   "high": 9,
+   "flat": 4,
+   "step": 0,
+   "rough": 0.5
+  }
+ ],
+ "stacks": [
+  [
+   72,
+   30,
+   4.5,
+   10
+  ],
+  [
+   84,
+   84,
+   5,
+   13
+  ],
+  [
+   78,
+   150,
+   4,
+   9
+  ],
+  [
+   60,
+   172,
+   2.5,
+   5
+  ],
+  [
+   84,
+   232,
+   4.5,
+   12
+  ],
+  [
+   82,
+   290,
+   5,
+   14
+  ]
+ ],
+ "country": {
+  "hills": 1.0
+ },
+ "views": [
+  {
+   "look": "behind",
+   "at": [
+    -22,
+    64
+   ],
+   "half": [
+    5,
+    6
+   ],
+   "yaw": 90,
+   "shows": 34,
+   "tilt": 16,
+   "high": 2.8,
+   "secs": 1.6
+  },
+  {
+   "look": "behind",
+   "at": [
+    51,
+    238
+   ],
+   "half": [
+    22,
+    50
+   ],
+   "yaw": 90,
+   "shows": 31,
+   "tilt": 27,
+   "high": 2.8,
+   "secs": 1.6
+  }
+ ],
+ "gift": "agni",
+ "powers": [
+  "agni"
+ ],
+ "grown": {
+  "agni": 2
+ },
+ "extras": [
+  {
+   "do": "landings",
+   "id": "bay",
+   "at": [
+    0,
+    0
+   ],
+   "fire": [
+    0,
+    60
+   ],
+   "hp": 460.0,
+   "stores": {
+    "thorns": [
+     -5,
+     54
+    ],
+    "net": [
+     -7,
+     60
+    ],
+    "oil": [
+     -5,
+     66
+    ]
+   },
+   "places": {
+    "river": {
+     "name": "the river mouth",
+     "sea": [
+      74,
+      6
+     ],
+     "land": [
+      27,
+      18
+     ]
+    },
+    "sand": {
+     "name": "the open sand",
+     "sea": [
+      78,
+      60
+     ],
+     "land": [
+      27,
+      60
+     ]
+    },
+    "rocks": {
+     "name": "the rocks",
+     "sea": [
+      74,
+      112
+     ],
+     "land": [
+      27,
+      101
+     ]
+    },
+    "rocks2": {
+     "name": "the rocks",
+     "sea": [
+      76,
+      122
+     ],
+     "land": [
+      27,
+      109
+     ]
+    }
+   },
+   "spots": [
+    {
+     "id": "r0",
+     "at": [
+      18.9,
+      30.6
+     ],
+     "place": "river"
+    },
+    {
+     "id": "r1",
+     "at": [
+      14.0,
+      38.2
+     ],
+     "place": "river"
+    },
+    {
+     "id": "r2",
+     "at": [
+      9.2,
+      45.7
+     ],
+     "place": "river"
+    },
+    {
+     "id": "s0",
+     "at": [
+      18.9,
+      60.0
+     ],
+     "place": "sand"
+    },
+    {
+     "id": "s1",
+     "at": [
+      14.0,
+      60.0
+     ],
+     "place": "sand"
+    },
+    {
+     "id": "s2",
+     "at": [
+      9.2,
+      60.0
+     ],
+     "place": "sand"
+    },
+    {
+     "id": "r0",
+     "at": [
+      18.9,
+      88.7
+     ],
+     "place": "rocks"
+    },
+    {
+     "id": "r1",
+     "at": [
+      14.0,
+      81.3
+     ],
+     "place": "rocks"
+    },
+    {
+     "id": "r2",
+     "at": [
+      9.2,
+      73.9
+     ],
+     "place": "rocks"
+    }
+   ],
+   "first": "s1",
+   "need": {
+    "walls": 4,
+    "more": 6
+   },
+   "nights": {
+    "lesson": [
+     {
+      "place": "sand",
+      "wait": 0,
+      "foes": [
+       "scout",
+       "scout",
+       "warrior"
+      ]
+     }
+    ],
+    "night1": [
+     {
+      "place": "rocks",
+      "wait": 0,
+      "foes": [
+       "warrior",
+       "scout",
+       "scout",
+       "warrior"
+      ]
+     },
+     {
+      "place": "rocks2",
+      "wait": 26,
+      "foes": [
+       "warrior",
+       "shield",
+       "scout",
+       "archer",
+       "warrior"
+      ]
+     }
+    ],
+    "night2": [
+     {
+      "place": "river",
+      "wait": 0,
+      "foes": [
+       "warrior",
+       "scout",
+       "scout",
+       "warrior",
+       "archer"
+      ]
+     },
+     {
+      "place": "sand",
+      "wait": 30,
+      "foes": [
+       "shield",
+       "warrior",
+       "scout",
+       "scout",
+       "archer",
+       "warrior"
+      ]
+     },
+     {
+      "place": "rocks",
+      "wait": 34,
+      "foes": [
+       "captain",
+       "brute",
+       "warrior",
+       "scout"
+      ]
+     }
+    ]
+   },
+   "watch": {
+    "place": "river",
+    "foes": [
+     "captain",
+     "warrior",
+     "warrior"
+    ]
+   }
+  },
+  {
+   "do": "fires",
+   "id": "camp_fires",
+   "at": [
+    0,
+    0
+   ],
+   "bowls": [
+    {
+     "id": "watch_bowl",
+     "at": [
+      6,
+      67
+     ],
+     "look": "hearth",
+     "secs": 60
+    }
+   ],
+   "grows": {
+    "to": 3,
+    "when": [
+     "done:night1"
+    ]
+   }
+  },
+  {
+   "do": "fires",
+   "id": "beach_fires",
+   "at": [
+    0,
+    0
+   ],
+   "bowls": [
+    {
+     "id": "one",
+     "at": [
+      26,
+      132
+     ],
+     "look": "hearth",
+     "secs": 0
+    },
+    {
+     "id": "false",
+     "at": [
+      12,
+      156
+     ],
+     "look": "pyre",
+     "secs": 0,
+     "lit": true
+    },
+    {
+     "id": "g1",
+     "at": [
+      26,
+      148
+     ],
+     "look": "beacon",
+     "secs": 0
+    },
+    {
+     "id": "g2",
+     "at": [
+      26,
+      157
+     ],
+     "look": "beacon",
+     "secs": 0
+    }
+   ]
+  },
+  {
+   "do": "shadows",
+   "id": "w1",
+   "at": [
+    0,
+    0
+   ],
+   "watch": [
+    {
+     "id": "gavaksha",
+     "at": [
+      22,
+      132
+     ],
+     "yaw": 90,
+     "look": "runner",
+     "who": "hillman1"
+    }
+   ],
+   "teach": "throw",
+   "when": [
+    "done:seizer"
+   ],
+   "solve": [
+    [
+     "throw",
+     "one"
+    ]
+   ],
+   "opens": [
+    "watch1"
+   ]
+  },
+  {
+   "do": "shadows",
+   "id": "w2",
+   "at": [
+    0,
+    0
+   ],
+   "watch": [
+    {
+     "id": "a",
+     "at": [
+      22,
+      146
+     ],
+     "yaw": 90,
+     "look": "runner",
+     "who": "worker1"
+    },
+    {
+     "id": "b",
+     "at": [
+      22,
+      157
+     ],
+     "yaw": 90,
+     "look": "runner",
+     "who": "hillman2"
+    },
+    {
+     "id": "c",
+     "at": [
+      21,
+      161
+     ],
+     "yaw": 90,
+     "look": "runner",
+     "who": "worker2"
+    }
+   ],
+   "teach": "carry",
+   "when": [
+    "done:watch1"
+   ],
+   "solve": [
+    [
+     "call",
+     "false"
+    ],
+    [
+     "throw",
+     "g1"
+    ],
+    [
+     "call",
+     "g1"
+    ],
+    [
+     "throw",
+     "g2"
+    ]
+   ],
+   "opens": [
+    "watch2"
+   ]
+  },
+  {
+   "do": "shadows",
+   "id": "w3",
+   "at": [
+    0,
+    0
+   ],
+   "watch": [
+    {
+     "id": "d",
+     "at": [
+      22,
+      183
+     ],
+     "yaw": 90,
+     "look": "runner",
+     "who": "worker3"
+    },
+    {
+     "id": "e",
+     "at": [
+      22.6,
+      185.4
+     ],
+     "yaw": 90,
+     "look": "runner",
+     "who": "hillman1"
+    },
+    {
+     "id": "f",
+     "at": [
+      22.6,
+      187.8
+     ],
+     "yaw": 90,
+     "look": "runner",
+     "who": "worker2"
+    },
+    {
+     "id": "g",
+     "at": [
+      22,
+      190
+     ],
+     "yaw": 90,
+     "look": "runner",
+     "who": "hillman2"
+    }
+   ],
+   "teach": "ring",
+   "when": [
+    "done:watch2"
+   ],
+   "solve": [
+    [
+     "ring",
+     [
+      25.6,
+      186.5
+     ]
+    ]
+   ],
+   "opens": [
+    "watch3"
+   ]
+  },
+  {
+   "do": "fires",
+   "id": "reef_fires",
+   "at": [
+    0,
+    0
+   ],
+   "bowls": [
+    {
+     "id": "r1",
+     "at": [
+      39.8,
+      200.8
+     ],
+     "look": "hearth",
+     "secs": 0
+    },
+    {
+     "id": "r2",
+     "at": [
+      50.2,
+      210.8
+     ],
+     "look": "hearth",
+     "secs": 0
+    },
+    {
+     "id": "r2f",
+     "at": [
+      44.0,
+      208.8
+     ],
+     "look": "pyre",
+     "secs": 0
+    },
+    {
+     "id": "r3",
+     "at": [
+      54.4,
+      222.7
+     ],
+     "look": "hearth",
+     "secs": 0
+    },
+    {
+     "id": "r3b",
+     "at": [
+      47.6,
+      224.0
+     ],
+     "look": "hearth",
+     "secs": 0
+    },
+    {
+     "id": "r5",
+     "at": [
+      50.8,
+      275.6
+     ],
+     "look": "hearth",
+     "secs": 0
+    },
+    {
+     "id": "r5b",
+     "at": [
+      55.0,
+      255.2
+     ],
+     "look": "hearth",
+     "secs": 0
+    },
+    {
+     "id": "r5m",
+     "at": [
+      55.0,
+      265.8
+     ],
+     "look": "hearth",
+     "secs": 0
+    }
+   ]
+  },
+  {
+   "do": "seizer_reef",
+   "id": "her",
+   "at": [
+    0,
+    0
+   ],
+   "steps": [
+    "reef",
+    "shades",
+    "depth"
+   ],
+   "rocks": [
+    {
+     "way": [
+      [
+       37,
+       200,
+       0.6,
+       4.6
+      ]
+     ],
+     "sea": 0.0,
+     "seats": [
+      [
+       47,
+       202
+      ]
+     ]
+    },
+    {
+     "way": [
+      [
+       47,
+       210,
+       1.1,
+       4.8
+      ]
+     ],
+     "sea": 0.85,
+     "seats": [
+      [
+       58,
+       212
+      ]
+     ]
+    },
+    {
+     "way": [
+      [
+       51,
+       223,
+       1.6,
+       5.2
+      ]
+     ],
+     "sea": 1.35,
+     "seats": [
+      [
+       62,
+       222
+      ],
+      [
+       40,
+       226
+      ]
+     ]
+    },
+    {
+     "way": [
+      [
+       46,
+       236,
+       2.1,
+       5.0
+      ],
+      [
+       52,
+       242,
+       2.1,
+       5.4
+      ]
+     ],
+     "sea": 1.85,
+     "seats": [
+      [
+       64,
+       238
+      ]
+     ]
+    },
+    {
+     "way": [
+      [
+       54,
+       257,
+       2.6,
+       4.6
+      ],
+      [
+       51,
+       274,
+       2.6,
+       4.6
+      ]
+     ],
+     "sea": 2.3,
+     "seats": [
+      [
+       64,
+       266
+      ],
+      [
+       50,
+       286
+      ],
+      [
+       62,
+       247
+      ]
+     ]
+    }
+   ],
+   "fires": "reef_fires",
+   "false": "r2f",
+   "entry": [
+    24,
+    199
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "f_lesson",
+   "at": [
+    0,
+    60
+   ],
+   "opens": [
+    "lesson"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "f_walls",
+   "at": [
+    0,
+    60
+   ],
+   "opens": [
+    "walls"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "f_night1",
+   "at": [
+    0,
+    60
+   ],
+   "opens": [
+    "night1"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "f_ring",
+   "at": [
+    0,
+    60
+   ],
+   "opens": [
+    "ring"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "f_more",
+   "at": [
+    0,
+    60
+   ],
+   "opens": [
+    "more"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "f_night2",
+   "at": [
+    0,
+    60
+   ],
+   "opens": [
+    "night2"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "f_free",
+   "at": [
+    0,
+    60
+   ],
+   "opens": [
+    "free"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "f_burn",
+   "at": [
+    0,
+    60
+   ],
+   "opens": [
+    "burn"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "f_reef",
+   "at": [
+    0,
+    60
+   ],
+   "opens": [
+    "reef"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "f_shades",
+   "at": [
+    0,
+    60
+   ],
+   "opens": [
+    "shades"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "f_depth",
+   "at": [
+    0,
+    60
+   ],
+   "opens": [
+    "depth"
+   ]
+  },
+  {
+   "do": "widow_hut",
+   "id": "hut1",
+   "at": [
+    -15,
+    34
+   ],
+   "turn": -60,
+   "gives": false
+  },
+  {
+   "do": "widow_hut",
+   "id": "hut2",
+   "at": [
+    -17,
+    90
+   ],
+   "turn": -110,
+   "gives": false
+  },
+  {
+   "do": "widow_hut",
+   "id": "hut",
+   "at": [
+    8,
+    236
+   ],
+   "turn": -90,
+   "gives": false
+  },
+  {
+   "do": "find",
+   "id": "reef_map",
+   "at": [
+    22,
+    -8
+   ],
+   "what": "boat",
+   "tip": "Look into the old boat",
+   "says": "Somebody has cut the whole bay into the planks. They knew every landing place before we did.",
+   "gives": {
+    "petals": 1
+   }
+  },
+  {
+   "do": "undertow",
+   "id": "sea",
+   "at": [
+    0,
+    0
+   ]
+  }
+ ],
+ "lamps": [
+  {
+   "id": "camp",
+   "name": "The Signal Fire",
+   "at": [
+    -3,
+    47
+   ],
+   "wake": [
+    0,
+    48
+   ]
+  },
+  {
+   "id": "long",
+   "name": "The Long Shadows",
+   "at": [
+    7,
+    122
+   ],
+   "wake": [
+    9,
+    123
+   ]
+  },
+  {
+   "id": "tide",
+   "name": "The Tide Line",
+   "at": [
+    7,
+    197
+   ],
+   "wake": [
+    10,
+    198
+   ]
+  }
+ ],
+ "allies": [
+  {
+   "who": "chapala",
+   "when": [
+    "done:sand"
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "scene",
+   "id": "sand",
+   "title": "He Has Not Come",
+   "goal": "Talk with the others by the fire",
+   "area": [
+    8,
+    48,
+    8
+   ],
+   "main": true,
+   "at": [
+    9,
+    49
+   ],
+   "turn": 90,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "chapala": {
+     "look": "chapala",
+     "at": [
+      1.5,
+      -0.7
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "jambavan": {
+     "look": "jambavan",
+     "at": [
+      -1.7,
+      -0.9
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "laghu": {
+     "look": "chapala",
+     "at": [
+      -3.0,
+      0.9
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "map": {
+     "look": "thing:sand_map",
+     "at": [
+      0.0,
+      1.25
+     ],
+     "face": [
+      0.0,
+      51.25
+     ],
+     "hidden": true
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.4,
+     "from": [
+      0.9,
+      2.1,
+      -4.6
+     ],
+     "to": [
+      0.8,
+      2.0,
+      -4.0
+     ],
+     "at": [
+      0.0,
+      1.2,
+      6.0
+     ],
+     "fov": 46
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      -1.293,
+      2.01,
+      -0.169
+     ],
+     "to": [
+      -1.223,
+      2.01,
+      -0.202
+     ],
+     "at": [
+      1.542,
+      1.53,
+      -0.387
+     ],
+     "fov": 34,
+     "speaker": "chapala",
+     "says": [
+      "Chapala",
+      "He must have seen the fires. Why isn't he here?"
+     ],
+     "do": {
+      "chapala": {
+       "face": "angada",
+       "clip": "Talk_1",
+       "eyes": "angada"
+      },
+      "angada": {
+       "eyes": [
+        0,
+        1.5,
+        30
+       ]
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      0.773,
+      1.97,
+      1.736
+     ],
+     "to": [
+      0.719,
+      1.97,
+      1.614
+     ],
+     "at": [
+      0.0,
+      1.89,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "I don't know."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Idle"
+      },
+      "chapala": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      1.82,
+      1.7,
+      -2.615
+     ],
+     "to": [
+      1.75,
+      1.7,
+      -2.583
+     ],
+     "at": [
+      0.425,
+      1.87,
+      0.249
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "I don't know, and I'm worried too. But they lit those false fires on the reef, so they know we're here."
+     ],
+     "do": {
+      "angada": {
+       "face": "chapala",
+       "clip": "Talk_2",
+       "eyes": "chapala"
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      2.4,
+      1.5,
+      3.1
+     ],
+     "to": [
+      2.2,
+      1.45,
+      2.9
+     ],
+     "at": [
+      0.0,
+      0.7,
+      0.6
+     ],
+     "fov": 42,
+     "do": {
+      "angada": {
+       "face": [
+        0.0,
+        9.0
+       ],
+       "clip": "Kneel_Down",
+       "eyes": [
+        0,
+        0.1,
+        1.2
+       ]
+      },
+      "chapala": {
+       "face": "map",
+       "eyes": "map"
+      },
+      "jambavan": {
+       "face": "map",
+       "eyes": "map"
+      },
+      "laghu": {
+       "go": [
+        -1.4,
+        0.0,
+        1.5
+       ],
+       "over": 3.0,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": "map"
+      },
+      "map": {
+       "show": true
+      }
+     }
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      0.9,
+      2.3,
+      -0.9
+     ],
+     "to": [
+      0.7,
+      2.1,
+      -0.6
+     ],
+     "at": [
+      0.0,
+      0.05,
+      1.35
+     ],
+     "fov": 44,
+     "speaker": "",
+     "says": [
+      "Angada",
+      "They can land in three places. I'd like to hear what each of you would do."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Kneel"
+      }
+     },
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      0.087,
+      2.07,
+      0.202
+     ],
+     "to": [
+      -0.038,
+      2.07,
+      0.125
+     ],
+     "at": [
+      -1.7,
+      1.99,
+      -0.9
+     ],
+     "fov": 34,
+     "do": {
+      "jambavan": {
+       "clip": "Idle",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      0.4,
+      2.1,
+      4.6
+     ],
+     "to": [
+      0.35,
+      2.0,
+      4.2
+     ],
+     "at": [
+      0.0,
+      0.75,
+      0.2
+     ],
+     "fov": 42,
+     "do": {
+      "chapala": {
+       "from": [
+        1.1,
+        0.0,
+        1.3
+       ],
+       "face": "map",
+       "clip": "Kneel",
+       "blend": 0,
+       "eyes": "map"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "lesson",
+   "title": "The First Hedge",
+   "goal": "Take a thorn hedge from the heap",
+   "area": [
+    6,
+    60,
+    46
+   ],
+   "entry": [
+    2,
+    50
+   ],
+   "after": "sand",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "walls",
+   "title": "Three Landing Places",
+   "goal": "Fetch another defence from the camp",
+   "area": [
+    6,
+    60,
+    46
+   ],
+   "entry": [
+    2,
+    50
+   ],
+   "after": "lesson",
+   "main": true
+  },
+  {
+   "type": "reach",
+   "id": "lookout",
+   "title": "The Lookout",
+   "goal": "Climb the lookout rock and count the lamps on the sea",
+   "area": [
+    -21,
+    66,
+    4
+   ],
+   "entry": [
+    2,
+    50
+   ],
+   "high": 7,
+   "after": "walls",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "night1",
+   "title": "The First Night",
+   "goal": "Light the signal fire when you are ready",
+   "area": [
+    6,
+    60,
+    46
+   ],
+   "entry": [
+    2,
+    50
+   ],
+   "after": "lookout",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "ring",
+   "title": "The Ring of Light",
+   "goal": "Call Agni round you",
+   "area": [
+    6,
+    60,
+    46
+   ],
+   "entry": [
+    2,
+    50
+   ],
+   "after": "night1",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "more",
+   "title": "Six Will Hold",
+   "goal": "Fetch another defence from the camp",
+   "area": [
+    6,
+    60,
+    46
+   ],
+   "entry": [
+    2,
+    50
+   ],
+   "after": "ring",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "night2",
+   "title": "The Second Night",
+   "goal": "Light the signal fire when you are ready",
+   "area": [
+    6,
+    60,
+    46
+   ],
+   "entry": [
+    2,
+    50
+   ],
+   "after": "more",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "free",
+   "title": "The Men at the Oars",
+   "goal": "Strike the chains off the fishermen",
+   "area": [
+    6,
+    60,
+    46
+   ],
+   "entry": [
+    2,
+    50
+   ],
+   "after": "night2",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "burn",
+   "title": "Empty Boats",
+   "goal": "Burn the empty boats, so that nobody rows them again",
+   "area": [
+    6,
+    60,
+    46
+   ],
+   "entry": [
+    2,
+    50
+   ],
+   "after": "free",
+   "main": true
+  },
+  {
+   "type": "scene",
+   "id": "song",
+   "title": "The Song",
+   "goal": "Somebody is still sitting on the sand",
+   "area": [
+    18,
+    72,
+    6
+   ],
+   "main": true,
+   "at": [
+    19,
+    73
+   ],
+   "turn": 90,
+   "cast": {
+    "shuka": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "who": "shuka",
+     "clip": "Sit"
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.6,
+      -5.2
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "bird": {
+     "look": "parrot",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "hidden": true
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.0,
+     "from": [
+      -2.4,
+      1.5,
+      -3.6
+     ],
+     "to": [
+      -2.2,
+      1.4,
+      -3.2
+     ],
+     "at": [
+      0.4,
+      0.8,
+      1.5
+     ],
+     "fov": 44,
+     "do": {
+      "angada": {
+       "go": [
+        0.95,
+        0.0,
+        -1.6
+       ],
+       "over": 3.6,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": "shuka",
+       "blend": 0
+      }
+     }
+    },
+    {
+     "secs": 4.8,
+     "from": [
+      -0.9,
+      1.0,
+      2.1
+     ],
+     "to": [
+      -0.9,
+      1.0,
+      2.1
+     ],
+     "at": [
+      0.7,
+      1.3,
+      -1.2
+     ],
+     "fov": 38,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Shuka. Why haven't you called the guards?"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_1",
+       "eyes": "shuka"
+      }
+     },
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 9.0,
+     "from": [
+      0.892,
+      0.879,
+      1.678
+     ],
+     "to": [
+      0.83,
+      0.879,
+      1.56
+     ],
+     "at": [
+      0.0,
+      0.799,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "shuka",
+     "says": [
+      "Shuka",
+      "One of those men was singing while he rowed. My wife used to sing that song. I haven't heard it for a very long time."
+     ],
+     "do": {
+      "shuka": {
+       "clip": "Sit_Talk"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 3.2,
+     "from": [
+      -0.9,
+      1.0,
+      2.1
+     ],
+     "to": [
+      -0.9,
+      1.0,
+      2.1
+     ],
+     "at": [
+      0.7,
+      1.3,
+      -1.2
+     ],
+     "fov": 36,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "You had a wife?"
+     ],
+     "do": {
+      "shuka": {
+       "clip": "Sit"
+      }
+     },
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 10.6,
+     "from": [
+      1.093,
+      0.879,
+      1.302
+     ],
+     "to": [
+      1.016,
+      0.879,
+      1.211
+     ],
+     "at": [
+      0.0,
+      0.799,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "shuka",
+     "says": [
+      "Shuka",
+      "I had a wife, and a hut in a forest, and a fire that I never let go out. People came to me when they were hungry. You wouldn't believe it, would you?"
+     ],
+     "do": {
+      "shuka": {
+       "clip": "Sit_Talk"
+      }
+     },
+     "cues": [
+      [
+       8.0,
+       "shuka",
+       {
+        "eyes": "angada"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 4.8,
+     "from": [
+      2.6,
+      1.2,
+      1.9
+     ],
+     "to": [
+      2.6,
+      1.2,
+      1.9
+     ],
+     "at": [
+      0.35,
+      0.85,
+      -0.6
+     ],
+     "fov": 40,
+     "speaker": "angada",
+     "do": {
+      "shuka": {
+       "clip": "Sit",
+       "eyes": null
+      }
+     },
+     "cues": [
+      [
+       1.6,
+       "says",
+       "Angada",
+       "What happened to you?"
+      ]
+     ],
+     "heads": [
+      "angada",
+      "shuka"
+     ]
+    },
+    {
+     "secs": 9.0,
+     "from": [
+      0.494,
+      0.879,
+      1.522
+     ],
+     "to": [
+      0.46,
+      0.879,
+      1.415
+     ],
+     "at": [
+      0.0,
+      0.799,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "shuka",
+     "says": [
+      "Shuka",
+      "I did something terrible, and I didn't know I was doing it. They said I was a monster. After a while it's easier to be one."
+     ],
+     "do": {
+      "shuka": {
+       "clip": "Sit_Low"
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      -0.768,
+      1.97,
+      -0.788
+     ],
+     "to": [
+      -0.648,
+      1.97,
+      -0.845
+     ],
+     "at": [
+      0.95,
+      1.89,
+      -1.6
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "clip": "Idle",
+       "eyes": [
+        -14,
+        1.4,
+        -14
+       ]
+      }
+     }
+    },
+    {
+     "secs": 7.0,
+     "from": [
+      -1.7,
+      1.35,
+      1.7
+     ],
+     "to": [
+      -1.6,
+      1.33,
+      1.6
+     ],
+     "at": [
+      0.45,
+      1.05,
+      -0.6
+     ],
+     "fov": 40,
+     "speaker": "shuka",
+     "says": [
+      "Shuka",
+      "Your Hanuman can't get home. Something in this bay is taking hold of shadows. I'm not supposed to tell you that."
+     ],
+     "do": {
+      "shuka": {
+       "face": "angada",
+       "clip": "Sit_Up",
+       "eyes": "angada"
+      },
+      "angada": {
+       "eyes": "shuka"
+      }
+     },
+     "cues": [
+      [
+       1.5,
+       "shuka",
+       {
+        "clip": "Talk_1"
+       }
+      ]
+     ],
+     "heads": [
+      "shuka"
+     ]
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      -2.6,
+      1.3,
+      -2.6
+     ],
+     "to": [
+      -2.7,
+      1.3,
+      -2.8
+     ],
+     "at": [
+      0.3,
+      1.9,
+      2.0
+     ],
+     "fov": 48,
+     "do": {
+      "shuka": {
+       "from": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "clip": "Idle",
+       "blend": 0
+      },
+      "bird": {
+       "from": [
+        0.0,
+        1.2,
+        0.0
+       ]
+      }
+     },
+     "cues": [
+      [
+       0.7,
+       "shuka",
+       {
+        "show": false
+       }
+      ],
+      [
+       0.7,
+       "bird",
+       {
+        "show": true,
+        "go": [
+         3.5,
+         7.0,
+         13.0
+        ],
+        "over": 3.6
+       }
+      ]
+     ],
+     "fx": [
+      [
+       0.6,
+       "dust",
+       [
+        0,
+        0.9,
+        0
+       ],
+       0.8
+      ]
+     ]
+    }
+   ],
+   "after": "burn"
+  },
+  {
+   "type": "scene",
+   "id": "seizer",
+   "title": "The Shadow Seizer",
+   "goal": "Laghu is calling, up the beach",
+   "area": [
+    15,
+    128,
+    8
+   ],
+   "main": true,
+   "at": [
+    18,
+    132
+   ],
+   "turn": 90,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      -5.0,
+      -3.5
+     ],
+     "face": [
+      0.0,
+      4.0
+     ]
+    },
+    "laghu": {
+     "look": "chapala",
+     "at": [
+      1.5,
+      1.6
+     ],
+     "face": [
+      -5.0,
+      -3.5
+     ]
+    },
+    "jambavan": {
+     "look": "jambavan",
+     "at": [
+      -6.0,
+      -5.2
+     ],
+     "face": [
+      0.0,
+      4.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.6,
+     "from": [
+      3.0,
+      1.6,
+      4.6
+     ],
+     "to": [
+      2.8,
+      1.55,
+      4.3
+     ],
+     "at": [
+      -0.4,
+      1.15,
+      0.4
+     ],
+     "fov": 46,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "Angada, come quickly! Gavaksha won't answer me. He can only move his eyes!"
+     ],
+     "do": {
+      "angada": {
+       "go": [
+        -0.7,
+        0.0,
+        1.5
+       ],
+       "over": 3.4,
+       "steps": true,
+       "soft": [
+        0,
+        0.4
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": [
+        0.0,
+        4.0
+       ],
+       "blend": 0
+      },
+      "jambavan": {
+       "go": [
+        -2.2,
+        0.0,
+        0.4
+       ],
+       "over": 5.0,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        0.0,
+        4.0
+       ],
+       "blend": 0
+      }
+     }
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      0.5,
+      1.75,
+      6.3
+     ],
+     "to": [
+      0.45,
+      1.72,
+      6.0
+     ],
+     "at": [
+      -0.05,
+      1.5,
+      4.0
+     ],
+     "fov": 32,
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      0.749,
+      1.97,
+      3.02
+     ],
+     "to": [
+      0.648,
+      1.97,
+      2.913
+     ],
+     "at": [
+      -0.7,
+      1.89,
+      1.5
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Look at his shadow."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Point_Down",
+       "eyes": [
+        0,
+        0,
+        6
+       ]
+      },
+      "laghu": {
+       "face": [
+        0.0,
+        6.0
+       ],
+       "eyes": [
+        0,
+        0,
+        6
+       ]
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      -2.2,
+      3.6,
+      1.0
+     ],
+     "to": [
+      -1.6,
+      3.2,
+      2.4
+     ],
+     "at": [
+      0.2,
+      0.0,
+      7.5
+     ],
+     "till": [
+      0.2,
+      0.0,
+      10.5
+     ],
+     "fov": 50,
+     "do": {
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 10.6,
+     "from": [
+      -0.105,
+      2.07,
+      0.252
+     ],
+     "to": [
+      -0.252,
+      2.07,
+      0.263
+     ],
+     "at": [
+      -2.2,
+      1.99,
+      0.4
+     ],
+     "fov": 34,
+     "speaker": "jambavan",
+     "says": [
+      "Jambavan",
+      "There was one like that out there, Simhika. She pulled birds out of the sky by their shadows. She must have had a sister. Get back from the water, Laghu."
+     ],
+     "do": {
+      "jambavan": {
+       "face": "laghu",
+       "clip": "Talk_1",
+       "eyes": "laghu"
+      },
+      "laghu": {
+       "face": "jambavan",
+       "eyes": "jambavan"
+      }
+     }
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      -0.199,
+      1.23,
+      1.66
+     ],
+     "to": [
+      -0.08,
+      1.23,
+      1.656
+     ],
+     "at": [
+      1.5,
+      1.15,
+      1.6
+     ],
+     "fov": 34,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "I can't run."
+     ],
+     "do": {
+      "laghu": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 8.4,
+     "from": [
+      2.551,
+      1.7,
+      2.709
+     ],
+     "to": [
+      2.474,
+      1.7,
+      2.705
+     ],
+     "at": [
+      -0.466,
+      1.87,
+      0.998
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "You don't have to. Stay on the side where the fire is. Then your shadow falls behind you, and she can't get at it."
+     ],
+     "do": {
+      "angada": {
+       "face": "laghu",
+       "clip": "Talk_2",
+       "eyes": "laghu"
+      },
+      "laghu": {
+       "face": "angada",
+       "eyes": "angada"
+      }
+     }
+    }
+   ],
+   "after": "song"
+  },
+  {
+   "type": "solve",
+   "id": "watch1",
+   "title": "Gavaksha",
+   "goal": "Turn his shadow away from the sea",
+   "area": [
+    22,
+    132,
+    9
+   ],
+   "entry": [
+    13,
+    128
+   ],
+   "after": "seizer",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "watch2",
+   "title": "Three More",
+   "goal": "One fire, and three men who cannot move",
+   "area": [
+    21,
+    154,
+    13
+   ],
+   "entry": [
+    13,
+    140
+   ],
+   "after": "watch1",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "watch3",
+   "title": "No Bowl",
+   "goal": "Turn four shadows at once",
+   "area": [
+    22,
+    186,
+    9
+   ],
+   "entry": [
+    13,
+    174
+   ],
+   "after": "watch2",
+   "main": true,
+   "guards": [
+    {
+     "kind": "ghoul",
+     "at": [
+      14,
+      181
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      12,
+      188
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      15,
+      193
+     ]
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "reef",
+   "title": "Her Rocks",
+   "goal": "Go out to the first rock in the sea",
+   "area": [
+    37,
+    200,
+    8
+   ],
+   "entry": [
+    18,
+    196
+   ],
+   "after": "watch3",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "shades",
+   "title": "The Stolen Shadows",
+   "goal": "Send the stolen shadows home",
+   "area": [
+    49,
+    239,
+    12
+   ],
+   "entry": [
+    18,
+    196
+   ],
+   "after": "reef",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "depth",
+   "title": "The Last Rock",
+   "goal": "Let her go hungry",
+   "area": [
+    52,
+    265,
+    14
+   ],
+   "entry": [
+    18,
+    196
+   ],
+   "after": "shades",
+   "main": true
+  },
+  {
+   "type": "scene",
+   "id": "found",
+   "title": "Found",
+   "goal": "Listen",
+   "area": [
+    16,
+    204,
+    120
+   ],
+   "main": true,
+   "at": [
+    16,
+    204
+   ],
+   "turn": 90,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.4,
+      -1.4
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "jambavan": {
+     "look": "jambavan",
+     "at": [
+      -1.7,
+      -1.9
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "laghu": {
+     "look": "chapala",
+     "at": [
+      1.7,
+      -0.7
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "chapala": {
+     "look": "chapala",
+     "at": [
+      2.9,
+      -2.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "nila": {
+     "look": "runner",
+     "at": [
+      -3.2,
+      -1.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "mainda": {
+     "look": "runner",
+     "at": [
+      -4.2,
+      -2.1
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "gavaksha": {
+     "look": "runner",
+     "at": [
+      4.0,
+      -1.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "who": "hillman1"
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      0.0,
+      1.8
+     ],
+     "face": [
+      0.0,
+      0.0
+     ],
+     "hidden": true
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.4,
+     "from": [
+      0.6,
+      2.2,
+      -6.2
+     ],
+     "to": [
+      0.5,
+      2.1,
+      -5.6
+     ],
+     "at": [
+      0.0,
+      2.2,
+      6.0
+     ],
+     "fov": 52,
+     "fx": [
+      [
+       0.8,
+       "sound:roar",
+       [
+        0,
+        6,
+        30
+       ]
+      ],
+      [
+       1.0,
+       "quake",
+       [
+        0,
+        0,
+        0
+       ],
+       0.35
+      ]
+     ]
+    },
+    {
+     "secs": 5.8,
+     "from": [
+      -0.56,
+      2.07,
+      -0.136
+     ],
+     "to": [
+      -0.64,
+      2.07,
+      -0.26
+     ],
+     "at": [
+      -1.7,
+      1.99,
+      -1.9
+     ],
+     "fov": 34,
+     "speaker": "jambavan",
+     "says": [
+      "Jambavan",
+      "Listen to that. Nobody roars like that who has come back with nothing."
+     ],
+     "do": {
+      "jambavan": {
+       "clip": "Talk_1",
+       "eyes": [
+        0,
+        8,
+        30
+       ]
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      3.4,
+      1.0,
+      -1.2
+     ],
+     "to": [
+      3.4,
+      1.0,
+      -1.2
+     ],
+     "at": [
+      0.0,
+      2.6,
+      4.0
+     ],
+     "till": [
+      0.0,
+      0.9,
+      1.8
+     ],
+     "fov": 50,
+     "do": {
+      "hanuman": {
+       "from": [
+        0.0,
+        15.0,
+        24.0
+       ],
+       "face": [
+        0.0,
+        -9.0
+       ],
+       "show": true,
+       "go": [
+        0,
+        0,
+        1.8
+       ],
+       "over": 1.7,
+       "clip": "Kneel",
+       "blend": 0
+      },
+      "jambavan": {
+       "clip": "Idle"
+      }
+     },
+     "fx": [
+      [
+       1.7,
+       "dust",
+       [
+        0,
+        0.05,
+        1.8
+       ],
+       1.6
+      ],
+      [
+       1.7,
+       "quake",
+       [
+        0,
+        0,
+        1.8
+       ],
+       0.6
+      ]
+     ]
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      -0.484,
+      1.444,
+      -0.141
+     ],
+     "to": [
+      -0.45,
+      1.444,
+      -0.005
+     ],
+     "at": [
+      0.0,
+      1.363,
+      1.8
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "do": {
+      "hanuman": {
+       "from": [
+        0.0,
+        0.0,
+        1.8
+       ],
+       "clip": "Kneel",
+       "blend": 0,
+       "eyes": "angada"
+      }
+     },
+     "cues": [
+      [
+       2.0,
+       "says",
+       "Hanuman",
+       "I have seen her. She is alive."
+      ]
+     ]
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      -3.8,
+      2.2,
+      5.4
+     ],
+     "to": [
+      -3.5,
+      2.1,
+      5.0
+     ],
+     "at": [
+      0.1,
+      0.95,
+      0.4
+     ],
+     "fov": 46,
+     "do": {
+      "hanuman": {
+       "face": "angada",
+       "clip": "Idle"
+      },
+      "angada": {
+       "go": [
+        0.1,
+        0.0,
+        0.85
+       ],
+       "over": 1.3,
+       "steps": true,
+       "soft": [
+        0,
+        0.3
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": "hanuman",
+       "blend": 0
+      },
+      "chapala": {
+       "go": [
+        1.5,
+        0.0,
+        1.2
+       ],
+       "over": 2.0,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Dance",
+       "face": "hanuman"
+      },
+      "nila": {
+       "go": [
+        -1.4,
+        0.0,
+        1.2
+       ],
+       "over": 1.8,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Dance",
+       "face": "hanuman"
+      },
+      "mainda": {
+       "go": [
+        -1.9,
+        0.0,
+        0.1
+       ],
+       "over": 1.9,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Dance",
+       "face": "hanuman"
+      },
+      "gavaksha": {
+       "go": [
+        2.3,
+        0.0,
+        0.2
+       ],
+       "over": 1.9,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Dance",
+       "face": "hanuman"
+      },
+      "jambavan": {
+       "go": [
+        -0.9,
+        0.0,
+        -0.5
+       ],
+       "over": 2.4,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": "hanuman"
+      }
+     },
+     "cues": [
+      [
+       1.7,
+       "angada",
+       {
+        "clip": "Hug",
+        "hands": "hug_low:hanuman"
+       }
+      ],
+      [
+       1.7,
+       "hanuman",
+       {
+        "clip": "Hug",
+        "hands": "hug:angada"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      1.947,
+      1.97,
+      1.344
+     ],
+     "to": [
+      1.811,
+      1.97,
+      1.376
+     ],
+     "at": [
+      0.0,
+      1.89,
+      1.8
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "Laghu. I have a message for you."
+     ],
+     "do": {
+      "hanuman": {
+       "face": "laghu",
+       "clip": "Talk_1",
+       "hands": {},
+       "eyes": "laghu"
+      },
+      "angada": {
+       "from": [
+        -0.9,
+        0.0,
+        1.1
+       ],
+       "face": "laghu",
+       "clip": "Idle",
+       "hands": {},
+       "blend": 0
+      },
+      "laghu": {
+       "from": [
+        1.35,
+        0.0,
+        0.7
+       ],
+       "face": "hanuman",
+       "eyes": "hanuman"
+      },
+      "chapala": {
+       "from": [
+        2.6,
+        0.0,
+        1.7
+       ],
+       "face": "laghu",
+       "clip": "Idle",
+       "blend": 0
+      },
+      "gavaksha": {
+       "from": [
+        3.0,
+        0.0,
+        0.1
+       ],
+       "face": "laghu",
+       "clip": "Idle",
+       "blend": 0
+      },
+      "nila": {
+       "from": [
+        -1.9,
+        0.0,
+        1.9
+       ],
+       "face": "laghu",
+       "clip": "Idle",
+       "blend": 0
+      },
+      "mainda": {
+       "from": [
+        -2.9,
+        0.0,
+        0.9
+       ],
+       "face": "laghu",
+       "clip": "Idle",
+       "blend": 0
+      },
+      "jambavan": {
+       "from": [
+        -2.4,
+        0.0,
+        -1.5
+       ],
+       "face": "laghu",
+       "clip": "Idle",
+       "blend": 0
+      }
+     }
+    },
+    {
+     "secs": 2.8,
+     "from": [
+      -1.56,
+      2.01,
+      1.627
+     ],
+     "to": [
+      -1.501,
+      2.01,
+      1.578
+     ],
+     "at": [
+      1.454,
+      1.13,
+      1.135
+     ],
+     "fov": 34,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "For me?"
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      1.815,
+      1.97,
+      1.239
+     ],
+     "to": [
+      1.688,
+      1.97,
+      1.278
+     ],
+     "at": [
+      0.0,
+      1.89,
+      1.8
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "I told her about the boy in the tree. She asked me to thank you."
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Talk_2"
+      }
+     }
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      0.479,
+      1.23,
+      2.16
+     ],
+     "to": [
+      0.54,
+      1.23,
+      2.058
+     ],
+     "at": [
+      1.35,
+      1.15,
+      0.7
+     ],
+     "fov": 34,
+     "do": {
+      "hanuman": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      1.23,
+      1.7,
+      -1.189
+     ],
+     "to": [
+      1.17,
+      1.7,
+      -1.14
+     ],
+     "at": [
+      0.488,
+      1.87,
+      1.957
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "She said that she looked at you, and thought: he will tell somebody."
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 5.2,
+     "from": [
+      3.3,
+      1.35,
+      3.0
+     ],
+     "to": [
+      3.1,
+      1.3,
+      2.9
+     ],
+     "at": [
+      0.45,
+      0.95,
+      1.45
+     ],
+     "fov": 44,
+     "do": {
+      "hanuman": {
+       "clip": "Shoulder",
+       "hands": "hug:laghu"
+      },
+      "laghu": {
+       "from": [
+        0.72,
+        0.0,
+        1.35
+       ],
+       "face": "hanuman",
+       "blend": 0,
+       "clip": "Hug",
+       "hands": "hug_low:hanuman",
+       "eyes": null
+      }
+     },
+     "heads": [
+      "hanuman"
+     ]
+    },
+    {
+     "secs": 4.8,
+     "from": [
+      -1.098,
+      1.97,
+      -0.79
+     ],
+     "to": [
+      -1.084,
+      1.97,
+      -0.657
+     ],
+     "at": [
+      -0.9,
+      1.89,
+      1.1
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Let's go and fetch her. Now. All of us."
+     ],
+     "do": {
+      "angada": {
+       "face": "jambavan",
+       "clip": "Talk_1",
+       "eyes": "hanuman"
+      },
+      "laghu": {
+       "from": [
+        1.35,
+        0.0,
+        0.7
+       ],
+       "face": "angada",
+       "blend": 0,
+       "clip": "Idle",
+       "hands": {}
+      },
+      "hanuman": {
+       "face": "angada",
+       "clip": "Idle",
+       "hands": {}
+      }
+     }
+    },
+    {
+     "secs": 8.4,
+     "from": [
+      -1.095,
+      2.01,
+      2.483
+     ],
+     "to": [
+      -1.134,
+      2.01,
+      2.416
+     ],
+     "at": [
+      -1.749,
+      1.97,
+      -1.657
+     ],
+     "fov": 34,
+     "speaker": "jambavan",
+     "says": [
+      "Jambavan",
+      "We were told to find her. Somebody else has waited longer than you. Let's go and tell him first."
+     ],
+     "do": {
+      "jambavan": {
+       "face": "angada",
+       "clip": "Talk_2",
+       "eyes": "angada"
+      },
+      "angada": {
+       "clip": "Idle",
+       "eyes": "jambavan"
+      }
+     }
+    },
+    {
+     "secs": 4.8,
+     "from": [
+      -1.98,
+      2.11,
+      -3.012
+     ],
+     "to": [
+      -1.941,
+      2.11,
+      -2.946
+     ],
+     "at": [
+      -1.674,
+      1.87,
+      1.228
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "do": {
+      "jambavan": {
+       "clip": "Idle"
+      },
+      "angada": {
+       "clip": "Bow_Head"
+      }
+     },
+     "cues": [
+      [
+       1.8,
+       "says",
+       "Angada",
+       "Yes. You're right."
+      ]
+     ]
+    }
+   ],
+   "after": "depth",
+   "back": [
+    14,
+    208
+   ]
+  },
+  {
+   "type": "scene",
+   "id": "lamp",
+   "title": "The Lamp in the Window",
+   "goal": "Bring the light back to the hut",
+   "area": [
+    12,
+    236,
+    5
+   ],
+   "main": true,
+   "at": [
+    8,
+    236
+   ],
+   "turn": -90,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.9,
+      -7.2
+     ],
+     "face": [
+      0.0,
+      -2.0
+     ]
+    },
+    "wife": {
+     "look": "runner",
+     "at": [
+      1.55,
+      -2.95
+     ],
+     "face": [
+      1.3,
+      -9.0
+     ],
+     "who": "mother",
+     "clip": "Bench"
+    },
+    "seat": {
+     "look": "thing:seat_rock",
+     "at": [
+      1.55,
+      -2.55
+     ],
+     "face": [
+      1.55,
+      47.45
+     ]
+    },
+    "seat2": {
+     "look": "thing:seat_rock",
+     "at": [
+      -1.5,
+      -2.55
+     ],
+     "face": [
+      -1.5,
+      47.45
+     ]
+    },
+    "stick": {
+     "look": "thing:splinter",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      50.0
+     ],
+     "hidden": true
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.8,
+     "from": [
+      -4.2,
+      1.6,
+      -8.0
+     ],
+     "to": [
+      -3.7,
+      1.55,
+      -7.5
+     ],
+     "at": [
+      0.4,
+      1.3,
+      -2.4
+     ],
+     "fov": 44,
+     "do": {
+      "angada": {
+       "go": [
+        -0.05,
+        0.0,
+        -3.15
+       ],
+       "over": 4.2,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -0.1,
+        0.0
+       ],
+       "blend": 0
+      },
+      "wife": {
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 5.8,
+     "from": [
+      -1.3,
+      1.55,
+      -4.0
+     ],
+     "to": [
+      -1.1,
+      1.5,
+      -3.8
+     ],
+     "at": [
+      0.0,
+      1.2,
+      -2.3
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "from": [
+        -0.05,
+        0.0,
+        -3.0
+       ],
+       "face": [
+        -0.1,
+        0.0
+       ],
+       "clip": "Hold",
+       "blend": 0,
+       "eyes": [
+        -0.1,
+        1.1,
+        -2.1
+       ]
+      },
+      "stick": {
+       "show": true,
+       "in_hands": [
+        "angada",
+        "R",
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     "cues": [
+      [
+       4.0,
+       "stick",
+       {
+        "in_hands": null,
+        "show": false
+       }
+      ]
+     ],
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      0.695,
+      1.236,
+      -4.534
+     ],
+     "to": [
+      0.755,
+      1.236,
+      -4.423
+     ],
+     "at": [
+      1.55,
+      1.156,
+      -2.95
+     ],
+     "fov": 34,
+     "speaker": "wife",
+     "says": [
+      "The wife",
+      "Did yours come home?"
+     ],
+     "do": {
+      "wife": {
+       "clip": "Bench_Talk",
+       "eyes": "angada"
+      },
+      "angada": {
+       "face": "wife",
+       "clip": "Idle",
+       "eyes": "wife"
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      1.631,
+      1.97,
+      -2.114
+     ],
+     "to": [
+      1.513,
+      1.97,
+      -2.176
+     ],
+     "at": [
+      -0.05,
+      1.89,
+      -3.0
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Yes. Tonight."
+     ],
+     "do": {
+      "wife": {
+       "clip": "Bench"
+      }
+     }
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      0.742,
+      1.236,
+      -4.446
+     ],
+     "to": [
+      0.799,
+      1.236,
+      -4.341
+     ],
+     "at": [
+      1.55,
+      1.156,
+      -2.95
+     ],
+     "fov": 34,
+     "speaker": "wife",
+     "says": [
+      "The wife",
+      "Good. That's good."
+     ],
+     "do": {
+      "wife": {
+       "clip": "Bench_Talk"
+      }
+     }
+    },
+    {
+     "secs": 5.2,
+     "from": [
+      -3.4,
+      1.7,
+      -6.0
+     ],
+     "to": [
+      -3.6,
+      1.75,
+      -6.4
+     ],
+     "at": [
+      0.1,
+      1.05,
+      -2.7
+     ],
+     "fov": 40,
+     "do": {
+      "wife": {
+       "clip": "Bench",
+       "eyes": null
+      },
+      "angada": {
+       "from": [
+        -1.5,
+        0.0,
+        -2.95
+       ],
+       "face": [
+        -1.2,
+        -9.0
+       ],
+       "clip": "Bench",
+       "blend": 0,
+       "eyes": null
+      }
+     }
+    },
+    {
+     "secs": 8.6,
+     "from": [
+      -0.95,
+      1.35,
+      -4.6
+     ],
+     "to": [
+      -1.0,
+      1.32,
+      -4.4
+     ],
+     "at": [
+      -1.45,
+      1.15,
+      -2.95
+     ],
+     "fov": 34,
+     "speaker": "",
+     "says": [
+      "Agni",
+      "There is a woman over there who held her hands over me, and asked me to be cool. It was not for herself."
+     ],
+     "do": {
+      "angada": {
+       "eyes": [
+        -1.2,
+        0.6,
+        -4
+       ]
+      }
+     },
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      -0.95,
+      1.35,
+      -4.4
+     ],
+     "to": [
+      -0.95,
+      1.35,
+      -4.4
+     ],
+     "at": [
+      -1.45,
+      1.15,
+      -2.95
+     ],
+     "fov": 32,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "What did you do?"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Bench_Talk"
+      }
+     }
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      -0.9,
+      1.45,
+      -3.9
+     ],
+     "to": [
+      -0.7,
+      1.4,
+      -3.6
+     ],
+     "at": [
+      -0.1,
+      1.1,
+      -2.1
+     ],
+     "fov": 30,
+     "speaker": "",
+     "says": [
+      "Agni",
+      "What she asked. I would do it again."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Bench"
+      }
+     },
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      -3.0,
+      1.8,
+      -7.4
+     ],
+     "to": [
+      -4.4,
+      2.5,
+      -10.0
+     ],
+     "at": [
+      0.0,
+      1.5,
+      -2.4
+     ],
+     "fov": 42
+    }
+   ],
+   "after": "found"
+  },
+  {
+   "type": "fight",
+   "id": "thieves",
+   "title": "The Net Thieves",
+   "goal": "Drive the net thieves away",
+   "area": [
+    -26,
+    150,
+    11
+   ],
+   "entry": [
+    -14,
+    146
+   ],
+   "side": {
+    "offer": [
+     -6,
+     138
+    ],
+    "asks": "Rakshasas are carrying off the fishermen's nets. Will you stop them?",
+    "reward": "Two pots of balm, and your wounds are washed",
+    "bag": {
+     "balm": 2
+    },
+    "heals": 1.0,
+    "when": [
+     "done:song"
+    ]
+   },
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      -26,
+      146
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -23,
+      153
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      -30,
+      152
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      -31,
+      157
+     ]
+    }
+   ]
+  }
+ ],
+ "mix": false,
+ "ending": {
+  "after": "lamp"
+ },
+ "plants": [
+  {
+   "mix": "open",
+   "all": true,
+   "thick": 80
+  }
+ ],
+ "trees": [
+  [
+   "k_palm",
+   -10,
+   22,
+   8.5
+  ],
+  [
+   "k_palm",
+   -14,
+   46,
+   9
+  ],
+  [
+   "k_palm",
+   -12,
+   76,
+   9.5
+  ],
+  [
+   "k_palm",
+   -8,
+   104,
+   9
+  ],
+  [
+   "k_palm",
+   -10,
+   120,
+   8.5
+  ],
+  [
+   "k_palm",
+   -6,
+   170,
+   9.5
+  ],
+  [
+   "k_palm",
+   -9,
+   196,
+   8.5
+  ],
+  [
+   "k_palm",
+   -4,
+   224,
+   9
+  ],
+  [
+   "k_palm",
+   -6,
+   246,
+   9.5
+  ]
+ ],
+ "format": 1,
+ "story": "rw_stolen_shadows"
+}

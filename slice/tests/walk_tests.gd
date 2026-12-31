@@ -36,6 +36,16 @@ func run(from: Node, level: SliceLevel) -> void:
 			_every = int(a.substr(6))
 	if not _film.is_empty():
 		_reel()
+	for a in OS.get_cmdline_user_args(): # from=reef: everything before that step counts as done (EXTRA="--blocky old-world from=reef" tools/check.sh walk:<level>)
+		if a.begins_with("from="):
+			while _next() and _next().id != a.substr(5):
+				var q := _next()
+				q.entered = true
+				q._finish()
+				await t._frames(10)
+			var to: SliceTask = _next()
+			if to:
+				await _put(to._at(to.d.entry if to.d.entry != null else to.d.area))
 	var turns := 0
 	while turns < 60 and lv.stage in ["roam", "boss"]:
 		turns += 1
