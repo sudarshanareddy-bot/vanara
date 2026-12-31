@@ -161,6 +161,7 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 func _build_room(what: String) -> void:
 	set_meta("hangs", true)
 	_mid.y += 160.0
+	_far = lv.cam.far # before any room returns early: a cellar left it at 0, and nothing of the land was drawn afterwards
 	lv.weather._air.shut = true # the land's rain fell through the room as large white dots (Sita's garden, First Feel 5)
 	lv.weather._air.show_rain(lv.weather.now)
 	room = make_room(self, lv, what)
@@ -467,6 +468,38 @@ func _carried(f: Node3D, n: Dictionary, dt: float) -> void:
 	n.came[1] += dt
 	var k_ := smoothstep(0.0, float(n.get("within", 0.35)), n.came[1])
 	f.global_transform = to if k_ >= 1.0 else Transform3D(to.basis, (n.came[0] as Transform3D).origin.lerp(to.origin, k_))
+
+## Whoever stands, talks or walks with a thing in his hands and has no pose of his own for
+## it carries it before himself, the elbows low: a clip with empty hands would let it swing.
+func _bears(id: String, f: SliceActor, clip: String, l: SliceLimbs) -> void:
+	if not (clip.begins_with("Idle") or clip.begins_with("Walk") or clip.begins_with("Talk") or clip in ["Hear", "Jog", "Hold"]):
+		return
+	for thing in _now:
+		var h: Variant = _now[thing].get("in_hands")
+		if h == null or h[0] != id or not figs.get(thing) is Node3D or not figs[thing].visible or (h.size() > 3 and h[3] < -0.1): # that one hangs from his hand
+			continue
+		var both: bool = h[1] == "both"
+		if clip == "Hold" and both:
+			return
+		var up := f.global_basis.y.length()
+		var own := Basis(Vector3.UP, f.global_rotation.y)
+		var chest := (_bone(id, "DEF-upper_arm.L") + _bone(id, "DEF-upper_arm.R")) * 0.5
+		var wide := clampf(_width(figs[thing]) / up * 0.45, 0.06, 0.2)
+		for side in (["L", "R"] if both else [h[1]]):
+			var out := Vector3(1.0 if side == "L" else -1.0, 0, 0)
+			var to := out * wide + Vector3(0, -0.31, 0.25) if both else out * 0.19 + Vector3(0, -0.31, 0.23)
+			l.aim("hand." + side, chest + own * to * up, 1.0, own * (out * 0.45 + Vector3(0, -0.8, -0.5)), own * (out * (0.75 if both else 0.35) + Vector3.DOWN), own * (Vector3(0, 0.12, 1.0) - out * (0.25 if both else 0.0)), 0.35)
+
+
+## How wide a thing is from his left to his right (metres).
+func _width(thing: Node3D) -> float:
+	if not thing.has_meta("wide"):
+		var w := 0.0
+		for m in thing.find_children("*", "MeshInstance3D", true, false):
+			w = maxf(w, minf(m.get_aabb().size.x, m.get_aabb().size.z) * m.global_basis.get_scale().x)
+		thing.set_meta("wide", w)
+	return thing.get_meta("wide")
+
 
 ## Does he kneel with both hands before himself? Then he holds them joined.
 func _folds(id: String, n: Dictionary) -> bool:
@@ -1127,7 +1160,10 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 				n.clip = after
 				n.blend = 0.35
 			clip = heed.clip(id, f, n, clip)
+			var was_: String = f._clip
 			f.play_clip(clip, float(n.get("blend", 0.0 if _first and _cut else 0.3)), rate) # nobody changes his posture right after a cut
+			if _first and _cut and f._clip != was_ and f.anim.has_animation(f._clip) and f.anim.get_animation(f._clip).loop_mode != Animation.LOOP_NONE: # a row of guards does not breathe and look round as one man
+				f.anim.seek(fposmod(absi(hash(id)) * 0.0137, f.anim.get_animation(f._clip).length), true)
 		var feet: SliceSteps = SliceSteps.on_feet(f.skel) if f is SliceVanara or f == lv.hero else null
 		if feet: # who stands or kneels lifts his feet to turn
 			var c_: String = n.clip
@@ -1172,6 +1208,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 				to = was.lerp(to, 1.0 - exp(-dt * 3.0 / float(n.reach)))
 				_reach[key] = to
 			l.aim("hand." + side, to, 1.0)
+		if n.get("hands", {}).is_empty():
+			_bears(id, f, String(n.clip), l)
 		if SliceFace.of(f.skel):
 			SliceFace.of(f.skel).mood = float(n.get("mood", 0.0))
 			SliceFace.of(f.skel).shut = n.get("shut", String(n.clip).ends_with("_Sleep"))
