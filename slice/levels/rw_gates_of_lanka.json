@@ -1,0 +1,1246 @@
+{
+	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "rw_gates_of_lanka",
+	"name": "The Gates of Lanka",
+	"kicker": "CHAPTER NINE",
+	"intro": "Four gates, and an army in front of each. The south gate is Angada's.",
+	"number": 67,
+	"chapter": 9,
+	"source": "Valmiki's Ramayana, Yuddha Kanda 37 and 42 to 49. Laghu's cloths, the healer and Angada's watch are ours",
+	"goal": "Break open the south gate",
+	"seed": 167,
+	"realm": "lanka",
+	"start": [0, -70],
+	"trail": [
+		[0, -66, 0, -66, 5.8],
+		[0, -66, 0, -40, 5.0],
+		[0, -40, 0, -40, 4.3],
+		[0, -40, 0, -12, 5.0],
+		[0, -12, 0, -12, 8.6],
+		[0, -12, 0, 14, 5.0],
+		[0, 14, 0, 14, 5.8],
+		[0, 14, 0, 28, 5.0],
+		[0, 28, 0, 28, 4.3]
+	],
+	"sky": {
+		"time": "morning",
+		"weather": "clear",
+		"changes": [
+			{"after": "east", "time": "day"},
+			{"after": "middle", "time": "evening"},
+			{"after": "gate", "time": "dusk"},
+			{"after": "chariot", "time": "night"},
+			{"at": "flying", "time": "first_light"},
+			{"at": "watch3", "time": "night"},
+			{"after": "watch", "time": "sunrise"}
+		]
+	},
+	"tasks": [
+		{
+			"type": "scene",
+			"id": "before",
+			"title": "Before It Begins",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Go to Rama",
+			"area": [0, -66, 7],
+			"entry": [0, -69],
+			"main": true,
+			"at": [0, -66],
+			"clear": [],
+			"turn": 0,
+			"cast": {
+				"rama": {"look": "prince", "at": [0.0, 2.6], "face": [0.0, 60.0]},
+				"lakshmana": {"look": "prince", "at": [1.7, 3.4], "face": [0.0, 60.0]},
+				"sugriva": {"look": "king", "at": [-2.2, 2.4], "face": [0.0, 60.0]},
+				"nila": {"look": "runner", "at": [-1.7, -0.5], "face": [0.0, 2.6]},
+				"angada": {"look": "runner", "at": [0.0, -1.0], "face": [0.0, 2.6]},
+				"hanuman": {"look": "hanuman", "at": [1.7, -0.5], "face": [0.0, 2.6]},
+				"laghu": {"look": "chapala", "at": [-0.9, -2.5], "face": [0.0, 2.6]},
+				"red": {"look": "thing:cloth_red", "hidden": true},
+				"white": {"look": "thing:cloth_white", "hidden": true}
+			},
+			"shots": [
+				{"secs": 5.0, "from": [-2.9, 3.0, -7.0], "to": [-2.4, 2.8, -6.0], "at": [0.4, 2.2, 30.0], "fov": 52},
+				{
+					"secs": 4.6,
+					"from": [-1.127, 2.0, 0.481],
+					"to": [-1.048, 2.0, 0.629],
+					"at": [0.0, 1.92, 2.6],
+					"fov": 34,
+					"speaker": "rama",
+					"says": ["Rama", "Nila, the east gate. Angada, the south. Hanuman, the west."],
+					"do": {"rama": {"face": [0.0, -1.0], "clip": "Point"}}
+				},
+				{
+					"secs": 3.8,
+					"from": [2.6, 1.8, 5.0],
+					"to": [2.6, 1.8, 5.0],
+					"at": [-0.1, 1.5, -0.5],
+					"fov": 44,
+					"speaker": "rama",
+					"says": ["Rama", "My brother and I will take the north."],
+					"do": {"rama": {"face": "angada", "clip": "Talk_1"}},
+					"heads": ["angada"]
+				},
+				{
+					"secs": 3.0,
+					"from": [-1.4, 1.75, 4.6],
+					"to": [-1.3, 1.75, 4.3],
+					"at": [0.6, 1.6, -0.7],
+					"fov": 42,
+					"do": {"rama": {"clip": "Idle", "eyes": "angada"}}
+				},
+				{
+					"secs": 7.4,
+					"from": [0.65, 2.0, 0.815],
+					"to": [0.604, 2.0, 0.94],
+					"at": [0.0, 1.92, 2.6],
+					"fov": 34,
+					"speaker": "rama",
+					"says": [
+						"Rama",
+						"Whoever runs away, let him run. Whoever lays down his weapon is not our enemy. And nobody touches a house where people live."
+					],
+					"do": {"rama": {"clip": "Talk_2"}}
+				},
+				{
+					"secs": 3.4,
+					"from": [0.9, 1.7, 4.2],
+					"to": [0.9, 1.7, 4.2],
+					"at": [0.3, 1.6, -0.8],
+					"fov": 46,
+					"do": {"rama": {"clip": "Idle"}, "angada": {"clip": "Namaste"}, "hanuman": {"clip": "Namaste"}, "nila": {"clip": "Namaste"}}
+				},
+				{
+					"secs": 4.0,
+					"from": [-3.0, 1.5, -0.4],
+					"to": [-3.0, 1.5, -0.4],
+					"at": [-0.4, 1.35, -1.8],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "You're staying up here."],
+					"do": {
+						"rama": {"show": false},
+						"lakshmana": {"show": false},
+						"sugriva": {"show": false},
+						"nila": {"show": false},
+						"hanuman": {"show": false},
+						"angada": {"from": [0.0, 0.0, -0.9], "face": "laghu", "clip": "Idle", "eyes": "laghu"},
+						"laghu": {"face": "angada", "eyes": "angada"}
+					}
+				},
+				{
+					"secs": 5.4,
+					"from": [0.75, 1.25, -1.25],
+					"to": [0.75, 1.25, -1.25],
+					"at": [-0.9, 0.95, -2.5],
+					"fov": 34,
+					"speaker": "laghu",
+					"says": ["Laghu", "I know. I can't run. But I can see all four gates from here, and none of you can."],
+					"do": {"laghu": {"clip": "Idle_Talking"}}
+				},
+				{
+					"secs": 3.4,
+					"from": [0.35, 1.2, -1.35],
+					"to": [0.35, 1.2, -1.35],
+					"at": [-0.9, 0.95, -2.5],
+					"fov": 34,
+					"speaker": "laghu",
+					"says": ["Laghu", "Red means that they're coming out."],
+					"do": {"laghu": {"clip": "Hold"}, "red": {"show": true, "in_hands": ["laghu", "R"]}}
+				},
+				{
+					"secs": 5.2,
+					"from": [0.35, 1.2, -1.35],
+					"to": [0.35, 1.2, -1.35],
+					"at": [-0.9, 0.95, -2.5],
+					"fov": 34,
+					"speaker": "laghu",
+					"says": ["Laghu", "White means that a gate's weak. Look up here now and then."],
+					"do": {"red": {"show": false}, "white": {"show": true, "in_hands": ["laghu", "R"]}}
+				},
+				{
+					"secs": 3.2,
+					"from": [-2.015, 1.7, -3.135],
+					"to": [-1.977, 1.7, -3.068],
+					"at": [0.237, 1.87, -1.139],
+					"fov": 34,
+					"do": {"angada": {"clip": "Bow_Head"}}
+				}
+			]
+		},
+		{
+			"type": "fight",
+			"id": "pickets",
+			"title": "The Pickets",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Lanka's pickets hold the edge of the field. Break through",
+			"area": [0, -22, 12],
+			"entry": [0, -32],
+			"after": "before",
+			"main": true,
+			"done": {"title": "The field lies open", "lore": ""},
+			"late": true,
+			"guards": [
+				{"kind": "shield", "at": [-2, -20]},
+				{"kind": "warrior", "at": [2, -21]},
+				{"kind": "scout", "at": [5, -18]},
+				{"kind": "archer", "at": [-4, -14]}
+			],
+			"clear": [[0, -40, 8.0]]
+		},
+		{
+			"type": "solve",
+			"id": "east",
+			"title": "The Eastern Bastion",
+			"kicker": "CHAPTER FIVE",
+			"goal": "The sun is in their eyes until a cloud comes. Run when they are blind",
+			"area": [43, 6, 24],
+			"entry": [38.7, -5],
+			"after": "pickets",
+			"main": true,
+			"done": {"title": "Sun and Cloud", "lore": ""},
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "middle",
+			"title": "The Middle Bastion",
+			"kicker": "CHAPTER FIVE",
+			"goal": "The golden gate throws the light down on the field. Turn it back at them",
+			"area": [13, 6, 24],
+			"entry": [11.700000000000001, -5],
+			"after": "east",
+			"main": true,
+			"done": {"title": "The Glare of the Gate", "lore": ""},
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "west",
+			"title": "The Western Bastion",
+			"kicker": "CHAPTER FIVE",
+			"goal": "The sun stands low behind you. Hand its light on from shield to shield",
+			"area": [-38, 6, 24],
+			"entry": [-34.2, -5],
+			"after": "middle",
+			"main": true,
+			"done": {"title": "The Low Sun", "lore": ""},
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "healer",
+			"title": "Somebody Is Scolding",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Somebody is scolding under the ruined house",
+			"area": [57, 20, 3.5],
+			"entry": [57, 17],
+			"after": "east",
+			"at": [57, 20],
+			"clear": [],
+			"turn": 0,
+			"set": "cellar",
+			"cast": {
+				"healer": {"look": "r_mother", "at": [0.95, 1.7], "face": [0.0, 1.0], "clip": "Kneel"},
+				"hurt": {"look": "rakshasa", "at": [0.0, 1.0], "face": [0.0, 9.0], "fallen": 1, "bed": 0.16},
+				"asleep": {"look": "runner", "at": [1.9, 1.0], "face": [1.9, 9.0], "fallen": 1, "bed": 0.16, "tint": "b08a62"},
+				"girl": {"look": "child_human", "at": [-1.7, 0.4], "face": [0.0, -5.4]},
+				"boy": {"look": "child_human", "at": [-2.2, 1.6], "face": [0.0, 1.0]},
+				"small": {"look": "child_human", "at": [-2.5, 0.9], "face": [0.0, 1.0], "size": 0.85},
+				"angada": {"look": "runner", "at": [0.0, -5.4], "face": [0.0, 9.0]},
+				"horse": {"look": "thing:toy_horse", "at": [0.0, 0.0], "face": [0.0, 50.0]}
+			},
+			"shots": [
+				{
+					"secs": 4.0,
+					"from": [-2.4, 1.7, 0.2],
+					"to": [-2.4, 1.7, 0.2],
+					"at": [0.2, 1.2, -3.6],
+					"fov": 52,
+					"speaker": "healer",
+					"says": ["Healer", "Shut the door! There's dust getting in!"],
+					"do": {
+						"angada": {
+							"from": [0.0, 0.0, -4.9],
+							"go": [0.0, 0.0, -2.9],
+							"over": 2.09,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [0.0, 7.1]
+						},
+						"horse": {"in_hands": ["girl", "both"]}
+					},
+					"cues": [[2.2, "doors", 0.0, 1.0]],
+					"heads": ["angada"]
+				},
+				{
+					"secs": 3.4,
+					"from": [-0.313, 1.188, 0.281],
+					"to": [-0.225, 1.188, 0.38],
+					"at": [0.95, 1.108, 1.7],
+					"fov": 34,
+					"speaker": "healer",
+					"says": ["Healer", "Have you come to kill him?"],
+					"do": {"healer": {"face": "angada", "eyes": "angada"}}
+				},
+				{
+					"secs": 2.4,
+					"from": [-0.21, 1.97, -1.012],
+					"to": [-0.195, 1.97, -1.144],
+					"at": [0.0, 1.89, -2.9],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "No."],
+					"do": {"angada": {"face": "healer", "eyes": "healer"}}
+				},
+				{
+					"secs": 3.6,
+					"from": [-0.938, 1.188, 1.489],
+					"to": [-0.806, 1.188, 1.504],
+					"at": [0.95, 1.108, 1.7],
+					"fov": 34,
+					"speaker": "healer",
+					"says": ["Healer", "Then hold this. Press hard."],
+					"do": {"healer": {"face": "hurt"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [-2.6, 1.6, 3.6],
+					"to": [-2.2, 1.4, 3.4],
+					"at": [0.1, 0.7, 1.7],
+					"fov": 48,
+					"do": {
+						"angada": {
+							"from": [-0.95, 0.0, 0.5],
+							"go": [-0.95, 0.0, 1.7],
+							"over": 1.39,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Kneel",
+							"face": [-0.95, 7.7]
+						}
+					},
+					"cues": [[2.6, "angada", {"face": "hurt", "hands": {"L": ["angada", 0.1, 0.42, 0.62], "R": ["angada", -0.08, 0.44, 0.62]}}]]
+				},
+				{
+					"secs": 3.8,
+					"from": [-0.3, 1.2, 2.9],
+					"to": [-0.3, 1.2, 2.9],
+					"at": [-1.75, 0.95, 0.5],
+					"fov": 34,
+					"speaker": "girl",
+					"says": ["Girl", "You broke the king's roof."],
+					"do": {"girl": {"face": "angada", "eyes": "angada"}},
+					"heads": ["girl"]
+				},
+				{
+					"secs": 2.4,
+					"from": [0.739, 1.444, 1.511],
+					"to": [0.621, 1.444, 1.524],
+					"at": [-0.95, 1.363, 1.7],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "Yes."],
+					"do": {"angada": {"eyes": "girl"}}
+				},
+				{
+					"secs": 3.2,
+					"from": [-0.3, 1.2, 2.9],
+					"to": [-0.3, 1.2, 2.9],
+					"at": [-1.75, 0.95, 0.5],
+					"fov": 34,
+					"speaker": "girl",
+					"says": ["Girl", "It was a beautiful roof."],
+					"heads": ["girl"]
+				},
+				{
+					"secs": 3.2,
+					"from": [0.739, 1.444, 1.511],
+					"to": [0.621, 1.444, 1.524],
+					"at": [-0.95, 1.363, 1.7],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I know. I'm sorry."]
+				},
+				{
+					"secs": 6.0,
+					"from": [1.7, 1.3, -0.6],
+					"to": [1.5, 1.2, -0.4],
+					"at": [-0.5, 0.6, 1.3],
+					"fov": 44,
+					"do": {
+						"girl": {
+							"from": [-1.6, 0.0, 0.4],
+							"go": [-0.55, 0.0, 0.45],
+							"over": 1.26,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [0.0, 0.9]
+						}
+					},
+					"cues": [[3.4, "girl", {"clip": "Bow_Head_Stay"}], [4.2, "horse", {"in_hands": null, "from": [-0.36, 0.0, 0.95]}]]
+				},
+				{
+					"secs": 5.4,
+					"from": [-0.695, 1.188, 2.65],
+					"to": [-0.58, 1.188, 2.583],
+					"at": [0.95, 1.108, 1.7],
+					"fov": 34,
+					"speaker": "healer",
+					"says": ["Healer", "You can let go now. He'll live. Go on, back to your war."],
+					"do": {"healer": {"face": "angada", "eyes": "angada"}, "angada": {"hands": {}}}
+				}
+			]
+		},
+		{
+			"type": "defend",
+			"id": "hold",
+			"title": "Hold the Standard",
+			"kicker": "CHAPTER FIVE",
+			"goal": "The gate is down and Lanka comes out. Hold Rama's standard until the host is over the field",
+			"area": [-4, 16, 14],
+			"entry": [-4, 4],
+			"after": "west",
+			"main": true,
+			"done": {"title": "The host stands on the field", "lore": ""},
+			"at": [-4, 14],
+			"what": "banner",
+			"name": "Rama's standard",
+			"hp": 300.0,
+			"every": 40.0,
+			"begin": "Plant Rama's standard",
+			"lost": "The standard is down. Raise it again when you are ready",
+			"waves": [
+				[["shield", -6, 28], ["warrior", -1, 28], ["scout", -3, 30]],
+				[["archer", -9, 29], ["archer", 2, 29], ["stalker", -4, 27], ["warrior", -2, 30]],
+				[["brute", -4, 28], ["captain", -7, 30], ["shield", -1, 30]]
+			],
+			"clear": [[0, 14, 9]]
+		},
+		{
+			"type": "line",
+			"id": "gate",
+			"title": "The Gate Opens",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Drive them back to their gate",
+			"area": [0, 10, 16],
+			"entry": [0, -8],
+			"after": "hold",
+			"main": true,
+			"done": {"title": "They run for the gate", "lore": "Rama said: whoever runs away, let him run. Nobody follows them."},
+			"from": [0, -4],
+			"to": [0, 30],
+			"wide": 14,
+			"kinds": ["warrior", "shield", "scout", "archer", "warrior", "captain", "brute", "sorcerer"],
+			"most": 4,
+			"need": 14,
+			"clear": [
+				[0, 14, 9],
+				[0.0, -4.0, 4.5],
+				[0.0, 0.9, 4.5],
+				[0.0, 5.7, 4.5],
+				[0.0, 10.6, 4.5],
+				[0.0, 15.4, 4.5],
+				[0.0, 20.3, 4.5],
+				[0.0, 25.1, 4.5],
+				[0.0, 30.0, 4.5]
+			]
+		},
+		{
+			"type": "scene",
+			"id": "chariot",
+			"title": "The Chariot",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Indrajit stands on the ground",
+			"area": [0, -12, 16],
+			"entry": [0, -15],
+			"after": "boss",
+			"main": true,
+			"at": [0, -12],
+			"clear": [],
+			"turn": 0,
+			"cast": {
+				"angada": {"look": "runner", "at": [0.0, -1.4], "face": [0.0, 2.4]},
+				"indrajit": {"look": "indrajit", "at": [0.0, 2.4], "face": [0.0, -1.4]},
+				"wreck": {"look": "prop:wreck", "at": [1.9, 4.8], "face": [1.9, 54.8]},
+				"nila": {"look": "runner", "at": [-3.2, -3.4], "face": [0.0, 2.4]},
+				"mainda": {"look": "runner", "at": [-4.4, -2.6], "face": [0.0, 2.4]},
+				"dvivida": {"look": "runner", "at": [3.6, -3.6], "face": [0.0, 2.4]},
+				"laghu": {"look": "chapala", "at": [0.5, -26.0], "face": [0.0, 0.0]},
+				"red": {"look": "thing:cloth_red", "hidden": true}
+			},
+			"shots": [
+				{
+					"secs": 3.8,
+					"from": [-0.976, 1.62, 0.207],
+					"to": [-0.908, 1.62, 0.361],
+					"at": [0.0, 1.54, 2.4],
+					"fov": 34,
+					"speaker": "indrajit",
+					"says": ["Indrajit", "You should have taken my father's garland."],
+					"do": {"indrajit": {"eyes": "angada"}}
+				},
+				{
+					"secs": 4.6,
+					"from": [-1.542, 1.87, -1.953],
+					"to": [-1.659, 1.87, -2.055],
+					"at": [-3.2, 1.79, -3.4],
+					"fov": 34,
+					"speaker": "nila",
+					"says": ["Nila", "He broke it! Did you see that? He broke Indrajit's chariot!"],
+					"do": {"nila": {"clip": "Cheer"}, "mainda": {"clip": "Cheer"}, "dvivida": {"clip": "Cheer"}}
+				},
+				{
+					"secs": 4.4,
+					"from": [-2.6, 1.8, -0.4],
+					"to": [-2.4, 1.8, 0.0],
+					"at": [0.6, 1.5, 3.2],
+					"fov": 40,
+					"do": {"indrajit": {"face": [1.9, 4.8], "eyes": null}},
+					"cues": [[2.6, "indrajit", {"face": "angada"}]]
+				},
+				{
+					"secs": 4.0,
+					"from": [0.5, 2.01, -2.5],
+					"to": [0.5, 2.01, -2.423],
+					"at": [-0.553, 1.52, 2.312],
+					"fov": 34,
+					"do": {"indrajit": {"clip": "Idle"}},
+					"cues": [[2.2, "indrajit", {"show": false}]],
+					"fx": [[2.15, "smoke", [0, 1.1, 2.4], 1.6]]
+				},
+				{
+					"secs": 3.6,
+					"from": [1.6, 1.8, 2.2],
+					"to": [1.6, 1.8, 2.2],
+					"at": [-0.8, 1.5, -2.2],
+					"fov": 44,
+					"do": {
+						"nila": {"clip": "Idle"},
+						"mainda": {"clip": "Idle"},
+						"dvivida": {"clip": "Idle"},
+						"angada": {"face": [0.0, 40.0], "eyes": null}
+					},
+					"cues": [[1.4, "angada", {"face": [20.0, 4.0]}], [2.4, "nila", {"face": [-20.0, -8.0]}]]
+				},
+				{
+					"secs": 5.6,
+					"from": [1.356, 1.23, -23.758],
+					"to": [1.296, 1.23, -23.915],
+					"at": [0.5, 1.15, -26.0],
+					"fov": 34,
+					"do": {"laghu": {"clip": "Hold"}, "red": {"show": true, "in_hands": ["laghu", "R"]}},
+					"cues": [[2.6, "laghu", {"clip": "Bow_Head_Stay"}], [3.0, "red", {"in_hands": null}]]
+				}
+			]
+		},
+		{
+			"type": "scene",
+			"id": "nowhere",
+			"title": "Out of Nowhere",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Run to Rama",
+			"area": [0, -12, 9],
+			"entry": [0, -15],
+			"after": "chariot",
+			"main": true,
+			"at": [0, -12],
+			"clear": [],
+			"turn": 0,
+			"clears": 0,
+			"cast": {
+				"hanuman": {"look": "hanuman", "at": [-2.3, 0.3], "face": [-0.9, 0.0]},
+				"sugriva": {"look": "king", "at": [0.0, -3.2], "face": [0.0, 0.0]},
+				"vibhishana": {"look": "prince", "at": [2.4, 0.4], "face": [0.9, 0.0], "tint": "6a86a0"},
+				"angada": {"look": "runner", "at": [-1.0, -5.0], "face": [0.0, 0.0]},
+				"nila": {"look": "runner", "at": [3.2, -3.4], "face": [0.0, 0.0]},
+				"chapala": {"look": "chapala", "at": [-3.6, -3.0], "face": [0.0, 0.0]},
+				"mainda": {"look": "runner", "at": [3.6, 3.0], "face": [0.0, 0.0]},
+				"dvivida": {"look": "runner", "at": [-3.6, 3.2], "face": [0.0, 0.0]}
+			},
+			"shots": [
+				{
+					"secs": 5.6,
+					"from": [-2.8, 3.4, -4.2],
+					"to": [-2.2, 2.9, -3.4],
+					"at": [0.0, 0.3, 0.2],
+					"fov": 46,
+					"fx": [[0.3, "sound:swing1", [6, 2, 6], 1.0], [1.1, "sound:swing1", [-7, 2, 3], 1.0]]
+				},
+				{
+					"secs": 5.0,
+					"from": [0.6, 1.3, 1.9],
+					"to": [0.6, 1.3, 1.9],
+					"at": [-1.6, 0.8, 0.2],
+					"fov": 34,
+					"do": {"hanuman": {"clip": "Kneel", "hands": {"L": ["hanuman", 0.12, 0.5, 0.66], "R": ["hanuman", -0.12, 0.5, 0.66]}}},
+					"cues": [[2.8, "hanuman", {"hands": {}}]],
+					"heads": ["hanuman"]
+				},
+				{
+					"secs": 3.0,
+					"from": [0.684, 1.92, -1.321],
+					"to": [0.636, 1.92, -1.452],
+					"at": [0.0, 1.84, -3.2],
+					"fov": 34,
+					"speaker": "sugriva",
+					"says": ["Sugriva", "Are they..."],
+					"do": {"sugriva": {"eyes": null}}
+				},
+				{
+					"secs": 5.0,
+					"from": [2.063, 1.62, -1.571],
+					"to": [2.087, 1.62, -1.433],
+					"at": [2.4, 1.54, 0.4],
+					"fov": 34,
+					"speaker": "vibhishana",
+					"says": ["Vibhishana", "No. Look at their faces. I know what the dead look like."],
+					"do": {"vibhishana": {"face": "sugriva"}}
+				},
+				{
+					"secs": 5.4,
+					"from": [0.553, 1.97, -1.245],
+					"to": [0.473, 1.97, -1.368],
+					"at": [-0.6, 1.89, -3.0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "Everybody round them. With your backs to them. Nobody comes through here."],
+					"do": {
+						"angada": {
+							"go": [-0.6, 0.0, -3.0],
+							"over": 2.12,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle_Talking",
+							"face": [0.0, 0.0]
+						}
+					}
+				},
+				{
+					"secs": 6.4,
+					"from": [-6.5, 5.6, -7.5],
+					"to": [-7.0, 6.6, -8.2],
+					"at": [0.0, 0.4, 0.0],
+					"fov": 50,
+					"do": {
+						"hanuman": {"from": [-3.6, 0.0, 0.4], "face": [-18.0, 2.0], "clip": "Idle", "eyes": null},
+						"sugriva": {"from": [0.4, 0.0, -3.9], "face": [2.0, -19.5], "clip": "Idle", "eyes": null},
+						"vibhishana": {"from": [3.7, 0.0, 0.4], "face": [18.5, 2.0], "clip": "Idle", "eyes": null},
+						"angada": {"from": [-1.6, 0.0, -3.7], "face": [-8.0, -18.5], "clip": "Idle", "eyes": null},
+						"nila": {"from": [2.8, 0.0, -2.9], "face": [14.0, -14.5], "clip": "Idle", "eyes": null},
+						"chapala": {"from": [-3.2, 0.0, -2.4], "face": [-16.0, -12.0], "clip": "Idle", "eyes": null},
+						"mainda": {"from": [2.8, 0.0, 3.0], "face": [14.0, 15.0], "clip": "Idle", "eyes": null},
+						"dvivida": {"from": [-2.8, 0.0, 3.2], "face": [-14.0, 16.0], "clip": "Idle", "eyes": null}
+					}
+				}
+			]
+		},
+		{
+			"type": "solve",
+			"id": "watch1",
+			"title": "The First Hours",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Keep the fires burning, and let no serpent through",
+			"area": [0, -12, 18],
+			"entry": [0, -23],
+			"after": "nowhere",
+			"main": true,
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "watch2",
+			"title": "The Darkest Hour",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Feed the fires. They are coming from more than one side",
+			"area": [0, -12, 18],
+			"entry": [0, -23],
+			"after": "watch1",
+			"main": true,
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "flying",
+			"title": "The Flying Chariot",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Look up",
+			"area": [0, -42, 46],
+			"entry": [0, -45],
+			"after": "watch2",
+			"main": true,
+			"at": [0, -42],
+			"clear": [],
+			"turn": 0,
+			"clears": 0,
+			"cast": {
+				"deck": {"look": "thing:sky_deck", "at": [0.0, 0.0], "face": [0.0, 50.0]},
+				"sita": {"look": "lady", "at": [0.0, 1.95], "face": [0.0, 30.0]},
+				"trijata": {"look": "lady", "at": [-2.0, -0.6], "face": [0.0, 1.95]},
+				"guard1": {"look": "rakshasa", "at": [2.3, -1.2], "face": [0.0, 1.95]},
+				"guard2": {"look": "rakshasa", "at": [2.3, -2.0], "face": [0.0, 1.95]},
+				"angada": {"look": "runner", "at": [-0.4, 28.0], "face": [0.0, 60.0], "clip": "Sit"},
+				"mace": {"look": "thing:his_mace", "at": [-1.15, 28.2], "face": [-1.15, 78.2]}
+			},
+			"shots": [
+				{
+					"secs": 6.0,
+					"from": [0.9, 27.9, -1.4],
+					"to": [0.8, 27.9, -0.9],
+					"at": [-0.1, 27.2, 3.0],
+					"fov": 46,
+					"do": {
+						"deck": {"from": [0, 26.0, 0]},
+						"sita": {"from": [0, 26.0, 1.95]},
+						"trijata": {"from": [-2.0, 26.0, -0.6]},
+						"guard1": {"from": [2.3, 26.0, -1.2]},
+						"guard2": {"from": [1.2, 26.0, -2.0]}
+					}
+				},
+				{
+					"secs": 4.4,
+					"from": [-1.5, 27.7, 1.2],
+					"to": [-1.5, 27.7, 1.2],
+					"at": [2.1, 27.5, -1.2],
+					"fov": 40,
+					"speaker": "guard1",
+					"says": ["Guard1", "The king wants you to see it with your own eyes."]
+				},
+				{"secs": 6.0, "from": [0.9, 28.5, 2.3], "to": [0.8, 28.6, 2.5], "at": [0.0, 0.4, 30.0], "fov": 36},
+				{
+					"secs": 6.6,
+					"from": [1.3, 27.6, 3.9],
+					"to": [1.2, 27.6, 3.7],
+					"at": [0.0, 27.55, 1.95],
+					"fov": 34,
+					"speaker": "sita",
+					"says": ["Sita", "Wise men once read my hands. They said that I would never be a widow. They were all wrong."],
+					"do": {"sita": {"eyes": null, "clip": "Idle"}}
+				},
+				{
+					"secs": 3.6,
+					"from": [1.8, 27.6, 3.7],
+					"to": [1.8, 27.6, 3.7],
+					"at": [-0.5, 27.5, 1.7],
+					"fov": 40,
+					"speaker": "trijata",
+					"says": ["Trijata", "Come here. Look properly."],
+					"do": {
+						"trijata": {
+							"face": [0.0, 30.0],
+							"from": [-1.7, 26.0, 0.6],
+							"go": [-0.75, 26.0, 1.9],
+							"over": 1.6,
+							"steps": true,
+							"clip": "Walk",
+							"then": "Idle"
+						}
+					}
+				},
+				{
+					"secs": 5.4,
+					"from": [-2.0, 27.55, 3.6],
+					"to": [-2.0, 27.55, 3.6],
+					"at": [-0.75, 27.5, 1.9],
+					"fov": 36,
+					"speaker": "trijata",
+					"says": ["Trijata", "I've seen many dead men, child. Their faces go out like lamps. His hasn't."],
+					"do": {"trijata": {"clip": "Point"}}
+				},
+				{
+					"secs": 3.4,
+					"from": [0.3, 28.5, 2.45],
+					"to": [0.3, 28.5, 2.45],
+					"at": [0.0, 0.4, 30.0],
+					"fov": 17,
+					"do": {"trijata": {"clip": "Idle"}, "sita": {"clip": "Bow_Head_Stay"}}
+				},
+				{
+					"secs": 8.4,
+					"from": [-2.0, 27.55, 3.6],
+					"to": [-2.0, 27.55, 3.6],
+					"at": [-0.7, 27.5, 1.9],
+					"fov": 36,
+					"speaker": "trijata",
+					"says": [
+						"Trijata",
+						"And this chariot doesn't carry a widow. It wouldn't have left the ground with you. I've never told you a lie, and I'm too old to begin."
+					],
+					"do": {"trijata": {"face": "sita", "clip": "Idle_Talking", "eyes": "sita"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [1.9, 1.9, 25.4],
+					"to": [1.6, 1.8, 25.8],
+					"at": [-0.3, 0.6, 29.0],
+					"fov": 44,
+					"do": {
+						"trijata": {"show": false},
+						"sita": {"show": false},
+						"deck": {"show": false},
+						"guard1": {"show": false},
+						"guard2": {"show": false}
+					}
+				},
+				{
+					"secs": 2.8,
+					"from": [1.3, 27.6, 3.9],
+					"to": [1.3, 27.6, 3.9],
+					"at": [0.0, 27.5, 1.95],
+					"fov": 34,
+					"speaker": "sita",
+					"says": ["Sita", "Who is that?"],
+					"do": {
+						"deck": {"show": true},
+						"guard1": {"show": true},
+						"guard2": {"show": true},
+						"trijata": {"show": true},
+						"sita": {"show": true, "clip": "Idle"}
+					}
+				},
+				{
+					"secs": 3.0,
+					"from": [-2.0, 27.55, 3.6],
+					"to": [-2.0, 27.55, 3.6],
+					"at": [-0.7, 27.5, 1.9],
+					"fov": 34,
+					"speaker": "trijata",
+					"says": ["Trijata", "The one who broke the roof."]
+				},
+				{
+					"secs": 3.0,
+					"from": [1.3, 27.6, 3.9],
+					"to": [1.3, 27.6, 3.9],
+					"at": [0.0, 27.5, 1.95],
+					"fov": 34,
+					"speaker": "sita",
+					"says": ["Sita", "He bowed to me."]
+				},
+				{
+					"secs": 5.4,
+					"from": [1.1, 27.6, 3.8],
+					"to": [0.9, 27.6, 3.6],
+					"at": [0.0, 27.55, 1.95],
+					"fov": 34,
+					"speaker": "sita",
+					"says": ["Sita", "Then my husband is not alone. Take me back."],
+					"do": {"sita": {"clip": "Idle"}}
+				}
+			]
+		},
+		{
+			"type": "solve",
+			"id": "watch3",
+			"title": "Out of the Dark",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Laughter, and arrows from nowhere. Hold until morning",
+			"area": [0, -12, 18],
+			"entry": [0, -23],
+			"after": "flying",
+			"main": true,
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "watch",
+			"title": "The Night Watch",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Sit down beside them",
+			"area": [0, -12, 16],
+			"entry": [0, -15],
+			"after": "watch3",
+			"main": true,
+			"at": [0, -12],
+			"clear": [],
+			"turn": 0,
+			"clears": 0,
+			"cast": {
+				"angada": {"look": "runner", "at": [-0.6, -2.0], "face": [-0.5, 5.0], "clip": "Sit"},
+				"chapala": {"look": "chapala", "at": [1.4, -3.6], "face": [-0.6, -2.0]},
+				"mace": {"look": "thing:his_mace", "at": [-1.35, -1.7], "face": [-1.35, 48.3]}
+			},
+			"shots": [
+				{
+					"secs": 5.0,
+					"from": [1.6, 1.7, -0.6],
+					"to": [1.6, 1.7, -0.6],
+					"at": [-0.2, 1.0, -2.6],
+					"fov": 44,
+					"speaker": "chapala",
+					"says": ["Chapala", "You've been sitting here since yesterday. Let me do it."],
+					"do": {"chapala": {"eyes": "angada"}}
+				},
+				{
+					"secs": 2.6,
+					"from": [0.198, 1.054, -0.275],
+					"to": [0.142, 1.054, -0.396],
+					"at": [-0.6, 0.974, -2.0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "No."]
+				},
+				{
+					"secs": 4.2,
+					"from": [-2.6, 1.5, -0.4],
+					"to": [-2.6, 1.5, -0.4],
+					"at": [0.3, 0.7, -2.2],
+					"fov": 46,
+					"do": {
+						"chapala": {
+							"go": [3.6, 0.0, -8.0],
+							"over": 4.45,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [14.6, -30.0]
+						}
+					}
+				},
+				{
+					"secs": 6.0,
+					"from": [0.004, 1.054, -0.411],
+					"to": [-0.038, 1.054, -0.522],
+					"at": [-0.6, 0.974, -2.0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "I had this with me the last time, too. You were awake then."],
+					"do": {"chapala": {"show": false}, "angada": {"eyes": null, "clip": "Sit_Talk"}}
+				},
+				{"secs": 4.2, "from": [0.9, 1.5, -1.9], "to": [0.7, 1.3, -1.6], "at": [-0.9, 0.25, 0.4], "fov": 40},
+				{
+					"secs": 8.6,
+					"from": [-1.178, 1.054, -0.508],
+					"to": [-1.138, 1.054, -0.613],
+					"at": [-0.6, 0.974, -2.0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "You said you'd look after me, however long I was angry with you. I'm not angry any more. I wanted you to know that."],
+					"do": {"angada": {"clip": "Sit_Talk"}}
+				},
+				{
+					"secs": 4.6,
+					"from": [-2.9, 2.0, -4.6],
+					"to": [-2.7, 1.8, -4.2],
+					"at": [0.0, 0.5, 0.0],
+					"fov": 46,
+					"do": {"angada": {"clip": "Sit"}}
+				}
+			]
+		},
+		{
+			"type": "scene",
+			"id": "wakes",
+			"title": "The First to Wake",
+			"kicker": "CHAPTER FIVE",
+			"goal": "It is growing light",
+			"area": [0, -12, 16],
+			"entry": [0, -15],
+			"after": "watch",
+			"main": true,
+			"at": [0, -12],
+			"clear": [],
+			"turn": 0,
+			"clears": 0,
+			"cast": {
+				"rama": {"look": "prince", "at": [-0.75, 0.2], "face": [0.5, 3.0], "clip": "Wounded"},
+				"bonds": {"look": "thing:bonds", "at": [-0.8, 0.2], "face": [-0.8, 50.2]},
+				"angada": {"look": "runner", "at": [-0.6, -2.0], "face": [-0.5, 5.0], "clip": "Sit"},
+				"sugriva": {"look": "king", "at": [-2.6, 2.4], "face": [-9.0, 9.0]},
+				"hanuman": {"look": "hanuman", "at": [2.6, 2.4], "face": [9.0, 9.0]}
+			},
+			"shots": [
+				{
+					"secs": 5.0,
+					"from": [0.9, 1.0, 1.9],
+					"to": [0.8, 0.95, 1.7],
+					"at": [-0.7, 0.75, 0.3],
+					"fov": 34,
+					"speaker": "rama",
+					"do": {"rama": {"eyes": [0.95, 0.2, 0.6]}},
+					"cues": [[2.2, "says", "Rama", "Lakshmana."]],
+					"heads": ["rama"]
+				},
+				{
+					"secs": 7.6,
+					"from": [1.9, 1.1, 1.6],
+					"to": [1.7, 1.05, 1.5],
+					"at": [-0.4, 0.7, 0.3],
+					"fov": 34,
+					"speaker": "rama",
+					"says": ["Rama", "When I had to leave home, nobody asked him to come. He came. He has never once spoken of it."],
+					"do": {"rama": {"clip": "Wounded_Talk"}},
+					"heads": ["rama"]
+				},
+				{
+					"secs": 4.4,
+					"from": [-3.2, 2.4, -4.8],
+					"to": [-2.8, 2.3, -4.4],
+					"at": [0.0, 1.0, 3.0],
+					"fov": 50,
+					"do": {"rama": {"clip": "Wounded"}}
+				},
+				{
+					"secs": 7.4,
+					"from": [0.8, 1.0, 1.8],
+					"to": [0.8, 1.0, 1.8],
+					"at": [-0.7, 0.75, 0.3],
+					"fov": 34,
+					"speaker": "rama",
+					"says": ["Rama", "You have done more for me than friends can do. Whoever wants to go home shall go, with my thanks."],
+					"do": {"rama": {"clip": "Wounded_Talk", "eyes": null}},
+					"heads": ["rama"]
+				},
+				{
+					"secs": 3.4,
+					"from": [0.04, 1.054, -0.318],
+					"to": [-0.005, 1.054, -0.435],
+					"at": [-0.6, 0.974, -2.0],
+					"fov": 34,
+					"do": {"rama": {"clip": "Wounded"}, "angada": {"clip": "Sit"}}
+				},
+				{"secs": 6.6, "from": [-6.5, 5.0, -7.5], "to": [-7.2, 6.6, -8.4], "at": [0.0, 0.6, 0.0], "fov": 50}
+			]
+		}
+	],
+	"lamps": [
+		{"id": "ridge", "name": "The Ridge", "at": [6.5, -68], "wake": [4.5, -67.8]},
+		{"id": "camp", "name": "The Southern Camp", "at": [6, -36], "wake": [4.0, -35.8]},
+		{"id": "field", "name": "The Middle of the Field", "at": [-9, -12], "wake": [-7.0, -11.8]},
+		{"id": "bank", "name": "Before the Great Gate", "at": [11, 4], "wake": [9.0, 6.2]}
+	],
+	"buildings": [
+		["tower_front", 0, 57, 0, 0.8, {"stone": "lanka", "floors": 5, "door": 5.4, "gaps": false, "solid": false}],
+		["carved_wall", -13.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", -25.1, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", -36.7, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", -48.3, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", -59.9, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", -71.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["tower_front", -19, 72, 0, 0.62, {"stone": "lanka", "floors": 5, "door": 5.0, "gaps": false, "solid": false}],
+		["tower_front", -42, 75, 0, 0.62, {"stone": "lanka", "floors": 6, "door": 5.0, "gaps": false, "solid": false}],
+		["tower_front", -64, 72, 0, 0.62, {"stone": "lanka", "floors": 5, "door": 5.0, "gaps": false, "solid": false}],
+		["town_house", -9, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": 1}],
+		["town_house", -30, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": 2}],
+		["town_house", -53, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": 3}],
+		["carved_wall", 13.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", 25.1, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", 36.7, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", 48.3, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", 59.9, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", 71.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["tower_front", 19, 72, 0, 0.62, {"stone": "lanka", "floors": 5, "door": 5.0, "gaps": false, "solid": false}],
+		["tower_front", 42, 75, 0, 0.62, {"stone": "lanka", "floors": 6, "door": 5.0, "gaps": false, "solid": false}],
+		["tower_front", 64, 72, 0, 0.62, {"stone": "lanka", "floors": 5, "door": 5.0, "gaps": false, "solid": false}],
+		["town_house", 9, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": 4}],
+		["town_house", 30, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": 5}],
+		["town_house", 53, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": 6}],
+		["palace_front", 0, 84, 0, 1.5, {"stone": "lanka"}],
+		["pillared_hall", 61, 20, -1.5707963267948966, 0.9, {"stone": "lanka", "bays": [2, 2], "high": 4, "roof": false}],
+		["stair", 61, 20, 0, 1.0, {"stone": "lanka", "wide": 2, "high": 0.6}]
+	],
+	"palms": [
+		[11.0, -67.9],
+		[6.1, -50.6],
+		[11.0, -58.6],
+		[7.9, -46.6],
+		[12.1, -48.5],
+		[-6.0, -73.2],
+		[-10.0, -65.3],
+		[8.5, -73.1],
+		[-8.4, -52.8],
+		[13.4, -72.0]
+	],
+	"animals": [
+		{"kind": "peacock", "at": [19.6, 43.6]},
+		{"kind": "macaque", "at": [26.7, 37.7]},
+		{"kind": "peacock", "at": [-39.3, 9.4]},
+		{"kind": "macaque", "at": [-16.5, 21.6]},
+		{"kind": "kite", "at": [0, -40], "up": -1},
+		{"kind": "myna", "at": [0, 14], "up": -1}
+	],
+	"allies": [{"who": "chapala", "when": ["done:before"]}],
+	"camps": [
+		{"id": "c80", "at": [40, -8], "burnt": 0, "guards": [{"kind": "warrior", "at": [37, -8]}, {"kind": "scout", "at": [40, -6]}]},
+		{
+			"id": "c16",
+			"at": [-24, -2],
+			"burnt": 0,
+			"guards": [{"kind": "shield", "at": [-27, -2]}, {"kind": "warrior", "at": [-24, 0]}, {"kind": "scout", "at": [-21, -2]}]
+		}
+	],
+	"folk": [
+		{"at": [-9.0, -62.0], "yaw": 0, "look": "chapala", "who": "laghu", "clip": "Idle", "when": ["done:before"]},
+		{"at": [-8, -38], "yaw": -20, "look": "runner", "clip": "Idle", "when": ["done:before", "!done:nowhere"]},
+		{"at": [-10, -35], "yaw": -10, "look": "elder", "clip": "Idle", "when": ["done:before", "!done:nowhere"]},
+		{"at": [8, -44], "yaw": 0, "look": "runner", "clip": "Idle", "when": ["done:before", "!done:nowhere"]},
+		{"at": [10, -34], "yaw": 10, "look": "runner", "clip": "Idle", "when": ["done:before", "!done:nowhere"]},
+		{"at": [-6, -31], "yaw": 20, "look": "runner", "clip": "Idle", "when": ["done:before", "!done:nowhere"]},
+		{"at": [12, -38], "yaw": 30, "look": "runner", "clip": "Idle", "when": ["done:before", "!done:nowhere"]},
+		{"at": [-0.95, -12.95], "yaw": 180, "look": "prince", "who": "rama", "bed": 0.03, "bound": true, "when": ["done:chariot", "!entered:wakes"]},
+		{"at": [0.95, -12.95], "yaw": 180, "look": "prince", "who": "lakshmana", "bed": 0.03, "bound": true, "when": ["done:chariot"]},
+		{"at": [0.0, -5.8], "yaw": 0, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [3.99, -7.25], "yaw": 40, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [6.11, -10.92], "yaw": 80, "look": "chapala", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [5.37, -15.1], "yaw": 120, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [2.12, -17.83], "yaw": 160, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [-2.12, -17.83], "yaw": 200, "look": "chapala", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [-5.37, -15.1], "yaw": 240, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [-6.11, -10.92], "yaw": 280, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [-3.99, -7.25], "yaw": 320, "look": "chapala", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [2.01, -3.84], "yaw": 14, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [5.57, -5.71], "yaw": 42, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [7.85, -9.02], "yaw": 69, "look": "chapala", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [8.34, -13.01], "yaw": 97, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [6.91, -16.77], "yaw": 125, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [3.9, -19.44], "yaw": 152, "look": "chapala", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [-0.0, -20.4], "yaw": 180, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [-3.9, -19.44], "yaw": 208, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [-6.91, -16.77], "yaw": 235, "look": "chapala", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [-8.34, -13.01], "yaw": 263, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [-7.85, -9.02], "yaw": 291, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [-5.57, -5.71], "yaw": 318, "look": "chapala", "clip": "Idle", "when": ["done:nowhere"]},
+		{"at": [-2.01, -3.84], "yaw": 346, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]}
+	],
+	"places": [{"id": "start", "name": "The start", "what": "Four gates, and an army in front of each. The south gate is Angada's."}],
+	"land": {"middle": [0, 6], "half": [74, 92]},
+	"country": {"hills": 0.1, "places": []},
+	"town": true,
+	"mix": false,
+	"land_look": {"paved": 0.0, "grass": 0.8, "low_a": [0.1, 0.17, 0.05], "low_b": [0.2, 0.3, 0.09], "earth": [0.86, 0.88, 0.66], "slab": [0.66, 0.61, 0.52]},
+	"mounts": [{"at": [-12, -68], "to": [12, -68], "wide": 26, "high": 13, "flat": 11, "step": 0, "rough": 0.5}],
+	"climbs": [{"way": [[0, -58, 13, 3], [0, -50, 8, 3.2], [0, -42, 3, 3.4], [0, -34, 0, 4]], "bank": 2.5}],
+	"plants": [
+		{"mix": "open", "way": [[-60, -10], [60, -10]], "wide": 80},
+		{"mix": "clear", "way": [[-70, 40], [70, 40]], "wide": 10},
+		{"mix": "clear", "way": [[-70, 70], [70, 70]], "wide": 40}
+	],
+	"litter": [
+		["standard", -5, -21, 20],
+		["arrows", 3, -17, 0],
+		["fire", 6, -24, 0],
+		["chariot", -17, 14, 70],
+		["arrows", 9, 22, 0],
+		["standard", 24, 16, -30],
+		["fire", -22, 20, 0],
+		["arrows", -6, 30, 0]
+	],
+	"extras": [
+		{"do": "flag", "id": "b_east", "at": [43, 28], "opens": ["east"], "up": 10},
+		{"do": "flag", "id": "b_mid", "at": [13, 28], "opens": ["middle"], "up": 10},
+		{"do": "flag", "id": "b_west", "at": [-38, 28], "opens": ["west"], "up": 10},
+		{
+			"do": "sun_bastions",
+			"id": "light",
+			"at": [0, 0],
+			"bastions": [
+				{"id": "b_east", "at": [43, 28], "after": ["done:pickets"], "light": "clouds", "sun": 205, "men": ["archer", "warrior", "scout"]},
+				{"id": "b_mid", "at": [13, 28], "after": ["done:east"], "light": "gate", "sun": 180, "men": ["archer", "warrior", "captain"]},
+				{
+					"id": "b_west",
+					"at": [-38, 28],
+					"after": ["done:middle"],
+					"light": "low",
+					"sun": 165,
+					"men": ["archer", "warrior", "captain"],
+					"from": "w1"
+				}
+			],
+			"shields": [
+				{"id": "m1", "at": [-13, 0], "of": "b_mid", "aims": [[-22, 16], "b_mid", [4, -14]], "first": 0},
+				{"id": "m2", "at": [21, 3], "of": "b_mid", "aims": [[34, 14], [6, -10], "b_mid"], "first": 0},
+				{"id": "w1", "at": [-14, -8], "of": "b_west", "aims": [[-10, 14], "w2", [-30, -20]], "first": 0},
+				{"id": "w2", "at": [-45, 5], "of": "b_west", "aims": [[-60, 16], [-30, 14], "b_west"], "first": 0}
+			],
+			"spots": ["m1", "m2", [4, 2]],
+			"covers": [[40, 0, 8], [46, 9, -10], [40, 15, 6], [5, 5, -14], [13, 11, 10], [8, 17, -8], [-33, 2, 0], [-41, 6, 8], [-46, 9, 25], [-35, 14, -8]],
+			"falls": ["done:west"],
+			"laghu": [-9.0, 0, -62.0],
+			"moat": [40, 53],
+			"gate": 55.0,
+			"bank": 39.0
+		},
+		{"do": "flag", "id": "f_watch1", "at": [0, -12], "opens": ["watch1"], "up": 3},
+		{"do": "flag", "id": "f_watch2", "at": [0, -12], "opens": ["watch2"], "up": 3},
+		{"do": "flag", "id": "f_watch3", "at": [0, -12], "opens": ["watch3"], "up": 3},
+		{
+			"do": "night_ring",
+			"id": "ring",
+			"at": [0, -12],
+			"rounds": [
+				{"flag": "f_watch1", "after": ["done:nowhere"], "secs": 50, "serpents": 6.5, "burn": 34, "low": 1},
+				{
+					"flag": "f_watch2",
+					"after": ["done:watch1"],
+					"secs": 62,
+					"serpents": 5.5,
+					"burn": 30,
+					"low": 2,
+					"foes": [[10, "scout", 60], [11, "warrior", 80], [34, "scout", 240], [35, "shield", 260]]
+				},
+				{
+					"flag": "f_watch3",
+					"after": ["done:flying"],
+					"secs": 64,
+					"serpents": 5.8,
+					"burn": 33,
+					"low": 2,
+					"arrows": 6.0,
+					"foes": [[8, "stalker", 120], [22, "warrior", 300], [23, "captain", 320], [46, "stalker", 30], [47, "scout", 200]]
+				}
+			],
+			"seen": ["done:nowhere"],
+			"herb": ["done:healer"],
+			"ring": 9.6,
+			"r": 13.0
+		}
+	],
+	"keeps": [{"id": "gate", "at": [0, 60]}],
+	"boss": {"file": "indrajit_gate", "at": [0, -12], "ring": 15.0, "burnt": 0, "lamp": "field", "goal": "Break Indrajit's chariot", "when": ["done:gate"]},
+	"limits": [{"at": [0, 46.5], "half": [74, 6.5], "off": ["climb", "double"], "why": "The walls of the moat are polished smooth", "yaw": 0}],
+	"views": [
+		{
+			"look": "behind",
+			"at": [0, -52],
+			"half": [30, 19],
+			"lies": 0,
+			"yaw": -45,
+			"tilt": 12,
+			"high": 2.6,
+			"shows": 20,
+			"line": false,
+			"cut": false,
+			"follow": true
+		},
+		{
+			"look": "behind",
+			"at": [0, 12],
+			"half": [74, 45],
+			"lies": 0,
+			"yaw": -45,
+			"tilt": 15,
+			"high": 2.0,
+			"shows": 19,
+			"line": false,
+			"cut": false,
+			"follow": true
+		}
+	],
+	"ending": {
+		"title": "NOBODY GOES HOME",
+		"text": "The circle only moves closer together. And high above the clouds, something with great wings has turned towards Lanka.",
+		"page": "Nobody Goes Home",
+		"kicker": "The Gates of Lanka",
+		"says": "The circle only moves closer together. And high above the clouds, something with great wings has turned towards Lanka.",
+		"quiet": true
+	},
+	"story": "rw_gates_of_lanka"
+}

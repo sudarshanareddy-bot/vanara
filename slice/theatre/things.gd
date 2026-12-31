@@ -1,10 +1,11 @@
 class_name SliceStageThings
 extends RefCounted
 ## What the people in the story's scenes hand to each other and stand beside, made for a close camera:
-##   golden_bundle (Sita's scarf with the knot tied)   plate (Sugriva's, covered; plate_open: rice on it; lid)   campfire   seat_log
+##   golden_bundle (Sita's scarf with the knot tied)   plate_king (Sugriva's, covered; plate_open: rice on it; lid)   campfire   seat_log
 ##   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
 ##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
+##   cloth_red, cloth_white (Laghu's signs)   bonds (the serpents round one who lies)   toy_horse   sky_deck (Pushpaka, its front towards +z)
 ##   grass_blade   dish (food)   plate (covered)   blankets   cup   pack (on a back)
 ## In a scene's cast: {"look": "thing:garland"}.
 
@@ -33,6 +34,13 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"dam_stone": _dam_stone(n)
 		"meal_plate": _plate(n, true)
 		"meal_plate_open": _plate(n, false)
+		"plate_king": _plate(n, true)
+		"cloth_red": _rag(n, Color(0.72, 0.07, 0.05))
+		"cloth_white": _rag(n, Color(0.95, 0.94, 0.9))
+		"bonds": n.add_child(SliceSerpent.bonds(1.7))
+		"toy_horse": _toy_horse(n)
+		"sky_deck": _sky_deck(n)
+		"plate_open": _plate(n, false)
 		"lid": SliceArsenal._lathe(n, [[0.20, 0.0], [0.205, 0.02], [0.17, 0.09], [0.08, 0.13], [0.02, 0.14], [0.03, 0.17], [0.0, 0.19]], _mat(GOLD, 0.35, 0.8), 18)
 		"campfire": _campfire(n)
 		"seat_log": _seat_log(n)
@@ -414,6 +422,8 @@ static func _seat_log(n: Node3D) -> void:
 	SliceTask._rod(Vector3(-1.1, 0.2, 0), Vector3(1.1, 0.2, 0), 0.23, _mat(Color(0.27, 0.18, 0.11)), n)
 	for s in [-1.0, 1.0]:
 		SliceTask._rod(Vector3(s * 1.1, 0.2, 0), Vector3(s * 1.115, 0.2, 0), 0.19, _mat(Color(0.62, 0.45, 0.28)), n)
+
+
 static func _two(c: Color) -> StandardMaterial3D:
 	var m := _mat(c, 0.8).duplicate() as StandardMaterial3D
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -586,3 +596,48 @@ static func _laid_mace(n: Node3D) -> void:
 ## A rock with a flat top, so high; half its width and half its depth.
 static func _slab(n: Node3D, high: float, wide: float, deep: float, seed_: int) -> void:
 	_body(n, [[Vector3(0, -0.25, 0), wide * 1.12, deep * 1.18], [Vector3(0, high * 0.45, 0), wide * 1.10, deep * 1.12], [Vector3(0, high * 0.88, 0), wide * 1.04, deep * 1.02], [Vector3(0, high, 0), wide * 0.93, deep * 0.88]], 11, 0.07, seed_, _mat(Color(0.47, 0.44, 0.40), 0.95))
+
+
+## A signalling cloth that hangs from the hand that holds it.
+static func _rag(n: Node3D, c: Color) -> void:
+	n.set_meta("hangs", true)
+	var p := PackedVector3Array()
+	for i in 4:
+		var y0 := -0.14 * i
+		var a := Vector3(-0.05 - 0.05 * i, y0, 0.03 * (i % 2))
+		var b := Vector3(0.05 + 0.05 * i, y0, 0.0)
+		var e := Vector3(-0.10 - 0.05 * i, y0 - 0.14, 0.03 * ((i + 1) % 2))
+		var f := Vector3(0.10 + 0.05 * i, y0 - 0.14, 0.0)
+		p.append_array([a, b, e, b, f, e])
+	_facets(n, p, _two(c))
+
+
+static func _toy_horse(n: Node3D) -> void:
+	var wood := _mat(Color(0.55, 0.33, 0.17), 0.8)
+	_body(n, [[Vector3(0, 0.17, -0.12), 0.03, 0.03], [Vector3(0, 0.17, -0.08), 0.05, 0.05], [Vector3(0, 0.17, 0.06), 0.045, 0.05], [Vector3(0, 0.19, 0.10), 0.03, 0.04]], 7, 0.05, 3, wood)
+	_body(n, [[Vector3(0, 0.17, 0.08), 0.03, 0.035], [Vector3(0, 0.27, 0.13), 0.025, 0.03], [Vector3(0, 0.29, 0.17), 0.022, 0.025], [Vector3(0, 0.26, 0.22), 0.015, 0.015]], 6, 0.05, 4, wood)
+	for q in [[-0.03, -0.09], [0.03, -0.09], [-0.03, 0.06], [0.03, 0.06]]:
+		SliceTask._rod(Vector3(q[0], 0.15, q[1]), Vector3(q[0] * 1.2, 0.0, q[1]), 0.012, wood, n)
+
+
+## The deck of the flying chariot: a small golden pavilion with a rail, open towards +z.
+static func _sky_deck(n: Node3D) -> void:
+	n.set_meta("hangs", true)
+	var c := SliceCarver.new()
+	c.box(Vector3(0, -0.5, 0), Vector3(7.0, 0.5, 5.4), "geese", false, true, true)
+	c.box(Vector3(0, -1.0, 0), Vector3(5.4, 0.5, 4.0), "petals", false, false, true)
+	for x in [-3.2, 3.2]:
+		for z in [-2.4, 2.4]:
+			SliceOrnate.pillar(c, Vector3(x, 0, z), 3.4, 0.20, 1.0)
+		c.box(Vector3(x, 0.78, 0), Vector3(0.16, 0.14, 4.6), "beads", false, true, true)
+		for i in 6:
+			c.box(Vector3(x, 0, -2.0 + 0.8 * i), Vector3(0.12, 0.8, 0.12), "", false, true)
+	c.box(Vector3(0, 0.82, 2.45), Vector3(6.3, 0.14, 0.18), "beads", false, true, true)
+	for i in 9:
+		c.box(Vector3(-2.8 + 0.7 * i, 0, 2.45), Vector3(0.12, 0.84, 0.12), "", false, true)
+	c.box(Vector3(0, 3.4, 0), Vector3(7.2, 0.4, 5.6), "vine", false, true, true)
+	SliceOrnate.shala(c, Vector3(0, 3.8, 0), 6.0, 3.6, 2.0, 1.0)
+	var m := MeshInstance3D.new()
+	m.mesh = c.mesh()
+	m.material_override = SliceOrnate.stone("lanka", null)
+	n.add_child(m)

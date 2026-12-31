@@ -96,6 +96,12 @@ boss("indrajit", "Indrajit, Son of Ravana", "He bound the king of the gods in ch
       "step": step(16), "hunt": step(13, 3, "", 10), "lanes": lanes(3, 16, 1.5), "lanes5": lanes(5, 15, 1.5, spread=0.4, open=2.4)},
      look={"body": "sorcerer", "right": "khadga", "left": "bow", "tall": 2.5, "radius": 0.6, "tints": ["c8a060"]}, scale=1.25, speed=4.2, script="arts", adorn=["crown"], end="smoke", last="You fight well by daylight, son of Vali. Now fight what no eye has ever seen.",
      about="Angada wrecks Indrajit's chariot on the first day and kills his horses and driver (Yuddha Kanda 43 and 44).")
+boss("indrajit_gate", "Indrajit, Son of Ravana", "He bound the king of the gods in chains. No enemy has ever made him set foot on the ground.", 2400,
+     [stage(1.0, {"ride": 9}, "ride"), stage(0.5, {"ride2": 9}, "ride2", quick=1.12, says="One wheel is cracked! He whips the horses on")],
+     {"ride": ride(11, wheel=7, open=3.4), "ride2": ride(12, wheel=8, pace=9.2, each=1.35, every_across=5.2, open=3.4)},
+     look={"body": "sorcerer", "right": "khadga", "left": "bow", "tall": 2.5, "radius": 0.6, "tints": ["c8a060"]}, scale=1.25, speed=4.2, script="charioteer", adorn=["crown"], end="smoke", last="",
+     hint="Send his arrows back at him, strike the wheels, or let him drive against a stone",
+     about="Chapter 9 rework: the chariot is the whole fight (Yuddha Kanda 44).")
 boss("vajradamshtra", "Vajradamshtra, Diamond Tusk", "He wore a dead woman's face, and cursed a holy man for sport. His teeth are diamonds, and his laughter is like falling stones.", 3000,
      [stage(1.0, {"cut": 4, "grow": 5, "shards": 2}, "cut"), stage(0.66, {"cut": 3, "rush": 4, "shards": 3, "grow": 5}, "rush", says="The broken crystal grows again, and sharper"),
       stage(0.33, {"cut3": 4, "rush": 4, "shards9": 3, "grow8": 5}, "shards9", quick=1.15, says="He tears the crystals out of his own flesh")],
@@ -202,7 +208,7 @@ boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a
       "last": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.2, "stuck": 2.4, "strokes": 3}},
      look={"body": "vikata", "right": "parashu", "left": "", "tall": 3.9, "tints": ["8a7a5c"]}, scale=1.1, script="feller", wall="dust", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
      last="The ground... it should have taken you...", about="Side story: captain of the woodcutters on Rishyamuka.")
-POLY = {"asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
+POLY = {"asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
 

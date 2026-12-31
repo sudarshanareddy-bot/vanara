@@ -42,6 +42,25 @@ Branch `claude/project-thread-w5pw4e`, from the far fires (`culg4c` 5aec6b6) wit
 - The water puzzle gives two hints to a player who gets no further. Opening words: "at the end of that night" (my choice; part one ends in the evening).
 - Picture tool and the scene film are fast in the cloud (3D switched off while waiting).
 
+
+## 31 Dec: The Gates of Lanka as a battle (claude/project-thread-xr25ob)
+- Joined with First Feel 4 (olkydo 2f37868). `slice/extras/flag.gd` now serves both uses ("when"/"from", "near" with 3 or 4 numbers, `of`, `raise`).
+- New steps: "pickets" (first fight, Chapala joins), "hold" (defend Rama's standard in three companies, at most four at once), then the line to the gate (most 4, need 14).
+- One picture direction for the whole level (`YAW = -45` in the recipe): the great wall runs from the left of the picture to its top and nothing tall stands between him and the camera.
+- Trap: a defend wave set down near the moat ends in it (an archer backs off) and the step never finishes.
+
+## Not in a build yet, 30 December: Ravana's Court (branch `claude/project-thread-ncqqy8`)
+Chapter 9's first level, made from nothing: `tools/levels/rework/ravanas_court.py`, played as `rw_ravanas_court`.
+- THE HALL (`theatre/ravanas_hall.gd`): the one throne hall of the game, for scenes and to walk through (`extras/throne_hall.gd`), by night and by day.
+- THE STREET (`extras/gatekeepers.gd`): an envoy between guards; three captains, a wrong word costs ground, never a dead end.
+- THE FOOT (`tasks/foot.gd`, `still`): he wins by doing nothing; striking is the temptation.
+- THE ROOFS (`extras/roofs.gd`): roofs, ledges, hanging lamps that sink, archers in windows, flowers and pavilions; who falls stands on the last roof again. THE BELLS (`extras/alarm_bell.gd`): the rope's peg, and the bell on whoever stands beneath.
+- My choices: the captains' order, the three bells, the clay army on the palace roof, where the fights are.
+## Not in a build yet, 30 December: scenes of chapters 3 and 4 (branch `claude/project-thread-gunebm`)
+
+- A STRANGER IN THE PALACE: nine scenes, CHAPTER 4: ten, written by `tools/stage/ch3.py` and `ch4.py`. The March of the Bears plays its opening, the old bear and the forgotten guard as scenes; `kit.py staged()` puts a scene into a level.
+- Everybody in a scene turns with weight, no jerk of the head; feet stop when the walk is over; animals near a scene step aside.
+- Sita, carried off by Ravana, reaches for the forest and calls.
 ## 0.55.0 "First Feel 4", 30 December: the joined build after Reddy's third play
 Joined on `claude/project-thread-olkydo` from First Feel 3 (957788ab), each with its own entry below or in its branch's notes:
 - the remade bodies, 69 people and both bows (`mrpd9g` a241c90); Rama, Lakshmana and Rama as king keep First Feel 3's bodies.
@@ -140,6 +159,7 @@ Chapter 9's first level, made from nothing: `tools/levels/rework/ravanas_court.p
 - A STRANGER IN THE PALACE: nine scenes, CHAPTER 4: ten, written by `tools/stage/ch3.py` and `ch4.py`. The March of the Bears plays its opening, the old bear and the forgotten guard as scenes; `kit.py staged()` puts a scene into a level.
 - Everybody in a scene turns with weight, no jerk of the head; feet stop when the walk is over; animals near a scene step aside.
 - Sita, carried off by Ravana, reaches for the forest and calls.
+
 
 ## Not in a build yet, 30 December: effects (branch `claude/project-thread-thobwz`)
 Reddy, 30 Dec: "pay attention to effects animations (not just for angada) throughout the game". How and with what calls: `docs/EFFECTS.md`; film any of them with `part=fx`.
