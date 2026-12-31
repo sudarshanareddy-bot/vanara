@@ -86,7 +86,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 		for i in 60 * 100:
 			if lv.stage == "won" and not lv.in_scene():
 				break
-			if lv.in_scene():
+			if lv.in_scene() and not "scenes" in OS.get_cmdline_user_args():
 				await _press("s_interact")
 			await t._frames(5)
 			i += 5
@@ -275,7 +275,8 @@ func _scene(m: SliceTask) -> void:
 	while not m.done and n < 60 * 130:
 		if lv.in_scene():
 			_steer(Vector3.ZERO)
-			await _press("s_interact")
+			if not "scenes" in OS.get_cmdline_user_args():
+				await _press("s_interact")
 			await t._frames(10)
 			n += 15
 		else:
@@ -485,7 +486,8 @@ func _flight() -> void:
 		n += 2
 		if lv.in_scene():
 			_steer(Vector3.ZERO)
-			await _press("s_interact")
+			if not "scenes" in OS.get_cmdline_user_args():
+				await _press("s_interact")
 			await t._frames(8)
 			n += 13
 			continue
