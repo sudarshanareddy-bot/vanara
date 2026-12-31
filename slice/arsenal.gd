@@ -292,7 +292,7 @@ func _draw_ribbon() -> void:
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var much: float = 1.0 if trail_limb else CLEAR.get(held, 1.0)
 	var before: Array = []
-	var cam := get_viewport().get_camera_3d()
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 	var lean := Vector3.ZERO
 	var eye := cam.global_position if cam else Vector3.ZERO
 	for i in n - 1:

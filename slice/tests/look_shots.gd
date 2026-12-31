@@ -43,10 +43,12 @@ func _ready() -> void:
 		for cam in o.cam.split(","):
 			if cam == "usual":
 				lv.cam.make_current()
+			get_tree().root.disable_3d = true # in the cloud a frame without the 3D picture takes 35 ms, not 2 s
 			RenderingServer.render_loop_enabled = false # only the last pictures are drawn: many times quicker without a card
 			for i in int(o.wait):
 				if i == int(o.wait) - 4:
 					RenderingServer.render_loop_enabled = true
+					get_tree().root.disable_3d = false
 				lv.hero.mover.put(at) if lv.hero.mover.has_method("put") else lv.hero.set("position", at)
 				if i == 3 and cam == "usual":
 					lv.views.snap() # the picture of the camera area he stands in

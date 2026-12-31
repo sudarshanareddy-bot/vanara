@@ -369,6 +369,23 @@ What only one level needs goes into its own file `slice/extras/<name>.gd`, which
 Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant()` and `keeps_clear(x, z)` (before the jungle grows), `begin()` (build), `tick(dt)`, `gifted(what, from, dir, reach)` (a god's power was used), `struck(hero, move)`, `again()` (he woke at a lamp), `memory()` and `recall()` (the save).
 `finish()` says its part is done: what it `opens` hears of it (gates, doors, a step `solve` with that id), and `"extra:<id>"` is a fact for any `when`. Examples: slice/extras/stone_feet.gd.
 
+### Great fires far away (extra `far_fires`; Reddy, 30 December: "epic fires but in the distance", like the beacons of Gondor)
+Where he walks and fights the land stays green and easy to read; only the few fires the play needs are near. The great fire is far off.
+One line: `{"do": "far_fires", "gap": 1.6, "fires": [{"at": [x, z], "size": 1.0, "lit": "tree:5", "out": "rows"}, ...]}`. The list is the
+order in which they flare up, `gap` seconds apart. `lit` and `out`: "" (from the start; never), a step, camp or extra that is done, "boss"
+(he is beaten), or a scene step and its picture ("tree:5" = from the sixth picture of step `tree` on). A fire takes the highest ground within
+`seek` metres (90); `high` draws a ridge of that height under it, `y` sets its foot exactly. A dead fire leaves pale smoke (`dawn`, 0 to 1).
+It costs little: flat pictures, one weak light from the fires' side (`light`), a few embers round him (`embers`). Keep fires 350 to 700 m out
+(the country is drawn 720 m far, the camera sees 1100 m) and small: scale comes from layers, not from size. They are seen from low camera
+areas, lookouts and scenes, hardly from the usual camera: so show them once from a height, in a slow scene picture turned away from the sun,
+and let what he does put them out one by one. Pictures with all of them lit: add `far_fires=lit` to the arguments.
+What makes them epic (31 December): a dark sky, hour `last_dark` ("Last of the night", in skies.json) for the picture that shows them, a lighter
+hour only when the scene is over; each fire is a line of small fires along its ridge that spreads from the top to both sides; the smoke is a
+wide torn cloud lit from below, and all smoke leans with one wind (`"wind": [x, z]`); the ridges are dark outlines against the glow. For
+depth give the far fires a much higher ridge (`high` 125 to 165, `wide` 700) than the near ones (30 to 55), so that they stand behind and
+above them, and make the nearest fire the biggest. Trap: an unlit colour of 0.1 already shows pale grey at night, so the ridge's colours
+are a tenth of that; and the fires' one light must not light the air (`light_volumetric_fog_energy` 0).
+
 ### Sita's ashoka grove (one place, used in chapters 3, 7, 8, 9 and 10)
 - In a scene: `"set": "ashoka_grove:<hour>"`, hour day, evening, night, first_light or morning. It is a room of its own with its own sky, so it can be shown from the middle of any level. Places are metres from the foot of the great simshapa tree.
 - In a level he walks through: `"extras": [{"do": "ashoka_grove", "id": "grove", "at": [x, z], "turn": 0, "lamps": 1, "room": 37}]` in realm `garden`; 72 m square, real trees to sit in, walls and gate. `lv.extras` ... `.grove.lit = 0..1` dims the lamps.

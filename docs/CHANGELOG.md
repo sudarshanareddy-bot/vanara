@@ -34,6 +34,14 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Robots: twin court=by (passing by), court=turn (the player's turn), court=film.
 - Open: the bare back wall beside the stair in the side view; nobody has tried the turn with a real pad or mouse; the old flood check `shut:` still reports galleries and now "changing" (it sees one storey; the real-hero robots court=by and court=b pass).
 
+## The far fires of Fire in the Sacred Grove, 31 December (not in a build yet)
+Branch `claude/project-thread-w5pw4e`, from the far fires (`culg4c` 5aec6b6) with First Feel 4 joined in.
+- The opening is the last of the night (new hour `last_dark`); before dawn when the scene ends, sunrise after the road fight.
+- Far fires (`slice/extras/far_fires.gd`): a line of fires along each ridge, dark ridges, wide torn smoke lit from below, one wind; two far mountains stand behind the near ridges.
+- Three guards stood behind a tree for the play camera: two trees and one guard moved. The low camera at the giant tree keeps the usual side (no turn there and back).
+- The water puzzle gives two hints to a player who gets no further. Opening words: "at the end of that night" (my choice; part one ends in the evening).
+- Picture tool and the scene film are fast in the cloud (3D switched off while waiting).
+
 ## 0.55.0 "First Feel 4", 30 December: the joined build after Reddy's third play
 Joined on `claude/project-thread-olkydo` from First Feel 3 (957788ab), each with its own entry below or in its branch's notes:
 - the remade bodies, 69 people and both bows (`mrpd9g` a241c90); Rama, Lakshmana and Rama as king keep First Feel 3's bodies.
@@ -926,3 +934,8 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 - Kumbhakarna is 11 m tall, and he can be climbed from every side.
 - New tail hang. Xbox controller. Tall fern round every camp, and a clear look when Angada is hidden.
 - Dust, torn grass, footprints, splashes and rings on water; he swims where it is deep.
+
+## Great fires far away (30 December, after Reddy: "epic fires but in the distance", Gondor's beacons)
+- New extra `far_fires` (slice/extras/far_fires.gd): fires on far hill tops and drawn ridges that flare up one after the other, tall smoke lit from below, glow in the haze, embers round the hero, one weak warm light from their side. Flat pictures only. How: docs/MAKING-LEVELS.md, "Great fires far away".
+- Fire in the Sacred Grove (new version, now named in slice/chapters.gd as two parts): opens at first light; a new slow picture from high over the boy's tree shows ten hills catching fire; the sun rises when the scene ends; the fires die two or three at a time after the road, the rows, the camp, the gate and Vikata. The two scorched patches on the road are smaller.
+- slice/music.json: the new files play what the old one played.
