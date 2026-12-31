@@ -159,6 +159,11 @@ func _ready() -> void:
 		await main._begin()
 		await load("res://slice/tests/stone_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=waking" in only:
+		RenderingServer.render_loop_enabled = false
+		await main._begin()
+		await load("res://slice/tests/waking_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return
@@ -285,6 +290,7 @@ func _ready() -> void:
 		await load("res://slice/tests/walk_tests.gd").new().newcomer(self, lv)
 		return _done()
 	if "part=scene" in only: # with level=<id>, take=<step>: a great moment by itself
+		RenderingServer.render_loop_enabled = "movie" in OS.get_cmdline_user_args() # warming up is not worth a drawn frame here
 		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().scene(self, lv)

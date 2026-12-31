@@ -345,6 +345,10 @@ What it cannot play counts with a guess: write `"takes": seconds` on a puzzle's 
 - `lift`: a pillar that rises (`wide deep high secs stay when`) with whoever stands on it; opened like a gate, or by his weight if nothing opens it.
 - Pieces with an `id` are kept in the save: levers, mirrors, water, gates.
 
+### Raised stones (`"grown": {"vishvakarma": 1..3}`, `"stone_heights": [0.5, 1.0, 1.5]`)
+1: one stone, a new one takes the old away. 2: five. 3: the blow's button held while aiming makes a wall (5.7 x 2.6 m, across the way he points), which costs two of the five. The stone that goes for the next one shimmers while he aims. Without `grown`: four stones, no wall.
+An extra can rule a place: `stone_level(p)` (over a gap: the height a stone's foot counts from, so that it stands level with the road), `stone_spot(p, wall)` (it clicks into its place, or `"no"`: why not), `stands_on(stone)` (somebody stands on it, so it stays). `lv.gifts.stone_between(a, b)`: what stands between two points. Arrows stop at stones, enemies do not see through them. Example: slice/extras/stone_gap.gd; check: `tools/check.sh stone:test_stone`.
+
 ### Which moves he has here (`limits`): no puzzle can be passed by (Reddy, 30 December)
 Reddy: "Make sure player can't circumvent the levels using Angada's movement or treehopping or climbing or dashing." In open country everything is free. In a puzzle, a gate's throat or a side view the place takes what would spoil it.
 - `"limits": [{"at": [x, z], "wide": 14 (or "half": [across, deep], "yaw"; or no place: the whole level), "off": ["double", "dash", "climb", "trees", "power"], "why": "The rock is wet and smooth here", "when": [facts], "until": [facts]}]`. A camera area can carry `"off"` and `"why"` itself; it always takes climbing unless it says `"climb": true`.
@@ -523,7 +527,7 @@ bring their own `guards`, `trees`, `rocks`, `hides`, `clear`, `fires`, `stakes`.
 | `type` | He must | Its own keys |
 |---|---|---|
 | `reach` | get there | `up`: metres above the ground |
-| `fight` | drive the guards out | `guards`, `late` true: they appear only once the step before is done (use it when a quiet talk stands on the same ground) |
+| `fight` | drive the guards out | `guards`, `more` `[[how few are left, [[kind,x,z],...], what is told], ...]`: others who come then (place them at a gate or behind a rise), `late` true: they appear only once the step before is done (use it when a quiet talk stands on the same ground) |
 | `marks` | touch every mark | `marks` `[x,z,height]`, `what` garland, mango, scared, sleepers, dolphin (caught in a net in shallow water) or a prop; the full list is at the top of `slice/tasks/marks.gd`; `secs` (0: no hurry) |
 | `chase` | bring the runner down | `kind`, `at`, `path`, `pace`, `blows`, `ambush` `[path point, kind, x,z]`, `says` |
 | `escort` | bring somebody home | `name`, `look`, `at`, `path`, `hp`, `waves` `{at: path point, guards: [[kind,x,z]]}`, `asks`, `thanks` |
@@ -660,3 +664,11 @@ Example: `tools/levels/rework/river_sails.py` (The River of Sails). Everything o
 - `river_gate`: a chain between stone drums, held down by the wheels in `by`. `hold` and `rise` seconds decide what haste can do; `eddy` and `back` push the boat away, so that speed alone does not carry it over.
 - `river_quay`: `quays` (masonry, also weirs) and `isles`. `river_fog`: `banks`; a wind clears it, but not through a sail. `river_mark`: a condition is met when the boat passes s.
 - Tests: `file=river_tests only=begin|chain|isle|weir|fog|lower|narrows|alone|rail|play`; `alone` = what must NOT work. Pictures: `only=shots "spots=60:sail,341:look"` with `--fixed-fps 20 --disable-render-loop`.
+### A line that people hold (`hold_line`) and stones for ropes (`rope_stones`)
+
+Both explained at the top of their files in `slice/extras/`; used in `tools/levels/rework/waking_1.py` and `waking_2.py`.
+`hold_line`: a host runs, he takes one by the arm, a man holds only with his arms at rock or at another who holds.
+`rope_stones` kind "wagon" is the small lesson, kind "giant" the fight. `looms` places take a third number: how much
+higher he stands there (behind a wall). In a scene Angada who sits or bows is `{"look": "runner"}` under the id
+`angada` (his double knows all movements; `"look": "angada"` is the player himself, who cannot sit; no look at all
+leaves him out of the picture). One scene in pictures: `part=scene level=<id> take=<step> each=1 leap`.

@@ -36,6 +36,9 @@ func run(from: Node, level: SliceLevel) -> void:
 			_every = int(a.substr(6))
 	if not _film.is_empty():
 		_reel()
+	for x in lv.extras: # what trees are for, tests/hill_tests.gd tries
+		if "asleep" in x:
+			x.asleep = true
 	var turns := 0
 	while turns < 60 and lv.stage in ["roam", "boss"]:
 		turns += 1
@@ -792,6 +795,10 @@ func scene(from: Node, level: SliceLevel) -> void:
 			files = Array(a.substr(5).split(","))
 	lv.events._people()
 	lv.stage = "won" # and nothing follows
+	for m in lv.missions: # nor does the next scene, which would begin by itself
+		if m is SliceSceneStep:
+			if not m.done:
+				m.d.after = "never"
 	for g in lv.demons:
 		if is_instance_valid(g):
 			g.queue_free()
@@ -847,10 +854,13 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	var tries := 0
 	var watch := SliceSceneWatch.new(s, name_) if "watch" in OS.get_cmdline_user_args() else null # what looks wrong only while they move
 	RenderingServer.render_loop_enabled = not draw # between two pictures nothing is drawn: that is most of the time
+	var named := ""
 	var last_ := 999 # last=<n>: no further than this picture; drawn: sparks and dust too, which need every frame drawn
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("last="):
 			last_ = int(a.substr(5))
+		if a.begins_with("take="): # two scenes of one level may be filmed at the same time
+			named = "_" + a.substr(5)
 	while not ended[0] and tries < 60 * 240 and s._i <= last_:
 		tries += 1
 		if "drawn" in OS.get_cmdline_user_args():
@@ -877,7 +887,7 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 				RenderingServer.render_loop_enabled = true
 				for i in 3:
 					await RenderingServer.frame_post_draw
-				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [name_ if name_ != "" else String(lv.plan.id), key], 0.88)
+				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [name_ if name_ != "" else String(lv.plan.id) + named, key], 0.88)
 				_small(true)
 				RenderingServer.render_loop_enabled = false
 	RenderingServer.render_loop_enabled = true
