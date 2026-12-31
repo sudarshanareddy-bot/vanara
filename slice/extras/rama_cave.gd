@@ -14,6 +14,11 @@ func keeps_clear(x: float, z: float) -> bool:
 	return Vector2(x - d.at[0], z - d.at[1]).length() < float(d.r) + 3.0
 
 
+## Dry earth inside: nothing green grows without rain.
+func no_grass(x: float, z: float) -> bool:
+	return Vector2(x - d.at[0], z - d.at[1]).length() < float(d.r) + 0.6
+
+
 func roofs() -> Rect2:
 	return Rect2(d.at[0], d.at[1], 0, 0).grow(float(d.r) + 1.0)
 
@@ -141,6 +146,7 @@ class Rock extends SliceCaveMouth:
 		_rough.seed = 11
 		_rough.frequency = 0.16
 		_rough.fractal_octaves = 3
+		dents = -0.15
 		_hill = _stone()
 		_shell = _put(_dome(), _hill)
 		_put(_arch(), _hill)
@@ -166,7 +172,7 @@ class Rock extends SliceCaveMouth:
 			var t := PI * 0.5 * k / 12.0
 			var dir := Vector3(sin(a), 0, cos(a))
 			var p := dir * pow(cos(t), 0.6) * rr + Vector3.UP * sin(t) * hh
-			p += (dir * cos(t) + Vector3.UP * sin(t)) * _rough.get_noise_3dv(p * 1.6 + Vector3.ONE * 9.0) * 1.5 * (1.0 if k < 12 else 0.0)
+			p += (dir * cos(t) + Vector3.UP * sin(t)) * clampf(_rough.get_noise_3dv(p * 1.6 + Vector3.ONE * 9.0) * 1.5, -1.0, 0.2) * (1.0 if k < 12 else 0.0)
 			if k == 0:
 				p.y = -0.6
 			return p

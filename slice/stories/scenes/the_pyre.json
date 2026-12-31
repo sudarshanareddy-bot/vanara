@@ -1,7 +1,6 @@
-{"about": "Chapter 2, Farewell to Vali. No words. The middle is the pyre of slice/extras/kings_pyre.gd, which brings the people who stand at -z; Angada comes from +x.", "at": [0, 0], "turn": 0, "cast": {"angada": {"look": "runner", "at": [5.4, 1.6], "face": [0.0, 0.0]}},
-"shots": [
-{"secs": 6.2, "from": [6.6, 1.9, 4.6], "to": [5.6, 1.7, 4.1], "at": [0.0, 0.85, -0.8], "fov": 40, "do": {"angada": {"go": [3.9, 0.0, 0.9], "over": 2.56, "steps": true, "soft": [0, 0.5], "clip": "Walk", "then": "Idle", "face": [0.0, 0.0]}}},
-{"secs": 5.4, "from": [1.9, 2.0, 1.6], "to": [1.45, 1.95, 1.5], "at": [0.25, 1.05, 0.0], "fov": 34},
-{"secs": 5.2, "from": [0.6, 1.65, -3.4], "to": [0.3, 1.62, -3.7], "at": [-1.1, 1.42, -6.8], "fov": 38},
-{"secs": 5.0, "from": [1.968, 1.97, 1.418], "to": [2.103, 1.97, 1.382], "at": [3.9, 1.89, 0.9], "fov": 34, "do": {"angada": {"clip": "Idle", "eyes": [0, 1.0, 0]}}, "cues": [[2.2, "angada", {"clip": "Bow_Head", "eyes": null}]]}
+{"about": "Chapter 2, Farewell to Vali. No words. The middle is the pyre of slice/extras/kings_pyre.gd, which brings the people who stand at -z; Angada comes from +x.", "at": [0, 0], "turn": 0, "cast": {"angada": {"look": "runner", "at": [5.4, 1.6], "face": [0.0, 0.0]}}, "shots": [
+ {"secs": 6.2, "from": [6.6, 1.9, 4.6], "to": [5.6, 1.7, 4.1], "at": [0.0, 0.85, -0.8], "fov": 40, "do": {"angada": {"go": [3.9, 0.0, 0.9], "over": 2.56, "steps": true, "soft": [0, 0.5], "clip": "Walk", "then": "Grief_Stay", "face": [0.0, 0.0]}}},
+ {"secs": 5.4, "from": [1.9, 2.0, 1.6], "to": [1.45, 1.95, 1.5], "at": [0.25, 1.05, 0.0], "fov": 34, "do": {"angada": {"clip": "Grief_Stay"}}},
+ {"secs": 5.2, "from": [0.6, 1.65, -3.4], "to": [0.3, 1.62, -3.7], "at": [-1.1, 1.42, -6.8], "fov": 38, "do": {"angada": {"clip": "Grief_Stay"}}},
+ {"secs": 5.0, "from": [1.968, 1.97, 1.418], "to": [2.103, 1.97, 1.382], "at": [3.9, 1.89, 0.9], "fov": 34, "do": {"angada": {"clip": "Grief_Stay", "eyes": [0, 1.0, 0]}}, "cues": [[2.2, "angada", {"eyes": null}]]}
 ]}

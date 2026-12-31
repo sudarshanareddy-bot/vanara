@@ -8,10 +8,17 @@ var speaks := false
 var pace := 99.0 ## how fast the look may wander, radians a second; a scene gives a calm one ("gaze")
 var low := 0.5 ## how far down he may look; in a talk only a little, or crown and hair hide his face
 var _k := 0.0
+var _fast := 0.0 ## how fast the look wanders now: a head gathers way too
+var _now := false
 var _dir := Vector3.FORWARD
 var _t := 0.0
 
 const SHARE := {"DEF-spine.003": 0.15, "DEF-neck": 0.35, "DEF-head": 0.6}
+
+
+## After a cut: he looks there already.
+func snap() -> void:
+	_now = true
 
 
 func _process_modification() -> void:
@@ -27,14 +34,20 @@ func _process_modification() -> void:
 	var want := 0.0
 	if at != Vector3.INF and front.length() > 0.2:
 		var to := (at - from).normalized()
-		if front.normalized().angle_to((to * Vector3(1, 0, 1)).normalized()) < 1.75:
+		if front.normalized().angle_to((to * Vector3(1, 0, 1)).normalized()) < (1.75 if _k <= 0.0 else 1.95):
 			want = 1.0
 			if _k > 0.01:
 				var far := maxf(_dir.angle_to(to), 0.0001)
-				_dir = _dir.slerp(to, clampf(minf(far * dt * 6.0, pace * dt) / far, 0, 1)).normalized()
+				_fast = minf(minf(far * 6.0, pace), _fast + (pace * 5.0 if pace < 50.0 else 9999.0) * dt)
+				_dir = _dir.slerp(to, clampf(_fast * dt / far, 0, 1)).normalized()
 			else:
 				_dir = to
-	_k = move_toward(_k, want, dt * 2.5)
+				_fast = 0.0
+			if _now:
+				_dir = to
+	_k = want if _now else move_toward(_k, want, dt * 2.5)
+	_now = false
+	var k := smoothstep(0.0, 1.0, _k)
 	var turn := Quaternion.IDENTITY
 	if _k > 0.0:
 		var f := front.normalized()
@@ -44,7 +57,7 @@ func _process_modification() -> void:
 		# the clip may hang his head ("Idle" does): whoever looks somebody in the face lifts it first
 		var face := sk.global_transform.basis.orthonormalized() * (sk.get_bone_global_pose(head).basis.get_rotation_quaternion() * sk.get_bone_global_rest(head).basis.get_rotation_quaternion().inverse() * Vector3.BACK)
 		var hangs := clampf(-asin(clampf(face.y, -1, 1)), -0.35, 0.6) # and a chin that is up already comes down
-		turn = Quaternion(Vector3.UP, side * _k) * Quaternion(right, -(up + hangs) * _k)
+		turn = Quaternion(Vector3.UP, side * k) * Quaternion(right, -(up + hangs) * k)
 	if speaks: # small, uneven, as people nod
 		var right2 := Vector3.UP.cross(front.normalized()).normalized()
 		turn = Quaternion(right2, sin(_t * 5.3) * 0.045 * (0.6 + 0.4 * sin(_t * 1.7))) * Quaternion(Vector3.UP, sin(_t * 2.3) * 0.05) * turn

@@ -3,7 +3,7 @@
 	"at": [0, 0], "turn": 0,
 	"cast": {
 		"hide": {"look": "thing:hiding_rock", "at": [0.4, 5.2]},
-		"sugriva": {"look": "king", "at": [-0.8, 0], "face": [4, 0]},
+		"sugriva": {"look": "king", "who": "sugriva_exile", "at": [-0.8, 0], "face": [4, 0]},
 		"rama": {"look": "prince", "at": [0.8, 0], "face": [-4, 0], "bow": true, "unarmed": true},
 		"lakshmana": {"look": "prince", "at": [2.2, -1.1], "face": "sugriva", "bow": true},
 		"hanuman": {"look": "hanuman", "at": [-2.4, -1.2], "face": "rama"},

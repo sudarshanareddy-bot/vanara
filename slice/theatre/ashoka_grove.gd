@@ -23,6 +23,9 @@ const GREAT := ["k_peepal", 0.0, 0.0, 13.5]
 const TREES := [[-9.5, -5.5, 8.2], [-10.5, 4.5, 8.8], [-5.0, 11.0, 8.4], [5.5, 11.5, 8.0], [9.0, -9.0, 8.3], [-3.5, -13.5, 7.6],
 	[-17.5, -1.0, 9.0], [-16.0, 10.5, 9.4], [-15.0, -13.0, 8.6], [-10.5, 20.0, 9.2], [10.5, 20.5, 9.0], [19.5, 12.5, 9.4], [21.0, -5.0, 9.0], [17.0, -16.5, 8.6],
 	[5.5, -20.5, 8.2], [-7.5, -23.0, 8.8], [-25.0, 4.0, 9.8], [-24.0, 17.5, 9.4], [-24.5, -9.5, 9.2], [-22.0, -22.0, 9.6], [25.5, 21.5, 9.8], [27.5, 4.0, 9.6], [26.0, -14.0, 9.2], [24.0, -25.5, 9.4], [-14.0, 28.0, 9.6], [14.5, 28.5, 9.4]]
+## In a scene of its own the ashoka by the path to the gate stands farther from it: the king comes that way, and its flowers hid his faces.
+const BY_THE_PATH := [-3.5, -13.5, 7.6]
+const OFF_THE_PATH := [-9.0, -17.5, 7.6]
 const LAMPS := [[-5.9, -5.2], [5.9, -5.2], [-5.9, 5.2], [5.9, 5.2], [2.6, -14.5], [-2.6, -21.0], [10.4, 7.5], [-4.6, 17.5], [4.6, 17.5]]
 ## sun: colour, strength, height and direction in degrees; sky: above, at the edge; air: how thick its mist is; lamps: how bright
 const HOURS := {
@@ -68,7 +71,7 @@ func build_set(level: SliceLevel, hour: String) -> void:
 ## On the land: the trees were planted before (extras/ashoka_grove.gd).
 func build_here(level: SliceLevel) -> void:
 	lv = level
-	for t: Array in [GREAT] + TREES.map(func(q): return ["k_mango", q[0], q[1], q[2]]):
+	for t: Array in [GREAT] + _trees().map(func(q): return ["k_mango", q[0], q[1], q[2]]):
 		if t[0] == "k_mango":
 			_flowers(t, _turn_of(t))
 	_dress()
@@ -98,7 +101,7 @@ func _dress() -> void:
 
 # ------------------------------------------------------------------ trees
 func _great_and_trees() -> void:
-	for t: Array in [GREAT] + TREES.map(func(q): return ["k_mango", q[0], q[1], q[2]]):
+	for t: Array in [GREAT] + _trees().map(func(q): return ["k_mango", q[0], q[1], q[2]]):
 		var turn := _turn_of(t)
 		lv._mm_load(t[0])
 		var e: Dictionary = lv._mm[t[0]][0]
@@ -112,6 +115,10 @@ func _great_and_trees() -> void:
 			add_child(m)
 		if t[0] == "k_mango":
 			_flowers(t, turn)
+
+
+func _trees() -> Array:
+	return TREES.map(func(q): return OFF_THE_PATH if free and q == BY_THE_PATH else q)
 
 
 ## Where a tree's model stands so that its trunk is on the spot, as level.gd _grow does it.
@@ -439,7 +446,7 @@ func _low() -> void:
 			gold.append(here.scaled_local(Vector3.ONE * r.randf_range(0.20, 0.32)))
 		elif k < 0.84:
 			fern.append(here.scaled_local(Vector3.ONE * r.randf_range(0.45, 0.8)))
-	for t: Array in TREES: # flowering bushes at the feet of some trees, and along the wall
+	for t: Array in _trees(): # flowering bushes at the feet of some trees, and along the wall
 		if int(absf(t[0] + t[1])) % 2 == 0:
 			for k in 3:
 				var a := r.randf() * TAU
@@ -463,7 +470,7 @@ func _petals() -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 77
 	var at: Array[Transform3D] = []
-	for t: Array in TREES:
+	for t: Array in _trees():
 		for i in 130:
 			var a := r.randf() * TAU
 			var d: float = sqrt(r.randf()) * t[2] * 0.52

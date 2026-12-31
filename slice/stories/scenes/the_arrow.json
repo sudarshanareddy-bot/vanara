@@ -5,7 +5,7 @@
 		"hide": {"look": "thing:hiding_rock", "at": [0.4, 5.2]},
 		"bones": {"look": "thing:bones", "at": [-1.9, -2.9], "face": [8, -2.9], "size": 0.9},
 		"t1": {"look": "thing:sala", "at": [4.5, -9]}, "t2": {"look": "thing:sala", "at": [4.5, -13], "size": 1.1, "face": [9, 0]}, "t3": {"look": "thing:sala", "at": [4.5, -17], "face": [-9, 0]}, "t4": {"look": "thing:sala", "at": [4.5, -21], "size": 1.1}, "t5": {"look": "thing:sala", "at": [4.5, -25], "face": [9, 9]}, "t6": {"look": "thing:sala", "at": [4.5, -29]}, "t7": {"look": "thing:sala", "at": [4.5, -33], "size": 1.15, "face": [3, 3]},
-		"sugriva": {"look": "king", "at": [-0.6, 0.6], "face": "rama"},
+		"sugriva": {"look": "king", "who": "sugriva_exile", "at": [-0.6, 0.6], "face": "rama"},
 		"rama": {"look": "prince", "at": [1.2, 0.2], "face": "sugriva", "bow": true},
 		"lakshmana": {"look": "prince", "at": [2.7, 1.0], "face": "sugriva", "bow": true},
 		"hanuman": {"look": "hanuman", "at": [-2.3, 1.7], "face": "rama"},

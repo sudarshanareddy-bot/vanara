@@ -304,7 +304,7 @@
 			"main": true,
 			"cast": {
 				"angada": {"look": "runner", "at": [-4.1, 0.0, 0.0], "face": [6.0, 0.0]},
-				"sugriva": {"look": "king", "tint": "8f8a80", "at": [4.1, 0.0, 0.0], "face": [-6.0, 0.0], "clip": "Tow_Hold"},
+				"sugriva": {"who": "sugriva_exile","look": "king", "tint": "8f8a80", "at": [4.1, 0.0, 0.0], "face": [-6.0, 0.0], "clip": "Tow_Hold"},
 				"stone": {"look": "thing:dam_stone", "at": [0.0, 0.0, 0.0], "face": [0.0, 10.0]}
 			},
 			"shots": [

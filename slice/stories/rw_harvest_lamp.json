@@ -156,32 +156,6 @@
      "Here. You do it this year."
     ]
    ]
-  },
-  {
-   "id": "lights",
-   "who": "dadhimukha",
-   "when": [
-    "done:harvest_lamp",
-    "!said:lights"
-   ],
-   "lines": [
-    [
-     "angada",
-     "There's a light on my uncle's hill."
-    ],
-    [
-     "dadhimukha",
-     "There's one every year."
-    ],
-    [
-     "angada",
-     "Does my father know?"
-    ],
-    [
-     "dadhimukha",
-     "He's seen it. He's never said a word about it."
-    ]
-   ]
   }
  ],
  "barks": [

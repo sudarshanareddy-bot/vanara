@@ -102,7 +102,7 @@ r_.shot(4.6, raw([-3.0, 2.6, -4.6], [0.5, 1.2, 5], to=[-2.7, 2.5, -4.1]), None, 
 # ---------------------------------------------------------------- The dam
 # The gap is at [0, 0], the dam runs along x. Angada on the bank side, Sugriva beyond the hanging stone: they do not see each other.
 m = stage("ch3_dam", "Chapter 3, 'The dam', at night in the rain, on top of the old dam, which runs along x; the gap is at [0, 0].", {
-    "angada": (None, -4.1, 0, (6, 0)), "sugriva": (None, 4.1, 0, (-6, 0), {"clip": "Tow_Hold", "tint": "8f8a80"}), "stone": ("thing:dam_stone", 0, 0, (0, 10))})
+    "angada": (None, -4.1, 0, (6, 0)), "sugriva": (None, 4.1, 0, (-6, 0), {"clip": "Tow_Hold", "tint": "8f8a80", "who": "sugriva_exile"}), "stone": ("thing:dam_stone", 0, 0, (0, 10))})
 UP = [0.10, 0.30, 0.62, 0.95, 1.15, -1.55]
 
 

@@ -25,7 +25,7 @@ func first() -> Dictionary:
 func begin() -> void:
 	var to := Vector3(d.face[0] - d.at[0], 0, d.face[1] - d.at[1]).normalized()
 	_side = to.cross(Vector3.UP)
-	for q in [["vali", "king", "fff0cc"], ["sugriva", "king", "f2d2a4"]]:
+	for q in [["vali", "king", "fff0cc"], ["sugriva_exile", "king", "f2d2a4"]]:
 		var v := SliceVanara.new()
 		add_child(v)
 		v.set_meta("who", q[0])

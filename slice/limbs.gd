@@ -16,6 +16,8 @@ var twist := 0.0
 var sink := 0.0
 var look_up := 0.0 ## the head is raised (radians)
 var flat_feet := true ## soles on the ground; false: they follow the shin (climbing)
+var calm := false ## in a scene: a hand travels to a new place in its own time and is not there at once
+var at_once := false ## for one moment: after a cut every hand is already where it belongs
 var _goals := {}
 
 
@@ -33,6 +35,11 @@ static func on(skel: Skeleton3D) -> SliceLimbs:
 ## fingers close.
 func aim(limb: String, at: Vector3, firm := 1.0, pole := Vector3.ZERO, skin := Vector3.ZERO, along := Vector3.ZERO, grab := 0.5) -> void:
 	var g: Dictionary = _goals.get_or_add(limb, {"k": 0.0})
+	if calm and g.has("at") and g.k > 0.05 and limb.begins_with("hand"):
+		var jump: Vector3 = g.at - at
+		if jump.length() > 0.1: # a new place: from where it is, on its way
+			g.off = jump + g.get("off", Vector3.ZERO) * g.get("way", 0.0)
+			g.way = 1.0
 	g.at = at
 	g.firm = firm
 	g.pole = pole
@@ -102,12 +109,19 @@ func _process_modification_with_delta(dt: float) -> void:
 		var g: Dictionary = _goals[limb]
 		g.new -= 1
 		var want: float = g.firm if g.new > 0 else 0.0
-		g.k = move_toward(g.k, want, dt * 7.0)
+		g.k = move_toward(g.k, want, dt * (2.4 if calm and limb.begins_with("hand") else 7.0))
 		if g.k <= 0.0:
 			if g.new <= 0:
 				_goals.erase(limb)
 			continue
+		if at_once and g.new > 0:
+			g.k = want
+			g.way = 0.0
 		var to: Vector3 = g.at
+		if g.get("way", 0.0) > 0.0:
+			g.way = maxf(0.0, g.way - dt * 2.2)
+			to += (g.off as Vector3) * smoothstep(0.0, 1.0, g.way)
+		var k: float = g.firm * smoothstep(0.0, 1.0, g.k / maxf(g.firm, 0.01)) if calm else g.k
 		var lay := Basis()
 		var size := into.basis.get_scale().x
 		if g.skin != Vector3.ZERO: # how the hand lies, and where the wrist then has to be
@@ -121,14 +135,15 @@ func _process_modification_with_delta(dt: float) -> void:
 			else:
 				lay = _laid(sk, limb, f, -n)
 				to += turn.inverse() * (-f * 0.095 + n * 0.04)
-		_reach(sk, CHAINS[limb], into * to, g.k, (turn * (g.pole as Vector3)) if g.pole != Vector3.ZERO else Vector3.ZERO, limb.begins_with("foot"), up)
+		_reach(sk, CHAINS[limb], into * to, k, (turn * (g.pole as Vector3)) if g.pole != Vector3.ZERO else Vector3.ZERO, limb.begins_with("foot"), up)
 		if g.skin != Vector3.ZERO:
 			var c := sk.find_bone(CHAINS[limb][2])
 			var p := sk.get_bone_global_pose(c)
-			p.basis = Basis(p.basis.get_rotation_quaternion().slerp(lay.get_rotation_quaternion(), g.k))
+			p.basis = Basis(p.basis.get_rotation_quaternion().slerp(lay.get_rotation_quaternion(), k))
 			sk.set_bone_global_pose(c, p)
 			if limb.begins_with("hand"):
-				_close(sk, limb, g.grab, g.k)
+				_close(sk, limb, g.grab, k)
+	at_once = false
 
 
 ## The turn of a hand or foot whose fingers (toes) point along f and whose palm

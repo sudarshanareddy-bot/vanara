@@ -25,12 +25,25 @@ extends RefCounted
 ##   Mask_Take > Mask_Off > Mask_Hold    both hands take a mask from the face of one as tall as he; he holds it before him      Kneel_Set   he kneels already and lays it down
 ##   Knot        a knot in a cord round his own left wrist
 ##   Cover_Eyes > Cover_Eyes_Stay, Eyes_Free     both hands over his eyes; they come away      Drink    out of both hands      Look_Up
+##   Grief       standing beside the dead: feet close, one hand over the other, low, the head down (Grief_Stay: from the start)
 ##   Tip_Back    a pack that is too heavy nearly pulls him over      Veena   sitting, with the instrument across the lap
 
 const WHO := {
-	"rama": ["Fasten", "Garland", "Shoulders", "Step_In", "Ring", "Spear", "Open_Hand"], "mainda": ["Loll", "Cover_Eyes", "Eyes_Free"], "nila": ["Cover_Eyes", "Eyes_Free"], "chapala": ["Cover_Eyes", "Eyes_Free"], "sita": ["Garland", "Sit_Lay", "Sit_Eat"], "tara": ["Hand", "Uncover", "Veena"],
-	"sugriva": ["Unwrap", "Strap", "Tear", "Haul", "Scratch", "Measure", "Loll"], "shuka": ["Palm", "Bench_Palm", "Clap_Once"], "angada": ["Knot", "Cup", "Kneel_Lay", "Palm", "Weigh", "Stroke", "Measure", "Scratch", "Haul", "Shake", "Open_Hand", "Mace_Up", "Unwrap", "Hand", "Mask", "Kneel_Set", "Kneel_Keep", "Loll", "Sit_Eat", "Cover_Eyes", "Eyes_Free"],
-	"hanuman": ["Knees_Brow", "Haul", "Sit_Eat", "Drink", "Cover_Eyes", "Eyes_Free"], "jambavan": ["Doze", "Cover_Eyes", "Eyes_Free"], "laghu": ["Tip_Back", "Knot", "Drink"], "sushena": ["Look_Up"], "laghu_lame": ["Tip_Back", "Haul", "Sit_Eat", "Drink", "Look_Up", "Cover_Eyes", "Eyes_Free"], "lakshmana": ["Shoulders"],
+	"rama": ["Fasten", "Garland", "Shoulders", "Step_In", "Ring", "Spear", "Open_Hand"],
+	"mainda": ["Loll", "Cover_Eyes", "Eyes_Free"],
+	"nila": ["Cover_Eyes", "Eyes_Free"],
+	"chapala": ["Cover_Eyes", "Eyes_Free", "Grief"],
+	"sita": ["Garland", "Sit_Lay", "Sit_Eat"],
+	"tara": ["Hand", "Uncover", "Veena", "Grief"],
+	"sugriva": ["Unwrap", "Strap", "Tear", "Haul", "Scratch", "Measure", "Loll", "Grief"],
+	"shuka": ["Palm", "Bench_Palm", "Clap_Once"],
+	"angada": ["Knot", "Cup", "Kneel_Lay", "Palm", "Weigh", "Stroke", "Measure", "Scratch", "Haul", "Shake", "Open_Hand", "Mace_Up", "Unwrap", "Hand", "Mask", "Kneel_Set", "Kneel_Keep", "Loll", "Sit_Eat", "Cover_Eyes", "Eyes_Free", "Grief"],
+	"hanuman": ["Knees_Brow", "Haul", "Sit_Eat", "Drink", "Cover_Eyes", "Eyes_Free"],
+	"jambavan": ["Doze", "Cover_Eyes", "Eyes_Free"],
+	"laghu": ["Tip_Back", "Knot", "Drink"],
+	"sushena": ["Look_Up"],
+	"laghu_lame": ["Tip_Back", "Haul", "Sit_Eat", "Drink", "Look_Up", "Cover_Eyes", "Eyes_Free"],
+	"lakshmana": ["Shoulders"],
 }
 
 
@@ -45,6 +58,12 @@ static func of(who: String, stand: Dictionary, all_do: Dictionary, how := {}) ->
 	var s: float = h.slow
 	var rest := SliceShared._whole(stand)
 	var c := {}
+	# ---- grief: nothing proud in it, no hand on a hip
+	var grief := {"hip": [0.0, -0.035, 0.0], "hr": [0, 3, 0], "cr": [0, 12, 0], "look": [0, 26, 0], "rh": [-0.05, -0.49, 0.24], "lh": [0.045, -0.465, 0.255],
+		"ra": [0.6, -0.75, 0.2, 0.1, 0.0, -1.0, 1], "la": [-0.6, -0.75, 0.2, -0.1, 0.0, -1.0, 1], "re": [-0.9, -0.1, -0.4], "le": [0.9, -0.1, -0.4],
+		"rf": [-0.11, 0.0, -10, 0, 0], "lf": [0.11, 0.02, 12, 0, 0], "rk": [-0.1, 0, 1], "lk": [0.1, 0, 1]}
+	c["Grief"] = {"then": "Grief_Stay", "at": [[0.0, rest], [1.6 * s, _o(rest, grief)]]}
+	c["Grief_Stay"] = {"loop": 8.4, "at": [[0.0, _o(rest, grief)], [4.2, _o(rest, _o(grief, {"look": [0, 29, 0], "cr": [0, 14, 0]}))]]}
 	# ---- an armlet: the fingers have something to do, the hands stay
 	var fasten := {"cr": [-6, 5, 0], "hr": [-2, 3, 0], "look": [-14, 15, 0], "rh": [-0.20, -0.13, 0.45], "lh": [0.02, -0.13, 0.47], "ra": [0.55, 0.25, 0.9, 0.9, 0.0, -0.5, 1], "la": [-0.55, 0.25, 0.9, -0.9, 0.0, -0.5, 1], "op": [0.45, 0.45], "re": [-1.0, -0.5, -0.1], "le": [1.0, -0.5, -0.1]}
 	SliceShared._ways(c, "Fasten", ["Out", "", "Back"], rest, _o(rest, fasten), 1.0 * s, 1.0 * s, 4.0, [[0.5, {"rh": [-0.24, -0.26, 0.38], "lh": [0.16, -0.26, 0.38], "look": [-4, 12, 0]}]])

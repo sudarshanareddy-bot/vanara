@@ -59,7 +59,8 @@ To see a new Angada in the real game, every movement from close by:
 
 | Key | Meaning |
 |---|---|
-| `tall` | Metres to the top of the head, without the crown. For rakshasas the kind says it (`slice/rakshasa.gd`, `slice/boss`). |
+| `tall` | Metres to the top of the head, without the crown. For rakshasas the kind says it (`slice/rakshasa.gd`, `slice/boss`). In a fight; in a scene the card says it, and a card without it turns into a vanara of the crowd. |
+| `model`, `without` | Borrows another's model and leaves out one thing he wears (`sugriva_exile`: Sugriva without the crown). |
 | `bearing` | How he stands when he is at ease: a name from `slice/poly/poly_stance.gd`. |
 | `body` | The body he has as long as there is no `.glb` (`slice/poly/cast`). |
 | `size` | 1.05 makes the new model 5 % larger, if a big head or hood fooled the measure. |
