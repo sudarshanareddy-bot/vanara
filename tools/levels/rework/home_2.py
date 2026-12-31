@@ -16,12 +16,12 @@ one("jambavan", 2.6, -3.6, 200, "Sit"); one("chapala", -2.6, -4.2, 160, "Idle")
 FRONT = [-0.9, 3.4, 1.9]
 sights = [
     {"at": 0, "who": "vibhishana", "name": "Vibhishana", "says": "From up here one can't see what is broken. I'll remember it like this, and then I'll go back and mend it.", "secs": 5.8},
-    {"at": 330, "who": "nala", "name": "Nala", "says": "Look how thin it is! And the whole army walked over that.", "secs": 4.2},
-    {"at": 990, "who": "laghu_lame", "name": "Laghu", "says": "That's our camp. You can still see where the fires were.", "secs": 4.0},
-    {"at": 1150, "who": "jambavan", "name": "Jambavan", "says": "That's the mountain Hanuman leapt from. It has been a little lower ever since.", "secs": 4.8},
-    {"at": 1400, "who": "chapala", "name": "Chapala", "says": "Somewhere under those hills there's a golden garden, and nobody would ever guess it.", "secs": 4.8},
-    {"at": 2020, "who": "sugriva", "name": "Sugriva", "says": "That's my hill. I used to sit up there in the evening and count the lights in the city.", "secs": 5.0},
-    {"at": 2250, "who": "laghu_lame", "name": "Laghu", "says": "I can see our roof! No, wait. That's the palace.", "secs": 4.0},
+    {"at": 330, "call": "Angada, come and look at it from up here!", "who": "nala", "name": "Nala", "says": "Look how thin it is! And the whole army walked over that.", "secs": 4.2},
+    {"at": 990, "x": 14, "call": "The shore! Look, there it is!", "who": "laghu_lame", "name": "Laghu", "says": "That's our camp. You can still see where the fires were.", "secs": 4.0},
+    {"at": 1150, "x": 70, "call": "Come over here, my boy. There is a mountain you should see.", "who": "jambavan", "name": "Jambavan", "says": "That's the mountain Hanuman leapt from. It has been a little lower ever since.", "secs": 4.8},
+    {"at": 1400, "x": -90, "call": "Angada! On this side!", "who": "chapala", "name": "Chapala", "says": "Somewhere under those hills there's a golden garden, and nobody would ever guess it.", "secs": 4.8},
+    {"at": 2020, "x": -95, "call": "There it is. Come and stand here with me.", "who": "sugriva", "name": "Sugriva", "says": "That's my hill. I used to sit up there in the evening and count the lights in the city.", "secs": 5.0},
+    {"at": 2250, "x": 6, "call": "I can see lights! No, roofs!", "who": "laghu_lame", "name": "Laghu", "says": "I can see our roof! No, wait. That's the palace.", "secs": 4.0},
 ]
 
 

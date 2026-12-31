@@ -89,6 +89,7 @@
     },
     {
      "at": 330,
+     "call": "Angada, come and look at it from up here!",
      "who": "nala",
      "name": "Nala",
      "says": "Look how thin it is! And the whole army walked over that.",
@@ -96,6 +97,8 @@
     },
     {
      "at": 990,
+     "x": 14,
+     "call": "The shore! Look, there it is!",
      "who": "laghu_lame",
      "name": "Laghu",
      "says": "That's our camp. You can still see where the fires were.",
@@ -103,6 +106,8 @@
     },
     {
      "at": 1150,
+     "x": 70,
+     "call": "Come over here, my boy. There is a mountain you should see.",
      "who": "jambavan",
      "name": "Jambavan",
      "says": "That's the mountain Hanuman leapt from. It has been a little lower ever since.",
@@ -110,6 +115,8 @@
     },
     {
      "at": 1400,
+     "x": -90,
+     "call": "Angada! On this side!",
      "who": "chapala",
      "name": "Chapala",
      "says": "Somewhere under those hills there's a golden garden, and nobody would ever guess it.",
@@ -117,6 +124,8 @@
     },
     {
      "at": 2020,
+     "x": -95,
+     "call": "There it is. Come and stand here with me.",
      "who": "sugriva",
      "name": "Sugriva",
      "says": "That's my hill. I used to sit up there in the evening and count the lights in the city.",
@@ -124,6 +133,8 @@
     },
     {
      "at": 2250,
+     "x": 6,
+     "call": "I can see lights! No, roofs!",
      "who": "laghu_lame",
      "name": "Laghu",
      "says": "I can see our roof! No, wait. That's the palace.",

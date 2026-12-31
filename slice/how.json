@@ -615,5 +615,45 @@
   "r_altar": [
     {"say": "Stop the wagon first. Raise a stone in its way, far from the posts:  [s_gift], then [s_attack]", "is": "its('altar').wagon.held"},
     {"say": "[s_gift], then hold [s_attack]:  raise a wall across the smoke"},
-    {"say": "[s_attack]  Strike out the post that no smoke reaches, then the next ones"}]}
+    {"say": "[s_attack]  Strike out the post that no smoke reaches, then the next ones"}]},
+"rw_home_1": {
+  "jackfruit": [
+    {"say": "Walk to the end of the lane. The house with the jackfruit tree stands there"},
+    {"say": "On the way you may lend a hand, or not:  [s_interact]"}]},
+"rw_home_2": {
+  "fly_1": [
+    {"say": "Walk to the rail, on any side", "is": "its('deck').at_rail(lv.hero.position)", "once": true},
+    {"say": "[s_interact]  Look down", "is": "its('deck').looks", "once": true},
+    {"say": "Look again when a new place comes. They will tell you what it is"}],
+  "above_bridge": [{"say": "Walk to the front of the chariot, behind Rama and Sita"}],
+  "fly_2": [
+    {"say": "[s_interact]  Look down over the rail", "is": "its('deck').looks", "once": true},
+    {"say": "Three places come by before the next stop"}],
+  "above_cave": [{"say": "Walk to the front of the chariot, behind Rama and Sita"}],
+  "fly_3": [{"say": "[s_interact]  Look down over the rail"}],
+  "above_home": [{"say": "Walk to the front of the chariot, behind Rama and Sita"}]},
+"rw_home_3": {
+  "flowers": [
+    {"say": "Follow the path up the hill beside the field", "at": [31, 211, 8]},
+    {"say": "[s_interact]  Pick flowers under the old mango tree"}],
+  "truth": [{"say": "Go down across the field to the river. Your mother stands at the top of the steps"}],
+  "stay": [
+    {"say": "Go to her", "at": [-17, 219.2, 4.5]},
+    {"say": "[s_interact]  Sit down beside her. Stay as long as you like"}]},
+"rw_home_4": {
+  "sandals": [{"say": "Walk along the road to the city gate"}],
+  "farewell": [{"say": "Walk back down the street, and out through the gate"}]},
+"rw_home_5": {
+  "rock": [
+    {"say": "Walk through the orchard to the village", "at": [9.5, 52, 12]},
+    {"say": "Go on to the foot of the hill", "at": [18, 134, 12]},
+    {"say": "Take the steps up to the ledge. Sugriva waits by the rock"}],
+  "dishes": [
+    {"say": "The dishes stand in the highest lane, before the houses"},
+    {"say": "[s_interact]  Pick one up, and carry it to the table on the roof"},
+    {"say": "[s_interact]  Set it down at the near end of the table"}],
+  "dinner": [{"say": "They are all waiting. Go to the table"}],
+  "hill": [{"say": "Take the steps up the hill. The girl and Chapala walk ahead of you"}],
+  "both_hills": [{"say": "Go to the great lamp"}],
+  "race": [{"say": "Run through the garlands, one after the other, before the time is over"}]}
 }

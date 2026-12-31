@@ -3,7 +3,7 @@ extends SliceExtra
 ## and 60 m below it the places of the whole game, very small, one after the other. The land's own height is the deck, so
 ## that everybody stands and walks as anywhere; its ground is hidden and nobody can get over the rail.
 ##   "stops": [{"at": metres along the way, "after": [facts], "opens": id of a "solve" step}]   it waits there, drifting, until the next one's facts hold
-##   "sights": [{"at": metres, "who": a body of street_life, "name", "says", "secs"}]   heard when he looks down at that place
+##   "sights": [{"at": metres, "who": a body of street_life, "name", "says", "secs", "x": how far to the left (+) it lies, "call": how he is called to the rail}]   heard when he looks down at that place
 ## The way (metres): Lanka 0, the bridge 150 to 900, the shore 940, the mountain of the leap 1150, Maya's hills 1400,
 ## the cave of the rains 1750, Rishyamukha 2020, Kishkindha 2250.
 
@@ -89,7 +89,7 @@ func _deck() -> void:
 				o.set("clear", true)
 	var m := MeshInstance3D.new()
 	m.mesh = c.mesh()
-	m.material_override = SliceOrnate.stone("lanka", null)
+	m.material_override = SliceOrnate.stone("sandstone", null)
 	add_child(m)
 	# a carpet down the middle, so that one sees where the deck is while the world goes by
 	var red := MeshInstance3D.new()
@@ -134,7 +134,7 @@ func _high(x: float, z: float) -> float:
 	if z < _shore(x):
 		return -2.0
 	var h := 1.2 + minf(z - _shore(x), 60.0) / 60.0 * (1.5 + maxf(0.0, _noise.get_noise_2d(x, z) + 0.05) * 34.0)
-	for q in [[70.0, 1150.0, 70.0, 34.0], [-90.0, 1400.0, 80.0, 24.0], [34.0, 1750.0, 60.0, 27.0], [80.0, 2020.0, 60.0, 30.0], [-10.0, 2320.0, 60.0, 14.0]]:
+	for q in [[70.0, 1150.0, 70.0, 34.0], [-90.0, 1400.0, 80.0, 24.0], [34.0, 1750.0, 60.0, 27.0], [-95.0, 2020.0, 60.0, 30.0], [-10.0, 2320.0, 60.0, 14.0]]:
 		var k := maxf(0.0, 1.0 - Vector2(x - q[0], z - q[1]).length() / q[2])
 		h = maxf(h, smoothstep(0.0, 1.0, k) * q[3] + 1.5)
 	var town := 1.0 - smoothstep(34.0, 60.0, Vector2(x - 6.0, z - 2250.0).length())
@@ -147,9 +147,9 @@ func _high(x: float, z: float) -> float:
 func _land() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var step := 10.0
-	for zi in range(-20, 290):
-		for xi in range(-34, 34):
+	var step := 7.0
+	for zi in range(-28, 414):
+		for xi in range(-48, 48):
 			var z := zi * step
 			var x := xi * step
 			var p := [Vector3(x, _high(x, z), z), Vector3(x + step, _high(x + step, z), z), Vector3(x + step, _high(x + step, z + step), z + step), Vector3(x, _high(x, z + step), z + step)]
@@ -174,31 +174,45 @@ func _land() -> void:
 	q.size = Vector2(1500, 4200)
 	sea.mesh = q
 	var m := _plain(Color(0.07, 0.36, 0.46))
-	m.roughness = 0.25
-	m.metallic = 0.1
+	m.roughness = 0.75
+	m.metallic_specular = 0.25
 	sea.material_override = m
 	sea.position = Vector3(0, 0, 1300)
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_world.add_child(sea)
+	# crests on the water, all with one wind
+	var crests: Array[Transform3D] = []
+	var white: Array[Color] = []
+	var w := RandomNumberGenerator.new()
+	w.seed = 3
+	for i in 5200:
+		var x := w.randf_range(-360, 360)
+		var z := w.randf_range(60, 960)
+		if _high(x, z) > -1.9:
+			continue
+		var s := w.randf_range(1.2, 5.0)
+		crests.append(Transform3D(Basis(Vector3.UP, 0.35 + w.randf_range(-0.12, 0.12)).scaled(Vector3(s, 0.05, w.randf_range(0.16, 0.4))), Vector3(x, 0.05, z)))
+		white.append(Color(0.24, 0.52, 0.60).lerp(Color(0.72, 0.86, 0.88), pow(w.randf(), 2.0)))
+	_many(BoxMesh.new(), crests, white)
 	# the woods
 	var r := RandomNumberGenerator.new()
 	r.seed = 5
 	var woods: Array[Transform3D] = []
 	var greens: Array[Color] = []
-	for i in 16000:
+	for i in 34000:
 		var x := r.randf_range(-330, 330)
 		var z := r.randf_range(930, 2880)
 		var h := _high(x, z)
 		if h < 2.2 or _noise.get_noise_2d(x * 2.3 + 500, z * 2.3) < -0.12 or Vector2(x - 6, z - 2250).length() < 44 or Vector2(x - 14, z - 990).length() < 26 or Vector2(x - 12, z - 1750).length() < 9:
 			continue
-		var s := r.randf_range(1.6, 3.4)
+		var s := r.randf_range(1.1, 2.7)
 		woods.append(Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3(s, s * r.randf_range(0.8, 1.15), s)), Vector3(x, h + s * 0.35, z)))
 		greens.append(Color(0.10, 0.30, 0.08).lerp(Color(0.30, 0.50, 0.12), r.randf()))
 	var crown := SphereMesh.new()
 	crown.radius = 0.8
 	crown.height = 1.5
-	crown.radial_segments = 6
-	crown.rings = 3
+	crown.radial_segments = 5
+	crown.rings = 2
 	_many(crown, woods, greens)
 
 
@@ -338,7 +352,7 @@ func _process(dt: float) -> void:
 	while _stop < stops.size() - 1 and lv.story.holds(stops[_stop + 1].after) and gone >= float(stops[_stop].at) - 1.0:
 		_stop += 1
 	var left := (float(stops[_stop].at) - gone) if not stops.is_empty() else 0.0
-	var want := clampf(left * 0.45, 0.5, PACE) if left > -30.0 else 0.0 # at a stop it only drifts
+	var want := clampf(left * 0.45, 0.5, PACE * (0.6 if looks else 1.0)) if left > -30.0 else 0.0 # at a stop it only drifts
 	_speed = move_toward(_speed, want, 5.0 * dt)
 	gone += _speed * dt
 	_world.position = Vector3(0, DEEP + sin(_t * 0.21) * 1.2, -gone)
@@ -355,6 +369,7 @@ func tick(_dt: float) -> void:
 		if Input.is_action_just_pressed("s_interact") or Input.get_vector("s_left", "s_right", "s_up", "s_down").length() > 0.4:
 			_look(false)
 		return
+	_calls()
 	if not h.input_enabled or lv.tip != "" or h.action != "" or not at_rail(h.position):
 		return
 	lv.tip = "[s_interact]  Look down"
@@ -407,9 +422,27 @@ func _sights() -> void:
 		return
 	for q in d.sights:
 		var far: float = float(q.at) - gone
-		if not told.has(q.says) and far > -60.0 and far < 190.0:
+		if not told.has(q.says) and far > -35.0 and far < 150.0 and _side(q):
 			told[q.says] = true
 			lv.hud.say(q.name, q.says, q.get("secs", 4.5), _life._by_name(q.who) if _life else null)
+			return
+
+
+## Does it lie on the side to which he looks? What lies nearly below is seen from everywhere.
+func _side(q: Dictionary) -> bool:
+	var x: float = q.get("x", 0.0)
+	return absf(x) < 30.0 or _out.z != 0.0 or signf(x) == _out.x
+
+
+## A place comes nearer, and he looks elsewhere: whoever knows it calls him to the rail.
+func _calls() -> void:
+	if lv.hud.speaking() or lv.in_scene():
+		return
+	for q in d.sights:
+		var far: float = float(q.at) - gone
+		if q.has("call") and not told.has(q.call) and not told.has(q.says) and far < 170.0 and far > 40.0:
+			told[q.call] = true
+			lv.hud.say(q.name, q.call, 3.4, _life._by_name(q.who) if _life else null)
 			return
 
 

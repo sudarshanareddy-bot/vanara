@@ -761,7 +761,7 @@ func _draw_board() -> void:
 	_draw_bhakti(h, Vector2(88, s.y - 88))
 	_draw_health(h, Vector2(184, s.y - 78))
 	_draw_salves(h, Vector2(172, s.y - 40))
-	if not level.solemn(): # his weapons are laid aside
+	if not level.solemn() and not level.at_rest(): # his weapons are laid aside
 		_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
 	_draw_mark()
 	_draw_task(s)
@@ -1001,7 +1001,7 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 		SliceUi.draw_glyph(board, "s_wheel", Vector2(x + (14 if SliceKeys.pad else 4), at.y + 30), 17, 0.8)
 		var heavy: String = {"spear": "Throw", "sling": "Far shot", "bow": "Full draw", "tree": "Crush"}.get(h.weapon, "Heavy")
 		var y := at.y - 92.0
-		for t: String in [] if level.solemn() else ["[s_heavy]  " + heavy, "[s_attack]  " + ("Shoot" if h.weapon in SliceMoves.SHOOTS else "Strike")]:
+		for t: String in [] if level.solemn() or level.at_rest() else ["[s_heavy]  " + heavy, "[s_attack]  " + ("Shoot" if h.weapon in SliceMoves.SHOOTS else "Strike")]:
 			var w := SliceUi.line_width(t, font_body, 21)
 			SliceUi.draw_line(board, Vector2(board.size.x - 32 - w, y), t, font_body, 21, SliceUi.IVORY, 7)
 			y -= 38.0

@@ -170,11 +170,12 @@ d = {"id": "rw_home_4", "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVE
                 {"do": "find", "id": "years", "at": [9.6, -23.4], "up": 7.34, "what": "diya", "size": 1.8, "near": 2.0, "tip": "Look at the lamp",
                  "tells": "Fourteen notches are cut into the foot of this lamp. Somebody has counted the years up here.", "gives": {"petals": 1}},
                 {"do": "street_life", "id": "life", "at": [0, 0], "people": people, "chats": chats, "leads": leads,
-                 "rest": {"at": [-30, 50, 6.5], "yaw": -90, "when": ["done:street"], "tip": "Sit down by the water"}, "opens": ["river"]}],
+                 "rest": {"at": [-30, 50, 3.6], "yaw": -90, "when": ["done:street"], "tip": "Sit down by the water"}, "opens": ["river"]}],
      "tasks": [scene("sandals", "Two sandals", "ch11_two_sandals", [0, -62, 6], [0, -62], 180, goal="Go with Rama to the city", room=9.0),
                {"type": "reach", "id": "street", "title": "The city of lamps", "goal": "", "area": [-22, 50, 5], "main": True, "after": "sandals"},
                {"type": "solve", "id": "river", "title": "The river", "goal": "", "area": [-29, 50, 2], "main": True, "after": "street"},
                scene("his_name", "His name", "ch11_his_name", [-30, 50, 30], [24, 50], 90, after="river", up=0.92, room=9.0),
                scene("pearls", "Pearls", "ch11_pearls", [-30, 50, 30], [19.2, 46], 90, after="his_name", up=0.92, room=14.0),
                scene("farewell", "You are needed at home", "ch11_needed_at_home", [0, -40, 5], [0, -45], 0, after="pearls", goal="Go to the city gate", room=8.0)]}
+d["extras"].sort(key=lambda e: e["do"] != "street_life")  # sitting down comes before the lamps that stand there
 write(d, {})

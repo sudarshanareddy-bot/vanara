@@ -647,6 +647,8 @@ func _do(m: SliceTask) -> void:
 			Input.action_release("s_interact")
 		"scene":
 			await _go(m._at(m.d.area), 2.0)
+			if "pics" in OS.get_cmdline_user_args():
+				await load("res://slice/tests/robots/home_robot.gd").new().watch(self, m)
 			while not m.done and lv.elapsed < limit:
 				await t._frames(20)
 				if m._scene:

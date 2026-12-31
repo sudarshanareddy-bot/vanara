@@ -67,7 +67,7 @@ top = H.C + 0.75
 d["tasks"] = [
     staged("ch11_smallest_mace", "rock", "The smallest mace", "Walk up to the rock with the scratches", [26.6, 161.6, 3.4], [ROCK[0] - 1.3, ROCK[1]], -90, room=7.0),
     {"type": "carry", "id": "dishes", "title": "The table on the roof", "goal": "Carry the four dishes to the table", "area": [30, 104, 34], "entry": [30, 117], "after": "rock", "main": True, "what": "basket", "makes": "",
-     "items": DISHES, "to": [[TABLE[0] - 0.62 + 0.0, TABLE[1] - 2.0 + 1.3 * k, 0.74] for k in range(4)],
+     "items": DISHES, "to": [[TABLE[0] + (0.33 if k % 2 else -0.33), TABLE[1] - 2.55 + 0.62 * (k // 2), 0.74] for k in range(4)],  # at the near end: he need not climb over a bench
      "each": [["Tara", "That's the rice. Your uncle cooked it. Be kind."], ["Nila", "Not so near the edge."], ["Tara", "Mangoes. Put them where Laghu can't reach them."], ["Jambavan", "At last! I mean, there's no hurry."]]},
     staged("ch11_dinner", "dinner", "Dinner", "Sit down at the table", [ROOF[0] - 3.0, ROOF[1] - 4.0, 3.2], TABLE, 0, after="dishes", room=12.0, back=[18, 134]),
     {"type": "reach", "id": "hill", "title": "One year later", "goal": "Take the girl up to the great lamp", "area": [27, 190, 4], "after": "dinner", "main": True},
