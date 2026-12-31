@@ -2,6 +2,16 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.57.0 "End to End", 31 December: the whole journey can be played from the first level to the last page
+Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against Brother and Farewell to Vali (`w79nxz`), The Sage's Curse (`h4kdnh`), The Falling Water (`2v9uch`), The House of the Sun and The Palace of Maya (`td2kyb`, holds `ek2l4k`), Hanuman's Leap (`9t8a84`), The Waiting Fires (`glxd30`), The Smallest Builder (`orceu5`), The Serpent Towers (`qig6h8`), The Waking Giant (`kybp5q`), Indrajit's Last Rite (`hmsxbb`), the frame rate work (`8arnqc`).
+- Still in their old version: The Sleeping Asura, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Chained Sea Beasts, The Far Shore, The Stealer of Faces, The Road of the Wounded, Rama and Ravana, The Lamps of Ayodhya.
+- Nothing told twice: `c5_68_serpents` is out (The Gates of Lanka tells the binding). My choice: `c3_34_camp` is out too (first night on the shore and Agni's gift: The Waiting Fires has both).
+- The Waiting Fires, part 2: the third roof was out of reach for Hanuman's leap; the roof before it is wider, the third a little lower.
+- The Serpent Towers: the picture follows the wings at 42 degrees a second at most (it whirled at 194 and jumped 16 times) and stands still while he circles in warm air; he turns a little wider (`wings.gd`).
+- Menus at rest draw at most 120 pictures a second (`ui/still.gd`).
+- One scene file knows two forms of `ask` and of `waits` now, both kept (`theatre/scene.gd`). `thing:ring` is the small ring, `thing:seal_ring` Rama's with his name.
+- New check `tools/chain.sh`: opens every level in order, calls it done, presses "Next", to the last page.
+
 ## 0.56.1 "First Feel 5", 31 December: faults seen in the exported game
 - After "Play" the loading page stood half faded over the menu while the first level was built. It appears whole at once now (`ui/menu.gd` `_open`: no fade for the page "wait") and stays, with no black frames, until the level is ready (`slice_main.gd` `begin_from`, and the page is put up again right after the reload). The old picture cards before the first level told what Fire in the Sacred Grove now plays, so there are none.
 - White glowing dots in Sita's garden ("The blade of grass"): the level's rain fell through the scene's own room, 160 m above the land, close to the camera. A scene in a room of its own shuts the land's rain, rings and fireflies out (`weather/rain.gd` `shut`, `theatre/scene.gd` `_build_room`, `_clear`): every level with a room in rain.
@@ -11,7 +21,6 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - The tree's cracks glow less (1.4 at most, falling from the strike on).
 - Checked: walk of the three levels, plan and floating of the court, passage of the first level. Not seen in the cloud: the garden scene and the tree (pictures there take too long); looked at in the exported game on the PC.
 
-||||||| f1e136a9
 
 ## The Palace of Maya, first part, 31 December (branch `claude/project-thread-wzhwot`, not joined)
 New from scratch as a cave temple (Reddy, 30 Dec 23:56: cave temples like Ajanta and Ellora): `rw_c2_27_maya`, recipe `tools/levels/rework/rw_c2_27_maya.py`. The House of the Sun (`ek2l4k` eec327f) joined into the base first.
