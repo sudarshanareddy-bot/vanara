@@ -17,6 +17,9 @@ var _waits := 0.0
 var _said := {}
 var _quiet := 0.0
 var _thanked := 0
+var struck := 0 ## how many were knocked down in the raid under way
+var _lifting := 0.0
+const LIFT := 1.0 ## seconds he holds a hand out to somebody who was knocked down
 
 
 func gather() -> void:
@@ -31,8 +34,61 @@ func gather() -> void:
 		if q.has("moves"):
 			v.take_manner(q.moves)
 		v.play_clip("Idle", 0.0)
-		men.append({"v": v, "s": float(road.d.start) - WIDE * i, "y": 0.0, "name": q.get("name", "One of the wounded"), "still": 9.0, "side": 0.12 * (1 if i % 2 else -1), "go": false})
+		var w := SliceWard.new().setup(1.0, 0.45)
+		v.add_child(w)
+		men.append({"ward": w, "down": false, "v": v, "s": float(road.d.start) - WIDE * i, "y": 0.0, "name": q.get("name", "One of the wounded"), "still": 9.0, "side": 0.12 * (1 if i % 2 else -1), "go": false})
+		w.fell.connect(_knocked.bind(men.size() - 1))
 	wake_at(float(road.d.start))
+
+
+# ------------------------------------------------------------------ raids: rakshasas who go for them and not for him
+## One of them has been struck: he goes down and cannot go on until Angada helps him up. Nobody dies here.
+func _knocked(i: int) -> void:
+	var m: Dictionary = men[i]
+	if m.down:
+		return
+	m.down = true
+	struck += 1
+	m.v.play_action("Hit_Chest", 0.8, 0.05)
+	lv.audio.play_at("slam", m.v.position, -6.0, 1.3)
+	_quiet = 0.0
+	lv.hud.toast("%s is down! Help him up" % m.name if m.name in ["Laghu", "Old vanara"] else "%s is down! Help her up" % m.name if m.name == "Chapala" else "One of the wounded is down! Help them up")
+
+
+func fallen() -> Array:
+	return men.filter(func(m): return m.down)
+
+
+## Beside one who is down he holds out his hand.
+func _hands(dt: float) -> void:
+	var near := {}
+	var best := 2.1
+	for m in fallen():
+		var far: float = m.v.position.distance_to(lv.hero.position)
+		if far < best:
+			best = far
+			near = m
+	if near.is_empty():
+		_lifting = 0.0
+		return
+	_lifting = _lifting + dt if Input.is_action_pressed("s_interact") else 0.0
+	lv.guide.hold("s_interact", "Help %s up" % (near.name if near.name in ["Laghu", "Chapala"] else "them"), clampf(_lifting / LIFT, 0.0, 1.0))
+	if _lifting >= LIFT:
+		_lifting = 0.0
+		near.down = false
+		near.ward.mend(1.0)
+		near.v.stop_action()
+		near.still = 1.0
+		_quiet = 0.0
+		_say(men.find(near), ["Thank you. I can stand.", "I'm all right. Look behind you!", "Your hand is warm, my prince."][struck % 3])
+
+
+## Whom this one goes for: somebody who still stands and whom fewest are after, the last ones first.
+func to_guard(taken: Array) -> SliceWard:
+	for i in range(men.size() - 1, -1, -1):
+		if not men[i].down and not men[i].ward in taken:
+			return men[i].ward
+	return null
 
 
 func front() -> float:
@@ -89,7 +145,9 @@ func _shot_at(s: float) -> bool:
 
 func tick(dt: float) -> void:
 	_quiet -= dt
+	_hands(dt)
 	var before := front()
+	var held := men.any(func(m): return m.down)
 	for i in men.size():
 		var m: Dictionary = men[i]
 		var to: float = m.s + PACE * dt
@@ -98,13 +156,15 @@ func tick(dt: float) -> void:
 			var ahead: Dictionary = men[i - 1]
 			most = ahead.s - (WIDE if ahead.go and ahead.still <= 0.0 else PRESSED if _shot_at(ahead.s) else CLOSE)
 		var what := ""
+		if held or m.down:
+			most = m.s
 		if to > most:
 			to = maxf(m.s, minf(to, most))
 		if to > m.s:
 			what = _free(m.s, to)
 		var go: bool = what == "" and to > m.s + 0.0001
 		if i == 0:
-			why = what
+			why = "down" if held else what
 		m.still = 0.0 if go else m.still + dt
 		m.go = go
 		if go:
@@ -122,7 +182,10 @@ func _place(m: Dictionary, dt: float) -> void:
 	m.y = ground if dt >= 1.0 else move_toward(m.y, ground, dt * 1.5)
 	v.position = road.at(m.s, 0.3 + m.side, m.y)
 	v.rotation.y = lerp_angle(v.rotation.y, road.yaw(m.s), 1.0 if dt >= 1.0 else minf(dt * 6.0, 1.0))
-	if m.still < 0.12:
+	if m.down:
+		if v.action == "":
+			v.play_clip("Wounded", 0.35)
+	elif m.still < 0.12:
 		v.play_clip("Walk", 0.25, PACE / 1.4)
 	else:
 		v.play_clip("Idle", 0.35)

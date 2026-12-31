@@ -190,7 +190,12 @@ func _ready() -> void:
 		await main._begin()
 		await load("res://slice/tests/posts_tests.gd").new().run(self, lv)
 		return _done()
-	if "part=wounded" in only: # with level=rw_road_wounded: the row of wounded and all that moves on their road
+	if "part=road" in only: # with level=rw_road_2: the whole level with the real buttons
+		RenderingServer.render_loop_enabled = false
+		await main._begin()
+		await load("res://slice/tests/road_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=wounded" in only: # with level=rw_road_2: the row of wounded and all that moves on their road
 		await main._begin()
 		await load("res://slice/tests/wounded_tests.gd").new().run(self, lv)
 		return _done()

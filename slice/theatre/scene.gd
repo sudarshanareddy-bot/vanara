@@ -201,6 +201,8 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig = _lamp()
 	elif look == "armlet":
 		fig = _armlet()
+	elif look == "horse":
+		fig = SliceSceneHorse.new()
 	elif look == "peak":
 		fig = _peak()
 	else:

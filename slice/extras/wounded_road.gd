@@ -6,6 +6,10 @@ extends SliceExtra
 ## "slabs": [{"s", "long", "turn": metres from its near end}], "chutes": [{"s", "wall": s of the wall it must break}],
 ## "fire": [{"from", "to", "at": [[x, y, z], ...] where the archers stand}], "roofs": [[from, to], ...] always safe,
 ## "grows": [[s, step], ...] the stone power grows when the first has come so far; "rest": [[s, who, words], ...] thanks,
+## "yards": [[from s, to s, metres of level ground to the valley, to the hill], ...] room to fight beside the road,
+## "raids": {step id: how many of its rakshasas go for the wounded}, "parapets": [[from, to, l], ...] a low broken wall,
+## "ramparts": [from, to, l] the city wall above the road, "barricade": s where the horseman's road is shut behind him,
+## "gift_when": facts, from then on he has the stone power; "grows" may name a fact instead of a place: ["done:five", 2],
 ## "halts": [{"s", "until": [facts], "say"}], "torrents": [[from, to], ...] where no stone can stand.
 
 const SIDE := 1.9
@@ -24,7 +28,7 @@ var _arrow := 1.0
 
 func first() -> Dictionary:
 	return {"way": [[0, 0], [0, 60]], "parts": [[0, 60, 0]], "wide": 2.7, "base": 8.0, "hill": 1, "deep": 9.0, "slabs": [], "chutes": [], "fire": [], "roofs": [],
-		"halts": [], "torrents": [], "start": 8.0, "goal": 50.0, "people": [], "stone": "sandstone", "rest": [], "grows": []}
+		"halts": [], "torrents": [], "start": 8.0, "goal": 50.0, "people": [], "yards": [], "raids": {}, "parapets": [], "ramparts": [], "stone": "sandstone", "rest": [], "grows": [], "gift_when": []}
 
 
 func _lay() -> void:
@@ -189,6 +193,13 @@ func _land(s: float, l: float, x: float, z: float) -> float:
 		y = lerpf(g[2], g[3], (s - g[0]) / (g[1] - g[0]))
 		var bed: float = y - float(d.deep) + rough * 0.6
 		return bed + maxf(l - 7.0, 0.0) * 1.7 * smoothstep(0.0, 5.0, l - 7.0) - (0.6 if k > 2.5 else 0.0) if l > -7.0 else bed - minf(-l - 7.0, 12.0) * 0.4
+	for q in d.yards: # level ground beside the road, its edges never quite straight
+		var room := minf(s - q[0], q[1] - s) + 3.0
+		if room > 0.0:
+			var wide: float = (float(q[3]) if l > 0.0 else float(q[2])) * smoothstep(0.0, 5.0, room) + rough * 0.7
+			if out <= wide:
+				return y - 0.06
+			out = out - maxf(wide, 0.0)
 	if out <= 0.6:
 		return y - 0.4
 	if l > 0.0: # the hill climbs beside it; a chute is a trough in it
@@ -203,7 +214,7 @@ func _land(s: float, l: float, x: float, z: float) -> float:
 
 func keeps_clear(x: float, z: float) -> bool:
 	var q := where(Vector3(x, 0, z))
-	return absf(q.y) < float(d.wide) + 2.2 or not gap_at(q.x).is_empty() and absf(q.y) < 9.0
+	return absf(q.y) < float(d.wide) + 2.2 or d.yards.any(func(k): return q.x > k[0] - 2.0 and q.x < k[1] + 2.0 and q.y < float(d.wide) + float(k[3]) and q.y > -float(d.wide) - float(k[2])) or not gap_at(q.x).is_empty() and absf(q.y) < 9.0
 
 
 # ------------------------------------------------------------------ the masonry
@@ -243,6 +254,11 @@ func begin() -> void:
 		chutes.append({"s": float(q.s), "wall": float(q.get("wall", -1)), "every": float(q.get("every", 6.0)), "t": 2.0, "balls": [], "until": q.get("until", []), "broken": false, "node": null, "box": null})
 		if chutes[-1].wall > 0:
 			_barrier(chutes[-1])
+	for q in d.parapets:
+		_parapet(q[0], q[1], q[2])
+	if not d.ramparts.is_empty():
+		_ramparts(d.ramparts[0], d.ramparts[1], d.ramparts[2])
+	_man_the_wall()
 	row = load("res://slice/extras/wounded_row.gd").new()
 	row.road = self
 	row.lv = lv
@@ -355,6 +371,105 @@ func _barrier(c: Dictionary) -> void:
 	c.box = lv.world.add_box(Vector2(p.x, p.z), Vector2(float(d.wide) + 0.3, 0.6), n.rotation.y, y - 0.2, y + 3.4)
 
 
+## A low wall of old blocks along the edge, a stone missing here and there: seen over, not leapt by horses.
+func _parapet(s0: float, s1: float, l: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(s0 * 3.0 + l)
+	var s := s0
+	while s < s1 - 1.0:
+		var long := minf(rng.randf_range(2.2, 3.4), s1 - s)
+		if rng.randf() < 0.9:
+			var mid := at(s + long * 0.5, l)
+			var y := lv.height_at(mid.x, mid.z) if absf(l) > float(d.wide) else base + 0.0
+			var high := rng.randf_range(0.7, 1.05)
+			var n := Node3D.new()
+			add_child(n)
+			n.position = Vector3(mid.x, y, mid.z)
+			n.rotation.y = yaw(s)
+			var c := SliceCarver.new()
+			c.box(Vector3(0, -0.6, 0), Vector3(0.62, 0.6 + high, long - 0.06), "")
+			c.box(Vector3(0, high, 0), Vector3(0.78, 0.16, long - 0.02), "")
+			_put(c, n)
+			lv.world.add_box(Vector2(mid.x, mid.z), Vector2(0.36, long * 0.5), n.rotation.y, y - 0.6, y + high + 0.16)
+		s += long
+
+
+## Lanka's outer wall on the shoulder of the hill, with a tower at each place where an archer stands.
+func _ramparts(s0: float, s1: float, l: float) -> void:
+	var stone := "granite" if SliceOrnate.STONES.has("granite") else ""
+	var s := s0
+	while s < s1 - 0.5:
+		var g := leg(s)
+		var long: float = minf(minf(9.0, s1 - s), maxf(g.s + g.long - s, 1.0) if g != legs[-1] else 9.0)
+		var mid := at(s + long * 0.5, l)
+		var y := lv.height_at(mid.x, mid.z)
+		var n := Node3D.new()
+		add_child(n)
+		n.position = Vector3(mid.x, y, mid.z)
+		n.rotation.y = yaw(s + 0.1)
+		var c := SliceCarver.new()
+		c.ring([[0.3, -3.0], [0.0, 0.6], [0.0, 3.4], [0.0, 3.9, "elephants"], [0.16, 4.0], [0.16, 4.3], [0.0, 4.4]], 0.9, long * 0.5, Vector3.ZERO, true)
+		c.slab(Vector3(0, 4.4, 0), 0.85, long * 0.5 - 0.05, true)
+		for k in int(long / 1.5):
+			c.box(Vector3(-0.7, 4.38, -long * 0.5 + 0.75 + 1.5 * k), Vector3(0.4, 0.9, 0.85), "")
+		_put(c, n, stone)
+		lv.world.add_box(Vector2(mid.x, mid.z), Vector2(1.0, long * 0.5), n.rotation.y, y - 3.0, y + 4.4)
+		s += long
+	for f in d.fire:
+		for a in f.at:
+			var p := Vector3(a[0], 0, a[2])
+			var foot := lv.height_at(p.x, p.z)
+			var high: float = float(a[1]) - 1.5 - foot
+			var n := Node3D.new()
+			add_child(n)
+			n.position = Vector3(p.x, foot, p.z)
+			n.rotation.y = yaw(where(p).x)
+			var c := SliceCarver.new()
+			c.ring([[0.35, -3.0], [0.0, 0.8], [0.0, high - 1.0], [0.0, high - 0.5, "elephants"], [0.3, high - 0.35], [0.3, high]], 1.7, 1.7, Vector3.ZERO, true)
+			c.slab(Vector3(0, high, 0), 1.95, 1.95, true)
+			for k in 4: # merlons at the corners, he shoots between them
+				c.box(Vector3(1.7 * (1 if k % 2 else -1), high - 0.02, 1.7 * (1 if k < 2 else -1)), Vector3(0.6, 1.0, 0.6), "")
+			_put(c, n, stone)
+			lv.world.add_box(Vector2(p.x, p.z), Vector2(2.0, 2.0), n.rotation.y, foot - 3.0, foot + high)
+
+
+# ------------------------------------------------------------------ raids
+var _hunting := {} ## step -> true while its rakshasas are here
+
+
+## Of those who come in such a step some go for the wounded: each for another one, until Angada stands in their way.
+func _raids() -> void:
+	for id_ in d.raids:
+		var foes: Array = lv.demons.filter(func(q): return is_instance_valid(q) and not q.dead and q.group == id_ and q.state != "dormant")
+		if foes.is_empty():
+			if _hunting.get(id_, false):
+				_hunting[id_] = false
+				if lv.is_done(id_):
+					_after_raid()
+			continue
+		if not _hunting.get(id_, false):
+			_hunting[id_] = true
+			row.struck = 0
+		var after := foes.filter(func(q): return q.prey is SliceWard and is_instance_valid(q.prey) and not q.prey.down)
+		var taken := after.map(func(q): return q.prey)
+		for q in foes:
+			if after.size() >= int(d.raids[id_]):
+				break
+			if not q in after and q.melee() and q.kind != "brute":
+				q.prey = row.to_guard(taken)
+				if q.prey:
+					taken.append(q.prey)
+					after.append(q)
+
+
+## Nobody was struck: one of them has kept something for him.
+func _after_raid() -> void:
+	if row.struck == 0:
+		lv.hero.hp = minf(lv.hero.max_hp, lv.hero.hp + lv.hero.max_hp * 0.35)
+		lv.hud.toast("Not one of the wounded was touched. They share their healing leaves with you")
+		SliceFx.burst(lv, lv.hero.position + Vector3(0, 1.0, 0), "gold", Vector3.UP, 1.0)
+
+
 # ------------------------------------------------------------------ rules for his stones
 func stone_level(p: Vector3) -> float:
 	if legs.is_empty():
@@ -419,6 +534,8 @@ func _fire_at(s: float) -> Dictionary:
 
 
 func _arrows_from(f: Dictionary) -> float:
+	if f.at.is_empty():
+		return 1.0
 	return signf(where(Vector3(f.at[0][0], 0, f.at[0][2])).y)
 
 
@@ -434,9 +551,12 @@ func tick(dt: float) -> void:
 	for c in chutes:
 		_chute(c, dt)
 	_archers(dt)
+	_raids()
 	row.tick(dt)
+	if not d.gift_when.is_empty() and not "vishvakarma" in lv.gifts.have and lv.story.holds(d.gift_when):
+		lv.gifts.lend("vishvakarma")
 	for q in d.grows:
-		if row.front() > q[0] and lv.gifts.grown("vishvakarma") < int(q[1]):
+		if (lv.story.holds([q[0]]) if q[0] is String else row.front() > q[0]) and lv.gifts.grown("vishvakarma") < int(q[1]):
 			lv.gifts.grow("vishvakarma", int(q[1]))
 	if row.arrived() and not on:
 		finish()
@@ -537,6 +657,10 @@ func _roll(c: Dictionary, b: Dictionary, dt: float) -> bool:
 		return _burst(h)
 	if absf(b.v.x) > 1.0 and (roofed(b.p.x) or paved(b.p.x) == -INF or absf(b.p.x - c.s) > 16.0 or absf(b.p.x - row.front()) < 2.0):
 		return _burst(h)
+	for q in lv.demons:
+		if is_instance_valid(q) and not q.dead and not q.get_instance_id() in b.get_or_add("met", []) and q.position.distance_to(h - Vector3(0, 0.8, 0)) < 1.6:
+			b.met.append(q.get_instance_id())
+			q.take_hit(45.0, h, 2.0, "down", 20.0)
 	if lv.hero.position.distance_to(h - Vector3(0, 0.8, 0)) < 1.35 and not b.get("struck", false):
 		b.struck = true
 		lv.hero.take_hit(18.0, h)
@@ -577,7 +701,50 @@ func walled(s: float) -> bool:
 
 
 # ------------------------------------------------------------------ arrows
+var bowmen: Array = [] ## {d: his figure, f: his stretch, at, down}
+
+
+func _man_the_wall() -> void:
+	for f in d.fire:
+		for a in f.at:
+			var m := SliceDemon.new() # only his figure: he is not one of the level's foes, he cannot come down
+			add_child(m)
+			m.position = Vector3(a[0], float(a[1]) - 1.5, a[2])
+			m.setup(lv, "archer")
+			m.visible = true
+			m.set_process(false)
+			m.set_physics_process(false)
+			m.play_clip("idle", 0.0)
+			bowmen.append({"d": m, "f": f, "at": a, "down": false})
+
+
+## An arrow that Angada strikes back finds the bowman it came from: one who shoots less.
+func _struck_back() -> void:
+	for b in lv.bolts:
+		if b.has("back"):
+			for m in bowmen:
+				if not m.down and b.node.global_position.distance_to(m.d.position + Vector3(0, 1.2, 0)) < 1.9:
+					_falls(m)
+					b.life = 0.0
+
+
+func _falls(m: Dictionary, at_once := false) -> void:
+	m.down = true
+	m.f.at.erase(m.at)
+	if at_once:
+		m.d.visible = false
+		return
+	m.d.play_action("Death01", 1.0, 0.1)
+	lv.spark(m.d.position + Vector3(0, 1.2, 0), 1.0)
+	lv.audio.play_at("roar", m.d.position, -2.0, 1.3)
+	lv.hud.toast("Struck by his own arrow! Nobody shoots from there any more" if m.f.at.is_empty() else "Struck by his own arrow! One bowman is left")
+	get_tree().create_timer(2.2, false).timeout.connect(func() -> void:
+		if is_instance_valid(m.d):
+			m.d.visible = false)
+
+
 func _archers(dt: float) -> void:
+	_struck_back()
 	_arrow -= dt
 	if _arrow > 0.0:
 		return
@@ -585,18 +752,30 @@ func _archers(dt: float) -> void:
 	var h := lv.hero.position
 	var q := where(h)
 	for f in d.fire:
+		if f.at.is_empty():
+			continue
 		var a: Array = f.at[randi() % f.at.size()]
 		var from := Vector3(a[0], a[1], a[2])
 		if q.x > f.from - 1.0 and q.x < f.to + 1.0 and absf(q.y) < 6.0 and not roofed(q.x):
-			lv.loose_arrow(from, h + Vector3(0, 1.0, 0), 6.0)
+			_looses(a, h)
+			lv.loose_arrow(from, h + Vector3(0, 1.0, 0), 8.0)
 		elif row.front() > f.from - 3.0 and row.back() < f.to and absf(q.x - f.from) < 60.0: # at the people, whom the wall keeps
 			var s: float = clampf(row.front() + randf_range(-5.0, 2.5), f.from + 0.4, f.to - 0.4)
+			_looses(a, at(s))
 			lv.loose_arrow(from, at(s, 0.0, maxf(floor_of(s), base) + 1.0), 7.0)
+
+
+func _looses(a: Array, to: Vector3) -> void:
+	for m in bowmen:
+		if m.at == a and not m.down:
+			var v: Vector3 = to - m.d.position
+			m.d.rotation.y = atan2(v.x, v.z)
+			m.d.play_action("Bow_Loose" if m.d.anim.has_animation("Bow_Loose") else "Boss_Throw", 1.0, 0.05)
 
 
 # ------------------------------------------------------------------ the save
 func memory() -> Dictionary:
-	return {"on": on, "s": row.back() if row else 0.0, "front": row.front() if row else 0.0, "broken": chutes.map(func(c): return c.broken)}
+	return {"on": on, "s": row.back() if row else 0.0, "front": row.front() if row else 0.0, "broken": chutes.map(func(c): return c.broken), "bowmen": bowmen.map(func(m): return m.down)}
 
 
 func recall(m: Dictionary) -> void:
@@ -604,6 +783,9 @@ func recall(m: Dictionary) -> void:
 	for i in mini(chutes.size(), m.get("broken", []).size()):
 		if m.broken[i] and chutes[i].box:
 			_open(chutes[i])
+	for i in mini(bowmen.size(), m.get("bowmen", []).size()):
+		if m.bowmen[i] and not bowmen[i].down:
+			_falls(bowmen[i], true)
 	if row and m.has("front"):
 		row.wake_at(m.front)
 
