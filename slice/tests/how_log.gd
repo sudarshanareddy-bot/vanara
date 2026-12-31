@@ -2,10 +2,12 @@ class_name HowLog
 extends Node
 ## Option "howlog" beside any part that plays a level: writes for each step when every line of its list (slice/how.json) ticks and when the step ends.
 ##   HOW <step> <seconds shown> | <line>:<ticked at> ... | lit <line>@<second> ...      a line without a sum: "-"; never: "never"; "late" = only after the end
+## "howfrom=<step>": all steps before that one count as done, for robots that begin in the middle. A step still open after 100 s is written too.
 ## tools/how_odd.py reads the logs in /tmp/checks and names the odd ones.
 
 var lv: SliceLevel
 var seen := {}
+var skip := ""
 
 
 static func on(level: SliceLevel) -> void:
@@ -14,11 +16,21 @@ static func on(level: SliceLevel) -> void:
 	n.process_priority = 100
 	n.process_mode = Node.PROCESS_MODE_ALWAYS
 	level.get_tree().root.add_child(n)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("howfrom="):
+			n.skip = a.substr(8)
 
 
 func _process(_dt: float) -> void:
 	if not is_instance_valid(lv) or lv.guide == null:
 		return
+	if skip != "" and lv.elapsed > 0.5:
+		for m: SliceTask in lv.missions:
+			if m.id == skip:
+				break
+			m.entered = true
+			m.done = true
+		skip = ""
 	for m: SliceTask in lv.missions:
 		if m.how_now < 0:
 			continue
@@ -41,6 +53,11 @@ func _process(_dt: float) -> void:
 			s.lit.append([m.how_now, t])
 		if s.end >= 0.0 and t > s.end + 1.5:
 			tell(m, s)
+		elif s.end < 0.0 and t > 100.0 and not s.has("open"):
+			s.open = true
+			s.end = t
+			tell(m, s)
+			s.end = -1.0
 
 
 func tell(m: SliceTask, s: Dictionary) -> void:

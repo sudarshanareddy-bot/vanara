@@ -219,11 +219,14 @@ func show_how() -> void:
 		return
 	var now := _how
 	for i in range(d.how.size() - 1, _how - 1, -1): # a later one that is done takes the earlier ones with it
-		if _line_done(d.how[i], i == _how):
+		if _line_done(d.how[i], false):
 			now = i + 1
-			if ["at", "did", "high", "once"].any(func(k): return d.how[i].has(k)):
+			if d.how[i].has("once"):
 				_how = now
 			break
+	if now < d.how.size() and ["at", "did", "high"].any(func(k): return d.how[now].has(k)) and _line_done(d.how[now], true): # only the lit one, and it stays ticked
+		now += 1
+		_how = now
 	now = mini(now, d.how.size() - 1)
 	while now > 0 and d.how[now].has("if"): # those come only when they are needed
 		now -= 1
