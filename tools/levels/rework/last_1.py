@@ -1,7 +1,7 @@
 """Rama and Ravana, first of its parts: the evening before, the last gate, Laghu, the walk back.
 
     tools/try.sh last_1        plan: page 4 of plans-ch10-11.md; scenes: tools/stage/ch10.py"""
-import json, os
+import re, json, os
 from base import Level, kit, shot, r1
 
 kit.FAR[10] = kit.FAR[5]
@@ -83,3 +83,8 @@ L.temples((1, "hero_stone", 1.1), (2, "terrace_ruin", 0.9))
 L.extra("breath", "after_twelve", GATE, when=["done:gate_fight"])  # twelve, and then the general at once
 L.extra("battlefield", "war", (1, 52), far=46.0, tall=12, low=64, bare=[[0, 0, 11], [HILL[0], HILL[1], 12], [0, 82, 15], [0, 104, 8]] + [[x, z, 4.6] for x, z in [(0, 70), (-1.5, 65), (-3, 60), (0, 52), (3, 44), (5, 33), (7, 22), (3.5, 11)]])
 L.done()
+path = os.path.join(SCENES, "../../levels/rw_last_1.json")  # one burnt cart by the start lay over a dip and hung 0.25 m in the air
+text = open(path).read()
+one = re.search(r'\[\s*"wreck",\s*-4\.4,\s*-7\.4,\s*270\s*\],?\s*', text)
+assert one, "the cart by the start is no longer there: take these lines out"
+open(path, "w").write(text[:one.start()] + text[one.end():])

@@ -29,6 +29,7 @@ func setup(level: SliceLevel, at: Array) -> void:
 		_c.append(c)
 		var v := SliceVanara.new()
 		c.deck.add_child(v)
+		v.set_meta("hangs", true) # he stands on the deck of a car that drives by; it is drawn under him but has no body for the check to find
 		v.setup(q[1], Color(q[2]))
 		if not v.anim.has_animation("Bow_Draw"):
 			SliceRakshasa._bow_clips(v.anim.get_animation_library(""), v.skel)

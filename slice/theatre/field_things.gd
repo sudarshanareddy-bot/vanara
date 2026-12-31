@@ -132,11 +132,11 @@ static func _doorway(n: Node3D) -> void:
 ## A being of warm light, in the shape of whoever wears these meshes.
 static func of_light(of: Array) -> void:
 	var g := StandardMaterial3D.new()
-	g.albedo_color = Color(1.0, 0.74, 0.40, 0.88)
+	g.albedo_color = Color(0.95, 0.60, 0.26, 0.92)
 	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 	g.emission_enabled = true
 	g.emission = Color(1.0, 0.52, 0.16)
-	g.emission_energy_multiplier = 1.5
+	g.emission_energy_multiplier = 0.45
 	g.rim_enabled = true
 	g.roughness = 0.6
 	for m: MeshInstance3D in of:
