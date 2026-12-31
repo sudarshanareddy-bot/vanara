@@ -762,5 +762,6 @@
 		"to_camp": [{"say": "Take the road back to the camp. Laghu lies there under his blanket"}],
 		"to_street": [{"say": "Follow the road into the city"}],
 		"stones": [{"say": "[s_interact]  Take up a fallen stone. There are three", "is": "lv.loose.held != null"}, {"say": "[s_interact]  Carry it to the side of the street and set it down"}]
-	}
+	},
+ "rw_sleeping_asura": {"shoulder_step": [{"say": "The hill breathes. While it breathes out, let it rain into the hollow:  [s_gift], then [s_attack]", "is": "its('sleeper').water > 0.5 or its('sleeper').has_done('hollow')"}, {"say": "[s_jump]  Jump onto the leaf that floats there", "is": "its('sleeper').on_leaf() or its('sleeper').has_done('hollow')"}, {"say": "Stay on the leaf. When the hill breathes in, it lifts you up", "is": "its('sleeper').on_leaf() and its('sleeper').breath > 0.88 or its('sleeper').has_done('hollow')"}, {"say": "Now run up onto the shoulder"}], "flank_step": [{"say": "Let it rain on the dead roots:  [s_gift], then [s_attack]", "is": "its('sleeper').life > 0.55 or its('sleeper').has_done('roots')"}, {"say": "Run against the green roots and climb", "is": "lv.hero.mover.on_climb() or its('sleeper').has_done('roots')"}, {"say": "Climb. When the hill holds its breath, do not move until it breathes again"}], "hand_step": [{"say": "Keep the rain over the open hand until it is full:  [s_gift], then hold [s_attack]", "is": "its('sleeper').fist > 0.0"}, {"say": "Wait until the hand has closed", "is": "its('sleeper').fist >= 1.0"}, {"say": "[s_jump]  Leap over the closed fist"}]}
 }

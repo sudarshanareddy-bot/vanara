@@ -324,7 +324,9 @@ func _words_over(real: float) -> bool:
 	var high := minf(say_box.get_combined_minimum_size().y, 220.0) # before the words are laid out it is as tall as the screen
 	var to := Vector2(clampf(s.x - WORDS * 0.5, 24.0, all.x - WORDS - 24.0), maxf(s.y - high - 44.0, 24.0))
 	if to.y < 400.0: # the small map and the goals are there
-		to.x = minf(to.x, all.x - 440.0 - WORDS)
+		to.x = minf(to.x, all.x - 460.0 - WORDS)
+		if _goal_left:
+			to.x = maxf(to.x, GOALS + 100.0)
 	if _toast.modulate.a > 0.05:
 		to.y = maxf(to.y, 166.0)
 	_over_at = _over_at.lerp(to, 1.0 - exp(-real * 14.0)) if _over else to
@@ -512,6 +514,11 @@ func _wait_note(n: Array) -> void:
 ## then a title, then a notice.
 func top_free() -> bool:
 	return _toast_next == "" and _say_t <= 0.0 and _say_next.is_empty() and story_box.modulate.a < 0.02 and not (_story_tw != null and _story_tw.is_running()) and _toast.modulate.a < 0.02 and not (_toast_tw != null and _toast_tw.is_running())
+
+
+## Nothing at the foot teaches him either: neither the strip of his moves nor a leaf with a hint.
+func calm() -> bool:
+	return top_free() and coach.shown == "" and (level.limits == null or level.limits.alpha <= 0.0)
 
 
 var _note_now: Array = [] ## the small card that is up
@@ -735,6 +742,7 @@ func _process(dt: float) -> void:
 	# nothing but the title while a boss makes his entrance
 	var bare: float = 0.0 if level.arena and level.arena.intro_on() else 1.0
 	board.modulate.a = move_toward(board.modulate.a, bare, real * 4.0)
+	_seat_goals(real)
 	front.modulate.a = board.modulate.a
 	hush.visible = level.hero._shade > 0.0 and level.mode == "play"
 	if hush.visible:
@@ -1122,64 +1130,135 @@ const CARD := 760.0 ## how wide the small card at the top is
 const GOAL_ROW := 28.0
 
 
-## A long goal stands in two rows of about the same length, so that it never
-## runs into the card in the middle.
-func _goal_rows(goal: String, big: int, room: float) -> PackedStringArray:
-	var whole := font_title.get_string_size(goal, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
-	var words := goal.split(" ")
-	if whole <= room or words.size() < 3:
-		return [goal]
-	var best := 1
-	var least := INF
-	for i in range(1, words.size()):
-		var a := font_title.get_string_size(" ".join(words.slice(0, i)), HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
-		var b := font_title.get_string_size(" ".join(words.slice(i)), HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
-		if maxf(a, b) < least:
-			least = maxf(a, b)
-			best = i
-	return [" ".join(words.slice(0, best)), " ".join(words.slice(best))]
+const GOALS := 380.0 ## no line of the goals is wider than this
+const NEWS := 8.0 ## seconds a second goal is shown when it is new; after that it stands on the pause page, and its sign in the world
+var _goal_left := false ## the goals stand at the left just now: he, or the thing he must reach, is where they would be
+var _goal_k := 1.0 ## they fade while they change sides
+var _goal_wait := 0.0
+var _goal_rect := Rect2() ## where they were drawn last
+var _goal_news := {} ## second goals -> how long each has been on the screen
+
+
+## Words with buttons in them, in rows no wider than room.
+static func rows_of(t: String, f: Font, big: int, room: float) -> PackedStringArray:
+	var out := PackedStringArray()
+	var row := ""
+	for w in t.split(" "):
+		var longer := w if row == "" else row + " " + w
+		if row != "" and SliceUi.line_width(longer, f, big) > room:
+			out.append(row.strip_edges())
+			row = w
+		else:
+			row = longer
+	if row.strip_edges() != "" or out.is_empty():
+		out.append(row.strip_edges())
+	return out
+
+
+## Where the goals begin: under the small map, or at the left under his companions.
+func _goal_top(left: bool) -> float:
+	if not left:
+		return 26.0 + SliceChart.R * 2.0 + 40.0
+	var n: int = level.allies.band.filter(func(a): return a.state != "post").size() if level.allies else 0
+	return 84.0 + (n * 58.0 + 34.0 if n > 0 else 0.0)
+
+
+## The goals never lie over Angada, and not over what he has to reach if it can be helped.
+func _seat_goals(real: float) -> void:
+	_goal_wait -= real
+	var all := board.size
+	var wide := GOALS + 90.0
+	var tall := maxf(_goal_rect.size.y, 90.0)
+	var cost := [0.0, 0.5]
+	for i in 2:
+		var r := Rect2(0.0 if i == 1 else all.x - wide, _goal_top(i == 1) - 26.0, wide, tall)
+		var h := level.hero.global_position
+		var foot := _on_screen(h)
+		var head := _on_screen(h + Vector3(0, 2.0, 0))
+		if r.intersects(Rect2(minf(foot.x, head.x) - 30.0, head.y, absf(foot.x - head.x) + 60.0, maxf(foot.y - head.y, 1.0)).grow(24.0)):
+			cost[i] += 10.0
+		var goals: Array = level.objectives.list[0].at.slice(0, 1) if not level.objectives.list.is_empty() else []
+		if level.guide and level.guide.marks():
+			goals = [level.guide.place]
+		for p: Vector3 in goals:
+			if not level.cam.is_position_behind(p) and r.grow(20.0).has_point(_on_screen(p + Vector3(0, 1.0, 0))):
+				cost[i] += 3.0
+	var to: bool = cost[1] < cost[0]
+	if to != _goal_left and _goal_wait <= 0.0:
+		_goal_k = move_toward(_goal_k, 0.0, real * 6.0)
+		if _goal_k <= 0.0:
+			_goal_left = to
+			_goal_wait = 2.0
+	else:
+		_goal_k = move_toward(_goal_k, 1.0, real * 6.0)
+	for o in level.objectives.list:
+		_goal_news[o.id + o.goal] = _goal_news.get(o.id + o.goal, 0.0) + real
+
+
+## Rows at the side where the goals are now; says where the next thing begins.
+func _goal_rows(s: Vector2, y: float, rows: PackedStringArray, f: Font, big: int, col: Color, step: float) -> float:
+	for row in rows:
+		var x := 66.0 if _goal_left else s.x - 66.0 - SliceUi.line_width(row, f, big)
+		SliceUi.draw_line(board, Vector2(x, y), row, f, big, col, 5)
+		y += step
+	return y
+
+
+func _goal_veil(s: Vector2, y: float, wide: float, tall: float, a: float) -> void:
+	var w := wide + 130.0
+	SliceUi.veil(board, Rect2(0.0 if _goal_left else s.x - w, y, w, tall), a, not _goal_left, _goal_left)
+
+
+func _widest(rows: PackedStringArray, f: Font, big: int) -> float:
+	var w := 0.0
+	for row in rows:
+		w = maxf(w, SliceUi.line_width(row, f, big))
+	return w
 
 
 func _draw_task(s: Vector2) -> void:
+	var y := _goal_top(_goal_left)
+	_goal_rect = Rect2(0.0 if _goal_left else s.x - GOALS - 90.0, y - 26.0, GOALS + 90.0, 0.0)
 	if boss_fill >= 0.0 and not boss_goal: # the bar says it
-		_draw_steps(s, 26.0 + SliceChart.R * 2.0 + 40.0, 1.0) # and how he is beaten, if somebody lists it
+		y = _draw_steps(s, y, _goal_k) # and how he is beaten, if somebody lists it
+		_goal_rect.end.y = y
 		return
 	var clear := 1.0 - story_box.modulate.a if _title_up() else 1.0 # it waits for a large title
+	clear *= _goal_k
 	if clear < 0.02:
 		return
-	var y := 26.0 + SliceChart.R * 2.0 + 40.0
+	var edge := 40.0 if _goal_left else s.x - 40.0
+	var mine := "done:" + level.objectives.busy.id if level.objectives.busy else ""
+	var steps_of := 0
+	for i in level.objectives.list.size():
+		if level.guide and level.objectives.list[i].id == "done:" + level.guide.of:
+			steps_of = i
 	for i in level.objectives.list.size():
 		var o: Dictionary = level.objectives.list[i]
 		var a := clear * (1.0 if o.on else 0.6)
+		if i > 0 and o.id != mine: # only what counts now stays
+			a *= clampf(NEWS - _goal_news.get(o.id + o.goal, 0.0), 0.0, 1.0)
+		if a < 0.02:
+			continue
 		var small: bool = o.get("small", false)
 		var goal: String = ("Side goal: " + o.goal) if small else o.goal if o.on or o.get("plain", false) else "Then: " + o.goal
 		var big := 18 if small else 24 if i == 0 else 21
 		var bits: Array = [] if o.state == "" or not o.on else [o.state]
 		if o.on and not o.at.is_empty():
 			bits.append("%d m" % roundi(o.at[0].distance_to(level.hero.position)))
-		var rest := "  ·  ".join(bits)
-		var rows := _goal_rows(goal, big, s.x * 0.5 - CARD * 0.5 - 90.0)
-		var w := 0.0
-		for row in rows:
-			w = maxf(w, font_title.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x)
-		var more := (rows.size() - 1) * GOAL_ROW
-		var w2 := font_body.get_string_size(rest, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-		var wide := maxf(w, w2)
-		SliceUi.veil(board, Rect2(s.x - wide - 170, y - 22, wide + 170, (74 if rest != "" else 44) + more), 0.74 * a, true, false)
+		var rows := rows_of(goal, font_title, big, GOALS)
+		var under := rows_of("  ·  ".join(bits), font_body, 20, GOALS) if not bits.is_empty() else PackedStringArray()
+		var w := _widest(rows, font_title, big)
+		_goal_veil(s, y - 22, maxf(w, _widest(under, font_body, 20)), 44.0 + (rows.size() - 1) * GOAL_ROW + under.size() * 28.0, 0.74 * a)
 		if i == 0 and level.objectives.fresh > 0.0: # a new one: its colour runs under it
-			board.draw_rect(Rect2(s.x - 66 - w, y + 17 + more, w, 2.5), Color(SliceObjectives.colour(o.kind), level.objectives.fresh * a))
-		SliceChart.sign_(board, Vector2(s.x - 40, y), (11.0 if i == 0 else 9.0) * (1.0 + 0.5 * (level.objectives.fresh if i == 0 else 0.0)), o.kind, a)
-		for k in rows.size():
-			var wk := font_title.get_string_size(rows[k], HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
-			SliceUi.draw_line(board, Vector2(s.x - 66 - wk, y + k * GOAL_ROW), rows[k], font_title, big, Color(SliceUi.IVORY, a), 5)
-		y += more
-		if rest != "":
-			SliceUi.draw_line(board, Vector2(s.x - 66 - w2, y + 30), rest, font_body, 20, Color(SliceObjectives.colour(o.kind).lerp(SliceUi.IVORY, 0.35), a), 5)
-			y += 30.0
-		y += 48.0
-		if i == 0 and level.guide and level.guide.lists():
-			_draw_steps(s, y, clear)
-			y += level.guide.list.size() * 34.0 + 22.0
+			board.draw_rect(Rect2(66.0 if _goal_left else s.x - 66.0 - w, y + 17 + (rows.size() - 1) * GOAL_ROW, w, 2.5), Color(SliceObjectives.colour(o.kind), level.objectives.fresh * a))
+		SliceChart.sign_(board, Vector2(edge, y), (11.0 if i == 0 else 9.0) * (1.0 + 0.5 * (level.objectives.fresh if i == 0 else 0.0)), o.kind, a)
+		y = _goal_rows(s, y, rows, font_title, big, Color(SliceUi.IVORY, a), GOAL_ROW)
+		y = _goal_rows(s, y + 2.0, under, font_body, 20, Color(SliceObjectives.colour(o.kind).lerp(SliceUi.IVORY, 0.35), a), 28.0)
+		y += 18.0
+		if i == steps_of:
+			y = _draw_steps(s, y, clear)
+	_goal_rect.end.y = y
 
 
 func _draw_front() -> void:
@@ -1221,29 +1300,30 @@ func _draw_ask(q: Dictionary) -> void:
 	SliceUi.draw_line(front, Vector2(c.x - w * 0.5, y), said, font_body, 29, SliceUi.IVORY)
 
 
-## What he has to do, one line after the other (guide.gd): ticked, now, still to come.
-func _draw_steps(s: Vector2, y: float, a: float) -> void:
+## What he has to do now (guide.gd): only the line he is at, with a dot for each of the list: done, now, still to come.
+## The whole list stands on the pause page. Says where the next thing begins.
+func _draw_steps(s: Vector2, y: float, a: float) -> float:
 	var g: SliceGuide = level.guide
-	if g == null or not g.lists() or a < 0.02:
-		return
-	var wide := 0.0
-	for l: String in g.list:
-		wide = maxf(wide, SliceUi.line_width(l, font_body, 23))
-	SliceUi.veil(board, Rect2(s.x - wide - 190, y - 20, wide + 190, g.list.size() * 34.0 + 12.0), 0.8 * a, true, false)
-	for i in g.list.size():
-		var here := i >= g.at_step and i <= g.till_step
-		var col: Color = SliceUi.GOLD.lerp(SliceUi.IVORY, 0.35) if here else Color(SliceUi.IVORY, 0.5)
-		var big := 23 if here else 20
-		var w := SliceUi.line_width(g.list[i], font_body, big)
-		var c := Vector2(s.x - 40, y + i * 34.0)
-		if here:
-			board.draw_rect(Rect2(s.x - 74 - w, c.y - 16, w + 16, 32), Color(SliceUi.GOLD, 0.12 + 0.4 * g.fresh))
-			board.draw_circle(c, 8.0 + 2.0 * sin(_t * 5.0), Color(SliceUi.GOLD, a), true, -1.0, true)
-		elif i < g.at_step:
-			board.draw_polyline(PackedVector2Array([c + Vector2(-7, 0), c + Vector2(-2, 6), c + Vector2(8, -7)]), Color(SliceUi.GREEN, a), 3.5, true)
-		else:
-			board.draw_arc(c, 6.0, 0.0, TAU, 20, Color(SliceUi.IVORY, 0.5 * a), 2.0, true)
-		SliceUi.draw_line(board, Vector2(s.x - 66 - w, c.y), g.list[i], font_body, big, Color(col, col.a * a), 5)
+	if g == null or not g.lists() or a < 0.02 or g.list.is_empty():
+		return y
+	var rows := rows_of(g.list[g.line()], font_body, 23, GOALS)
+	var wide := _widest(rows, font_body, 23)
+	var many: bool = g.list.size() > 1
+	_goal_veil(s, y - 20, wide, rows.size() * 32.0 + (28.0 if many else 8.0), 0.8 * a)
+	board.draw_rect(Rect2(58.0 if _goal_left else s.x - 74.0 - wide, y - 17, wide + 16, rows.size() * 32.0 + 2.0), Color(SliceUi.GOLD, (0.10 + 0.4 * g.fresh) * a))
+	board.draw_circle(Vector2(40.0 if _goal_left else s.x - 40.0, y), 8.0 + 2.0 * sin(_t * 5.0), Color(SliceUi.GOLD, a), true, -1.0, true)
+	y = _goal_rows(s, y, rows, font_body, 23, Color(SliceUi.GOLD.lerp(SliceUi.IVORY, 0.35), a), 32.0)
+	if many:
+		for i in g.list.size():
+			var c := Vector2(74.0 + i * 20.0 if _goal_left else s.x - 74.0 - (g.list.size() - 1 - i) * 20.0, y - 1.0)
+			if i < g.at_step:
+				board.draw_circle(c, 4.5, Color(SliceUi.GREEN, a), true, -1.0, true)
+			elif i == g.line():
+				board.draw_circle(c, 5.5, Color(SliceUi.GOLD, a), true, -1.0, true)
+			else:
+				board.draw_arc(c, 4.5, 0.0, TAU, 20, Color(SliceUi.IVORY, 0.55 * a), 1.8, true)
+		y += 22.0
+	return y + 14.0
 
 
 func _draw_boss(s: Vector2) -> void:
@@ -1540,6 +1620,9 @@ func _goal_mark(at: Vector3, top: Vector3, kind: String, r: float, fresh: float,
 	var room := Rect2(Vector2(70, 100), draw_layer.size - Vector2(350, 330))
 	var wide := Rect2(Vector2(20, 60), draw_layer.size - Vector2(40, 260))
 	var list := Rect2(draw_layer.size.x - 420, 0, 420, 400)
+	if _goal_left:
+		wide = wide.grow_individual(-GOALS - 90.0, 0, 0, 0)
+		room = room.grow_individual(-GOALS - 40.0, 0, 0, 0)
 	var words := Rect2()
 	if say_box and not _in_scene and _say_t > 0.0: # not over somebody's words
 		words = say_box.get_rect().grow_individual(30, 60, 30, r + 34.0)

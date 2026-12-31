@@ -45,6 +45,7 @@ angada: Well, there's only me.
 elder: Go in anyway. They've helped people before, if they came for somebody else and not for themselves.
 elder: Is it true, what they're saying? That the king nearly killed his brother this morning?
 angada: Sugriva came to our gate and wanted a fight. He got one.
+angada: They look so alike that nobody could tell one from the other until it was over.
 elder: They used to play in here when they were boys. Those two could open every door in the place.
 """, goal="Speak with the old keeper", dx=1.5, dz=4)
 L.fight("watch", "The Temple Robbers", 1, "warrior scout scout", "Defeat the robbers before the altar", late=True)

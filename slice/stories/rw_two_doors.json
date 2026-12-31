@@ -1,5 +1,6 @@
 {
 	"about": "The Hall of Two Doors",
+	"names": {"elder": "Temple keeper"},
 	"cast": {
 		"elder": [{"when": [], "at": [1.5, 4], "yaw": 201}],
 		"chapala": [{"when": ["done:door"], "at": [1.4, 122.5], "yaw": 192, "look_": "chapala"}],
@@ -22,6 +23,7 @@
 				["elder", "Go in anyway. They've helped people before, if they came for somebody else and not for themselves."],
 				["elder", "Is it true, what they're saying? That the king nearly killed his brother this morning?"],
 				["angada", "Sugriva came to our gate and wanted a fight. He got one."],
+				["angada", "They look so alike that nobody could tell one from the other until it was over."],
 				["elder", "They used to play in here when they were boys. Those two could open every door in the place."]
 			]
 		},

@@ -72,6 +72,8 @@ static var _mat: ShaderMaterial
 var stone := 0.0 ## seconds of it on him, up to FULL
 var _held := 0.0
 var _told := false
+var _shown := 0 ## how often he has been told in a fight what shakes it off; -1: he has done it
+var _again := 0.0
 var _flew := false
 var _worn := false ## the stone lies on his body
 var _top := 0.0 ## how high the stone that is still on him reaches, in seconds of it
@@ -86,7 +88,7 @@ func first() -> Dictionary:
 
 func begin() -> void:
 	if lv.hero.parry:
-		lv.hero.parry.met.connect(func(_foe, clean): if clean: _cracks(); stone = 0.0)
+		lv.hero.parry.met.connect(func(_foe, clean): if clean: _shown = -1 if stone > FREE else _shown; _cracks(); stone = 0.0)
 
 
 func bites() -> bool:
@@ -134,6 +136,11 @@ func tick(dt: float) -> void:
 		_told = true
 		if d.tells != "":
 			lv.hud.toast(d.tells)
+	_again -= dt
+	if stone > FREE * 2.5 and _shown >= 0 and _shown < 3 and _again <= 0.0 and lv.demons.any(func(q): return is_instance_valid(q) and not q.dead and not q.unaware() and q.state != "dormant" and q.position.distance_to(lv.hero.position) < 8.0):
+		_shown += 1
+		_again = 25.0
+		lv.hud.toast("The stone slows you. Parry at the last moment and it falls off  [s_parry]", true)
 	lv.hero.stone_pace = pace()
 	_paint()
 
