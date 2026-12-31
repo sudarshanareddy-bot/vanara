@@ -156,6 +156,49 @@ func _plays(x: SliceExtra) -> bool:
 				if is_instance_valid(x.fig):
 					await _go(x.fig.position + Vector3(-1.4, 0, 0.6), 0.5)
 				await t._frames(40)
+		"bird_posts": # with his feet and one button, as the screen says it
+			for i in 90:
+				if x.on:
+					break
+				if x.fly >= 0.0 or x._grab >= 0.0:
+					await t._frames(20)
+					continue
+				var to: int = x.next_place()
+				var p: Vector3 = lv.ground(x.d.places[to if to >= 0 else x.at].at)
+				await _go(p + (h.position - p).slide(Vector3.UP).normalized() * 2.0, 0.6)
+				if to < 0 or x.next_place() == to:
+					await _press("s_interact")
+				await t._frames(30)
+			print("  the bird flew %d times" % x.flights)
+		"shared_prayer":
+			await _go(lv.ground(x.d.at), 0.5)
+			_stop()
+			Input.action_press("s_interact")
+			for i in 1300:
+				if x.on:
+					break
+				await t._frames(1)
+			Input.action_release("s_interact")
+		"clear_beach":
+			var caught := 0
+			for i in 900:
+				if x.on:
+					break
+				if x.all_in():
+					await _go(lv.ground(x.d.raise), 0.8)
+					await _press("s_interact")
+				elif x.got:
+					await _go(lv.ground(x.d.at), 5.0)
+				elif x.phase in ["out", "dry"] and (x.phase == "out" or x.left > 13.0) or h.position.z > 40.0:
+					var g: Dictionary = x.d.groups[x.step]
+					await _go(lv.ground(g.at) + Vector3(0, 0, -3.4), 0.7)
+					await _press("s_interact")
+				if x._swept:
+					caught += 1
+					while x._swept:
+						await t._frames(4)
+				await t._frames(10)
+			print("  the sea caught him %d times, %d groups are safe" % [caught, x.step])
 		"long_road":
 			for z in range(int(x.d.from) + 6, int(x.d.to) - 3, 4):
 				await _go(Vector3(x.d.x, h.position.y, z), 0.8)

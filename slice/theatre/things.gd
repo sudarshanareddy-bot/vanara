@@ -6,6 +6,7 @@ extends RefCounted
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
 ##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
 ##   cloth_red, cloth_white (Laghu's signs)   bonds (the serpents round one who lies)   toy_horse   sky_deck (Pushpaka, its front towards +z)
+##   shell (sea water in it)   grass_bed (Rama's, on the shore)   arm_ropes (worn on DEF-spine.003)
 ##   grass_blade   dish (food)   plate (covered)   blankets   cup   pack (on a back)
 ## In a scene's cast: {"look": "thing:garland"}.
 
@@ -70,6 +71,9 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"plate": _dish(n, false)
 		"blankets": _blankets(n)
 		"cup": _cup(n)
+		"shell": _shell(n)
+		"grass_bed": _grass_bed(n)
+		"arm_ropes": _arm_ropes(n)
 		"couch": _couch(n)
 		"clay_pot": _turned_on_a_wheel(n, [[0.0, 0.05], [0.02, 0.13], [0.12, 0.20], [0.22, 0.19], [0.29, 0.10], [0.33, 0.12], [0.33, 0.10], [0.28, 0.08]], _mat(Color(0.62, 0.32, 0.17)), 14)
 		"veena_covered": _veena_rest(n, true)
@@ -632,6 +636,50 @@ static func _blankets(n: Node3D) -> void:
 	var cord := _mat(Color(0.36, 0.24, 0.12))
 	for z in [-0.172, 0.172]:
 		_rod(n, Vector3(0, 0.0, z), Vector3(0, 0.205, z), 0.009, 0.009, cord)
+
+
+## A great sea shell, open upwards, full of water (0.3 m wide).
+static func _shell(n: Node3D) -> void:
+	_turned_on_a_wheel(n, [[0.0, 0.03], [0.02, 0.09], [0.06, 0.14], [0.10, 0.155], [0.10, 0.145], [0.06, 0.12], [0.03, 0.05]], _mat(Color(0.93, 0.84, 0.74), 0.35), 18)
+	_body(n, [[Vector3(0, 0.075, 0), 0.125, 0.125], [Vector3(0, 0.08, 0), 0.128, 0.128]], 18, 0.0, 1, _mat(Color(0.30, 0.55, 0.62), 0.08))
+
+
+## Rama's bed on the shore: darbha grass spread on the sand, 2.2 m long (x), pressed down where he has lain.
+static func _grass_bed(n: Node3D) -> void:
+	var greens := [_mat(Color(0.50, 0.55, 0.24), 0.95), _mat(Color(0.62, 0.62, 0.32), 0.95), _mat(Color(0.42, 0.50, 0.20), 0.95)]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for k in 3:
+		var tris := PackedVector3Array()
+		for i in 330:
+			var x := rng.randf_range(-1.12, 1.12)
+			var z := rng.randf_range(-0.46, 0.46)
+			var edge := maxf(absf(x) / 1.12, absf(z) / 0.46)
+			var y := 0.012 + (0.075 if edge > 0.74 else 0.022) * rng.randf() # the print of his body
+			var a := rng.randf_range(-0.5, 0.5) + (PI if rng.randf() < 0.5 else 0.0)
+			var along := Vector3(cos(a), rng.randf_range(-0.02, 0.10) * edge, sin(a)) * rng.randf_range(0.22, 0.42)
+			var side := Vector3(-sin(a), 0, cos(a)) * 0.011
+			var at := Vector3(x, y, z)
+			tris.append_array([at - side, at + along, at + side, at - side, at + side, at + along])
+		_facets(n, tris, greens[k])
+
+
+## Ropes round somebody's upper body, to be worn on DEF-spine.003.
+static func _arm_ropes(n: Node3D) -> void:
+	var hemp := _mat(Color(0.62, 0.50, 0.32), 0.95)
+	for i in 3:
+		var m := MeshInstance3D.new()
+		var t := TorusMesh.new()
+		t.inner_radius = 0.262
+		t.outer_radius = 0.292
+		t.rings = 26
+		t.ring_segments = 6
+		m.mesh = t
+		m.material_override = hemp
+		m.scale = Vector3(1.0, 1.0, 0.72)
+		m.position = Vector3(0, -0.12 + 0.075 * i, 0.0)
+		m.rotation = Vector3(0.05 * (i - 1), 0, 0.07 * (1 - i))
+		n.add_child(m)
 
 
 static func _cup(n: Node3D) -> void:

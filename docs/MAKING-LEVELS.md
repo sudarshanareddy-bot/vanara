@@ -357,6 +357,7 @@ Reddy: "Make sure player can't circumvent the levels using Angada's movement or 
 - `"land_look": {"water": "sea", "side": "z", "back": 237}`: the shore lies that many metres inside the land; what lies beyond is sea. Extra `shoals` raises sandbanks out of it (`list` `[[x, z, half wide, half long, metres above the water]]`, `free` keeps places bare).
 - Extra `ocean` is the power (its `floats` may be of `kind` stone, raft, wreck, shell). Extra `stones` is a stretch of bridge as a puzzle on a grid (`map`, letters at the top of slice/extras/stones.gd); make and prove maps with tools/levels/stones/find.cpp. An extra must not have the same id as the step it opens.
 - Extra `long_road`: a bridge builds itself before his feet. `slow_walk`: somebody slow walks beside him and talks. `builders`: carriers, teams with a sledge, stacks of blocks, a quarry's face, rubble, shades. `names`, `quarry`.
+- For Rama and the Ocean (example: rw_rama_ocean): `shore_land` dunes and a flat sea floor; `bird_posts` a bird that flies on until friends stand at its next places; `grass_bed` Rama lying, Lakshmana sitting by him; `shared_prayer` hold the button, others join one after another; `clear_beach` the sea draws back and comes again, people are led, carried in the arms or on the back to safe ground.
 - A scene on a bridge needs `"floor": true`. Checks: `tools/check.sh stones:<id>` (add `EXTRA=rush` for one who only runs).
 
 ### A boss in the middle of a level, ledges on a wall

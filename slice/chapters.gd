@@ -92,7 +92,7 @@ const ALL := [
 			["Valmiki's Ramayana", "Yuddha Kanda 22", "Nala builds it in five days, a hundred yojanas long. Angada carries Lakshmana across."],
 			["Later tradition", "Told all over India", "The stones floated because Rama's name was written on them."]],
 		"levels": [
-			{"name": "Rama and the Ocean", "parts": ["c4_50_message", "c4_52_anger"], "at": [79.22, 9.3]},
+			{"name": "Rama and the Ocean", "parts": ["rw_rama_ocean"], "at": [79.22, 9.3]},
 			{"name": "The Smallest Builder", "parts": ["rw_smallest_builder"], "at": [79.42, 9.17]},
 			{"name": "The Chained Sea Beasts", "parts": ["rw_chained_beasts"], "at": [79.58, 9.12]},
 			{"name": "The Far Shore", "parts": ["c4_60_shore"], "at": [79.8, 9.07]}]},

@@ -77,7 +77,12 @@
 		"fourgates",
 		"nala_bridge",
 		"timingila",
-		"sagara"
+		"sagara",
+		"vibhishana",
+		"shuka_bird",
+		"shuka_curse",
+		"three_nights",
+		"ocean_speaks"
 	],
 	"cards": {
 		"vanaras": {
@@ -695,6 +700,46 @@
 			"picture": "setu",
 			"view": [0.4, 0.6, 0.6],
 			"text": "Sagara was a forefather of Rama. His sons dug up the earth in search of a lost horse, and later the river Ganga filled what they had dug.\n\nSo the ocean bears the name of Rama's family, and has not forgotten it."
+		},
+		"vibhishana": {
+			"title": "The Brother Who Came Over the Sea",
+			"tag": "Valmiki's Ramayana",
+			"where": "Yuddha Kanda 17 to 19",
+			"picture": "council",
+			"view": [0.55, 0.45, 0.5],
+			"text": "Vibhishana tells his brother Ravana to give Sita back. Ravana insults him, and he leaves Lanka through the air with four companions.\n\nSugriva, Angada and Jambavan are suspicious. Hanuman speaks for him. Rama says that he protects everybody who comes to him and asks for it, even if it were Ravana himself. He has Vibhishana crowned king of Lanka with water from the sea."
+		},
+		"shuka_bird": {
+			"title": "A Messenger Is Not Killed",
+			"tag": "Valmiki's Ramayana",
+			"where": "Yuddha Kanda 20",
+			"picture": "shuka",
+			"view": [0.5, 0.5, 0.6],
+			"text": "Ravana sends Shuka in the shape of a bird. He is to turn Sugriva against Rama. The vanaras catch him and want to kill him, and he cries out to Rama.\n\nAngada says that he is no messenger but a spy, who has counted the army. He is tied up. Rama does not let him be killed, and later has him set free."
+		},
+		"shuka_curse": {
+			"title": "How Shuka Was Cursed",
+			"tag": "Later tradition",
+			"where": "Adhyatma Ramayana, Yuddha Kanda",
+			"picture": "shuka",
+			"view": [0.3, 0.5, 0.5],
+			"text": "Shuka was a pious man in the forest. The rakshasa Vajradamshtra hated him. When the sage Agastya came to eat, the rakshasa took on a false shape and saw to it that forbidden meat was served.\n\nAgastya cursed his host to become a rakshasa. When he learned the truth he set an end to the curse: Shuka would be free when he had seen Rama. Valmiki's Ramayana does not tell this."
+		},
+		"three_nights": {
+			"title": "Three Nights",
+			"tag": "Valmiki's Ramayana",
+			"where": "Yuddha Kanda 21",
+			"picture": "council",
+			"view": [0.4, 0.5, 0.6],
+			"text": "Rama spreads sacred grass on the shore, lies down with his arm for a pillow, faces the sea and waits. Three nights go by, and the Ocean does not show himself. Then he asks for his bow.\n\nThat Angada and his friends pray with him on the third evening is ours."
+		},
+		"ocean_speaks": {
+			"title": "The Ocean Speaks",
+			"tag": "Valmiki's Ramayana",
+			"where": "Yuddha Kanda 21 and 22",
+			"picture": "council",
+			"view": [0.4, 0.5, 0.6],
+			"text": "Rama draws the bow, and the sea begins to boil and smoke. The Ocean rises and stands before him with folded hands. It is his nature, he says, to be deep. But he names Nala, the son of the gods' builder, and promises to bear the bridge that Nala builds.\n\nThe arrow cannot go back. Rama asks where it may fall, and sends it far to the north. The families on the beach are ours."
 		}
 	}
 }
