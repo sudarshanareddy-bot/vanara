@@ -175,6 +175,7 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 	wall.material_override = m
 	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wall.position = centre + Vector3(0, 2.0, 0)
+	wall.visible = look != "open"
 	add_child(wall)
 	_fade_wall(0.0, 1.0, 0.8)
 
@@ -253,6 +254,7 @@ static func _smoke() -> Texture2D:
 
 ## What the ring is made of, "wall" in the boss file: dark, pale and the edge on top.
 const WALLS := {
+	"open": [], # none to be seen: the land itself closes the place
 	"embers": [], # a rakshasa's: smoke and sparks
 	"spray": [Vector3(0.05, 0.17, 0.2), Vector3(0.42, 0.6, 0.64), Vector3(0.95, 1.05, 1.08)],
 	"rot": [Vector3(0.018, 0.026, 0.014), Vector3(0.15, 0.18, 0.11), Vector3(0.5, 0.85, 0.16)], # a cursed forest

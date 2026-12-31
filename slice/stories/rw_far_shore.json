@@ -1,0 +1,5 @@
+{
+	"about": "The Far Shore",
+	"barks": [{"id": "b0", "when": ["done:watch"], "who": "chapala", "says": "He's going for the bridge! If it breaks, the others are cut off from us!"}],
+	"earned": [{"card": "carried_over", "when": ["done:ride"]}, {"card": "false_head", "when": ["done:false_news"]}]
+}

@@ -27,6 +27,14 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 			var c := Carved._put(n, Carved.turned([[0.001, 0.0], [0.03, 0.0], [0.034, 0.012], [0.046, 0.05], [0.052, 0.085], [0.048, 0.085], [0.04, 0.05], [0.02, 0.02], [0.001, 0.018]], 16), _mat(Color(0.86, 0.6, 0.2), 0.35, 0.7))
 			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		"golden_bundle": _bundle(n)
+		"toy_boat": # of bark, its sail a leaf
+			var b_ := SliceToyBoat.craft()
+			b_.scale = Vector3.ONE * 0.5
+			n.add_child(b_)
+		"great_bow":
+			var w_ := SliceRakshasa.weapon("bow")
+			w_.rotation.z = PI / 2 # it lies on the ground
+			n.add_child(w_)
 		"golden_cloth": _cloth(n)
 		"garland": _garland(n, false)
 		"garland_slim": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02)

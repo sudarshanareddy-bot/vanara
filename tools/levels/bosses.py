@@ -232,7 +232,19 @@ boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a
       "last": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.2, "stuck": 2.4, "strokes": 3}},
      look={"body": "vikata", "right": "parashu", "left": "", "tall": 3.9, "tints": ["8a7a5c"]}, scale=1.1, script="feller", wall="dust", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
      last="The ground... it should have taken you...", about="Side story: captain of the woodcutters on Rishyamuka.")
-POLY = {"asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
+# ---------------------------------------------------------------- chapter 8, The Far Shore
+def swell(dmg, wind=1.3, pace=9.5, every=12, open=1.8, **k): return {"kind": "swell", "near": 0, "far": 60.0, "wind": wind, "pace": pace, "dmg": dmg, "every": every, "open": open, **k}
+boss("tide_warden", "The Warden of the Shore", "He has held this beach for Ravana for a hundred years. Nobody has ever landed on it.", 3000,
+     [stage(1.0, {"thrust": 5, "thrust2": 4, "rush": 2}, "thrust",
+            guard={"share": 0.22, "by": ["ocean", "heavy"], "times": 7, "parries": 2, "secs": 7.5, "says": "His shield is down! Strike!", "hint": "Your blows glance off his shield. Parry his spear, or send the sea at him"}),
+      stage(0.55, {"cut3": 5, "cut4": 4, "rush": 2, "swell": 5}, "swell", quick=1.06, says="He throws his shield away. Behind you the tide is coming in", tide=1.0, secs=10, wears={"poly": "r_general", "right": "khadga", "left": "khadga"}),
+      stage(0.22, {"cut4": 6, "swell": 5, "cut3": 3}, "cut4", quick=1.14, says="The sea stands to his knees, and he does not give a step", tide=1.45, secs=12)],
+     {"thrust": thrusts((1.0, 6.2, 17), far=7.0), "thrust2": thrusts((0.95, 6.2, 15), (0.7, 6.2, 15), far=7.0), "rush": rush(1.1, 20, open=2.4, every=9),
+      "cut3": swing((0.85, 170, 4.4, 15), (0.55, 170, 4.4, 13), (0.8, 170, 4.6, 17), tired=0.8), "cut4": swing((0.85, 170, 4.4, 13), (0.5, 170, 4.4, 12), (0.5, 170, 4.4, 12), (0.95, 360, 4.6, 18), tired=1.4),
+      "swell": swell(18)},
+     look={"body": "vikata", "right": "spear", "left": "shield", "tall": 3.2, "radius": 0.9, "tints": ["8a94a0"]}, scale=1.1, script="tide_warden", wall="open", pillars=[], shore=108.0,
+     last="The sea... has let you through...", about="Side story: a nameless captain of the watch on the beach. Valmiki's Ramayana tells of no fight at the landing.")
+POLY = {"tide_warden": "r_general", "asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
 
