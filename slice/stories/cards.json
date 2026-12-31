@@ -92,7 +92,9 @@
 		"shuka_bird",
 		"shuka_curse",
 		"three_nights",
-		"ocean_speaks"
+		"ocean_speaks",
+		"carried_over",
+		"false_head"
 	],
 	"cards": {
 		"vanaras": {
@@ -830,6 +832,22 @@
 			"picture": "council",
 			"view": [0.4, 0.5, 0.6],
 			"text": "Rama draws the bow, and the sea begins to boil and smoke. The Ocean rises and stands before him with folded hands. It is his nature, he says, to be deep. But he names Nala, the son of the gods' builder, and promises to bear the bridge that Nala builds.\n\nThe arrow cannot go back. Rama asks where it may fall, and sends it far to the north. The families on the beach are ours."
+		},
+		"carried_over": {
+			"title": "How They Crossed",
+			"tag": "Valmiki's Ramayana",
+			"where": "Yuddha Kanda 22",
+			"picture": "council",
+			"view": [0.45, 0.5, 0.6],
+			"text": "When the bridge is finished, Sugriva asks Rama to climb onto Hanuman's shoulders and Lakshmana onto Angada's. So they go over the sea at the head of the army.\n\nWhat Lakshmana tells on the way stands in the Aranya Kanda: Rama asks the trees and the animals for Sita (60), Jatayu dies in his arms (68), and Lakshmana leaves her because of her hard words (45). The talk itself is ours."
+		},
+		"false_head": {
+			"title": "The False News",
+			"tag": "Valmiki's Ramayana",
+			"where": "Yuddha Kanda 31 to 33",
+			"picture": "council",
+			"view": [0.35, 0.35, 0.5],
+			"text": "Ravana has a sorcerer make a false head of Rama and a bow, and tells Sita that the army was killed while it slept. She wants to die beside Rama. Then Ravana is called away, and the false things vanish.\n\nSarama, one of her guards, is kind to her. She has heard everything and tells her the truth, and one hears the drums of the army. We do not show the false head."
 		}
 	}
 }

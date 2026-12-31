@@ -95,7 +95,7 @@ const ALL := [
 			{"name": "Rama and the Ocean", "parts": ["rw_rama_ocean"], "at": [79.22, 9.3]},
 			{"name": "The Smallest Builder", "parts": ["rw_smallest_builder"], "at": [79.42, 9.17]},
 			{"name": "The Chained Sea Beasts", "parts": ["rw_chained_beasts"], "at": [79.58, 9.12]},
-			{"name": "The Far Shore", "parts": ["c4_60_shore"], "at": [79.8, 9.07]}]},
+			{"name": "The Far Shore", "parts": ["rw_far_shore"], "at": [79.8, 9.07]}]},
 	{"name": "The Siege of Lanka", "place": "Sigiriya, the lion rock", "at": [80.76, 7.96], "look": [80.6, 7.95], "wide": 2.6, "god": "garuda", "gift": "Garuda, king of the birds", "shrine": ["Nainativu, the serpent island", 79.77, 9.62],
 		"tale": "Angada carries one last offer of peace to Ravana. Then the gates open.",
 		"sure": "Valmiki names Lanka. That Ravana sat on this rock is a story of our own time.",

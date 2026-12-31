@@ -25,6 +25,7 @@
 	"child": {"name": "Little vanara", "look": "runner", "tint": "e0b070"},
 	"bharata": {"name": "Bharata", "look": "prince", "tint": "b8a890"},
 	"trijata": {"name": "Trijata", "look": "lady", "tint": "a89a90"},
+	"sarama": {"name": "Sarama", "look": "lady", "tint": "8d9079"},
 	"r_mother": {"name": "Old mother", "look": "lady", "tint": "9a8a86"},
 	"child_human": {"name": "Child", "look": "runner", "tint": "e0c0a0"},
 	"nila": {"name": "Nila, son of Agni", "look": "chapala", "tint": "e8703c"},

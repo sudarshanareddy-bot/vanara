@@ -177,6 +177,11 @@ func _ready() -> void:
 	if "part=stones" in only: # the bridge of floating stones, chapter 8
 		await load("res://slice/tests/stones_tests.gd").new().run(self, lv)
 		return
+	if "part=play" in only: # a whole level in one go with real buttons
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/play_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=chained" in only: # The Chained Sea Beasts, chapter 8
 		await load("res://slice/tests/chained_tests.gd").new().run(self, lv)
 		return

@@ -627,5 +627,21 @@
     {"say": "Carry it up to the camp fire and set it down there  [s_interact]"}],
   "water_side": [
     {"say": "[s_interact]  Pick up the jar of water", "is": "lv.loose.held != null"},
-    {"say": "Carry it to the watch fire on the beach and set it down  [s_interact]"}]}
+    {"say": "Carry it to the watch fire on the beach and set it down  [s_interact]"}]},
+  "rw_far_shore": {
+   "sand": [
+    {"say": "[s_parry]  Parry the white flash. Shields: parry, or two heavy blows  [s_heavy]"},
+    {"say": "[s_gift], then [s_attack]:  the sea runs up the beach and throws them down"}],
+   "toy": [
+    {"say": "Go to the small thing in the sand"}],
+   "watch": [
+    {"say": "[s_parry]  Parry the captain's three blows, and the others falter"},
+    {"say": "The sorcerer guards the others. Strike him first"}],
+   "gift_home": [
+    {"say": "Go down to the edge of the water"}],
+   "in_lanka": [
+    {"say": "Go up the stairs to the top of the cliff"}],
+   "false_news": [
+    {"say": "Go to the front of the camp and look at the city"}]
+  }
 }

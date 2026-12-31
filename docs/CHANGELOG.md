@@ -42,6 +42,21 @@ Reddy: fix whatever makes no sense while building.
 - Reasons in words: The Forbidden Hill (weeks have passed), The Hall of Two Doors (two scouts, but the bars are outside), The House of the Sun, The Palace of Maya (he looks for Sita there), The Smallest Builder (four days, 77 leagues), The Serpent Towers, Ravana's Court, Rama and the Ocean.
 - Nothing too early: notes of lore open by chapter (`devotion.gd` TOLD), the map calls a name stone "Old standing stone" before chapter 8, spared rakshasas' words fit the chapter (`path.json` thanks "from", "to"), story leaves on Shuka, the jewels and Dadhimukha.
 
+
+## Not in a build yet, 31 December: The Far Shore (chapter 8), new, playable from start to end
+- The level (`tools/levels/rework/far_shore.py`, scenes `tools/stage/ch8_shore.py`): Lakshmana on Angada's shoulders over the last of the bridge; the last stones under arrows; a fight for the beach in four waves; the toy boat; three ways up the cliff, one to choose; the camp of the watch in three waves; the Warden of the Tide; the Ocean goes home; Rama stands in Lanka; the false news. It takes the place of c4_60_shore.
+- Fights lead, there is no puzzle. Each way up is held differently: shields on the stairs, room and fire pots on the dune, a climb through the crack.
+- New boss, the Warden of the Tide (`boss/tide_warden.gd`), on the open shore, no ring: spear and shield first, from 55% two swords and a rising tide; his wave is to be leapt over, or turned on him with the Ocean's gift.
+- New extras: `lanka_beach`, `on_shoulders`, `last_stones`, `three_ways` (MAKING-LEVELS.md, "By the sea"). New robot `part=play` (`tests/play_tests.gd`): plays any level with real buttons and his own health.
+- One steady camera; only the ride along the bridge looks from behind.
+- My choice, ours and not from the epic: the fights at the landing, the Warden, the waves on the bridge, the three ways, the side fight at the boat sheds, the finds.
+## Not in a build yet, 31 December: Rama and the Ocean (chapter 8), new, playable from start to end
+- The level (`tools/levels/rework/rama_ocean.py`, scenes `tools/stage/ch8.py`): the last dune, Vibhishana comes over the sea, Shuka as a green bird is caught, three evenings beside Rama on the grass, a fight in the dark in three waves, the shared prayer, the bow, the rescue on the beach, the Ocean. It takes the place of c4_50_message and c4_52_anger.
+- New extras: `shore_land`, `bird_posts`, `grass_bed`, `shared_prayer`, `clear_beach` (MAKING-LEVELS.md, "By the sea"). In scenes nobody who holds a pose fidgets any more (`theatre/scene.gd`).
+- Reddy, 31 December: more fighting and parrying. The night fight has three waves (a captain to parry in the second, water from the watch before the third), the later ones come for him instead of waiting far off (`tasks/fight.gd` "more", with a share of health as fourth word). New side fight "The Others Who Came": spies in the palms.
+- Reddy, 31 December: one steady camera; only the rescue on the beach has its own angle. Two more finds off the path (a drum on the western dune, water on the eastern one).
+- My choice, ours and not from the epic: driftwood for the camp fire, the bird hunt in three rounds, both fights, the prayer held for 15 seconds, the three groups of people on the beach.
+- Checked: walk, plan, shut, floating, camera, sight, passage, fight, tasks, and a robot that knows only the screen, start to end. `side` fails one point: its robot cannot carry water (the other robot did it). Not checked: a person, a controller, the PC, how hard the fights are for a person.
 ## Not in a build yet, 31 December: "Parry timing", 1 to 10
 Reddy: the parry is too easy; tougher, or a slider to find the number with.
 - Settings, Help and comfort, under Difficulty: a slider from 1 (easy) to 10 (very hard). It moves the room to parry, the room for a clean one and the late press together, at once, also in the middle of a fight. All numbers: `slice/difficulty.gd` (`TIMING`).
@@ -68,6 +83,7 @@ Reddy: "Camera angle switches at every place not necessary. They need to be pepp
 - New checks: `hidden:<level>` (does stone hide him in the usual picture? it does not know walls of water), `lie:<level>` (Reddy's rule for walls).
 
 
+
 ## 0.57.0 "End to End", 31 December: the whole journey can be played from the first level to the last page
 Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against Brother and Farewell to Vali (`w79nxz`), The Sage's Curse (`h4kdnh`), The Falling Water (`2v9uch`), The House of the Sun and The Palace of Maya (`td2kyb`, holds `ek2l4k`), Hanuman's Leap (`9t8a84`), The Waiting Fires (`glxd30`), The Smallest Builder (`orceu5`), The Serpent Towers (`qig6h8`), The Waking Giant (`kybp5q`), Indrajit's Last Rite (`hmsxbb`), the frame rate work (`8arnqc`).
 - Still in their old version: The Sleeping Asura, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Chained Sea Beasts, The Far Shore, The Stealer of Faces, The Road of the Wounded, Rama and Ravana, The Lamps of Ayodhya.
@@ -87,6 +103,7 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - My choice, ours and not from the epic: driftwood for the camp fire, the bird hunt in three rounds, both fights, the prayer held for 15 seconds, the three groups of people on the beach.
 - Checked: walk, plan, shut, floating, camera, sight, passage, fight, tasks, and a robot that knows only the screen, start to end. `side` fails one point: its robot cannot carry water (the other robot did it). Not checked: a person, a controller, the PC, how hard the fights are for a person.
 
+
 ## Not in a build yet, 31 December: The Chained Sea Beasts (chapter 8), playable from start to end
 - The goal line, the sign and the button at the foot of the screen now follow every step of the four puzzles (`extras/ocean.gd` `lead`, `extras/chained.gd` and `extras/makara.gd` `_lead`). While he aims, the screen says what the water will do, or why it will not.
 - The mouse wheel now changes the ocean's form while he aims; before, only the pad could. At the Makara's last ring pointing at him sends the wave by itself; with a mouse he got the pillar again there. The wheel itself was not tried in a run.
@@ -105,6 +122,7 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - New level `rw_stolen_shadows` in place of three old files: two nights by the signal fire with defences he places himself, the ring of light, the frozen watchmen, five scenes (`tools/stage/ch7.py`).
 - The Shadow Seizer (Reddy: no more circles with four pillars, no more same moves): a chain of rocks in the sea that drown one after another. First she reaches for his shadow, then the shadows she stole stand up and only light sends them home, at last her arms and the great fire. My choice, all numbers too. The old ring fight stays in `slice/boss/seizer.json` for the arena.
 - From The Waiting Fires (glxd30): `fires.gd`, `widow_hut.gd`, `rework/stage.py`, the thing "splinter".
+
 
 
 ## After First Feel 5, 31 December: Ravana's Court and The Gates of Lanka, Reddy's playtest, first part
