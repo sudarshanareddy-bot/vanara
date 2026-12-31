@@ -24,12 +24,13 @@ extends RefCounted
 ##   Spear_Draw > Spear_Hold > (Spear_Break) > Spear_Apart    on his knees he draws a spear out of what lies before him, holds it across, breaks it
 ##   Mask_Take > Mask_Off > Mask_Hold    both hands take a mask from the face of one as tall as he; he holds it before him      Kneel_Set   he kneels already and lays it down
 ##   Knot        a knot in a cord round his own left wrist
+##   Cover_Eyes > Cover_Eyes_Stay, Eyes_Free     both hands over his eyes; they come away      Drink    out of both hands      Look_Up
 ##   Tip_Back    a pack that is too heavy nearly pulls him over      Veena   sitting, with the instrument across the lap
 
 const WHO := {
-	"rama": ["Fasten", "Garland", "Shoulders", "Step_In", "Ring", "Spear"], "sita": ["Garland", "Sit_Lay", "Sit_Eat"], "tara": ["Hand", "Uncover", "Veena"],
-	"sugriva": ["Unwrap", "Strap", "Tear", "Haul", "Scratch", "Measure", "Loll"], "shuka": ["Palm", "Bench_Palm", "Clap_Once"], "angada": ["Knot", "Cup", "Kneel_Lay", "Palm", "Weigh", "Stroke", "Measure", "Scratch", "Haul", "Shake", "Open_Hand", "Mace_Up", "Unwrap", "Hand", "Mask", "Kneel_Set", "Kneel_Keep", "Loll"],
-	"hanuman": ["Knees_Brow", "Haul"], "jambavan": ["Doze"], "laghu": ["Tip_Back", "Knot"], "laghu_lame": ["Tip_Back"], "lakshmana": ["Shoulders"],
+	"rama": ["Fasten", "Garland", "Shoulders", "Step_In", "Ring", "Spear", "Open_Hand"], "mainda": ["Loll", "Cover_Eyes", "Eyes_Free"], "nila": ["Cover_Eyes", "Eyes_Free"], "chapala": ["Cover_Eyes", "Eyes_Free"], "sita": ["Garland", "Sit_Lay", "Sit_Eat"], "tara": ["Hand", "Uncover", "Veena"],
+	"sugriva": ["Unwrap", "Strap", "Tear", "Haul", "Scratch", "Measure", "Loll"], "shuka": ["Palm", "Bench_Palm", "Clap_Once"], "angada": ["Knot", "Cup", "Kneel_Lay", "Palm", "Weigh", "Stroke", "Measure", "Scratch", "Haul", "Shake", "Open_Hand", "Mace_Up", "Unwrap", "Hand", "Mask", "Kneel_Set", "Kneel_Keep", "Loll", "Sit_Eat", "Cover_Eyes", "Eyes_Free"],
+	"hanuman": ["Knees_Brow", "Haul", "Sit_Eat", "Drink", "Cover_Eyes", "Eyes_Free"], "jambavan": ["Doze", "Cover_Eyes", "Eyes_Free"], "laghu": ["Tip_Back", "Knot", "Drink"], "sushena": ["Look_Up"], "laghu_lame": ["Tip_Back", "Haul", "Sit_Eat", "Drink", "Look_Up", "Cover_Eyes", "Eyes_Free"], "lakshmana": ["Shoulders"],
 }
 
 
@@ -220,8 +221,19 @@ static func of(who: String, stand: Dictionary, all_do: Dictionary, how := {}) ->
 	var carry := {"rh": [-0.16, -0.12, 0.20], "lh": [0.16, -0.12, 0.20], "ra": [0.5, 0.3, 0.0, 0.0, 0.0, -1.0, 1], "la": [-0.5, 0.3, 0.0, 0.0, 0.0, -1.0, 1], "op": [0.1, 0.1], "re": [-1.0, -0.6, 0.0], "le": [1.0, -0.6, 0.0], "cr": [0, 12, 0], "hr": [0, 6, 0], "look": [0, -8, 0]}
 	c["Tip_Back"] = SliceShared._way(_o(rest, carry), 3.4, [[0.45, {"cr": [0, -10, 0], "hr": [0, -9, 0], "hip": [0.0, -0.09, -0.09], "look": [0, 12, 0], "rf": [-0.15, -0.22, -20, 0, 8]}], [0.9, {"cr": [3, -8, 3], "hr": [0, -6, 0], "hip": [0.02, -0.12, -0.11], "look": [0, 8, 0], "rf": [-0.15, -0.22, -20, 0, 0]}], [1.6, {"cr": [0, 18, 0], "hr": [0, 9, 0], "hip": [0.0, -0.07, 0.02], "rf": [-0.15, -0.22, -20, 0, 10]}]])
 	c["Load_Stand"] = SliceShared._loop(_o(rest, carry), 5.0)
+	# ---- both hands lie over the eyes; they come away, and he blinks into the light
+	var dark := {"rh": [-0.10, 0.13, 0.27], "lh": [0.10, 0.13, 0.27], "ra": [0.55, 0.85, 0.0, 0.15, 0.0, -1.0, 1], "la": [-0.55, 0.85, 0.0, -0.15, 0.0, -1.0, 1], "op": [0.85, 0.85], "re": [-0.9, -0.7, 0.2], "le": [0.9, -0.7, 0.2], "look": [0, 12, 0], "cr": [0, 6, 0]}
+	c["Cover_Eyes"] = {"then": "Cover_Eyes_Stay", "at": [[0.0, rest], [1.0 * s, _o(rest, dark)]]}
+	c["Cover_Eyes_Stay"] = SliceShared._loop(_o(rest, dark), 6.0)
+	c["Eyes_Free"] = {"then": "Idle", "at": [[0.0, _o(rest, dark)], [0.8 * s, _o(rest, dark)], [1.7 * s, _o(rest, _o(dark, {"rh": [-0.17, 0.02, 0.36], "lh": [0.17, 0.02, 0.36], "look": [0, 2, 0], "cr": [0, 0, 0]}))], [2.9 * s, rest]]}
+	# ---- he bends to the water, drinks out of both hands, and stands
+	var scoop := {"rh": [-0.05, -0.36, 0.40], "lh": [0.05, -0.36, 0.40], "ra": [0.35, 0.1, 0.9, 0.5, 0.9, 0, 1], "la": [-0.35, 0.1, 0.9, -0.5, 0.9, 0, 1], "op": [0.6, 0.6], "re": [-0.8, -0.9, 0], "le": [0.8, -0.9, 0], "hip": [0.0, -0.40, -0.10], "hr": [0, 34, 0], "cr": [0, 26, 0], "look": [0, 40, 0], "rf": [-0.17, 0.10, -10, 0, 0], "lf": [0.17, -0.14, 14, 0, 10]}
+	c["Drink"] = SliceShared._way(rest, 6.0, [[1.0, scoop], [1.5, _o(scoop, {"rh": [-0.05, -0.40, 0.40], "lh": [0.05, -0.40, 0.40]})], [2.6, _o(scoop, {"hip": [0.0, -0.05, 0.0], "hr": [0, 4, 0], "cr": [0, 3, 0], "look": [0, 2, 0], "rh": [-0.05, 0.02, 0.26], "lh": [0.05, 0.02, 0.26], "ra": [0.4, 0.6, 0.5, 0.5, 0.5, -0.7, 1], "la": [-0.4, 0.6, 0.5, -0.5, 0.5, -0.7, 1]})], [3.8, _o(scoop, {"hip": [0.0, -0.05, 0.0], "hr": [0, 2, 0], "cr": [0, -2, 0], "look": [0, -8, 0], "rh": [-0.05, 0.02, 0.26], "lh": [0.05, 0.02, 0.26], "ra": [0.4, 0.6, 0.5, 0.5, 0.5, -0.7, 1], "la": [-0.4, 0.6, 0.5, -0.5, 0.5, -0.7, 1]})]])
+	c["Look_Up"] = {"loop": 6.0, "at": [[0.0, _o(rest, {"look": [0, -28, 0], "cr": [0, -6, 0]})], [3.0, _o(rest, {"look": [5, -33, 4], "cr": [0, -8, 0]})]]}
 	var mine := {}
 	for n in c:
+		if SliceManners.STICKS.has(who) and not n.begins_with("Doze") and n != "Look_Up": # his stick lies on the ground meanwhile
+			c[n]["bare"] = true
 		if WHO[who].any(func(w): return n.begins_with(w) or (w == "Tip_Back" and n == "Load_Stand")):
 			mine[n] = c[n]
 	return mine
