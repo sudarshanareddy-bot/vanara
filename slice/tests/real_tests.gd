@@ -1,13 +1,13 @@
 extends "res://slice/tests/march_tests.gd"
 ## Puzzles that no other robot plays, solved with the real buttons and the real power, and the step must end by itself:
-## part=own file=real_tests level=rw_smoke_captain | rw_harvest_lamp | rw_sages_curse. Everything before the puzzle counts as done.
+## part=own file=real_tests level=rw_smoke_captain | rw_harvest_lamp | rw_sages_curse | rw_drowned_fort. Everything before the puzzle counts as done.
 
 
 func _parts() -> Array:
 	h.max_hp = 9999.0
 	h.hp = 9999.0
 	lv.using_pad = true # he strikes where he looks
-	return {"rw_smoke_captain": ["smoke"], "rw_harvest_lamp": ["oil"], "rw_sages_curse": ["well"]}.get(lv.plan.id, [])
+	return {"rw_smoke_captain": ["smoke"], "rw_harvest_lamp": ["oil"], "rw_sages_curse": ["well"], "rw_drowned_fort": ["lift"]}.get(lv.plan.id, [])
 
 
 ## Everything before this step is over.
@@ -97,7 +97,7 @@ func _well() -> void:
 	await to_step("stones")
 	var x = extra("well")
 	var at := lv.ground(x.d.at)
-	lv.stand_at(at + Vector3(0, 0, -3.0))
+	lv.stand_at(at + Vector3(0, 0, -2.3))
 	await wait(0.5)
 	for i in 8:
 		if x.left <= 1:
@@ -114,3 +114,36 @@ func _well() -> void:
 		await wait(0.8)
 	t._check(x.left == 0, "the last one breaks")
 	await ends("stones")
+
+
+## With the stick to this place.
+func walk(p: Vector3, secs := 6.0) -> bool:
+	for i in int(secs * 60.0):
+		var way := (p - h.position) * Vector3(1, 0, 1)
+		if way.length() < 0.4:
+			break
+		way = way.normalized()
+		for q in [["s_right", way.dot(lv.views.right())], ["s_left", -way.dot(lv.views.right())], ["s_up", way.dot(lv.views.ahead())], ["s_down", -way.dot(lv.views.ahead())]]:
+			if q[1] > 0.38:
+				Input.action_press(q[0])
+			else:
+				Input.action_release(q[0])
+		await wait(1.0 / 60.0)
+	for a in ["s_right", "s_left", "s_up", "s_down"]:
+		Input.action_release(a)
+	await wait(0.1)
+	return ((p - h.position) * Vector3(1, 0, 1)).length() < 0.6
+
+
+## The drum stands on the straight line to the lift: round it, onto the platform, lightning into the drum, up and off.
+func _lift() -> void:
+	await to_step("terrace")
+	lv.gifts.grant("indra", false)
+	lv.stand_at(lv.ground([-9, 81.5]))
+	await wait(1.0)
+	for q in [[-4, 81.0], [-4, 86], [-0.1, 86]]:
+		t._check(await walk(Vector3(q[0], 0, q[1])), "on foot to %s (he is at %s)" % [q, h.position.snappedf(0.1)])
+	t._check(h.position.y > 2.2, "he stands on the lift")
+	await blow(lv.ground([-6.5, 83.6]))
+	t._check(await until(func(): return h.position.y > 6.5, 6.0), "lightning into the drum lifts him (%.1f m)" % h.position.y)
+	t._check(await walk(Vector3(8, 0, 86)) and h.position.y > 6.0, "off onto the terrace (%s)" % h.position.snappedf(0.1))

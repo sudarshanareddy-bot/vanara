@@ -200,16 +200,16 @@ func _ready() -> void:
 		return
 	if "part=fort" in only: # with level=rw_drowned_fort
 		await load("res://slice/tests/fort_tests.gd").new().run(self, lv)
-		return
+		return _done()
 	if "part=dark" in only: # Vikarala, with level=rw_stranger
 		await load("res://slice/tests/dark_tests.gd").new().run(self, lv)
-		return
+		return _done()
 	if "part=palace" in only: # with level=rw_stranger
 		await load("res://slice/tests/palace_tests.gd").new().run(self, lv)
-		return
+		return _done()
 	if "part=rain" in only: # with level=rw_four_months [order=mill,weaver,shy]
 		await load("res://slice/tests/rain_tests.gd").new().run(self, lv)
-		return
+		return _done()
 	if "part=own" in only: # with file=<name> level=<id>: the checks of one chapter's own mechanics, slice/tests/<name>.gd
 		await main._begin()
 		await _frames(5)
