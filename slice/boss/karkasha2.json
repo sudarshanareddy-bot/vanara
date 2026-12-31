@@ -1,0 +1,194 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "vikarala",
+ "name": "Karkasha",
+ "intro": "He came over the wall on a rope to fetch the spy. He has blackened himself with soot, and the night is dark.",
+ "hp": 2100,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "broadaxe",
+  "left": "",
+  "tall": 2.15,
+  "radius": 0.6,
+  "poly": "o_karkasha",
+  "ways": "r_vikarala",
+  "man": true
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "cut",
+   "moves": {
+    "cut": 5,
+    "rush": 4
+   },
+   "sky": 7.0
+  },
+  {
+   "from": 0.66,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "wall",
+   "moves": {
+    "cut": 4,
+    "wall": 9,
+    "rush": 3
+   },
+   "says": "He goes back up his rope, out of the light",
+   "sky": 12.0
+  },
+  {
+   "from": 0.33,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "fells",
+   "moves": {
+    "cut3": 5,
+    "drag": 5,
+    "rush": 3
+   },
+   "says": "He puts out every lamp in the yard"
+  }
+ ],
+ "moves": {
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 3.8,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 1.0,
+     "arc": 160,
+     "range": 3.3,
+     "dmg": 20
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.75,
+     "arc": 160,
+     "range": 3.3,
+     "dmg": 18
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 3.8,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 3.3,
+     "dmg": 19
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.7,
+     "arc": 160,
+     "range": 3.3,
+     "dmg": 17
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 1.0,
+     "arc": 360,
+     "range": 3.3,
+     "dmg": 20
+    }
+   ],
+   "tired": 1.4
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.2,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 22,
+   "open": 2.29,
+   "tired": 1.3,
+   "every": 8
+  },
+  "wall": {
+   "kind": "wall",
+   "near": 0,
+   "far": 60.0,
+   "wind": 1.0,
+   "shots": 3,
+   "radius": 2.2,
+   "dmg": 16,
+   "gap": 1.5,
+   "every": 17
+  },
+  "fells": {
+   "kind": "fells",
+   "near": 0,
+   "far": 60.0,
+   "every": 9999
+  },
+  "drag": {
+   "kind": "drag",
+   "near": 0,
+   "far": 40.0,
+   "wind": 0.9,
+   "last": 3.0,
+   "force": 4.2,
+   "dmg": 14,
+   "every": 13,
+   "open": 1.94,
+   "says": "He has a rope on you and drags you towards the pool. Roll to slip out of it"
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "mire": 4.6,
+ "end": "mercy",
+ "last": "Enough. Nobody pays me to die here.",
+ "lamps": [
+  [
+   -8.5,
+   3.0
+  ],
+  [
+   8.5,
+   6.5
+  ],
+  [
+   0.5,
+   -9.0
+  ]
+ ],
+ "pool": [
+  4.5,
+  7.5
+ ],
+ "high": [
+  -1.5,
+  15.0,
+  3.4
+ ],
+ "wall": "storm"
+}

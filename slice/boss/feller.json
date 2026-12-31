@@ -1,5 +1,5 @@
 {
- "about": "Side story: captain of the woodcutters on Rishyamuka.",
+ "about": "Ours, not from Valmiki's Ramayana: a man, as tall as men get; captain of the woodcutters on Rishyamuka.",
  "script": "feller",
  "name": "The Tree-Feller",
  "intro": "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground.",
@@ -11,14 +11,15 @@
  "open_by": 3,
  "look": {
   "body": "vikata",
-  "right": "parashu",
+  "right": "broadaxe",
   "left": "",
-  "tall": 3.9,
-  "tints": [
-   "8a7a5c"
-  ]
+  "tall": 2.5,
+  "radius": 0.75,
+  "poly": "o_feller",
+  "ways": "r_vikata",
+  "man": true
  },
- "scale": 1.1,
+ "scale": 1.0,
  "stages": [
   {
    "from": 1.0,
@@ -46,7 +47,7 @@
     "trunk": 5,
     "trunks": 3
    },
-   "says": "He sweeps the trees away. Five are left",
+   "says": "He had cut these trees half through before you came. Five are left",
    "calls": true
   },
   {
@@ -82,20 +83,20 @@
   "cut": {
    "kind": "swing",
    "near": 0,
-   "far": 5.0,
+   "far": 4.0,
    "blows": [
     {
      "clip": "Boss_Cleave",
      "wind": 1.0,
-     "arc": 170,
-     "range": 4.4,
+     "arc": 160,
+     "range": 3.5,
      "dmg": 20
     },
     {
      "clip": "Boss_Back",
      "wind": 0.75,
-     "arc": 170,
-     "range": 4.4,
+     "arc": 160,
+     "range": 3.5,
      "dmg": 18
     }
    ]
@@ -108,22 +109,22 @@
     {
      "clip": "Boss_Cleave",
      "wind": 1.05,
-     "arc": 170,
-     "range": 4.4,
+     "arc": 160,
+     "range": 3.5,
      "dmg": 19
     },
     {
      "clip": "Boss_Back",
      "wind": 0.85,
-     "arc": 170,
-     "range": 4.4,
+     "arc": 160,
+     "range": 3.5,
      "dmg": 17
     },
     {
      "clip": "Boss_Hew",
      "wind": 1.1,
      "arc": 360,
-     "range": 4.6,
+     "range": 3.6,
      "dmg": 22
     }
    ],
@@ -184,5 +185,6 @@
   0
  ],
  "met": 3,
- "last": "The ground... it should have taken you..."
+ "last": "Enough. It was only work, boy. Somebody paid me for this hill.",
+ "end": "mercy"
 }

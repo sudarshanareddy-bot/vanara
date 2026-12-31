@@ -235,15 +235,36 @@ def tough(b, dmg=1.2, hp=1.12, pause=0.72, opens=0.88):
 # ---------------------------------------------------------------- chapter 1, The Forbidden Hill
 boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground.", 2300,
      [stage(1.0, {"cut": 4, "trunk": 2}, "cut"),
-      stage(0.70, {"cut": 3, "trunk": 5, "trunks": 3}, "trunks", says="He sweeps the trees away. Five are left", calls=True),
+      stage(0.70, {"cut": 3, "trunk": 5, "trunks": 3}, "trunks", says="He had cut these trees half through before you came. Five are left", calls=True),
       stage(0.42, {"cut": 3, "trunk": 3}, "cut", says="One more tree, boy. Then you'll have to stand on the ground, and your father's curse will do the rest.", calls=True),
       stage(0.20, {"three": 9}, "three", says="The water runs out over the ground, and the ground holds him")],
-     {"cut": swing((1.0, 170, 4.4, 17), (0.75, 170, 4.4, 15)), "three": swing((1.05, 170, 4.4, 16), (0.85, 170, 4.4, 14), (1.1, 360, 4.6, 18), far=40.0, tired=1.2),
+     {"cut": swing((1.0, 160, 3.5, 17), (0.75, 160, 3.5, 15), far=4.0), "three": swing((1.05, 160, 3.5, 16), (0.85, 160, 3.5, 14), (1.1, 360, 3.6, 18), far=40.0, tired=1.2),
       "trunk": hurl("timber", 1, 16, 2.3), "trunks": hurl("timber", 2, 14, 2.3, every=8, open=2.4),
       "fell": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.0, "stuck": 2.0, "strokes": 2, "every": 2.0},
       "last": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.2, "stuck": 2.4, "strokes": 3}},
-     look={"body": "vikata", "right": "parashu", "left": "", "tall": 3.9, "tints": ["8a7a5c"]}, scale=1.1, script="feller", wall="dust", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
-     last="The ground... it should have taken you...", about="Side story: captain of the woodcutters on Rishyamuka.")
+     look={"body": "vikata", "right": "broadaxe", "left": "", "tall": 2.5, "radius": 0.75, "poly": "o_feller", "ways": "r_vikata", "man": True}, script="feller", wall="dust", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
+     last="Enough. It was only work, boy. Somebody paid me for this hill.", end="mercy", about="Ours, not from Valmiki's Ramayana: a man, as tall as men get; captain of the woodcutters on Rishyamuka.")
+# ---------------------------------------------------------------- the hunters' leader: chapter 1, Fire in the Sacred Grove, and chapter 3, A Stranger in the Palace
+KARKASHA = {"body": "vikata", "right": "broadaxe", "left": "", "tall": 2.15, "radius": 0.6, "poly": "o_karkasha", "ways": "r_vikarala", "man": True}
+boss("karkasha", "Karkasha, the Hunters' Leader", "He hunts whatever he is paid to hunt, and he likes to come at it from behind.", 2350,
+     [stage(1.0, {"cut": 5, "step": 6, "pots": 2}, "step"),
+      stage(0.66, {"cut": 3, "step": 5, "rope": 6, "pots": 3}, "rope", says="He takes the rope from his shoulder", calls=True),
+      stage(0.33, {"cut3": 5, "hunt": 5, "rope": 3, "pots": 2}, "hunt", quick=1.1, says="He dips his axe in burning pitch")],
+     {"cut": swing((0.95, 160, 3.3, 17), (0.7, 160, 3.3, 15), far=3.8), "cut3": swing((0.9, 160, 3.3, 16), (0.65, 160, 3.3, 14), (1.0, 360, 3.3, 17), far=3.8, tired=1.4),
+      "step": {"kind": "step", "near": 2.0, "far": 30.0, "gone": 0.7, "times": 1, "every": 4, "blow": {"clip": "Boss_Hew", "wind": 0.95, "arc": 140, "range": 3.4, "dmg": 18}},
+      "hunt": {"kind": "step", "near": 0, "far": 30.0, "gone": 0.6, "times": 2, "every": 8, "blow": {"clip": "Boss_Hew", "wind": 0.9, "arc": 140, "range": 3.4, "dmg": 15}},
+      "rope": {**pull(12, "He has a rope on you! Roll to slip out of it", last=3.2, every=9, open=2.4), "near": 3.0},
+      "pots": {"kind": "coals", "near": 5.0, "far": 30.0, "wind": 0.95, "shots": 3, "dmg": 8, "every": 6}},
+     look=dict(KARKASHA), script="karkasha", escapes=True, last="", about="Ours, not from Valmiki's Ramayana: a man who hunts and burns for pay.")
+boss("karkasha2", "Karkasha", "He came over the wall on a rope to fetch the spy. He has blackened himself with soot, and the night is dark.", 1900,
+     [stage(1.0, {"cut": 5, "rush": 4}, "cut", sky=7.0),
+      stage(0.66, {"cut": 4, "wall": 9, "rush": 3}, "wall", says="He goes back up his rope, out of the light", sky=12.0),
+      stage(0.33, {"cut3": 5, "drag": 5, "rush": 3}, "fells", quick=1.1, says="He puts out every lamp in the yard")],
+     {"cut": swing((1.0, 160, 3.3, 17), (0.75, 160, 3.3, 15), far=3.8), "cut3": swing((0.9, 160, 3.3, 16), (0.7, 160, 3.3, 14), (1.0, 360, 3.3, 17), far=3.8, tired=1.4),
+      "rush": rush(1.2, 18, open=2.6, every=8), "wall": {**wall_climb(3, 13), "radius": 2.2}, "fells": {"kind": "fells", "near": 0, "far": 60.0, "every": 9999},
+      "drag": {**pull(12, "He has a rope on you and drags you towards the pool. Roll to slip out of it", last=3.0, every=13, open=2.2), "kind": "drag", "near": 0}},
+     look=dict(KARKASHA), script="vikarala", pillars=[], mire=4.6, end="mercy", last="Enough. Nobody pays me to die here.",
+     lamps=[[-8.5, 3.0], [8.5, 6.5], [0.5, -9.0]], pool=[4.5, 7.5], high=[-1.5, 15.0, 3.4], wall="storm", about="Ours, not from Valmiki's Ramayana.")
 POLY = {"asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True

@@ -297,6 +297,24 @@ func _parashu() -> void:
 	_spike(Vector3(-0.03, 0.65, 0), Vector3(-0.17, 0.67, 0), 0.030, STEEL)
 
 
+## A knotted maul, thick at the end.
+func _cudgel() -> void:
+	_rod([Vector3(0, -0.24, 0), Vector3(0.01, 0.05, 0), Vector3(-0.012, 0.36, 0), Vector3(0.012, 0.66, 0), Vector3(0, 0.92, 0)], [0.026, 0.026, 0.045, 0.082, 0.070], Color(0.33, 0.22, 0.14), false, 7)
+	_turn([[0.027, -0.16], [0.032, -0.12], [0.032, 0.10], [0.028, 0.14]], Color(0.20, 0.13, 0.09), false, 7)
+	for y in [0.56, 0.76]:
+		_turn([[0.074, y - 0.03], [0.088, y - 0.02], [0.088, y + 0.02], [0.080, y + 0.03]], DARK, true, 7)
+	_spike(Vector3(0.05, 0.44, 0.01), Vector3(0.10, 0.49, 0.02), 0.022, Color(0.30, 0.20, 0.13))
+
+
+## Planks behind a hide, an iron rim.
+func _targe() -> void:
+	var t := Basis(Vector3.BACK, -PI / 2)
+	_turn([[0.30, 0.0], [0.31, 0.02], [0.275, 0.04]], DARK, true, 12, 0.0, 1.0, Vector3(0.02, 0, 0), t)
+	_turn([[0.275, 0.038], [0.18, 0.060], [0.09, 0.072]], Color(0.36, 0.25, 0.17), false, 12, 0.0, 1.0, Vector3(0.02, 0, 0), t)
+	_turn([[0.09, 0.070], [0.08, 0.10], [0.0, 0.12]], DARK, true, 12, 0.0, 1.0, Vector3(0.02, 0, 0), t)
+	_turn([[0.30, 0.0], [0.0, -0.01]], WOOD, false, 12, 0.0, 1.0, Vector3(0.02, 0, 0), t)
+
+
 ## What the hunters and outlaws carry (slice/outlaws.gd): iron, ash wood and cord, no gold.
 func _axe() -> void:
 	_rod([Vector3(0, -0.20, 0), Vector3(0.012, 0.05, 0), Vector3(0, 0.34, 0), Vector3(-0.006, 0.62, 0)], [0.021, 0.017, 0.018, 0.020], Color(0.40, 0.27, 0.16), false, 6)

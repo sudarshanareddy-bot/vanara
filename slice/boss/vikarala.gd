@@ -39,10 +39,21 @@ func prepare(p: Dictionary, a: SliceArena, from_stage := 0) -> void:
 		if from_stage >= 2:
 			n.topple(Vector3(q[0], 0, q[1]))
 	_was = position
+	if outlaw: # the rope he came over the wall by, and climbs again
+		var up: float = p.get("high", [0, 13.4, 4.4])[2] + tall() * 0.9
+		_line = SliceLord.rope()
+		level.add_child(_line)
+		_line.scale.y = up
+		_line.position = level.ground([_wall().x, _wall().z]) + Vector3(0, up * 0.5, 0) + (_wall() - arena.centre).normalized() * 0.25
+
+
+var _line: MeshInstance3D
 
 
 func _clean() -> void:
 	super()
+	if is_instance_valid(_line):
+		_line.queue_free()
 	for n in lamps:
 		if is_instance_valid(n):
 			if n.box:
@@ -90,7 +101,7 @@ func _paint(k: float) -> void:
 		return
 	dark = k
 	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		m.transparency = dark * 0.95
+		m.transparency = dark * (0.86 if outlaw else 0.95) # a man black with soot is still a shape
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if dark > 0.3 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
@@ -110,7 +121,7 @@ func _traces(dt: float) -> void:
 		_breath_in = 1.5
 		var mouth := position + Vector3(0, lift + tall() * 0.82, 0) + forward() * 0.7
 		SliceBits.of(level).throw("puff", 7, mouth, {"spread": 25.0, "speed": [0.5, 1.2], "fall": -0.3, "drag": 1.0, "life": [0.7, 1.3], "size": [0.2, 0.45], "colours": [Color(0.6, 0.68, 0.8, 0.4)]})
-		for s in [-0.14, 0.14]: # and his eyes
+		for s in ([] if outlaw else [-0.14, 0.14]): # and his eyes
 			SliceBits.of(level).star(mouth + forward().rotated(Vector3.UP, PI / 2) * s + Vector3(0, 0.12, 0), 0.22, Color(2.4, 0.9, 0.3), 0.35)
 	elif _breath_in < -3.0:
 		_breath_in = 0.4

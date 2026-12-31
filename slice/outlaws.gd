@@ -15,8 +15,8 @@ const LOOKS := {
 	"grunt": {"poly": "o_axeman", "ways": "r_warrior", "right": "axe", "tall": 1.86},
 	"scout": {"poly": "o_trapper", "ways": "r_scout", "right": "pike", "tall": 1.76},
 	"archer": {"poly": "o_hunter", "ways": "r_archer", "tall": 1.84},
-	"bruiser": {"poly": "o_brute", "ways": "r_brute", "tall": 2.25, "reach": 2.6, "radius": 0.72},
-	"shield": {"poly": "o_shield", "ways": "r_shield", "right": "axe", "tall": 1.88},
+	"bruiser": {"poly": "o_brute", "ways": "r_brute", "right": "cudgel", "tall": 2.25, "reach": 2.6, "radius": 0.72},
+	"shield": {"poly": "o_shield", "ways": "r_shield", "right": "axe", "left": "targe", "tall": 1.88},
 	"captain": {"poly": "o_leader", "ways": "r_general", "right": "broadaxe", "tall": 2.02, "reach": 2.15, "radius": 0.55},
 	"stalker": {"poly": "o_knife", "ways": "r_stalker", "right": "knife", "tall": 1.74},
 }

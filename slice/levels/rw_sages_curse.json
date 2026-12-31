@@ -1,4 +1,4 @@
-{"number": 113, 
+{
  "format": 1,
  "id": "rw_sages_curse",
  "name": "The Sage's Curse",
@@ -843,6 +843,337 @@
    "main": true
   },
   {
+   "type": "scene",
+   "id": "first_sight",
+   "title": "The Last Water",
+   "goal": "Look who is at the cistern",
+   "area": [
+    68.6,
+    68.6,
+    6
+   ],
+   "main": true,
+   "at": [
+    68.6,
+    68.6
+   ],
+   "turn": 45,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "clip": "Crouch_Idle"
+    },
+    "jambavan": {
+     "look": "jambavan",
+     "at": [
+      -1.3,
+      -0.5
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "one": {
+     "look": "runner",
+     "at": [
+      -1.6,
+      10.6
+     ],
+     "face": [
+      0.6,
+      11.2
+     ],
+     "who": "r_warrior",
+     "holds": "khadga"
+    },
+    "two": {
+     "look": "runner",
+     "at": [
+      1.9,
+      11.4
+     ],
+     "face": [
+      0.4,
+      11.0
+     ],
+     "who": "r_brute",
+     "size": 1.35,
+     "clip": "Idle"
+    },
+    "jar": {
+     "look": "prop:jar",
+     "at": [
+      0.2,
+      10.4
+     ],
+     "face": [
+      0.2,
+      60.4
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 3.6,
+     "from": [
+      -2.6,
+      1.9,
+      -3.0
+     ],
+     "to": [
+      -2.4,
+      1.8,
+      -2.6
+     ],
+     "at": [
+      -0.2,
+      1.3,
+      3.0
+     ],
+     "fov": 40,
+     "speaker": "jambavan",
+     "says": [
+      "Jambavan",
+      "Stay down. Look, there by the water."
+     ],
+     "do": {
+      "jambavan": {
+       "eyes": [
+        0,
+        1,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      -0.6,
+      1.3,
+      6.6
+     ],
+     "to": [
+      -0.4,
+      1.3,
+      7.2
+     ],
+     "at": [
+      0.2,
+      1.4,
+      11.0
+     ],
+     "fov": 38,
+     "do": {
+      "one": {
+       "clip": "Talk_1"
+      },
+      "two": {
+       "clip": "Idle"
+      }
+     },
+     "fx": [
+      [
+       1.0,
+       "splash",
+       [
+        0.3,
+        0.1,
+        9.9
+       ],
+       1.0
+      ],
+      [
+       2.2,
+       "splash",
+       [
+        0.4,
+        0.1,
+        9.8
+       ],
+       0.8
+      ]
+     ]
+    },
+    {
+     "secs": 4.2,
+     "from": [
+      0.877,
+      1.385,
+      1.798
+     ],
+     "to": [
+      0.815,
+      1.385,
+      1.672
+     ],
+     "at": [
+      0.0,
+      1.305,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "They're pouring it away. Those aren't hunters."
+     ],
+     "do": {
+      "angada": {
+       "eyes": [
+        0,
+        1,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "secs": 8.6,
+     "from": [
+      0.452,
+      1.8,
+      1.888
+     ],
+     "to": [
+      0.38,
+      1.8,
+      1.861
+     ],
+     "at": [
+      -0.952,
+      1.97,
+      -0.72
+     ],
+     "fov": 34,
+     "speaker": "jambavan",
+     "do": {
+      "jambavan": {
+       "clip": "Talk_2",
+       "eyes": "angada"
+      }
+     },
+     "cues": [
+      [
+       0,
+       "says",
+       "Jambavan",
+       "No. Those are rakshasas, like Vikata. The hunters at home fought for money, and they ran when it went badly."
+      ],
+      [
+       6.2,
+       "says",
+       "Jambavan",
+       "These won't run."
+      ]
+     ]
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      0.877,
+      1.385,
+      1.798
+     ],
+     "to": [
+      0.815,
+      1.385,
+      1.672
+     ],
+     "at": [
+      0.0,
+      1.305,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Then Lanka can't be far."
+     ],
+     "do": {
+      "angada": {
+       "eyes": "jambavan"
+      },
+      "jambavan": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      0.452,
+      1.8,
+      1.888
+     ],
+     "to": [
+      0.38,
+      1.8,
+      1.861
+     ],
+     "at": [
+      -0.952,
+      1.97,
+      -0.72
+     ],
+     "fov": 34,
+     "speaker": "jambavan",
+     "says": [
+      "Jambavan",
+      "Far enough. But we're going the right way, and somebody doesn't want us to."
+     ],
+     "do": {
+      "jambavan": {
+       "clip": "Talk_1",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      -2.6,
+      1.9,
+      -3.0
+     ],
+     "to": [
+      -2.6,
+      1.9,
+      -3.0
+     ],
+     "at": [
+      -0.2,
+      1.3,
+      3.0
+     ],
+     "fov": 40,
+     "do": {
+      "angada": {
+       "face": [
+        0.0,
+        9.0
+       ],
+       "clip": "Idle"
+      },
+      "jambavan": {
+       "clip": "Idle"
+      }
+     }
+    }
+   ],
+   "after": "river"
+  },
+  {
    "type": "fight",
    "id": "thieves",
    "title": "The Last Water",
@@ -852,7 +1183,7 @@
     74.2,
     11
    ],
-   "after": "river",
+   "after": "first_sight",
    "main": true,
    "guards": [
     {

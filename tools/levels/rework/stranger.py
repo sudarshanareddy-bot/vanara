@@ -85,7 +85,7 @@ d["views"] = [{"look": "behind", "at": [3, 145], "half": [3.4, 12.5], "yaw": 0, 
 
 d["pieces"] += [{"kind": "fire", "look": "basket", "lit": True, "at": q} for q in ([-2.8, -13], [2.8, -13], [-2.8, 2.5], [2.8, 9.5], [-14.5, 14.5], [22.6, 1.0])]
 d["pieces"].append({"kind": "block", "id": "stove", "at": [15.5, 4.3], "wide": 1.5, "deep": 0.9, "high": 0.55, "stone": "sandstone"})
-LEDGE = 224.6 # the walk along the north wall, 3.4 m high: Vikarala stands there
+LEDGE = 224.6 # the walk along the north wall, 3.4 m high: Karkasha stands there
 d["pieces"].append({"kind": "block", "id": "ledge", "at": [0, LEDGE + 1.4], "wide": 33, "deep": 2.8, "high": 3.4, "stone": "granite"})
 T1, T3 = (-15, 71, 15, 82), (-15, 161, 15, 181.8)
 d["extras"] = [
@@ -140,7 +140,7 @@ L.step("fight", "over_the_wall", "They came over the wall", 5, "Drive them off t
 d["mix"] = False
 staged("ch3_music_room", "veena", "Tara's music room", "Look into the room", [7.7, 99.6, 2.2], [7.7, 100.28], main=False, after="riddle")
 staged("ch3_north_wall", "shuka", "Under the north wall", "Stop the spy", [0, 206, 12], [-4, LEDGE - 3.2])
-d["boss"] = {"file": "vikarala", "at": list(YARD), "ring": 14.4, "burnt": 0, "wake": 16, "lamp": "yard", "goal": "Beat Vikarala in the dark", "when": ["done:shuka"]}
+d["boss"] = {"file": "karkasha2", "at": list(YARD), "ring": 14.4, "burnt": 0, "wake": 16, "lamp": "yard", "goal": "Beat Karkasha in the dark", "when": ["done:shuka"]}
 L.last = "shuka"
 ALL = [0, 205, 40]
 staged("ch3_rain_stops", "stops", "The rain stops", "Listen", ALL, [-4, 212], sky=["night", "clouds", 2.5], after="boss")

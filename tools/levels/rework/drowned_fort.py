@@ -13,7 +13,7 @@ UP = Y + 5.0  # the terrace of the bell tower
 A, B, C, D, E = 14, 42, 78, 102, 148  # where each court ends
 
 L = Level("rw_drowned_fort", 12, 3, "The Drowned Fort", [(0, -34, 6), (0, -20, 0), (0, 0, 8), (0, 28, 9), (0, 60, 10), (-8, 90, 6), (0, 118, 9), (6, 138, 5)],
-          realm="hills", sky=("dusk", "monsoon"), source="Side story", intro="Rakshasas have shut the iron gate of the old river fort. Behind it the river is rising.", goal="Open the iron gate")
+          realm="hills", sky=("dusk", "monsoon"), source="Side story", intro="Outlaws have shut the iron gate of the old river fort. Behind it the river is rising.", goal="Open the iron gate")
 d = L.d
 d["scatter_hills"] = False
 d["silt"] = True
@@ -102,7 +102,7 @@ for i, (z, n) in enumerate(((-32, "The Fort Road"), (-4, "The First Court"), (49
 for w, x, z in (("chapala", 1.6, -26.5), ("laghu", -1.4, -26.0)):
     L.stand(w, 1, x, z + 20, face=(0, -34))
 L.talk("gate", "chapala", 1, [
-    ("chapala", "Rakshasas have shut the big gate in the old fort. The whole river is piling up behind it."),
+    ("chapala", "Outlaws have shut the big gate in the old fort. Somebody must be paying them again. The whole river is piling up behind it."),
     ("angada", "What happens when it runs over?"),
     ("chapala", "Four villages are gone, and then the lower town."),
 ], title="The iron gate", place=False, stay=False, goal="Speak with Chapala")

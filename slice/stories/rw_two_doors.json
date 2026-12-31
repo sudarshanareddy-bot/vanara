@@ -11,7 +11,10 @@
 			"who": "elder",
 			"when": ["!said:closed"],
 			"lines": [
-				["elder", "Angada, wait! Your two scouts went into the temple, and the great door shut behind them."],
+				[
+					"elder",
+					"Angada, wait! Robbers have broken into the temple. Your two scouts went in after them, and the great door shut behind them."
+				],
 				["angada", "Then open it."],
 				[
 					"elder",

@@ -123,7 +123,7 @@ d = {
             "tells": "From hill to hill the fires answer"},
     ],
     "tasks": [
-        {"type": "fight", "id": "looters", "title": "Thieves in the Orchard", "goal": "Drive the rakshasas out of the orchard", "area": [1, 16, 15], "entry": [0, 6], "main": True, "awake": 5.0, "guards": [
+        {"type": "fight", "id": "looters", "title": "Thieves in the Orchard", "goal": "Drive the thieves out of the orchard", "area": [1, 16, 15], "entry": [0, 6], "main": True, "awake": 5.0, "guards": [
             {"kind": "scout", "at": [-2.5, 15], "strolls": False}, {"kind": "warrior", "at": [2.5, 18], "strolls": False}, {"kind": "scout", "at": [0.5, 23], "strolls": False}]},
         {"type": "talk", "id": "orchard", "title": "The Orchard", "goal": "Talk to Dadhimukha", "say": "orchard", "area": [-4, 7, 4], "after": "looters", "main": True},
         {"type": "marks", "id": "baskets", "title": "The Dropped Harvest", "goal": "Gather the mango baskets", "area": [16, 24, 26], "entry": [2, 10], "after": "orchard", "main": True, "what": "mango",
@@ -165,7 +165,7 @@ story = {
         {"when": ["done:harvest_lamp"], "at": [31.6, 206.5], "yaw": 10, "there": True}]},
     "talks": [
         {"id": "orchard", "who": DAD, "when": ["done:looters", "!said:orchard"], "lines": [
-            [DAD, "Angada! I'm so glad to see you. There were rakshasas in the orchard, and everybody ran. They dropped the whole harvest."],
+            [DAD, "Angada! I'm so glad to see you. The men who burned the grove have been in the orchard. They're taking the harvest, and everybody ran and dropped the baskets."],
             ["angada", "Is anybody hurt?"],
             [DAD, "No, thank the gods. But look at that lamp up there. Every year we light it on this night, and every village can see it."],
             [DAD, "If it stays dark, they'll think the city has fallen."],

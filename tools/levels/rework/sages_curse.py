@@ -1,8 +1,10 @@
 """Writes slice/levels/rw_sages_curse.json (chapter 5, The Sage's Curse) and its story.  python3 tools/levels/rework/sages_curse.py
 The canyon runs up the usual picture (P: metres up and to the right), then the river stair climbs along +z."""
-import json, math, os
+import json, math, os, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../slice")
 H = math.sqrt(0.5)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit import staged
 P = lambda u, r=0.0: [round((u - r) * H, 1), round((u + r) * H, 1)]
 W = lambda *pts: [P(u, r) + [h, half] for u, r, h, half in pts]
 
@@ -74,7 +76,8 @@ level = {
     "tasks": [
         {"type": "talk", "id": "knots_step", "title": "Twenty Knots", "goal": "Speak with Laghu", "area": P(4) + [5], "say": "knots", "main": True},
         {"type": "reach", "id": "river", "title": "The Dead River", "goal": "Find where the river once ran", "area": P(95) + [5], "entry": P(30), "after": "knots_step", "main": True},
-        {"type": "fight", "id": "thieves", "title": "The Last Water", "goal": "Drive them from the cistern", "area": P(105) + [11], "after": "river", "main": True, "guards": [
+        staged("ch5_first_rakshasas", "first_sight", "The Last Water", "Look who is at the cistern", P(97) + [6], P(97), 45, after="river"),
+        {"type": "fight", "id": "thieves", "title": "The Last Water", "goal": "Drive them from the cistern", "area": P(105) + [11], "after": "first_sight", "main": True, "guards": [
             {"kind": "warrior", "at": P(108, -3)}, {"kind": "warrior", "at": P(113, 0.5)}, {"kind": "scout", "at": P(106, -7)}]},
         {"type": "fight", "id": "breakers", "title": "The Last Water", "goal": "Drive them from the cistern", "area": P(105) + [11], "after": "thieves", "late": True, "main": True, "guards": [
             {"kind": "brute", "at": P(114, 0)}, {"kind": "archer", "at": P(116, -3)}]},

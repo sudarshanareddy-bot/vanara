@@ -112,6 +112,10 @@ func _share(_from: Vector3, power: float, effect: String, wear: float) -> float:
 
 
 func _puff(size: float) -> void:
+	if outlaw: # plain grey smoke out of a pot, nothing of his own
+		for i in 3:
+			SliceFx.burst(level, position + Vector3(randf_range(-0.6, 0.6), 0.5 + 0.6 * i, randf_range(-0.6, 0.6)), "smoke", Vector3.UP, size * 0.8)
+		return
 	SliceDread.veil(level, position, tall(), SliceStreak.of_boss(plan), size)
 
 
