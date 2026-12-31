@@ -70,7 +70,7 @@ const ALL := [
 			["Valmiki's Ramayana", "Kishkindha Kanda 50", "Birds come out of a dark cave, dripping wet. The thirsty vanaras go in, holding on to one another, for a whole league."],
 			["Valmiki's Ramayana", "Kishkindha Kanda 51 and 52", "Inside lies a golden palace. Svayamprabha, \"she who shines by herself\", feeds them and leads them out with their eyes covered."]],
 		"levels": [
-			{"name": "The Lightless Cave", "parts": ["c2_25_cave"], "at": [77.42, 9.28]},
+			{"name": "The Lightless Cave", "parts": ["rw_c2_25_cave"], "at": [77.42, 9.28]},
 			{"name": "The House of the Sun", "parts": ["c2_27_house_of_the_sun"], "at": [77.85, 9.42]},
 			{"name": "The Palace of Maya", "parts": ["c2_26_golden", "c2_28_guardian"], "at": [77.8, 9.02]}]},
 	{"name": "The Edge of the Sea", "place": "Mahendra mountain and Kanyakumari", "at": [77.6, 8.35], "wide": 2.6, "god": "agni", "gift": "Agni, the Fire", "shrine": ["Arunachala, the hill of fire", 79.07, 12.23],
