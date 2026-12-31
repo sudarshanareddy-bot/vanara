@@ -15,9 +15,9 @@ extends RefCounted
 
 const HOLDS := {"jambavan": "sapling"} ## what he never puts down, not even to talk
 const STICKS := {"laghu_lame": ["L", "cane"], "elder": ["R", "cane"], "dadhimukha": ["R", "goad"]} ## who has a stick, in which hand, and which
-const DOWN := ["Sit", "Bench", "Knee", "Feet", "Hug", "Wounded", "Give", "Take", "Heart", "Namaste", "Lift", "Bow_Hands"] ## what they can't do with it in the hand
+const DOWN := ["Hold", "Sit", "Bench", "Knee", "Feet", "Hug", "Wounded", "Give", "Take", "Heart", "Namaste", "Lift", "Bow_Hands"] ## what they can't do with it in the hand
 ## People of the crowd share a few ways of moving; "_2" is the same with left and right changed, so that neighbours are no doubles.
-const SETS := {"rama_king": "rama", "citizen1": "young", "citizen2": "young_2", "citizen3": "young", "scout": "young_2", "messenger": "young", "hillman1": "young", "hillman2": "young_2", "honey": "young_2",
+const SETS := {"svayamprabha": "woman_2", "ocean": "guard", "r_courtier": "guard", "rama_king": "rama", "citizen1": "young", "citizen2": "young_2", "citizen3": "young", "scout": "young_2", "messenger": "young", "hillman1": "young", "hillman2": "young_2", "honey": "young_2",
 	"worker1": "young", "worker2": "young_2", "worker3": "young", "woman1": "woman", "woman2": "woman_2", "woman3": "woman", "maid1": "woman_2", "maid2": "woman", "mother": "woman_2",
 	"child_human": "child", "hermit": "elder", "pilgrim": "elder", "soldier": "guard", "vibhishana": "guard"}
 const DIR := "res://slice/assets/anim/manners/"
@@ -142,6 +142,13 @@ static func of(who: String) -> Dictionary:
 					own[n] = can[n]
 		return own # (those who only fight need no manners at table)
 	own.merge(SliceWaterStagings.of(who, own.Idle.at[0][1]), true)
+	if who == "angada":
+		var planted := SliceWaterStagings._laghu(own.Idle.at[0][1]) # "Then hit me.": his feet stand where he put them
+		own.merge({"Stands": planted.Stands, "Stance": planted.Stance})
+		var behind := [] # two slow steps back, his eyes in front of him
+		for i in range(own.Walk.at.size() - 1, -1, -1):
+			behind.append([own.Walk.loop - own.Walk.at[i][0], own.Walk.at[i][1]])
+		own["Back"] = {"loop": own.Walk.loop, "at": behind}
 	var temper: Dictionary = file_of(who).get_script_constant_map().get("TEMPER", {}) if file_of(who) else {}
 	var stand: Dictionary = own.Idle.at[0][1]
 	var all_do := SliceShared.of(stand, {"staff": who == "jambavan", "palm": palm(who)}.merged(temper, true))
@@ -346,6 +353,9 @@ static func _hanuman() -> Dictionary:
 	var under := {"hip": [0.0, -0.30, -0.04], "cr": [-6, 0, 0], "look": [0, 26], "lh": [0.34, 0.24, 0.40], "rh": [-0.34, 0.24, 0.40], "la": [0.0, 1.0, 0.1, 0.0, 0.0, 1.0, 1], "ra": [0.0, 1.0, 0.1, 0.0, 0.0, 1.0, 1], "le": [0.9, -0.4, 0.0], "re": [-0.9, -0.4, 0.0]}
 	c["Mountain_Strain"] = {"loop": 1.3, "at": [[0.0, _over(press, under)], [0.65, _over(press, _over(under, {"hip": [0.0, -0.26, -0.02], "cr": [-9, 2, 0]}))]]}
 	c["Mountain_Bear"] = {"loop": 3.0, "at": [[0.0, _over(air, _over(under, {"hip": [0, 0.0, 0.0], "lh": [0.30, 0.56, 0.10], "rh": [-0.30, 0.56, 0.10]}))], [1.5, _over(air, _over(under, {"hip": [0, 0.03, 0.0], "cr": [-3, 0, 0], "lh": [0.30, 0.55, 0.12], "rh": [-0.30, 0.55, 0.12]}))]]}
+	# he flies with the whole mountain on his right palm, high beside his head; his face is free and looks where he is going
+	var palm := _over(soar, {"cr": [4, 2, 5], "look": [4, -6, 0], "op": [1.0, 0.55], "rh": [-0.36, 0.56, 0.04], "ra": [-0.8, 0.0, -0.5, 0.0, 1.0, 0.0, 1], "re": [-0.9, -0.5, 0.1]})
+	c["Mountain_Palm"] = {"loop": 3.2, "at": [[0.0, palm], [1.6, _over(palm, {"hip": [0.0, 0.05, 0.0], "rh": [-0.36, 0.57, 0.04], "lh": [0.39, -0.48, -0.20], "rf": [-0.12, -0.18, -4, 0.33, 68], "lf": [0.09, -0.12, 4, 0.08, 60]})]]}
 	return c
 
 

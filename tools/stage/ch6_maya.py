@@ -72,14 +72,26 @@ save(s, 74, 56)
 
 s = Stage("maya_close_your_eyes", "Chapter 6, the guardian's fall and 'Close your eyes': the forecourt; the guardian lies at [0, 0].", {
     "guardian": ("runner", 0, 0, (0, -9), {"who": "angada", "size": 1.5, "fallen": 1}), "angada": (None, -1.6, 0.6, "guardian", {"holds": "mace"}),
-    "laghu_lame": (None, -9.0, 4.0, "angada"), "svayamprabha": ("lady", -5.4, -2.2, "angada"), "hanuman": (None, -7.6, -2.6, "svayamprabha"), "jambavan": (None, -8.4, -0.8, "svayamprabha")})
-s.shot(5.0, raw([-1.2, 1.5, 2.6], [-0.2, 0.4, 0.0], to=[-1.3, 1.6, 2.8]), None, {"angada": {"clip": "Bow_Head", "eyes": "guardian"}}, fov=40)
+    "laghu_lame": (None, -9.0, 4.0, "angada"), "svayamprabha": ("lady", -5.4, -2.2, "angada"), "hanuman": (None, -7.6, -2.6, "svayamprabha"), "jambavan": (None, -8.4, -0.8, "svayamprabha"),
+    "nila": "runner", "mainda": "runner", "chapala": "chapala"})
+s.shot(5.0, raw([1.7, 1.35, -2.3], [-1.0, 1.15, 0.5], to=[1.5, 1.35, -2.0]), None, {"angada": {"clip": "Bow_Head", "eyes": "guardian"}}, fov=40)
 s.shot(4.6, raw([-5.0, 1.7, 3.6], [-2.4, 1.5, 0.6]), None, {"angada": {"walk": (-3.2, 0.6), "over": 1.8, "clip": "Back", "face": "guardian"}}, fov=42)
 s.shot(3.6, on("laghu_lame", 15, 2.0), None, {"laghu_lame": {"eyes": "angada"}})
 s.shot(9.4, on("svayamprabha", 15, 2.3), ("svayamprabha", "Nobody can walk out of here with open eyes. Put your hands over them, all of you, and don't look until I tell you."), {"svayamprabha": T1, "angada": {"clip": "Idle", "face": "svayamprabha"}})
 s.shot(8.0, on("angada", -20, 2.0), ("surya", "You can put it down now. I am outside. I have been waiting for you."), {"svayamprabha": I}, fx=[[0.3, "god:home", [-3.2, 1.3, 0.6], 1, "surya"]])
-s.shot(4.0, on("angada", 20, 2.2), None, {"angada": {"clip": "Uncover"}, "hanuman": {"clip": "Uncover"}, "jambavan": {"clip": "Uncover"}})
-s.shot(8.6, on("angada", 20, 2.2), ("svayamprabha", "I wish you well, all of you. And you at the end of the table: don't wait too long with the rest."), None, dark=True)
-s.shot(6.6, on("angada", 20, 2.2), ("jambavan", "Angada. Those trees weren't in flower when we went in."), None, dark=True)
-s.shot(4.6, on("angada", 20, 2.2), ("angada", "The month is over."), None, dark=True)
+s.shot(4.0, on("angada", 20, 2.2), None, {"angada": {"clip": "Cover_Eyes", "armed": False}, "hanuman": {"clip": "Cover_Eyes"}, "jambavan": {"clip": "Cover_Eyes"}})
+# the screen is black: feet, one stick, wind, and the sea
+s.shot(8.6, on("angada", 20, 2.2), ("svayamprabha", "I wish you well, all of you. And you at the end of the table: don't wait too long with the rest."), None, black=True, fx=[[t, "sound:step", -14.0, 0.9] for t in (0.4, 0.9, 1.5, 2.0, 2.6, 3.2)] + [[4.6, "sound:wind", -6.0, 1.0], [5.6, "sound:splash", -12.0, 0.6], [7.6, "sound:splash", -9.0, 0.5]])
+# the shore (+z is the sea): they stand in the light, and it has no other side; Nila runs into the waves
+HERE = lambda x, z, f: {"at": (x, z), "face": f, "clip": "Idle", "eyes": None, "show": True}
+s.shot(7.0, raw([-2.6, 2.3, -5.4], [0.6, 1.3, 6.0], to=[-2.2, 2.0, -4.6]), None, {"svayamprabha": {"show": False}, "guardian": {"show": False}, "angada": {**HERE(0.2, 0.0, (0.4, 60)), "clip": "Eyes_Free", "blend": 0}, "hanuman": HERE(1.9, 0.9, (1.9, 60)),
+       "jambavan": HERE(-1.5, -0.6, (-1.5, 60)), "laghu_lame": HERE(-0.7, 1.3, (-0.7, 60)), "mainda": HERE(3.4, 0.2, (3.4, 60)), "chapala": HERE(-2.9, 1.6, (-2.9, 60)),
+       "nila": {"show": True, "at": (1.0, 2.2), "walk": (2.2, 8.6), "speed": 2.6, "soft": [0.3, 0.6], "clip": "Jog_Fwd", "wait": 1.6}}, [(3.2, "mainda", {"clip": "Cheer"}), (3.8, "chapala", {"clip": "Cheer"}), (4.6, "angada", {"armed": True})], fov=50, heads=[], set="open_shore",
+       fx=[[0.3, "sound:splash", -10.0, 0.5], [3.7, "sound:splash", -6.0, 0.8], [3.8, "splash", [2.2, 0, 8.4], 1.0]])
+# only Jambavan has turned round
+s.shot(8.0, raw([0.5, 1.75, 2.3], [-1.5, 1.95, -1.4], to=[0.35, 1.75, 2.0]), [(3.0, "jambavan", "Angada. Those trees weren't in flower when we went in.")], {"jambavan": {"face": (-7.0, -4.0), "eyes": [-4, 4.0, -10], "clip": "Idle"}, "angada": {"at": (4.0, 3.0)}, "hanuman": {"show": False}, "laghu_lame": {"show": False}, "chapala": {"show": False}},
+       [(1.8, "jambavan", {"face": (3.0, 2.6), "eyes": "angada", "clip": "Idle", "turns": 2.4})], fov=44, heads=["jambavan"])
+# he looks where the old bear looks, the sea behind him; the cheering has stopped
+s.shot(6.4, raw([-1.3, 1.85, -2.0], [0.2, 1.80, 0.0], to=[-1.1, 1.85, -1.75]), [(2.8, "angada", "The month is over.")], {"angada": {"at": (0.2, 0.0), "face": (0.4, 60)}, "jambavan": {"show": False}, "laghu_lame": {"show": True, "at": (1.6, 2.6), "face": "angada", "eyes": "angada"}, "mainda": {"at": (3.6, 3.6), "face": (-2, -6), "clip": "Idle"}, "nila": {"at": (2.4, 6.6), "face": (-2, -6), "clip": "Idle"}},
+       [(0.3, "angada", {"face": (-3.5, -7.0), "turns": 2.2, "eyes": [-3, 3.5, -10]}), (4.4, "angada", {"eyes": [-1.5, 0.3, -2.5], "gaze": 1.0, "mood": 0.6})], fov=34, heads=["angada"])
 save(s, 74, 56)

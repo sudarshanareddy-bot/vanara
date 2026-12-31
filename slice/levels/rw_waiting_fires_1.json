@@ -226,7 +226,8 @@
 					},
 					"cues": [[0.6, "says", "Agni", "Take a light with you. The lamp will burn just as brightly."]]
 				}
-			]
+			],
+			"even": "land"
 		},
 		{
 			"type": "solve",
