@@ -1287,6 +1287,12 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 				talked = 0.0
 				await _press("s_interact")
 			continue
+		var film: SliceScene = lv.played if is_instance_valid(lv.played) and lv.played.on else null
+		if film and film._i >= 0 and film._i < film.d.shots.size() and film.d.shots[film._i].has("asks"): # the picture waits for the button it names
+			await _press(film.d.shots[film._i].asks[0])
+			await t._frames(20)
+			past += 0.8
+			continue
 		var foe: SliceDemon = null
 		for f in lv.demons:
 			if is_instance_valid(f) and not f.dead and f.position.distance_to(h.position) < 9.0 and (foe == null or f.position.distance_to(h.position) < foe.position.distance_to(h.position)):
@@ -1365,6 +1371,17 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 				to = q
 				if _flat(q, h.position) > 1.0:
 					break
+		if h.mover.perch and _flat(goal, h.position) > 2.0: # in a tree: he looks to the sign, and leaps when the screen names the button
+			_steer(goal)
+			await t._frames(8)
+			past += 0.3
+			if "Leap to the next tree" in lv.tip or lv.perch_hints <= 0 and h.mover.perch_ahead(lv.views.way(h._stick())): # or he has done it so often that nobody tells him any more
+				await _press("s_jump")
+				_steer(goal)
+				await t._frames(30)
+				past += 1.0
+				stood = 0.0
+				continue
 		stood = stood + step / 30.0 if h.position.distance_to(last) < 0.15 else 0.0
 		last = h.position
 		if stood > 2.0: # caught on something: he drops what he holds, steps aside and jumps, as anybody would

@@ -19,6 +19,7 @@ extends Node3D
 ##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
 ##                 blend: secs into the clip (a cut: 0)
 ##   asks         [button, words], in a shot: it waits until he presses that button ("Sit down")
+##                [button, words, other button, words]: two to choose from; the first goes on, the second plays the shot's "stays" ({id: as in "do"}) and asks again
 ##   even         height of one even floor for all (a dam, a bridge), or "land": that of the land in the middle (under a roof); without it everybody stands on the land under him
 ##   back         [x, z], for the whole scene: where he stands when it is over (it was played somewhere else)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
@@ -982,7 +983,14 @@ func _process(real: float) -> void:
 			pressed = pressed or Input.is_action_just_pressed(a)
 	if s.has("asks"): # only he himself can do it: the picture waits for that button
 		pressed = _t > 0.8 and (_alone or Input.is_action_just_pressed(s.asks[0]) or Input.is_action_just_pressed("s_interact"))
-		lv.hud.prompt("[%s]  %s" % s.asks if _t > 0.8 and not pressed else "")
+		var both: bool = s.asks.size() > 2
+		lv.hud.prompt(("[%s]  %s" % s.asks if not both else "[%s]  %s          [%s]  %s" % s.asks) if _t > 0.8 and not pressed else "")
+		if both and _t > 0.8 and Input.is_action_just_pressed(s.asks[2]): # nothing moves him; then he is asked once more
+			_t = 0.0
+			for id in s.get("stays", {}):
+				_told(id, s.stays[id])
+				if s.stays[id].has("act"):
+					(figs[id] as SliceActor).play_action(s.stays[id].act, 1.0, 0.15)
 		if pressed:
 			_next()
 	elif pressed or _t >= float(s.secs):

@@ -480,7 +480,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `seized.gd` 7: The step "seized": four rakshasas take hold of Angada, and he lets them.
 - `solve.gd` 1: The task "solve": it is done when the puzzle pieces (or camps) that open it have done their part (pieces.gd).
 - `span.gd` 11: The step "span": an old bridge of granite whose slabs have fallen.
-- `stand.gd` 6: The step "stand": Angada plants his foot and they try to move him.
+- `stand.gd` 8: The step "stand": Angada plants his foot and they try to move him.
 - `surge.gd` 5: The step "surge": an arm of the sea lies across the way, too strong to swim.
 - `talk.gd` 2: The step "talk": hear what somebody has to say.
 - `task.gd` 15: Something to do in a level: one step of its file's "tasks".
