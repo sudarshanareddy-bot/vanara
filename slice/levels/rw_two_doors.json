@@ -64,9 +64,9 @@
 		{
 			"type": "fight",
 			"id": "watch",
-			"title": "Those Who Shut the Door",
+			"title": "The Temple Robbers",
 			"kicker": "CHAPTER TWO",
-			"goal": "Defeat the rakshasas before the altar",
+			"goal": "Defeat the robbers before the altar",
 			"area": [0, 24, 7],
 			"entry": [0, 24],
 			"after": "t_closed",
@@ -341,45 +341,7 @@
 	],
 	"views": [
 		{
-			"look": "behind",
-			"at": [2, 23.5],
-			"half": [17, 21.5],
-			"yaw": 45,
-			"line": false,
-			"cut": false,
-			"tilt": 15,
-			"high": 2,
-			"follow": true,
-			"shows": 20,
-			"lies": 0
-		},
-		{
-			"look": "behind",
-			"at": [-3.5, 67.5],
-			"half": [11.5, 22.5],
-			"yaw": 45,
-			"line": false,
-			"cut": false,
-			"tilt": 15,
-			"high": 2,
-			"follow": true,
-			"shows": 20,
-			"lies": 0
-		},
-		{
-			"look": "behind",
-			"at": [2, 102],
-			"half": [17, 12],
-			"yaw": 45,
-			"line": false,
-			"cut": false,
-			"tilt": 15,
-			"high": 2,
-			"follow": true,
-			"shows": 20,
-			"lies": 0
-		},
-		{
+			"when": ["!done:waiting"],
 			"look": "above",
 			"at": [38, 40],
 			"half": [21, 14.5],
@@ -392,6 +354,7 @@
 			"secs": 1.4
 		},
 		{
+			"when": ["!done:changing"],
 			"look": "above",
 			"at": [40, 88],
 			"half": [21, 14.5],
@@ -404,6 +367,7 @@
 			"secs": 1.4
 		},
 		{
+			"when": ["!done:moment"],
 			"look": "above",
 			"at": [-38, 84],
 			"half": [21, 14.5],
@@ -613,7 +577,7 @@
 	],
 	"land": {"middle": [0, 74], "half": [74, 96]},
 	"land_look": {"paved": 1.0, "grass": 0.75},
-	"limits": [{"at": [12, 67.5], "half": [22, 9], "yaw": 90, "off": ["climb", "ledges"], "why": "The carved stone is polished smooth"}],
+	"limits": [{"at": [12, 69.5], "half": [25, 9], "yaw": 90, "off": ["climb", "ledges"], "why": "The carved stone is polished smooth"}],
 	"keeps": [{"id": "galleries", "at": [12, 80.5]}, {"id": "changing", "at": [40, 88]}, {"id": "moment", "at": [-38, 84]}],
 	"ending": {
 		"title": "THE DOOR MADE FOR TWO",
@@ -627,13 +591,13 @@
 		"hills": 1,
 		"places": [
 			{
-				"name": "The Vindhya hills",
+				"name": "Rishyamukha",
 				"kind": "hill",
-				"at": [270, 330],
-				"r": 180,
-				"h": 130,
-				"note": "Beyond them, the unknown south",
-				"map": [-0.2, -0.6]
+				"at": [112, 372],
+				"r": 125,
+				"h": 92,
+				"note": "The one hill Vali could never enter",
+				"map": [0.62, -0.56]
 			}
 		]
 	},

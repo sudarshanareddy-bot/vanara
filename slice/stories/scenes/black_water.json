@@ -15,7 +15,7 @@
 			"do": {"angada": {"clip": "Idle", "face": "woman3", "eyes": "woman3"}, "woman3": {"clip": "Idle"}}},
 		{"secs": 5.8, "from": [2.0, 1.6, 0.0], "to": [1.8, 1.7, -0.2], "at": [5.4, 1.7, 2.4], "fov": 44, "speaker": "woman3", "says": ["Old woman", "From the House of the Sun, further in. Rakshasas have turned all its mirrors to the wall."],
 			"do": {"woman3": {"face": [11, 0, 4.6], "clip": "Point_Up", "eyes": null}, "angada": {"eyes": [12, 4, 4.6]}, "laghu": {"face": [11, 0, 4.6]}}},
-		{"secs": 4.2, "from": [3.2, 1.6, 3.4], "to": [3.3, 1.6, 3.2], "at": [4.9, 1.4, 1.7], "fov": 34, "speaker": "woman3", "says": ["Old woman", "The spring has never been in the dark before."],
+		{"secs": 5.8, "from": [3.2, 1.6, 3.4], "to": [3.3, 1.6, 3.2], "at": [4.9, 1.4, 1.7], "fov": 34, "speaker": "woman3", "says": ["Old woman", "They like it dark. The spring has never been without its light before."],
 			"do": {"woman3": {"face": "angada", "clip": "Bow_Head_Stay", "blend": 0.4, "eyes": [4.0, 0, 3.6]}}},
 		{"secs": 4.6, "from": [-1.2, 1.9, -0.6], "to": [-0.9, 1.9, -0.4], "at": [9.0, 2.3, 4.2], "fov": 46, "speaker": "laghu", "says": ["Laghu", "I can't get up there."],
 			"do": {"woman3": {"from": [6.4, 0, 0.0], "face": [11, 0, 4.4]}, "angada": {"face": [11, 0, 4.4], "eyes": [12, 4, 4.4]}, "laghu": {"clip": "Idle", "face": [11, 0, 4.4], "eyes": [11, 3, 4.4]}}},

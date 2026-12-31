@@ -59,7 +59,7 @@ d = {
     "litter": [["arrows", 9.5, 11, 40], ["chariot", -17, 47, 147], ["black_banner", 13, 24, 209], ["arrows", -12, 60, 10], ["arrows", -5, 84, 120], ["chariot", -29, 88, 60], ["black_banner", -22, 66, 20]],
     "extras": [{"do": "stage_things", "id": "seat", "things": [["seat_stone", 27, 41.88, 0, 1.0, 0.45, 0.35, 0.4]]}],
     "allies": [{"who": "hanuman", "when": ["done:s_alive"]}],
-    "views": [{"at": [0, 4], "half": [6, 10], "yaw": 0, "look": "behind", "shows": 16}],
+    "views": [],
     "lamps": [{"id": "field", "name": "The Silent Field", "at": [5, 2], "wake": [3, 2]}, {"id": "way", "name": "The Way to the Grove", "at": [-13, 97], "wake": [-11, 97]}, {"id": "wood", "name": "The Dark Wood", "at": [11, 157], "wake": [9, 157]}],
     "tasks": [
         scene("rite_hanuman_saw", at=RAMA, id="s_saw", title="What Hanuman Saw", goal="Go to Rama", area=[0, 14, 3.5], entry=[0, 6], main=True),

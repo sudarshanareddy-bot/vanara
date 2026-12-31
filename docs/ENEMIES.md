@@ -17,6 +17,9 @@ Code: `slice/ranks.gd` (kinds, growth, turns), `slice/treewatch.gd` (who looks u
 
 A good fight mixes two or three kinds that ask for different answers. One captain to a fight, one or two sorcerers.
 
+## Chapters 1 to 4: men, not rakshasas
+Write the same words in the level file. `slice/outlaws.gd` turns each kind into a hunter or outlaw by the chapter (grunt axeman, scout trapper, archer hunter, stalker knife man, captain leader, bruiser brute). A boss who is a man has `"man": true` in his `look`. Texts there say hunters, outlaws, looters or robbers, never rakshasas (only Vikata is one). Rakshasa bands start in The Sage's Curse.
+
 ## Growth
 By chapter, without a word in the level file: health from 1.6 to 2 times and blows from 1.1 to 1.45 times their number in `rakshasa.gd`; pauses get shorter. At the same time strike: 2 in chapters 1 and 2, 3 from chapter 3, 4 from chapter 8; a captain adds one; Easy one fewer, Hard one more (never under 2 or over 5). Two blows never begin in the same moment. Do not add "health" or "damage" for growth again; use them only for somebody special.
 

@@ -218,7 +218,7 @@ func _draw_side() -> void:
 		say = bar
 		back_ = Color(SliceUi.INK_SOFT, 0.75)
 	elif not bag.calm():
-		say = "Not with rakshasas at your heels"
+		say = "Not with enemies at your heels"
 		back_ = Color(SliceUi.INK_SOFT, 0.75)
 	var w := SliceUi.line_width(say, t, 27)
 	var foot := Rect2(s.x * 0.5 - w * 0.5 - 36, s.y - 82, w + 72, 54)
@@ -241,7 +241,7 @@ func _where(needs: Dictionary, r: Dictionary) -> String:
 		if bag.has(g) >= bag.cost(r, g):
 			continue
 		if g == "iron":
-			out.append("iron from fallen rakshasas")
+			out.append("iron from fallen enemies")
 			continue
 		var from := []
 		for id in SliceBag.book.trees:

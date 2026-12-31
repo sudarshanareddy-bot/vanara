@@ -51,11 +51,11 @@
 			},
 			"shots": [
 				{
-					"secs": 3.6,
+					"secs": 5.8,
 					"from": [-1.7, 1.5, -4.6],
 					"at": [-0.4, 0.3, -1.0],
 					"to": [-1.2, 1.35, -4.2],
-					"says": ["Sugriva", "The night is over, and they do not wake."],
+					"says": ["Sugriva", "The night is over. Rama woke only for a moment, and Lakshmana not at all."],
 					"fov": 44,
 					"sky": ["sunrise", "clear"],
 					"do": {
@@ -301,7 +301,7 @@
 			"id": "t3",
 			"title": "The Smallest One",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Ride the warm air up to the highest roof",
+			"goal": "Carry the smallest one up on the warm air, out of the serpents' reach",
 			"area": [80, 40, 9.0],
 			"entry": [80, 40],
 			"after": "t2",

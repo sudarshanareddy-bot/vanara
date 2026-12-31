@@ -288,7 +288,7 @@
      }
     },
     {
-     "secs": 4.2,
+     "secs": 5.8,
      "from": [
       3.2,
       1.6,
@@ -308,7 +308,7 @@
      "speaker": "woman3",
      "says": [
       "Old woman",
-      "The spring has never been in the dark before."
+      "They like it dark. The spring has never been without its light before."
      ],
      "do": {
       "woman3": {
@@ -3840,29 +3840,7 @@
    "roots": 30
   }
  ],
- "views": [
-  {
-   "look": "behind",
-   "at": [
-    -13.01,
-    3.96
-   ],
-   "half": [
-    4,
-    9
-   ],
-   "yaw": 135.0,
-   "shows": 15,
-   "tilt": 17,
-   "high": 2.0,
-   "line": false,
-   "follow": true,
-   "cut": false,
-   "when": [
-    "!done:t_black"
-   ]
-  }
- ],
+ "views": [],
  "limits": [
   {
    "off": [

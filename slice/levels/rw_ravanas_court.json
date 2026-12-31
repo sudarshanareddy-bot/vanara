@@ -5,7 +5,7 @@
 	"name": "Ravana's Court",
 	"kicker": "CHAPTER NINE",
 	"intro": "Before the first arrow flies, Rama asks once more for peace.",
-	"number": 0,
+	"number": 65,
 	"chapter": 9,
 	"source": "Valmiki's Ramayana, Yuddha Kanda 41, and later tradition (the foot)",
 	"goal": "Carry Rama's words to Ravana",
@@ -164,7 +164,7 @@
 			"entry": [0, 2],
 			"after": "offer",
 			"main": true,
-			"done": {"title": "Inside", "lore": "Nobody has ever come over this wall alone. He has not even drawn a weapon."},
+			"done": {"title": "Inside", "lore": "Before him only Hanuman has come over this wall alone. He has not even drawn a weapon."},
 			"clear": [[0, -20, 8]]
 		},
 		{

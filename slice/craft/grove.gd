@@ -493,7 +493,7 @@ func tick(dt: float) -> void:
 			if harm > 0.2:
 				d.hp -= harm
 				d.last_hit = Time.get_ticks_msec() / 1000.0
-				SliceFx.burst(lv, d.global_position + Vector3(0, d.tall() * 0.6, 0), "ichor", Vector3.UP, 0.25)
+				SliceFx.burst(lv, d.global_position + Vector3(0, d.tall() * 0.6, 0), SliceOutlaws.struck(d), Vector3.UP, 0.25)
 		if b[0] <= 0.0:
 			bleeding.erase(d)
 

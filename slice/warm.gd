@@ -302,7 +302,7 @@ func _people() -> void:
 	var said := JSON.stringify(lv.plan.d)
 	for k: String in SliceRakshasa.KINDS:
 		if said.contains("\"%s\"" % k) or SliceRakshasa.BEFORE.values().has(k):
-			looks.append(SliceRakshasa.KINDS[k])
+			looks.append(SliceOutlaws.look(lv, SliceOutlaws.kind(lv, k)))
 	if not lv.plan.boss.is_empty():
 		var book := lv.plan.boss_book()
 		var own: Dictionary = SliceRakshasa.KINDS["bruiser"].merged(book.get("look", {}), true)

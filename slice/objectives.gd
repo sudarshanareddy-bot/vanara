@@ -193,7 +193,7 @@ func of_camp(g: String) -> Dictionary:
 			var hp := lv.hero.position
 			at.sort_custom(func(a, b): return a.distance_squared_to(hp) < b.distance_squared_to(hp))
 			at = at.slice(0, 1) if hp.distance_to(at[0]) > 9.0 else []
-	var goal := "Defeat the rakshasas in the camp"
+	var goal := "Defeat the hunters in the camp" if SliceOutlaws.here(lv) else "Defeat the rakshasas in the camp"
 	for s in steps:
 		if s.do == "camp:" + g:
 			goal = s.get("goal", goal)

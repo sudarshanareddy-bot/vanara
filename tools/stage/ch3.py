@@ -86,7 +86,7 @@ b.shot(7.6, over("angada", "sugriva", 1, back=0.9), [(0, "sugriva", "I do. But y
 b.shot(4.6, raw([-2.6, 2.1, -2.0], [4.0, 1.6, 0.9], to=[-2.4, 2.1, -1.9]), None, {"angada": {"face": (12, 4), "clip": "Hear_2"}}, fov=44)
 b.shot(5.0, two("sugriva", "angada", -1, 3.0), [(3.2, "angada", "I'll go now.")], {"angada": {"walk": (0.1, 0.1), "face": "sugriva", "then": "Take_Out"}}, [(1.5, "sugriva", {"clip": "Give_Out"}), (2.7, "bundle", {"in_hands": ["angada", "both"]}), (3.0, "sugriva", {"clip": "Give_Back"})], fov=40)
 b.shot(3.6, over("angada", "sugriva", 1), ("sugriva", "Why do you need that?"), {"angada": {"at": (1.3, -0.4), "face": (9, 1), "holds": "mace", "clip": "Mace_Low"}, "bundle": {"in_hands": None, "show": False}, "sugriva": {"clip": "Talk_1"}}, fov=38)
-b.shot(4.0, on("angada", -30, 1.9), ("angada", "There are rakshasas on the road."), {"sugriva": {"clip": "Idle"}})
+b.shot(4.0, on("angada", -30, 1.9), ("angada", "There are outlaws on the road."), {"sugriva": {"clip": "Idle"}})
 b.shot(6.0, raw([-3.4, 2.1, 2.6], [1.7, 0.9, 0.4], to=[-3.2, 2.0, 2.4]), None, {"angada": {"walk": (6.4, -1.0), "speed": 1.5}, "sugriva": {"face": (6, -1)}}, [(2.0, "sugriva", {"walk": (1.6, 1.3), "speed": 1.0})], fov=46)
 
 # ---------------------------------------------------------------- The light he carries

@@ -599,14 +599,14 @@
 		{
 			"type": "solve",
 			"id": "road",
-			"title": "Five Days",
+			"title": "Four Days",
 			"kicker": "CHAPTER EIGHT",
 			"goal": "Run south, the bridge grows before you",
 			"area": [0, 226, 86],
 			"entry": [0, 145],
 			"after": "t_rain",
 			"main": true,
-			"done": {"title": "A hundred leagues in five days", "lore": "Far ahead lies Lanka."},
+			"done": {"title": "Seventy-seven leagues in four days", "lore": "One more day, and they will be there."},
 			"clear": []
 		}
 	],
@@ -676,14 +676,9 @@
 		{"way": [[11, -1, 7.0, 3.2], [13, 10, 5.6, 3.2], [14, 24, 3.6, 3.2], [15, 40, 1.4, 3.2], [16, 54, 0.2, 3.2]], "bank": 2.0}
 	],
 	"views": [
-		{"look": "behind", "at": [-4, 78], "half": [17, 24], "yaw": 0, "line": false, "cut": false, "tilt": 11, "high": 1.7, "follow": true, "shows": 13, "when": ["done:first_days", "!done:slow"]},
-		{"look": "above", "at": [0, 69.1], "half": [17, 8.1], "yaw": 0, "line": false, "cut": false, "high": 0, "shows": 36, "tilt": 56, "secs": 1.4, "when": ["!done:first_days"]},
-		{"look": "above", "at": [0, 106.8], "half": [17, 9.8], "yaw": 0, "line": false, "cut": false, "high": 0, "shows": 36, "tilt": 56, "secs": 1.4, "when": ["done:raid2", "!done:torn"]},
-		{"look": "above", "at": [0, 134.8], "half": [17, 9.8], "yaw": 0, "line": false, "cut": false, "high": 0, "shows": 36, "tilt": 56, "secs": 1.4, "when": ["done:torn", "!done:last_gap"]},
-		{"look": "behind", "at": [0, -27], "half": [6, 11], "yaw": 0, "line": false, "cut": false, "tilt": 14, "high": 2.2, "follow": true, "shows": 20},
-		{"look": "above", "at": [12.5, 1.5], "half": [8.5, 8.5], "yaw": 0, "line": false, "cut": false, "high": 0, "shows": 25, "tilt": 38, "secs": 1.2, "lies": 12},
-		{"look": "behind", "at": [0, 36], "half": [7, 12], "yaw": 0, "line": false, "cut": false, "tilt": 14, "high": 2.2, "follow": true, "shows": 20},
-		{"look": "behind", "at": [0, 226], "half": [9, 77], "yaw": 0, "line": false, "cut": false, "tilt": 13, "high": 1.6, "follow": true, "shows": 17},
+		{"over": true, "look": "above", "at": [0, 69.1], "half": [17, 8.1], "yaw": 0, "line": false, "cut": false, "high": 0, "shows": 36, "tilt": 56, "secs": 1.4, "when": ["!done:first_days"]},
+		{"over": true, "look": "above", "at": [0, 106.8], "half": [17, 9.8], "yaw": 0, "line": false, "cut": false, "high": 0, "shows": 36, "tilt": 56, "secs": 1.4, "when": ["done:raid2", "!done:torn"]},
+		{"over": true, "look": "above", "at": [0, 134.8], "half": [17, 9.8], "yaw": 0, "line": false, "cut": false, "high": 0, "shows": 36, "tilt": 56, "secs": 1.4, "when": ["done:torn", "!done:last_gap"]},
 		{"look": "behind", "at": [0, 120], "half": [60, 190], "yaw": 0, "line": false, "cut": false, "tilt": 40, "high": 1.0, "follow": true, "shows": 22, "climb": true}
 	],
 	"extras": [
@@ -847,10 +842,10 @@
 	],
 	"ending": {
 		"title": "EVERYBODY COUNTS",
-		"text": "A hundred leagues of stone, and a little sand.",
+		"text": "Seventy-seven leagues of stone, and a little sand.",
 		"page": "Everybody Counts",
 		"kicker": "The Smallest Builder",
-		"says": "A hundred leagues of stone, and a little sand."
+		"says": "Seventy-seven leagues of stone, and a little sand."
 	},
 	"meadows": [[0, -34, 6], [0, -6, 8], [0, 50, 9]],
 	"country": {"hills": 1, "places": []},

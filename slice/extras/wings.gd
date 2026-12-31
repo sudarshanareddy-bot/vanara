@@ -147,7 +147,10 @@ func tick(dt: float) -> void:
 	if m.grounded() and m.pos.y > float(d.under) + 4.0 and m.floor_kind != "land":
 		home = m.pos
 	if h.position.y < float(d.under):
-		_catch(dt)
+		if home != Vector3.INF: # nobody to bring him back to: he stands on the earth, and the picture stays open
+			_catch(dt)
+		elif spread:
+			_close()
 		return
 	if not spread:
 		if h.position.y > float(d.under) + 2.0 and m.grounded() and m.floor_kind != "land": # high up the camera stays low behind him: sky, not floor

@@ -348,7 +348,7 @@ func _held(sk: Skeleton3D, s: String) -> Array:
 		if att == null or not att.visible:
 			continue
 		for m in att.get_children():
-			if m is MeshInstance3D and m.visible and m.mesh and not String(m.name) in ["bow", "unstrung", "kodanda", "bow_royal", "shield"]:
+			if m is MeshInstance3D and m.visible and m.mesh and not String(m.name) in ["bow", "unstrung", "kodanda", "bow_royal", "shield", "targe"]:
 				if not m.has_meta("long"):
 					var box: AABB = m.mesh.get_aabb()
 					m.set_meta("long", [box.position.y, box.end.y])

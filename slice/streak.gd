@@ -61,7 +61,7 @@ func _init() -> void:
 
 
 ## Each boss his own colour, all of them hot or sick: never Angada's gold.
-const BOSSES := {"vikata": Color(0.46, 0.13, 0.80), "vikarala": Color(1.35, 0.36, 0.10), "asura": Color(0.42, 0.70, 0.10), "indrajit": Color(0.20, 0.36, 1.35), "guardian": Color(0.75, 0.85, 1.0),
+const BOSSES := {"vikata": Color(0.46, 0.13, 0.80), "vikarala": Color(1.35, 0.36, 0.10), "karkasha": Color(1.25, 0.40, 0.10), "asura": Color(0.42, 0.70, 0.10), "indrajit": Color(0.20, 0.36, 1.35), "guardian": Color(0.75, 0.85, 1.0),
 	"chhayagrahi": Color(0.12, 0.60, 0.50), "shuka": Color(0.22, 0.70, 0.12), "vajra": Color(0.28, 0.75, 1.15), "kumbhakarna": Color(1.3, 0.24, 0.14), "narantaka": Color(1.5, 0.16, 0.30), "mahaparshva": Color(1.4, 0.42, 0.20), "ten-faced": Color(1.5, 0.12, 0.10)}
 const DANGER := Color(1.5, 0.28, 0.12) ## every other foe
 

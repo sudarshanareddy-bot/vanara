@@ -24,7 +24,7 @@ L.extra("wedged_rock", "rock", (0, 131), wide=13, rolls=13)
 way = [[0, 30], [0, 38], [0, 46], [0, 58], [0, 91], [0, 101], [0, 113.5], [0, 126], [0, 137], [3, 144], [6.2, 147]]
 L.gone("mother", "entered:gatehouse")
 L.step("escort", "gatehouse", "The House of Stone", 1, "Take the mother and her child to the gatehouse", name="Mother", look="chapala", tint="d0a878", at=[0, 22], path=way, pace=2.9, child=True, hp=140.0,
-       asks="Please, help us! I can't run fast enough with him.", answer="The gatehouse is made of stone, you'll be safe there. Stay close to me.", begin="Take them with you", danger="Rakshasas! Behind us!", waits="Wait, please! I can't keep up!",
+       asks="Please, help us! I can't run fast enough with him.", answer="The gatehouse is made of stone, you'll be safe there. Stay close to me.", begin="Take them with you", danger="Looters! Behind us!", waits="Wait, please! I can't keep up!",
        thanks="Thank you. Now go, your father's still out there.",
        stops=[{"at": 2, "by": "beam"}, {"at": 4, "by": "cart"}, {"at": 6, "by": "inner_gate"}, {"at": 8, "by": "rock"}],
        waves=[{"at": 2, "guards": [["scout", -2, 54], ["scout", 3, 56]]}, {"at": 5, "guards": [["warrior", -3, 100], ["archer", 4, 103]]},

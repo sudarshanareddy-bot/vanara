@@ -66,7 +66,7 @@ def folk(when, u, v, look, clip, tint=None, face=180):
 FLAGS = [("f_first", "first", (0, 30)), ("f_orchard", "orchard", (0, 60)), ("f_one", "one_bear", (3.4, 83.3)), ("f_two", "two_bears", (4.6, 107.3))]
 mid = S(0, 108)
 d = {
-    "id": "rw_honey_grove", "name": "The Honey Grove", "kicker": "CHAPTER SEVEN", "chapter": 7, "number": 0,
+    "id": "rw_honey_grove", "name": "The Honey Grove", "kicker": "CHAPTER SEVEN", "chapter": 7, "number": 44,
     "intro": "On the road home they come to the king's own honey grove. Nobody is allowed to touch it.",
     "source": "Valmiki's Ramayana, Sundara Kanda 61 to 66, and a side story", "goal": "Bring the news home to Rama",
     "seed": 70, "realm": "garden", "land_look": {"water": "none"}, "scatter_hills": False,

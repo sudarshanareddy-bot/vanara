@@ -108,6 +108,20 @@ func _pause() -> void:
 	await _page(func(): _menu().pause(), "pause")
 
 
+## The ways to play: nothing learned yet, and in the middle of it.
+func _ways() -> void:
+	var st: SliceStyles = lv.styles
+	st.d = SliceStyles.SHAPE.duplicate(true)
+	st.d.points = 40
+	st.d.flowers = 1
+	await _page(func(): _menu().ways(Callable()), "ways0")
+	st.d.points = 200
+	st.d.flowers = 3
+	st.d.known = ["v_whirl", "v_answer", "d_release", "d_three", "d_vine", "b_lights"]
+	await _page(func(): _menu().ways(Callable(), "b_answer"), "ways1")
+	await _page(func(): _menu().ways(Callable(), "v_whirl"), "ways2")
+
+
 func _end() -> void:
 	await _page(func(): _menu().finished({"time": 754.0, "kills": 17, "deaths": 2}), "end")
 

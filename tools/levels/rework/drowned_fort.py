@@ -13,7 +13,7 @@ UP = Y + 5.0  # the terrace of the bell tower
 A, B, C, D, E = 14, 42, 78, 102, 148  # where each court ends
 
 L = Level("rw_drowned_fort", 12, 3, "The Drowned Fort", [(0, -34, 6), (0, -20, 0), (0, 0, 8), (0, 28, 9), (0, 60, 10), (-8, 90, 6), (0, 118, 9), (6, 138, 5)],
-          realm="hills", sky=("dusk", "monsoon"), source="Side story", intro="Rakshasas have shut the iron gate of the old river fort. Behind it the river is rising.", goal="Open the iron gate")
+          realm="hills", sky=("dusk", "monsoon"), source="Side story", intro="Outlaws have shut the iron gate of the old river fort. Behind it the river is rising.", goal="Open the iron gate")
 d = L.d
 d["scatter_hills"] = False
 d["silt"] = True
@@ -65,14 +65,17 @@ d["extras"] = [
      "bastions": [[s * 20.4, z, 2.6, 1.5, -3.4, Y + h] for s in (-1, 1) for z, h in ((A, 9.4), (B, 9.4), (C, 9.4), (D, 11.6))],
      "rails": [[-X + 0.4, -13.6, -X + 0.4, E + 3.6, Y], [X - 0.4, -13.6, X - 0.4, 81, Y], [X - 0.4, 82.4, X - 0.4, 99.6, UP], [X - 0.4, 101, X - 0.4, E + 3.6, Y], [2.4, 88.6, 2.4, 99.6, UP]],
      "rapids": [[-56, -20, -X, 178], [X, -20, 52, 178], [-X - 1, E + 5, X + 1, 178]]},
-    water("fa", at=[0, 6], opens=["ga"], runs=[{"id": "a0", "way": [[-17, 1], [0, 1], [0, 9]], "y": Y}], pillars=[{"id": "pa", "at": [0, 9], "in": "a0"}], signs=[0, A - 0.8, 180, Y + 7.6]),
+    water("fa", at=[0, 6], opens=["ga"], runs=[{"id": "a0", "way": [[-17, 1], [0, 1], [0, 9]], "y": Y}], pillars=[{"id": "pa", "at": [0, 9], "in": "a0"}], signs=[0, A - 0.8, 180, Y + 7.6],
+          bands={"pa": [[0, 10], [0, A - 2.2], [3.1, A - 2.2], [3.1, A - 0.9]]}, torn=[[11, 4, 65], [-10, 10.5, 110]]),
     water("fb", at=[0, 28], opens=["gb"], runs=[{"id": "b0", "way": [[-17, 24], [0, 24], [0, 28]], "y": Y}, {"id": "bl", "way": [[0, 28], [9, 28], [9, 35]], "from": "b0", "when": {"w": 0}, "y": Y}, {"id": "br", "way": [[0, 28], [-9, 28], [-9, 35]], "from": "b0", "when": {"w": 1}, "y": Y}],
-          wheels=[{"id": "w", "at": [0, 32]}], pillars=[{"id": "pl", "at": [9, 35], "in": "bl"}, {"id": "pr", "at": [-9, 35], "in": "br"}], signs=[0, B - 0.8, 180, Y + 7.6]),
+          wheels=[{"id": "w", "at": [0, 32]}], pillars=[{"id": "pl", "at": [9, 35], "in": "bl"}, {"id": "pr", "at": [-9, 35], "in": "br"}], signs=[0, B - 0.8, 180, Y + 7.6],
+          bands={"pl": [[9, 36.2], [9, B - 0.9], [3.1, B - 0.9]], "pr": [[-9, 36.2], [-9, B - 0.9], [-3.1, B - 0.9]]}),
     water("fc", at=[0, 60], opens=["gc"], runs=[{"id": "c0", "way": [[-17.4, 60], [-15.9, 60]], "y": Y}, {"id": "c9", "way": [[-12.9, 60], [-10.8, 60]], "from": "c0", "when": {"k": 0}, "y": Y}],
           carts=[{"id": "k", "way": [[-14.4, 49.5], [-14.4, 60]], "stops": [10.5], "start": 1.0, "y": Y}], basins=[{"id": "pool", "at": [0, 60], "half": [11, 8], "y": Y - 1.0, "high": 0.85, "secs": 8, "from": ["c9"], "sinks_when": {"dr": 0}}],
-          wheels=[{"id": "dr", "at": [14.5, 60], "says": "Turn the drain"}], pillars=[{"id": "c1", "at": [-6, 63], "in": "pool"}, {"id": "c2", "at": [6, 63], "in": "pool"}, {"id": "c3", "at": [0, 57], "in": "pool"}], signs=[0, C - 0.8, 180, Y + 7.6]),
-    {"do": "chain_lift", "id": "lift", "at": [-0.1, 86], "high": UP - Y, "drum": [-6.5, 83.6], "wide": 3.8, "deep": 3.8},
-    water("fd", at=[-14, 95], opens=["gd"], hearts=[{"id": "hd", "at": [-14, 95]}], signs=[-8, D - 0.8, 180, Y + 7.6]),
+          wheels=[{"id": "dr", "at": [14.5, 60], "says": "Turn the drain"}], pillars=[{"id": "c1", "at": [-6, 63], "in": "pool"}, {"id": "c2", "at": [6, 63], "in": "pool"}, {"id": "c3", "at": [0, 57], "in": "pool"}], signs=[0, C - 0.8, 180, Y + 7.6],
+          bands={"c1": [[-6, 69], [-6, C - 0.9], [-3.1, C - 0.9]], "c2": [[6, 69], [6, C - 0.9], [3.1, C - 0.9]], "c3": [[0, 69], [0, C - 2.4], [3.6, C - 2.4], [3.6, C - 0.9]]}),
+    {"do": "chain_lift", "id": "lift", "at": [-0.1, 86], "high": UP - Y + 0.08, "drum": [-6.5, 83.6], "wide": 5.0, "deep": 3.8},
+    water("fd", at=[-14, 95], opens=["gd"], hearts=[{"id": "hd", "at": [-14, 95]}], signs=[-8, D - 0.8, 180, Y + 7.6], bands={"hd": [[-14, 96.2], [-14, D - 0.9], [-11.1, D - 0.9]]}),
     water("fe", at=[0, 118], opens=[], runs=[
               {"id": "e0", "way": [[-17, 107], [0, 107], [0, 112]], "y": Y},
               {"id": "r0", "way": [[0, 112], [13.4, 112], [13.4, 114.5]], "from": "e0", "y": Y},
@@ -102,14 +105,15 @@ for i, (z, n) in enumerate(((-32, "The Fort Road"), (-4, "The First Court"), (49
 for w, x, z in (("chapala", 1.6, -26.5), ("laghu", -1.4, -26.0)):
     L.stand(w, 1, x, z + 20, face=(0, -34))
 L.talk("gate", "chapala", 1, [
-    ("chapala", "Rakshasas have shut the big gate in the old fort. The whole river is piling up behind it."),
+    ("chapala", "Outlaws have shut the big gate in the old fort. Somebody must be paying them again. The whole river is piling up behind it."),
     ("angada", "What happens when it runs over?"),
     ("chapala", "Four villages are gone, and then the lower town."),
 ], title="The iron gate", place=False, stay=False, goal="Speak with Chapala")
 # The rest of the script's words are spoken while he is already on his way (38 s of standing was too long an opening).
 d["extras"].append({"do": "overheard", "id": "gate_words", "says": [{"when": ["done:t_gate"], "lines": [
     ["laghu", "Can't we just open the gate?", 3.5],
-    ["chapala", "It's made of iron. It took twelve oxen to move it, when we still had the oxen.", 5.5],
+    ["chapala", "Nobody can. In a storm the lightning came down the bronze on the towers, and every gate in here opened by itself.", 7.0],
+    ["chapala", "Now the rakshasas have torn the bronze down. Look, there it lies.", 4.5],
     ["laghu", "Did you see that? It ran along the water!", 3.5],
     ["angada", "Yes. I saw it. Laghu, you're a clever boy. Now get up on that wall, and don't put your feet in anything wet.", 6.5]]}]})
 L.fight("first", "The first court", 2, "warrior warrior archer", "Drive the guards out of the first court", after="t_gate")

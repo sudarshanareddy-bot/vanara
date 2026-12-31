@@ -277,7 +277,7 @@ func hurt(a: SliceAlly, d: SliceDemon, amount: float, power: float, effect: Stri
 		amount *= 2.0
 	d.ally_hit(a.ward, amount * randf_range(0.9, 1.1), a.position, power, effect)
 	var away := (d.global_position - a.position) * Vector3(1, 0, 1)
-	SliceFx.burst(lv, at, "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 0.8)
+	SliceFx.burst(lv, at, SliceOutlaws.struck(d), (away.normalized() + Vector3.UP * 0.5).normalized(), 0.8)
 	if before - d.hp > 0.5:
 		# seen as a blow, yet always a little less than Angada's own
 		SliceBits.of(lv).star(at + (lv.cam.global_position - at).normalized() * 0.35, 0.42 * weight)

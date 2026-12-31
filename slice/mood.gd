@@ -55,6 +55,8 @@ func setup(level: SliceLevel) -> void:
 	lv = level
 	_sun = lv.get_node("Sun")
 	_much = float(lv.plan.d.sky.get("own", {}).get("dread", 1.0))
+	if SliceOutlaws.here(lv): # men bring no blight; what lies pale here is trampled and smoked
+		_much *= 0.55
 	for g in lv.plan.camps:
 		var c: Dictionary = lv.plan.camps[g]
 		if c.burnt > 0:
@@ -159,7 +161,7 @@ func _tick_hunt(dt: float) -> void:
 		now = mid if hunt.z < 0.5 else now.lerp(mid, clampf(dt * 2.5, 0, 1))
 		hunt.x = now.x
 		hunt.y = now.y
-	hunt.z = smoothstep(0.0, 1.0, _hunt_far) * (HUNT_REACH + minf(n, 5) * 0.8) * _much
+	hunt.z = smoothstep(0.0, 1.0, _hunt_far) * (HUNT_REACH + minf(n, 5) * 0.8) * (1.0 if SliceOutlaws.here(lv) else _much)
 
 
 func _tick_air(dt: float) -> void:
@@ -169,7 +171,7 @@ func _tick_air(dt: float) -> void:
 	for s in sites:
 		if s.front < 0.0:
 			want = maxf(want, 0.8 * (1.0 - smoothstep(s.reach * 0.7, s.reach + 5.0, s.at.distance_to(Vector2(h.x, h.z)))))
-	if hunt.z > 1.0:
+	if hunt.z > 1.0 and not SliceOutlaws.here(lv):
 		want = maxf(want, 1.0 - smoothstep(9.0, 24.0, hunters_near(h)))
 	air = lerpf(air, want, 1.0 - exp(-dt * (0.9 if want > air else 0.6)))
 	joy = move_toward(joy, 0.0, dt / 9.0)
@@ -235,7 +237,7 @@ func _send() -> void:
 			var s := sites[i]
 			v = Vector4(s.at.x, s.at.y, s.reach, s.front)
 		RenderingServer.global_shader_parameter_set("blight_%d" % i, v)
-	RenderingServer.global_shader_parameter_set("blight_4", hunt)
+	RenderingServer.global_shader_parameter_set("blight_4", hunt if not SliceOutlaws.here(lv) else Vector4(0, 0, 0, -9.0))
 
 
 # ------------------------------------------------------------------ the air

@@ -43,7 +43,7 @@ for i in range(26):  # the host on the great field, in a wide ring that leaves t
 foe = lambda kind, x, z, **k: {"kind": kind, "at": [x, z], **k}
 d = {
     "id": "rw_smoke_captain", "name": "The Smoke Captain", "kicker": "CHAPTER FOUR", "chapter": 4, "number": 0,
-    "intro": "Vikata, who got away at the gate, sits in the hill people's temple. He has killed nine of them.",
+    "intro": "A rakshasa called Vikata sits in the hill people's temple. He has killed nine of them.",
     "source": "Valmiki's Ramayana, Kishkindha Kanda 40 to 44, and a side story", "goal": "Drive Vikata out of the temple",
     "seed": 406, "mix": False, "realm": "hills", "land_look": {"water": "none"}, "start": [0, -10],
     "land": {"middle": [20, 150], "half": [120, 190]},
@@ -71,7 +71,7 @@ d = {
             {"when": ["done:first_pit", "!done:two_pits"], "at": [0, 184], "r": 26, "stuck": 60, "lines": C("I saw you put that one out. And now it's burning again.")},
             {"when": ["done:archers", "!done:third_pit"], "at": [-10, 264], "r": 16, "stuck": 60, "lines": C("The chain goes up to the mill, do you see?")}]},
     ],
-    "views": [{"at": [0, 229], "half": [15, 25], "yaw": 20, "look": "behind", "shows": 20}],  # the whole temple road and its fight: long enough that the picture rests between its two turns,
+    "views": [],
     "lamps": [{"id": "slope", "name": "The Burnt Slope", "at": [-5, -8], "wake": [-3, -8]}, {"id": "camp", "name": "The Torch Camp", "at": [-6, 96], "wake": [-4, 96]},
               {"id": "haze", "name": "The Valley of Smoke", "at": [-7, 168], "wake": [-5, 168]}, {"id": "court", "name": "The Temple Road", "at": [-6, 247], "wake": [-4, 247]},
               {"id": "field", "name": "The Great Field", "at": [84, 256], "wake": [86, 255]}],
@@ -82,7 +82,7 @@ d = {
                   ["elephant_stone", -11, 287, 0.6, 0.8], ["elephant_stone", 11, 287, -0.6, 0.8], ["pillar_carved", -24, 276, 0.4, 1.0], ["pillar_carved", -24, 262, 0.4, 0.9],
                   ["pillar_carved", 22, 284, 0.4, 1.0], ["hill_shrine", -10, 20, 1.2, 0.6], ["lamp_tower", 6, 240, 0, 0.9]],
     "boss": {"takes": 180, "file": "vikata", "at": [3, 270], "burnt": 0, "ring": 14.5, "wake": 12, "lamp": "court", "goal": "Defeat Vikata", "when": ["done:f_court2"],
-             "calls": "Vikata calls his warband", "calls_none": "Vikata calls, and no one is left to answer"},
+             "calls": "Vikata calls the men he has hired", "calls_none": "Vikata calls, and no one is left to answer"},
     "tasks": [
         staged("ch4_elders", "elders", "The Elders", "Speak with the elders", [0, 6, 8], [0, 6], -90),
         {"type": "solve", "id": "wind_given", "title": "Vayu", "goal": "Go down to the whirls of ash", "area": [0, 34, 8], "entry": [0, 26], "main": True, "after": "elders", "takes": 15},
@@ -107,6 +107,9 @@ d = {
     ],
     "ending": {"title": "THE SMOKE CAPTAIN", "text": "", "page": "The Smoke Captain", "says": ""},
 }
-story = {"about": d["name"], "cast": {}, "talks": []}
+story = {"about": d["name"], "cast": {}, "talks": [], "barks": [
+    {"id": "b_vikata", "when": ["stage:boss"], "who": "vikata", "says": "So you're Vali's boy. My man at the gate told you to ask your father about his friends. Did you?", "now": True},
+    {"id": "b_answer", "when": ["said:b_vikata"], "who": "angada", "says": "I did. He didn't believe me.", "now": True},
+    {"id": "b_heard", "when": ["said:b_answer"], "who": "vikata", "says": "That's what I heard.", "now": True}]}
 if __name__ == "__main__":
     write(d, story)

@@ -2050,26 +2050,7 @@
    "stay": 0
   }
  ],
- "views": [
-  {
-   "look": "behind",
-   "at": [
-    15.56,
-    -41.01
-   ],
-   "half": [
-    5,
-    9.5
-   ],
-   "yaw": 135.0,
-   "shows": 15,
-   "tilt": 18,
-   "high": 2.0,
-   "line": false,
-   "follow": true,
-   "cut": false
-  }
- ],
+ "views": [],
  "limits": [
   {
    "off": [

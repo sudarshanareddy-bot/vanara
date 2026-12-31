@@ -103,3 +103,15 @@ s.shot(5.6, raw([-7.4, 1.5, -4.4], [-5.5, 0.9, -3.6], till=[-5.3, 2.6, -3.4]), N
 s.shot(6.0, raw([-8.4, 2.1, -7.6], [-4.2, 0.95, -3.2], to=[-8.6, 2.2, -7.8]), ("varuna", "I will stay until it is morning. You need not say anything."), {"angada": {"clip": "Sit_Low_Stay", "eyes": None}}, fov=40)
 s.shot(7.0, raw([-8.8, 3.0, -6.8], [0.0, 0.6, 0.6], to=[-8.3, 2.7, -6.2]), None, {"angada": {"clip": "Sit"}, "laghu": {"at": (1.35, 0.6), "fallen": 0, "blend": 0, "clip": "Sit", "face": (0, 0)}, "chapala": {"at": (0.75, 1.1), "fallen": 0, "blend": 0, "clip": "Sit", "face": "laghu", "eyes": "laghu"}}, fov=46, dark=True, sky=["first_light", "clear"], fx=[[0.0, "dry"], [0.6, "green", [0, 0, 0], 11]])
 s.save()
+
+
+s = Stage("ch5_first_rakshasas", "Chapter 5, the first rakshasas Angada meets on the way south (ours): he and Jambavan stop in the dead river bed; 11 m farther on (+z) stands the last cistern, and they pour its water into the sand. Flat 4 m round the two.", {
+    "angada": (None, 0.8, 0.0, (0.3, 9)), "jambavan": (None, -1.2, -0.3, (0, 9)),
+    "one": ("runner", -0.9, 10.6, (0.6, 11.2), {"who": "r_warrior", "size": 1.05, "holds": "khadga"}), "two": ("runner", 1.5, 11.4, (0.0, 10.6), {"who": "r_brute", "size": 1.35}), "jar": ("prop:jar", 0.2, 10.4)})
+s.shot(4.2, raw([-0.2, 2.75, -4.6], [0.1, 1.5, 6.0], to=[-0.2, 2.65, -4.1]), ("jambavan", "Wait. Look, there by the water."), {"jambavan": {"clip": "Point", "eyes": [0, 1, 10]}, "angada": {"eyes": [0, 1, 10]}}, fov=36)
+s.shot(5.0, raw([-1.9, 1.5, 6.2], [0.4, 1.35, 11.0], to=[-1.6, 1.5, 6.8]), None, {"one": {"clip": "Talk_1"}, "two": {"clip": "Idle"}, "jambavan": {"clip": "Idle"}}, fov=38, fx=[[1.0, "splash", [0.3, 0.1, 9.9], 1.0], [2.2, "splash", [0.4, 0.1, 9.8], 0.8]])
+s.shot(4.2, on("angada", -24, 2.0), ("angada", "They're pouring it away. Those aren't hunters."), {"angada": {"eyes": [0, 1, 10]}})
+s.shot(8.6, over("angada", "jambavan", 1, apart=26), [(0, "jambavan", "No. Those are rakshasas, like Vikata. The hunters at home fought for money, and they ran when it went badly."), (6.2, "jambavan", "These won't run.")], {"jambavan": {"clip": "Talk_2", "face": "angada", "eyes": "angada"}, "angada": {"face": "jambavan", "eyes": "jambavan"}})
+s.shot(3.6, on("angada", 24, 2.0), ("angada", "Then Lanka can't be far."), {"angada": {"clip": "Talk_1"}, "jambavan": {"clip": "Idle"}})
+s.shot(5.6, over("angada", "jambavan", 1, apart=26), ("jambavan", "Far enough. But we're going the right way, and somebody doesn't want us to."), {"jambavan": {"clip": "Talk_1"}, "angada": {"clip": "Idle"}})
+s.save()

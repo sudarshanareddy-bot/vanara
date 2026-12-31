@@ -36,16 +36,11 @@ L.extra("stones", "first_days_x", GRIDS[0][1], map=A, when=["done:first_stone"],
 L.extra("stones", "torn_x", GRIDS[1][1], map=B, built=True, breaks=["entered:raid2"], when=["done:raid2"], opens=["torn"])
 L.extra("stones", "last_gap_x", GRIDS[2][1], map=C, when=["done:torn"], still=["said:sand"], opens=["last_gap"])
 WHEN = {"first_days": ["!done:first_days"], "torn": ["done:raid2", "!done:torn"], "last_gap": ["done:torn", "!done:last_gap"]}
-L.view("behind", (-4, 78), (17, 24), yaw=0, shows=13, tilt=11, high=1.7, when=["done:first_days", "!done:slow"])  # the evening walk
 for id, (x, z), m in GRIDS:
     d = (len(m) - 1) * 3.4
-    L.view("above", (x, z + d / 2), (17, d / 2 + 3.0), yaw=0, shows=36, tilt=56, cut=False, line=False, secs=1.4, when=WHEN[id])
+    L.view("above", (x, z + d / 2), (17, d / 2 + 3.0), yaw=0, shows=36, tilt=56, cut=False, line=False, secs=1.4, when=WHEN[id], over=True)  # over: it wins against the area around it
 L.extra("long_road", "road_x", **{"from": 150.5}, to=302, x=0, half=5.0, when=["said:rain"], opens=["road"],
-        days=["The first day: fourteen leagues", "The second day: twenty leagues", "The third day: twenty-one leagues", "The fourth day: twenty-two leagues", "The fifth day: twenty-three leagues"])
-L.view("behind", (0, -27), (6, 11), yaw=0, shows=20, tilt=14, high=2.2)
-L.view("above", (12.5, 1.5), (8.5, 8.5), yaw=0, lies=12, shows=25, tilt=38, cut=False, line=False, secs=1.2)
-L.view("behind", (0, 36), (7, 12), yaw=0, shows=20, tilt=14, high=2.2)
-L.view("behind", (0, 226), (9, 77), yaw=0, shows=17, tilt=13, high=1.6)
+        days=["The first day: fourteen leagues", "The second day: twenty leagues", "The third day: twenty-one leagues", "The fourth day: twenty-two leagues"])
 L.view("behind", (0, 120), (60, 190), yaw=0, shows=22, tilt=40, high=1.0, climb=True)  # everywhere else: the level looks one way, north, from its first step to its last
 
 # ------------------------------------------------ the quarry
@@ -168,7 +163,7 @@ angada: I came to his cave to kill him.
 jambavan: I know.
 angada: And he told me to come in out of the rain.
 """, goal="Speak with Jambavan", place=False, title="Jambavan", area=[5.4, 124.4, 4], clear=[])
-L.step("solve", "road", "Five Days", REEF, "Run south, the bridge grows before you", area=[0, 226, 86], entry=[0, 145], clear=[], sky={"time": "evening", "weather": "clear"}, done=("A hundred leagues in five days", "Far ahead lies Lanka."))
+L.step("solve", "road", "Four Days", REEF, "Run south, the bridge grows before you", area=[0, 226, 86], entry=[0, 145], clear=[], sky={"time": "evening", "weather": "clear"}, done=("Seventy-seven leagues in four days", "One more day, and they will be there."))
 
 # ------------------------------------------------ the host at work
 TO_SEA = [(-5, -12), (-4.6, 6), (-5, 24), (-7.5, 40), (-9, 56)]
@@ -190,5 +185,5 @@ L.extra("names", "names", (14.5, 116.5), yaw=205, says="You said you'd have brou
 L.extra("find", "store", (-19, 83), what="nest", tip="Look", near=2.2, says="Nuts, and one little stone. Somebody has scratched Rama's name on it.", tells="He leaves the squirrel its store", gives={"petals": 1})
 L.card("nala_bridge", "A Hundred Leagues in Five Days", "Valmiki's Ramayana", "Yuddha Kanda 22", "Nala is the son of Vishvakarma, the builder of the gods. He builds the bridge in five days: fourteen leagues on the first, then twenty, twenty-one, twenty-two and twenty-three.\n\nHe had kept quiet about what he could do, he says, because nobody had asked him.", "setu", [0.5, 0.5, 0.6], when=["done:first_days"])
 L.card("squirrel", "Three Stripes", "Later tradition", "Ranganatha Ramayana, and stories told in the south of India", "The squirrel is not in Valmiki's Ramayana. The Telugu Ranganatha Ramayana tells of it, and so do grandparents all over the south.\n\nThe palm squirrel of India has three light stripes down its back. People say they are the marks of Rama's fingers. The name of Rama on the floating stones is later tradition too.", "setu", [0.4, 0.6, 0.6], when=["done:squirrel"])
-L.ending("Everybody Counts", "A hundred leagues of stone, and a little sand.")
+L.ending("Everybody Counts", "Seventy-seven leagues of stone, and a little sand.")
 L.done()

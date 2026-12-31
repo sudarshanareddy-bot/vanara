@@ -453,7 +453,12 @@ static func veil(ci: CanvasItem, r: Rect2, strength := 0.62, left := true, right
 static var _icons := {}
 
 
+const SILENT := {"nameshield": "stillness", "namestone": "silentstone"} ## the same signs without Rama's name, until Angada knows it
+
+
 static func icon(what: String) -> Texture2D:
+	if not SliceDevotion.rama_known:
+		what = SILENT.get(what, what)
 	if not _icons.has(what): # kept: what is drawn must outlive the drawing
 		_icons[what] = load("res://slice/ui/icons/%s.svg" % ("hands" if what == "fists" else what))
 	return _icons[what]

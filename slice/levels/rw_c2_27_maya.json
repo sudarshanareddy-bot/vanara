@@ -1699,7 +1699,7 @@
  ],
  "id": "rw_c2_27_maya",
  "name": "The Palace of Maya",
- "intro": "Behind the House of the Sun the hill goes on, and somebody has cut a door into it.",
+ "intro": "The month is almost over, and they have not found Sita. Behind the House of the Sun stands a door as high as a tree, and nobody has looked behind it yet.",
  "goal": "Find the way through the palace under the earth",
  "source": "Valmiki's Ramayana, Kishkindha Kanda 50 to 53; the carvings that wake, the guardian and Laghu at the door are ours",
  "seed": 127,
@@ -1825,6 +1825,32 @@
   "surya": 2
  },
  "extras": [
+  {
+   "do": "overheard",
+   "id": "why_in",
+   "says": [
+    {
+     "when": [],
+     "lines": [
+      [
+       "angada",
+       "Somebody cut a door down here, where nobody would ever look. If I wanted to hide her, I'd hide her behind this.",
+       7.0
+      ],
+      [
+       "laghu",
+       "And if she's in there?",
+       2.5
+      ],
+      [
+       "angada",
+       "Then we take her home. Tonight.",
+       3.5
+      ]
+     ]
+    }
+   ]
+  },
   {
    "do": "halls",
    "id": "halls",
@@ -3171,25 +3197,6 @@
    "line": false,
    "follow": true,
    "cut": false
-  },
-  {
-   "look": "behind",
-   "at": [
-    65,
-    56
-   ],
-   "half": [
-    9,
-    8
-   ],
-   "yaw": 45,
-   "shows": 24,
-   "tilt": -5,
-   "high": 1.6,
-   "line": false,
-   "follow": true,
-   "cut": false,
-   "lies": 90
   }
  ],
  "limits": [

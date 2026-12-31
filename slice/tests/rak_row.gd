@@ -23,7 +23,7 @@ func _ready() -> void:
 		for w in (list[i].get_slice("*", 0).get_slice(":", 1).split("+") if ":" in list[i] else PackedStringArray()):
 			if w != "":
 				var arm: Node3D = PolyArms.make(w)
-				SliceRakshasa.hold(sk, arm, "R" if k == 0 else "L", 1.0, w in ["bow", "kodanda", "shield"])
+				SliceRakshasa.hold(sk, arm, "R" if k == 0 else "L", 1.0, w in ["bow", "kodanda", "shield", "targe"])
 			k += 1
 		var tall := float(list[i].get_slice("*", 1)) if "*" in list[i] else 0.0 # name:weapon*metres
 		if tall > 0.0:

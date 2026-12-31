@@ -3,7 +3,7 @@
  "name": "The Stolen Shadows",
  "kicker": "CHAPTER SEVEN",
  "chapter": 7,
- "number": 0,
+ "number": 39,
  "intro": "The fires burned all night. In the morning Hanuman is still not there.",
  "source": "A side story, between Sundara Kanda 54 and 57 of Valmiki's Ramayana",
  "goal": "Hold the bay until Hanuman comes home",
@@ -313,6 +313,11 @@
     60
    ],
    "hp": 460.0,
+   "ship": [
+    96,
+    62,
+    20
+   ],
    "stores": {
     "thorns": [
      -5,
@@ -1725,7 +1730,7 @@
    "type": "solve",
    "id": "burn",
    "title": "Empty Boats",
-   "goal": "Burn the empty boats, so that nobody rows them again",
+   "goal": "Burn the raiders' boats, so that they can't come back in them",
    "area": [
     6,
     60,

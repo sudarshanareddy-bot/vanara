@@ -93,12 +93,15 @@ L.talk("three", "elder", 5, [
     ("elder", "One, two, three. That's all of them. That's all of them! Where were you going in this weather, sir?"),
     ("angada", "Up to the cave."),
     ("elder", "To Rama? Then you'll be in good hands. I met him on the hill last week, and he carried my wood for me."),
+    ("elder", "But there are men with axes up on the ridge. They've been asking everybody where his cave is, and they wouldn't say who's paying them."),
+    ("angada", "Then I'll go over the ridge. Is there still a road?"),
+    ("elder", "It's under water. Climb the old gate, you can see from up there what's still dry."),
 ], title="One, two, three", place=False, goal="Speak with the old man")
-L.step("reach", "roof", "Alone in the rain", 5, "Climb the old gate", up=6.0, area=[62, 58, 7], entry=[56, 54])
+L.step("reach", "roof", "Alone in the rain", 5, "Climb the old gate and look for a dry way", up=6.0, area=[62, 58, 7], entry=[56, 54])
 cast, shots = S.grandfather(9.1)
 L.scene("grandfather", "His grandfather", 5, cast, shots, turn=45, r=9, goal="Call out to the sky", gives="indra")
 L.step("reach", "across", "The islands", 8, "Get across to the ridge", area=[113, 109, 5], entry=[62, 66])
-L.fight("puddles", "Storm on the ridge", 8, "warrior scout warrior warrior archer warrior brute", "Drive the rakshasas off the ridge")
+L.fight("puddles", "Storm on the ridge", 8, "warrior scout warrior warrior archer warrior brute", "Drive the outlaws off the ridge")
 L.step("reach", "path", "The path to the cave", 9, "Go up to the cave", r=5)
 cast, shots = S.cave()
 L.scene("the_cave", "The cave", 10, cast, shots, turn=YAW, goal="Go up to the cave", area=[142.5, 133.4, 4.5])

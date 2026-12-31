@@ -1,0 +1,39 @@
+{
+"_": ["The ways to play: names, words and prices. Never change an id: saves use them.",
+"  mix      true: he may learn from every way. false: the first move he learns binds him to its way (he can always forget them all).",
+"  points   lessons are earned by feats: need = [the first, the second, how much more each one after that], feats = what each deed is worth.",
+"           flowers (Bhakta) open at these numbers of devotion (devotion/path.json); nothing is paid for them.",
+"  moves    after = one of these must be known; many = so many of this way must be known; cost = lessons or flowers;",
+"           with = the weapons it works with (none: any); wants = a power he must have; lotus = what it takes of the lotus"],
+"mix": true,
+"need": [6, 12, 4],
+"feats": {"level": 6, "camp": 2, "big_camp": 4, "boss": 10, "find": 3},
+"flowers": [10, 250, 600, 1000, 1550, 2150, 3000],
+"ways": [
+{"id": "veera", "name": "Veera", "means": "The hero", "icon": "gada", "coin": "lesson", "tell": "Close to the enemy, with the mace. Turn blows aside, strike back, and never stop moving."},
+{"id": "dhanvin", "name": "Dhanvin", "means": "The archer", "icon": "bow", "coin": "lesson", "tell": "From a distance, with the bow, the sling and the spear. Good timing is worth more than strength."},
+{"id": "bhakta", "name": "Bhakta", "means": "The devoted one", "icon": "lotus", "coin": "flower", "tell": "His devotion becomes light. It grows with every good deed, so it cannot be bought or won in a fight."}
+],
+"moves": [
+{"id": "v_whirl", "way": "veera", "at": [1, 0], "icon": "move_whirl", "name": "Whirlwind", "cost": 1, "with": ["gada", "club"], "use": "[s_attack], then hold [s_heavy]", "tell": "After a light blow, hold the heavy one. You go on spinning and can walk through them while you do."},
+{"id": "v_shock", "way": "veera", "at": [0, 1], "icon": "rockfall", "name": "Shockwave", "cost": 1, "after": ["v_whirl"], "with": ["gada", "club", "hammer"], "use": "Hold [s_heavy] until it shines", "tell": "A fully charged slam runs on through the ground and throws down everyone in its path."},
+{"id": "v_answer", "way": "veera", "at": [2, 1], "icon": "move_answer", "name": "Answering Blow", "cost": 1, "after": ["v_whirl"], "with": ["gada", "club", "hammer"], "use": "[s_parry], then [s_heavy]", "tell": "A well-timed parry throws back everyone around you. Your next heavy blow is fully charged at once."},
+{"id": "v_rush", "way": "veera", "at": [0, 2], "icon": "move_elephant", "name": "Elephant's Charge", "cost": 1, "after": ["v_shock", "v_answer"], "with": ["gada", "club", "hammer"], "use": "[s_dodge], then [s_heavy]", "tell": "Strike heavily out of a dodge, and you break straight through a whole line of them."},
+{"id": "v_fire", "way": "veera", "at": [2, 2], "icon": "move_flame", "name": "Warrior's Fire", "cost": 1, "after": ["v_shock", "v_answer"], "with": ["gada", "club", "hammer", "spear"], "use": "[s_interact] beside a dazed enemy", "tell": "Finish a dazed enemy, and for eight seconds all your blows are a third faster."},
+{"id": "v_escape", "way": "veera", "at": [1, 3], "icon": "move_escape", "name": "No Escape", "cost": 2, "many": 4, "with": ["gada", "club", "hammer", "spear"], "use": "[s_interact] beside a dazed enemy", "tell": "When you finish an enemy, the wounded ones near him are dazed as well. Go from one to the next."},
+
+{"id": "d_release", "way": "dhanvin", "at": [1, 0], "icon": "bow", "name": "Perfect Release", "cost": 1, "with": ["bow", "sling"], "use": "Hold [s_heavy], let go as it shines", "tell": "Hold your aim as long as you like. Let go at the very moment it shines, and the shot does double harm and goes through them. You also get a bamboo bow, if you have none."},
+{"id": "d_three", "way": "dhanvin", "at": [0, 1], "icon": "move_three", "name": "Three at Once", "cost": 1, "after": ["d_release"], "with": ["bow", "sling"], "use": "[s_dodge], then [s_attack]", "tell": "Your first shot after a dodge is three shots, each at a different enemy."},
+{"id": "d_room", "way": "dhanvin", "at": [2, 1], "icon": "move_kick", "name": "Make Room", "cost": 1, "after": ["d_release"], "with": ["bow", "sling"], "use": "[s_attack] with an enemy close by", "tell": "Whoever comes too close is kicked away, so that you have room to shoot again."},
+{"id": "d_vine", "way": "dhanvin", "at": [0, 2], "icon": "rope", "name": "Vine Spear", "cost": 1, "after": ["d_three", "d_room"], "with": ["spear"], "use": "[s_heavy] with the spear", "tell": "Your spear is tied to a vine. It drags the enemy it strikes to your feet and comes back to your hand."},
+{"id": "d_prey", "way": "dhanvin", "at": [2, 2], "icon": "vine_snare", "name": "Easy Prey", "cost": 1, "after": ["d_three", "d_room"], "use": "[s_trap] sets the snare", "tell": "You always have a vine snare ready. Shots do double harm to anyone who is caught, dazed or on the ground."},
+{"id": "d_rain", "way": "dhanvin", "at": [1, 3], "icon": "move_rain", "name": "Rain of Arrows", "cost": 2, "many": 4, "with": ["bow", "sling"], "use": "Hold [s_heavy] until it shines, then [s_attack]", "tell": "You shoot high into the air, and it rains down on them. It needs ten seconds before you can do it again."},
+
+{"id": "b_lights", "way": "bhakta", "at": [1, 0], "icon": "move_lights", "name": "Lights of Devotion", "cost": 1, "lotus": 5, "use": "Hold [s_power]", "tell": "Small golden lights fly from your hand and find the enemy. The lotus now fills slowly by itself. A short press is still the Bhakti Wave."},
+{"id": "b_gather", "way": "bhakta", "at": [0, 1], "icon": "move_gather", "name": "Gathering Wave", "cost": 1, "after": ["b_lights"], "lotus": 40, "use": "[s_power]", "tell": "The Bhakti Wave first draws them all to you, and only then throws them down."},
+{"id": "b_answer", "way": "bhakta", "at": [2, 1], "icon": "nameshield", "name": "The Shield Answers", "cost": 1, "after": ["b_lights"], "wants": "shield", "lotus": 30, "use": "[s_shield]", "tell": "Whatever strikes your shield goes back to the one who sent it, as a golden light."},
+{"id": "b_circle", "way": "bhakta", "at": [0, 2], "icon": "lotus", "name": "Circle of Light", "cost": 1, "after": ["b_gather", "b_answer"], "wants": "shield", "lotus": 30, "use": "[s_shield]", "tell": "Where you raise the shield, a circle of light stays for twelve seconds. In it your health returns, and your lights take less of the lotus."},
+{"id": "b_tree", "way": "bhakta", "at": [2, 2], "icon": "palm", "name": "Tree of Light", "cost": 1, "after": ["b_gather", "b_answer"], "wants": "shield", "with": ["gada", "club", "hammer"], "lotus": 25, "use": "Shield up, then hold [s_heavy]", "tell": "With your shield raised, a fully charged heavy blow sends a great tree of light rolling through them."},
+{"id": "b_great", "way": "bhakta", "at": [1, 3], "icon": "wave", "name": "The Great Wave", "cost": 2, "many": 4, "lotus": 100, "use": "[s_power] with a full lotus", "tell": "With a full lotus the Bhakti Wave reaches twice as far and takes all of it. The badly hurt lay down their weapons, and you may let them go."}
+]
+}

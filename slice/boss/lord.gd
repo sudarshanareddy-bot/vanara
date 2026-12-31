@@ -272,6 +272,8 @@ func _every_frame(dt: float) -> void:
 		_gallop(horse, dt)
 	_fly_things(dt)
 	_run_rings(dt)
+	if _rope and state != "pull":
+		_noose_off()
 	if _load and state != "hurl":
 		_put_down()
 	for c in _copies:
@@ -449,7 +451,7 @@ func _to_his_knees() -> void:
 			arena.flood(false, 0.5)
 			_part()
 			level.hud.say(plan.name.get_slice(",", 0), plan.get("last", "You will see me again."), 4.5)
-			level.audio.play_at("roar", position, -2.0, 1.4)
+			_voice("roar", position, -2.0, 1.4)
 			_set_state("held")
 			_vanish_for_good(3.2)
 		"hollow":
@@ -508,7 +510,7 @@ func _last_puff() -> void:
 	if plan.get("smoky", false):
 		super()
 	else:
-		SliceFx.burst(level, position + Vector3(0, 1.2, 0), "ash", Vector3.UP, 1.4)
+		SliceFx.burst(level, position + Vector3(0, 0.4 if outlaw else 1.2, 0), "dust" if outlaw else "ash", Vector3.UP, 1.4)
 
 
 ## His rage: the ground jumps under his feet, and heat rises round him.
@@ -517,7 +519,8 @@ func _turn_puff() -> void:
 		super()
 		return
 	level.ground_impact(position + forward() * 0.3, 1.5)
-	SliceFx.burst(level, position + Vector3(0, tall() * 0.35, 0), "embers", Vector3.UP, 2.4)
+	if not outlaw:
+		SliceFx.burst(level, position + Vector3(0, tall() * 0.35, 0), "embers", Vector3.UP, 2.4)
 
 
 func _on_held(dt: float, to: Vector3, dist: float) -> void:
@@ -538,7 +541,7 @@ func _vanish_for_good(wait := 0.0) -> void:
 		dead = true
 		if plan.get("end", "") == "smoke":
 			_puff(3.0)
-		elif plan.get("route", "") != "beast" and plan.get("end", "") != "hollow":
+		elif not outlaw and plan.get("route", "") != "beast" and plan.get("end", "") != "hollow":
 			SliceFx.burst(level, position + Vector3(0, 1.5, 0), "gold", Vector3.UP, 2.0)
 		visible = false
 		_set_state("dead")
@@ -561,7 +564,7 @@ func _go_volley() -> void:
 	move_name = "volley"
 	_set_state("volley")
 	_attack_clip("Boss_Call")
-	level.audio.play_at("roar", position, -8.0, 1.3)
+	_voice("roar", position, -8.0, 1.3)
 
 
 func _on_volley(dt: float, to: Vector3, _dist: float) -> void:
@@ -582,7 +585,7 @@ func _go_hurl() -> void:
 	blow_i = 0
 	move_name = "hurl"
 	_set_state("hurl")
-	_attack_clip(own_or("Tear_Tree", "Boss_Throw") if move.get("what", "stone") == "timber" else "Boss_Throw")
+	_attack_clip(own_or("Tear_Tree", "Boss_Throw") if move.get("what", "stone") == "timber" and not outlaw else "Boss_Throw")
 
 
 ## What he is about to throw, in his left hand from the moment he tears it out.
@@ -610,7 +613,7 @@ func _bear() -> void:
 	var size: float = _load.get_meta("size")
 	var turned := hand.global_basis.orthonormalized()
 	var at := hand.global_position
-	if _load.get_meta("what") == "timber":
+	if _load.get_meta("what") == "timber" and not outlaw:
 		at -= turned.y * 0.5 * size
 	else:
 		var palm: Vector3 = (hand.get_parent() as Node3D).global_basis.y.normalized()
@@ -632,6 +635,10 @@ var _left_hand: Node3D
 
 ## A stone as it is; a tree is a real one, with the earth still on its roots.
 func _heavy(what: String, r: float) -> Node3D:
+	if what == "timber" and outlaw: # a man throws a cut log, not a tree
+		var log := SliceProps.make("timber")
+		log.scale = Vector3.ONE * 0.85
+		return log
 	if what == "timber":
 		var n: Node3D = level.young_palm(4.4)
 		var clod := SliceProps.make("stone")
@@ -652,7 +659,7 @@ func _on_hurl(dt: float, to: Vector3, _dist: float) -> void:
 		_bear()
 	if blow_i < int(move.shots) and st_t > wind + blow_i * 0.8:
 		if blow_i > 0:
-			play_action(own_or("Tear_Tree", "Boss_Throw") if move.get("what", "stone") == "timber" else "Boss_Throw", 1.05, 0.12)
+			play_action(own_or("Tear_Tree", "Boss_Throw") if move.get("what", "stone") == "timber" and not outlaw else "Boss_Throw", 1.05, 0.12)
 			anim.seek(0.15, true)
 		var h: SliceHero = level.hero
 		_drop(h.position + h.vel * Vector3(1, 0, 1) * 0.6, move.get("what", "stone"), move.radius, move.dmg, 0.9, _load.global_position if _load else position + Vector3(0, tall() * 0.9, 0))
@@ -893,7 +900,7 @@ func _go_pull() -> void:
 	_set_state("pull")
 	_attack_clip("Boss_Cast")
 	action_left = 9.0
-	level.audio.play_at("roar", position, -4.0, 0.55)
+	_voice("roar", position, -4.0, 0.55)
 	level.hud.toast(move.get("says", "Something drags at your shadow. Get behind a pillar!"))
 
 
@@ -906,7 +913,16 @@ func _on_pull(dt: float, to: Vector3, dist: float) -> void:
 		var free: bool = _stone_between(h.position)
 		if not free and h.mover.grounded() and h.dodge_t <= 0.0:
 			h.mover.shove(-to.normalized() * float(move.get("force", 4.2)) * dt * (-1.0 if away else 1.0))
-		if fmod(st_t, 0.2) < dt:
+		if outlaw:
+			if h.dodge_t > 0.0 or free: # he slips out of the noose
+				_noose_off()
+				level.hud.toast("You're out of the rope! Strike!")
+				anim.speed_scale = 1.0
+				stop_action()
+				_done_far()
+				return
+			_noose_on(h.position + Vector3(0, 0.95, 0))
+		elif fmod(st_t, 0.2) < dt:
 			SliceDread.drag(level, h.position, position, SliceStreak.of_boss(plan), away)
 		if not away and dist < 2.4 and _t2 <= 0.0:
 			_t2 = 1.0
@@ -917,9 +933,48 @@ func _on_pull(dt: float, to: Vector3, dist: float) -> void:
 			_t2 = 0.7
 			_drop(h.position + h.vel * 0.4, "stone", 1.5, move.dmg, 0.8, position + Vector3(0, 2, 0))
 	elif st_t >= wind + move.get("last", 3.5):
+		_noose_off()
 		anim.speed_scale = 1.0
 		stop_action()
 		_done_far()
+
+
+## A man pulls with a rope: from his fist to Angada's belt.
+var _rope: MeshInstance3D
+
+func _noose_on(to: Vector3) -> void:
+	if _rope == null:
+		_rope = rope()
+		add_child(_rope)
+		_rope.top_level = true
+		level.audio.play_at("swing1", position, -2.0, 0.7)
+	var from := _on_left().global_position
+	var d := to - from
+	if d.length() > 0.05:
+		_rope.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, d.normalized())) * Basis.from_scale(Vector3(1, d.length(), 1)), from + d * 0.5)
+
+
+func _noose_off() -> void:
+	if is_instance_valid(_rope):
+		_rope.queue_free()
+	_rope = null
+
+
+## One metre of rope along Y.
+static func rope() -> MeshInstance3D:
+	var c := CylinderMesh.new()
+	c.top_radius = 0.022
+	c.bottom_radius = 0.022
+	c.height = 1.0
+	c.radial_segments = 6
+	c.rings = 1
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.55, 0.43, 0.27)
+	m.roughness = 1.0
+	c.material = m
+	var n := MeshInstance3D.new()
+	n.mesh = c
+	return n
 
 
 func _stone_between(p: Vector3) -> bool:
@@ -937,7 +992,7 @@ func _go_gust() -> void:
 func _go_summon() -> void:
 	_set_state("calling")
 	play_action("Boss_Roar", 1.1, 0.15)
-	level.audio.play_at("roar", position, 0.0, 0.9)
+	_voice("roar", position, 0.0, 0.9)
 	var who: Array = move.who
 	for i in who.size():
 		var a := TAU * i / who.size() + randf()

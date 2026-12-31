@@ -9,6 +9,7 @@ uniform float metal = 0.0;
 uniform float glow_power = 4.0; // 4 at rest, 16 when a blow is about to fall
 uniform float dull = 0.0; // 1: a common soldier: smoke and use have taken the shine
 uniform float burn = 0.0;
+uniform float fades = 0.0; // a man who lies beaten: he is simply gone after a while, without a glow
 uniform float smoke = 0.0;
 uniform float painted = 0.0; // 1: his colours are a picture (an artist's model), not on the points
 uniform sampler2D skin_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -49,6 +50,9 @@ void fragment() {
 		if (gives_way(CAMERA_POSITION_WORLD) > grain * 0.98 + 0.01) {
 			discard;
 		}
+	}
+	if (fades > 0.0 && fades > fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))) * 0.98 + 0.01) {
+		discard;
 	}
 	vec3 skin = linear_of(COLOR.rgb);
 	if (painted > 0.0) {

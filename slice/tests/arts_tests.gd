@@ -47,7 +47,7 @@ func _is(v: SliceArts, want: Array, secs := 6.0) -> bool:
 
 ## No boss gets stuck in any move of his, and only Vikata slams.
 func _every_move() -> void:
-	for file in ["asura", "vikarala", "guardian", "seizer", "indrajit", "vajradamshtra", "narantaka", "indrajit2", "mahaparshva", "tenfaced", "shuka"]:
+	for file in ["karkasha", "karkasha2", "asura", "vikarala", "guardian", "seizer", "indrajit", "vajradamshtra", "narantaka", "indrajit2", "mahaparshva", "tenfaced", "shuka"]:
 		var v := await _boss(file, 1)
 		var hangs := []
 		for id: String in v.plan.moves:

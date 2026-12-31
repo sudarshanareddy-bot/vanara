@@ -7,7 +7,10 @@
 			"who": "chapala",
 			"when": ["!said:gate"],
 			"lines": [
-				["chapala", "Rakshasas have shut the big gate in the old fort. The whole river is piling up behind it."],
+				[
+					"chapala",
+					"Outlaws have shut the big gate in the old fort. Somebody must be paying them again. The whole river is piling up behind it."
+				],
 				["angada", "What happens when it runs over?"],
 				["chapala", "Four villages are gone, and then the lower town."]
 			]

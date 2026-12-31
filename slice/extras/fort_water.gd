@@ -12,6 +12,8 @@ extends SliceExtra
 ##   "hints":   {"lost": [who, words], "slow": [who, words]}  said once: when a stroke runs off to the river; after a minute here without the end
 ##   "hearts":  [{"id", "at", "stay"}]                      bronze that no water reaches: only the mace can bring it
 ##   "signs":   [x, z, yaw, height] a row of bronze lotuses, one for each lock, that glow with them
+##   "bands":   {pillar or heart: [[x, z], ...]}  bronze let into the floor from it to the gateway and up to its lotus: what carries the lightning to the gate
+##   "torn":    [[x, z, yaw], ...]  bronze masts the rakshasas tore off the towers, lying about
 ## When all pillars and hearts glow at the same time, its part is done (finish()).
 
 const FLOW := 6.0 ## metres a second the water runs
@@ -151,6 +153,10 @@ func begin() -> void:
 		_make_heart(q)
 	if not d.signs.is_empty():
 		_make_signs()
+	for q: Array in d.get("torn", []):
+		var at := lv.ground([q[0], q[1]])
+		var mast := _node(SliceBronze.turned(SliceBronze.PILLAR), SliceBronze.bronze(0.35), at + Vector3(0, 0.34, 0))
+		mast.rotation = Vector3(PI / 2 - 0.05, deg_to_rad(float(q[2])), 0)
 	for i in 60: # the water has run since long before he came
 		_flow(0.5)
 	_draw(0.0)
@@ -457,6 +463,13 @@ func _make_signs() -> void:
 		var disc := _node(SliceBronze.turned([[0.0, 0.0], [0.55, 0.0], [0.6, 0.06], [0.5, 0.12], [0.3, 0.1], [0.22, 0.2], [0.0, 0.26]]), mat, at)
 		disc.rotation = Vector3(PI / 2, yaw, 0)
 		_signs.append(mat)
+		var way: Array = d.get("bands", {}).get(locks[i].id, [])
+		for k in way.size():
+			var a := lv.ground(way[k])
+			var b := lv.ground(way[k + 1]) if k + 1 < way.size() else Vector3(a.x, at.y, a.z)
+			var bar := BoxMesh.new()
+			bar.size = (b - a).abs() + Vector3(0.2, 0.06, 0.2)
+			_node(bar, mat, (a + b) * 0.5 + Vector3(0, 0.02, 0))
 
 
 # ------------------------------------------------------------------ the water

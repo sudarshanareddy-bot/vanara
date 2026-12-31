@@ -97,7 +97,7 @@
 			"asks": "Please, help us! I can't run fast enough with him.",
 			"answer": "The gatehouse is made of stone, you'll be safe there. Stay close to me.",
 			"begin": "Take them with you",
-			"danger": "Rakshasas! Behind us!",
+			"danger": "Looters! Behind us!",
 			"waits": "Wait, please! I can't keep up!",
 			"thanks": "Thank you. Now go, your father's still out there.",
 			"stops": [{"at": 2, "by": "beam"}, {"at": 4, "by": "cart"}, {"at": 6, "by": "inner_gate"}, {"at": 8, "by": "rock"}],

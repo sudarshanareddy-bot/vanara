@@ -161,7 +161,7 @@ write({
     "grown": {"surya": 1}, "extras": extras,
     "lamps": [{"id": "rs_hall", "name": "The Black Spring", "at": p(20, -5.6), "wake": p(17, -6.6)}, {"id": "rs_aisle", "name": "The Aisle of Walls", "at": p(-38.6, 36.6), "wake": p(-38, 34)},
               {"id": "rs_shaft", "name": "The Turning Hall", "at": p(5.4, 46), "wake": p(4, 48)}, {"id": "rs_top", "name": "Above the Great Hall", "at": p(11.6, 22.8), "wake": p(9, 21)}],
-    "views": [{"look": "behind", "at": p(12, -6.4), "half": [4, 9], "yaw": LEFT, "shows": 15, "tilt": 17, "high": 2.0, "line": False, "follow": True, "cut": False, "when": ["!done:t_black"]}],
+    "views": [],
     "limits": [{"off": ["climb"], "why": "The stone is polished smooth here"}],
     "keeps": [{"id": "d1", "at": p(-38, 27)}, {"id": "f_aisle", "at": p(-31.5, 44)}, {"id": "row", "at": p(-3, 47)}, {"id": "d3", "at": p(13, 51)}, {"id": "d4", "at": p(16, 36)}, {"id": "gallery", "at": p(-6, 12)}, {"id": "top", "at": p(-6, 21)}],
     "tasks": [
