@@ -1,13 +1,15 @@
 class_name SliceDuel
 extends Node3D
-## Far behind Angada's own fight Rama and Ravana wheel round each other in the
-## sky above the field, and their arrows meet between them. "The sky is like the
+## Far behind Angada's own fight Rama and Ravana drive round each other on a
+## ridge above the field, and their arrows meet between them. "The sky is like the
 ## sky, the sea is like the sea; the battle of Rama and Ravana is like nothing
 ## but the battle of Rama and Ravana" (Valmiki, Yuddha Kanda 107).
-## In a level's file: "duel": [x, z] of the place it is seen from.
+## In a level's file: "duel": [x, z] of the place it is seen from; the land there must be flat for WIDE x DEEP
+## and as much again for the wheels, FAR away towards +x +z (tools/levels/rework/last_2.py raises it).
 
-const FAR := 23.0
-const WIDE := 9.0
+const FAR := 27.0
+const WIDE := 9.5
+const DEEP := 3.2
 
 var lv: SliceLevel
 var _c: Array[SliceChariot] = []
@@ -15,6 +17,7 @@ var _who: Array[SliceVanara] = []
 var _mid := Vector3.ZERO
 var _t := 0.0
 var _shot := 1.0
+var _dust := 0.0
 
 
 func setup(level: SliceLevel, at: Array) -> void:
@@ -26,6 +29,7 @@ func setup(level: SliceLevel, at: Array) -> void:
 		_c.append(c)
 		var v := SliceVanara.new()
 		c.deck.add_child(v)
+		v.set_meta("hangs", true) # he stands on the deck of a car that drives by; it is drawn under him but has no body for the check to find
 		v.setup(q[1], Color(q[2]))
 		if not v.anim.has_animation("Bow_Draw"):
 			SliceRakshasa._bow_clips(v.anim.get_animation_library(""), v.skel)
@@ -41,14 +45,21 @@ func middle() -> Vector3:
 func _way(t: float, i: int) -> Vector3:
 	var up := Vector3(1, 0, 1).normalized()
 	var side := Vector3(-1, 0, 1).normalized()
-	var a := t * 0.34 + PI * i
-	return _mid + up * (FAR + 5.0 * sin(a * 2.0)) + side * WIDE * sin(a) + Vector3(0, 8.5 + 2.2 * cos(a * 1.3), 0)
+	var a := t * 0.36 + PI * i # a long round: always one at each end of it, or passing the other two carts apart
+	var p := _mid + up * (FAR + DEEP * cos(a)) + side * WIDE * sin(a)
+	p.y = lv.height_at(p.x, p.z)
+	return p
 
 
 func _process(dt: float) -> void:
 	if lv == null or not visible:
 		return
 	_t += dt
+	_dust -= dt
+	if _dust <= 0.0 and lv.hero.position.distance_to(_mid) < 45.0:
+		_dust = 0.22
+		for c in _c:
+			SliceBits.of(lv).throw("puff", 2, c.global_position - c.global_basis.z * 1.2 + Vector3(0, 0.3, 0), {"spread": 70.0, "speed": [0.5, 1.6], "round": 0.6, "drag": 1.6, "life": [0.9, 1.9], "size": [0.5, 1.2], "colours": [Color(0.40, 0.31, 0.22, 0.5)]})
 	for i in 2:
 		var at := _way(_t, i)
 		var to := _way(_t + 0.1, i) - at

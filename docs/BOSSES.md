@@ -9,6 +9,7 @@ Rule: each boss asks ONE question that no other boss asks, and a power chapter's
 | Volley, hurl, quake, lanes, copies, pull, summon, guard, looks | `slice/boss/lord.gd` (heading lists them) |
 | Moves with a question: uproot, seize, ride, gallop, stance, spikes, unseen, hew, yields | `slice/boss/arts.gd` (heading lists them), `script="arts"` |
 | Unseen, but leaves move under him; a raised wall catches his arrow; the last blow goes to a tree | `slice/boss/leaf_stalker.gd` (kind `leaves`) |
+| The Ten-Faced Guard: shield, pools, smoke, flames, thorns, weight, and the tenth face that no blow ends | `slice/boss/ten.gd` (heading lists what a stage may say); a guard's `wants` tells the robot which gift helps; a stage with `hush` begins without a roar |
 | Giants that are climbed | `slice/boss/giant.gd` (Kumbhakarna), `beast.gd` (Makara) |
 | Marks on the ground | `slice/boss/mark.gd`: `_mark("ring" / "fan" / "lane", at, yaw, {"far", "arc", "wide"})` |
 
@@ -52,3 +53,4 @@ Test: `tools/check.sh waking:rw_waking_2`; `EXTRA="--blocky old-world last"` pla
 (`slice/boss/horseman.gd`): he rides to the far end and lowers his lance; a stone wall raised AFTER that fells the horse, three times, then
 both fight with bare fists. His last blow makes everything dark until [s_attack]. Test: `EXTRA="--blocky old-world log from=boss to=boss" tools/check.sh road:rw_road_2`.
 A boss may list what to do with `level.guide.steps`: it stands under the small map.
+The Ten-Faced Guard: `EXTRA="--blocky old-world only=ten" tools/check.sh arts`; film `--slice-boss level=rw_last_2 scene=ten_faces only=4,10 every=12 size=480x270 quick [close]`, pictures in shots/moves/face_<n>.

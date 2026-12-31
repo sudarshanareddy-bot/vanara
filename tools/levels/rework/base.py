@@ -51,7 +51,7 @@ class Level(kit.Level):
 
     def done(s):
         s.write()
-        print(s.id, len(s.d["tasks"]), "steps,", len(s.d["extras"]), "extras")
+        print(s.id, len(s.d.get("tasks", [])), "steps,", len(s.d.get("extras", [])), "extras")
         path = os.path.join(kit.ROOT, "stories", "cards.json")
         import json
         book = json.load(open(path))

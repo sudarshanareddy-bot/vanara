@@ -26,6 +26,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _false_ones()
 	await _without_a_blow()
 	await _giant()
+	await _ten()
 
 
 func _boss(file: String, stage := 0) -> SliceArts:
@@ -69,6 +70,64 @@ func _every_move() -> void:
 			v.cd = 999.0
 		t._check(hangs.is_empty(), "%s ends every move he begins %s" % [file, hangs])
 		t._check(not v.plan.moves.values().any(func(m): return m.kind == "slam"), "%s does not slam like Vikata" % file)
+
+
+## Nine faces, nine answers, and the wrong one first; then the tenth, which no blow ends.
+func _ten() -> void:
+	for i in 9:
+		var v := await _boss("tenfaced", i) as SliceTen
+		v.cd = 999.0
+		v.position = lv.arena.centre
+		_at(lv.arena.centre + Vector3(0, 0, -3.0))
+		await _secs(0.6)
+		h.hp = h.max_hp
+		var was := v.hp
+		v.take_hit(40.0, v.position + v.forward() * 2.0)
+		t._check(was - v.hp < 8.0 and v.broken <= 0.0, "face %d shrugs off a plain blow (%.1f)" % [i + 1, was - v.hp])
+		var id: String = v._stage().lends
+		t._check(lv.gifts.now() == id, "face %d: %s is there" % [i + 1, id])
+		var to := v.position - h.position
+		match id:
+			"ashvins": v.take_hit(10.0, v.position - v.forward() * 2.0)
+			"indra":
+				lv.gifts.used.emit("indra", v.position, Vector3.ZERO, 3.0)
+				t._check(v.broken <= 0.0, "lightning on dry ground does nothing to bronze")
+				v.position = v._spots.filter(func(q): return q.kind == "pool")[0].at
+				lv.gifts.used.emit("indra", v.position, Vector3.ZERO, 3.0)
+			"surya":
+				v.cd = 0.0
+				v.begin("ghosts")
+				await _secs(0.8)
+				t._check(v._copies.size() == 8, "nine of him (%d)" % (v._copies.size() + 1))
+				v.on_gift(id, h.position, ((v.position - h.position) * Vector3(1, 0, 1)).normalized(), 40.0)
+			"vishvakarma":
+				v.begin("rush")
+				await _secs(0.3)
+				v._crash({"box": null})
+			_: v.on_gift(id, h.position, to.normalized(), 8.0)
+		await _secs(0.5)
+		t._check(v.broken > 0.0 and v.state == "exposed", "face %d: %s opens him (%s)" % [i + 1, id, v.state])
+		was = v.hp
+		v.take_hit(40.0, v.position + v.forward() * 2.0)
+		t._check(was - v.hp > 30.0, "and now a blow counts (%.0f)" % (was - v.hp))
+	var v := await _boss("tenfaced", 9) as SliceTen
+	_at(v.position - Vector3(0, 0, 8.0))
+	await _secs(6.0, func(): return v._part_ == "waits")
+	var was := v.hp
+	for i in 9:
+		v.take_hit(60.0, h.position)
+	t._check(v.hp == was and v._twins.size() == 3 and not v.dead, "blows on the tenth face only make more of him (%d)" % (v._twins.size() + 1))
+	await _secs(1.8)
+	v._lay_down()
+	await _secs(10.0, func(): return v._part_ == "walks")
+	t._check(v._twins.is_empty() and h.laden, "the mace lies on the ground, the others are gone")
+	var full := h.hp
+	for d in [5.5, 3.5, 2.4]:
+		_at(v.position - Vector3(0, 0, d))
+		await _secs(2.2)
+	t._check(v._fists == 2 and h.hp == full, "his fists stop before they reach him (%d)" % v._fists)
+	await _secs(1.0)
+	t._check(v._part_ == "gone" and not h.laden and h.weapon != "fists", "he is gone, and Angada has his hands again")
 
 
 func _pits() -> void:

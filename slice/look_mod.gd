@@ -5,6 +5,7 @@ extends SkeletonModifier3D
 
 var at := Vector3.INF ## a place in the world, INF: looks where the clip looks
 var speaks := false
+var pace := 99.0 ## how fast the look may wander, radians a second; a scene gives a calm one ("gaze")
 var low := 0.5 ## how far down he may look; in a talk only a little, or crown and hair hide his face
 var _k := 0.0
 var _dir := Vector3.FORWARD
@@ -28,7 +29,11 @@ func _process_modification() -> void:
 		var to := (at - from).normalized()
 		if front.normalized().angle_to((to * Vector3(1, 0, 1)).normalized()) < 1.75:
 			want = 1.0
-			_dir = _dir.slerp(to, clampf(dt * 6.0, 0, 1)).normalized() if _k > 0.01 else to
+			if _k > 0.01:
+				var far := maxf(_dir.angle_to(to), 0.0001)
+				_dir = _dir.slerp(to, clampf(minf(far * dt * 6.0, pace * dt) / far, 0, 1)).normalized()
+			else:
+				_dir = to
 	_k = move_toward(_k, want, dt * 2.5)
 	var turn := Quaternion.IDENTITY
 	if _k > 0.0:

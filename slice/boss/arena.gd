@@ -16,6 +16,7 @@ var falls := 0 ## how often Angada fell in this stage
 var reached := 0 ## the stage he starts from after a fall
 var lane := {} ## he fights on a stretch of road: "lane": {"yaw": degrees, "long", "wide"} in the level's "boss"; no wall of smoke
 var wall: MeshInstance3D
+var low := false ## an open field: only a knee-high line of fire, and one sees far over it
 var look := "embers" ## what the wall is made of: see WALLS
 var layers: Array[MeshInstance3D] = []
 var flood_k := 0.0 ## 0 no smoke on the floor, 1 full height
@@ -35,6 +36,7 @@ func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
 	var place: String = level.plan.boss.get("ground", "")
 	var own := SliceGrounds.of(place if place != "" else level.plan.boss.file)
 	look = own.get("wall", p.get("wall", "embers"))
+	low = own.get("low", false)
 	centre = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
 	ring_r = r
 	hold = float(p.get("hold", 0.0))
@@ -188,14 +190,14 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 	var c := CylinderMesh.new()
 	c.top_radius = ring_r + 1.0
 	c.bottom_radius = ring_r + 0.2
-	c.height = 5.0
+	c.height = 1.3 if low else 5.0
 	c.cap_top = false
 	c.cap_bottom = false
 	c.radial_segments = 64
 	wall.mesh = c
 	wall.material_override = m
 	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	wall.position = centre + Vector3(0, 2.0, 0)
+	wall.position = centre + Vector3(0, 0.35 if low else 2.0, 0)
 	wall.visible = look != "open"
 	add_child(wall)
 	_fade_wall(0.0, 1.0, 0.8)

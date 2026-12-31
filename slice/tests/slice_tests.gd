@@ -60,6 +60,16 @@ func _ready() -> void:
 		await _frames(5)
 		load("res://slice/tests/lie_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=reach" in only: # with level=<id>: can every asked height be reached?
+		await main._begin()
+		await _frames(5)
+		load("res://slice/tests/reach_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=veil" in only: # with level=rw_drowned_fort: the window in walls that hide him
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/veil_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=sight" in only:
 		await main._begin()
 		load("res://slice/tests/sight_tests.gd").new().run(self, lv)
@@ -210,6 +220,10 @@ func _ready() -> void:
 	if "part=rings_live" in only: # with level=rw_rite_2: the same rings in real time, rakshasas on
 		await main._begin()
 		await load("res://slice/tests/rings_live.gd").new().run(self, lv)
+		return _done()
+	if "part=carry" in only:
+		await main._begin()
+		await load("res://slice/tests/carry_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=posts" in only:
 		await main._begin()

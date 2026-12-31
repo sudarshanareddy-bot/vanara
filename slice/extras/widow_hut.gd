@@ -11,6 +11,7 @@ const WALL := 2.25
 const SILL := Vector3(-0.1, 1.02, -2.12)
 const EARTH := """
 shader_type spatial;
+#include "res://slice/veil_window.gdshaderinc"
 uniform sampler2D a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec3 tint = vec3(1.0);
@@ -32,6 +33,7 @@ void vertex() {
 	p = w; q = abs(mat3(MODEL_MATRIX) * NORMAL); up = w.y - ground;
 }
 void fragment() {
+	if (veil_open((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, FRAGCOORD.xy)) discard; // it opens before him (veil.gd)
 	vec2 u = q.y > 0.6 ? p.xz : q.x > 0.5 ? p.zy : p.xy;
 	vec3 c = texture(a, u * 0.55).rgb * tint;
 	float low = smoothstep(0.75, 0.1, up + n3(p * 4.0) * 0.4);
@@ -46,6 +48,7 @@ void fragment() {
 """
 const THATCH := """
 shader_type spatial;
+#include "res://slice/veil_window.gdshaderinc"
 render_mode cull_disabled;
 varying vec3 p;
 float h(vec2 v) { return fract(sin(dot(v, vec2(41.3, 289.1))) * 43758.5); }
@@ -53,6 +56,7 @@ float n2(vec2 v) { vec2 i = floor(v); vec2 f = fract(v); f = f * f * (3.0 - 2.0 
 	return mix(mix(h(i), h(i + vec2(1,0)), f.x), mix(h(i + vec2(0,1)), h(i + vec2(1,1)), f.x), f.y); }
 void vertex() { p = VERTEX; }
 void fragment() { // UV.x: metres along the eaves, UV.y: 0 at the ridge side of this layer, 1 at its ragged lower edge
+	if (veil_open((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, FRAGCOORD.xy)) discard; // it opens before him (veil.gd)
 	float straw = n2(vec2(UV.x * 62.0, UV.y * 3.0)) * 0.6 + n2(vec2(UV.x * 27.0 + 9.0, UV.y * 1.6)) * 0.4;
 	float rag = 0.86 + 0.14 * n2(vec2(UV.x * 24.0, 2.0)) - 0.10 * h(vec2(floor(UV.x * 90.0), 4.0));
 	if (UV.y > rag) discard;

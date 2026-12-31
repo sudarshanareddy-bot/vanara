@@ -86,7 +86,7 @@
 			"entry": [-4, 86],
 			"after": "s_gc",
 			"main": true,
-			"up": 4.0,
+			"high": 4.0,
 			"clear": [[-8, 90, 6]]
 		},
 		{
