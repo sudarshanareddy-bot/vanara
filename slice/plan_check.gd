@@ -23,8 +23,18 @@ func _on_land(p: Array) -> bool:
 	return lv.world.rim(p[0], p[1]) < -1.0
 
 
+## A cage or a pen is solid itself: only other stone counts for its mark.
+func _in_other_stone(at: Vector3, p: Array) -> bool:
+	for b in lv.world.near_boxes(at):
+		if at.y < b.y1 and at.y > b.y0 and b.c.distance_to(Vector2(p[0], p[1])) > 0.1:
+			var q: Vector2 = b.local(at).abs()
+			if q.x < b.h.x and q.y < b.h.y:
+				return true
+	return false
+
+
 ## Can somebody stand here, and walk here from the start?
-func _reach(what: String, p: Array, must := true) -> void:
+func _reach(what: String, p: Array, must := true, own := false) -> void:
 	if not _on_land(p):
 		_tell(true, "%s lies outside the land" % what, p)
 		return
@@ -32,7 +42,7 @@ func _reach(what: String, p: Array, must := true) -> void:
 	var shallow: bool = lv.plan.d.ponds.any(func(q): return q[3] <= 0.4 and Vector2(q[0] - p[0], q[1] - p[1]).length() < q[2] + 0.5) # a puddle
 	if lv.world.pond_at(p[0], p[1]) > 0.0 and not shallow:
 		_tell(must and not lv.plan.d.playground, "%s lies in the water" % what, p)
-	elif lv.world.in_stone(at + Vector3(0, 1, 0)) and lv.extras.all(func(x): return not x.has_method("aloft") or not x.aloft(p)):
+	elif (_in_other_stone(at + Vector3(0, 1, 0), p) if own else lv.world.in_stone(at + Vector3(0, 1, 0))) and lv.extras.all(func(x): return not x.has_method("aloft") or not x.aloft(p)):
 		_tell(must, "%s is inside a building or a rock" % what, p)
 	elif lv.world.way(lv.plan.start, at).is_empty() and Vector2(at.x - lv.plan.start.x, at.z - lv.plan.start.z).length() > 2.0:
 		_tell(false, "There is no way on foot to %s; he would have to climb, and others cannot follow" % what[0].to_lower() + what.substr(1), p)
@@ -235,7 +245,7 @@ func _task(m: SliceTask, seen: Dictionary) -> void:
 				_tell(true, "%s has nothing to touch" % what, d.entry)
 			for p in d.marks:
 				if p.size() < 3 or p[2] < 1.0:
-					_reach("A mark of " + what.to_lower(), p)
+					_reach("A mark of " + what.to_lower(), p, true, d.what in ["cage", "pen"])
 			if d.secs > 0.0:
 				var far := 0.0
 				var from: Array = d.entry

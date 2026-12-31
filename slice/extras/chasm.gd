@@ -73,8 +73,9 @@ func tick(dt: float) -> void:
 		_falls += dt
 		if _falls > 0.35:
 			_falls = -1.0
-			lv.stand_at(_safe)
-			h.mover.vel = Vector3.ZERO
+			if _within(h.position, 2.0): # somebody else may have set him down elsewhere meanwhile (a lamp, a scene, a test): then he stays there
+				lv.stand_at(_safe)
+				h.mover.vel = Vector3.ZERO
 			lv.hud.fade_to(0.0, 0.5)
 		return
 	if h.mover.grounded() and not _within(h.position, 1.0):

@@ -52,7 +52,7 @@ static func run(t, lv: SliceLevel) -> void:
 		await t._frames(1)
 		Input.action_release("s_interact")
 		var step := Vector2(h.position.x - was.x, h.position.z - was.z).length()
-		if h.mover.grounded() and step < FAR:
+		if h.mover.grounded() and step < FAR and lv.hud.fade.color.a < 0.05: # the floor of a cleft he fell into, under a closed picture, is no place where he stood
 			stood = h.position.y
 		if step > FAR and was.y > stood - 3.0 and not h.dead and not lv.in_scene() and lv.story.talk.is_empty():
 			thrown.append("%.0f s: %.1f m, from %s to %s" % [i / 60.0, step, was.round(), h.position.round()])

@@ -652,6 +652,49 @@
    "id": "wind"
   },
   {
+   "do": "overheard",
+   "id": "silent_words",
+   "says": [
+    {
+     "when": [
+      "done:t_silent"
+     ],
+     "lines": [
+      [
+       "chapala",
+       "No bears. We sent forty birds to the southern mountains, and not one has come back. Listen.",
+       6.478000000000001
+      ],
+      [
+       "laghu",
+       "I can't hear anything.",
+       2.6
+      ],
+      [
+       "chapala",
+       "That's what I mean. When did you ever stand in a forest and not hear a bird?",
+       5.6080000000000005
+      ],
+      [
+       "angada",
+       "I'll go.",
+       2.6
+      ],
+      [
+       "chapala",
+       "You've been up for two nights, Angada. There are other people who can go.",
+       5.434
+      ],
+      [
+       "angada",
+       "I'll go.",
+       2.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "do": "chasm",
    "id": "cuts",
    "cuts": [
@@ -719,14 +762,14 @@
    "trees": [
     [
      "k_mango",
-     13,
-     40,
+     33,
+     36,
      9
     ],
     [
      "k_peepal",
-     18,
-     51,
+     14,
+     53,
      10
     ],
     [
@@ -749,8 +792,8 @@
     ],
     [
      "k_peepal",
-     16,
-     32,
+     36,
+     49,
      9.5
     ]
    ],
@@ -2081,13 +2124,13 @@
     {
      "kind": "warrior",
      "at": [
-      15,
-      38
+      17,
+      40
      ],
      "beat": [
       [
-       15,
-       38
+       17,
+       40
       ],
       [
        28,

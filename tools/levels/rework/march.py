@@ -23,7 +23,8 @@ def edge(p, d, t):
 
 r = lambda v: round(v, 1)
 D0, D1, D2, D3 = (16, 23), (1, 26), (23, 9), (0, 26)
-snare = [["k_mango", 13, 40, 9], ["k_peepal", 18, 51, 10], ["k_mango", 28, 53, 9], ["k_banyan", 32, 43, 10], ["k_mango", 26, 34, 9], ["k_peepal", 16, 32, 9.5]]
+# The snare wood stands on the far side of its clearing: three trees stood between the camera and the hunters (check "sight").
+snare = [["k_mango", 33, 36, 9], ["k_peepal", 14, 53, 10], ["k_mango", 28, 53, 9], ["k_banyan", 32, 43, 10], ["k_mango", 26, 34, 9], ["k_peepal", 36, 49, 9.5]]
 trees = away(tree_road(LOW[1:3], out=0.9), [(22, 44)], 17) + ring("k_mango", 0, 0, 15, 5, 9, 2.2)
 
 folk = []
@@ -69,6 +70,9 @@ d = {
     "gift": "", "grown": {"vayu": 1},
     "extras": [
         {"do": "wind", "id": "wind"},
+        {"do": "overheard", "id": "silent_words", "says": [{"when": ["done:t_silent"], "lines":
+            S("chapala", "No bears. We sent forty birds to the southern mountains, and not one has come back. Listen.") + S("laghu", "I can't hear anything.") + S("chapala", "That's what I mean. When did you ever stand in a forest and not hear a bird?") + A("I'll go.")
+            + S("chapala", "You've been up for two nights, Angada. There are other people who can go.") + A("I'll go.")}]},
         {"do": "chasm", "id": "cuts", "cuts": [
             {**across(BRIDGE, D0, 34), "wide": 8.6, "floor": -8, "end": -9, "back": True}, {**across(TIP, D1, 34), "wide": 11, "floor": -3, "end": -4, "back": True},
             {**across(WHEEL, D2, 36), "wide": 11, "floor": 1, "end": 0, "back": True}, {**across(SLING, D3, 38), "wide": 11, "floor": 8, "end": 6, "back": True}]},
@@ -107,7 +111,7 @@ d = {
         staged("ch4_road_below_cave", "opening", "The Road below the Cave", "Go up to Rama", [2, -3, 14], [93, 251], 180),
         {"type": "talk", "id": "t_silent", "after": "opening", "title": "The Silent Hill", "goal": "Speak with Chapala", "area": [0, 2, 7], "main": True, "say": "silent", "clear": [[0, 2, 12]]},
         {"type": "fight", "id": "snarers", "title": "The Snare Wood", "goal": "Drive the hunters out of the silent wood", "area": [22, 44, 14], "main": True, "after": "t_silent", "guards": [
-            {"kind": "archer", "at": [30, 49]}, {"kind": "warrior", "at": [15, 38], "beat": [[15, 38], [28, 38], [30, 46]]}, {"kind": "brute", "at": [22, 46]}, {"kind": "shield", "at": [19, 48]}, {"kind": "scout", "at": [27, 41], "lookout": True},
+            {"kind": "archer", "at": [30, 49]}, {"kind": "warrior", "at": [17, 40], "beat": [[17, 40], [28, 38], [30, 46]]}, {"kind": "brute", "at": [22, 46]}, {"kind": "shield", "at": [19, 48]}, {"kind": "scout", "at": [27, 41], "lookout": True},
             {"kind": "warrior", "at": [24, 52]}]},
         {"type": "marks", "id": "cages", "title": "The Cages", "goal": "Open the cages", "area": [22, 44, 13], "main": True, "after": "snarers", "what": "cage", "inside": ["myna", 3], "by": "blow", "blows": 1,
          "marks": [[17, 44], [23, 49], [28, 45], [24, 38], [18, 39]]},
@@ -129,10 +133,7 @@ story = {
     "cast": {"chapala": [{"when": [], "at": [1.5, 3.5], "yaw": 200}], "laghu": [{"when": [], "at": [-1.6, 3.4], "yaw": 160}]},
     "talks": [
         {"id": "silent", "who": "chapala", "when": ["!said:silent"], "calls": "Angada! The count is wrong.", "lines": [
-            ["chapala", "The red ones from the snow mountains are here, and the black ones from the west. They've started an argument about who gets to camp by the river."], ["angada", "And the bears?"],
-            ["chapala", "No bears. We sent forty birds to the southern mountains, and not one has come back. Listen."], ["laghu", "I can't hear anything."],
-            ["chapala", "That's what I mean. When did you ever stand in a forest and not hear a bird?"], ["angada", "I'll go."],
-            ["chapala", "You've been up for two nights, Angada. There are other people who can go."], ["angada", "I'll go."]]},
+            ["chapala", "The red ones from the snow mountains are here, and the black ones from the west. They've started an argument about who gets to camp by the river."], ["angada", "And the bears?"]]},
     ],
 }
 if __name__ == "__main__":
