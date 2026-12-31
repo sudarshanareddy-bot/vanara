@@ -35,6 +35,9 @@ func run(tests: Node, level: SliceLevel) -> void:
 	for x in lv.extras:
 		if x.id == "road":
 			road = x
+	if road == null:
+		await _flight()
+		return
 	row = road.row
 	h.parry.met.connect(func(_f, _c): parried += 1)
 	await t._frames(90)
@@ -244,12 +247,13 @@ var _pics := 0
 
 ## "pics=4": a picture of the play every 4 seconds, in shots/road (needs a window: tools/road_pics.sh). Drawing is off in between.
 func _picture() -> void:
+	lv.get_viewport().disable_3d = false # "shots" loads without it
 	RenderingServer.render_loop_enabled = true
-	for i in 3:
-		await RenderingServer.frame_post_draw
+	await t._frames(4)
 	var im: Image = lv.get_viewport().get_texture().get_image()
 	RenderingServer.render_loop_enabled = false
 	_pics += 1
+	print("PIC %d at %.0f s, %s" % [_pics, lv.elapsed, road.where(h.position).snapped(Vector2(0.1, 0.1))])
 	im.save_jpg("res://shots/road/%s%04d.jpg" % [_pic_of, _pics], 0.85)
 
 
@@ -456,3 +460,53 @@ func _boss() -> void:
 			walls = b._shied
 			await _fight([b])
 	_steer(Vector3.ZERO)
+
+
+# ------------------------------------------------------------------ the first part: Hanuman's flight (level=rw_road_1)
+func _flight() -> void:
+	await t._frames(60)
+	var f: Variant = lv.extras.filter(func(x): return x.id == "flight")[0]
+	for w in OS.get_cmdline_user_args():
+		if w.begins_with("pics="):
+			_pic = float(w.substr(5))
+			_pic_of = "flight_"
+			_pics_run.call_deferred()
+	var seen := ""
+	var n := 0
+	while lv.stage != "won" and n < 60 * 330:
+		n += 2
+		if lv.in_scene():
+			_steer(Vector3.ZERO)
+			await _press("s_interact")
+			await t._frames(8)
+			n += 13
+			continue
+		if f.part() != seen:
+			seen = f.part()
+			print("    %.0f s: %s, he plays %s" % [lv.elapsed, seen, h.me.who])
+		var up := 0.0
+		match seen:
+			"wait":
+				var to: Vector3 = Vector3(f.d.at[0], 0, f.d.at[1]) - h.position
+				_steer(to if Vector2(to.x, to.z).length() > 1.0 else Vector3.ZERO)
+			"press":
+				_steer(Vector3.ZERO)
+				if f.charge < 1.0:
+					Input.action_press("s_jump")
+				else:
+					Input.action_release("s_jump")
+			"far", "hills", "snow": up = sin(lv.elapsed * 0.7)
+			"rounds": up = signf(f.sign_at().y - f.man.position.y) if f.found < 3 and absf(f.sign_at().y - f.man.position.y) > 2.0 else 0.0
+			"grip":
+				Input.action_press("s_interact")
+			"home":
+				Input.action_release("s_interact")
+		if not seen in ["wait", "press"]:
+			for q in [["s_jump", up > 0.5], ["s_crouch", up < -0.5]]:
+				if q[1]:
+					Input.action_press(q[0])
+				else:
+					Input.action_release(q[0])
+		await t._frames(2)
+	t._check(f.on, "the flight comes to its end; lights found %d, part %s" % [f.found, f.part()])
+	t._check(lv.stage == "won", "the first part is over: %s, %.0f s" % [lv.stage, lv.elapsed])
