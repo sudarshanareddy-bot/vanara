@@ -252,7 +252,7 @@
 							"steps": true,
 							"soft": [0.35, 0.45],
 							"clip": "Walk",
-							"then": "Knee_Down",
+							"then": "Kneel_Down",
 							"face": [-4.2, -2.0]
 						}
 					},
@@ -268,7 +268,7 @@
 					"to": [0.55, 0.82, -3.8],
 					"at": [1.75, 0.66, -2.1],
 					"fov": 36,
-					"do": {"sita": {"clip": "Sit_Hear", "eyes": "trijata"}, "trijata": {"clip": "Knee"}, "dish": {"from": [2.0, 0.0, -2.45]}},
+					"do": {"sita": {"clip": "Sit_Hear", "eyes": "trijata"}, "trijata": {"clip": "Kneel"}, "dish": {"from": [2.0, 0.0, -2.45]}},
 					"cues": [[2.2, "sita", {"clip": "Sit_Eat", "eyes": null}]]
 				}
 			],
@@ -1293,7 +1293,13 @@
 		}
 	],
 	"keeps": [{"id": "island1", "at": [80.4, 76.4]}, {"id": "island2", "at": [96, 92]}, {"id": "ridge", "at": [124, 120]}, {"id": "gift", "at": [150, 142]}],
-	"ending": {"title": "THE RAIN HILL", "text": "That night he sleeps in the cave of the man he came to kill.", "page": "The Rain Hill", "kicker": "Four Months of Rain", "says": "That night he sleeps in the cave of the man he came to kill."},
+	"ending": {
+		"title": "THE RAIN HILL",
+		"text": "That night he sleeps in the cave of the man he came to kill.",
+		"page": "The Rain Hill",
+		"kicker": "Four Months of Rain",
+		"says": "That night he sleeps in the cave of the man he came to kill."
+	},
 	"meadows": [[0, 0, 6], [40, 34, 10], [62, 58, 9], [124, 120, 11], [150, 142, 6]],
 	"story": "rw_four_months"
 }

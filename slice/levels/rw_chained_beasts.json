@@ -352,7 +352,7 @@
 					"to": [2.4, 1.7, 4.8],
 					"fov": 40,
 					"do": {
-						"nila": {"face": [-9, 0, 24], "clip": "Combat_Idle", "blend": 0.15, "eyes": [-9, 1, 24]},
+						"nila": {"face": [-9, 0, 24], "clip": "Lookout", "blend": 0.15, "eyes": [-9, 1, 24]},
 						"nala": {"face": [-9, 0, 24], "eyes": [-9, 1, 24]},
 						"angada": {"face": [-7, 0, 24], "eyes": [-9, 1, 24]}
 					}

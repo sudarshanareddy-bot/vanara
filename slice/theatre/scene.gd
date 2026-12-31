@@ -9,7 +9,7 @@ extends Node3D
 ##   at, turn     the middle [x, z] and which way its own +z points (degrees)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
 ##                 twin: true (Angada's double of gold), rides: id of a chariot, bow: true, size, who: whose body he has, if not that of his own id}
-##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "mountain" (a whole peak torn from the earth, 9 m at size 1); "angada" is he himself
+##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "mountain" (theatre/herb_mountain.gd: 9 m at size 1, its torn foot 2.3 m under it, that is where a hand holds it); "angada" is he himself
 ##   shots        one after another: {secs, from, to, at, till, fov, says [who, words], do {id: ...}, fx [...], sky, slow, dark, cut}
 ##                places: [x, up, z] from the middle, or [id, x, up, z] in somebody's own directions
 ##                from, to: where the camera stands and moves; at, till: what it looks at
@@ -28,7 +28,7 @@ extends Node3D
 ##                 blend: secs into the clip (a cut: 0)      gaze: how fast his look may wander to new "eyes", radians a second (1.5 calm; else at once)
 ##                 reach: secs his hands take to get to new "hands" places (else at once)      drops: secs, his bow slides out of his hand and falls ("drop": how far, 2 m)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
-##   set          a room of its own for the whole scene, not the land: "kings_hall" or "kings_hall:night" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd), or "cellar" (slice/theatre/cellar.gd), or "ravanas_hall:<hour>" (slice/theatre/ravanas_hall.gd)
+##   set          a room of its own for the whole scene, not the land: "kings_hall" or "kings_hall:night" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd), or "cellar" (slice/theatre/cellar.gd), or "ravanas_hall:<hour>" (slice/theatre/ravanas_hall.gd), or "open_shore" (slice/theatre/open_shore.gd)
 ##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
 ##                hands also by name: "bless:<id>" (his right hand on that one's head), "shoulder:<id>", "hug:<id>" (arms round the shoulders), "hug_low:<id>" (round the waist), "arm:<id>" (a hand on his arm), "shoulders:<id>" (both), "fasten:<id>" and "fasten_r:<id>" (an armlet, on his left or right arm), "neck:<id>" (both, a garland), "hand:<id>" (his right hand takes that one's left)
 ##                in_hands: [id, "both" | "L" | "R", x, up, z, turn, tip]   a prop is held in his hands and goes where they go; null: he lets go where it is
@@ -48,6 +48,7 @@ extends Node3D
 ##                a name that begins with "!" is offered only after at least one of the others
 ##   heads        [ids] whose heads must be whole in the picture, instead of the one who speaks and the one it looks at
 ##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and extra:<id>:<word> (an extra of the level does something, its cue()), shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps, splash, rings (on water)
+##   black        true: the whole picture is black, there are only the voices      set (in a shot): from here on it is played in that room; everybody in the picture needs a new "from"
 ##   ask, least   a picture that asks for one button ("s_attack"): only that one is on the screen, and only that one goes on, not before `least` seconds
 ##                hurt: true   Laghu limps from now on (SliceManners.hurt)
 
@@ -173,6 +174,11 @@ func _build_room(what: String) -> void:
 
 ## The room itself, under `on`; warm.gd builds each once while the level loads.
 static func make_room(on: Node, level: SliceLevel, what: String) -> Node3D:
+	if what == "open_shore":
+		var shore := SliceOpenShore.new()
+		on.add_child(shore)
+		shore.build_set(level, "")
+		return shore
 	var garden := what.begins_with("ashoka_grove")
 	var lanka := what.begins_with("ravanas_hall")
 	var r: Variant = SliceCellar.new() if what == "cellar" else SliceAshokaGrove.new() if garden else SliceRavanasHall.new() if lanka else SliceKingsHall.new()
@@ -213,10 +219,8 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig = _armlet()
 	elif look == "horse":
 		fig = SliceSceneHorse.new()
-	elif look == "peak":
-		fig = _peak()
 	elif look == "mountain":
-		fig = _mountain()
+		fig = SliceHerbMountain.new()
 		fig.scale = Vector3.ONE * float(c.get("size", 1.0))
 	else:
 		fig = SliceVanara.new()
@@ -358,133 +362,6 @@ func _lamp() -> Node3D:
 
 
 ## The top of a mountain, with its rock, its trees and a glow of healing herbs.
-func _peak() -> Node3D:
-	var n := Node3D.new()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	for q in [[0.0, 0.0, 0.0, 3.4], [2.2, -0.2, 0.6, 2.3], [-2.0, -0.3, 0.8, 2.5], [0.4, -0.2, -2.1, 2.4], [0.2, 2.2, 0.0, 2.2], [0.1, -1.9, 0.0, 2.2]]:
-		var m := SliceProps.make("stone")
-		n.add_child(m)
-		m.position = Vector3(q[0], q[1], q[2])
-		m.scale = Vector3.ONE * q[3] * 1.7
-		m.rotation = Vector3(rng.randf(), rng.randf() * TAU, rng.randf())
-	for i in 16:
-		var a := TAU * i / 16.0
-		var h := SliceProps.make("herb", i % 3 == 0)
-		n.add_child(h)
-		h.position = Vector3(cos(a) * rng.randf_range(0.6, 2.6), 0.0, sin(a) * rng.randf_range(0.6, 2.6))
-		h.position.y = 3.6 - h.position.length() * 0.75
-		h.scale = Vector3.ONE * rng.randf_range(2.2, 4.0)
-	for i in 14: # and all its trees
-		var a := TAU * i / 14.0 + rng.randf() * 0.3
-		var out := rng.randf_range(1.2, 3.6)
-		var t := _little_tree(rng.randf_range(1.3, 2.3))
-		n.add_child(t)
-		t.position = Vector3(cos(a) * out, 3.9 - out * out * 0.17, sin(a) * out)
-		t.rotation = Vector3(sin(a) * out * 0.09, a, -cos(a) * out * 0.09)
-	var l := OmniLight3D.new()
-	l.light_color = Color(1.0, 0.86, 0.5)
-	l.light_energy = 3.0
-	l.omni_range = 16.0
-	l.position.y = 4.5
-	n.add_child(l)
-	return n
-
-
-## A whole mountain, torn out of the earth: green slopes, a grey crown of rock, brown
-## earth below, its trees and the glow of the healing herbs. 9 m high at size 1.
-func _mountain() -> Node3D:
-	var n := Node3D.new()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	var rows := [[-1.5, 0.4], [-0.8, 3.4], [0.0, 5.6], [1.2, 5.1], [3.0, 4.0], [5.0, 2.7], [6.8, 1.6], [8.2, 0.8], [9.0, 0.05]] # how high, how wide
-	var seg := 11
-	var pts := []
-	for r_ in rows:
-		var ring := []
-		for i in seg:
-			var a := TAU * (i + rng.randf_range(-0.25, 0.25)) / seg
-			var w: float = r_[1] * rng.randf_range(0.82, 1.15)
-			ring.append(Vector3(cos(a) * w, r_[0] + rng.randf_range(-0.3, 0.3), sin(a) * w))
-		pts.append(ring)
-	var kinds := [Color(0.34, 0.23, 0.14), Color(0.13, 0.33, 0.12), Color(0.22, 0.42, 0.15), Color(0.44, 0.43, 0.38), Color(0.6, 0.6, 0.58)] # earth, two greens, stone, the bare top
-	var tools := []
-	for k in kinds: # one surface a colour: the game's looks keep a plain colour, not one painted on the corners
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		tools.append(st)
-	for j in rows.size() - 1:
-		for i in seg:
-			var a: Vector3 = pts[j][i]
-			var b: Vector3 = pts[j][(i + 1) % seg]
-			var c: Vector3 = pts[j + 1][i]
-			var e: Vector3 = pts[j + 1][(i + 1) % seg]
-			for tri in [[a, c, b], [b, c, e]]:
-				var h: float = (tri[0].y + tri[1].y + tri[2].y) / 3.0
-				var k := 0
-				if h > 6.9:
-					k = 4
-				elif h > 0.3:
-					k = 3 if rng.randf() < 0.12 else 1 + rng.randi() % 2
-				for v in tri:
-					tools[k].add_vertex(v)
-	var mesh := ArrayMesh.new()
-	for k in kinds.size():
-		tools[k].generate_normals()
-		tools[k].commit(mesh)
-		var mat: StandardMaterial3D = SliceArsenal._mat(kinds[k], 0.95, 0.0)
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
-	var body := MeshInstance3D.new()
-	body.mesh = mesh
-	n.add_child(body)
-	var wide := func(h: float) -> float:
-		for j in rows.size() - 1:
-			if h <= rows[j + 1][0]:
-				return lerpf(rows[j][1], rows[j + 1][1], inverse_lerp(rows[j][0], rows[j + 1][0], h))
-		return 0.0
-	for i in 30: # its forest
-		var h := rng.randf_range(0.5, 6.4)
-		var a := TAU * i / 30.0 + rng.randf() * 0.4
-		var t := _little_tree(rng.randf_range(0.8, 1.5))
-		n.add_child(t)
-		t.position = Vector3(cos(a), 0, sin(a)) * wide.call(h) * 0.9 + Vector3.UP * (h - 0.15)
-		t.rotation.y = a
-	for i in 9: # the herbs, near the top
-		var h := rng.randf_range(5.6, 8.0)
-		var a := TAU * i / 9.0
-		var herb := SliceProps.make("herb", true)
-		n.add_child(herb)
-		herb.position = Vector3(cos(a), 0, sin(a)) * wide.call(h) + Vector3.UP * h
-		herb.scale = Vector3.ONE * rng.randf_range(1.8, 2.8)
-	var l := OmniLight3D.new()
-	l.light_color = Color(0.8, 1.0, 0.6)
-	l.light_energy = 2.0
-	l.omni_range = 9.0
-	l.position.y = 8.6
-	n.add_child(l)
-	return n
-
-
-## A tree of the mountain, seen from far below.
-func _little_tree(tall: float) -> Node3D:
-	var n := Node3D.new()
-	var stem := CylinderMesh.new()
-	stem.top_radius = 0.04 * tall
-	stem.bottom_radius = 0.08 * tall
-	stem.height = tall
-	stem.radial_segments = 5
-	SliceChariot._put(n, stem, Vector3(0, tall * 0.4, 0), SliceArsenal._mat(Color(0.28, 0.18, 0.1), 0.95, 0.0))
-	for q in [[0.0, 1.0, 0.0, 0.42], [0.26, 0.78, 0.1, 0.3], [-0.24, 0.82, -0.12, 0.32]]:
-		var c := SphereMesh.new()
-		c.radius = q[3] * tall
-		c.height = c.radius * 1.6
-		c.radial_segments = 7
-		c.rings = 4
-		SliceChariot._put(n, c, Vector3(q[0], q[1], q[2]) * tall, SliceArsenal._mat(Color(0.16, 0.36, 0.12).lightened(absf(q[0]) * 0.4), 0.9, 0.0))
-	return n
-
-
 ## An armlet of the kings of Ayodhya: gold, cat's-eyes and moonstones.
 func _armlet() -> Node3D:
 	var n := Node3D.new()
@@ -734,6 +611,8 @@ func _next() -> void:
 	if _i >= d.shots.size():
 		return _close()
 	var s: Dictionary = d.shots[_i]
+	if s.has("set") and room == null: # they have come somewhere else
+		_build_room(s.set)
 	for id in _now: # what was begun in the last picture is finished in this one
 		var n: Dictionary = _now[id]
 		if n.has("go"):
@@ -1070,6 +949,8 @@ func _process(real: float) -> void:
 	var dark := 0.0
 	if _i == 0 or s.get("dark", false):
 		dark = 1.0 - clampf(_t / 0.9, 0, 1)
+	if s.get("black", false): # nothing to be seen, only heard and read
+		dark = 1.0
 	var white: float = maxf(0.0, _veil.get_meta("white", 0.0) - dt / maxf(Engine.time_scale, 0.1) * 0.55)
 	_veil.set_meta("white", white)
 	_veil.color = Color(1.0, 0.96, 0.88, white) if white > 0.0 else Color(0, 0, 0, dark)

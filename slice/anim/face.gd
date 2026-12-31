@@ -79,7 +79,7 @@ func _process(dt: float) -> void:
 	if speaking():
 		var k := _spoke / BEAT
 		var i := int(k)
-		wide = 0.6 * lerpf(_said[i], _said[i + 1] if i + 1 < _said.size() else 0.0, k - i)
+		wide = 0.6 * lerpf(_said[mini(i, _said.size() - 1)], _said[i + 1] if i + 1 < _said.size() else 0.0, k - i)
 		_lift = move_toward(_lift, 0.35 if wide > 0.38 else 0.0, dt * 1.5) # the brows go with the strong words
 		_spoke += dt
 	else:

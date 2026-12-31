@@ -3,6 +3,7 @@ extends RefCounted
 ## go under the robe; the free hand is never still, as if it felt for a thread in the air.
 
 const B := preload("res://slice/anim/brood.gd")
+const SHARES := ["Kneel", "Kneel_Down"] ## for "The false news" (tools/stage/ch8_shore.py)
 const LIFE := {"breath": 3.8, "deep": 0.9, "sway": 6.6, "wide": 0.018}
 
 

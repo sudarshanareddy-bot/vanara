@@ -83,14 +83,14 @@ s.save()
 # ---- A whole mountain. The top of the hill at sunrise; Lanka's plain lies towards +z.
 s = Stage("road_mountain", "The top of the hill, flat for 9 m.", {
     "angada": (None, -1.2, 0, (0, 20)), "laghu": (None, 0.0, 0.3, (0, 20), {"who": "laghu"}), "sushena": (None, 1.4, -0.2, (0, 20)), "chapala": (None, -2.4, -0.7, (0, 20)), "old_man": (R, 2.9, -1.0, (0, 20), {"who": "elder", "clip": "Wounded"}),
-    "w1": (R, -3.6, -1.9, (0, 20), {"who": "soldier", "clip": "Wounded"}), "w2": (R, 3.9, 0.6, (0, 20), {"who": "hillman1", "clip": "Wounded"}), "hanuman": (None, 0, 60, "laghu", {"hidden": True}), "peak": ("peak", 0, 60, {"hidden": True}),
+    "w1": (R, -3.6, -1.9, (0, 20), {"who": "soldier", "clip": "Wounded"}), "w2": (R, 3.9, 0.6, (0, 20), {"who": "hillman1", "clip": "Wounded"}), "hanuman": (None, 0, 60, "laghu", {"hidden": True}), "peak": ("mountain", 0, 60, {"hidden": True}),
     "rama": (None, 0.0, 16.0, "hanuman", {"hidden": True}), "lakshmana": (None, 1.2, 16.6, "rama", {"hidden": True})})
 SKY = ["sunrise", "clear"]
-UP = lambda a, b, secs, soft=None: {"hanuman": {"show": True, "from": a, "go": b, "over": secs, "clip": "Soar", "face": (0, 0), "eyes": [0, 0, 0]}, "peak": {"show": True, "from": [a[0], a[1] + 2.3, a[2]], "go": [b[0], b[1] + 2.3, b[2]], "over": secs}}
+UP = lambda a, b, secs: {"hanuman": {"show": True, "from": a, "go": b, "over": secs, "clip": "Mountain_Palm", "face": (0, 0), "eyes": [0, 0, 0]}, "peak": {"show": True, "in_hands": ["hanuman", "R", 0, 2.32, 0, 20], "within": 0.01}}
 s.shot(5.0, raw([-3.0, 1.0, -4.2], [0, 2.2, 6], to=[-2.7, 1.0, -3.8]), ("laghu", "What's that? Is that a cloud?"), {"laghu": {"clip": "Point_Up"}, **UP([10, 34, 90], [7, 28, 66], 5.0)}, fov=46, sky=SKY)
 s.shot(4.0, on("sushena", -28, 2.0), ("sushena", "Clouds don't have trees."), {"laghu": {"clip": "Idle"}, "sushena": {"clip": "Look_Up"}}, fov=36)
 s.shot(6.0, raw([-4.5, 0.9, -3.0], [1, 9, 24], till=[0.5, 2.5, 9]), None, UP([7, 24, 60], [0, 0, 9.0], 5.6), fov=54, fx=[[5.5, "dust", [0, 0.2, 9], 3.0], [5.5, "quake", [0, 0, 9], 0.5]])
-s.shot(5.0, raw([4.8, 1.3, 3.0], [0, 2.6, 9.0], to=[5.2, 1.5, 2.4]), None, {"hanuman": {"from": [0, 0, 7.2], "clip": "Idle", "face": (0, 0)}, "peak": {"from": [0, 2.3, 9.2], "go": [0, 0.0, 12.5], "over": 3.6}}, fov=50, fx=[[3.6, "dust", [0, 0.2, 11], 2.5], [3.7, "sound:wind", 0.0, 1.0], [3.8, "petals", [0, 3, 6], 1.0]])
+s.shot(5.0, raw([4.8, 1.3, 3.0], [0, 2.6, 9.0], to=[5.2, 1.5, 2.4]), None, {"hanuman": {"from": [0, 0, 7.2], "clip": "Idle", "face": (0, 0)}, "peak": {"in_hands": None, "from": [0, 4.6, 12.4], "go": [0, 0.0, 14.5], "over": 3.6}}, fov=50, fx=[[3.6, "dust", [0, 0.2, 11], 2.5], [3.7, "sound:wind", 0.0, 1.0], [3.8, "petals", [0, 3, 6], 1.0]])
 s.shot(5.4, raw([0.1, 1.35, 2.0], [2.9, 0.7, -1.0], to=[0.3, 1.5, 1.8], till=[2.9, 1.3, -1.0]), None, {"old_man": {"clip": "Wounded", "eyes": [2.9, 0.2, 0.4]}, "w2": {"clip": "Idle"}}, [(2.2, "old_man", {"clip": "Idle"})], fov=38, fx=[[0.2, "petals", [2, 2.5, 0], 1.0], [0.4, "sound:wind", -4.0, 1.1]])
 s.shot(3.4, over("hanuman", "sushena", 1), ("sushena", "I needed four leaves."), {"sushena": {"at": (0.7, 5.0), "face": "hanuman", "clip": "Talk_1"}, "hanuman": {"at": (0, 7.0), "face": "sushena", "clip": "Idle"}}, fov=36)
 s.shot(3.8, over("sushena", "hanuman", -1), ("hanuman", "I did not know which ones."), {"hanuman": {"clip": "Talk_1"}, "sushena": {"clip": "Idle"}}, fov=36)

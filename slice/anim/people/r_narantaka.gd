@@ -3,6 +3,7 @@ extends RefCounted
 ## lance goes first, and he goes where it goes.
 
 const B := preload("res://slice/anim/brood.gd")
+const SHARES := ["Bench"] ## in the saddle (tools/stage/ch10_road.py)
 const LIFE := {"breath": 3.2, "deep": 1.1, "sway": 6.4, "wide": 0.012}
 
 
