@@ -61,21 +61,24 @@ L.step("fight", "pickets", "The Pickets", 1, "Lanka's pickets hold the edge of t
 L.d["litter"] = [["standard", -5, -21, 20], ["arrows", 3, -17, 0], ["fire", 6, -24, 0], ["chariot", -17, 14, 70], ["arrows", 9, 22, 0], ["standard", 24, 16, -30], ["fire", -22, 20, 0], ["arrows", -6, 30, 0]]
 
 # ------------------------------------------------------------------ the three bastions
-FORTS = [("b_east", 43, "east", "The Eastern Bastion", "Sun and Cloud", "The sun is in their eyes until a cloud comes. Run when they are blind", "clouds", 205),
-         ("b_mid", 13, "middle", "The Middle Bastion", "The Glare of the Gate", "The golden gate throws the light down on the field. Turn it back at them", "gate", 180),
-         ("b_west", -38, "west", "The Western Bastion", "The Low Sun", "The sun stands low behind you. Hand its light on from shield to shield", "low", 165)]
+FORTS = [("b_east", 43, "east", "The Eastern Bastion", "Sun and Cloud", "Break the winch on the eastern tower", "clouds", 205),
+         ("b_mid", 13, "middle", "The Middle Bastion", "The Glare of the Gate", "Blind the archers with a bronze shield, then break the winch", "gate", 180),
+         ("b_west", -38, "west", "The Western Bastion", "The Low Sun", "Two shields this time: blind the archers and break the last winch", "low", 165)]
 forts = []
 before = "pickets"
 for id, x, step, title, done_, goal, light, sun in FORTS:
     flag(L, id, [step], at=(x, 28), up=10)
     L.step("solve", step, title, 0, goal, area=[x, 6, 24], entry=[x * 0.9, -5], clear=[], after=before, done=(done_, ""))
     forts.append({"id": id, "at": [x, 28], "after": ["done:" + before], "light": light, "sun": sun, "men": ["archer", "warrior", "captain"] if light != "clouds" else ["archer", "warrior", "scout"]})
+    forts[-1]["help"] = {"clouds": 3, "gate": 2, "low": 1}[light]
+    if light == "clouds":
+        forts[-1].update(light_secs=11.0, shade_secs=5.0)
     before = step
 forts[2]["from"] = "w1"
-shields = [{"id": "m1", "at": [-13, 0], "of": "b_mid", "aims": [[-22, 16], "b_mid", [4, -14]], "first": 0}, {"id": "m2", "at": [21, 3], "of": "b_mid", "aims": [[34, 14], [6, -10], "b_mid"], "first": 0},
-           {"id": "w1", "at": [-14, -8], "of": "b_west", "aims": [[-10, 14], "w2", [-30, -20]], "first": 0}, {"id": "w2", "at": [-45, 5], "of": "b_west", "aims": [[-60, 16], [-30, 14], "b_west"], "first": 0}]
+shields = [{"id": "m2", "at": [24, -2], "of": "b_mid", "aims": [[34, 14], [6, -10], "b_mid"], "first": 0},
+           {"id": "w1", "at": [-14, -8], "of": "b_west", "aims": [[-10, 14], "w2", [-30, -20]], "first": 0}, {"id": "w2", "at": [-47, -2], "of": "b_west", "aims": [[-60, 16], [-30, 14], "b_west"], "first": 0}]
 covers = [[40, 0, 8], [46, 9, -10], [40, 15, 6], [5, 5, -14], [13, 11, 10], [8, 17, -8], [-33, 2, 0], [-41, 6, 8], [-46, 9, 25], [-35, 14, -8]]
-extra(L, "sun_bastions", "light", at=[0, 0], bastions=forts, shields=shields, spots=["m1", "m2", [4, 2]], covers=covers, falls=["done:west"], laghu=LAGHU, moat=[40, 53], gate=55.0, bank=39.0)
+extra(L, "sun_bastions", "light", at=[0, 0], bastions=forts, shields=shields, spots=["m2", "m2", [12, 6]], each=5.0, covers=covers, falls=["done:west"], laghu=LAGHU, moat=[40, 53], gate=55.0, bank=39.0)
 L.d["keeps"] = [{"id": "gate", "at": [0, 60]}]
 L.lamp("field", "The Middle of the Field", 2, -9, 0)
 for x, z in ((40, -8), (-24, -2)):  # stragglers between the bastions
@@ -127,7 +130,7 @@ L.d["sky"]["changes"] += [{"after": "east", "time": "day"}, {"after": "middle", 
                           {"at": "flying", "time": "first_light"}, {"at": "watch3", "time": "night"}, {"after": "watch", "time": "sunrise"}]
 L.d["limits"] = [{"at": [0, 46.5], "half": [74, 6.5], "off": ["climb", "double"], "why": "The walls of the moat are polished smooth", "yaw": 0}]
 L.d["views"] = [{"look": "behind", "at": [0, -52], "half": [30, 19], "lies": 0, "yaw": YAW, "tilt": 12, "high": 2.6, "shows": 20, "line": False, "cut": False, "follow": True},  # the ridge: low, the horizon and all of Lanka
-                {"look": "behind", "at": [0, 12], "half": [74, 45], "lies": 0, "yaw": YAW, "tilt": 15, "high": 2.0, "shows": 19, "line": False, "cut": False, "follow": True}]  # the field and the night: higher, for the fights
+                {"look": "behind", "climb": True, "at": [0, 12], "half": [74, 45], "lies": 0, "yaw": YAW, "tilt": 15, "high": 2.0, "shows": 19, "line": False, "cut": False, "follow": True}]  # the field and the night: higher, for the fights
 L.card("fourgates", "The Serpent Arrows", "Valmiki's Ramayana", "Yuddha Kanda 44 to 49", "Angada destroys Indrajit's chariot, and Indrajit makes himself invisible and binds Rama and Lakshmana with arrows that are serpents. Sita is flown over the field in the chariot Pushpaka. Trijata sees that the brothers are alive: the chariot would not carry a widow, and she has never told a lie.\n\nLaghu's cloths, the healer in the cellar and Angada's watch are our own.", "angada", [0.5, 0.5, 0.6], when=["done:wakes"])
 L.ending("Nobody Goes Home", "The circle only moves closer together. And high above the clouds, something with great wings has turned towards Lanka.", quiet=True)
 book = os.path.join(kit.ROOT, "stories", "cards.json") if os.path.isdir(os.path.join(kit.ROOT, "stories")) else os.path.join(HERE, "../../../slice/stories/cards.json")

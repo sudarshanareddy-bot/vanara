@@ -35,10 +35,12 @@ func run(from: Node, level: SliceLevel) -> void:
 		elif a.begins_with("every="):
 			_every = int(a.substr(6))
 	if not _film.is_empty():
+		DirAccess.make_dir_recursive_absolute("res://shots/walk")
 		_reel()
 	for x in lv.extras: # what trees are for, tests/hill_tests.gd tries
 		if "asleep" in x:
 			x.asleep = true
+	_watch_curtain()
 	var turns := 0
 	while turns < 60 and lv.stage in ["roam", "boss"]:
 		turns += 1
@@ -83,7 +85,25 @@ func run(from: Node, level: SliceLevel) -> void:
 		t.main.menu.close()
 	await _shoot("end")
 	t._check(lv.stage == "won", "%s ends" % lv.plan.id)
+	t._check(_dark_most < 1.5, "the picture is never left black (longest %.1f s%s)" % [_dark_most, ", " + _dark_at if _dark_most > 0.5 else ""])
 	print("  %s: %.0f s of play for the robot, set down %d times where he could not walk" % [lv.plan.id, lv.elapsed, _carried])
+
+
+var _dark_most := 0.0
+var _dark_at := ""
+
+
+## A closed picture that nobody opens again: the longest while it was black, and during which step.
+func _watch_curtain() -> void:
+	var dark := 0.0
+	while is_instance_valid(lv) and lv.stage in ["roam", "boss"]:
+		await t.get_tree().process_frame
+		if not is_instance_valid(lv) or not lv.stage in ["roam", "boss"]:
+			return
+		dark = dark + lv.get_process_delta_time() / maxf(Engine.time_scale, 0.01) if lv.hud.fade.color.a > 0.95 else 0.0
+		if dark > _dark_most:
+			_dark_most = dark
+			_dark_at = "step %s, scene %s" % [_next().id if _next() else "-", lv.in_scene()]
 
 
 func _next() -> SliceTask:
@@ -165,10 +185,12 @@ func _shoot(what: String) -> void:
 
 func _reel() -> void:
 	while is_instance_valid(lv):
+		RenderingServer.render_loop_enabled = false # nothing is drawn between two pictures (needs --fixed-fps)
 		await t._frames(_every)
 		if _rolling:
 			_small(false)
-			for i in 2:
+			RenderingServer.render_loop_enabled = true
+			for i in 3:
 				await RenderingServer.frame_post_draw
 			t.get_viewport().get_texture().get_image().save_jpg("res://shots/walk/%s_%s_%03d.jpg" % [lv.plan.id, _film[0], _shot_n], 0.85)
 			_shot_n += 1
@@ -299,6 +321,11 @@ func _do(m: SliceTask) -> void:
 		m.entered = true
 		if m.d.type == "talk" and m.d.say != "":
 			lv.story.said.append(m.d.say)
+		if m is SliceSceneStep:
+			m.reset()
+		for x in lv.extras:
+			if m.id in x.d.get("opens", []):
+				x.on = true
 		m.done = true
 		for x in lv.extras:
 			if m.id in x.d.opens and not x.on:
@@ -307,6 +334,9 @@ func _do(m: SliceTask) -> void:
 		return
 	if _rolling:
 		await _put(m._at(m.d.entry))
+		for x in lv.extras:
+			x.again()
+		await t._frames(40)
 		lv.snap_camera()
 	elif _shots:
 		if "skip" in OS.get_cmdline_user_args():
@@ -506,7 +536,7 @@ func _do(m: SliceTask) -> void:
 			while not m.done and lv.elapsed < limit:
 				if not m._on:
 					await _press("s_interact")
-				_key("s_interact", m.heaving)
+				_key("s_interact", m.heaving or m.d.still)
 				await t._frames(2)
 			Input.action_release("s_interact")
 		"scene":
@@ -1055,6 +1085,23 @@ func talks(from: Node, level: SliceLevel) -> void:
 # -------------------------------------------------------------- the newcomer
 ## He goes where the sign points, listens, and strikes who stands before him: no
 ## god's hand helps him. A picture every few seconds, with every word on it.
+## A picture every few seconds of play, whatever he is doing. Between two of them nothing is drawn (needs --fixed-fps 30).
+func _first_reel(into: String, every: float, skip: float) -> void:
+	t.main.change("quality", 0) # for whoever only checks: a third of the time
+	await t._frames(int(skip * 30.0))
+	var n := skip
+	while is_instance_valid(lv):
+		_small(false)
+		RenderingServer.render_loop_enabled = true
+		for i in 2:
+			await RenderingServer.frame_post_draw
+		t.get_viewport().get_texture().get_image().save_jpg("%s/%s_%04d.jpg" % [into, lv.plan.id, roundi(n * 10.0)], 0.88)
+		_small(true)
+		RenderingServer.render_loop_enabled = false
+		await t._frames(int(every * 30.0))
+		n += every
+
+
 func newcomer(from: Node, level: SliceLevel) -> void:
 	t = from
 	lv = level
@@ -1063,22 +1110,51 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 	var secs := 90.0
 	var every := 2.5
 	var skip := 0.0
+	var patience := 60.0 # patience=<seconds>: how long he tries before he is helped
 	var into := "res://shots/first" # its own folder, so that two may film at once
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("secs="):
 			secs = float(a.substr(5))
 		elif a.begins_with("every="):
 			every = float(a.substr(6))
+		elif a.begins_with("patience="):
+			patience = float(a.substr(9))
 		elif a.begins_with("to="):
 			into = a.substr(3)
 		elif a.begins_with("skip="):
 			skip = float(a.substr(5))
+	for a in OS.get_cmdline_user_args(): # from=<step>: the steps before it are over
+		if a.begins_with("from="):
+			for m in lv.missions:
+				if m.id == a.substr(5):
+					for i in 900: # not while the level opens and leads him in
+						await t._frames(1)
+						if i > 90 and h.input_enabled and h.led == Vector3.ZERO and lv.hud.fade.color.a < 0.05:
+							break
+					for i in 5:
+						await t._frames(10)
+						if _flat(h.position, m._at(m.d.entry)) > 4.0:
+							await _put(m._at(m.d.entry))
+							lv.snap_camera()
+					for x in lv.extras: # up on a roof, where one wakes after a fall
+						x.again()
+					break
+				if m is SliceSceneStep:
+					m.reset()
+				if m.d.type == "talk" and m.d.say != "":
+					lv.story.said.append(m.d.say)
+				m.entered = true
+				m.done = true
+				for x in lv.extras: # and what opened them is open
+					if m.id in x.d.get("opens", []):
+						x.on = true
 	var draw := DisplayServer.get_name() != "headless"
 	DirAccess.make_dir_recursive_absolute(into)
 	_small(true)
 	RenderingServer.render_loop_enabled = not draw
+	if draw:
+		_first_reel(into, every, skip)
 	var past := 0.0
-	var due := skip
 	var step := 3
 	var talked := 0.0
 	var stood := 0.0
@@ -1092,15 +1168,6 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 		await t._frames(step)
 		var top: String = lv.objectives.list[0].goal if not lv.objectives.list.is_empty() else lv.hud._task
 		past += step / 30.0 # run it with --fixed-fps 30
-		if past >= due and draw:
-			due += every
-			_small(false)
-			RenderingServer.render_loop_enabled = true # between two pictures nothing is drawn: that is most of the time
-			for i in 3:
-				await RenderingServer.frame_post_draw
-			t.get_viewport().get_texture().get_image().save_jpg("%s/%s_%04d.jpg" % [into, lv.plan.id, roundi(past * 10.0)], 0.88)
-			_small(true)
-			RenderingServer.render_loop_enabled = false
 		var now_ := "%s | %s | %s | %s" % [top, lv.tip, lv.mode, lv.story.talk.size()]
 		if now_ != told:
 			told = now_
@@ -1112,7 +1179,7 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 			since = past
 		elif top == "":
 			since = past
-		elif past - since > (90.0 if lv.stage == "boss" else 60.0) or lv.stage == "boss" and h.deaths > 0 and past - since > 3.0:
+		elif past - since > (90.0 if lv.stage == "boss" else patience) or lv.stage == "boss" and h.deaths > 0 and past - since > 3.0:
 			print("    things: ", lv.loose.all.filter(func(o): return o.kind == "cargo").map(func(o): return [o.state, o.t, lv.loose.place_of(o)]), " held ", lv.loose.held != null, lv.busy_hands(h.position), lv.grove._other_use(h.position))
 			print("    near him: ", lv.demons.filter(func(f): return is_instance_valid(f) and not f.dead and f.position.distance_to(h.position) < 14.0).map(func(f): return [f.kind, f.state, f.group, Vector2i(f.position.x, f.position.z)]), h.weapon, h.position, h.mover.floor_kind, "  sign ", lv.objectives.list.filter(func(o): return o.on).map(func(o): return o.at))
 			print("%6.1f  " % past, "HELP: he does not get on alone | %s | play | 0  " % asked, Vector2i(roundi(h.position.x), roundi(h.position.z)))
@@ -1156,6 +1223,21 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 			continue
 		if lv.tip != pressed:
 			again = 0
+		if lv.guide.asks(): # the large button (guide.gd): he does what it says, and goes on holding as long as it asks
+			_stop()
+			var b: String = lv.guide.ask.button
+			if lv.guide.ask.hold:
+				_key(b, true)
+				await t._frames(3)
+				while lv.guide.asks() and lv.guide.ask.hold and lv.guide.ask.button == b and past < skip + secs:
+					await t._frames(3)
+					past += 0.1
+				_key(b, false)
+			else:
+				await _press(b)
+				await t._frames(8)
+				past += 0.4
+			continue
 		if "s_interact" in lv.tip and again < 6 and (meant or not ["Read the", "Lift", "Set down", "Set it down", "Shake", "Untie the snare", "Untie the trip", "Pick up"].any(func(w): return w in lv.tip)):
 			_stop()
 			pressed = lv.tip
