@@ -32,7 +32,26 @@ STAIR2 = [[25.5, 26, B, 1.6], [25.5, 38, C, 1.6]]
 LANE_A = [[2, 56], [1, 100], [8, 128], [18, 134]]
 LANE_B = [[14, 54], [14, 120]]
 LANE_C = [[30, 54], [30, 122]]
-HILL = [[18, 134, 0, 5], [12, 150, 3, 3.4], [26, 161, 7, 5.5], [13, 174, 11.5, 3.4], [23, 185, 16, 4], [30, 196, 16, 13]]
+HILL_TURNS = [[18, 134, 0, 5], [12, 150, 3, 3.6], [26, 161, 7, 5.5], [13, 174, 11.5, 3.6], [25, 187, 16, 4]]
+REST = 1.8  # level ground on each side of a turn, for the stair's landing
+
+
+def with_rests(way, rest):
+    """The same way with a level stretch before and after every turn, so that a landing can lie there."""
+    out = [way[0]]
+    for i in range(1, len(way) - 1):
+        (x, z, h, w), a, b = way[i], way[i - 1], way[i + 1]
+        for o in (a, None, b):
+            if o is None:
+                out.append(way[i])
+                continue
+            dx, dz = o[0] - x, o[1] - z
+            n = (dx * dx + dz * dz) ** 0.5
+            out.append([round(x + dx / n * rest, 2), round(z + dz / n * rest, 2), h, w])
+    return out + [way[-1]]
+
+
+HILL = with_rests(HILL_TURNS, REST) + [[30, 196, 16, 13]]
 LAMP = [30, 196]
 
 
@@ -63,7 +82,8 @@ d = {
     "source": "Dadhimukha is in Valmiki's Ramayana (Sundara Kanda 62); this evening is a side story", "goal": "Light the harvest lamp",
     "seed": 105, "mix": False, "realm": "jungle", "start": [0, -4],
     "land": {"middle": [8, 102], "half": [62, 124]},
-    "sky": {"time": "evening", "weather": "clear", "changes": [{"after": "baskets", "time": "dusk"}, {"after": "keeper", "time": "night"}]},
+    "sky": {"time": "evening", "weather": "clear", "own": {"shade": 1.7, "warm": -0.3, "dread": 0.25},  # a golden evening, but the orchard stays green and its shade light; thieves, no camp: their shadow lies close round them
+        "changes": [{"after": "baskets", "time": "dusk"}, {"after": "keeper", "time": "night"}]},
     "country": {"hills": 1.0, "places": [{"name": "Rishyamukha", "kind": "hill", "at": [70, 430], "r": 125, "h": 92, "note": "Sugriva hides here with Hanuman and three friends", "map": [0.62, -0.56]}]},
     "trail": trail(ROAD, LANE_A, LANE_B, LANE_C, [p[:2] for p in RAMP1], [p[:2] for p in RAMP2], [p[:2] for p in STAIR1], [p[:2] for p in STAIR2], [[9.5, 57], [25.5, 54]], [p[:2] for p in HILL], half=2.4) + [[14, 4, 14, 46, 3.0], [30, 4, 30, 46, 3.0], [-22, 4, -22, 46, 3.0]]
         + trail([[9.5, 57], [13.5, 62], [14, 75], [14.6, 88]], [[9.5, 57], [16, 56], [25.5, 54.5]], [[25.5, 65], [30, 66.5], [33.6, 68.6]], [[3, 42], [5, 48], [3, 56], [2.5, 70], [2.6, 92]], half=1.6),
@@ -87,7 +107,7 @@ d = {
         {"do": "pilgrim_steps", "id": "ramp_2", "way": [p[:2] for p in RAMP2], "wide": 3.2},
         {"do": "pilgrim_steps", "id": "steps_1", "way": [p[:2] for p in STAIR1], "wide": 2.8},
         {"do": "pilgrim_steps", "id": "steps_2", "way": [p[:2] for p in STAIR2], "wide": 2.8},
-        {"do": "pilgrim_steps", "id": "hill_steps", "way": [p[:2] for p in HILL[:5]], "wide": 3.0},
+        {"do": "pilgrim_steps", "id": "hill_steps", "way": [p[:2] for p in HILL_TURNS], "wide": 3.0, "every": 0.85, "landing": REST},
         {"do": "oil_trail", "id": "oil", "at": [9.5, 52], "opens": ["trail"], "when": ["done:baskets"],
             "hint": "Fresh oil shines. Old oil is dull with dust.",
             "ways": [

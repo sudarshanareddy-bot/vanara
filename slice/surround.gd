@@ -42,7 +42,7 @@ static func change(s: Dictionary, own: Dictionary) -> Dictionary:
 	s.wind *= float(own.get("wind", 1.0))
 	var light: float = own.get("light", 1.0)
 	s.power *= light
-	s.sky *= lerpf(1.0, light, 0.6)
+	s.sky *= lerpf(1.0, light, 0.6) * float(own.get("shade", 1.0)) # "shade": how bright it is where the sun does not reach
 	var warm: float = own.get("warm", 0.0)
 	var to := Color(1.0, 0.66, 0.36) if warm > 0.0 else Color(0.62, 0.80, 1.0)
 	for k in ["sun", "fog", "mist_col", "shade"]:

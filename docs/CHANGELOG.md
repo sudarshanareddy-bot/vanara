@@ -68,6 +68,11 @@ Reddy on First Feel 4: "the level exit and entries are rough and poorly managed"
 - Playing time is written to `playing_time.csv` beside the folder "feedback" (Reddy, 30 Dec: track the whole playthrough; at 25 hours stop adding).
 - Checks: `tools/check.sh passage:<level id>`; film: `tools/passage_film.sh`.
 
+## The First Lamp of Harvest, 31 December: the hill stair and a green orchard
+- `pilgrim_steps` with `"landing": 1.8` is a built stair: even treads set into the slope, an unbroken kerb, a round landing with a lotus at every turn. The climb must be level that far on both sides of a turn (`with_rests` in `tools/levels/rework/harvest_lamp.py`). Without "landing" it is the old loose stair.
+- A level's own sky (`"sky": {"own": {...}}`) knows two more words: `shade` (brightness where the sun does not reach, 1 = as everywhere) and `dread` (how far the grey shadow of rakshasas lies round camps, tasks with guards and hunters). My choice for this level: shade 1.7, warm -0.3, dread 0.25, because thieves in an orchard have no camp and a guarded task of 26 m turned the whole orchard grey.
+- Checked: walk, plan, floating of rw_harvest_lamp; mood; sky.
+
 ## 0.55.0 "First Feel 4", 30 December: the joined build after Reddy's third play
 Joined on `claude/project-thread-olkydo` from First Feel 3 (957788ab), each with its own entry below or in its branch's notes:
 - the remade bodies, 69 people and both bows (`mrpd9g` a241c90); Rama, Lakshmana and Rama as king keep First Feel 3's bodies.
