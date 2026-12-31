@@ -166,7 +166,6 @@ func _build_room(what: String) -> void:
 	lv.weather._air.show_rain(lv.weather.now)
 	room = make_room(self, lv, what)
 	_made.append(room)
-	_far = lv.cam.far # before the cellar's way out below: without it the camera saw 0 m far after the healer's cellar, and all that came later was only sky
 	if what == "cellar":
 		room.global_transform = Transform3D(_turn, _mid)
 		lv.cam.environment = room.env
