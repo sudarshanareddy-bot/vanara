@@ -49,4 +49,4 @@ The window in walls now grows when he is hidden (`slice/veil.gd`), so a wall on 
 - Nothing hidden: Fire in the Sacred Grove, Farewell to Vali, Four Months of Rain (only inside the cave's rock, off the way), The March of the Bears, The Palace of Maya, The Waking Giant 1, The Gates of Lanka.
 - Still stand on the wrong side by the rule (they open, they were not turned): The Drowned Fort's cross walls, A Stranger in the Palace, Ravana's Court roofs, the streets of Farewell to Vali and Brother Against Brother.
 - Also looked at, nothing hidden: Brother Against Brother, The Waiting Fires 2, The Honey Grove (old).
-- Unproven: The Waiting Fires 3 (one good picture, two came out black). Not touched: The Lamps of Ayodhya.
+- The Waiting Fires 3: he is seen, the houses open (the black pictures were the tool's: it cut a scene in its fade; `MORE=done=cool tools/look_quick.sh ...`). Not touched: The Lamps of Ayodhya.

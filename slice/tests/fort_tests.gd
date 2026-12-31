@@ -54,6 +54,9 @@ func run(from: Node, level: SliceLevel) -> void:
 	strike(-6.5, 83.6)
 	await _secs(3.4)
 	t._check(await go(8, 86), "up with it, height %.1f" % h.position.y)
+	for m in lv.missions: # the watch on the tower and its key are real_tests.gd's business
+		if m.id == "tower_key":
+			m.done = true
 	lv.gifts.grow("indra", 3)
 	await _secs(0.3)
 	g.wait.clear()

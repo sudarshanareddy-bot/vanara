@@ -7,7 +7,7 @@ func _parts() -> Array:
 	h.max_hp = 9999.0
 	h.hp = 9999.0
 	lv.using_pad = true # he strikes where he looks
-	return {"rw_smoke_captain": ["smoke"], "rw_harvest_lamp": ["oil"], "rw_sages_curse": ["well"], "rw_drowned_fort": ["lift", "rest"]}.get(lv.plan.id, [])
+	return {"rw_smoke_captain": ["smoke"], "rw_harvest_lamp": ["oil"], "rw_sages_curse": ["well"], "rw_drowned_fort": ["lift", "rest"], "rw_stolen_shadows": ["lookout"], "rw_four_months": ["old_gate"], "rw_waiting_fires_3": ["light"]}.get(lv.plan.id, [])
 
 
 ## Everything before this step is over.
@@ -225,3 +225,53 @@ func _rest() -> void:
 	t._check(await until(func(): return fe.on, 4.0), "all three locks glow")
 	await ends("s_lock")
 	t._check(await through(func(): return done("gate_falls") and done("the_dam"), 200.0), "the gate falls, the dam, the level is over (gate_falls %s, the_dam %s, he %s)" % [done("gate_falls"), done("the_dam"), h.position.snappedf(0.1)])
+
+
+func _lookout() -> void:
+	await to_step("lookout")
+	lv.stand_at(lv.ground([2, 50]))
+	await wait(1.0)
+	t._check(await way([[-8, 50], [-15, 47], [-22, 52], [-24, 60], [-21, 65]]), "up the path to the lookout rock (%s)" % h.position.snappedf(0.1))
+	await ends("lookout")
+
+
+## Onto the old gate: against its foot, up its stone with the jump button, onto its top.
+func _old_gate() -> void:
+	await to_step("roof")
+	await through(func(): return not lv.in_scene() and lv.story.talk.is_empty() and h.input_enabled, 60.0)
+	for from in [[56, 54], [58, 60]]:
+		lv.stand_at(lv.ground(from))
+		await wait(1.0)
+		var top := 0.0
+		for i in 900:
+			if done("roof"):
+				break
+			var to := (lv.ground([62, 58]) - h.position) * Vector3(1, 0, 1)
+			for q in [["s_right", to.normalized().dot(lv.views.right())], ["s_left", -to.normalized().dot(lv.views.right())], ["s_up", to.normalized().dot(lv.views.ahead())], ["s_down", -to.normalized().dot(lv.views.ahead())]]:
+				if q[1] > 0.38 and to.length() > 0.5:
+					Input.action_press(q[0])
+				else:
+					Input.action_release(q[0])
+			press("s_jump", i % 60 < 20)
+			top = maxf(top, h.position.y - lv.height_at(62, 58))
+			await wait(1.0 / 60.0)
+		press("s_jump", false)
+		for a in ["s_right", "s_left", "s_up", "s_down"]:
+			Input.action_release(a)
+		print("    from %s: highest %.1f m, %s at %s, scene %s talk %s input %s, %s" % [from, top, h.mover.state, h.position.snappedf(0.1), lv.in_scene(), lv.story.talk, h.input_enabled, lv.tip])
+		if done("roof"):
+			break
+	await ends("roof")
+
+
+## After the scenes at the beginning the picture is there and he can walk.
+func _light() -> void:
+	t._check(await through(func(): return done("cool") and not lv.in_scene(), 240.0), "the scenes at the beginning are over (before %s, prayer %s, cool %s)" % [done("before"), done("prayer"), done("cool")])
+	await wait(4.0)
+	t._check(t.main.hud.fade.color.a < 0.02 or not t.main.hud.fade.visible, "no black over the picture (%.2f)" % t.main.hud.fade.color.a)
+	var was := h.position
+	press("s_up")
+	await wait(2.0)
+	press("s_up", false)
+	t._check(h.position.distance_to(was) > 3.0, "he runs (%.1f m)" % h.position.distance_to(was))
+	print("    camera %s of the level %s, he %s, visible %s" % [t.get_viewport().get_camera_3d() == lv.cam, lv.cam.global_position.snappedf(0.1), h.position.snappedf(0.1), h.visible])

@@ -2,6 +2,7 @@ extends Node
 ## Pictures of any level from the play camera, from low behind him, or from far above.
 ## at=x,z,y: y metres above the ground (a gallery, a roof). cam=x:y:z:tx:ty:tz : from a place of your own, seen from him.
 ## to=<name>: into a folder of its own. Scenes that begin by themselves are cut short; scenes=1 lets them play.
+## done=<step id>: all steps up to this one are over. Needed where a level begins with scenes that fade to black, or the picture stays black.
 ##   godot --rendering-driver vulkan -- --slice-look level=<id> at=x,z;x,z [cam=usual,low,far] [size=960x540] [turn=45] [back=90]
 ## Saved as shots/look/<n>_<cam>.jpg
 
@@ -25,6 +26,11 @@ func _ready() -> void:
 			print("z %4d " % z, " ".join(PackedStringArray(range(q[0], q[2] + 1, q[4]).map(func(x): return "%5.1f" % lv.height_at(x, z)))))
 		get_tree().quit()
 		return
+	for m in lv.missions if o.has("done") else []:
+		m.entered = true
+		m.done = true
+		if m.id == o.done:
+			break
 	var own := Camera3D.new()
 	own.fov = 45.0
 	own.far = 1300.0
