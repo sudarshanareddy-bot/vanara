@@ -4,13 +4,15 @@ extends SliceExtra
 ## gets close while they do. But whoever has the sun in his eyes shoots wide: that is the weak moment, and Laghu on
 ## his hill lifts the white cloth for it. The light is used in three steps: the sun itself between two clouds; the
 ## glare of the golden gate, caught by shields; the low sun, handed on from shield to shield.
-##   "bastions": [{"id": of an extra "flag" that ends its step, "at": [x, z], "after": facts, "light": "clouds" | "gate" | "low", "sun": degrees it shines from}]
+##   "bastions": [{"id": of an extra "flag" that ends its step, "at": [x, z], "after": facts, "light": "clouds" | "gate" | "low", "sun": degrees it shines from,
+##               "help": 3 leads him step by step with marked places, 2 names the new thing, 1 only its first line; "light_secs", "shade_secs"}]
 ##   "shields":  [{"id", "at": [x, z], "of": bastion, "aims": [bastion or shield id or [x, z], ...], "first": index}]: a blow turns one to its next aim
 ##   "spots":    [shield ids or [x, z]]: the glare of the gate rests on each in turn, "each": seconds
 ##   "covers":   [[x, z, degrees], ...]: fallen pieces of wall, whoever stands behind one is not seen
 ##   "gate": z of the hinge of the great bridge, "bank": z where it comes to lie, "moat": [z0, z1], "falls": facts that let it down
 ##   "laghu": [x, up, z] his cloths
 
+const UP_AT := 3 ## the side of the bastion (of eight, 0 is north, 4 south) that faces the camera: vines hang there, and no merlon stands over them
 const APO := 5.2 ## from the middle of a bastion to its flat sides
 const TOP := 7.0
 const SEES := 27.0
@@ -102,6 +104,9 @@ func _fort(b: Dictionary) -> void:
 			SliceOrnate.pillar(pn, Vector3(q, 0.6, 0.02), 5.1, 0.16, 1.0)
 		var pm := _made(pn, _stone, at + Vector3(sin(a) * (APO + 0.04), 0, cos(a) * (APO + 0.04)))
 		pm.rotation.y = a
+		if i == UP_AT: # the way up
+			_vines(at + Vector3(sin(a), 0, cos(a)) * (APO + 0.5), a) # in front of the mouldings
+			continue
 		var m := _made(g, _stone, at + Vector3(sin(a) * (APO - 0.3), TOP - 0.05, cos(a) * (APO - 0.3)))
 		m.rotation.y = a
 		lv.world.add_box(Vector2(m.position.x, m.position.z), Vector2(1.0, 0.22), a, at.y + TOP - 0.1, at.y + TOP + 0.8)
@@ -128,6 +133,51 @@ func _fort(b: Dictionary) -> void:
 	var f := {"d": b, "id": b.id, "at": at, "men": [], "blind": 0.0, "shot": 2.0, "drum": drum, "chain": chain, "hits": 0, "seen": 0.0, "fight": [], "manned": false}
 	forts[b.id] = f
 	_man(f)
+
+
+## Broad vines from the ground to the top: here one climbs. They catch no light and stand out dark green on the marble.
+func _vines(at: Vector3, yaw: float) -> void:
+	var n := Node3D.new()
+	add_child(n)
+	n.position = at
+	n.rotation.y = yaw
+	n.set_meta("hangs", true)
+	var bark := SliceArsenal._mat(Color(0.20, 0.13, 0.06), 0.9)
+	var leaf_ := SliceArsenal._mat(Color(0.13, 0.36, 0.08), 0.8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for k in 5: # stems
+		var x := -1.2 + 0.6 * k
+		var was := Vector3(x, -0.1, 0.12)
+		for i in 8:
+			var next := Vector3(x + rng.randf_range(-0.16, 0.16), (i + 1) * (TOP + 0.3) / 8.0, rng.randf_range(0.10, 0.17))
+			SliceTask._rod(was, next, 0.075, bark, n)
+			was = next
+	for i in 9: # and rungs of stem from one to the next
+		var y := 0.6 + i * 0.76
+		SliceTask._rod(Vector3(-1.25, y + rng.randf_range(-0.12, 0.12), 0.16), Vector3(1.25, y + rng.randf_range(-0.12, 0.12), 0.16), 0.045, bark, n)
+	var m := MultiMesh.new()
+	m.transform_format = MultiMesh.TRANSFORM_3D
+	var s := SphereMesh.new()
+	s.radius = 0.24
+	s.height = 0.09
+	s.radial_segments = 6
+	s.rings = 3
+	m.mesh = s
+	m.instance_count = 170
+	for i in 170:
+		var b := Basis(Vector3.RIGHT, rng.randf_range(0.7, 1.4)) * Basis(Vector3.UP, rng.randf_range(0, TAU))
+		m.set_instance_transform(i, Transform3D(b.scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), Vector3(rng.randf_range(-1.45, 1.45), rng.randf_range(0.2, TOP + 0.2), rng.randf_range(0.14, 0.24))))
+	var mm := MultiMeshInstance3D.new()
+	mm.multimesh = m
+	mm.material_override = leaf_
+	n.add_child(mm)
+
+
+## The foot of the vines, where he takes hold.
+func climb_at(f: Dictionary) -> Vector3:
+	var a := TAU * UP_AT / 8.0
+	return lv.ground([f.at.x + sin(a) * (APO + 1.3), f.at.z + cos(a) * (APO + 1.3)])
 
 
 ## The archers stand on the wall as long as he is below; when he is up there they fight.
@@ -276,7 +326,7 @@ func _beam(from: Vector3, to: Vector3, wide: float, strong := 0.30) -> void:
 	var b := _beams[_used]
 	_used += 1
 	b.visible = true
-	(b.material_override as StandardMaterial3D).albedo_color = Color(1.0, 0.82, 0.45, strong * 0.5)
+	(b.material_override as StandardMaterial3D).albedo_color = Color(1.0, 0.82, 0.45, strong * 0.5 * _dim)
 	var way := to - from
 	var y := way.normalized()
 	var x := y.cross(Vector3.UP if absf(y.y) < 0.95 else Vector3.RIGHT).normalized()
@@ -315,16 +365,22 @@ func _new_beam() -> MeshInstance3D:
 
 
 ## Which bastion has light in its eyes just now?
+var _dim := 1.0
+
+
 func _shine(f: Dictionary) -> bool:
 	for s in shields.values():
 		s.lit = false
-	var face: Vector3 = f.at + Vector3(0, TOP + 1.4, -3.4)
+	var face: Vector3 = f.at + Vector3(0, TOP + 2.3, -3.4) # over their heads: it never lies on the wall he climbs
+	var h := lv.hero.position
+	var near := smoothstep(9.0, 20.0, Vector2(h.x - f.at.x, h.z - f.at.z).length()) # and it pales when he is at the wall
+	_dim = lerpf(0.15, 1.0, near)
 	match f.d.light:
 		"clouds":
-			if fmod(_clock, LIGHT + SHADE) >= LIGHT:
+			if fmod(_clock, _light(f) + _shade(f)) >= _light(f):
 				return false
 			var a := deg_to_rad(float(f.d.get("sun", 200)))
-			_beam(face + Vector3(sin(a) * 60.0, 34.0, cos(a) * 60.0), face, 3.4, 0.26)
+			_beam(face + Vector3(sin(a) * 60.0, 34.0, cos(a) * 60.0), face, 1.5, 0.22)
 			return true
 		"gate":
 			var spot: Variant = d.spots[int(_clock / d.each) % d.spots.size()]
@@ -341,6 +397,20 @@ func _shine(f: Dictionary) -> bool:
 			_beam(s.at + Vector3(sin(a) * 60.0, 16.0, cos(a) * 60.0), s.at, 1.1, 0.30)
 			return _hand_on(s, f, 0)
 	return false
+
+
+func _light(f: Dictionary) -> float:
+	return float(f.d.get("light_secs", LIGHT))
+
+
+func _shade(f: Dictionary) -> float:
+	return float(f.d.get("shade_secs", SHADE))
+
+
+## Seconds until the clouds let the sun through, 0 while it shines.
+func _wait(f: Dictionary) -> float:
+	var t := fmod(_clock, _light(f) + _shade(f))
+	return 0.0 if t < _light(f) else _light(f) + _shade(f) - t
 
 
 func _hand_on(s: Dictionary, f: Dictionary, deep: int) -> bool:
@@ -391,8 +461,6 @@ func tick(dt: float) -> void:
 	for s in shields.values():
 		s.calm -= dt
 		s.node.rotation.y = lerp_angle(s.node.rotation.y, _yaw(s), clampf(dt * 7.0, 0, 1))
-		if lv.hero.position.distance_to(s.at - Vector3(0, 2.0, 0)) < 2.8 and not cur.is_empty() and s.d.of == cur.id:
-			lv.tip = "[s_attack]  Turn the shield"
 	if not cur.is_empty():
 		if bright and cur.blind <= 0.0:
 			_say("white", "Laghu lifts the white cloth: they are blinded!")
@@ -403,6 +471,8 @@ func tick(dt: float) -> void:
 	_raise(_red, _down > 0.0 or lv.demons.any(func(m): return is_instance_valid(m) and not m.dead and m.group == "sally"), dt)
 	for f in forts.values():
 		_tick_fort(f, dt)
+	if not cur.is_empty():
+		_lead(cur)
 	if not _solid and lv.story.holds(d.falls) and not d.falls.is_empty():
 		_down = minf(_down + dt * (0.25 + _down * 1.6), 1.0)
 		_bridge.rotation.x = -1.45 * (1.0 - _down)
@@ -415,6 +485,131 @@ func tick(dt: float) -> void:
 		lv.hero.mover.place(lv.hero.position)
 		lv.hero.vel = Vector3.ZERO
 		_say("moat", "The walls of the moat are polished smooth. There is no way out on the far side")
+
+
+# ------------------------------------------------------------------ leading him
+var _to := Vector3.INF ## where the sign of the goal is now
+
+const FIRST := ["Hide behind the broken wall", "Wait until the sun blinds the archers", "Run to the vines on the tower", "Climb up", "Defeat the guards", "Break the winch"]
+const SECOND := ["Strike the bronze shield until its light points at the archers", "Wait until the light blinds them", "Run and climb the vines", "Break the winch"]
+const THIRD := ["Hand the light on from shield to shield", "Climb the tower and break the winch"]
+
+
+## The goal's sign follows (flag.gd).
+func leads(id_: String) -> Vector3:
+	return _to if not now().is_empty() and now().id == id_ else Vector3.INF
+
+
+## The first bastion takes him by the hand, the second names the one new thing, the third only the first line of it.
+func _lead(f: Dictionary) -> void:
+	var h := lv.hero
+	var g := lv.guide
+	var top: Vector3 = f.at + Vector3(0, TOP + 1.2, 0)
+	var foes: bool = f.fight.any(func(m): return is_instance_valid(m) and not m.dead)
+	var high: bool = up_there(f)
+	var climbs: bool = not high and h.position.y > f.at.y + 0.9 and Vector2(h.position.x - f.at.x, h.position.z - f.at.z).length() < APO + 2.5
+	var blind: bool = f.blind > 0.0
+	var help := int(f.d.get("help", 1))
+	var gap := Vector2(h.position.x - f.at.x, h.position.z - f.at.z).length()
+	var foot := climb_at(f)
+	var by_vines: bool = not high and Vector2(h.position.x - foot.x, h.position.z - foot.z).length() < 1.5
+	_to = top
+	if high or f.manned:
+		_to = top if high else climb_at(f)
+		var last := {3: [FIRST, 4 if foes else 5], 2: [SECOND, 3], 1: [THIRD, 1]}
+		if high:
+			g.steps(last[help][0], last[help][1])
+			if not foes and Vector2(h.position.x - f.at.x, h.position.z - f.at.z).length() < 2.9:
+				g.press("s_attack", "Break the winch: %d more" % (4 - int(f.hits)))
+			elif not foes:
+				g.spot(f.at + Vector3(0, TOP, -1.7), 1.2, "Stand here")
+				_to = f.at + Vector3(0, TOP + 0.3, -1.7)
+		else:
+			g.steps(FIRST if help == 3 else last[help][0], 3 if help == 3 else last[help][1])
+			_up_the_vines(f, by_vines)
+		return
+	if gap > 60.0:
+		return
+	if climbs:
+		g.steps(FIRST if help == 3 else SECOND if help == 2 else THIRD, 3 if help == 3 else 2 if help == 2 else 1)
+		lv.tip = "[move]  Keep walking up"
+		return
+	if help == 3:
+		var safe := hidden(h.position, f)
+		var close := gap < APO + 3.2
+		if by_vines:
+			g.steps(FIRST, 3)
+			_up_the_vines(f, true)
+		elif blind and (safe or gap < SEES) and (_left(f) > 2.6 or _running) or close:
+			_running = true
+			g.steps(FIRST, 2)
+			g.spot(climb_at(f), 1.2, "Climb here")
+			_to = climb_at(f)
+			lv.tip = "They are blinded. Run!   %d" % ceili(_left(f)) if blind else "Up the vines, quickly!"
+		else:
+			_running = false
+			var c := _shelter(f)
+			_to = c
+			g.steps(FIRST, 1 if safe else 0)
+			if safe:
+				lv.tip = "Here they cannot see you. Wait for the sun   %d" % ceili(_wait(f)) if not blind else "Wait for the next light"
+			else:
+				g.spot(c, 1.3, "Hide here")
+		return
+	# with shields
+	var mine: Array = shields.values().filter(func(s): return s.d.of == f.id)
+	var right := mine.filter(func(s): return s.d.aims[s.now] is String)
+	if blind or right.size() == mine.size():
+		g.steps(SECOND if help == 2 else THIRD, (2 if blind else 1) if help == 2 else 1)
+		if help == 2 and not blind:
+			lv.tip = "The light comes back to the shield. Get ready to run"
+		_to = foot
+		if blind or by_vines:
+			if help == 2 and blind:
+				lv.tip = "They are blinded. Run!"
+			if help == 2 or by_vines:
+				_up_the_vines(f, by_vines)
+		return
+	var next: Dictionary = {}
+	for s in mine:
+		if not s in right and (next.is_empty() or h.position.distance_to(s.at) < h.position.distance_to(next.at)):
+			next = s
+	_to = next.at + Vector3(0, 1.4, 0)
+	var by: bool = h.position.distance_to(next.at - Vector3(0, 2.0, 0)) < 2.8
+	g.steps(SECOND if help == 2 else THIRD, 0)
+	if by:
+		g.press("s_attack", "Turn the shield")
+
+
+## The marked place at the foot of the vines, and once he stands there what to do with them.
+func _up_the_vines(f: Dictionary, there: bool) -> void:
+	lv.guide.spot(climb_at(f), 1.2, "Climb here")
+	_to = climb_at(f)
+	if there:
+		_to = f.at + Vector3(0, TOP + 1.2, 0)
+		lv.tip = "[move]  Walk into the vines and keep walking up"
+
+
+var _running := false
+
+
+## Seconds of light that are left.
+func _left(f: Dictionary) -> float:
+	return maxf(0.0, _light(f) - fmod(_clock, _light(f) + _shade(f)))
+
+
+## The nearest place behind a broken wall, on the side away from the archers.
+func _shelter(f: Dictionary) -> Vector3:
+	var best := Vector3.INF
+	for c in _covers:
+		var to: Vector2 = c.at - Vector2(f.at.x, f.at.z)
+		if to.length() > SEES + 3.0 or to.length() < 9.0:
+			continue
+		var p: Vector2 = c.at + to.normalized() * 1.6
+		var q := lv.ground([p.x, p.y])
+		if best == Vector3.INF or lv.hero.position.distance_to(q) < lv.hero.position.distance_to(best):
+			best = q
+	return best if best != Vector3.INF else climb_at(f)
 
 
 func _say(key: String, words: String) -> void:
@@ -440,8 +635,6 @@ func _tick_fort(f: Dictionary, dt: float) -> void:
 	if f.manned:
 		if not up_there(f) and h.position.y < f.at.y + 1.0 and not f.fight.any(func(m): return is_instance_valid(m) and not m.dead):
 			lv.tip = "Climb up again and break the winch"
-		elif up_there(f):
-			lv.tip = "[s_attack]  Break the winch"
 		return
 	if up_there(f):
 		_to_arms(f)
@@ -575,7 +768,7 @@ func robot(w: Object, m: SliceTask) -> bool:
 			lv.hero.facing = 0.0
 			await w._press("s_attack")
 			await w.t._frames(45)
-	var foot: Vector3 = f.at + Vector3(0, 0, -APO - 1.0)
+	var foot := climb_at(f)
 	for tries in 8:
 		for i in 200: # the beginning of the light, not its end
 			if f.blind <= 0.0 or f.d.light == "low":
@@ -589,8 +782,16 @@ func robot(w: Object, m: SliceTask) -> bool:
 		w._stop()
 		if Vector2(lv.hero.position.x - f.at.x, lv.hero.position.z - f.at.z).length() < APO + 2.2:
 			break
-	lv.hero.position = f.at + Vector3(-1.5, TOP + 0.1, -2.4) # the climb itself is tested by part=climb
-	lv.hero.mover.place(lv.hero.position)
+	for i in 300: # up the vines with the real buttons
+		if up_there(f):
+			break
+		w._steer(f.at)
+		await w.t._frames(2)
+	w._stop()
+	w.t._check(up_there(f), "%s: he climbs the vines to its top (he is at %s)" % [f.id, lv.hero.position.snappedf(0.1)])
+	if not up_there(f):
+		lv.hero.position = f.at + Vector3(-1.5, TOP + 0.1, -2.4)
+		lv.hero.mover.place(lv.hero.position)
 	await w.t._frames(20)
 	w._slay()
 	for i in 14:

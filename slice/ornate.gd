@@ -15,6 +15,7 @@ const STONES := {
 	"dark": {"tint": Color(0.40, 0.33, 0.36), "age": 0.12, "polish": 0.45, "gold": 1.0},
 	"marble": {"tint": Color(1.75, 1.62, 1.42), "age": 0.0, "polish": 0.7, "gold": 1.0},
 	"bronze": {"tint": Color(0.9, 0.7, 0.5), "age": 0.0, "gold": 1.0, "leaf": Color(0.52, 0.30, 0.11)},
+	"peak_gold": {"tint": Color(2.3, 1.55, 0.50), "age": 0.0, "polish": 0.8, "gold": 1.0, "leaf": Color(0.95, 0.62, 0.16)}, # the peak of Ravana's roof (extras/roofs.gd)
 	"gold": {"tint": Color(1.0, 0.72, 0.35), "age": 0.0, "gold": 1.0, "leaf": Color(1.0, 0.66, 0.20), "alive": 0.0},
 	"wood": {"tint": Color(1.5, 1.05, 0.74), "age": 0.25, "alive": 0.0, "from": "dark_wooden_planks"},
 	"cave": {"tint": Color(1.10, 0.94, 0.76), "age": 0.15, "alive": 0.0},

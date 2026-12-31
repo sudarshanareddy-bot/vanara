@@ -71,7 +71,7 @@ func tick(dt: float) -> bool:
 	for i in _men.size():
 		var m := _men[i]
 		var way := _way(h, i)
-		var at := _spot + way * lerpf(6.0, 0.72 if lift <= 0.0 else 0.6, near)
+		var at := _spot + way * lerpf(6.0, 0.78 if i < 2 else 0.86, near) # two at his arms, two at his back, a shoulder's breadth between them
 		at.y = lv.height_at(at.x, at.z)
 		if _up > 1.35: # he shakes them off, one after another
 			var drop := maxf(0.0, _up - 1.35 - 0.12 * i)
@@ -92,7 +92,7 @@ func tick(dt: float) -> bool:
 			g.aim("hand.L", arm + Vector3(0, 0.06, 0) + h.forward() * 0.05 * side, 1.0)
 			g.aim("hand.R", arm - Vector3(0, 0.08, 0), 1.0)
 	if _up < 0.0 and near > 0.97:
-		lv.tip = "[s_jump]  " + d.hint
+		lv.guide.press("s_jump", d.hint)
 		if Input.is_action_just_pressed("s_jump") and h.input_enabled:
 			_up = 0.0
 			lv.audio.play_at("growl0", _spot, 0.0, 0.7)
@@ -172,7 +172,7 @@ func _process(dt: float) -> void:
 
 
 func _way(h: SliceHero, i: int) -> Vector3:
-	return h.forward().rotated(Vector3.UP, [1.35, -1.35, 2.3, -2.3][i % 4])
+	return h.forward().rotated(Vector3.UP, [1.3, -1.3, 2.5, -2.5][i % 4])
 
 
 func _picture(h: SliceHero, dt: float) -> void:

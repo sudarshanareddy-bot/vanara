@@ -4,13 +4,14 @@ extends SliceExtra
 ##   "roofs":   [{"id", "at": [x, z], "half": [x, z], "top": metres, "low": metres where its walls begin (0), "kind": "house" | "ledge" | "dish", "sinks": metres}]
 ##              ledge: a carved shelf on a wall. dish: a bronze lamp on a pillar; it sinks under his weight and rises when he has gone
 ##   "zone":    [x0, z0, x1, z1, y]: inside it and lower than y nobody walks; "but": [[x0, z0, x1, z1], ...] is left out; "zone_until": facts that end it
-##   "windows": [[x, y, z, toward x, toward z], ...]: archers behind shutters. A shutter opens, light falls out, then the arrow comes
+##   "windows": [[x, y, z, toward x, toward z], ...]: archers behind shutters. A shutter creaks, light falls out over
+##              the gap before it, then three arrows go straight out, then it closes. Nobody is hit but in that light: the ledges between are safe
 ##   "guards":  [[kind, x, z], ...] on the roof "guards_top" metres high, there once "guards_when" is true
 ##   "wakes":   [[facts, [x, z, y]], ...]: where he wakes after a fall; the last whose facts are true
 ##   "flat":    [[x0, z0, x1, z1], ...]: the ground of the city is level there
 ##   "ways":    {step: [roof ids]}: for the robot
 ##   "lights":  [[x, y, z, range], ...]: a few lamps that give light; the small ones on every carved building burn by themselves
-##   "peak":    {"at": [x, z], "top": y, "flag": id of an extra "flag"}: the golden top of the palace; a blow breaks it off
+##   "peak":    {"at": [x, z], "top": y, "flag": id of an extra "flag"}: the golden top of the palace; he stands on the marked place before it and stamps it off with his foot ("stamps": 3)
 const FLOOR := 4.0
 
 var tops := {} ## id -> where he stands on it
@@ -145,8 +146,11 @@ func robot(w: Object, m: SliceTask) -> bool:
 		for i in 10:
 			if broken:
 				break
-			await w._press("s_attack")
-			await w.t._frames(25)
+			await w._go(stamp_at(), 0.6)
+			w._stop()
+			await w._press("s_interact")
+			await w.t._frames(70)
+		await w.t._frames(120) # the step is over when the peak lies below
 	for x in lv.extras:
 		if x is SliceAlarmBell and m.id in x.d.get("opens", []):
 			return await x.robot(w, m)
@@ -346,27 +350,65 @@ func _window(q: Array) -> void:
 		m.position.x = -s * 0.275
 		hinge.add_child(m)
 		leaves.append([hinge, s])
-	_windows.append({"node": n, "leaves": leaves, "k": 0.0, "t": randf() * 1.5, "to": to})
+	var lane := MeshInstance3D.new() # the light that falls out: where the arrows will fly
+	var lq := BoxMesh.new()
+	lq.size = Vector3(LANE * 2.0, 2.6, 7.0)
+	lane.mesh = lq
+	var lm := StandardMaterial3D.new()
+	lm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	lm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	lm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	lm.albedo_color = Color(1.0, 0.45, 0.12, 0.0)
+	lane.material_override = lm
+	lane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lane.position = Vector3(0, -0.3, 3.6)
+	n.add_child(lane)
+	_windows.append({"node": n, "leaves": leaves, "k": 0.0, "t": 1.3 * _windows.size(), "to": to, "lane": lm, "shot": 0})
 
 
+const LANE := 1.05 ## metres to each side of a window that its arrows reach
+const SHUT := 2.6 ## seconds: closed, the way is free
+const WARNS := 1.2 ## opens, light falls out; no arrow yet
+const SHOOTS := 1.5 ## three arrows
+
+
+## Every window goes round by itself, the same way each time: he can watch it, wait on a ledge and leap when it closes.
 func _tick_windows(dt: float) -> void:
 	var h := lv.hero
 	for w: Dictionary in _windows:
 		var n: Node3D = w.node
 		var gap := h.position - n.global_position
-		var sees: bool = absf(gap.z) < 7.0 and absf(gap.x) < 9.0 and gap.y > -7.0 and gap.y < 3.0 and _back < 0.0
-		w.t = maxf(0.0, w.t - dt) if w.t < 1.6 or not sees else w.t
-		if sees and w.t <= 0.0 and w.k <= 0.0:
-			w.t = 3.4 # 1.1 s with the shutters open, then the arrow
-			lv.audio.play_at("click", n.global_position, 2.0, 0.6)
-		elif w.t >= 1.6:
-			var was: float = w.t
-			w.t -= dt
-			if was > 2.3 and w.t <= 2.3:
-				_shoot(n.global_position + Vector3(0, 0.9, 0) + (w.to as Vector3) * 0.3, h.position + Vector3(0, 0.95, 0))
-		w.k = move_toward(w.k, 1.0 if w.t > 1.6 else 0.0, dt * 3.5)
+		var near: bool = absf(gap.z) < 13.0 and absf(gap.x) < 9.0 and absf(gap.y) < 9.0
+		var was: float = w.t
+		w.t = fmod(w.t + dt, SHUT + WARNS + SHOOTS)
+		var open: bool = w.t > SHUT
+		if near and open and was <= SHUT:
+			lv.audio.play_at("click", n.global_position, 3.0, 0.6)
+			w.shot = 0
+		if near and w.t > SHUT + WARNS + 0.45 * w.shot and w.shot < 3 and open:
+			w.shot += 1
+			var from := n.global_position + Vector3(0, 0.75, 0) + (w.to as Vector3) * 0.3
+			_shoot(from, from + (w.to as Vector3) * 10.0)
+		w.k = move_toward(w.k, 1.0 if open else 0.0, dt * 2.6)
+		var hot: bool = w.t > SHUT + WARNS
+		w.lane.albedo_color.a = (0.30 if hot else 0.10 + 0.06 * sin(w.t * 18.0)) * w.k
 		for l in w.leaves:
 			l[0].rotation.y = l[1] * w.k * 1.9
+		if hot and near and _hurt <= 0.0 and in_lane(w, h.position):
+			_hurt = 1.2
+			h.take_hit(9.0, n.global_position)
+	_hurt -= dt
+
+
+var _hurt := 0.0
+
+
+## Does he stand in the light of this window?
+func in_lane(w: Dictionary, p: Vector3) -> bool:
+	var off: Vector3 = p + Vector3(0, 0.9, 0) - w.node.global_position
+	var out: float = off.dot(w.to)
+	return out > -0.5 and out < 7.0 and absf(off.dot((w.to as Vector3).cross(Vector3.UP))) < LANE and off.y > -1.6 and off.y < 2.4
 
 
 ## The burning arrow from a window; one is shown while the level loads (warm.gd).
@@ -391,19 +433,13 @@ func _shoot(from: Vector3, to: Vector3) -> void:
 	lv.audio.play_at("swing2", from, -2.0, 1.6)
 
 
-func _tick_arrows(dt: float) -> void:
-	var h := lv.hero
+func _tick_arrows(dt: float) -> void: # only to be seen: whom they hit is decided by the light he stands in
 	for a in _arrows.duplicate():
 		a.t += dt
 		a.node.position += a.way * 17.0 * dt
-		if a.t > 1.4 or (a.node.position as Vector3).distance_to(h.position + Vector3(0, 0.95, 0)) < 0.7 and _hits(h, a.node.position - a.way):
+		if a.t > 1.4:
 			a.node.queue_free()
 			_arrows.erase(a)
-
-
-func _hits(h: SliceHero, from: Vector3) -> bool:
-	h.take_hit(9.0, from)
-	return true
 
 
 func _in(q: Array, p: Vector3) -> bool:
@@ -431,7 +467,8 @@ func tick(dt: float) -> void:
 			q.node.position.y = y
 	if up and h.mover.grounded() and h.position.y > float(d.zone[4]) + 0.5 and tops.values().any(func(t): return absf(h.position.y - t.y) < 0.1 and Vector2(h.position.x - t.x, h.position.z - t.z).length() < 16.0):
 		if not _dishes.any(func(q): return q.at.distance_to(Vector2(h.position.x, h.position.z)) < 2.0):
-			_safe = h.position
+			if [Vector3(0.9, 0, 0), Vector3(-0.9, 0, 0), Vector3(0, 0, 0.9), Vector3(0, 0, -0.9)].all(func(o): return absf(lv.world.floor_at(h.position + o + Vector3(0, 0.3, 0), 0.0, false).y - h.position.y) < 0.2): # not at the very edge: he would run over it again at once
+				_safe = h.position
 	if _back >= 0.0:
 		_back += dt
 		if _back > 0.4:
@@ -449,6 +486,8 @@ func tick(dt: float) -> void:
 		_tick_arrows(dt)
 	if _fall >= 0.0:
 		_tick_peak(dt)
+	_tick_stamp(dt)
+	_teach_windows()
 	if not _sent and not d.guards.is_empty() and lv.story.holds(d.guards_when):
 		_sent = true
 		for q: Array in d.guards:
@@ -459,6 +498,7 @@ func tick(dt: float) -> void:
 
 
 func again() -> void:
+	_drop_stamp()
 	_back = -1.0
 	_safe = Vector3.INF
 	_sent = lv.extras.any(func(x): return x is SliceAlarmBell and x.on)
@@ -490,23 +530,137 @@ func _make_peak() -> void:
 	_peak.position = at + Vector3(0, 0.7, 0)
 	var k := SliceCarver.new()
 	SliceOrnate.kuta(k, Vector3.ZERO, 3.2, 5.2, 1.0)
-	_put(k, _peak)
+	_put(k, _peak, "peak_gold")
 	_peak.set_meta("box", lv.world.add_box(Vector2(at.x, at.z), Vector2(1.6, 1.6), 0.0, at.y + 0.6, at.y + 5.2))
 
 
 func _tick_peak(dt: float) -> void:
 	_fall += dt
-	_peak.rotation.x = minf(2.4, 1.1 * _fall * _fall)
+	_peak.rotation.x = minf(2.4, 0.14 + 1.1 * _fall * _fall)
 	_peak.position.y -= 6.0 * _fall * dt
 	_peak.position.z += 3.4 * _fall * dt
-	if _fall > 1.6:
+	if _fall > 1.6: # only now is the step over: its scene would stop the fall in the air
 		_peak.visible = false
 		_fall = -1.0
+		_peak_done()
+
+
+func _peak_done() -> void:
+	for x in lv.extras:
+		if x.id == d.peak.get("flag", "") and not x.on:
+			x.finish()
+
+
+## The place where he stands to stamp: before the peak, on the side of the camera.
+func stamp_at() -> Vector3:
+	return Vector3(d.peak.at[0], d.peak.top, d.peak.at[1] - 3.1)
+
+
+## The next ledge, bowl or roof on the way of this step, seen from where he stands; INF: he is there.
+func next_on(step: String) -> Vector3:
+	var ids: Array = d.ways.get(step, [])
+	if ids.is_empty() or not aloft(lv.hero.position):
+		return Vector3.INF
+	var at := roof_at(lv.hero.position)
+	if at != "" and lv.hero.mover.grounded():
+		_stands = at
+	var i := ids.find(_stands)
+	return Vector3.INF if i == ids.size() - 1 else tops[ids[i + 1]] + Vector3(0, 0.2, 0)
+
+
+var _stands := ""
+
+
+func leads(flag_: String) -> Vector3:
+	if flag_ == "on_tower":
+		return next_on("tower")
+	return stamp_at() + Vector3(0, 0.2, 0) if flag_ == d.peak.get("flag", "-") and not broken else Vector3.INF
+
+
+var _stamp := -1.0 ## seconds since he lifted his foot
+var _stamps := 0
+const LIFTS := 0.45
+const STAMP_ENDS := 0.95
+
+
+## He goes to the ring, lifts his foot, and stamps on the foot of the golden peak: it leans, cracks, and falls at the third.
+func _tick_stamp(dt: float) -> void:
+	if d.peak.is_empty() or broken or not aloft(lv.hero.position) and _stamp < 0.0:
+		return
+	var h := lv.hero
+	var foot := Vector3(d.peak.at[0], d.peak.top + 0.75, d.peak.at[1] - 1.75) # the edge of its plinth
+	if _stamp < 0.0:
+		if lv.in_scene() or _back >= 0.0 or h.position.distance_to(stamp_at()) > 40.0 or not lv.missions.any(func(m): return m.id == "peak" and not m.done and not m.waits()):
+			return
+		if not lv.guide.spot(stamp_at(), 1.3, "Stand here"):
+			return
+		if not h.mover.grounded():
+			return
+		lv.guide.press("s_interact", "Stamp on the golden peak" if _stamps == 0 else "Again! It is cracking")
+		if Input.is_action_just_pressed("s_interact") and h.input_enabled:
+			_stamp = 0.0
+			h.mounted = true
+			h.crouching = false
+			h._end_attack()
+			h.stop_action()
+		return
+	_stamp += dt
+	h.facing = lerp_angle(h.facing, 0.0, clampf(dt * 14.0, 0, 1))
+	h.position = h.position.lerp(Vector3(foot.x, d.peak.top, foot.z - 0.62), clampf(dt * 9.0, 0, 1))
+	h.play_clip("Idle", 0.15)
+	var l := SliceLimbs.on(h.skel)
+	var up := smoothstep(0.0, LIFTS, _stamp)
+	var down := smoothstep(LIFTS, LIFTS + 0.09, _stamp)
+	var back := smoothstep(0.72, STAMP_ENDS, _stamp)
+	var rest := h.position + Vector3(-0.1, 0.09, 0)
+	var high := Vector3(foot.x - 0.08, h.position.y + 1.25, foot.z - 0.25)
+	var on_it := Vector3(foot.x - 0.08, foot.y + 0.09, foot.z + 0.05)
+	var at := rest.lerp(high, up).lerp(on_it, down).lerp(rest, back)
+	l.aim("foot.R", at, 1.0, Vector3.BACK)
+	l.bend = -0.12 * up * (1.0 - down) + 0.22 * down * (1.0 - back)
+	l.sink = 0.05 * up + 0.08 * down * (1.0 - back)
+	if _stamp >= LIFTS + 0.07 and _stamp - dt < LIFTS + 0.07:
+		_stamps += 1
+		lv.ground_impact(on_it, 1.5)
+		lv.kick(0.7)
+		lv.audio.play_at("bell", _peak.global_position, 2.0, 0.6)
+		SliceFx.burst(lv, _peak.global_position + Vector3(0, 0.6, -1.5), "sparks", Vector3.UP, 1.4)
+		if _stamps >= int(d.peak.get("stamps", 3)):
+			_break()
+		else:
+			_peak.create_tween().tween_property(_peak, "rotation:x", 0.07 * _stamps, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	if _stamp >= STAMP_ENDS:
+		_drop_stamp()
+
+
+func _drop_stamp() -> void:
+	if _stamp >= 0.0:
+		_stamp = -1.0
+		lv.hero.mounted = false
+		lv.hero.mover.place(lv.hero.position)
+		SliceLimbs.on(lv.hero.skel).rest()
+
+
+## The first window he comes to: what it does and when to leap, until he is past the second.
+func _teach_windows() -> void:
+	if _windows.size() < 2 or not aloft(lv.hero.position):
+		return
+	var h := lv.hero
+	var first_: Vector3 = _windows[0].node.global_position
+	var last_: Vector3 = _windows[1].node.global_position
+	if h.position.z < first_.z - 7.0 or h.position.z > last_.z + 1.0 or absf(h.position.x - first_.x) > 6.0:
+		return
+	var w: Dictionary = _windows[0] if h.position.z < first_.z else _windows[1]
+	var open: bool = w.t > SHUT
+	lv.guide.steps(["Stand on a ledge: the arrows do not reach it", "Wait until the window closes", "Leap past it"], 2 if not open else 1)
+	if not open and w.t < SHUT - 0.9 and h.mover.grounded():
+		lv.guide.press("s_jump", "Now! The window is closed")
 
 
 func _break(quiet := false) -> void:
 	if broken or _peak == null:
 		return
+	_peak.rotation.x = 0.0 if quiet else _peak.rotation.x
 	broken = true
 	var b: SliceWorld.Box = _peak.get_meta("box")
 	b.y0 = -60.0
@@ -520,14 +674,13 @@ func _break(quiet := false) -> void:
 		lv.slow_motion(0.4, 0.5)
 		for i in 5:
 			SliceFx.burst(lv, _peak.global_position + Vector3(randf_range(-1.5, 1.5), 1.0 + i, randf_range(-1.5, 1.5)), "stones", Vector3.UP, 1.8)
-	for x in lv.extras:
-		if x.id == d.peak.get("flag", ""):
-			x.finish()
+	if quiet:
+		_peak_done()
 
 
 func struck(h: SliceHero, _c: Dictionary) -> void:
 	if not d.peak.is_empty() and not broken and h.position.distance_to(Vector3(d.peak.at[0], d.peak.top, d.peak.at[1])) < 5.2:
-		_break()
+		lv.hud.toast("The gold only rings. Stand in the ring of light and use your foot", true)
 
 
 func memory() -> Dictionary:

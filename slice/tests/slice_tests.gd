@@ -13,7 +13,7 @@ var _ft_n := 0
 func _ready() -> void:
 	main = get_parent()
 	if "shots" in OS.get_cmdline_user_args() and not "part=still" in OS.get_cmdline_user_args():
-		get_window().size = Vector2i(960, 540)
+		get_window().size = Vector2i(960, 540) if not "part=first" in OS.get_cmdline_user_args() else Vector2i(640, 360)
 		get_viewport().disable_3d = true
 	await get_tree().process_frame
 	var lv: SliceLevel = main.level
