@@ -130,6 +130,7 @@ var perches: Array[Perch] = []
 var _perches := {} ## square of PERCH_CELL metres -> its perches
 var ring_c := Vector2.ZERO ## Vikata's ring of smoke, only during his fight
 var ring_r := 0.0
+var ring_half := Vector2.ZERO ## a boss's ground that is not round: half its width along x and z ("yard" in the level's boss)
 var ring_lane := {} ## the ground of a fight that is no ring but a stretch of road: {c, t (its way), long, wide}, both from the middle
 var _noise := FastNoiseLite.new()
 var _roll := FastNoiseLite.new()
@@ -979,7 +980,9 @@ func in_ring(p: Vector3, r: float) -> Vector3:
 		var to: Vector2 = ring_lane.c + t * clampf(q.dot(t), r - ring_lane.long, ring_lane.long - r) + n * clampf(q.dot(n), r - ring_lane.wide, ring_lane.wide - r)
 		return Vector3(to.x, p.y, to.y)
 	var v := Vector2(p.x, p.z) - ring_c
-	if v.length() > ring_r - r:
+	if ring_half != Vector2.ZERO:
+		v = v.clamp(Vector2(r, r) - ring_half, ring_half - Vector2(r, r))
+	elif v.length() > ring_r - r:
 		v = v.normalized() * (ring_r - r)
 	return Vector3(ring_c.x + v.x, p.y, ring_c.y + v.y)
 
@@ -1018,6 +1021,16 @@ func out_of_ring(from: Vector3, to: Vector3, r: float) -> Vector3:
 	if ring_r <= 0.0 or not ring_lane.is_empty() or Vector2(from.x, from.z).distance_to(ring_c) < ring_r:
 		return to
 	var v := Vector2(to.x, to.z) - ring_c
+	if ring_half != Vector2.ZERO:
+		var was := Vector2(from.x, from.z) - ring_c
+		var out := ring_half + Vector2(r, r)
+		if absf(was.x) < ring_half.x and absf(was.y) < ring_half.y or absf(v.x) >= out.x or absf(v.y) >= out.y:
+			return to
+		if absf(was.x) >= ring_half.x:
+			v.x = signf(was.x) * out.x
+		else:
+			v.y = signf(was.y) * out.y
+		return Vector3(ring_c.x + v.x, to.y, ring_c.y + v.y)
 	if v.length() < ring_r + r:
 		v = v.normalized() * (ring_r + r)
 	return Vector3(ring_c.x + v.x, to.y, ring_c.y + v.y)

@@ -85,6 +85,10 @@ func _why() -> String:
 		w += " boss"
 	if lv._clock < lv._close_until:
 		w += " close-up"
+	if is_instance_valid(lv.last_blow):
+		w += " last-blow"
+	if lv.in_scene():
+		w += " scene"
 	if lv.canopy.up():
 		w += " trees"
 	if not lv.story.talk.is_empty():

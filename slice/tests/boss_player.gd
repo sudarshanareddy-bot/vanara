@@ -187,6 +187,8 @@ func _arts(b: SliceArts, to: Vector3) -> bool:
 	var knows: bool = _sure > k.late + k.thinks * 0.4
 	if b is SliceVikarala and await _night(b, to, knows):
 		return true
+	if b is SliceFaceTaker and await _faces(b, to, knows):
+		return true
 	match b.state:
 		"ride": # round and round: away from the walls, arrows go back
 			if to.length() < 3.4:
@@ -233,6 +235,25 @@ var _light_t := 0.0
 
 
 ## Vikarala: light shows him, and on the wall a stone turned back or the lightning brings him down.
+## The Stealer of Faces: into the nearest pool when the fires fly, and round what still burns.
+func _faces(b: SliceFaceTaker, to: Vector3, knows: bool) -> bool:
+	if b.move_id == "fires" and b.state == "hurl" and knows and b.yard:
+		var best := Vector3.INF
+		for p in b.yard.d.pools:
+			var at: Vector3 = b.yard.global_position + Vector3(p[0], 0, p[1])
+			if (at - h.position).length() < (best - h.position).length():
+				best = at
+		var way := (best - h.position) * Vector3(1, 0, 1)
+		await s._frame(_flat(way) if way.length() > 0.7 else Vector3.ZERO)
+		return true
+	for f in b._burning:
+		var off: Vector3 = (h.position - f.at) * Vector3(1, 0, 1)
+		if off.length() < 1.9:
+			await s._frame(_flat(off))
+			return true
+	return false
+
+
 func _night(b: SliceVikarala, to: Vector3, knows: bool) -> bool:
 	if b.state == "onwall":
 		for q in b._things:
