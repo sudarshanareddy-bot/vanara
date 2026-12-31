@@ -64,7 +64,7 @@ d = {
         {"do": "smoke_pits", "id": "pit_a", "pits": [[0, 112]], "clouds": [[0, 112, 10, 0]], "opens": ["first_pit"]},
         {"do": "smoke_pits", "id": "haze", "clouds": [[-4, 146, 10], [8, 154, 9]], "bite": 1.0, "until": ["done:f_haze"]},
         {"do": "smoke_pits", "id": "pits_b", "pits": [[-16, 184], [16, 184]], "clouds": [[-16, 184, 8.5, 0], [16, 184, 8.5, 1], [0, 198, 9.5]], "opens": ["two_pits"]},
-        {"do": "wind_wheel", "id": "mill", "at": [-19, 270], "yaw": 150, "heavy": True},
+        {"do": "wind_wheel", "id": "mill", "at": [-15, 272], "yaw": 150, "heavy": True},
         {"do": "smoke_pits", "id": "pit_c", "pits": [[-13, 264]], "clouds": [[-13, 264, 8, 0], [3, 270, 11]], "by": "mill", "opens": ["third_pit"]},
         {"do": "find", "id": "nine", "at": [-16, 281], "what": "diya", "tip": "Light the lamp", "says": "I'm sorry we came so late.", "tells": "Nine lamps burn for the nine dead of the hill people", "gives": {"petals": 1}},
         {"do": "overheard", "id": "small", "says": [

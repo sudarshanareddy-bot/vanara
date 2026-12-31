@@ -479,8 +479,8 @@
    "do": "wind_wheel",
    "id": "mill",
    "at": [
-    -19,
-    270
+    -15,
+    272
    ],
    "yaw": 150,
    "heavy": true
