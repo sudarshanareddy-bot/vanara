@@ -61,7 +61,7 @@ extra(L, "sky_towers", "sky", start="a", clouds=13.0,
 for id, title, goal, k, d in (
         ("t1", "The First Tower", "Drive the serpents out of the tower", "c", ("The first tower is empty", "They fear his wings. They fear nothing else.")),
         ("t2", "The Nest", "Bring the young eagles down to safety", "nest", ("Two are safe", "They did not even look round for the third.")),
-        ("t3", "The Smallest One", "Ride the warm air up to the highest roof", "high", ("Higher than any of its kin", "It screamed with joy the whole way.")),
+        ("t3", "The Smallest One", "Carry the smallest one up on the warm air, out of the serpents' reach", "high", ("Higher than any of its kin", "It screamed with joy the whole way.")),
         ("t4", "Straight Down", "Strike the great serpent from above", "great", ("The sky is clean", "The tower has stood for a thousand years. It falls in one breath."))):
     L.step("solve", id, title, 0, goal, area=[at[k][1], at[k][2], 9.0], entry=[at[k][1], at[k][2]], clear=[], done=d)
 

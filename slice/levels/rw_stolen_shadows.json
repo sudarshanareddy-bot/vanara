@@ -1730,7 +1730,7 @@
    "type": "solve",
    "id": "burn",
    "title": "Empty Boats",
-   "goal": "Burn the empty boats, so that nobody rows them again",
+   "goal": "Burn the raiders' boats, so that they can't come back in them",
    "area": [
     6,
     60,

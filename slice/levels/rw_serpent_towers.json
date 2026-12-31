@@ -301,7 +301,7 @@
 			"id": "t3",
 			"title": "The Smallest One",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Ride the warm air up to the highest roof",
+			"goal": "Carry the smallest one up on the warm air, out of the serpents' reach",
 			"area": [80, 40, 9.0],
 			"entry": [80, 40],
 			"after": "t2",

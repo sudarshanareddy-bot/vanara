@@ -26,7 +26,7 @@ L.extra("long_road", "far_x", **{"from": 77.0}, to=122.5, x=-26, half=5.0, ready
 L.extra("chained", "first_x", (0.1, 77.3), part="first", yaw=192, anchors=[[3.2, 70.6], [-5.4, 84.6]], out=[-0.35, 1], when=["done:dark"], grows=[["done:dark", 2], ["done:breath", 3]],
         ways=[["one", [-20, 69], [24, 78.2], ["done:dark"]], ["two", [22, 81], [-14, 86], ["done:dark"]]], opens=["first"])
 L.extra("chained", "horn_x", (23, 100), part="horn", kinds=["scout", "warrior", "archer", "warrior", "captain"], ways=[["keepers", [26, 80], [21, 124], ["done:first"]]], when=["done:first"], opens=["horn"],
-        anchors=[[27.6, 100.5], [27.2, 107.5]], pulls={"at": [34.5, 103.5], "yaw": 165, "size": 0.6}, out=[1, -0.25])
+        anchors=[[24.6, 97.5], [23.6, 107.5]], pulls={"at": [28.2, 102.0], "yaw": 262, "size": 0.7}, out=[1, -0.25])
 L.extra("chained", "calf_x", (-5.0, 127.6), part="calf", yaw=278, size=0.36, ways=[["temple", [17, 126.4], [-36, 128], ["done:breath"]]], opens=["calf"])
 L.extra("chained", "mother_x", (-19.6, 131.8), part="mother", yaw=184, size=1.0, anchors=[[-15.6, 124.2], [-23.6, 124.4]], out=[0.1, 1], opens=["mother"])
 L.extra("makara", "makara_x", (-26, 96), shore=[-34, 117.2], anchor=[-32.2, 103.4], wreck=[-36.6, 113.4], way=["deep", [-37, 124], [-27.4, 70], ["done:mother"]], back=[-26, 97], when=["done:mother"], opens=["makara"])
