@@ -168,7 +168,7 @@ func _measure(what: String, counts := true) -> void:
 	var most: float = _script.max()
 	var mean: float = _script.reduce(func(a, b): return a + b, 0.0) / _script.size()
 	if not drawn:
-		_say(what, "script %.1f ms a picture, at most %.0f" % [mean, most], not counts or mean <= SCRIPT.average and most <= SCRIPT["one picture"])
+		_say(what, "script %.1f ms a picture, at most %.0f; the whole picture %.1f" % [mean, most, (last - t0) / 1000.0 / n], not counts or mean <= SCRIPT.average and most <= SCRIPT["one picture"])
 		return
 	var fps := n * 1e6 / (last - t0)
 	_say(what, "%.0f a second, worst second %.0f, slowest picture %.0f ms | card %.1f ms, script %.1f, at most %.0f | %d draw calls, %.1f M triangles, %d MB" % [fps, worst, slowest, card / n, mean, most,
