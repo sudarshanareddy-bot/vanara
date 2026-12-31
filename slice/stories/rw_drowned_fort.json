@@ -1,4 +1,5 @@
 {
+ "barks": [{"id": "b_tower_watch", "when": ["entered:tower_watch", "!done:tower_watch"], "who": "leader", "says": "Keep him off the tower! As long as that gate stays shut, nobody can throw us out.", "now": true}],
 	"about": "The Drowned Fort",
 	"cast": {"chapala": [{"when": ["!said:gate"], "at": [1.6, -26.5], "yaw": 192}], "laghu": [{"when": ["!done:terrace"], "at": [-1.4, -26.0], "yaw": 170}]},
 	"talks": [

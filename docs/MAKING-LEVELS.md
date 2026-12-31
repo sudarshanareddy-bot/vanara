@@ -292,8 +292,14 @@ Lessons (Veera, Dhanvin) come by themselves from: a level won, a camp broken (fo
 ### More fights, lamps and keys for finished levels (tools/levels/fights.py; Reddy, 31 December: "place checkpoints and difficult enemies along the way, with some collectibles that unlock the next areas")
 All of them stand in one list, `tools/levels/fights_list.py`; `python3 tools/levels/fights.py [level ids]` writes them into the level files. RUN IT AGAIN after a level's own recipe, and after a merge that took the other side's level file.
 - `fight(...)`: a step put in before another; that other step then waits for it. `key(...)`: the bronze key their leader dropped (`marks`, `what` bronze_key); a gate with `"when": ["done:<key's id>"]` opens by it. The key's list on the screen is written along.
-- A gate in open country needs a wall of `block` pieces up to the rock on both sides and `limits` that take climbing there. Rock shoulders and the river can still be passed: then leave out `keeps`; the next step waits for the key all the same.
+- A gate in open country needs a wall of `block` pieces up to the rock on both sides and `limits` that take climbing there. Extra `mounts` close a rock shoulder beside the wall. A wide river cannot be walled off: then leave out `keeps`; the next step waits for the key all the same.
 - No archer with his back to a gorge or a river; whoever falls into a `chasm` is out of the fight (tasks/fight.gd).
+
+- `fight(..., top=13.2)`: they stand on a roof so many metres above the plain, in the places given; whoever is thrown off it is out of the fight. Test: `part=play level=<id> from=<step> secs=170`.
+- Every fight has a reason that he can know at that moment, said in its `intro` in one or two sentences.
+
+### A wrestling match with somebody who must not be hurt (step `bout`, slice/tasks/bout.gd)
+`{"type": "bout", "call": the goal before it begins, "goal", "area", "from": [x, z] where he comes from, "falls": 3, "who", "name", "rounds": [["stick"], ["arms", "stick"], ["twice", "arms"]], "says": {"begin", "blow", "fall": [...]}}`. Angada lays his mace down. Stick with a white flash: parry. Open arms with a red flash: step aside. Then he stands open: hold E and he is thrown. It cannot be lost. Example: rw_honey_grove, Dadhimukha. Robot: `EXTRA="--blocky old-world from=bout" tools/check.sh walk:rw_honey_grove` (add `clumsy`).
 
 ### Things worth finding off the road (extra `find`)
 `{"do": "find", "id": "swing", "at": [x, z], "what": "swing" | "mace" | a prop, "tip": "Touch the swing", "says": his words, "tells": a quiet line, "smoke": true, "up": metres over the plain, "gives": {"petals": 1}}`. No arrow points to it: put something odd where he sees it from a treetop. What it gives stays with him for good (petals, dive, mend ...: `value()` in slice/devotion/devotion.gd). One or two a level, each says something about him or his people.
@@ -402,6 +408,7 @@ Say these every frame while they hold; they go away by themselves two frames lat
   `"when"`: facts; `"is"`: a sum asked of the level, `"its('pyre').stage >= 1"` (its = the extra with that id; also `by([x, z], r)`, `fact('done:first')`, `lv.hero...`); `"left"`: only so many pieces of a `solve` still wait. These may also become false again, and the list goes back. `"at": [x, z, r]` he was there, `"high": y` he stands above it, `"did": "s_gift"` pressed: these stay ticked, as does anything with `"once": true`. A line that is done ticks all before it.
   `"part": 1`: only the lines of the present part are on the screen; keep a part to four lines. `"if": sum`: a line that comes only while that is true, and is then the lit one. A god's power is always written "[s_gift], then [s_attack]" (or "then hold [s_attack]"): for a pad it is changed by itself.
   Shown only while the line is the lit one: `"spot": [[x, z] or a sum that gives a place, radius, words]`, the ring to stand in; `"ask": [button, words, "hold" or "press", sum when]`, the big button.
+- `"teach": ["parry"]` in a level: its first fight teaches the parry by the hand to whoever has never parried (`ui/parry_lesson.gd`).
 - `lv.guide.spot(place, radius, "Stand here")`: a marked ring on the ground; true while he stands in it.
 - A mechanic with many places on the way gives `leads(flag)` or `next_on(step)` (see extras/roofs.gd), and the goal's sign goes ahead of him, one ledge at a time.
 - A camera area with a `"behind"` view switches climbing OFF unless it says `"climb": True`. A level whose goal is up a wall needs it.
@@ -792,6 +799,8 @@ Example `tools/levels/rework/honey_grove.py`; all keys at the top of `slice/extr
 Five parts, `rw_home_1` to `_5`; recipes `tools/levels/rework/home_*.py`, scenes `tools/stage/ch11.py` (after changing a scene run it AND the level's recipe).
 - **A quiet level:** `"at_rest": true` leaves the mace on his back and hides the blows on the screen. People, small talks, somebody who walks ahead, a place to sit: `extras/street_life.gd`; its rest with `"ends": true` lets him sit as long as he likes and then ends the part.
 - **Flying over the land:** `extras/sky_deck.gd`. The deck is the level's ground, the small world lies 60 m below; each stop opens a "solve" step, sights are heard when he looks down there.
+- **A country of lamps:** `extras/lamps_answer.gd` ("at", "yaw", "first": the hill that answers first, "rim": a row of small lamps at their feet); a scene begins it with fx `extra:<id>:go`. Any small flames: `extras/lamp_lights.gd`, all in one draw call.
+- **A wide view from one place:** `"country": {"opens": {"at": [x, z], "yaw", "wide", "far"}}` keeps the hills low and nearly treeless there and sinks the ground to the river.
 - **Things of the way home** (table, terrace, small house, standing chariot): `extras/home_things.gd`. The lamp a scene lights: `extras/great_lamp.gd` (`"opens_view"` keeps trees out of the view; `sees_over()` of any extra does that for the forest at the land's end).
 - **The end of the game:** when the last file of the campaign is finished, `ui/last_words.gd` shows the names, then the home screen. Check: `godot --headless --fixed-fps 60 -- --slice-chain chain passage loading from=rw_home_5 count=1 last_words --blocky old-world` (add `skip` for an impatient hand).
 - **Stills:** the robots in `slice/tests/robots/rw_home_*.gd` keep pictures of every shot when run with a screen and `part=walk level=<id> pics only=<step>`: shots/home/.

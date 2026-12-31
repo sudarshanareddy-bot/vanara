@@ -187,8 +187,8 @@
 				"captain": {"look": "general", "at": [0.0, 4.0], "face": [0, 0]},
 				"angada": {"at": [0, 0], "face": [0, 30]},
 				"baker": {"look": "rakshasa", "at": [-4.9, 9.0], "face": [0, 6]},
-				"mother": {"look": "r_mother", "at": [4.7, 13.0], "face": [0, 9]},
-				"child": {"look": "child_human", "at": [4.2, 12.2], "face": [0, 9]}
+				"mother": {"look": "r_mother", "who": "r_mother", "at": [4.7, 13.0], "face": [0, 9]},
+				"child": {"look": "lady", "who": "woman3", "size": 0.68, "at": [4.2, 12.2], "face": [0, 9]}
 			},
 			"shots": [
 				{
@@ -926,6 +926,30 @@
 			"clear": []
 		},
 		{
+			"type": "fight",
+			"id": "roof_guard",
+			"title": "The Guard of the Palace",
+			"goal": "Defeat the captain of the palace guard",
+			"area": [0, 123, 11],
+			"entry": [0, 121],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [4, 131], "looks": [200]},
+				{"kind": "shield", "at": [-3, 132], "looks": [180]},
+				{"kind": "warrior", "at": [9, 127], "looks": [230]},
+				{"kind": "stalker", "at": [-9, 128], "looks": [130]}
+			],
+			"clear": [[0, 123, 11]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
+			"awake": true,
+			"top": 13.2,
+			"intro": "The whole city has heard his name. Now they may strike at him, and he at them.",
+			"more": [[1, [["warrior", 8, 133], ["scout", -8, 133], ["scout", 0, 135]], "More of the guard come up the stairs!", 0.25]],
+			"kicker": "CHAPTER FIVE",
+			"after": "cry"
+		},
+		{
 			"type": "solve",
 			"id": "ring_a",
 			"title": "The First Bell",
@@ -933,7 +957,7 @@
 			"goal": "Three bells call the garrison out on your people. Silence the first",
 			"area": [43.4, 164.6, 8],
 			"entry": [43.4, 164.6],
-			"after": "cry",
+			"after": "roof_guard",
 			"main": true,
 			"clear": []
 		},
@@ -950,6 +974,28 @@
 			"clear": []
 		},
 		{
+			"type": "fight",
+			"id": "bell_guard",
+			"title": "The Bell Has Gone Silent",
+			"goal": "Defeat those who come to see why the bell is silent",
+			"area": [47, 228, 7],
+			"entry": [47, 226],
+			"main": true,
+			"guards": [
+				{"kind": "shield", "at": [52, 231], "looks": [230]},
+				{"kind": "warrior", "at": [53, 227], "looks": [270]},
+				{"kind": "stalker", "at": [50, 232], "looks": [220]}
+			],
+			"clear": [[47, 228, 7]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
+			"awake": true,
+			"top": 20.4,
+			"more": [[0, [["captain", 52, 230], ["scout", 53, 227]], "Their captain comes over the roof!", 0.3]],
+			"kicker": "CHAPTER FIVE",
+			"after": "ring_b"
+		},
+		{
 			"type": "solve",
 			"id": "tower",
 			"title": "The Last Tower",
@@ -957,7 +1003,7 @@
 			"goal": "Up to the last tower",
 			"area": [62.4, 240, 4],
 			"entry": [62.4, 240],
-			"after": "ring_b",
+			"after": "bell_guard",
 			"main": true,
 			"clear": []
 		},

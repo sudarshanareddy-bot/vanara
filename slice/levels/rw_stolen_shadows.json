@@ -4011,7 +4011,11 @@
  ],
  "mix": false,
  "ending": {
-  "after": "lamp"
+  "after": "lamp",
+  "text": "Sita is alive. Now Rama has to hear it.",
+  "says": "Sita is alive. Now Rama has to hear it.",
+  "title": "THE STOLEN SHADOWS",
+  "page": "The Stolen Shadows"
  },
  "plants": [
   {

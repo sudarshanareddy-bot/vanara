@@ -162,13 +162,21 @@
 			"id": "smiths",
 			"title": "The Chain Smiths",
 			"kicker": "CHAPTER EIGHT",
-			"goal": "Drive the chain smiths off the sandbank",
+			"goal": "Defeat the chain smiths before they chain it again",
 			"area": [26, 78, 9],
 			"entry": [26, 78],
-			"after": "dark",
-			"guards": [{"kind": "warrior", "at": [25, 74]}, {"kind": "scout", "at": [29, 80]}, {"kind": "brute", "at": [30, 76]}],
+			"after": "first",
+			"guards": [
+				{"kind": "warrior", "at": [25, 74]},
+				{"kind": "scout", "at": [29, 80]},
+				{"kind": "brute", "at": [30, 76]},
+				{"kind": "shield", "at": [24, 80]}
+			],
 			"late": true,
-			"clear": []
+			"clear": [],
+			"main": true,
+			"intro": "They have seen that one of their beasts is free.",
+			"more": [[1, [["warrior", 31, 80], ["stalker", 28, 73]], "Two more come out from behind the forge!", 0.25]]
 		},
 		{
 			"type": "solve",
@@ -178,7 +186,7 @@
 			"goal": "Open the sea towards the temple tower",
 			"area": [26, 82, 14],
 			"entry": [26, 77],
-			"after": "first",
+			"after": "smiths",
 			"main": true,
 			"done": {"title": "The keepers are gone", "lore": "The sea has taken them, and it has not touched him."},
 			"clear": [],
@@ -258,6 +266,32 @@
 			"clear": []
 		},
 		{
+			"type": "fight",
+			"id": "chain_master",
+			"title": "The Master of the Chains",
+			"goal": "Defeat the master of the chains and his men",
+			"area": [-38, 128, 9],
+			"entry": [-36, 124],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [-40, 132], "looks": [180]},
+				{"kind": "brute", "at": [-44, 128], "looks": [120]},
+				{"kind": "shield", "at": [-36, 132], "looks": [180]},
+				{"kind": "archer", "at": [-45, 133], "looks": [130]},
+				{"kind": "sorcerer", "at": [-41, 135], "looks": [180]}
+			],
+			"clear": [[-38, 128, 9]],
+			"how": [
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"},
+				{"say": "The sorcerer guards one of the others. Strike the sorcerer first"}
+			],
+			"late": true,
+			"awake": true,
+			"intro": "He forged the chains, and he drove the beasts against the bridge.",
+			"kicker": "CHAPTER EIGHT",
+			"after": "bank3"
+		},
+		{
 			"type": "solve",
 			"id": "makara",
 			"title": "The Makara",
@@ -265,7 +299,7 @@
 			"goal": "Open his three chains",
 			"area": [-34, 112, 20],
 			"entry": [-40, 128],
-			"after": "bank3",
+			"after": "chain_master",
 			"main": true,
 			"done": {"title": "Nothing holds him any more", "lore": "He stays where he is, and does not understand it."},
 			"clear": [],

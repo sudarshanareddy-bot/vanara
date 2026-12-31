@@ -47,7 +47,7 @@ g = stage("ch3_grass", "Chapter 3, 'The blade of grass': Sita's ashoka grove (se
     "sita": (None, 1.5, -1.9, (0.7, -5.2), {"clip": "Sit_Far"}),
     "ravana": ("ravana", -1.0, -13.5, (0.55, -5.6), {"clip": "Idle"}),
     "trijata": ("lady", 4.5, -2.9, (1.5, -1.9), {"tint": "8d9079", "size": 0.9}),
-    "guard": ("lady", -4.4, -3.6, (0, -8), {"tint": "7c7486", "size": 0.98}),
+    "guard": ("lady", -4.4, -3.6, (0, -8), {"tint": "7c7486", "size": 0.98, "who": "r_mother"}),
     "dish": ("thing:dish", 2.3, -2.75, (0, 0)), "blade": ("thing:grass_blade", 1.18, -2.95, (9, -1), {"hidden": True})}, set="ashoka_grove:day")
 LOW_SIDE = dict(high=0.12)
 g.shot(6.0, raw([2.0, 2.6, -19.0], [0.0, 3.0, 0.0], to=[1.6, 2.3, -16.0]), fov=46)

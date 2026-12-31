@@ -718,7 +718,7 @@
 			}
 		]
 	},
-	"ending": {"title": "BRING IT TO AN END", "text": "", "page": "Bring It to an End", "kicker": "Rama and Ravana", "says": "", "quiet": true},
+	"ending": {"title": "LAGHU HAS FALLEN", "text": "", "page": "Laghu Has Fallen", "kicker": "Rama and Ravana", "says": "", "quiet": true},
 	"meadows": [[0, 0, 9], [3, 44, 9], [0, 82, 14]],
 	"land": {"middle": [2.0, 41.0], "half": [34, 65.0]},
 	"litter": [
