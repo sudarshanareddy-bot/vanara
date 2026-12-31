@@ -20,6 +20,8 @@ var _now: SliceTask
 
 ## Somebody or something stands in the middle: what counts is that the step begins.
 func _there(p: Vector3) -> bool:
+	if _now != null and _now.done and _now.d.area.size() > 2 and _flat(p, _now._at(_now.d.area)) < 0.5: # over already: his foes came to him
+		return true
 	if _now == null or not _now.d.type in ["scene", "reach"] or _now.d.area.size() < 3 or _flat(p, _now._at(_now.d.area)) > 0.5:
 		return false
 	return _now.done or _now.get("_scene") != null or _now.d.type == "scene" and _now.area_dist(h.position) < -0.5 and _flat(p, h.position) < 6.0 and _now.entered
@@ -185,7 +187,7 @@ func run(from: Node, level: SliceLevel) -> void:
 			m._finish()
 		print("  %s %-14s %-7s %4.0f s  falls %d" % ["ok  " if unproven.size() == open else "OPEN", m.id, m.d.type, lv.elapsed - began, falls - fell])
 		await t._frames(20)
-		if _arg("quit_after", "") != "" and turns >= int(_arg("quit_after", "1")): # closes the window as a player does; go on with: keep
+		if _arg("quit_after", "") != "" and turns >= int(_arg("quit_after", "1")) and lv.stage == "roam" and _next() != null: # closes the window as a player does; go on with: keep
 			await t._frames(60)
 			t.main.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
 			print("  QUIT %s after %s at %s, %d hp, %d falls; unproven: %s" % [lv.plan.id, m.id, h.position.snappedf(0.1), int(h.hp), falls, ", ".join(unproven)])

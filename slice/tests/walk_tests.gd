@@ -622,7 +622,7 @@ func _do(m: SliceTask) -> void:
 			await t._frames(20)
 		"solve": # puzzles have robots of their own (well, hill, twin, ...); here only: does the way go on once it is solved?
 			var own := "res://slice/tests/robots/%s.gd" % lv.plan.id # this level's own robot knows the way
-			if ResourceLoader.exists(own):
+			if ResourceLoader.exists(own) and get("hands") == null:
 				await load(own).new().solve(self, m)
 				if m.done:
 					return
@@ -693,7 +693,15 @@ func _do(m: SliceTask) -> void:
 			await _marks(m, limit)
 		"chase":
 			await _go(m._at(m.d.at), 4.0)
+			var stood := lv.elapsed
+			var stood_at := h.position
 			while not m.done and lv.elapsed < limit:
+				if h.position.distance_to(stood_at) > 1.0:
+					stood_at = h.position
+					stood = lv.elapsed
+				elif honest and lv.elapsed - stood > 2.0 and is_instance_valid(m.runner): # he hangs under an eave: off it, and over
+					stood = lv.elapsed
+					await _leap_over(m.runner.position, randf_range(-1.2, 1.2))
 				if is_instance_valid(m.runner) and not m.runner.dead:
 					_steer(m.runner.position)
 					if m.d.bird and lv.elapsed < limit - 60.0: # he flies: the robot leaps at him, as a player does

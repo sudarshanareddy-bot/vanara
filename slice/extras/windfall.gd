@@ -106,6 +106,12 @@ func _build_tip(gap: float) -> void:
 
 func _tilt() -> void:
 	_tree.rotation.x = _lean
+	_tree.position.y = -_sinks() * smoothstep(0.6, 1.0, _lean / maxf(_bent, 0.1))
+
+
+## So deep a trunk that lies has pressed itself into both edges: low enough to step onto. Whoever walked at it fell past it before.
+func _sinks() -> float:
+	return maxf(0.0, float(d.thick) + 0.05 - 0.36)
 
 
 func _tick_tip(dt: float) -> void:
@@ -164,14 +170,14 @@ func _lay(quiet: bool) -> void:
 		_turn = 0.0
 		_up = 1.0
 		_hang()
-		_solid(_a - _dir * 1.3 + Vector3(0, 0.05, 0), _b + _dir * 1.3 + Vector3(0, 0.05, 0))
+		_solid(_a - _dir * 1.3 + Vector3(0, 0.05 - _sinks(), 0), _b + _dir * 1.3 + Vector3(0, 0.05 - _sinks(), 0))
 	else:
 		_lean = _bent
 		_tilt()
 		for m in _tree.get_children():
 			if m.has_meta("bough"):
 				m.visible = false
-		_solid(_a + Vector3(0, 0.05, 0), _a + Vector3(0, 0.05, 0) + Vector3(_dir.x * sin(_bent), cos(_bent), _dir.z * sin(_bent)) * _long)
+		_solid(_a + Vector3(0, 0.05 - _sinks(), 0), _a + Vector3(0, 0.05 - _sinks(), 0) + Vector3(_dir.x * sin(_bent), cos(_bent), _dir.z * sin(_bent)) * _long)
 	if not quiet:
 		finish()
 
@@ -215,7 +221,7 @@ func _beam(a: Vector3, b: Vector3, r: float) -> void:
 
 func _hang() -> void:
 	var mid := (_a + _b) * 0.5
-	var top := (_a.y + _b.y) * 0.5 + (0.05 if _state == "lies" else 1.1)
+	var top := (_a.y + _b.y) * 0.5 + (0.05 - _sinks() if _state == "lies" else 1.1)
 	var y := lerpf(top - float(d.deep), top, smoothstep(0.0, 1.0, _up))
 	_tree.global_position = Vector3(mid.x, y, mid.z)
 	_tree.rotation = Vector3(0.0 if _state != "lies" else -atan2(_b.y - _a.y, (_b - _a).length()), _turn, 0)
