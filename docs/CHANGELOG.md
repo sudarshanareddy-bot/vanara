@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.56.1 "First Feel 5", 31 December: faults seen in the exported game
+- After "Play" the loading page stood half faded over the menu while the first level was built. It appears whole at once now (`ui/menu.gd` `_open`: no fade for the page "wait") and stays, with no black frames, until the level is ready (`slice_main.gd` `begin_from`, and the page is put up again right after the reload). The old picture cards before the first level told what Fire in the Sacred Grove now plays, so there are none.
+- White glowing dots in Sita's garden ("The blade of grass"): the level's rain fell through the scene's own room, 160 m above the land, close to the camera. A scene in a room of its own shuts the land's rain, rings and fireflies out (`weather/rain.gd` `shut`, `theatre/scene.gd` `_build_room`, `_clear`): every level with a room in rain.
+- The tree felled by lightning was one glowing orange strip. It chars to dark wood and only the bark's furrows glow, for 14 s, flames for the first 7 (`extras/leaning_tree.gd`, new `char_cracks.png` made from the bark picture). The missing sound "heavy" is no longer asked for.
+- Too dark to play: A Stranger in the Palace has a brighter moon behind the rain (`"sky"` `"own"`: light 2.6, shade 1.7; no new fires, he follows the guests unseen). Ravana's Court: light 2.0, shade 1.5, and eight fire baskets down the cliff road to the wall. My choice, both; the numbers are in the level files and their recipes.
+- Checked: walk of the three levels, plan and floating of the court, passage of the first level. Not seen in the cloud: the garden scene and the tree (pictures there take too long); looked at in the exported game on the PC.
+
 ## 0.56.0 "First Feel 5", 31 December: the joined build of the night
 Joined on `claude/project-thread-ew6u0v` from `14sdb9` b2013dc (Four Months of Rain, The Drowned Fort, The March of the Bears, The River of Sails on First Feel 4), each with its own entry below:
 - side goals and the notice of a grown power (`moys0f` a0a6137), Fire in the Sacred Grove (`w5pw4e` aa371fe), The First Lamp of Harvest (`gmw538` fc938e1, polish `y38g5l` 23086ba), The Gates of Lanka (`xr25ob` f790d15), characters (`pdzeqd` fa47b74, a7c7704), speed (`nepzxh` 0318c36b, fcbe4226), one way in and out of every level (`c7dv16` 084dded), The Smoke Captain (`dpo40v` 244c587), A Stranger in the Palace (`op1gql` 03c1a81), The Forbidden Hill's gorge, well and side goals (`lqazf9` 1495b6b, `b9oazr` 83f719e), golden signs (`o083rg` 1062809d), looks prepared while a level loads (`t76k8x` 234db5a).

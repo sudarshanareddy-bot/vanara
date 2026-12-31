@@ -236,6 +236,7 @@ func _ready() -> void:
 	if next_place != "":
 		var place := next_place
 		next_place = ""
+		menu.wait_for(level.plan.title) # the page stays, with no black frames, until the level is ready
 		begin_from(place)
 		return
 	show_title()
@@ -331,9 +332,11 @@ func begin_from(place: String, id := "") -> void:
 	if _played or id != "" and id != level.plan.id:
 		open_level(id if id != "" else level.plan.id, place)
 		return
-	menu.close()
+	var film_first: bool = place == "start" and not level.story.film("opening").is_empty()
+	if film_first or menu.page != "wait": # a loading page that stands already stays whole until the level is ready
+		menu.close()
 	hud.fade.color.a = 1.0
-	if place == "start":
+	if film_first:
 		await _show("opening")
 	await get_tree().process_frame
 	await get_tree().process_frame

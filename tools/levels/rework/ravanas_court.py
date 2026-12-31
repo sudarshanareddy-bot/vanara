@@ -116,7 +116,8 @@ GATES = [("g1", 28.4, "captain1", "First captain", [
     ["?", [["Make me."], ["I kneel to my elders, because I love them. I've only come here with a message."]]]],
     "With pleasure. You can start again from there.")]
 right = {"g1": "No. He'd like all of them to live, and all of you. That's why I'm here.", "g2": "Badly, for a long time. May I go through now?", "g3": "I kneel to my elders, because I love them. I've only come here with a message."}
-L.d["pieces"] = []
+L.d["pieces"] = [{"kind": "fire", "look": "basket", "lit": True, "at": [x, z]} for z in (-50, -38, -26, -15) for x in (-3.6, 3.6)]  # the cliff road was too dark to play (First Feel 5)
+L.d["sky"]["own"] = {"light": 2.0, "shade": 1.5}
 L.d["trail"] += [[0, 0, 0, 100, 17], [0, 118, 20, 150, 26], [40, 150, 45, 235, 26], [70, 235, 100, 232, 24]]
 gates = []
 for n, (g, z, who, name, lines, scolds) in enumerate(GATES):

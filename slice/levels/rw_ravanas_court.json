@@ -26,7 +26,7 @@
 		[40, 150, 45, 235, 26],
 		[70, 235, 100, 232, 24]
 	],
-	"sky": {"time": "night", "weather": "clear", "changes": []},
+	"sky": {"time": "night", "weather": "clear", "own": {"light": 2.0, "shade": 1.5}, "changes": []},
 	"tasks": [
 		{
 			"type": "scene",
@@ -1435,6 +1435,14 @@
 		}
 	],
 	"pieces": [
+		{"kind": "fire", "look": "basket", "lit": true, "at": [-3.6, -50]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [3.6, -50]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [-3.6, -38]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [3.6, -38]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [-3.6, -26]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [3.6, -26]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [-3.6, -15]},
+		{"kind": "fire", "look": "basket", "lit": true, "at": [3.6, -15]},
 		{"kind": "gate", "id": "door_g1", "at": [0, 28.4], "yaw": 0, "wide": 7.0, "tall": 7, "when": ["extra:g1"]},
 		{"kind": "gate", "id": "door_g2", "at": [0, 56.3], "yaw": 0, "wide": 7.0, "tall": 7, "when": ["extra:g2"]},
 		{"kind": "gate", "id": "door_g3", "at": [0, 84.2], "yaw": 0, "wide": 7.0, "tall": 7, "when": ["extra:g3"]},

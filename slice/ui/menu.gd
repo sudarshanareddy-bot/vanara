@@ -136,6 +136,8 @@ func _open(name_: String, back: Callable, shade := 0.0) -> void:
 		SliceUi.draw_line(foot, Vector2(0, 20), t, SliceUi.body_font(), 21, SliceUi.IVORY, 5))
 	foot.add_to_group("shows_buttons")
 	_root.add_child(foot)
+	if name_ == "wait": # whole at once: the picture stands still while the level is built
+		return
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.18)
 

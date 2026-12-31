@@ -180,9 +180,12 @@ func again(lv: SliceLevel) -> void:
 	_land.update(Image.create_from_data(lv.world.wide + 1, lv.world.deep + 1, false, Image.FORMAT_RF, _surface(lv).to_byte_array()))
 
 
+var shut := false ## a scene plays in a room of its own, high above the land: the land's rain and fireflies are not drawn there
+
+
 func show_rain(now: Dictionary) -> void:
 	for pair in [["rain", now.rain], ["rings", now.rain], ["flies", now.fireflies]]:
-		_nodes[pair[0]].visible = pair[1] > 0.02
+		_nodes[pair[0]].visible = pair[1] > 0.02 and not shut
 		_mats[pair[0]].set_shader_parameter("much", pair[1])
 		_mats[pair[0]].set_shader_parameter("wider", maxf(SliceLevel.own_dist, 1.0))
 	if now.rain > 0.02:

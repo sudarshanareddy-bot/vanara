@@ -130,6 +130,8 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 ## High above the land, with its own light: of the level only the people are left.
 func _build_room(what: String) -> void:
 	_mid.y += 160.0
+	lv.weather._air.shut = true # the land's rain fell through the room as large white dots (Sita's garden, First Feel 5)
+	lv.weather._air.show_rain(lv.weather.now)
 	room = make_room(self, lv, what)
 	_made.append(room)
 	if what == "cellar":
@@ -1199,6 +1201,7 @@ func _clear() -> void:
 	if room:
 		lv.cam.environment = null
 		lv.cam.far = _far
+		lv.weather._air.shut = false
 	for n in _made:
 		if is_instance_valid(n):
 			n.queue_free()

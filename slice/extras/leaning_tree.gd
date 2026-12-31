@@ -8,6 +8,8 @@ const LEAN := 0.26 ## radians it leans before
 const REACH := 3.6 ## the bolt finds it from so far
 const BARK := "dead_tree_trunk/textures/dead_tree_trunk_diff_1k.jpg"
 const BUMPS := "dead_tree_trunk/textures/dead_tree_trunk_nor_gl_1k.jpg"
+const CRACKS := "dead_tree_trunk/textures/char_cracks.png" ## the bark's furrows: only they glow (made from the bark picture)
+const CHARRED := Color(0.20, 0.17, 0.16) ## burnt wood under the same bark
 
 var _pivot: Node3D
 var _mat: StandardMaterial3D
@@ -58,7 +60,9 @@ func begin() -> void:
 	_mat.roughness = 0.85
 	_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_mat.emission_enabled = true
-	_mat.emission = Color(1.0, 0.35, 0.08)
+	_mat.emission = Color(1.0, 0.42, 0.10)
+	_mat.emission_texture = lv._tex(CRACKS) # a whole glowing trunk was a flat orange strip
+	_mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 	_mat.emission_energy_multiplier = 0.0
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -165,7 +169,7 @@ func rock_holds(p: Vector3) -> int:
 
 func strike() -> void:
 	_falls = true
-	_burn = 7.0
+	_burn = 14.0 # the cracks glow on for a while after the flames
 	_speed = 0.12
 	var c := lv.gifts.col("indra") if lv.gifts.have.has("indra") else SliceRealm.col(SliceGifts.book()["indra"].col)
 	var top := position + Basis(_axis, _angle) * Vector3(0, _long * 0.92, 0)
@@ -188,11 +192,11 @@ func tick(dt: float) -> void:
 		strike()
 	if _burn > 0.0:
 		_burn = maxf(0.0, _burn - dt)
-		_mat.emission_energy_multiplier = 0.5 * clampf(_burn / 4.0, 0.0, 1.0) * (0.7 + 0.3 * sin(lv.elapsed * 9.0))
-		_mat.albedo_color = _mat.albedo_color.lerp(Color(0.40, 0.34, 0.31), dt * 0.3)
+		_mat.emission_energy_multiplier = (0.25 + 2.2 * clampf(_burn / 4.0, 0.0, 1.0)) * (0.75 + 0.25 * sin(lv.elapsed * 7.0)) * minf(_burn, 1.0)
+		_mat.albedo_color = _mat.albedo_color.lerp(CHARRED, minf(dt * 1.6, 1.0))
 		for f in _fires:
-			f.scale = Vector3.ONE * clampf(_burn / 3.0, 0.01, 1.0)
-		if _burn <= 0.0:
+			f.scale = Vector3.ONE * clampf((_burn - 7.0) / 3.0, 0.01, 1.0)
+		if _burn <= 7.0 and not _fires.is_empty():
 			for f in _fires:
 				f.queue_free()
 			_fires.clear()
@@ -224,7 +228,6 @@ func _lands() -> void:
 	var top := a + Basis(_axis, _angle) * Vector3(0, _long, 0)
 	lv.kick(0.5)
 	lv.audio.play_at("slam", top, 4.0, 0.7)
-	lv.audio.play_at("heavy", a, 2.0, 0.6) if lv.audio.has_method("play_at") else null
 	for k in [0.35, 0.6, 0.85, 1.0]:
 		var p := a.lerp(top, k)
 		if lv.height_at(p.x, p.z) < SliceCountry.WATER:
@@ -253,7 +256,7 @@ func recall(m: Dictionary) -> void:
 		_angle = _goal
 		_show()
 		_lie()
-		_mat.albedo_color = Color(0.40, 0.34, 0.31)
+		_mat.albedo_color = CHARRED
 		if d.lost:
 			_pivot.visible = false
 			_drift = 99.0

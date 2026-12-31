@@ -14,6 +14,7 @@ YARD = (0, 211)  # the middle of the yard
 L = Level("rw_stranger", 13, 3, "A Stranger in the Palace", [(0, -18, 6), (0, 0, 7), (0, 26, 6), (0, 50, 5), (0, 77, 5), (0, 170, 9), YARD + (9,)],
           realm="garden", sky=("night", "rain"), source="Side story", intro="Somebody in the king's house is asking the maids in which cave Rama sleeps.", goal="Find the spy")
 d = L.d
+d["sky"]["own"] = {"light": 2.6, "shade": 1.7}  # the night rain was too dark to play (First Feel 5): a bright moon behind the clouds; no more fires, he follows the guests unseen
 d["scatter_hills"] = False
 d["gift"] = "indra"
 d["grown"] = {"indra": 3}
