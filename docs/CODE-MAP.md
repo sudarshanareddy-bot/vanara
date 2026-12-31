@@ -587,7 +587,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `poly_shots.gd` 16: The polygonal skin beside the game as it is: the same places, the same moment.
 - `pose_sheet.gd` 4: One picture of many moments of somebody's clips, each from the front and from the side: the quickest look at ...
 - `posts_tests.gd` 4: Indrajit's rings (extra fed_posts): wrong ways light up again, the thought-out way ends each ring.
-- `rain_tests.gd` 7: Four Months of Rain: part=rain level=rw_four_months [order=mill,weaver,shy].
+- `rain_tests.gd` 8: Four Months of Rain: part=rain level=rw_four_months [order=mill,weaver,shy].
 - `rak_row.gd` 8: The rakshasas in flat planes, side by side in evening light, with the weapons they carry.
 - `rakshasa_studio.gd` 5: Plain studio pictures of the rakshasas, to judge them without the jungle.
 - `ranks_tests.gd` 6: Checks for the special rakshasas and the growth through the game (slice/ranks.gd): part=ranks.

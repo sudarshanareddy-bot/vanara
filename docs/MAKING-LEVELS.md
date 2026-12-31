@@ -390,6 +390,10 @@ Say these every frame while they hold; they go away by themselves two frames lat
 - A camera area with a `"behind"` view switches climbing OFF unless it says `"climb": True`. A level whose goal is up a wall needs it.
 - Try it: `tools/newcomer.sh`, with `MORE="from=<step> patience=130"` for one step. It cannot leap over roofs. `walk` fails if the picture stays black for over 1.5 s.
 
+**Does a line tick at the right moment?** Add `howlog` to any robot run (`EXTRA="--blocky old-world howlog" tools/check.sh walk:<level id>`): the log then has a `HOW <step>` line with the second each line ticked. `python3 tools/how_odd.py <logs>` names the odd ones; `howfrom=<step>` starts later.
+
+**Can a player really do it?** The walk robot prints `NOT PLAYED` where it only calls a step solved. Each of those needs a robot that presses the real buttons until the step ends by itself: `part=own file=real_tests level=<id>` (`slice/tests/real_tests.gd`). In an extra, `other("x")` finds by KIND (`do`), never by `id`.
+
 ## Nothing floats, nothing sinks in (Reddy, 30 December: "pay attention to detail, everywhere in the game")
 Nothing hangs above the ground or sinks into it, no pieces pass through each other, people stand on what they stand on and hold what they hold. Look at every place close up from the play camera before handing over: feet, hands, the foot of each wall on a slope, where roof meets pillar. On a slope carry foundations down (`up` negative on a block, or a plinth).
 

@@ -138,6 +138,22 @@ func run(from: Node, level: SliceLevel) -> void:
 		await _secs(0.4)
 		await tap("s_interact")
 		await _secs(1.5)
+		for again in 4: # hit once more on the way: he goes back for the child, as a player would
+			if k.safe or not open_:
+				break
+			var c := lv.loose.place_of(k.thing)
+			var on := func(p): return Vector2(p[0], p[1]).distance_to(Vector2(56, 54)) < Vector2(c.x, c.z).distance_to(Vector2(56, 54))
+			var up: Array = way.filter(on)
+			print("    he lost the child again at %s, hp %.0f, foes near %s" % [c, h.hp, lv.demons.filter(func(e): return is_instance_valid(e) and not e.dead and e.position.distance_to(c) < 14.0).map(func(e): return e.kind)])
+			up.reverse()
+			await road(up + [[c.x, c.z]])
+			await tap("s_interact")
+			await _secs(1.0)
+			up.reverse()
+			await road(up, true)
+			await go(58, 56, 9.0, 1.5)
+			await tap("s_interact")
+			await _secs(1.5)
 		if not k.safe:
 			print("    child ", k.thing.state, " ", lv.loose.place_of(k.thing), " he ", h.position, " ", h.mover.state)
 		t._check(k.safe, "the child is safe")
