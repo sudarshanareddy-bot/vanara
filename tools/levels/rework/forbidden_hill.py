@@ -124,8 +124,7 @@ story = {
     "talks": [{"id": "border", "who": "tara", "when": ["!said:border", "done:ambush"], "lines": [
         ["tara", "I thought I'd find you here."],
         ["angada", "I showed Father the seal. He says it's stolen. He says a sworn brother wouldn't burn our forest."],
-        ["tara", "And what do you say?"],
-        ["angada", "I say that somebody paid those men. They went up there because they know Father can't follow them. So I'm going."],
+        ["angada", "I say that somebody paid those men. They're up there, because they know Father can't follow them. So I'm going."],
         ["tara", "You know why he can't."],
         ["angada", "Because of the curse. He killed a demon and threw the body away, and it came down beside a holy man's house. It was an accident, Mother."],
         ["tara", "It was. He went there and begged to be forgiven, and the holy man wouldn't listen."],

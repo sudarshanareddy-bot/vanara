@@ -947,7 +947,7 @@ func _noose_on(to: Vector3) -> void:
 		_rope = rope()
 		add_child(_rope)
 		_rope.top_level = true
-		level.audio.play_at("swing", position, -2.0, 0.7)
+		level.audio.play_at("swing1", position, -2.0, 0.7)
 	var from := _on_left().global_position
 	var d := to - from
 	if d.length() > 0.05:

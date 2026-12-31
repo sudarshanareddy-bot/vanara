@@ -46,7 +46,7 @@ static func build(d: SliceActor, look: Dictionary) -> void:
 	paint(body)
 	if float(look.tall) < 2.8: # the common ones: gold gone dull, cloth gone dark, so that the prince shines among them
 		for s in body.mesh.get_surface_count():
-			body.get_surface_override_material(s).set_shader_parameter("dull", 1.0)
+			body.get_surface_override_material(s).set_shader_parameter("dull", 0.25 if d is SliceDemon and d.outlaw else 1.0) # the hunters wear no gold and nothing bright
 	body.material_overlay = d.flash_mat
 	d.meshes.append(body)
 	PolySway.give(d.skel).clear = float(SliceCharacters.card(SliceCharacters.name_of(file_of(look))).get("cloth_clear", 0.0))
@@ -54,7 +54,7 @@ static func build(d: SliceActor, look: Dictionary) -> void:
 
 static func give(skel: Skeleton3D, what: String, side: String) -> MeshInstance3D:
 	var o: MeshInstance3D = PolyArms.make("unstrung" if what == "bow" else what) if what in ARMS else SliceRakshasa.weapon(what)
-	SliceRakshasa.hold(skel, o, side, 1.0, what in ["bow", "shield"])
+	SliceRakshasa.hold(skel, o, side, 1.0, what in ["bow", "shield", "targe"])
 	if what in ARMS:
 		paint(o)
 	if what == "bow":

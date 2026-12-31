@@ -27,7 +27,7 @@ func _on_pots(dt: float, to: Vector3, _dist: float) -> void:
 	_pot += dt
 	if _pot < THROW:
 		return
-	level.audio.play_at("impact", position, -4.0, 1.5)
+	level.audio.play_at("slam", position, -9.0, 1.9)
 	SliceFx.burst(level, position + forward() * 0.8 + Vector3(0, 0.2, 0), "stones", Vector3.UP, 0.4) # the shards
 	super._vanish()
 	_pot = -1.0
