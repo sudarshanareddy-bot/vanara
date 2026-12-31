@@ -19,6 +19,7 @@ const HOLDS := 5.5
 const BURNS := 7.0
 const ROWS := 9.0 ## seconds a boat needs to the shore
 
+var _ship: Node3D
 var load_ := "" ## what he carries
 var ward: SliceWard
 var _hand: Node3D
@@ -59,6 +60,8 @@ func begin() -> void:
 		SliceFx.burst(lv, ward.position + Vector3(0, 0.8, 0), "embers", Vector3.UP, 0.8)
 		if share < 0.4:
 			_say("fire", "They are trampling the fire! Drive them away from it!", 9.0))
+	if d.has("ship"):
+		_make_ship()
 	lv.world.add_box(Vector2(ward.position.x, ward.position.z), Vector2(0.55, 0.55), 0.0, ward.position.y - 0.3, ward.position.y + 0.6)
 	for s in d.spots:
 		var at := lv.ground(s.at)
@@ -184,6 +187,33 @@ func _make_boat(place: String) -> void:
 	_float(b, "sea")
 
 
+## The ship the boats are put out from: behind the reef, dark but for two lamps, until its boats are burned. "ship": [x, z, yaw]
+func _make_ship() -> void:
+	_ship = Node3D.new()
+	add_child(_ship)
+	_ship.position = Vector3(d.ship[0], SliceCountry.WATER - 0.6, d.ship[1])
+	_ship.rotation.y = deg_to_rad(float(d.ship[2]))
+	var hull := SliceProps.make("boat")
+	hull.scale = Vector3(4.2, 5.0, 4.6)
+	_ship.add_child(hull)
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.16, 0.10, 0.07)
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = Color(0.30, 0.07, 0.06)
+	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for q in [[Vector3(0.35, 13.0, 0.35), Vector3(0, 7.0, 0), wood], [Vector3(8.4, 0.25, 0.25), Vector3(0, 12.0, 0.2), wood], [Vector3(7.8, 6.6, 0.08), Vector3(0, 8.6, 0.25), cloth]]:
+		var n := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = q[0]
+		n.mesh = box
+		n.position = q[1]
+		n.material_override = q[2]
+		_ship.add_child(n)
+	for z in [-7.0, 7.0]:
+		var glow := SliceGlory.put(_ship, SliceGlory.quad(3.4), SliceGlory._glow(Color(1.0, 0.45, 0.15, 0.8)))
+		glow.position = Vector3(0, 4.2, z)
+
+
 func _shore(place: String, k: float) -> Vector3:
 	var q: Dictionary = d.places[place]
 	var x: float = lerpf(q.sea[0], q.land[0], k)
@@ -253,6 +283,8 @@ static func ring_words() -> String:
 
 
 func tick(dt: float) -> void:
+	if _ship:
+		_ship.visible = not lv.is_done("burn") # with its boats gone it has left
 	var now := _find_part()
 	if now != _part:
 		_part = now

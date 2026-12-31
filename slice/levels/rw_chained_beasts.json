@@ -4,7 +4,7 @@
 	"id": "rw_chained_beasts",
 	"name": "The Chained Sea Beasts",
 	"kicker": "CHAPTER EIGHT",
-	"intro": "In the night something has torn the bridge apart. It is the third time.",
+	"intro": "The bridge lacks one more day. In the night something has torn it apart, for the third time.",
 	"number": 27,
 	"chapter": 8,
 	"source": "Valmiki's Ramayana, Yuddha Kanda 22, and our own",
@@ -182,7 +182,7 @@
 			"main": true,
 			"done": {"title": "The keepers are gone", "lore": "The sea has taken them, and it has not touched him."},
 			"clear": [],
-			"intro": "Their horn keeps the sea open. Without it the sea can close over all of them."
+			"intro": "The keepers have another one on their chains. At their horn it must pull, and the sea stands back so as not to hurt it. Silence the horn."
 		},
 		{
 			"type": "scene",
@@ -381,7 +381,7 @@
 		{"kind": "kite", "at": [-39, 128], "up": -1}
 	],
 	"camps": [],
-	"places": [{"id": "start", "name": "The start", "what": "In the night something has torn the bridge apart. It is the third time."}],
+	"places": [{"id": "start", "name": "The start", "what": "The bridge lacks one more day. In the night something has torn it apart, for the third time."}],
 	"gift": "ocean",
 	"grown": {"ocean": 1},
 	"mix": false,
@@ -514,7 +514,10 @@
 			"kinds": ["scout", "warrior", "archer", "warrior", "captain"],
 			"ways": [["keepers", [26, 80], [21, 124], ["done:first"]]],
 			"when": ["done:first"],
-			"opens": ["horn"]
+			"opens": ["horn"],
+			"anchors": [[27.6, 100.5], [27.2, 107.5]],
+			"pulls": {"at": [34.5, 103.5], "yaw": 165, "size": 0.6},
+			"out": [1, -0.25]
 		},
 		{
 			"do": "chained",

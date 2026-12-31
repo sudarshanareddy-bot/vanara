@@ -136,13 +136,13 @@
 					}
 				},
 				{
-					"secs": 5.4,
+					"secs": 6.6,
 					"from": [-0.579, 1.92, -2.365],
 					"to": [-0.65, 1.92, -2.494],
 					"at": [-1.6, 1.84, -4.2],
 					"fov": 34,
 					"speaker": "sugriva",
-					"says": ["Sugriva", "Hanuman can jump that. I've got a hundred thousand who can't."],
+					"says": ["Sugriva", "Hanuman can jump that. I've got a hundred thousand who can't, and six fishing boats."],
 					"do": {"sugriva": {"clip": "Talk_2", "eyes": [0, 1, 60]}, "angada": {"eyes": "sugriva"}},
 					"heads": ["sugriva"]
 				},

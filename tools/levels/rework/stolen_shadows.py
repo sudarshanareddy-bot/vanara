@@ -58,7 +58,7 @@ d = {
     "views": [look([-22, 64], [5, 6], shows=34, tilt=16), look([50, 238], [50, 23], shows=26, tilt=27, climb=True)],
     "gift": "agni", "powers": ["agni"], "grown": {"agni": 2},
     "extras": [
-        {"do": "landings", "id": "bay", "at": [0, 0], "fire": FIRE, "hp": 460.0, "stores": {"thorns": [-5, 54], "net": [-7, 60], "oil": [-5, 66]}, "places": PLACES, "spots": spots, "first": "s1", "need": {"walls": 4, "more": 6},
+        {"do": "landings", "id": "bay", "at": [0, 0], "fire": FIRE, "hp": 460.0, "ship": [96, 62, 20], "stores": {"thorns": [-5, 54], "net": [-7, 60], "oil": [-5, 66]}, "places": PLACES, "spots": spots, "first": "s1", "need": {"walls": 4, "more": 6},
          "nights": {"lesson": [boat("sand", 0, "scout", "scout", "warrior")],
                     "night1": [boat("rocks", 0, "warrior", "scout", "scout", "warrior"), boat("rocks2", 26, "warrior", "shield", "scout", "archer", "warrior")],
                     "night2": [boat("river", 0, "warrior", "scout", "scout", "warrior", "archer"), boat("sand", 30, "shield", "warrior", "scout", "scout", "archer", "warrior"), boat("rocks", 34, "captain", "brute", "warrior", "scout")]},
@@ -119,12 +119,12 @@ story = {
              "laghu": [{"when": ["!done:song"], "at": [-9, 57], "yaw": 90}, {"when": ["done:song", "!done:depth"], "at": [11.5, 130], "yaw": 90}]},
     "talks": [],
     "barks": [
-        {"id": "count", "who": "chapala", "when": ["done:lookout"], "says": "Two lamps, and both are making for the rocks. That's where they'll land tonight."},
+        {"id": "count", "who": "chapala", "when": ["done:lookout"], "says": "Their ship's lying behind the reef, and it's put out two boats. Both of them are making for the rocks. That's where they'll land tonight."},
         {"id": "ringed", "who": "agni", "when": ["done:night1"], "says": "Call me round you, all the way round. Then the dark can't get behind you."},
         {"id": "three", "who": "chapala", "when": ["done:more"], "says": "They'll come to all three places this time. Oil only burns when you light it, so wait for them."},
         {"id": "one_fire", "who": "laghu", "when": ["done:watch1"], "says": "Three more of them, and only one fire is burning. It's on the wrong side."},
         {"id": "no_bowl", "who": "laghu", "when": ["done:watch2"], "says": "There's no bowl down there at all, Angada."},
         {"id": "sea_up", "who": "agni", "when": ["done:reef"], "says": "Those are people's shadows. Don't strike them. Let me take them home."}],
-    "earned": [{"card": "simhika", "when": ["done:depth"]}, {"card": "shukaname", "when": ["done:song"]}],
+    "earned": [{"card": "simhika", "when": ["done:depth"]}],
 }
 write(d, story)
