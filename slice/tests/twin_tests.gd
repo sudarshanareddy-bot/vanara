@@ -166,6 +166,12 @@ func run(from: Node, level: SliceLevel) -> void:
 	if court == "by":
 		await _by()
 		return
+	if court == "stuck":
+		await _stuck()
+		return
+	if court == "news":
+		await _news()
+		return
 	if court == "film":
 		await _arrival()
 		return
@@ -601,3 +607,85 @@ func _barred() -> void:
 		var inside := x.position + (mid - x.position).normalized() * 4.0
 		await _line(inside, 1.2)
 		t._check(_flat(h.position, inside) < 1.5, "%s: he walks in through the gate" % c[0])
+
+
+## Nobody gets stuck (court=stuck): set down in tight places round the galleries and the bars, before and after the
+## galleries are passed, he walks at least 14 m away in some direction. Reddy stood shut in at (-19, 74) in First Feel 4.
+func _stuck() -> void:
+	var shut := 0
+	var n := 0
+	for state in ["galleries", "changing"]:
+		await _ahead(state)
+		await t._frames(460) # the bars of the next court sink
+		var g := _x("gallery")
+		var from: Array = []
+		for u in range(-6, 49, 4):
+			for z in [-9.0, -6.0, -3.6, 3.6, 6.0]:
+				var q: Vector3 = g.out(g.at_(float(u), 0, z))
+				from.append(lv.ground([q.x, q.z]))
+		for q in [[19, 74], [-19, 74], [17, 89], [17, 46], [8, 89], [5.6, 47], [15.5, 47]]:
+			from.append(lv.ground(q))
+		for id in ["barsG", "barsB", "barsC"]: # both sides of every run of bars
+			for r in _x(id).d.runs:
+				var a := Vector2(r[0], r[1])
+				var b := Vector2(r[2], r[3])
+				var side := (b - a).orthogonal().normalized() * 1.9
+				for k in [0.08, 0.5, 0.92]:
+					for sgn in [-1.0, 1.0]:
+						var c: Vector2 = a.lerp(b, k) + side * sgn
+						from.append(lv.ground([c.x, c.y]))
+		for q: Vector3 in from:
+			n += 1
+			var best := 0.0
+			for a in 8:
+				await _put(q)
+				await t._frames(6)
+				var start := h.position
+				var dir := Vector3(sin(a * TAU / 8), 0, cos(a * TAU / 8))
+				for i in 220:
+					_steer(start + dir * 40.0)
+					if i % 14 == 0:
+						Input.action_press("s_jump")
+					else:
+						Input.action_release("s_jump")
+					await t._frames(2)
+					best = maxf(best, _flat(h.position, start))
+					if best >= 14.0:
+						break
+				_stop()
+				Input.action_release("s_jump")
+				if best >= 14.0:
+					break
+			if best < 14.0:
+				shut += 1
+				print("    SHUT IN at %s (%s done): he gets only %.1f m away" % [q, state, best])
+	t._check(shut == 0, "set down in %d tight places round the galleries and the bars he always walks free (%d shut in)" % [n, shut])
+
+
+## A power grows (court=news): the card names the button and the new deed, the strip of moves keeps clear of the god's
+## sign, and the card and the ring go when he has done it once.
+func _news() -> void:
+	await t._frames(90)
+	_shots = "shots" in OS.get_cmdline_user_args()
+	if _shots: # a film of it: `court=news shots` with a picture
+		DirAccess.make_dir_recursive_absolute("res://shots/walk")
+		await _put(_m("waiting")._at(_m("waiting").d.entry))
+		lv.snap_camera()
+		await t._frames(60)
+		_every = 6
+		_rolling = true
+		_reel()
+	await _ahead("galleries") # the first court is solved: the twin's second step
+	await t._frames(30)
+	var news: SliceGiftNews = lv.gifts.news
+	t._check(lv.gifts.grown("ashvins") == 2 and news != null and news.waits("ashvins"), "the twin learns to change places, and a card waits to say so")
+	await t._frames(90)
+	t._check(news.up() and news.alpha > 0.9, "the card is up: the button and what it does now")
+	if _shots:
+		await t._frames(150)
+	await _send(h.position + Vector3(4, 0, 4))
+	await t._frames(90 if _shots else 30)
+	t._check(news.waits("ashvins"), "sending the twin is not the new deed: the ring stays")
+	await _change()
+	await t._frames(120)
+	t._check(not news.waits("ashvins") and not news.up(), "he changes places once: card and ring are gone")

@@ -856,6 +856,8 @@ func _change_places(h: SliceHero) -> void:
 	h.position = lv.world.collide(there, 0.5).p
 	h.mover.place(h.position)
 	lv.audio.play_at("ward", h.position, -2.0, 1.6)
+	if news != null:
+		news.used("change_places")
 
 
 func _drop_twin() -> void:
@@ -883,6 +885,8 @@ func lure_hit(dmg: float) -> void:
 func struck(h: SliceHero, c: Dictionary) -> void:
 	if lv.plan.d.grown.has("ashvins") and grown("ashvins") >= 3 and is_instance_valid(twin): # his third step: one blow, struck by two
 		super(h, c)
+		if news != null:
+			news.used("twin_strike")
 
 
 

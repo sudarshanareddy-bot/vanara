@@ -18,4 +18,5 @@ if grep -vE 'CODE-MAP.md$|\.res$' /tmp/u >/tmp/hard; then echo "BY HAND:"; cat /
 for f in $(cat /tmp/u); do git checkout -q --theirs $f; done; python3 tools/code_map.py >/dev/null; git add -A
 git commit -qm "Merge $2 ($h)
 
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"; echo joined $h
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019sANZXvufnzBy9H4MYEuHq"; echo joined $h

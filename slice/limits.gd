@@ -152,6 +152,8 @@ func _draw() -> void:
 		w += q[2] + gap
 	var s := size
 	var y := s.y - 40.0
+	if lv.hud.gift_edge > 0.0 and s.x * 0.5 - w * 0.5 - 34.0 < lv.hud.gift_edge * s.x / maxf(lv.hud.board.size.x, 1.0) + 24.0:
+		y -= 96.0 # the god's sign and what its button does stand there: the strip goes above them, never over them
 	var rect := Rect2(s.x * 0.5 - w * 0.5 - 34.0, y - 26.0, w + 68.0, 52.0)
 	SliceUi.veil(self, rect, 0.72 * alpha)
 	if why != "":

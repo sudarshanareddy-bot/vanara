@@ -191,6 +191,71 @@
 			"main": true,
 			"say": "found",
 			"clear": [[0, 121, 5.0]]
+		},
+		{
+			"type": "remedy",
+			"id": "pilgrims",
+			"title": "The Beaten Pilgrims",
+			"kicker": "CHAPTER TWO",
+			"goal": "Make a salve for the pilgrims",
+			"area": [-14, 22, 5],
+			"entry": [-14, 22],
+			"side": {
+				"offer": [-8, 20],
+				"asks": "Two pilgrims lie hurt beside the road. The twin gods are healers.",
+				"reward": "one more neem salve, and you can make it anywhere now",
+				"bag": {"salve": 1},
+				"when": ["done:watch"]
+			},
+			"hurt": [[-16.5, 23.5, 60], [-13, 25.5, 150]],
+			"plants": [["k_neem", -23, 26, 7.5], ["k_banana", -20, 28, 2.6], ["k_banana2", -18.5, 29.5, 2.4]],
+			"healer": "runner",
+			"name": "Pilgrim",
+			"says": "They beat us when they shut the door. Neem grows over there, and banana leaves beside it. I can't leave these two.",
+			"learns": "Neem cools a wound and keeps it clean.",
+			"thanks": "They'll walk home tonight. Thank you, prince.",
+			"clear": [[0, 0, 6]]
+		},
+		{
+			"type": "marks",
+			"id": "dawn_lamps",
+			"title": "The Lamps Before Dawn",
+			"kicker": "CHAPTER TWO",
+			"goal": "Light all five lamps before the first goes out",
+			"area": [-12, 32.5, 3],
+			"entry": [-12, 32.5],
+			"side": {
+				"offer": [-9.5, 30],
+				"asks": "Five small lamps stand along the foot of the ridge. The twins ride out before the dawn.",
+				"reward": "one petal of health, for good",
+				"gives": {"petals": 1},
+				"when": ["said:closed"]
+			},
+			"what": "diya",
+			"secs": 9.0,
+			"begin": "Light the first lamp",
+			"late": "The first lamp went out. Try again from the stone",
+			"marks": [[-16, 31], [-22, 33.5], [-29, 31], [-31, 38], [-24, 38.5]],
+			"clear": [[0, 0, 6]]
+		},
+		{
+			"type": "fight",
+			"id": "thieves",
+			"title": "The Bell Thieves",
+			"kicker": "CHAPTER TWO",
+			"goal": "Drive off the bell thieves",
+			"area": [-24, 49, 7],
+			"entry": [-24, 49],
+			"side": {
+				"offer": [-5.2, 45],
+				"asks": "Somebody is hammering at bronze among the rocks.",
+				"reward": "all your health back",
+				"heals": 1.0,
+				"when": ["done:altar"]
+			},
+			"intro": "Send the twin behind them. They turn to whoever is nearer.",
+			"guards": [{"kind": "warrior", "at": [-25, 50.5]}, {"kind": "scout", "at": [-22.5, 51]}, {"kind": "scout", "at": [-26, 47.5]}],
+			"clear": [[0, 0, 8.0]]
 		}
 	],
 	"lamps": [
@@ -198,6 +263,7 @@
 		{"id": "court", "name": "The Door of Two", "at": [-8, 108], "wake": [-6.0, 108.2]}
 	],
 	"buildings": [
+		["lamp_tower", -27, 52, 0.8, 0.9],
 		["lamp_tower", -9, 14, 0, 1.0],
 		["lamp_tower", 9, 14, 0, 1.0],
 		["lion_seated", -5.5, 32, 3.14, 1.0],
@@ -210,11 +276,11 @@
 		{"kind": "blackbuck", "at": [17.6, 29.7]},
 		{"kind": "blackbuck", "at": [61.4, 42.9]},
 		{"kind": "macaque", "at": [13.8, 97.2]},
-		{"kind": "peacock", "at": [-8.9, 27.1]},
-		{"kind": "chital", "at": [24.6, 67.1]},
-		{"kind": "blackbuck", "at": [10.1, 58.8]},
+		{"kind": "peacock", "at": [24.6, 67.1]},
+		{"kind": "chital", "at": [10.1, 58.8]},
 		{"kind": "blackbuck", "at": [15.9, 107.7]},
-		{"kind": "macaque", "at": [-16.9, 76.9]},
+		{"kind": "blackbuck", "at": [-16.9, 76.9]},
+		{"kind": "macaque", "at": [11.1, 58.7]},
 		{"kind": "kite", "at": [0, 24], "up": -1},
 		{"kind": "myna", "at": [0, 80], "up": -1},
 		{"kind": "kite", "at": [0, 124], "up": -1}
@@ -413,13 +479,28 @@
 					"when": ["done:waiting"],
 					"to": 2,
 					"title": "The twin has learned to change places",
-					"says": "Call him a second time while he stands there. Now he does not come back: you and he change places."
+					"says": "Call him a second time while he stands there. Now he does not come back: you and he change places.",
+					"news": {
+						"kicker": "THE ASHVINS' GIFT HAS GROWN",
+						"button": "s_gift",
+						"was": "Call him back",
+						"does": "Change places",
+						"how": "Press it again while the twin stands somewhere. You and he change places.",
+						"first": "change_places"
+					}
 				},
 				{
 					"when": ["done:changing"],
 					"to": 3,
 					"title": "The twin has learned to strike with you",
-					"says": "Whenever you strike, he strikes at the same moment, wherever he stands."
+					"says": "Whenever you strike, he strikes at the same moment, wherever he stands.",
+					"news": {
+						"kicker": "THE ASHVINS' GIFT HAS GROWN",
+						"button": "s_attack",
+						"does": "The twin strikes with you",
+						"how": "Send him to his place first. When you strike, he strikes at the same moment.",
+						"first": "twin_strike"
+					}
 				}
 			],
 			"hints": [

@@ -7,6 +7,7 @@ extends CanvasLayer
 
 var level: SliceLevel
 var root: Control
+var gift_edge := 0.0 ## where the words beside the god's sign end, in the board's pixels (0: no sign): the strip of moves keeps clear of them
 var tops: SliceTops ## how high the things are that the signs float over
 var point_at := Vector3.INF ## one place that matters more than all others: a giant's wound
 var board: Control ## petals, lotus, weapon, task
@@ -1019,6 +1020,7 @@ func _ward_bar(w: SliceWard, now: float) -> void:
 
 func _draw_gift(at: Vector2) -> void:
 	var g := level.gifts
+	gift_edge = 0.0
 	if g.now() == "":
 		return
 	var k := g.ready_share()
@@ -1028,8 +1030,12 @@ func _draw_gift(at: Vector2) -> void:
 	board.draw_arc(at, 34.0, -PI / 2, -PI / 2 + TAU * minf(k, 0.999), 48, c, 4.0, true)
 	if show_buttons:
 		SliceUi.draw_glyph(board, "s_gift", at + Vector2(28, 28), 19)
+	if g.news != null and g.news.waits(g.now()): # it has learned something that he has not tried: a slow ring, until he does
+		var beat := fmod(Time.get_ticks_msec() / 1000.0, 2.2) / 2.2
+		board.draw_arc(at, 36.0 + 16.0 * beat, 0.0, TAU, 48, Color(SliceUi.GOLD, 0.75 * (1.0 - beat)), 3.0, true)
 	var does: String = g.label() if g.has_method("label") else "" # what the button does this moment, if that is not what its name says
 	var up := Vector2(0, -30.0 * level.limits.alpha) if level.limits else Vector2.ZERO # the strip of moves lies below: the word gives way upward
+	gift_edge = at.x + 44.0 + SliceUi.line_width(does if does != "" else SliceGifts.title(g.now()), font_body, 23)
 	if does != "":
 		SliceUi.draw_line(board, at + up + Vector2(44, -4), does, font_body, 23, Color(SliceUi.GOLD.lightened(0.3), 1.0 - clampf(_eye * 2.0, 0.0, 1.0)), 5)
 		return
@@ -1117,8 +1123,9 @@ func _draw_task(s: Vector2) -> void:
 	for i in level.objectives.list.size():
 		var o: Dictionary = level.objectives.list[i]
 		var a := clear * (1.0 if o.on else 0.6)
-		var goal: String = o.goal if o.on else "Then: " + o.goal
-		var big := 24 if i == 0 else 21
+		var small: bool = o.get("small", false)
+		var goal: String = ("Side goal: " + o.goal) if small else o.goal if o.on or o.get("plain", false) else "Then: " + o.goal
+		var big := 18 if small else 24 if i == 0 else 21
 		var bits: Array = [] if o.state == "" or not o.on else [o.state]
 		if o.on and not o.at.is_empty():
 			bits.append("%d m" % roundi(o.at[0].distance_to(level.hero.position)))

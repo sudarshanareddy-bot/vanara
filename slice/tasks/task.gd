@@ -11,7 +11,7 @@ extends Node3D
 
 const DIR := "res://slice/missions/"
 const FIRST := {"type": "reach", "id": "", "title": "", "kicker": "", "intro": "", "goal": "", "area": [0, 0, 8], "main": false, "after": "",
-	"clear": [], "trees": [], "rocks": [], "hides": [], "boughs": [], "fires": [], "stakes": [], "guards": [], "done": {}, "gift": "", "weakens_boss": false}
+	"clear": [], "trees": [], "rocks": [], "hides": [], "boughs": [], "fires": [], "stakes": [], "guards": [], "done": {}, "gift": "", "weakens_boss": false, "side": {}}
 
 static func kinds() -> Dictionary:
 	return {
@@ -27,6 +27,8 @@ var id := ""
 var lv: SliceLevel
 var entered := false
 var done := false
+var offered := false ## a side goal (slice/side.gd): he has been to the place where it is offered
+var _waystone: Node3D
 var _hold := 0.0 ## how long E is held
 
 
@@ -69,6 +71,9 @@ func plant(level: SliceLevel) -> void:
 		lv._mm_add(r[0], _ground(r[1], r[2]) - Vector3(0, 0.08, 0), r[3], r[4], true)
 	for h in d.hides:
 		lv.grow_hide(h[0], h[1], h[2])
+	if _marked():
+		var o: Array = d.side.get("offer", d.entry)
+		d.clear.append([o[0], o[1], 1.8])
 
 
 ## After it, when the boughs over the beats can find room.
@@ -82,6 +87,18 @@ func build() -> void:
 		_campfire(_ground(f[0], f[1]))
 	for s in d.stakes:
 		lv.war_stake(_ground(s[0], s[1]))
+	if _marked():
+		_waystone = SliceSide.mark(self)
+		add_child(_waystone)
+		var at := SliceSide.place(self)
+		_waystone.position = at
+		_waystone.rotation.y = PI * 1.25 # its cloth hangs towards the usual camera
+		_waystone.scale = Vector3.ONE * 1.5 # as tall as he is, so that it is seen over the grass
+		lv.world.add_box(Vector2(at.x, at.z), Vector2(0.45, 0.45), 0.0, at.y - 0.3, at.y + 2.0)
+
+
+func _marked() -> bool:
+	return not d.side.is_empty() and d.side.get("mark", true)
 
 
 func _ground(x: float, z: float) -> Vector3:
@@ -205,6 +222,10 @@ func _finish() -> void:
 	lv.audio.tone("bell", -4.0, 1.1)
 	if d.gift != "":
 		lv.progress.gift(d.gift)
+	if not d.side.is_empty():
+		SliceSide.reward(self)
+		if _waystone:
+			_waystone.get_node("cloth").visible = false
 	lv.progress.want()
 	if d.done.get("title", "") != "":
 		get_tree().create_timer(0.5).timeout.connect(func(): lv.hud.note("", d.done.title, d.done.get("lore", ""), 5.0, id))
