@@ -1,9 +1,9 @@
 {
  "about": "The Ten-Faced Guard",
- "script": "arts",
+ "script": "ten",
  "name": "The Ten-Faced Guard",
- "intro": "Ravana's last guard. It has one body and ten faces, and every face is a power that he stole. Above the field, the gods are watching.",
- "hp": 1400,
+ "intro": "Ravana's last guard. It has one body and ten faces, and every face is a power that he stole.",
+ "hp": 3000,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -28,21 +28,26 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "smoke",
+   "opener": "cut",
    "moves": {
-    "smoke": 5,
-    "cut": 4
+    "cut": 5,
+    "thrust": 3
    },
    "says": "",
-   "lends": "vayu",
+   "lends": "ashvins",
+   "turns": 2.6,
+   "shield": true,
    "guard": {
-    "share": 0.12,
     "by": [
-     "vayu"
+     "behind",
+     "heavy"
     ],
-    "secs": 9,
-    "says": "The wind has taken his smoke! Strike!",
-    "hint": "The first face is smoke. Vayu lends you the wind"
+    "says": "He cannot face you both! Strike!",
+    "hint": "The first face turns its shield to whoever strikes. Somebody must stand behind it",
+    "secs": 7.0,
+    "share": 0.12,
+    "times": 7,
+    "wants": "ashvins"
    }
   },
   {
@@ -52,22 +57,25 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "ghosts",
+   "opener": "cut3",
    "moves": {
-    "ghosts": 6,
-    "cut": 4,
-    "still": 3
+    "cut3": 5,
+    "thrust": 3,
+    "flurry": 3
    },
-   "says": "The second face: the liar",
-   "lends": "surya",
+   "says": "The second face: bronze",
+   "lends": "indra",
    "guard": {
-    "share": 0.12,
     "by": [
-     "surya"
+     "pool",
+     "heavy"
     ],
-    "secs": 9,
-    "says": "The Sun has found the true one! Strike!",
-    "hint": "The second face is a lie. Surya lends you his light"
+    "says": "The water carries the lightning into him! Strike!",
+    "hint": "The second face is bronze. Lead him into the water, and call the lightning",
+    "secs": 7.0,
+    "share": 0.12,
+    "times": 7,
+    "wants": "indra"
    }
   },
   {
@@ -77,50 +85,30 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "trees",
+   "opener": "scouts",
    "moves": {
-    "trees": 6,
-    "cut": 4
+    "smoke": 6,
+    "cut": 3,
+    "scouts": 9
    },
-   "says": "The third face: the dead forest",
-   "lends": "agni",
+   "says": "The third face: smoke",
+   "lends": "vayu",
+   "flood": true,
    "guard": {
-    "share": 0.12,
     "by": [
-     "agni",
-     "fire"
+     "vayu",
+     "heavy"
     ],
-    "secs": 9,
-    "says": "He burns! Strike!",
-    "hint": "The third face is dead wood. Agni lends you his fire"
+    "says": "The wind has taken his smoke! Strike!",
+    "hint": "The third face is smoke. Let the wind have it",
+    "secs": 7.0,
+    "share": 0.12,
+    "times": 7,
+    "wants": "vayu"
    }
   },
   {
    "from": 0.7,
-   "pause": [
-    0.58,
-    0.94
-   ],
-   "quick": 1.06,
-   "opener": "rush",
-   "moves": {
-    "rush": 6,
-    "cut": 4
-   },
-   "says": "The fourth face: the charging bull",
-   "lends": "ashvins",
-   "guard": {
-    "share": 0.12,
-    "by": [
-     "ashvins"
-    ],
-    "secs": 9,
-    "says": "He cannot face you both! Strike!",
-    "hint": "The fourth face sees one enemy only. The Ashvins stand beside you"
-   }
-  },
-  {
-   "from": 0.6,
    "pause": [
     0.58,
     0.94
@@ -131,17 +119,49 @@
     "lanes": 5,
     "cut": 4
    },
-   "says": "The fifth face: the burning city",
+   "says": "The fourth face: the burning forest",
    "lends": "varuna",
+   "burns": true,
    "guard": {
-    "share": 0.12,
     "by": [
      "varuna",
-     "wet"
+     "wet",
+     "heavy"
     ],
-    "secs": 9,
-    "says": "The fire is dead! Strike!",
-    "hint": "The fifth face is fire. Varuna lends you the rain"
+    "says": "The fire is out, and the mud holds him! Strike!",
+    "hint": "The fourth face walks in flames. Let it rain on him",
+    "secs": 7.0,
+    "share": 0.12,
+    "times": 7,
+    "wants": "varuna"
+   }
+  },
+  {
+   "from": 0.6,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "ghosts",
+   "moves": {
+    "ghosts": 6,
+    "cut": 4,
+    "thrust": 2
+   },
+   "says": "The fifth face: the liar",
+   "lends": "surya",
+   "guard": {
+    "by": [
+     "surya",
+     "heavy"
+    ],
+    "says": "The Sun has found the true one! Strike!",
+    "hint": "The fifth face is a lie. Only one of them throws a shadow in the sunlight",
+    "secs": 7.0,
+    "share": 0.12,
+    "times": 7,
+    "wants": "surya"
    }
   },
   {
@@ -151,22 +171,27 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "quake",
+   "opener": "spikes",
    "moves": {
-    "hew": 6,
-    "quake": 3,
-    "cut3": 4
+    "spikes": 4,
+    "flurry": 4,
+    "cut3": 3
    },
-   "says": "The sixth face: the breaker of the earth",
-   "lends": "vishvakarma",
+   "says": "The sixth face: thorns",
+   "lends": "agni",
+   "thorns": 5,
    "guard": {
-    "share": 0.12,
     "by": [
-     "vishvakarma"
+     "agni",
+     "fire",
+     "heavy"
     ],
-    "secs": 9,
-    "says": "The earth obeys you! Strike!",
-    "hint": "The sixth face breaks the earth. Vishvakarma lends you his hand: raise the stone beneath him"
+    "says": "The thorns burn! Strike!",
+    "hint": "The sixth face is thorns, and they hurt whoever strikes them. Thorns burn",
+    "secs": 7.0,
+    "share": 0.12,
+    "times": 7,
+    "wants": "agni"
    }
   },
   {
@@ -176,21 +201,27 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "rocks",
+   "opener": "quake",
    "moves": {
-    "rocks": 6,
-    "cut3": 3
+    "quake": 3,
+    "rocks": 2,
+    "cut3": 4,
+    "guards": 5
    },
-   "says": "The seventh face: the thrower of mountains",
+   "says": "The seventh face: the mountain",
    "lends": "ocean",
+   "heavy": 0.13,
    "guard": {
-    "share": 0.12,
     "by": [
-     "ocean"
+     "ocean",
+     "heavy"
     ],
-    "secs": 9,
-    "says": "Saagara holds him fast! Strike!",
-    "hint": "The seventh face throws mountains. Let Saagara, the ocean, bear them, as it bore the bridge"
+    "says": "The sea lifts him off his feet! Strike!",
+    "hint": "The seventh face is so heavy that nothing moves it. Let the sea carry it, as it carried the bridge",
+    "secs": 7.0,
+    "share": 0.12,
+    "times": 7,
+    "wants": "ocean"
    }
   },
   {
@@ -200,23 +231,25 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "arrows",
+   "opener": "snakes",
    "moves": {
-    "arrows": 4,
-    "veil": 4,
-    "hunt": 3,
-    "cut": 3
+    "snakes": 5,
+    "flurry": 4,
+    "thrust": 2
    },
-   "says": "The eighth face: the lord of serpents",
+   "says": "The eighth face: the serpents",
    "lends": "garuda",
    "guard": {
-    "share": 0.12,
     "by": [
-     "garuda"
+     "garuda",
+     "heavy"
     ],
-    "secs": 14,
-    "says": "The serpents flee from you! Strike!",
-    "hint": "The eighth face is a nest of serpents. Garuda lends you his wings"
+    "says": "The serpents flee from your wings! Strike!",
+    "hint": "Serpents fear one bird only. Call his wings",
+    "secs": 9.0,
+    "share": 0.12,
+    "times": 7,
+    "wants": "garuda"
    }
   },
   {
@@ -225,50 +258,110 @@
     0.58,
     0.94
    ],
-   "quick": 1.19,
-   "opener": "cut3",
+   "quick": 1.06,
+   "opener": "rush",
    "moves": {
-    "cut3": 5,
-    "grow": 5,
-    "lanes": 3
+    "rush": 5,
+    "flurry": 3,
+    "cut3": 3
    },
-   "says": "The ninth face: black iron",
-   "lends": "indra",
+   "says": "The ninth face: the chariot",
+   "lends": "vishvakarma",
    "guard": {
-    "share": 0.12,
     "by": [
-     "indra"
+     "stone",
+     "heavy"
     ],
-    "secs": 9,
-    "says": "The thunderbolt has struck him! Strike!",
-    "hint": "The ninth face is iron. Call upon Indra, your grandfather"
+    "says": "He has run into the stone! Strike!",
+    "hint": "The ninth face runs like a chariot. Raise a stone in its way",
+    "secs": 7.0,
+    "share": 0.12,
+    "times": 7,
+    "wants": "vishvakarma"
    }
   },
   {
    "from": 0.1,
    "pause": [
-    1.01,
-    1.44
+    0.58,
+    0.94
    ],
-   "quick": 0.95,
+   "quick": 1.06,
    "moves": {
-    "face": 5
+    "cut": 1
    },
-   "says": "The tenth face is your father's",
-   "bare": true,
+   "hush": true,
    "silent": true,
-   "guard": {
-    "share": 0.02,
-    "by": [
-     "fist"
-    ],
-    "secs": 999,
-    "says": "Forgive me, Father.",
-    "hint": "No god can help you here. Lay down your weapon, and strike with your bare hand"
-   }
+   "father": true,
+   "wears": {
+    "poly": "vali",
+    "right": "",
+    "left": ""
+   },
+   "guard": {}
   }
  ],
  "moves": {
+  "flurry": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 1.05,
+     "arc": 150,
+     "range": 4.4,
+     "dmg": 9
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.7,
+     "arc": 150,
+     "range": 4.4,
+     "dmg": 8
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.7,
+     "arc": 150,
+     "range": 4.4,
+     "dmg": 8
+    },
+    {
+     "clip": "Boss_Cleave",
+     "wind": 1.15,
+     "arc": 360,
+     "range": 4.6,
+     "dmg": 14
+    }
+   ],
+   "every": 9,
+   "tired": 1.7
+  },
+  "scouts": {
+   "kind": "summon",
+   "near": 0,
+   "far": 40.0,
+   "who": [
+    "scout",
+    "scout"
+   ],
+   "says": "Two of his men come out of the smoke",
+   "every": 45,
+   "once": true
+  },
+  "guards": {
+   "kind": "summon",
+   "near": 0,
+   "far": 40.0,
+   "who": [
+    "shield"
+   ],
+   "says": "One of his men comes to help him. Parry him, and he stands open",
+   "every": 60,
+   "once": true
+  },
   "cut": {
    "kind": "swing",
    "near": 0,
@@ -276,19 +369,20 @@
    "blows": [
     {
      "clip": "Boss_Cleave",
-     "wind": 0.9,
-     "arc": 160,
+     "wind": 0.95,
+     "arc": 150,
      "range": 4.4,
-     "dmg": 18
+     "dmg": 15
     },
     {
      "clip": "Boss_Back",
-     "wind": 0.65,
-     "arc": 160,
+     "wind": 0.7,
+     "arc": 150,
      "range": 4.4,
-     "dmg": 15
+     "dmg": 14
     }
-   ]
+   ],
+   "tired": 1.0
   },
   "cut3": {
    "kind": "swing",
@@ -297,27 +391,43 @@
    "blows": [
     {
      "clip": "Boss_Cleave",
-     "wind": 0.8,
-     "arc": 160,
+     "wind": 0.85,
+     "arc": 150,
      "range": 4.4,
-     "dmg": 15
+     "dmg": 14
     },
     {
      "clip": "Boss_Back",
-     "wind": 0.6,
-     "arc": 160,
+     "wind": 0.65,
+     "arc": 150,
      "range": 4.4,
      "dmg": 14
     },
     {
      "clip": "Boss_Hew",
-     "wind": 0.9,
+     "wind": 0.95,
      "arc": 360,
      "range": 4.6,
-     "dmg": 18
+     "dmg": 16
     }
    ],
    "tired": 1.3
+  },
+  "thrust": {
+   "kind": "swing",
+   "near": 0,
+   "far": 6.0,
+   "blows": [
+    {
+     "clip": "Boss_Lunge",
+     "wind": 1.0,
+     "arc": 60,
+     "wide": 1.7,
+     "range": 6.5,
+     "dmg": 15
+    }
+   ],
+   "tired": 1.1
   },
   "smoke": {
    "kind": "step",
@@ -338,59 +448,20 @@
    "kind": "copies",
    "near": 0,
    "far": 40.0,
-   "count": 4,
-   "last": 10,
-   "every": 12,
+   "count": 8,
+   "last": 12,
+   "every": 14,
    "open": 2.99,
-   "says": "Five masks. One shadow"
+   "says": "Nine of him. Only one throws a shadow"
   },
-  "trees": {
-   "kind": "uproot",
-   "near": 0,
-   "far": 40.0,
-   "wind": 1.0,
-   "what": "timber",
-   "shots": 1,
-   "radius": 2.4,
-   "dmg": 15,
-   "every": 3
-  },
-  "hew": {
-   "kind": "hew",
-   "near": 0,
-   "far": 9.0,
-   "wind": 1.1,
-   "radius": 4.0,
-   "dmg": 21,
-   "every": 2
-  },
-  "veil": {
-   "kind": "unseen",
-   "near": 0,
-   "far": 40.0,
-   "wind": 1.0,
-   "shots": 3,
-   "dmg": 14,
-   "every": 16,
-   "open": 2.99
-  },
-  "grow": {
+  "spikes": {
    "kind": "spikes",
    "near": 2.0,
    "far": 20.0,
    "wind": 0.9,
    "count": 6,
-   "dmg": 16,
-   "every": 7
-  },
-  "still": {
-   "kind": "stance",
-   "near": 0,
-   "far": 8.0,
-   "last": 2.4,
-   "dmg": 15,
-   "open": 2.29,
-   "every": 11
+   "dmg": 14,
+   "every": 6
   },
   "rush": {
    "kind": "rush",
@@ -399,30 +470,30 @@
    "wind": 1.05,
    "width": 2.6,
    "pace": 17.0,
-   "dmg": 20,
+   "dmg": 18,
    "open": 2.82,
    "tired": 1.3,
-   "every": 4
+   "every": 3
   },
   "lanes": {
    "kind": "lanes",
    "near": 2.0,
    "far": 40.0,
-   "wind": 1.75,
-   "count": 5,
+   "wind": 1.6,
+   "count": 4,
    "wide": 1.4,
    "dmg": 14,
    "every": 5,
-   "spread": 0.44
+   "spread": 0.5
   },
   "quake": {
    "kind": "quake",
    "near": 0,
    "far": 20.0,
    "wind": 1.1,
-   "rings": 3,
-   "dmg": 13,
-   "every": 5
+   "rings": 2,
+   "dmg": 11,
+   "every": 6
   },
   "rocks": {
    "kind": "hurl",
@@ -430,52 +501,22 @@
    "far": 40.0,
    "wind": 0.95,
    "what": "stone",
-   "shots": 4,
-   "radius": 2.6,
+   "shots": 2,
+   "radius": 2.4,
    "dmg": 14,
-   "every": 5
+   "every": 6
   },
-  "arrows": {
-   "kind": "volley",
-   "near": 3.0,
+  "snakes": {
+   "kind": "hurl",
+   "near": 2.5,
    "far": 40.0,
-   "wind": 0.9,
-   "what": "arrow",
-   "shots": 12,
-   "radius": 1.4,
+   "wind": 0.95,
+   "what": "serpent",
+   "shots": 4,
+   "radius": 1.7,
    "dmg": 10,
-   "every": 6,
-   "each": 0.2,
+   "every": 4,
    "open": 1.76
-  },
-  "hunt": {
-   "kind": "step",
-   "near": 0,
-   "far": 40.0,
-   "gone": 0.65,
-   "times": 3,
-   "every": 9,
-   "blow": {
-    "clip": "Boss_Hew",
-    "wind": 0.8,
-    "arc": 150,
-    "range": 4.2,
-    "dmg": 13
-   }
-  },
-  "face": {
-   "kind": "swing",
-   "near": 0,
-   "far": 5.0,
-   "blows": [
-    {
-     "clip": "Boss_Cleave",
-     "wind": 1.3,
-     "arc": 120,
-     "range": 4.0,
-     "dmg": 11
-    }
-   ]
   }
  },
  "arena": {
@@ -507,10 +548,21 @@
   ],
   "smoke_height": 1.7
  },
+ "pools": [
+  [
+   -6.5,
+   4.5,
+   3.2
+  ],
+  [
+   6.8,
+   -4.0,
+   3.0
+  ]
+ ],
  "grove": 5,
  "adorn": [
   "masks"
  ],
- "last": "The face breaks in two. There was no one behind it.",
  "end": "hollow"
 }

@@ -2238,7 +2238,7 @@ func _process(dt: float) -> void:
 	var embers := get_node_or_null("Embers")
 	if embers:
 		embers.global_position = hero.global_position
-	audio.set_combat(_live_demons() > 0 or (boss_started and boss and not boss.dead))
+	audio.set_combat((_live_demons() > 0 or (boss_started and boss and not boss.dead)) and not (stage == "boss" and plan.boss.get("hush", false))) # hush: a fight without the drums
 
 
 ## Do the people of the story play a great moment just now?

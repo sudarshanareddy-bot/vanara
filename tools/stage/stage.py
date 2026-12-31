@@ -105,7 +105,8 @@ class Stage:
 
     @staticmethod
     def raw(fr, at, to=None, till=None):
-        out = {"from": r(fr), "to": r(to or fr), "at": at if isinstance(at[0], str) else r(at)}
+        q = lambda v: v if isinstance(v[0], str) else r(v)  # a place in somebody's own directions stays as it is
+        out = {"from": q(fr), "to": q(to or fr), "at": q(at)}
         if till:
             out["till"] = r(till)
         return out
