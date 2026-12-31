@@ -321,8 +321,7 @@ static func _outline(u: float, i: float, high: float, shape: Array) -> Vector2:
 	var rough: float = 0.5 + 0.5 * sin(u * 7.0 + shape[0]) * sin(u * 3.1 + shape[0] * 2.0)
 	var trees: float = sin(i * 2.4 + shape[0]) * 1.6 + sin(i * 5.3) * 0.9
 	var y := high * bump * (0.8 + 0.2 * rough) + trees * minf(bump * 6.0, 1.0)
-	if absf(w) < 0.03:
-		y = high
+	y = maxf(y, high * (1.0 - pow(absf(w) / 0.14, 2.0) * 0.25)) # a rounded top exactly as high as asked, no spike
 	return Vector2(maxf(1.0 - absf(w) * 2.4, 0.0), y)
 
 
