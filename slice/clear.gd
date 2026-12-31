@@ -25,9 +25,34 @@ var _much := 0.0
 var _own := false ## his clips have limits for his joints (SliceForge.JOINTS)
 var _quick := 40.0 ## how fast it follows what it finds
 var _clip := ""
-var _rings: Array = []
+var _rings: Array[Ring] = []
+var _search := true ## foes look for the way out in every other picture, and by turns; what they found is followed in each
 var _wall := Transform3D() ## the row of heads, if he has one, and the way back
 var _wall_inv := Transform3D()
+
+
+## One oval of trunk or leg, and where it is now.
+class Ring:
+	var bone := -1
+	var leg := false
+	var low := 0.0
+	var high := 0.0
+	var mid := Vector3()
+	var a := 0.0
+	var b := 0.0
+	var rest := Transform3D()
+	var now := Transform3D()
+	var inv := Transform3D()
+
+
+static func ring(q: Dictionary, sk: Skeleton3D, now := Transform3D()) -> Ring:
+	var o := Ring.new()
+	o.bone = sk.find_bone(q.bone)
+	for k in ["leg", "low", "high", "mid", "a", "b", "rest"]:
+		o.set(k, q[k])
+	o.now = now
+	o.inv = now.affine_inverse()
+	return o
 
 
 static func give(sk: Skeleton3D, who_: String) -> SliceClear:
@@ -148,17 +173,19 @@ func _out(p: Vector3, r: float, legs: bool) -> Vector3:
 	for q in _rings:
 		if q.leg and not legs:
 			continue
-		var l: Vector3 = q.inv * p
+		var l := q.inv * p
 		if l.y < q.low - r * 0.4 or l.y > q.high + r * 0.4:
 			continue
 		var d := Vector2(l.x - q.mid.x, l.z - q.mid.z)
-		var a: float = q.a + r
-		var b: float = q.b + r
+		var a := q.a + r
+		var b := q.b + r
+		if absf(d.x) >= a or absf(d.y) >= b:
+			continue
 		var e := sqrt(d.x * d.x / (a * a) + d.y * d.y / (b * b))
 		if e >= 1.0:
 			continue
 		var way := d / maxf(e, 0.001) - d if e > 0.12 else Vector2(0, b)
-		var x: Vector3 = (q.now as Transform3D).basis * Vector3(way.x, 0, way.y)
+		var x: Vector3 = q.now.basis * Vector3(way.x, 0, way.y)
 		if x.length() > best.length():
 			best = x
 	return best
@@ -209,12 +236,13 @@ func _process_modification_with_delta(dt: float) -> void:
 	if _m.is_empty():
 		_m = measure(sk, who)
 	var began := Time.get_ticks_usec()
-	_rings.clear()
-	for q: Dictionary in _m.rings: # where each part of him is now
-		var now := sk.get_bone_global_pose(sk.find_bone(q.bone)) * (q.rest as Transform3D)
-		q.now = now
-		q.inv = now.affine_inverse()
-		_rings.append(q)
+	if _rings.is_empty():
+		for q: Dictionary in _m.rings:
+			_rings.append(ring(q, sk))
+	for q in _rings: # where each part of him is now
+		q.now = sk.get_bone_global_pose(q.bone) * q.rest
+		q.inv = q.now.affine_inverse()
+	_search = who == "angada" or has_meta("check") or (Engine.get_process_frames() + (get_instance_id() >> 4)) % 2 == 0
 	_see_row(sk)
 	_clip = clip if on else _clip
 	var right := _held(sk, "R")
@@ -276,11 +304,13 @@ func _arm(sk: Skeleton3D, s: String, thick: float, dt: float, free := true) -> v
 		return x + 0.02 * absf(v[0]) + 0.10 * (v[1] as Vector3).length()
 	var now: Array = _ease.get("find" + key, [0.0, Vector3.ZERO])
 	var none := [0.0, Vector3.ZERO]
-	var best: float = worth.call(now)
-	var zero: float = worth.call(none)
-	if zero <= best:
-		best = zero
-		now = none
+	var best := 0.0
+	if _search:
+		best = worth.call(now)
+		var zero: float = worth.call(none)
+		if zero <= best:
+			best = zero
+			now = none
 	if best > 0.003:
 		for step: float in [0.6, 0.3, 0.12]:
 			for r in 2:
@@ -365,11 +395,13 @@ func _shaft(sk: Skeleton3D, s: String, held: Array, dt: float) -> void:
 	var worth := func(v: Vector3) -> float:
 		var a := (Quaternion(side, v.x) * Quaternion(up, v.y)) * along
 		return _cost(fist + away * v.z, a, low, high) + 0.035 * (absf(v.x) + absf(v.y)) + 0.12 * absf(v.z)
-	var best: float = worth.call(x)
-	var none: float = worth.call(Vector3.ZERO)
-	if none <= best:
-		best = none
-		x = Vector3.ZERO
+	var best := 0.0
+	if _search:
+		best = worth.call(x)
+		var none: float = worth.call(Vector3.ZERO)
+		if none <= best:
+			best = none
+			x = Vector3.ZERO
 	if best > 0.002:
 		for step: float in [0.5, 0.25, 0.12, 0.05]:
 			for i in 2:

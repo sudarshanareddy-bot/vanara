@@ -11,8 +11,19 @@ run together), two companions, a blow, burst, crack or stain five times a second
     Any computer, script time only: tools/check.sh heavy:rw_forbidden_hill
 
 - `parts` takes one thing after another away while all stands still, and says what each costs the card.
-- `size=1920x1080`, `secs=20`, `out=<folder>` (a picture of each part) are possible.
+- `scale=0.7` draws as the game does by itself on a slow card. `size=1920x1080`, `secs=20`, `out=<folder>` (a picture of each part) are possible.
 - It fails below 60 on average or 30 in the worst second; without a picture above 9 ms of script on average or 30 ms once.
+
+## Results on Reddy's PC, 31 Dec, 3440x1440, before the cheaper drawing
+| | wood | 14 foes, day | 14 foes, night, 5 fires |
+|---|---|---|---|
+| High, full size | 41 a second | 34 | 31 |
+| Medium | 67 | 35 | 35 |
+
+On Medium the card needs only 14 ms of the 29: the processor holds the picture back (script of the level 7 ms, bodies, bones and
+physics the rest). On High, at 0.8 of the size, 19.5 ms: sun's shadows 6, crowns in them 4.6, contact shade 2.5, edges 1.
+What was done: sun's shadows in two sheets to 45 m, edges 2x when drawn smaller, down to 0.7 of the size above 1200 lines;
+foes look for the way out of their own bodies (clear.gd) and for the ground under their soles in every other picture.
 
 ## Single jerks
 `tools/check.sh` with `EXTRA=watch`, or the word `watch` after any robot, lists every picture in which one

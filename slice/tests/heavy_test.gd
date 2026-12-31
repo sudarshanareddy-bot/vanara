@@ -46,6 +46,10 @@ func _ready() -> void:
 		get_window().size = Vector2i(int(o.size.get_slice("x", 0)), int(o.size.get_slice("x", 1)))
 		get_window().position = Vector2i.ZERO
 		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+		if o.has("scale"): # as the game itself draws on a slow card (pace.gd)
+			SlicePace.sharp = float(o.scale)
+			SlicePace.card = 12.0
+			SlicePace.settle(lv)
 	at = _densest()
 	print("HEAVY %s at %d,%d: %d trees within 25 m, graphics %d, %s" % [lv.plan.id, at.x, at.z, lv.world.near_perches(at, 25.0).size(), SliceLevel.quality, get_viewport().get_visible_rect().size if drawn else "no picture"])
 	lv.hero.max_hp = 1e7
@@ -253,6 +257,7 @@ func _cheaper(trees: Array) -> Dictionary:
 				l.set_meta("off", true)
 				l.shadow_enabled = had <= n
 	var back := func() -> void:
+		vp.scaling_3d_scale = 1.0
 		lv.apply_quality(SliceLevel.quality)
 		_size(vp, 0.8)
 		ao.call(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true)
