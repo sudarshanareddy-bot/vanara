@@ -3,6 +3,10 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## The Honey Grove built anew (31 December, branch claude/project-thread-dx646i, not joined yet)
+- New level `rw_honey_grove` in place of `c3_44_feast`: honey combs carried from crown to crown over the heads of the keepers, bears whose weight bends a young tree into a way up, a pushing match among friends (hold, breathe, feints, two at once), the old keeper at the fence, the hill with the rain cave, Rama and the jewel, home to Sugriva. Side goal "First Up the Hill". Five scenes (`tools/stage/ch7_grove.py`), words from the final script. My choice: all numbers, the puzzles, the short calls on the screen and the name of the side goal.
+- `stand` steps can be `merry` (large button, no percent, the picture hardly turns); a shot can ask with two buttons; the newcomer (`tools/newcomer.sh`) leaps from tree to tree and presses the button a scene waits for.
+
 ## The Stolen Shadows built anew (31 December, branch claude/project-thread-i2u9tm, not joined yet)
 - New level `rw_stolen_shadows` in place of three old files: two nights by the signal fire with defences he places himself, the ring of light, the frozen watchmen, five scenes (`tools/stage/ch7.py`).
 - The Shadow Seizer (Reddy: no more circles with four pillars, no more same moves): a chain of rocks in the sea that drown one after another. First she reaches for his shadow, then the shadows she stole stand up and only light sends them home, at last her arms and the great fire. My choice, all numbers too. The old ring fight stays in `slice/boss/seizer.json` for the arena.

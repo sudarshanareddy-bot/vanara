@@ -1137,6 +1137,12 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 				talked = 0.0
 				await _press("s_interact")
 			continue
+		var film: SliceScene = lv.played if is_instance_valid(lv.played) and lv.played.on else null
+		if film and film._i >= 0 and film._i < film.d.shots.size() and film.d.shots[film._i].has("asks"): # the picture waits for the button it names
+			await _press(film.d.shots[film._i].asks[0])
+			await t._frames(20)
+			past += 0.8
+			continue
 		var foe: SliceDemon = null
 		for f in lv.demons:
 			if is_instance_valid(f) and not f.dead and f.position.distance_to(h.position) < 9.0 and (foe == null or f.position.distance_to(h.position) < foe.position.distance_to(h.position)):

@@ -27,8 +27,8 @@ T, G = (1, 92.5), (16, 96.4)
 Y1, Y2, O = (7, 116.5), (-8, 120.4), (-23, 116.5)
 crowns = {
     "a1": crown(*A1, 8, combs=1), "a2": crown(*A2, 8.5, combs=1), "a3": crown(*A3, 8, combs=1),
-    "b1": crown(-8, 52, 8.5), "b2": crown(-14, 60, 9, combs=1), "b3": crown(-8, 69, 9.5, combs=1), "b4": crown(2, 73, 9), "b5": crown(11, 69, 9.5, combs=1),
-    "b6": crown(16, 60, 9, combs=1), "b7": crown(8, 52, 8.5), "b8": crown(0, 60, 9, combs=1),
+    "b1": crown(-8, 52, 8.5), "b2": crown(-14, 60, 9, combs=1), "b3": crown(-8, 69, 9.5, combs=1), "b4": crown(3.1, 72.6, 9), "b5": crown(11, 69, 9.5, combs=1),
+    "b6": crown(16, 60, 9, combs=1), "b7": crown(8, 52, 8.5), "b8": crown(-1.5, 60, 9, combs=1),
     "s1": crown(3.4, 83.3, 9, combs=5, store=True), "t": crown(*T, 11, leans=lean(T, G)), "g": crown(*G, 14, only="t", combs=1, size=1.3),
     "s2": crown(4.6, 107.3, 9, combs=5, store=True), "y1": crown(*Y1, 11, leans=lean(Y1, Y2)), "y2": crown(*Y2, 11, leans=lean(Y2, O), only="y1"), "o": crown(*O, 15, only="y2", combs=1, size=1.4)}
 RUN = [(12, 163), (21, 169), (27, 178), (22, 188), (13, 193), (6, 184)]

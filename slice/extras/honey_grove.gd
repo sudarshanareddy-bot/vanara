@@ -153,11 +153,11 @@ static func comb(size := 1.0) -> Node3D:
 		_wax.emission = Color(1.0, 0.55, 0.08)
 		_wax.emission_energy_multiplier = 0.28
 		_drop = StandardMaterial3D.new()
-		_drop.albedo_color = Color(1.0, 0.66, 0.12)
+		_drop.albedo_color = Color(0.86, 0.46, 0.06)
 		_drop.roughness = 0.12
 		_drop.emission_enabled = true
 		_drop.emission = Color(1.0, 0.6, 0.1)
-		_drop.emission_energy_multiplier = 0.5
+		_drop.emission_energy_multiplier = 0.12
 	var n := Node3D.new()
 	for i in 5:
 		var b := SphereMesh.new()
@@ -193,7 +193,7 @@ func _honey(r: float) -> Node3D: # every spot of it lies on the ground under it
 		var c := CylinderMesh.new()
 		c.top_radius = r * [0.42, 0.3, 0.26, 0.34, 0.24, 0.3, 0.2][i % 7]
 		c.bottom_radius = c.top_radius * 1.05
-		c.height = 0.10
+		c.height = 0.05
 		c.radial_segments = 16
 		var m := MeshInstance3D.new()
 		m.mesh = c
@@ -201,7 +201,7 @@ func _honey(r: float) -> Node3D: # every spot of it lies on the ground under it
 		var out := 0.0 if i == 0 else r * (0.36 if i < 6 else 0.72)
 		var x: float = d.pool[0] + sin(i * 1.13) * out
 		var z: float = d.pool[1] + cos(i * 1.13) * out
-		m.position = Vector3(x, lv.height_at(x, z) + 0.03 + i * 0.002, z)
+		m.position = Vector3(x, lv.height_at(x, z) + 0.015 + i * 0.002, z)
 		n.add_child(m)
 	return n
 

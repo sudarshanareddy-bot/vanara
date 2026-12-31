@@ -71,8 +71,8 @@ func tick(dt: float) -> bool:
 	lv.tip = "Hold [s_interact] just before the blow" if _wins < 2 else ""
 	if d.merry:
 		lv.tip = ""
-		lv.guide.steps(["Breathe while he comes", "Hold just before he reaches you"], 1 if _close() else 0)
-		if _close() or braced:
+		lv.guide.steps(["Let go and breathe while he comes", "Hold just before he reaches you"], 1 if _close() else 0)
+		if _close(): # not a moment longer: who goes on holding is out of breath when the next one comes
 			lv.guide.hold("s_interact", "Stand firm" if _spent <= 0.0 else "Out of breath: let go", _root)
 	lv.hud.hold(_root if braced else 0.0)
 	if _man == null:
@@ -108,6 +108,7 @@ func tick(dt: float) -> bool:
 
 
 var _firm := 0.0
+var _seen := 0.0 # how long the picture has been from the side
 var _feint := false
 var _mate: SliceActor
 
@@ -124,6 +125,7 @@ func _more() -> Dictionary:
 
 func begin() -> void:
 	_on = true
+	_seen = 0.0
 	_from = Vector3.ZERO
 	_wins = 0
 	_slips = 0
@@ -144,7 +146,8 @@ func _picture(dt: float) -> void:
 		side = -side
 	var from := _spot + side * 6.4 - f * 0.6 + Vector3(0, 1.5, 0)
 	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.8)
-	lv.frame_shot(from, _spot + f * 1.7 + Vector3(0, 1.0, 0), 46.0, clampf(dt * 3.5, 0, 1))
+	_seen += dt
+	lv.frame_shot(from, _spot + f * 1.7 + Vector3(0, 1.0, 0), 46.0, clampf(dt * (minf(0.9 + _seen * 0.5, 1.9) if d.merry else 3.5), 0, 1)) # among friends the picture comes round gently
 
 
 func _come() -> void:
@@ -157,6 +160,8 @@ func _come() -> void:
 		_mate = _friend(_more().with, _more().get("with_id", ""))
 		add_child(_mate)
 	var a := randf() * TAU
+	if d.merry: # from the left and the right of the picture, so that it hardly turns
+		a = -PI / 4 + (PI if _wins % 2 else 0.0) + randf_range(-0.12, 0.12)
 	for i in 8:
 		var p := _spot + Vector3(cos(a), 0, sin(a)) * 7.5
 		if not lv.world.in_stone(p + Vector3(0, 1, 0)):
