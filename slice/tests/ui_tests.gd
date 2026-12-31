@@ -85,7 +85,7 @@ func _title_and_play() -> void:
 	await t._frames(8)
 	t._check(main.menu.page == "journey" and _focus() == SliceCampaign.title(SliceCampaign.all()[0].id), "Levels opens on the level that comes next (%s)" % _focus())
 	var files := SlicePlan.list().filter(func(f): return not f.begins_with("my_") and int(SlicePlan.open(f).d.number) > 0)
-	t._check(files.size() == SliceCampaign.all().size() and files.all(SliceCampaign.has), "every level's file has its place in one chapter (%d of %d)" % [SliceCampaign.all().size(), files.size()])
+	t._check(files.size() == SliceCampaign.all().size() and files.all(SliceCampaign.has), "every level's file has its place in one chapter (%d of %d) %s" % [SliceCampaign.all().size(), files.size(), files.filter(func(x): return not SliceCampaign.has(x))])
 	for c in SliceChapters.ALL: # a level that is still made of several files
 		for q in c.levels:
 			var parts: Array = q.get("parts", [])
