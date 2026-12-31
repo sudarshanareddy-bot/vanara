@@ -33,6 +33,8 @@ func _init(b: SliceRiverBoat) -> void:
 	baby.scale = Vector3.ONE * 0.62
 	mother.add_child(baby)
 	baby.position = Vector3(0.0, 0.42, 0.30)
+	if baby is SliceKid and baby.who:
+		baby.who.set_meta("hangs", true) # on his mother's lap, not on the deck (tools/check.sh floating)
 	others.append(mother)
 	others.append(_one("elder", "", Vector3(-1.45, 0, -4.6), -0.3, 0.93))
 	others.append(_one("maid1", "", Vector3(0.55, 0, -5.7), 0.2, 0.95))

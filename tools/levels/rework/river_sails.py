@@ -94,7 +94,7 @@ d = {
     "boulders": [[*at(s, l), r * 1.9] for s, l, r in ROCKS],
     "plants": [{"mix": "jungle", "all": True, "thick": 80}] + [{"mix": "river", "wide": 9, "thick": 85, "way": w} for w in banks]
         + [{"mix": "open", "wide": 15, "thick": 60, "way": [at(S0 - 10, 22), at(S0 + 8, 22)]}, {"mix": "open", "wide": 16, "thick": 60, "way": [at(S_END - 10, 23), at(S_END + 10, 23)]}],
-    "trees": [["k_banyan", *at(S0 - 12, 25), 11], ["k_peepal", *at(isle[0] + 3, isle[1] - 3.4), 8.5], ["k_palm", *at(isle[0] - 4.6, isle[1] - 1.0), 8]],
+    "trees": [["k_banyan", *at(S0 + 16, 27), 11], ["k_peepal", *at(isle[0] + 3, isle[1] - 3.4), 8.5], ["k_palm", *at(isle[0] - 4.6, isle[1] - 1.0), 8]],
     "gift": "vayu", "grown": {"vayu": 1}, 
     "extras": [
         {"do": "wind", "id": "wind"},
@@ -134,7 +134,7 @@ d = {
         {"type": "solve", "id": "wind_given", "title": "Vayu", "goal": "Hold out your hand to the wind", "area": [*at(S_WIND, 0), 9], "entry": at(S0, 12), "main": True, "after": "get_in"},
         {"type": "solve", "id": "first_chain", "title": "The Chain", "goal": "Get the boat past the chain", "area": [*at(S_A, 0), 12], "entry": at(S_A, 8), "main": True, "after": "wind_given"},
         {"type": "fight", "id": "fight_c", "title": "The Old Weir", "goal": "Drive the rakshasas off the old weir", "area": [*at(S_C - 2, 0), 18], "entry": at(S_C, 9), "main": True, "after": "first_chain", "guards": [
-            foe("shield", S_C - 1, -8), foe("warrior", S_C + 1.5, -12), foe("archer", S_C + 1, 12), foe("scout", S_C - 1.5, 8.5), foe("warrior", S_C + 0.5, 10.5), foe("shield", S_C, 14)]},
+            foe("archer", S_C + 1, -12), foe("shield", S_C - 1.5, 12.5), foe("warrior", S_C + 1.5, 16.5), foe("scout", S_C - 1.5, 8.5), foe("warrior", S_C + 0.5, 10.5), foe("shield", S_C, 14.5)]},
         {"type": "solve", "id": "two_mills", "title": "Two Mills", "goal": "Get the boat past the old weir", "area": [*at(S_C, 0), 12], "entry": at(S_C, 9), "main": True, "after": "fight_c"},
         {"type": "solve", "id": "fog_", "title": "The Fog", "goal": "Find a way through the fog", "area": [*at(FOG[0][0] + 8, 0), 12], "entry": at(S_C, 9), "main": True, "after": "two_mills"},
         {"type": "fight", "id": "fight_e", "title": "The Lower Weir", "goal": "Drive the rakshasas off the lower weir", "area": [*at(S_E - 2, 0), 18], "entry": at(S_E, 9), "main": True, "after": "fog_", "guards": [
