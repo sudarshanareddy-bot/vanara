@@ -71,7 +71,7 @@ scene("offer", "The Last Offer", (0, -60), {
        do={"vibhishana": {"from": [2.9, 0, 4.4], "face": "angada"}, "angada": {"from": [1.6, 0, 6.6], "face": [1.6, 40], "clip": "Idle"}}, cues=[[0.8, "angada", {"face": "vibhishana"}]]),
 ], "Go to Rama", r=9)
 L.lamp("cliff", "The Cliff above Lanka", 0, 6, -5)
-L.d["views"] = [{"look": "behind", "at": [0, -38], "half": [20, 22], "yaw": 0, "tilt": 12, "high": 2.4, "shows": 18, "line": False, "cut": False, "follow": True}]
+L.d["views"] = [] # no area of its own on the cliff: it turned the picture 45 degrees and back within 6 s on the way down
 
 # ------------------------------------------------------------------ the rampart and the street
 roofs = [{"id": "wall_w", "at": [-24, -4], "half": [18, 1.7], "top": 7.4}, {"id": "wall_e", "at": [24, -4], "half": [18, 1.7], "top": 7.4},

@@ -1385,18 +1385,6 @@
 	"views": [
 		{
 			"look": "behind",
-			"at": [0, -38],
-			"half": [20, 22],
-			"yaw": 0,
-			"tilt": 12,
-			"high": 2.4,
-			"shows": 18,
-			"line": false,
-			"cut": false,
-			"follow": true
-		},
-		{
-			"look": "behind",
 			"at": [0, 52],
 			"half": [6.5, 52],
 			"yaw": 0,

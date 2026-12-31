@@ -104,7 +104,7 @@ const ALL := [
 			["Later tradition", "Ramcharitmanas, Lanka Kanda", "He sets down his foot in Ravana's court, and no champion can move it."],
 			["Valmiki's Ramayana", "Yuddha Kanda 50", "Serpent arrows bind Rama and Lakshmana until Garuda comes."]],
 		"levels": [
-			{"name": "Ravana's Court", "parts": ["c5_65_court", "c5_66_roof"], "at": [80.76, 7.96]},
+			{"name": "Ravana's Court", "parts": ["rw_ravanas_court"], "at": [80.76, 7.96]},
 			{"name": "The Gates of Lanka", "parts": ["rw_gates_of_lanka", "c5_68_serpents"], "at": [80.35, 8.25]},
 			{"name": "The Serpent Towers", "parts": ["c5_69_wings"], "at": [80.25, 7.75]},
 			{"name": "The Stealer of Faces", "parts": ["c5_71_vajra"], "at": [80.65, 7.55]}]},
