@@ -350,6 +350,7 @@ func _flat(a: Vector3, b: Vector3) -> float:
 func _go(p: Vector3, near := 1.2) -> void:
 	var best := INF
 	var still := 0
+	var leaps := 0
 	while _flat(p, h.position) > near:
 		var to := p
 		if not lv.world.open_way(h.position, p):
@@ -369,9 +370,12 @@ func _go(p: Vector3, near := 1.2) -> void:
 			still += 1
 		if still in [18, 32, 46, 60] and "s_jump" in InputMap.get_actions(): # no way on foot: he leaps and climbs, as a player would
 			if await _leap_over(p, [0.0, 0.5, -0.5, 0.0][[18, 32, 46, 60].find(still)]):
-				best = INF
-				still = 0
-				continue
+				leaps += 1
+				if leaps < 8: # up and down the same rock for ever leads nowhere
+					best = INF
+					still = 0
+					continue
+				still = 61
 		if still > 60:
 			_carried += 1
 			_skip("set down at %s (was at %s, %s)" % [p, h.position, h.mover.state])
