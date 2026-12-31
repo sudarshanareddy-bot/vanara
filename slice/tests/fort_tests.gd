@@ -2,7 +2,7 @@ extends "res://slice/tests/rain_tests.gd"
 ## The Drowned Fort: part=fort level=rw_drowned_fort. Every court with the real keys, and what a hasty player would try.
 
 func court(x: float, z: float) -> void:
-	lv.stand_at(lv.ground([x, z]))
+	await stand(lv.ground([x, z]))
 	await _secs(0.4)
 
 
