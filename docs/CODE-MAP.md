@@ -124,7 +124,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `treewatch.gd` 10: A camp and somebody in the trees above it: who looks up, what they hear, who strolls off alone.
 - `vanara.gd` 21: One of Angada's people: a furred body made by tools/rakshasa/vanaras.py, a tail that moves by itself, eyes ...
 - `vault.gd` 7: The roof of a cave: rock overhead that comes down behind the walls on every side, with stones hanging from it.
-- `veil.gd` 5: Nothing hides him.
+- `veil.gd` 6: Nothing hides him.
 - `views.gd` 21: Camera areas ("views" in a level's file): while Angada is inside one, the picture is the one chosen for it: ...
 - `warm.gd` 19: Before a level begins, everything that will first be needed in the middle of a fight is made once: the boss ...
 - `water.gd` 21: The looks of all water: one set of pictures and colours for rivers, sea, ponds, bowls, streams and falls.
@@ -622,7 +622,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `sky_shots.gd` 4: Pictures of the hours and weathers from the game camera (shots/sky/).
 - `sky_tests.gd` 5: Checks the hours and weathers, and what they do to the guards.
 - `slice_shots.gd` 2: Saves review screenshots of the dark slice to shots/slice/.
-- `slice_tests.gd` 28: Automated checks for the slice.
+- `slice_tests.gd` 29: Automated checks for the slice.
 - `soak_tests.gd` 8: A monkey at the buttons: it runs, jumps, climbs, strikes, throws and dodges without any plan, in any level, ...
 - `speed_shot.gd` 5: How fast the game draws on one graphics setting, always from the same places, and what each thing costs.
 - `speed_tests.gd` 1: Where in a level does one step of a body cost too much script time? (part=speed level=<id>)
@@ -656,6 +656,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `twin_tests.gd` 27: The Hall of Two Doors, solved with the real power and the real buttons (part=twin level=rw_two_doors), and ...
 - `ui_shots.gd` 12: Pictures of every screen, sign and hint, as the player sees them.
 - `ui_tests.gd` 20: Checks the menus, the buttons and the lessons through real key, mouse and pad events: -- --slice-tests part=ui
+- `veil_tests.gd` 1: part=veil: the window that opens in walls before Angada (slice/veil.gd).
 - `views_tests.gd` 7: Level builder 4 (part=views): the three kinds of camera area, placed in the builder and played with the keys: ...
 - `waking_tests.gd` 12: The Waking Giant: closes the three lines and brings Kumbhakarna down with ropes and stones, with the real ...
 - `walk_tests.gd` 59: A robot that plays any level from its first step to its last, whatever the steps are (part=walk level=<id>).

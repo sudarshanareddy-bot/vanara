@@ -1,7 +1,7 @@
 extends Node
 ## Pictures of any level from the play camera, from low behind him, or from far above.
 ## at=x,z,y: y metres above the ground (a gallery, a roof). cam=x:y:z:tx:ty:tz : from a place of your own, seen from him.
-## to=<name>: into a folder of its own.
+## to=<name>: into a folder of its own. Scenes that begin by themselves are cut short; scenes=1 lets them play.
 ##   godot --rendering-driver vulkan -- --slice-look level=<id> at=x,z;x,z [cam=usual,low,far] [size=960x540] [turn=45] [back=90]
 ## Saved as shots/look/<n>_<cam>.jpg
 
@@ -46,6 +46,9 @@ func _ready() -> void:
 			get_tree().root.disable_3d = true # in the cloud a frame without the 3D picture takes 35 ms, not 2 s
 			RenderingServer.render_loop_enabled = false # only the last pictures are drawn: many times quicker without a card
 			for i in int(o.wait):
+				if lv.in_scene() and not o.has("scenes"): # a scene that begins by itself would take the picture (scenes=1: let it)
+					lv.played.stop()
+					lv.cam.make_current()
 				if i == int(o.wait) - 4:
 					RenderingServer.render_loop_enabled = true
 					get_tree().root.disable_3d = false

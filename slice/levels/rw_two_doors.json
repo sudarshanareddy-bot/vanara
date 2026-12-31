@@ -270,7 +270,7 @@
 		["lion_seated", 5.5, 32, 3.14, 1.0],
 		["pillar_yali", -7, 100, 0, 1.0],
 		["pillar_yali", 7, 100, 0, 1.0],
-		["mandapa", -19, 14, 1.57, 0.9]
+		["mandapa", 20, 13, -1.57, 0.9]
 	],
 	"animals": [
 		{"kind": "blackbuck", "at": [17.6, 29.7]},

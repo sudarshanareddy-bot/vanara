@@ -58,6 +58,11 @@ func _ready() -> void:
 		await _frames(5)
 		load("res://slice/tests/lie_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=veil" in only: # with level=rw_drowned_fort: the window in walls that hide him
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/veil_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=sight" in only:
 		await main._begin()
 		load("res://slice/tests/sight_tests.gd").new().run(self, lv)
