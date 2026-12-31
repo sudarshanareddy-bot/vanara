@@ -133,6 +133,7 @@
 			],
 			"clear": [[-9, 70, 8]],
 			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
 			"kicker": "CHAPTER TWO",
 			"after": "galleries"
 		},

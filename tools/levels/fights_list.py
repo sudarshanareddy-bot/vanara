@@ -29,7 +29,7 @@ LEVELS = {
     "rw_two_doors": {
         "steps": [
             fight("bar_men", "The Camp on the Temple Road", "Defeat the leader who has the key of the second court", (-9, 70), "changing",
-                  [g("captain", -10, 74, 180), g("shield", -6, 71, 180), g("warrior", -13, 70, 180), g("archer", -11, 77, 180)], r=8, entry=[0, 66], how=[PARRY]),
+                  [g("captain", -10, 74, 180), g("shield", -6, 71, 180), g("warrior", -13, 70, 180), g("archer", -11, 77, 180)], r=8, entry=[0, 66], how=[PARRY], late=True),
             key("court_key", "The Key of the Second Court", "Take their leader's key", (-9, 70), "changing", "The second court is open", "The bronze bars sink into the ground."),
         ],
         "lamps": [{"id": "road", "name": "The temple road", "at": [-4.5, 57], "wake": [-1, 57]}],
@@ -51,8 +51,8 @@ LEVELS = {
     # ------------------------------------------------------------ Chapter 4
     "rw_march": {
         "steps": [
-            fight("gorge_post", "The Trappers' Post", "Defeat the men who hold the road to the mill", (61, 130), "walls",
-                  [g("shield", 59, 133, 180), g("warrior", 64, 134, 180), g("scout", 57, 129, 180), g("archer", 63, 138, 180), g("brute", 61, 136, 180)], r=9, entry=[60, 121]),
+            fight("gorge_post", "The Trappers' Post", "Defeat the men who hold the road to the mill", (67, 141), "walls",
+                  [g("shield", 65, 138, 180), g("warrior", 70, 140, 180), g("scout", 62, 137, 180), g("archer", 76, 147, 200), g("brute", 71, 144, 180)], r=9, entry=[62, 131]),
         ],
     },
     "rw_river_sails": {

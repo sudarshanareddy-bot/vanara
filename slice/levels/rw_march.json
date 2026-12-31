@@ -2610,21 +2610,21 @@
    "title": "The Trappers' Post",
    "goal": "Defeat the men who hold the road to the mill",
    "area": [
-    61,
-    130,
+    67,
+    141,
     9
    ],
    "entry": [
-    60,
-    121
+    62,
+    131
    ],
    "main": true,
    "guards": [
     {
      "kind": "shield",
      "at": [
-      59,
-      133
+      65,
+      138
      ],
      "looks": [
       180
@@ -2633,8 +2633,8 @@
     {
      "kind": "warrior",
      "at": [
-      64,
-      134
+      70,
+      140
      ],
      "looks": [
       180
@@ -2643,8 +2643,8 @@
     {
      "kind": "scout",
      "at": [
-      57,
-      129
+      62,
+      137
      ],
      "looks": [
       180
@@ -2653,18 +2653,18 @@
     {
      "kind": "archer",
      "at": [
-      63,
-      138
+      76,
+      147
      ],
      "looks": [
-      180
+      200
      ]
     },
     {
      "kind": "brute",
      "at": [
-      61,
-      136
+      71,
+      144
      ],
      "looks": [
       180
@@ -2673,8 +2673,8 @@
    ],
    "clear": [
     [
-     61,
-     130,
+     67,
+     141,
      9
     ]
    ],
