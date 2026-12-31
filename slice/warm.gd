@@ -38,6 +38,7 @@ func _make() -> void:
 	_effects()
 	_gods()
 	_things()
+	_skins()
 	_hidden()
 	lv.audio.fetch()
 	if not lv.plan.boss.is_empty():
@@ -99,6 +100,29 @@ static func hold(top: Node) -> void:
 		for p in paints:
 			if p:
 				_held[p] = true
+
+
+## What is laid over a whole body later: the shade when he hides, stone on his legs, the outline of
+## a guard under a tree. The same paint on anything but a body is another look, so a body wears them all.
+func _skins() -> void:
+	if not PolyGame.on:
+		return
+	var coats: Array[ShaderMaterial] = [SliceHero.shade_paint(), SliceCanopy.shape()]
+	var stone: Script = load("res://slice/extras/stone_feet.gd")
+	for e in lv.plan.d.get("extras", []):
+		if e.get("do", "") == "stone_feet":
+			coats.append(stone.paint())
+	if JSON.stringify(lv.plan.d).contains("ashvins"):
+		coats.append((lv.gifts as SliceGifts)._gilt())
+	var under: Material = null
+	for c in coats: # copies, one over the other: what is painted in play stays free of them
+		var own := c.duplicate() as ShaderMaterial
+		own.next_pass = under
+		under = own
+	var he := PolyAngada.figure("angada", "Idle")
+	add_child(he)
+	for m in SliceActor._all(he, "MeshInstance3D"):
+		m.material_overlay = under
 
 
 ## What stands in the level already but shows itself only later (water that begins to run, signs,

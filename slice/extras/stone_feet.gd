@@ -164,13 +164,19 @@ func _falls() -> void:
 	SliceBits.of(lv).throw("shard", 3, lv.hero.position + Vector3(0, randf_range(0.1, maxf(high, 0.2)), 0), {"spread": 70.0, "speed": [0.4, 1.6], "round": 0.8, "fall": 12.0, "life": [0.4, 0.8], "size": [0.04, 0.1], "colours": ROCK})
 
 
-## Stone on his legs, as high as it has crept: soles to hips.
-func _paint() -> void:
-	var show_ := stone > 0.05
+## The graphics card needs two to three seconds to prepare this cracked stone, so it is done behind the loading page (warm.gd).
+static func paint() -> ShaderMaterial:
 	if _mat == null:
 		_mat = ShaderMaterial.new()
 		_mat.shader = Shader.new()
 		_mat.shader.code = GREY
+	return _mat
+
+
+## Stone on his legs, as high as it has crept: soles to hips.
+func _paint() -> void:
+	var show_ := stone > 0.05
+	paint()
 	# It creeps up as one skin; it leaves in pieces: the edge stays where it was and piece after piece drops out.
 	var dt: float = clampf(lv.elapsed - _seen, 0.0, 0.1)
 	_seen = lv.elapsed

@@ -14,6 +14,7 @@ var lv: SliceLevel
 var play := false ## until then whatever is drawn is prepared behind the loading page
 var fresh := 0
 var _known := {}
+var _bodies := {} ## {mesh of a body: what lay over it}: a coat may come in mid-play
 var _wait := [] ## [node, pictures since it came]: polygon paint comes one picture later (poly_game.gd)
 
 
@@ -34,8 +35,21 @@ func _came(n: Node) -> void:
 		_wait.append([n, 0])
 
 
+func _coats() -> void:
+	for n in _bodies.keys():
+		if not is_instance_valid(n):
+			_bodies.erase(n)
+			continue
+		var over: Material = n.material_overlay
+		var now := [over, over.next_pass if over else null]
+		if now != _bodies[n]:
+			_bodies[n] = now
+			_wait.append([n, 2])
+
+
 func _process(_dt: float) -> void:
 	play = lv.mode == "play"
+	_coats()
 	var some := _wait
 	_wait = []
 	for q in some:
@@ -48,6 +62,8 @@ func _process(_dt: float) -> void:
 		if play and q[1] < 3:
 			_wait.append(q)
 			continue
+		if q[0] is MeshInstance3D and not _bodies.has(q[0]):
+			_bodies[q[0]] = [null, null]
 		var made := _looks(q[0])
 		if not play and q[1] < 3: # some of them stay for few pictures only
 			_wait.append(q)
@@ -95,23 +111,23 @@ static func _looks(n: GeometryInstance3D) -> Array:
 				paint = m.surface_get_material(i)
 			var shape := "%x" % (m.surface_get_format(i) & 0xffffff) if m is ArrayMesh else "solid" if not m is ImmediateMesh else "lines" # all ready-made shapes are put together alike
 			for p: Material in [paint, n.material_overlay]:
-				if p or p == paint:
+				if p == null and p == paint:
+					out.append("%s %s %s plain" % [kind, shape, "shadow" if n.cast_shadow else "-"])
+				while p: # one coat after another
 					out.append("%s %s %s %s" % [kind, shape, "shadow" if n.cast_shadow else "-", _paint(p)])
+					p = p.next_pass
 	return out
 
 
 static func _paint(p: Material) -> String:
-	if p == null:
-		return "plain"
-	var next := "" if p.next_pass == null else " + " + _paint(p.next_pass)
 	if p is ShaderMaterial:
 		if p.shader == null:
 			return "none"
-		return (p.shader.resource_path.get_file() if p.shader.resource_path != "" else "code %d %s" % [p.shader.code.hash(), p.shader.code.get_slice("render_mode", 1).left(90).replace("\n", " ")]) + next
+		return (p.shader.resource_path.get_file() if p.shader.resource_path != "" else "code %d %s" % [p.shader.code.hash(), p.shader.code.get_slice("render_mode", 1).left(90).replace("\n", " ")])
 	var s := ""
 	for k: String in PAINT:
 		var v: Variant = p.get(k)
 		s += "." if v == null or not v else "%d" % int(v)
 	for t in ["albedo_texture", "metallic_texture", "roughness_texture", "orm_texture"]:
 		s += "t" if p.get(t) else "."
-	return "standard " + s + next
+	return "standard " + s

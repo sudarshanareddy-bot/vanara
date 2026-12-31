@@ -24,7 +24,9 @@ The word `looks` after any robot (`part=walk`, `twin`, `hill` ... with `level=<i
 paint and shape that is drawn for the first time after loading: `FRESH LOOK`. None may be listed. The cure is a line in
 `slice/warm.gd`, or, for something that stands in the level hidden, nothing: `_hidden()` prepares it if it has a mesh and a paint.
 A thing in somebody's hand is painted differently from the same thing on the ground.
-Proven 30 Dec: the torch runner's torch on the hill (2.5 s on Reddy's PC), the water of the altar (1.2 s).
+Found 31 Dec: the cracked stone that creeps over Angada's legs on the hill (2.5 to 3.2 s on Reddy's PC: its shader looks at 27 cells
+for every point, which the driver takes seconds to prepare), the water of the altar (1.2 s), the torch runner's torch.
+Coats laid over a body (`material_overlay`) are prepared in `_skins()`.
 
 `parts cheaper [pictures]` after the heavy test tries cheaper ways to draw the same picture.
 
