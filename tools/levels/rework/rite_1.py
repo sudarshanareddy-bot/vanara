@@ -68,7 +68,7 @@ d = {
         {"type": "fight", "id": "riders", "title": "The Rear Guard", "goal": "Clear the way for Lakshmana", "area": [-15, 78, 12], "entry": [-11, 63], "after": "s_alive", "late": True, "main": True,
          "guards": [g("warrior", -18, 76), g("shield", -13, 81), g("archer", -21, 85), g("captain", -14, 87)]},
         {"type": "fight", "id": "grovers", "title": "Under the First Trees", "goal": "Clear the edge of the wood", "area": [8, 128, 14], "entry": [2, 111], "after": "riders", "main": True,
-         "guards": [g("warrior", 5, 123, lookout=False), g("warrior", 13, 130, lookout=False), g("scout", 3, 133, lookout=True), g("archer", 10, 136, lookout=False)]},
+         "guards": [g("warrior", 5, 123, lookout=False), g("warrior", 13, 130, lookout=False), g("scout", 7, 131, lookout=True), g("archer", 10, 136, lookout=False)]},
         {"type": "reach", "id": "edge", "title": "Nikumbhila", "goal": "Go to Lakshmana at the edge of the grove", "area": [6, 161, 3], "entry": [6, 154], "after": "grovers", "main": True},
     ],
     "ending": {"title": "NIKUMBHILA", "quiet": True, "page": "The Silent Field", "text": ""},

@@ -361,6 +361,7 @@ Reddy: "Make sure player can't circumvent the levels using Angada's movement or 
 - `"land_look": {"water": "sea", "side": "z", "back": 237}`: the shore lies that many metres inside the land; what lies beyond is sea. Extra `shoals` raises sandbanks out of it (`list` `[[x, z, half wide, half long, metres above the water]]`, `free` keeps places bare).
 - Extra `ocean` is the power (its `floats` may be of `kind` stone, raft, wreck, shell). Extra `stones` is a stretch of bridge as a puzzle on a grid (`map`, letters at the top of slice/extras/stones.gd); make and prove maps with tools/levels/stones/find.cpp. An extra must not have the same id as the step it opens.
 - Extra `long_road`: a bridge builds itself before his feet. `slow_walk`: somebody slow walks beside him and talks. `builders`: carriers, teams with a sledge, stacks of blocks, a quarry's face, rubble, shades. `names`, `quarry`.
+- For Rama and the Ocean (example: rw_rama_ocean): `shore_land` dunes and a flat sea floor; `bird_posts` a bird that flies on until friends stand at its next places; `grass_bed` Rama lying, Lakshmana sitting by him; `shared_prayer` hold the button, others join one after another; `clear_beach` the sea draws back and comes again, people are led, carried in the arms or on the back to safe ground.
 - A scene on a bridge needs `"floor": true`. Checks: `tools/check.sh stones:<id>` (add `EXTRA=rush` for one who only runs).
 
 ### A boss in the middle of a level, ledges on a wall
@@ -429,6 +430,12 @@ are a tenth of that; and the fires' one light must not light the air (`light_vol
 - Rows of lotuses with `"strong": true` open in the ray only; else he simply carries the small sun across.
 - `dark_ones` has `walkers` (a round, a plate his stone body holds down, mirrors he turns away); `shades`: rakshasas who can be struck only where light falls; `bench`; `great_hall`: Laghu at his mirror, called from above.
 - Try: `tools/golden/par.sh rw_c2_26_sun "from=s_court upto=s_aisle"`; pictures `tools/golden/pic.sh rw_c2_26_sun still "at=u,v;u,v" h=<hand number> m=<mirror>:<turn>:<place> flags=...` (4 GB each: two at a time at most).
+
+The Sage's Curse (tools/levels/rework/sages_curse.py) brought: `canyon` (a maze of beds between shale walls, from a list of ways; the signs water left), `river_stairs` (locks that rain fills: doors shut, leaves rise and lift him and `riders`, trunks drift), `dry_well`, `cistern`, `toy_boat`, `last_sip`, `dead_giant`, `dead_ring`. `SliceRiverStairs.dry("granite", lv)`: carved stone without moss, for dead land.
+
+The Sleeping Asura (tools/levels/rework/sleeping_asura.py) brought: `ravine` (cliffs along a line; `sheer` in degrees keeps them too steep to climb; `prints` with "man" = a rim somebody can lie in), `sleeper` (a giant as hills that breathe), `giants_bed` (his shape pressed into the ground, fills with water during the fight), `last_walk` (he carries somebody home, lines by distance). Scene steps: `rest` = seconds after he could begin; a scene's `ask` is one button as a word, or a list of choices.
+
+The Falling Water (tools/levels/rework/falling_water.py) brought: `living_wall` (bowls, lips, vines that wake; `bare` keeps plants off ground where a scene is played), `water_wheel` (falling or running water turns it; it winds a lift, with `landing` a fixed bridge at its upper stop, or a river gate, and roots can lift a `block` out of it), `river_home` (`weirs` hold the river until a gate is up, trunks from the dams swim, can be ridden and knock rakshasas over; every pool he reaches is where he goes on after a fall), `fish_stone` (a find that lives again later). Plants and tufts grow nowhere an extra says `no_grass`; an extra lists in `held` what rests on wood, not on the ground. Scenes know the `fx` "splash" and "rings"; a place `[x, y, z]` with y other than 0 is measured from the middle of the scene, with 0 he stands on the ground.
 
 ### Sita's ashoka grove (one place, used in chapters 3, 7, 8, 9 and 10)
 - In a scene: `"set": "ashoka_grove:<hour>"`, hour day, evening, night, first_light or morning. It is a room of its own with its own sky, so it can be shown from the middle of any level. Places are metres from the foot of the great simshapa tree.
@@ -736,3 +743,14 @@ Posts, threads of smoke (`feeds`), a rolling fire wagon (`wagon`): a struck post
 - `seizer_reef`: a boss without a ring. Rocks out in the sea (`rocks`: `way`, `sea` = how far the water has risen when he stands there, `seats` where she rises), three steps, each with its own question. A fight that asks for more than blows sets `lv.hud.boss_goal = true`: the goal line stays beside the health bar.
 - In a scene `"even": "land"` puts everybody on the height of the land in the middle: needed under a roof, else they stand on it.
 - Test one part only: `EXTRA="--blocky old-world from=reef" tools/check.sh walk:<level id>`; the newcomer takes `from=` too. A camera area's `half` counts across and into the picture (with `yaw` 90: z first, then x); say `"climb": true` where he must pull himself up on something.
+
+### Honey from crown to crown, bears who bend trees, a friendly pushing match (The Honey Grove, chapter 7)
+Example `tools/levels/rework/honey_grove.py`; all keys at the top of `slice/extras/honey_grove.gd`.
+- **Its `"at"` must be [0, 0]**, otherwise everything it draws stands elsewhere than it works. A crown's place is where he SITS; 7 to 11.5 m from one to the next.
+- `parts`: one step each, in order, with the crowns that count, the mat where friends wait and `helps` (how much the screen explains). `store` = endless small combs for the bears; `leans` = a young tree that bends while its bear eats; `only` = a crown reached from that bent tree alone. A store tree stands to the side of the bend, so that the young tree can be reached upright and bent.
+- In the great tree a small comb in his hand goes back by itself: his hands must be free for the great one.
+- The recipe copies the scenes into the level: after `tools/stage/ch7_grove.py` run `honey_grove.py` again, or the old pictures stay.
+- `clear`: circles without wild trees, for scenes and rings. A honey tree right on the straight way hides him: set it a step aside (`sight` tells).
+- `stand` with `"merry": True` for a match among friends; the fourth entry of a `who` is `{"with", "with_id", "feint", "id"}`.
+- A shot's `asks` with four entries has two buttons: the first goes on, the second plays the shot's `stays` and asks again.
+

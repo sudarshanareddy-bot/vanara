@@ -60,6 +60,18 @@ boss("asura", "The Asura of the Dead Forest", "He rises among the dead trees lik
       "quake": quake(1, 14, open=2.0), "rush": rush(1.2, 22)},
      look={"body": "brute", "right": "club", "left": "", "tall": 5.6, "radius": 1.4, "tints": ["8a8468"]}, scale=1.5, script="arts", grove=7, prints=True, mire=4.8, last="I am not... the one you seek...",
      about="The nameless asura of Kishkindha Kanda 48, whom Angada takes for Ravana and fells with his palm.")
+boss("asura_giant", "The Asura of the Dead Forest", "The hill opens its eyes and stands up. Angada thinks only one name: Ravana.", 2900,
+     [stage(1.0, {"trample": 7, "sweep": 4, "stomp": 2, "palm": 2}, "trample", pause=(0.9, 1.3), asks="print"),
+      stage(0.66, {"timber": 5, "sweep2": 5, "trample": 3, "stomp": 2}, "timber", pause=(0.9, 1.3), says="He pulls his foot free and tears out the trees. Dead roots still hang on his arm", asks="roots"),
+      stage(0.33, {"trample4": 6, "sweep2": 4, "timber": 3, "stomp": 2}, "trample4", pause=(0.7, 1.1), says="He tears loose, and stamps after Angada", asks="ring")],
+     {"trample": {"kind": "trample", "near": 0, "far": 40, "steps": 3, "radius": 3.0, "dmg": 15, "every": 2}, "trample4": {"kind": "trample", "near": 0, "far": 40, "steps": 4, "radius": 3.0, "dmg": 14, "every": 3},
+      "sweep": swing((1.25, 150, 9.0, 18), far=9.5, every=4), "sweep2": swing((1.2, 150, 9.0, 16), (0.95, 150, 9.0, 16), far=9.5, every=4, tired=1.2),
+      "stomp": {"kind": "stomp", "near": 0, "far": 6.0, "wind": 1.3, "radius": 5.4, "dmg": 22, "every": 7},
+      "palm": {"kind": "palm", "near": 0, "far": 40, "wind": 1.5, "radius": 3.4, "dmg": 24, "rest": 3.6, "every": 9, "open": 1}, "timber": hurl("timber", 2, 16, 2.5, every=6)},
+     script="asura", speed=1.5, route="man", strikes=5, swat=16, scars=[["arm", 0.12, [-1, 0, -0.6]], ["back", 0.55, [0, 0, -1]], ["head", 0.12, [0, 0, 1]]], tall=14.0, near=7.0, climb=1.0, skin=0.9,
+     look={"body": "brute", "right": "", "left": "", "tall": 14.0, "radius": 2.6, "tints": ["8a8468"]}, scale=1.5, pillars=[], soft=9.0, stuck=5.5, needs=3.0, held=10.0, ring_stays=20.0, last="",
+     hint="From the ground no blow can wound him. The rain can hold him",
+     about="Kishkindha Kanda 48: a huge asura shouts that they are all dead; Angada takes him for Ravana and kills him with his open hand.")
 boss("guardian", "Hema's Golden Guardian", "The last work of Maya, made on the day of his death. It has waited an age for one of Indra's blood.", 3300,
      [stage(1.0, {"cut": 4, "still": 4, "light": 3}, "cut"),
       stage(0.68, {"cut": 3, "mirror": 6, "light": 3, "still": 4}, "mirror", says="Three with your own face step out of the gold"),
@@ -255,7 +267,7 @@ boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a
       "last": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.2, "stuck": 2.4, "strokes": 3}},
      look={"body": "vikata", "right": "parashu", "left": "", "tall": 3.9, "tints": ["8a7a5c"]}, scale=1.1, script="feller", wall="dust", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
      last="The ground... it should have taken you...", about="Side story: captain of the woodcutters on Rishyamuka.")
-POLY = {"asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
+POLY = {"asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "face_thief": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
 
