@@ -61,8 +61,8 @@
 		"weather": "clouds",
 		"changes": [
 			{"after": "field", "time": "evening", "weather": "clouds"},
-			{"after": "bird", "time": "dusk", "weather": "clear"},
-			{"at": "brothers", "time": "night", "weather": "clear"}
+			{"after": "teeth", "time": "dusk", "weather": "clear"},
+			{"after": "bird", "time": "moon_night", "weather": "clear"}
 		],
 		"own": {"mist": 0.25}
 	},
@@ -74,7 +74,7 @@
 			"kicker": "CHAPTER FIVE",
 			"goal": "Lanka's men stand in our own camp. Throw them out",
 			"area": [0, -14, 12],
-			"entry": [0, -26],
+			"entry": [0, -23],
 			"main": true,
 			"done": {"title": "The camp is ours again", "lore": ""},
 			"guards": [{"kind": "warrior", "at": [-2, -13]}, {"kind": "scout", "at": [3, -14]}, {"kind": "shield", "at": [0, -9]}],
@@ -254,7 +254,7 @@
 			"kicker": "CHAPTER FIVE",
 			"goal": "Take back the trench",
 			"area": [2, 36, 13],
-			"entry": [2, 20],
+			"entry": [2, 25],
 			"after": "order",
 			"main": true,
 			"done": {"title": "Nobody stands in the first trench", "lore": ""},
@@ -278,7 +278,7 @@
 			"kicker": "CHAPTER FIVE",
 			"goal": "Break through the barricade",
 			"area": [1, 62, 13],
-			"entry": [1, 50],
+			"entry": [1, 52],
 			"after": "trench",
 			"main": true,
 			"done": {"title": "The barricade is down", "lore": ""},
@@ -415,7 +415,7 @@
 			"kicker": "CHAPTER FIVE",
 			"goal": "They are guarding something in that shelter. Get past them",
 			"area": [36, 103, 13],
-			"entry": [23, 95],
+			"entry": [26, 97],
 			"after": "smoke",
 			"main": true,
 			"done": {"title": "The guards are gone", "lore": "Somebody is cursing inside."},
@@ -639,7 +639,7 @@
 			"kicker": "CHAPTER FIVE",
 			"goal": "Two captains hold the way to the shrine. Turn their blades aside",
 			"area": [-9, 187, 12],
-			"entry": [1, 173],
+			"entry": [-2, 178],
 			"after": "cord",
 			"main": true,
 			"done": {"title": "The way to the shrine is open", "lore": ""},
@@ -1247,7 +1247,7 @@
 			"kicker": "CHAPTER FIVE",
 			"goal": "Drive the looters away from the standard",
 			"area": [-30, 36, 10],
-			"entry": [-22, 28],
+			"entry": [-24, 30],
 			"after": "order",
 			"side": {
 				"offer": [-9, 14],
@@ -1344,7 +1344,7 @@
 			{
 				"name": "Lanka",
 				"kind": "city",
-				"at": [30, 420],
+				"at": [20, 500],
 				"r": 110,
 				"h": 70,
 				"note": "Ravana's city on the three-peaked hill",
@@ -1410,7 +1410,8 @@
 			"tip": "Open it",
 			"tells": "Healing herbs, taken from our own men",
 			"gives": {"petals": 1}
-		}
+		},
+		{"do": "far_lamps", "id": "lanka_lamps", "at": [20, 500], "r": 95, "count": 420, "when": ["done:bird"]}
 	],
 	"boss": {
 		"takes": 220,
@@ -1467,7 +1468,6 @@
 		["chariot", 26.3, 103.0, 353],
 		["black_banner", 1.9, -40.8, 126],
 		["arrows", 1.5, -17.6, 303],
-		["wreck", 19.8, 160.3, 201],
 		["fire", 21.2, 146.6, 127],
 		["banner", -1.5, 194.4, 294],
 		["arrows", -2.8, -10.8, 275],
@@ -1487,7 +1487,6 @@
 		["banner", -10.7, -18.3, 278],
 		["arrows", -3.6, 0.9, 118],
 		["arrows", -4.0, -33.1, 326],
-		["chariot", -2.4, 188.5, 93],
 		["black_banner", 4.0, -31.6, 197],
 		["arrows", -13.1, 178.2, 80],
 		["wreck", 20.9, 113.9, 339],
@@ -1503,7 +1502,6 @@
 		["banner", 7.5, -28.5, 257],
 		["arrows", 0.2, 152.8, 80],
 		["arrows", -2.4, -4.3, 256],
-		["chariot", -4.1, 166.1, 334],
 		["black_banner", -8.9, 65.4, 202],
 		["arrows", 3.7, -13.3, 261],
 		["wreck", 13.8, 79.1, 287],

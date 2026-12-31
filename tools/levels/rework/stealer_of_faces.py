@@ -18,7 +18,7 @@ L.d["land"] = {"middle": [6, 116], "half": [64, 164]}
 L.d["scatter_hills"] = False
 L.d["mix"] = False
 L.d["land_look"] = {"dry": 0.3, "parched": False, "thin": 0.94, "dead": 0.8, "earth": [0.70, 0.60, 0.54]}  # trodden down, no flowers and no green ferns
-L.d["country"] = {"hills": 0.5, "places": [{**LANKA, "at": [30, 420]}]}
+L.d["country"] = {"hills": 0.5, "places": [{**LANKA, "at": [20, 500]}]}
 L.d["start"] = [0, -34]
 L.d["mounts"] = [
     {"at": [2, 20], "to": [2, 94], "wide": 6.2, "high": -2.2, "flat": 4.4, "step": 0, "rough": 0.15},      # the long trench
@@ -41,7 +41,7 @@ def men(*rows):
 
 # ------------------------------------------------------------------ the gap in the left wing
 L.lamp("camp", "The Left Wing", 2, 6.4, 2)
-L.step("fight", "gap", "The Gap", 1, "Lanka's men stand in our own camp. Throw them out", area=[0, -14, 12], entry=[0, -26],
+L.step("fight", "gap", "The Gap", 1, "Lanka's men stand in our own camp. Throw them out", area=[0, -14, 12], entry=[0, -23],
        guards=men(("warrior", -2, -13), ("scout", 3, -14), ("shield", 0, -9)), more=[[1, [["captain", 0, -2], ["scout", -5, -3]], "Their captain! Three blows. Parry them all"], [1, [["warrior", 4, -3], ["shield", -4, -1], ["scout", 6, -9]], "The last of them, out of our own tents"]],
        done=("The camp is ours again", ""))
 staged_step("ch9_order", "order", "Somebody Gave an Order", (0, 4), "Go to Nila", r=7)
@@ -52,10 +52,10 @@ for i, (x, z, look) in enumerate([(7.5, -2.5, "runner"), (9.0, 6.0, "elder"), (-
 
 # ------------------------------------------------------------------ the long trench, beside "Nila"
 L.d["allies"] = [{"who": "false_nila", "when": ["done:order"], "until": ["done:polite"]}, {"who": "nila", "when": ["done:tied"], "until": ["done:cord"]}, {"who": "chapala", "when": ["done:cord"], "until": ["done:two"]}]
-L.step("fight", "trench", "Both Ends of the Trench", 3, "Take back the trench", area=[2, 36, 13], entry=[2, 20], late=True,
+L.step("fight", "trench", "Both Ends of the Trench", 3, "Take back the trench", area=[2, 36, 13], entry=[2, 25], late=True,
        guards=men(("warrior", 0, 34), ("shield", 3, 36), ("scout", 1, 40), ("archer", 3, 46)),
        more=[[1, [["scout", 1, 21], ["warrior", 3, 20], ["captain", 0, 48]], "From behind as well! Nila keeps your back free"], [1, [["stalker", -2, 46], ["shield", 4, 47], ["warrior", 1, 50], ["archer", 1, 22]], "And from the front again"]], done=("Nobody stands in the first trench", ""))
-L.step("fight", "works", "The Barricade", 4, "Break through the barricade", area=[1, 62, 13], entry=[1, 50], late=True,
+L.step("fight", "works", "The Barricade", 4, "Break through the barricade", area=[1, 62, 13], entry=[1, 52], late=True,
        guards=men(("shield", -1, 62), ("shield", 3, 62), ("sorcerer", 1, 71), ("archer", -2, 69), ("archer", 4, 69)),
        more=[[2, [["brute", 1, 76], ["warrior", 4, 75], ["scout", -2, 75]], "Something heavy is coming down the trench"], [1, [["captain", -1, 76], ["captain", 4, 74], ["scout", 1, 52]], "Two captains, side by side. Parry one, and strike the other"]], done=("The barricade is down", ""))
 L.lamp("lamp_works", "The Broken Barricade", 4, 2.2, 14)
@@ -69,7 +69,7 @@ B.append(["pillared_hall", 48, 104, math.pi / 2, 0.8, {"stone": "wood", "bays": 
 L.keep.append([48, 104, 8])
 L.d["trees"] += [["k_neem", 24, 97, 9], ["k_neem", 30.5, 106, 9.5], ["k_neem", 40.5, 91.5, 9.5], ["k_neem", 42, 113, 9]]
 L.lamp("lamp_shelter", "Before the Shelter", 6, -14, -6)
-L.step("fight", "shelter", "The Shelter", 6, "They are guarding something in that shelter. Get past them", area=[36, 103, 13], entry=[23, 95], late=True,
+L.step("fight", "shelter", "The Shelter", 6, "They are guarding something in that shelter. Get past them", area=[36, 103, 13], entry=[26, 97], late=True,
        guards=[{"kind": "warrior", "at": [30, 101], "beat": [[29, 98], [31, 109]]}, {"kind": "scout", "at": [37, 98], "beat": [[36, 97], [41, 99]]}, {"kind": "archer", "at": [42, 110], "looks": [200, 260]},
                {"kind": "shield", "at": [42, 101]}, {"kind": "captain", "at": [42, 105], "strolls": False}],
        more=[[1, [["captain", 28, 112], ["scout", 25, 110], ["warrior", 30, 113], ["shield", 26, 94]], "They have heard it in the field. More of them!"]], done=("The guards are gone", "Somebody is cursing inside."))
@@ -83,7 +83,7 @@ staged_step("ch9_cord", "cord", "The Cord", (4, 168.4), "Something red lies in t
 
 # ------------------------------------------------------------------ the shrine
 sx, sz = SHRINE
-L.step("fight", "steps", "Before the Shrine", 10, "Two captains hold the way to the shrine. Turn their blades aside", area=[-9, 187, 12], entry=[1, 173], late=True,
+L.step("fight", "steps", "Before the Shrine", 10, "Two captains hold the way to the shrine. Turn their blades aside", area=[-9, 187, 12], entry=[-2, 178], late=True,
        guards=men(("captain", -11, 190), ("captain", -7, 191), ("archer", -12, 195), ("scout", -6, 186)), more=[[1, [["shield", -12, 196], ["stalker", -7, 196]], "Two more, out of the shrine"], [1, [["captain", -10, 197], ["sorcerer", -7, 198], ["warrior", -4, 186]], "And their own captain"]], done=("The way to the shrine is open", ""))
 L.lamp("shrine", "The Broken Steps", 11, 5.0, -4)
 POOLS = [[-5.5, -8.5, 3.0, 2.6], [5.6, -4.6, 2.6, 3.0], [-5.8, 9.0, 2.6, 3.0], [3.6, 9.6, 3.4, 2.6], [-6.4, 0.6, 2.2, 2.4]]
@@ -110,7 +110,7 @@ staged_step("ch9_brothers", "brothers", "Brothers", CLIFF, "Go up to the cliff. 
 staged_step("ch9_wings_go", "wings", "The Feather", CLIFF, "Stay a little", r=9)
 L.d["folk"].append({"at": [CLIFF[0] - 0.75, CLIFF[1] + 0.8], "yaw": 0, "look": "prince", "tint": "6a86a0", "who": "vibhishana", "clip": "Sit", "when": ["done:bird", "!done:brothers"]})
 L.d["sky"]["own"] = {"mist": 0.25}
-L.d["sky"]["changes"] += [{"after": "field", "time": "evening", "weather": "clouds"}, {"after": "bird", "time": "dusk", "weather": "clear"}, {"at": "brothers", "time": "night", "weather": "clear"}]
+L.d["sky"]["changes"] += [{"after": "field", "time": "evening", "weather": "clouds"}, {"after": "teeth", "time": "dusk", "weather": "clear"}, {"after": "bird", "time": "moon_night", "weather": "clear"}]
 
 # ------------------------------------------------------------------ off the path, on the right of the picture
 L.d.setdefault("litter", [])
@@ -120,7 +120,7 @@ L.d["litter"] += [["wreck", 11.5, 30, 20], ["fire", 12.5, 32, 0], ["wreck", 17, 
 L.trailed = L.d["trail"]
 L.trailed += [[-4, 10, -28, 34, 3.0], [0, 84, -26, 104, 2.6], [10, 150, -18, 142, 2.6]]
 side = {"offer": [-9, 14], "asks": "The left wing's standard lies in the mud. Win it back", "reward": "The left wing gathers round it again. Hanuman's petals for you", "gives": {"petals": 1}, "bag": {"balm": 2}, "heals": 1.0}
-L.step("fight", "standard", "The Fallen Standard", 0, "Drive the looters away from the standard", main=False, after="order", side=side, area=[-30, 36, 10], entry=[-22, 28], late=True,
+L.step("fight", "standard", "The Fallen Standard", 0, "Drive the looters away from the standard", main=False, after="order", side=side, area=[-30, 36, 10], entry=[-24, 30], late=True,
        clear=[[-30, 36, 9]], guards=men(("captain", -31, 38), ("shield", -28, 36), ("warrior", -33, 34), ("archer", -36, 41), ("scout", -27, 40)))
 L.d["litter"].append(["banner", -30, 40, 20])
 extra(L, "find", "charm", at=[-27, 105], what="jewel", tip="Pick it up", says="Chapala's charm. She'll be looking for it.", tells="Whoever only wears her face will not have it", smoke=True, gives={"mend": 0.1})
@@ -129,6 +129,7 @@ L.d["litter"].append(["drum", -22, 147, 0])
 extra(L, "find", "chest", at=[-25.5, 148], what="chest", tip="Open it", tells="Healing herbs, taken from our own men", gives={"petals": 1})
 L.keep += [[-30, 36, 10], [-27, 105, 4], [-20, 142, 9]]
 
+extra(L, "far_lamps", "lanka_lamps", at=[20, 500], r=95, count=420, when=["done:bird"])
 L.d["views"] = []
 L.card("vajra", "The Diamond Teeth", "Valmiki's Ramayana", "Yuddha Kanda 53 and 54", "Vajradamshtra, \"he with the diamond fangs\", meets Angada in single combat. They fight with rocks and trees, then with their fists, and at last Angada strikes him down with a sword.\n\nThe Adhyatma Ramayana gives the same name to the rakshasa who once ruined the sage Shuka.\n\nThat he takes the faces of friends is our own.", "angada", [0.55, 0.5, 0.5], when=["done:bird"])
 L.ending("You Get Used to the Weight", "The wings are gone. A small wing stays drawn in the metal of the mace.", quiet=True)
@@ -141,5 +142,5 @@ done(L)
 # what the kit has strewn: none of Lanka's standards in our own camp, nothing big on the edge of the trench
 way = os.path.join(kit.ROOT, "levels", "rw_stealer_of_faces.json")
 d = json.load(open(way))
-d["litter"] = [q for q in d["litter"] if not (q[0] == "black_banner" and math.hypot(q[1], q[2] - 4) < 17 or  5.0 < abs(q[1] - 1.6) < 9.5 and 15 < q[2] < 100)]
+d["litter"] = [q for q in d["litter"] if not (q[0] == "black_banner" and math.hypot(q[1], q[2] - 4) < 17 or  5.0 < abs(q[1] - 1.6) < 9.5 and 15 < q[2] < 100 or 158 < q[2] < 192 and q[0] in ("wreck", "chariot"))]
 kit.dump(way, d)

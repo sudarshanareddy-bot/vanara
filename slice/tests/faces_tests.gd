@@ -12,12 +12,18 @@ var _judged := {}
 var _step := ""
 var _stuck := 0.0
 var _last := Vector3.ZERO
+var _pic := 0.0 ## pic=5: a picture every 5 seconds of play in shots/faces (not headless)
+var _pic_t := 0.0
+var _pic_n := 0
 
 
 func whole() -> void:
 	h.max_hp = 100.0
 	h.hp = 100.0
 	seed(int(_word("seed=", "1")))
+	_pic = float(_word("pic=", "0"))
+	if _pic > 0.0:
+		DirAccess.make_dir_recursive_absolute("res://shots/faces")
 	_watch_curtain()
 	await _from() # from=<step>: only while something is being mended
 	_carried = 0
@@ -64,6 +70,15 @@ func _word(key: String, or_else: String) -> String:
 	return or_else
 
 
+func _snap() -> void:
+	if lv.elapsed < _pic_t + _pic or lv.in_scene():
+		return
+	_pic_t = lv.elapsed
+	await RenderingServer.frame_post_draw
+	t.get_viewport().get_texture().get_image().save_jpg("res://shots/faces/%s_%03d.jpg" % [_step, _pic_n], 0.85)
+	_pic_n += 1
+
+
 func _foes(r: float) -> Array:
 	return lv.demons.filter(func(f): return is_instance_valid(f) and not f.dead and f.visible and f != lv.boss and not f.state in ["dormant", "emerge", "flee"] and _flat(f.position, h.position) < r)
 
@@ -75,6 +90,8 @@ func _one(dir: Vector3) -> void:
 	else:
 		_stop()
 	n += 1
+	if _pic > 0.0:
+		await _snap()
 	await t.get_tree().process_frame
 	if h.hp < _was - 0.1:
 		hurt[_step] = hurt.get(_step, 0.0) + _was - h.hp
