@@ -20,7 +20,7 @@ var _down := false
 
 
 func first() -> Dictionary:
-	return {"yaw": 0.0, "to": [0, 0], "other": {"who": "sugriva", "look": "king", "name": "Sugriva", "tint": "ffffff"}, "from": [0, 0], "lines": [], "before": []}
+	return {"yaw": 0.0, "to": [0, 0], "other": {"who": "sugriva_exile", "look": "king", "name": "Sugriva", "tint": "ffffff"}, "from": [0, 0], "lines": [], "before": []}
 
 
 func keeps_clear(x: float, z: float) -> bool:

@@ -11,6 +11,12 @@ func first() -> Dictionary:
 	return {"fires": [], "when": [], "tells": ""}
 
 
+## Nothing tall stands between him and the hills.
+func no_trees(x: float, z: float) -> bool:
+	var to := Vector2(x - d.at[0], z - d.at[1])
+	return to.length() < 75.0 and d.fires.any(func(f): return absf(to.angle_to(Vector2(f[0] - d.at[0], f[1] - d.at[1]))) < 0.30)
+
+
 func begin() -> void:
 	var here: Vector3 = lv.ground(d.at)
 	for f in d.fires:

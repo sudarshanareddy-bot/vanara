@@ -357,7 +357,7 @@
 			"gone": ["done:lamps"],
 			"people": [
 				["tara", "queen", "ffffff", -46.7, 217.4],
-				["sugriva", "king", "ffffff", -45.2, 216.6],
+				["sugriva_exile", "king", "ffffff", -45.2, 216.6],
 				["chapala", "chapala", "ffffff", -43.5, 216.9],
 				["one", "runner", "c89a70", -48.4, 217.6],
 				["two", "runner", "a87850", -49.7, 218.6],

@@ -10,6 +10,7 @@ const THICK := 1.15
 var _wheel_at: Vector3
 var _ropes: Array = []
 var _sheet: MeshInstance3D
+var _night: SpotLight3D ## the moon behind thin cloud: so that stone, rope and both men are seen; only in the scene
 var _river: Array = [] ## the water that stands above the dam and what runs on below it; only once the river is free
 
 
@@ -82,6 +83,7 @@ func begin() -> void:
 		n.visible = false
 		_ropes.append(n)
 	_water_through(z, c)
+	_lamps(wood)
 
 
 ## What runs through the gap, over the course below it and down the outer side.
@@ -141,9 +143,59 @@ static func _span(n: Node3D, a: Vector3, b: Vector3) -> void:
 	n.transform = Transform3D(turn * Basis.from_scale(Vector3(1, way.length(), 1)), (a + b) * 0.5)
 
 
+## Two covered lamps on posts at the far edge, one for each who pulls, and the moon from the side the pictures look from.
+func _lamps(wood: Material) -> void:
+	var z: float = d.at[1]
+	var c: float = d.crown
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0, 0.72, 0.36)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.58, 0.22)
+	glow.emission_energy_multiplier = 3.0
+	for q in [-1.0, 1.0]:
+		var foot := Vector3(d.at[0] + q * (GAP + 1.35), c - 0.1, z + 0.92)
+		var top := foot + Vector3(0, 2.55, 0)
+		var hook := top + Vector3(q * 0.42, 0.02, -0.12)
+		_rod(foot, top + Vector3(0, 0.12, 0), 0.055, wood)
+		_rod(top, hook, 0.035, wood)
+		_rod(hook, hook - Vector3(0, 0.22, 0), 0.012, wood)
+		var roof := CylinderMesh.new() # the rain runs off it
+		roof.top_radius = 0.02
+		roof.bottom_radius = 0.19
+		roof.height = 0.13
+		_mesh(roof, SliceBronze.bronze(0.2), hook - Vector3(0, 0.27, 0))
+		var light := CylinderMesh.new()
+		light.top_radius = 0.075
+		light.bottom_radius = 0.06
+		light.height = 0.17
+		_mesh(light, glow, hook - Vector3(0, 0.42, 0))
+		var dish := CylinderMesh.new()
+		dish.top_radius = 0.11
+		dish.bottom_radius = 0.05
+		dish.height = 0.05
+		_mesh(dish, SliceBronze.bronze(0.2), hook - Vector3(0, 0.53, 0))
+		var l := FlickerLight.new()
+		l.light_color = Color(1.0, 0.64, 0.32)
+		l.base_energy = 2.4
+		l.omni_range = 8.5
+		add_child(l)
+		l.global_position = hook - Vector3(0, 0.45, 0.1)
+	_night = SpotLight3D.new()
+	_night.light_color = Color(0.62, 0.74, 1.0)
+	_night.light_energy = 7.0
+	_night.spot_range = 34.0
+	_night.spot_angle = 38.0
+	_night.spot_attenuation = 0.6
+	_night.visible = false
+	add_child(_night)
+	_night.look_at_from_position(Vector3(d.at[0] - 5.0, c + 11.0, z - 13.0), Vector3(d.at[0], c, z))
+
+
 func _process(_dt: float) -> void:
 	var s: SliceScene = lv.played if lv and is_instance_valid(lv.played) and lv.played is SliceScene else null
 	var here := s != null and s.figs.has("stone") and is_instance_valid(s.figs.stone)
+	if _night:
+		_night.visible = here
 	if not here:
 		for r in _ropes:
 			r.visible = false

@@ -88,7 +88,7 @@ func _show() -> void:
 		else:
 			v.visible = not _away
 		if v.visible:
-			v.play_clip("Bow_Head_Stay" if stage >= 1 else "Idle", 0.6)
+			v.play_clip("Grief_Stay" if v.anim.has_animation("Grief_Stay") else "Bow_Head_Stay", 0.6)
 	for n in _small:
 		n.visible = _laid and not gone
 

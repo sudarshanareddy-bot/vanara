@@ -65,10 +65,10 @@ s.shot(6.6, over("angada", "elder", 1, apart=26), ("elder", "You don't have to t
 s.save()
 
 s = Stage("ch4_vikata_beaten", "Chapter 4, 'Vikata', when he is beaten: the temple square, clear air, flat 7 m; the elders come to the steps at +z.", {
-    "vikata": ("runner", 0, 0.4, (0, -9), {"who": "r_vikata", "size": 1.5, "fallen": 1}), "angada": (None, 1.25, 1.9, (0, 3.0), {"holds": "mace"}), "elder": ("runner", 0, 6.4, (0, 0), {"hidden": True}), "elder2": ("runner", -1.1, 6.6, (0, 0), {"who": "hermit", "hidden": True}), "elder3": ("runner", 1.1, 6.6, (0, 0), {"who": "pilgrim", "hidden": True})})
-s.shot(5.0, raw([2.9, 1.7, 4.3], [0.45, 1.0, 2.0]), ("vikata", "I really thought you'd be easier than him."), {"angada": {"eyes": "vikata"}}, fov=42)
-s.shot(3.0, raw([-0.8, 0.95, 3.3], [1.2, 1.7, 1.95]), ("angada", "Than who?"), {"angada": {"eyes": [0, 0.4, 2.9]}})
-s.shot(5.6, raw([1.5, 1.35, 4.2], [0.05, 0.35, 2.6]), ("vikata", "Your father. You hit just like him. He never knew when to stop either."), None, fov=40)
+    "vikata": ("runner", 0, -0.7, (0, -9), {"who": "r_vikata", "size": 1.5, "fallen": 1}), "angada": (None, 1.75, 2.1, (0, 3.0), {"holds": "mace"}), "elder": ("runner", 0, 6.4, (0, 0), {"hidden": True}), "elder2": ("runner", -1.1, 6.6, (0, 0), {"who": "hermit", "hidden": True}), "elder3": ("runner", 1.1, 6.6, (0, 0), {"who": "pilgrim", "hidden": True})})
+s.shot(5.0, raw([-2.9, 2.1, 5.1], [0.6, 1.0, 2.2]), ("vikata", "I really thought you'd be easier than him."), {"angada": {"eyes": "vikata"}}, fov=42)
+s.shot(3.0, raw([-0.9, 1.45, 3.7], [1.7, 1.7, 2.15]), ("angada", "Than who?"), {"angada": {"eyes": [0, 0.6, 2.8]}})
+s.shot(5.6, raw([-2.0, 1.7, 3.9], [0.15, 0.7, 2.4]), ("vikata", "Your father. You hit just like him. He never knew when to stop either."), None, fov=40)
 s.shot(5.0, on("angada", 30, 2.4, up=-0.3), None, {"angada": {"clip": "Bow_Head", "eyes": None}})
 s.shot(6.6, raw([0.5, 1.6, -2.6], [0.3, 1.3, 4.0], to=[0.45, 1.6, -2.3]), None, {"elder": {"show": True, "clip": "Bow_Head"}, "elder2": {"show": True, "clip": "Bow_Head"}, "elder3": {"show": True, "clip": "Bow_Head"}, "angada": {"clip": "Idle", "face": (1.0, 9)}}, fov=42)
 s.save()

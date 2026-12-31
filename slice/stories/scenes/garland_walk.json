@@ -9,7 +9,7 @@
 		"shaft": {"look": "thing:shaft"},
 		"rama": {"look": "prince", "at": [2.7, 2.6], "face": "vali", "bow": true},
 		"lakshmana": {"look": "prince", "at": [3.8, 1.5], "face": "vali", "bow": true},
-		"sugriva": {"look": "king", "at": [-2.1, 1.9], "face": [0, 2.0], "clip": "Knees_Low"},
+		"sugriva": {"look": "king", "who": "sugriva_exile", "at": [-2.1, 1.9], "face": [0, 2.0], "clip": "Knees_Low"},
 		"angada": {"look": "runner", "at": [0.45, 1.95], "face": "sugriva", "clip": "Hold"}
 	},
 	"shots": [
