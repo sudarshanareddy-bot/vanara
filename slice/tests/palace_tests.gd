@@ -15,6 +15,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		await _secs(2.5)
 		await _scene("unmask")
 		await _over(ex("chase"))
+		await _after(ex("chase"))
 		return
 	for e in lv.demons:
 		e.set_physics_process(false)
@@ -57,6 +58,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	t._check(lv.pieces.is_on("stairs"), "the way to the roofs is open")
 	await _scene("unmask")
 	await _over(ex("chase"))
+	await _after(ex("chase"))
 
 
 ## The scene is not watched: its step is done.
@@ -130,6 +132,34 @@ func _over(chase: SliceExtra) -> void:
 	t._check(h.position.y > 6.0, "over the roofs to the terrace (%.1f m high)" % h.position.y)
 	t._check(not chase.on and chase.leg >= 12, "he keeps his lead and waits there (%d)" % chase.leg)
 	t._check(not lv.pieces.is_on("bells"), "the way down is shut until they are beaten")
+
+
+## The men on the terrace fall, the spy runs on, and the step ends by itself when he has no way out.
+func _after(chase: SliceExtra) -> void:
+	var fight: SliceTask = lv._mission("over_the_wall")
+	for e in lv.demons:
+		if is_instance_valid(e):
+			e.set_physics_process(true)
+	for i in 60:
+		if fight.done:
+			break
+		for f in fight.foes():
+			if is_instance_valid(f) and not f.dead:
+				f.take_hit(99999.0, f.position * 2.0 - h.position)
+		await _secs(0.5)
+	t._check(fight.done, "the terrace is won")
+	var way: Array = chase.d.way
+	for i in range(15, way.size() - 1):
+		var q: Array = way[i]
+		if q.size() > 2:
+			await go(h.position.x - (q[0] - h.position.x) * 0.3, h.position.z - (q[1] - h.position.z) * 0.3, 2.0, 0.4)
+			_leap(Vector3(q[0], 0, q[1]))
+		if not await go(q[0], q[1], 14.0, 1.2):
+			print("    stuck at %s on the way to point %d %s" % [h.position, i, q])
+	await go(way[-1][0], way[-1][1], 14.0, 4.0)
+	await _until(func(): return chase.on, 6.0)
+	await _secs(1.0)
+	t._check(chase.on and lv._mission("roofs").done, "he has no way out, and the step ends by itself (leg %d of %d, he %s, spy %s)" % [chase.leg, way.size(), h.position.snappedf(0.1), chase.runner.global_position.snappedf(0.1)])
 
 
 func _leap(to: Vector3) -> void: # off at the edge

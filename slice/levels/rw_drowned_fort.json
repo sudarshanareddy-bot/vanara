@@ -763,7 +763,7 @@
 				"lost": ["laghu", "It's all gone out into the river! Now the fish have got it."]
 			}
 		},
-		{"do": "chain_lift", "id": "lift", "at": [-0.1, 86], "high": 5.0, "drum": [-6.5, 83.6], "wide": 3.8, "deep": 3.8},
+		{"do": "chain_lift", "id": "lift", "at": [-0.1, 86], "high": 5.08, "drum": [-6.5, 83.6], "wide": 5.0, "deep": 3.8},
 		{
 			"do": "fort_water",
 			"id": "fd",

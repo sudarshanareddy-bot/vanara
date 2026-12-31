@@ -74,7 +74,7 @@ d["extras"] = [
           carts=[{"id": "k", "way": [[-14.4, 49.5], [-14.4, 60]], "stops": [10.5], "start": 1.0, "y": Y}], basins=[{"id": "pool", "at": [0, 60], "half": [11, 8], "y": Y - 1.0, "high": 0.85, "secs": 8, "from": ["c9"], "sinks_when": {"dr": 0}}],
           wheels=[{"id": "dr", "at": [14.5, 60], "says": "Turn the drain"}], pillars=[{"id": "c1", "at": [-6, 63], "in": "pool"}, {"id": "c2", "at": [6, 63], "in": "pool"}, {"id": "c3", "at": [0, 57], "in": "pool"}], signs=[0, C - 0.8, 180, Y + 7.6],
           bands={"c1": [[-6, 69], [-6, C - 0.9], [-3.1, C - 0.9]], "c2": [[6, 69], [6, C - 0.9], [3.1, C - 0.9]], "c3": [[0, 69], [0, C - 2.4], [3.6, C - 2.4], [3.6, C - 0.9]]}),
-    {"do": "chain_lift", "id": "lift", "at": [-0.1, 86], "high": UP - Y, "drum": [-6.5, 83.6], "wide": 3.8, "deep": 3.8},
+    {"do": "chain_lift", "id": "lift", "at": [-0.1, 86], "high": UP - Y + 0.08, "drum": [-6.5, 83.6], "wide": 5.0, "deep": 3.8},
     water("fd", at=[-14, 95], opens=["gd"], hearts=[{"id": "hd", "at": [-14, 95]}], signs=[-8, D - 0.8, 180, Y + 7.6], bands={"hd": [[-14, 96.2], [-14, D - 0.9], [-11.1, D - 0.9]]}),
     water("fe", at=[0, 118], opens=[], runs=[
               {"id": "e0", "way": [[-17, 107], [0, 107], [0, 112]], "y": Y},
