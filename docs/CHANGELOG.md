@@ -61,6 +61,7 @@ Reddy: "Camera angle switches at every place not necessary. They need to be pepp
 - The Smallest Builder shows its three gaps from above again: the picture for the whole level had kept them from showing (`"over"` in `views.gd`).
 - New checks: `hidden:<level>` (does stone hide him in the usual picture? it does not know walls of water), `lie:<level>` (Reddy's rule for walls).
 
+
 ## 0.57.0 "End to End", 31 December: the whole journey can be played from the first level to the last page
 Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against Brother and Farewell to Vali (`w79nxz`), The Sage's Curse (`h4kdnh`), The Falling Water (`2v9uch`), The House of the Sun and The Palace of Maya (`td2kyb`, holds `ek2l4k`), Hanuman's Leap (`9t8a84`), The Waiting Fires (`glxd30`), The Smallest Builder (`orceu5`), The Serpent Towers (`qig6h8`), The Waking Giant (`kybp5q`), Indrajit's Last Rite (`hmsxbb`), the frame rate work (`8arnqc`).
 - Still in their old version: The Sleeping Asura, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Chained Sea Beasts, The Far Shore, The Stealer of Faces, The Road of the Wounded, Rama and Ravana, The Lamps of Ayodhya.
@@ -70,6 +71,7 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - Menus at rest draw at most 120 pictures a second (`ui/still.gd`).
 - One scene file knows two forms of `ask` and of `waits` now, both kept (`theatre/scene.gd`). `thing:ring` is the small ring, `thing:seal_ring` Rama's with his name.
 - New check `tools/chain.sh`: opens every level in order, calls it done, presses "Next", to the last page.
+
 
 ## Not in a build yet, 31 December: Rama and the Ocean (chapter 8), new, playable from start to end
 - The level (`tools/levels/rework/rama_ocean.py`, scenes `tools/stage/ch8.py`): the last dune, Vibhishana comes over the sea, Shuka as a green bird is caught, three evenings beside Rama on the grass, a fight in the dark in three waves, the shared prayer, the bow, the rescue on the beach, the Ocean. It takes the place of c4_50_message and c4_52_anger.
@@ -88,6 +90,7 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 
 
 
+
 ## The Honey Grove built anew (31 December, branch claude/project-thread-dx646i, not joined yet)
 - New level `rw_honey_grove` in place of `c3_44_feast`: honey combs carried from crown to crown over the heads of the keepers, bears whose weight bends a young tree into a way up, a pushing match among friends (hold, breathe, feints, two at once), the old keeper at the fence, the hill with the rain cave, Rama and the jewel, home to Sugriva. Side goal "First Up the Hill". Five scenes (`tools/stage/ch7_grove.py`), words from the final script. My choice: all numbers, the puzzles, the short calls on the screen and the name of the side goal.
 - `stand` steps can be `merry` (large button, no percent, the picture hardly turns); a shot can ask with two buttons; the newcomer (`tools/newcomer.sh`) leaps from tree to tree and presses the button a scene waits for.
@@ -96,6 +99,7 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - New level `rw_stolen_shadows` in place of three old files: two nights by the signal fire with defences he places himself, the ring of light, the frozen watchmen, five scenes (`tools/stage/ch7.py`).
 - The Shadow Seizer (Reddy: no more circles with four pillars, no more same moves): a chain of rocks in the sea that drown one after another. First she reaches for his shadow, then the shadows she stole stand up and only light sends them home, at last her arms and the great fire. My choice, all numbers too. The old ring fight stays in `slice/boss/seizer.json` for the arena.
 - From The Waiting Fires (glxd30): `fires.gd`, `widow_hut.gd`, `rework/stage.py`, the thing "splinter".
+
 
 ## After First Feel 5, 31 December: Ravana's Court and The Gates of Lanka, Reddy's playtest, first part
 - Black screen after the court scene: a leaning shot closed the picture and never opened it when the next scene had already begun (`level.gd` `_lean_shot`). Any level could do it. It always opens now, `hud.gd` opens a picture that stays shut over 2.5 s, and `walk` fails on it.
@@ -111,6 +115,7 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - New level `rw_stolen_shadows` in place of three old files: two nights by the signal fire with defences he places himself, the ring of light, the frozen watchmen, five scenes (`tools/stage/ch7.py`).
 - The Shadow Seizer (Reddy: no more circles with four pillars, no more same moves): a chain of rocks in the sea that drown one after another. First she reaches for his shadow, then the shadows she stole stand up and only light sends them home, at last her arms and the great fire. My choice, all numbers too. The old ring fight stays in `slice/boss/seizer.json` for the arena.
 - From The Waiting Fires (glxd30): `fires.gd`, `widow_hut.gd`, `rework/stage.py`, the thing "splinter".
+
 
 
 ## 0.56.1 "First Feel 5", 31 December: faults seen in the exported game

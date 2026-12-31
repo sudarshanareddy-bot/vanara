@@ -205,7 +205,8 @@ func tick(dt: float) -> void:
 		thin = maxf(thin, _thins[i])
 	# the pits themselves
 	if _grate:
-		var wheel := other(d.by)
+		var found := lv.extras.filter(func(x): return x.id == d.by) # by its name, not by its kind
+		var wheel: SliceExtra = found[0] if not found.is_empty() else null
 		_blown = _blown + dt if wheel and wheel.on else 0.0
 		if _blown > 1.2:
 			_lifted = 10.0 # the ratchet holds it up for a while

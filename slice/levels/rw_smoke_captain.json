@@ -3,7 +3,7 @@
  "name": "The Smoke Captain",
  "kicker": "CHAPTER FOUR",
  "chapter": 4,
- "number": 0,
+ "number": 45,
  "intro": "A rakshasa called Vikata sits in the hill people's temple. He has killed nine of them.",
  "source": "Valmiki's Ramayana, Kishkindha Kanda 40 to 44, and a side story",
  "goal": "Drive Vikata out of the temple",
@@ -1510,6 +1510,51 @@
    ]
   },
   {
+   "type": "marks",
+   "id": "wall_key",
+   "title": "The Key of the Road Wall",
+   "goal": "Take their leader's key",
+   "what": "bronze_key",
+   "marks": [
+    [
+     24,
+     73
+    ]
+   ],
+   "hold": 0.5,
+   "verb": "Take the key",
+   "area": [
+    24,
+    73,
+    4
+   ],
+   "entry": [
+    24,
+    73
+   ],
+   "main": true,
+   "clear": [
+    [
+     24,
+     73,
+     2.5
+    ]
+   ],
+   "done": {
+    "title": "The road wall is open",
+    "lore": "The key turns. Behind the wall the smoke is thick."
+   },
+   "how": [
+    {
+     "say": "Go to the bronze key their leader dropped"
+    },
+    {
+     "say": "Hold [s_interact]  Take the key"
+    }
+   ],
+   "after": "f_camp"
+  },
+  {
    "type": "solve",
    "id": "first_pit",
    "title": "The First Pit",
@@ -1524,7 +1569,7 @@
     98
    ],
    "main": true,
-   "after": "f_camp",
+   "after": "wall_key",
    "takes": 40
   },
   {
@@ -4854,5 +4899,67 @@
   "says": ""
  },
  "format": 1,
- "story": "rw_smoke_captain"
+ "story": "rw_smoke_captain",
+ "pieces": [
+  {
+   "kind": "gate",
+   "id": "road_gate",
+   "at": [
+    0,
+    103
+   ],
+   "yaw": 180,
+   "stay": -1,
+   "tall": 10,
+   "wide": 4.4,
+   "when": [
+    "done:wall_key"
+   ],
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "road_wall_a",
+   "at": [
+    9.4,
+    103
+   ],
+   "yaw": 180,
+   "wide": 13,
+   "deep": 1.4,
+   "high": 15,
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "road_wall_b",
+   "at": [
+    -9.4,
+    103
+   ],
+   "yaw": 180,
+   "wide": 13,
+   "deep": 1.4,
+   "high": 15,
+   "by": "fights"
+  }
+ ],
+ "limits": [
+  {
+   "at": [
+    0,
+    103
+   ],
+   "half": [
+    30,
+    14
+   ],
+   "off": [
+    "climb",
+    "trees"
+   ],
+   "why": "The wall is smooth, and the scorched trees do not bear him",
+   "by": "fights"
+  }
+ ]
 }

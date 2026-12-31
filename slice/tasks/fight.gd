@@ -38,6 +38,9 @@ func tick(_dt: float) -> bool:
 			f.rouse(false)
 	if not entered and near < 6.0:
 		_enter()
+	for f: SliceDemon in foes(): # who steps back into a gorge does not stand down there unreachable, so that the fight never ends
+		if lv.extras.any(func(x): return x.has_method("swallows") and x.swallows(f.position)):
+			f.die(Vector3.ZERO)
 	var left := foes().size()
 	if entered and _came < d.more.size() and left <= int(d.more[_came][0]): # [how few are left, [[kind, x, z], ...], what is told, share of health given back]
 		var m: Array = d.more[_came]

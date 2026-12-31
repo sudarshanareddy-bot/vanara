@@ -289,6 +289,12 @@ Any step of `tasks` that is not `main` becomes a side goal with `"side": {"offer
 ### What teaches him new moves (`slice/styles/tree.json`)
 Lessons (Veera, Dhanvin) come by themselves from: a level won, a camp broken (four guards or more count double), a boss, a side goal, a lookout, a `find`. Each counts once in his life. Flowers (Bhakta) come from devotion, so from good deeds. Something new that deserves a lesson: `lv.styles.feat("find", "<its own name>")`. A level needs no entry for any of this; give it camps, side goals and finds.
 
+### More fights, lamps and keys for finished levels (tools/levels/fights.py; Reddy, 31 December: "place checkpoints and difficult enemies along the way, with some collectibles that unlock the next areas")
+All of them stand in one list, `tools/levels/fights_list.py`; `python3 tools/levels/fights.py [level ids]` writes them into the level files. RUN IT AGAIN after a level's own recipe, and after a merge that took the other side's level file.
+- `fight(...)`: a step put in before another; that other step then waits for it. `key(...)`: the bronze key their leader dropped (`marks`, `what` bronze_key); a gate with `"when": ["done:<key's id>"]` opens by it. The key's list on the screen is written along.
+- A gate in open country needs a wall of `block` pieces up to the rock on both sides and `limits` that take climbing there. Rock shoulders and the river can still be passed: then leave out `keeps`; the next step waits for the key all the same.
+- No archer with his back to a gorge or a river; whoever falls into a `chasm` is out of the fight (tasks/fight.gd).
+
 ### Things worth finding off the road (extra `find`)
 `{"do": "find", "id": "swing", "at": [x, z], "what": "swing" | "mace" | a prop, "tip": "Touch the swing", "says": his words, "tells": a quiet line, "smoke": true, "up": metres over the plain, "gives": {"petals": 1}}`. No arrow points to it: put something odd where he sees it from a treetop. What it gives stays with him for good (petals, dive, mend ...: `value()` in slice/devotion/devotion.gd). One or two a level, each says something about him or his people.
 
@@ -392,6 +398,10 @@ Say these every frame while they hold; they go away by themselves two frames lat
 - A mechanic with many places on the way gives `leads(flag)` or `next_on(step)` (see extras/roofs.gd), and the goal's sign goes ahead of him, one ledge at a time.
 - A camera area with a `"behind"` view switches climbing OFF unless it says `"climb": True`. A level whose goal is up a wall needs it.
 - Try it: `tools/newcomer.sh`, with `MORE="from=<step> patience=130"` for one step. It cannot leap over roofs. `walk` fails if the picture stays black for over 1.5 s.
+
+**Does a line tick at the right moment?** Add `howlog` to any robot run (`EXTRA="--blocky old-world howlog" tools/check.sh walk:<level id>`): the log then has a `HOW <step>` line with the second each line ticked. `python3 tools/how_odd.py <logs>` names the odd ones; `howfrom=<step>` starts later.
+
+**Can a player really do it?** The walk robot prints `NOT PLAYED` where it only calls a step solved. Each of those needs a robot that presses the real buttons until the step ends by itself: `part=own file=real_tests level=<id>` (`slice/tests/real_tests.gd`). In an extra, `other("x")` finds by KIND (`do`), never by `id`.
 
 ## Nothing floats, nothing sinks in (Reddy, 30 December: "pay attention to detail, everywhere in the game")
 Nothing hangs above the ground or sinks into it, no pieces pass through each other, people stand on what they stand on and hold what they hold. Look at every place close up from the play camera before handing over: feet, hands, the foot of each wall on a slope, where roof meets pillar. On a slope carry foundations down (`up` negative on a block, or a plinth).

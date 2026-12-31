@@ -112,10 +112,48 @@
 			"entry": [6.6, 50.5],
 			"after": "waiting",
 			"main": true,
-			"done": {"title": "The second bar is free", "lore": "One opened the way, the other went. Then the other way round."},
+			"done": {"title": "The galleries are passed", "lore": "One opened the way, the other went. Then the other way round."},
 			"lead": true,
 			"clear": [[9, 67.5, 8], [6.6, 50.5, 7]],
 			"intro": "One above, one below. Neither gets through without the other."
+		},
+		{
+			"type": "fight",
+			"id": "bar_men",
+			"title": "The Camp on the Temple Road",
+			"goal": "Defeat the leader who has the key of the second court",
+			"area": [-9, 70, 8],
+			"entry": [0, 66],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [-10, 74], "looks": [180]},
+				{"kind": "shield", "at": [-6, 71], "looks": [180]},
+				{"kind": "warrior", "at": [-13, 70], "looks": [180]},
+				{"kind": "archer", "at": [-11, 77], "looks": [180]}
+			],
+			"clear": [[-9, 70, 8]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
+			"kicker": "CHAPTER TWO",
+			"after": "galleries"
+		},
+		{
+			"type": "marks",
+			"id": "court_key",
+			"title": "The Key of the Second Court",
+			"goal": "Take their leader's key",
+			"what": "bronze_key",
+			"marks": [[-9, 70]],
+			"hold": 0.5,
+			"verb": "Take the key",
+			"area": [-9, 70, 4],
+			"entry": [-9, 70],
+			"main": true,
+			"clear": [[-9, 70, 2.5]],
+			"done": {"title": "The second court is open", "lore": "The bronze bars sink into the ground."},
+			"how": [{"say": "Go to the bronze key their leader dropped"}, {"say": "Hold [s_interact]  Take the key"}],
+			"kicker": "CHAPTER TWO",
+			"after": "bar_men"
 		},
 		{
 			"type": "solve",
@@ -125,7 +163,7 @@
 			"goal": "Turn both great wheels in the second court",
 			"area": [40, 88, 16],
 			"entry": [36.46, 78.81],
-			"after": "galleries",
+			"after": "court_key",
 			"main": true,
 			"done": {"title": "The third bar is free", "lore": "There, and back again, in one breath."},
 			"clear": [[40, 88, 15]],
@@ -260,7 +298,8 @@
 	],
 	"lamps": [
 		{"id": "steps", "name": "The Steps of the Twins", "at": [4, 1], "wake": [2.0, 1.2]},
-		{"id": "court", "name": "The Door of Two", "at": [-8, 108], "wake": [-6.0, 108.2]}
+		{"id": "court", "name": "The Door of Two", "at": [-8, 108], "wake": [-6.0, 108.2]},
+		{"id": "road", "name": "The temple road", "at": [-4.5, 57], "wake": [-1, 57], "by": "fights"}
 	],
 	"buildings": [
 		["lamp_tower", -27, 52, 0.8, 0.9],
@@ -414,8 +453,8 @@
 			"id": "barsB",
 			"at": [19.5, 88.0],
 			"runs": [[43.32, 64.17, 16.17, 91.32], [16.17, 91.32, 37.24, 112.4], [37.24, 112.4, 64.4, 85.24], [64.4, 85.24, 43.32, 64.17]],
-			"when": ["done:galleries"],
-			"why": "This gate stays shut until the galleries are passed."
+			"when": ["done:court_key"],
+			"why": "This gate is locked. The leader of the men on the temple road has the key."
 		},
 		{
 			"do": "twin_bars",
