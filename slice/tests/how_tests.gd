@@ -96,8 +96,8 @@ static func _clear_of_him(t, lv: SliceLevel) -> void:
 		lv.cam.global_position = p + Vector3(0, 0, 12)
 		lv.cam.look_at(p)
 		var wide: float = hud._on_screen(p + Vector3.RIGHT).x - hud._on_screen(p).x
-		var goal: Vector2 = Vector2(0.5 + 0.38 * side, 0.36) * hud.board.size
-		lv.cam.global_position -= Vector3(goal.x - hud._on_screen(p).x, goal.y - hud._on_screen(p).y, 0) / wide
+		var goal := Vector2((0.5 + 0.38 * side) * hud.board.size.x, 320.0)
+		lv.cam.global_position -= Vector3(goal.x - hud._on_screen(p).x, hud._on_screen(p).y - goal.y, 0) / wide
 		for i in 200:
 			hud._seat_goals(1.0 / 60.0)
 		t._check(hud._goal_left == (side > 0.0) and hud._goal_k >= 1.0, "he is at %s: the goals stand at the %s" % [hud._on_screen(p).round(), "left" if hud._goal_left else "right"])
