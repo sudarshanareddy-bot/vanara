@@ -343,7 +343,7 @@ func _do_hex() -> void:
 
 # ------------------------------------------------------------------ the world's own: one=burst_dust, burst_smoke ... (every kind of SliceFx.burst); bhakti, hurt, friend, water
 func _do_bhakti() -> void:
-	lv.bhakti_wave(h.position)
+	lv.wave_out(h.position)
 
 
 func _do_hurt() -> void:

@@ -273,6 +273,7 @@ func raise_shield() -> void:
 		return
 	h.bhakti -= p.cost
 	shield.raise(p.lasts)
+	lv.styles.bhakta.raised()
 
 
 func shield_left() -> float:
@@ -621,6 +622,7 @@ func begin() -> void:
 	lv.hero.hp = lv.hero.max_hp
 	_give_powers()
 	shown = share()
+	lv.styles.begin()
 
 
 ## A journey from before there was devotion: what it has done counts too.

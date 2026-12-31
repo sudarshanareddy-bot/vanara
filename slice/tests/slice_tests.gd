@@ -81,6 +81,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/devotion_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=styles" in only:
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/styles_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=sky" in only:
 		await main._begin()
 		await _frames(5)

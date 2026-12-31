@@ -1850,6 +1850,19 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 		play_action("Hit_Head" if randf() < 0.5 else "Hit_Chest", 1.5, 0.04)
 
 
+## Dazed at once, open to a finisher (styles/veera.gd). Never a big one or a friend.
+func laid_open() -> void:
+	if dead or heavy() or kind == "brute" or look.has("friend"):
+		return
+	_leave_ground_marks()
+	_was_stunned = true
+	_set_state("stunned")
+	stop_action()
+	if stars == null:
+		stars = SliceFx.daze(tall())
+		add_child(stars)
+
+
 func _leave_ground_marks() -> void:
 	if telegraph and kind != "brute":
 		telegraph.queue_free()

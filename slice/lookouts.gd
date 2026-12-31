@@ -199,6 +199,7 @@ func _learn(l: Dictionary) -> void:
 	if lv.progress.going:
 		lv.progress.once("look:" + l.id)
 	lv.devotion.deed("look", l.id)
+	lv.styles.feat("find", "look_" + l.id)
 	lv.hud.note("Lookout", l.name, l.says, 6.0)
 	if not l.shows.is_empty():
 		lv.hud.toast("New names on your map")

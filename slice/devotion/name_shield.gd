@@ -107,6 +107,7 @@ func catch_(p: Vector3) -> bool:
 
 
 func struck(from: Vector3) -> void:
+	lv.styles.bhakta.answer(from)
 	_flash = 1.0
 	_dome.set_shader_parameter("from", from - lv.hero.global_position - Vector3(0, 0.95, 0))
 
