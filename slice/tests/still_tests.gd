@@ -7,7 +7,8 @@ extends RefCounted
 
 func run(t: Node, lv: SliceLevel) -> void:
 	if "speed" in OS.get_cmdline_user_args():
-		return await _speed(t, lv)
+		await _speed(t, lv)
+		return
 	var main: Node = t.main
 	var vp: Viewport = main.get_viewport()
 	main.show_title()
