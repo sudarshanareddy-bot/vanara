@@ -22,6 +22,7 @@ var reach := 1.0
 var words := "" ## over the place
 var _asked := -9
 var _listed := -9
+var _own := -9 ## when an extra or a boss last said its own list
 var _placed := -9
 var _ring: MeshInstance3D
 var _paint: ShaderMaterial
@@ -82,7 +83,12 @@ func _say(button: String, what: String, long: bool, k: float) -> void:
 	lv.tip = ("Hold [%s]  %s" if long else "[%s]  %s") % [button, what] # the small line's place: hud.gd draws the large one instead
 
 
-func steps(lines: Array, now: int) -> void:
+## soft: the lines of a step's own file ("how", tasks/task.gd); whatever an extra or a boss says itself comes before them.
+func steps(lines: Array, now: int, soft := false) -> void:
+	if soft and _own >= Engine.get_process_frames() - STAYS:
+		return
+	if not soft:
+		_own = Engine.get_process_frames()
 	if _listed < Engine.get_process_frames() - STAYS or list != lines or now != at_step:
 		fresh = 1.0
 	_listed = Engine.get_process_frames()
