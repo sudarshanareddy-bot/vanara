@@ -92,16 +92,39 @@ func _ease(_secs: float) -> void:
 		card = lerpf(card, ms, 0.002) if card > 0.0 else ms
 
 
+static var on := false ## only in real play: checks and films are drawn at full size
+static var known := {} ## how coarse each grade was drawn last on this screen; kept with the settings
+
+
+static func _here(vp: Viewport) -> String:
+	return "%d %d" % [SliceLevel.quality, roundi(vp.get_window().size.x * vp.get_window().size.y / 500000.0)]
+
+
+static func _least(vp: Viewport) -> float:
+	return 0.7 if vp.get_window().size.y > 1200 else 0.8 # so many points that nobody misses the rest
+
+
 static func settle(level: SliceLevel) -> void:
-	if SliceLevel.quality < 1 or card <= 0.0:
+	if SliceLevel.quality < 1 or card <= 0.0 or not on:
 		return
-	var least := 0.7 if level.get_window().size.y > 1200 else 0.8 # so many points that nobody misses the rest
+	var vp := level.get_viewport()
 	if card > 13.5:
-		sharp = maxf(least, sharp - 0.1)
+		sharp = maxf(_least(vp), sharp - 0.1)
 	elif card < 9.5:
 		sharp = minf(1.0, sharp + 0.1)
 	card = 0.0
-	var vp := level.get_viewport()
+	known[_here(vp)] = sharp
+	fit(vp)
+
+
+## Draws the land as large as the card managed last time. Nobody has measured yet: High on a
+## very wide screen begins small, or the whole first level would run at 45 pictures a second
+## (RTX 2060, 3440x1440); the next loading page makes it finer where there is room.
+static func fit(vp: Viewport) -> void:
+	if SliceLevel.quality < 1 or not on:
+		return
+	var size := vp.get_window().size
+	sharp = known.get(_here(vp), _least(vp) if SliceLevel.quality > 1 and size.x * size.y > 4000000 else 1.0)
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if sharp > 0.99 else Viewport.SCALING_3D_MODE_FSR
 	vp.scaling_3d_scale = sharp
 	if SliceLevel.quality > 1: # drawn smaller, the finer edges cost more than they show

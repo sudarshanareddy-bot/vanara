@@ -33,7 +33,7 @@ func begin() -> void:
 
 
 ## Is this beneath the roof?
-func roofs(p: Vector3) -> bool:
+func under_roof(p: Vector3) -> bool:
 	var q := (p - position).rotated(Vector3.UP, -rotation.y)
 	return absf(q.x) < 1.9 and q.z > gone - 2.6 and q.z < gone + 2.2
 
@@ -105,7 +105,7 @@ func tick(dt: float) -> void:
 	_next_rock = float(d.every) * randf_range(0.7, 1.3)
 	var side := way.cross(Vector3.UP)
 	var at := position + way * clampf(along + randf_range(-2.0, 7.0), 3.4, long + 0.5) + side * randf_range(-1.0, 1.0) * float(d.wide)
-	if roofs(at) or randf() < 0.22 and roofs(h.position): # the roof takes it
+	if under_roof(at) or randf() < 0.22 and under_roof(h.position): # the roof takes it
 		var c := position + way * (gone + randf_range(-0.7, 0.7)) + side * randf_range(-0.7, 0.7)
 		var node := SliceProps.make("stone")
 		node.scale = Vector3.ONE * 1.1
