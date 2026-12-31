@@ -35,6 +35,9 @@ After it (commit 9aba5f28, as the game draws by itself: High at 0.7 of the size)
 Its work: level's script 7 ms, drawing 2, and what no counter showed: bodies set right after their movements (`clear.gd`, `soles.gd`,
 fingers, shoulder pieces; about 5 ms in the cloud for 25 figures) and the movements themselves (2.5).
 Since then: rakshasas outside the picture rest their fine work and, on their rounds, their limbs (`_fine()` in level.gd): 11.45 -> 10.55 ms in the cloud.
+On the PC (fcbe4226, 12 turns with and 12 without): 25.5 -> 24.1 ms. The runs as a whole still say 39 to 41 by day, 38 at night.
+OPEN: of the 25 ms of a day picture there, nodes take 9 and about 15 are "the rest": bodies, drawing, waiting for the card, not split yet.
+Only `clear.gd` stands out (about 2.4 ms). Next to try: the 15,000 separate plant pieces (MultiMeshInstance3D), and the cost of skinning.
 The word `nodes` after the heavy test lists what each kind of work on a body costs.
 In the logs of docs/evidence/speed/after the lines of F1 after "drawn at 0.8" are at full size (a fault of the test, mended); night at 0.7 is F3.
 
