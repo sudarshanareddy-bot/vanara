@@ -787,7 +787,7 @@ func _dress() -> void:
 			if realm.thin > 0.0 and SliceRealm.luck(px, pz) < realm.thin or realm.walls > 0.0 and e > -1.0:
 				continue
 			var y := height_at(px, pz)
-			if y < realm.sand - 0.5:
+			if y < realm.sand - 0.5 or plan.d.town and y < SliceWorld.WATER: # the bed of a city's river
 				continue
 			var pos := Vector3(px, y - 0.05, pz)
 			if e > SliceCountry.HILLS - 1.0:
@@ -2144,6 +2144,11 @@ func back_to_light() -> void:
 ## A day of mourning: no enemies, no weapons, no hurry.
 func solemn() -> bool:
 	return plan.peace() and plan.d.ending.get("quiet", false)
+
+
+## The war is over: his mace hangs on his back and no button draws it ("at_rest": true in the level's file).
+func at_rest() -> bool:
+	return plan.d.at_rest
 
 
 ## Does the use button already mean something else here? Whatever wrote a hint
@@ -4275,7 +4280,11 @@ func _separate() -> void:
 					a.nudge(push)
 				elif hero.mover.state == "ground":
 					hero.mover.shove(push)
-	for p in story.standing() + events.standing(): # those who stand about keep their place; the others go round them
+	var stands := story.standing() + events.standing()
+	for x in extras:
+		if x.has_method("standing"):
+			stands += x.standing()
+	for p in stands: # those who stand about keep their place; the others go round them
 		for a: SliceActor in all:
 			var dv: Vector3 = a.position - p.position
 			var near := a.radius + (0.75 if PolyGame.on else 0.32) # broad shoulders and wide skirts

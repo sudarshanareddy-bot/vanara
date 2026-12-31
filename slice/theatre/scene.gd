@@ -3,6 +3,7 @@ extends Node3D
 ## A great moment, played on the spot by the people themselves: the arrow of
 ## Brahma, the gift of Rama, the lamps on the river. Any key goes to the next
 ## picture. In a level's file ("epilogue", or a step of type "scene"):
+##   at, turn, up the middle [x, z], which way its own +z points (degrees), metres of floor over the ground (a hall)
 ##   clears       how far from the middle the bears of extras/bears.gd are not seen while it plays (5 m)
 ##   floor        true: the middle lies on what stands there (a bridge), not on the ground
 ##   at, turn     the middle [x, z] and which way its own +z points (degrees)
@@ -79,7 +80,7 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	on = true
 	lv.played = self
 	lv.call_off()
-	_mid = lv.ground([d.at[0], d.at[1]])
+	_mid = lv.ground([d.at[0], d.at[1]]) + Vector3(0, d.get("up", 0.0), 0)
 	if d.get("even") != null: # one even floor for all, whatever the land does under it
 		_mid.y = lv.world.height(_mid.x, _mid.z) if d.even is String else float(d.even) # "land": as high as the land in the middle, under roofs too
 		_even = true
@@ -447,16 +448,6 @@ func _kneels(f: SliceActor, k: float) -> void:
 	l.aim("hand.L", o + b * Vector3(0.13, thigh + 0.2, thigh * 0.72), 0.9, b * Vector3(1.0, 0.0, -0.3))
 
 
-## Does he kneel with both hands before himself? Then he holds them joined.
-func _folds(id: String, n: Dictionary) -> bool:
-	if n.get("kneel", 0) <= 0 or n.get("hands", {}).size() < 2:
-		return false
-	for side in n.hands:
-		if not n.hands[side] is Array or n.hands[side][0] is not String or n.hands[side][0] != id:
-			return false
-	return true
-
-
 ## Hands that meet somebody else, by name. In the directions of him who reaches out.
 func _grips(kind: String, who: String) -> Dictionary:
 	match kind:
@@ -493,6 +484,15 @@ func _carried(f: Node3D, n: Dictionary, dt: float) -> void:
 	n.came[1] += dt
 	var k_ := smoothstep(0.0, float(n.get("within", 0.35)), n.came[1])
 	f.global_transform = to if k_ >= 1.0 else Transform3D(to.basis, (n.came[0] as Transform3D).origin.lerp(to.origin, k_))
+
+## Does he kneel with both hands before himself? Then he holds them joined.
+func _folds(id: String, n: Dictionary) -> bool:
+	if n.get("kneel", 0) <= 0 or n.get("hands", {}).size() < 2:
+		return false
+	for side in n.hands:
+		if not n.hands[side] is Array or n.hands[side][0] is not String or n.hands[side][0] != id:
+			return false
+	return true
 
 
 ## Where a joint is once every hand and foot has been put in its place.

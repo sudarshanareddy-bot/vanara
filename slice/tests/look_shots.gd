@@ -2,7 +2,7 @@ extends Node
 ## Pictures of any level from the play camera, from low behind him, or from far above.
 ## at=x,z,y: y metres above the ground (a gallery, a roof). cam=x:y:z:tx:ty:tz : from a place of your own, seen from him.
 ## to=<name>: into a folder of its own.
-##   godot --rendering-driver vulkan -- --slice-look level=<id> at=x,z;x,z [cam=usual,low,far] [size=960x540] [turn=45] [back=90]
+##   godot --rendering-driver vulkan -- --slice-look level=<id> at=x,z;x,z [cam=usual,low,far] [size=960x540] [turn=45] [back=90] [done=step,step]
 ## Saved as shots/look/<n>_<cam>.jpg
 
 func _ready() -> void:
@@ -19,12 +19,24 @@ func _ready() -> void:
 	main._begin()
 	main.film.process_mode = Node.PROCESS_MODE_DISABLED
 	var lv: SliceLevel = main.level
+	for m in lv.missions: # done=a,b: these steps are over, and the hour is the one that follows them
+		if m.id in o.get("done", "").split(",", false):
+			m.done = true
+	if o.has("done"):
+		var due: Array = lv.weather.due()
+		lv.weather.show_now(due[0], due[1])
 	if o.has("heights"): # heights=x0,z0,x1,z1,step: how high the ground lies there, and nothing else (works headless)
 		var q := Array(o.heights.split(",")).map(func(v): return int(v))
 		for z in range(q[1], q[3] + 1, q[4]):
 			print("z %4d " % z, " ".join(PackedStringArray(range(q[0], q[2] + 1, q[4]).map(func(x): return "%5.1f" % lv.height_at(x, z)))))
 		get_tree().quit()
 		return
+	if o.has("quick"): # quick=1: Medium without its costly smoothing, for looking at a place without a graphics card
+		lv.apply_quality(1)
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		lv.env.volumetric_fog_enabled = false
+		RenderingServer.directional_shadow_atlas_set_size(1024, true)
+	print("LOOK loaded after %.0f s" % (Time.get_ticks_msec() * 0.001))
 	var own := Camera3D.new()
 	own.fov = 45.0
 	own.far = 1300.0
@@ -50,6 +62,12 @@ func _ready() -> void:
 					RenderingServer.render_loop_enabled = true
 					get_tree().root.disable_3d = false
 				lv.hero.mover.put(at) if lv.hero.mover.has_method("put") else lv.hero.set("position", at)
+				if i == int(o.wait) - 6:
+					for x in lv.extras: # lamps that take their time to catch
+						if x.has_method("settle"):
+							x.settle()
+							if "tell" in OS.get_cmdline_user_args() and x.has_method("tell"):
+								print("LOOK ", x.tell())
 				if i == 3 and cam == "usual":
 					lv.views.snap() # the picture of the camera area he stands in
 				if cam != "usual":
@@ -66,7 +84,10 @@ func _ready() -> void:
 				await get_tree().process_frame
 			if o.has("boss"):
 				print("LOOK he %.1v %s, boss %.1v, open at %.1v, camera %.1v" % [lv.hero.position, lv.hero.mover.state, lv.boss.position, lv._open_at, lv.cam.position])
+			print("LOOK %s %s: %.0f s, %d triangles, %d draws" % [spot, cam, Time.get_ticks_msec() * 0.001, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 			main.hud.visible = o.get("hud", "") != ""
+			if DisplayServer.get_name() == "headless":
+				continue
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("res://shots/look%s/%02d_%s.jpg" % [o.to, n, cam.get_slice(":", 0) if not ":" in cam else "own"], 0.88)
 			n += 1

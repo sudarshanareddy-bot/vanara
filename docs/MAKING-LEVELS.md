@@ -426,6 +426,14 @@ are a tenth of that; and the fires' one light must not light the air (`light_vol
 - `dark_ones` has `walkers` (a round, a plate his stone body holds down, mirrors he turns away); `shades`: rakshasas who can be struck only where light falls; `bench`; `great_hall`: Laghu at his mirror, called from above.
 - Try: `tools/golden/par.sh rw_c2_26_sun "from=s_court upto=s_aisle"`; pictures `tools/golden/pic.sh rw_c2_26_sun still "at=u,v;u,v" h=<hand number> m=<mirror>:<turn>:<place> flags=...` (4 GB each: two at a time at most).
 
+### A city at peace (`rw_home_4`, Ayodhya; recipe `tools/levels/rework/home_4.py`)
+- `"at_rest": true`: the mace stays on his back and no button draws it. `"town": true` with `courts`: no grass between the slabs, no plants in the river's bed. Hour `lamplight` (`sky`): dark enough for lamps, light enough to see faces.
+- `city_ground`: even ground (`flat`) and a bank dug away under river steps (`river_steps`); give the building `ghat` its `"y"`, or the land is levelled over it.
+- `free_lamps`: lamps to light or leave, far ones that wake, their mirror in the river; seven real lights, all else glows. `more`: `[x, metres up, z]` for buildings without lamps of their own.
+- `street_life`: people with one common beat, strollers, chats heard once, two who walk ahead of him, food, a child, a dance, and `rest` (the night goes by). At most 26 bodies at once.
+- `city_things`: well, oven, flag, throne, sweets.
+- A scene on a floor above the ground takes `"up"`; `"room"`: so many metres round it the people of the street step aside. See it in its place: `--slice-tests part=scene level=rw_home_4 take=<step> each=1 watch`.
+
 ### Sita's ashoka grove (one place, used in chapters 3, 7, 8, 9 and 10)
 - In a scene: `"set": "ashoka_grove:<hour>"`, hour day, evening, night, first_light or morning. It is a room of its own with its own sky, so it can be shown from the middle of any level. Places are metres from the foot of the great simshapa tree.
 - In a level he walks through: `"extras": [{"do": "ashoka_grove", "id": "grove", "at": [x, z], "turn": 0, "lamps": 1, "room": 37}]` in realm `garden`; 72 m square, real trees to sit in, walls and gate. `lv.extras` ... `.grove.lit = 0..1` dims the lamps.

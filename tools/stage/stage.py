@@ -14,12 +14,12 @@ do:     as in scene.gd, and: walk=(x, z) with then=, speed=   at=(x, z)   face=i
 import json, math, os
 
 OUT = os.path.join(os.path.dirname(__file__), "../../slice/stories/scenes/")
-NAMES = {"laghu_lame": "Laghu", "old_man": "Old man", "old_bear": "Old bear"}
+NAMES = {"r_mother": "Mother", "laghu_lame": "Laghu", "old_man": "Old man", "old_bear": "Old bear"}
 LOOK = {"rama": "prince", "lakshmana": "prince", "bharata": "prince", "sita": "lady", "hanuman": "hanuman", "jambavan": "jambavan", "sugriva": "king", "vali": "king",
         "tara": "queen", "angada": "runner", "chapala": "chapala", "laghu": "chapala", "laghu_lame": "chapala"}
 # where the eyes are when they stand; measured: part=scene ... watch heads
 TALL = {"rama": 1.98, "lakshmana": 1.87, "bharata": 1.87, "sita": 1.68, "hanuman": 1.95, "jambavan": 2.05, "sugriva": 1.90, "vali": 2.05, "tara": 1.65, "angada": 1.95, "chapala": 1.61, "laghu": 1.21, "laghu_lame": 1.21,
-        "ravana": 2.72, "nila": 1.85, "nala": 1.79, "mainda": 1.81, "dvivida": 1.81, "sushena": 1.67, "gandhamadana": 1.79, "dadhimukha": 1.75, "bear": 1.95, "elder": 1.65, "woman": 1.60, "young": 1.71, "child": 1.08, "guard": 1.75, "shuka": 1.62, "vinata": 1.71, "shatabali": 1.71, "cook": 1.71, "singer": 1.60, "potter": 1.71, "boatwoman": 1.6}
+        "ravana": 2.72, "nila": 1.85, "nala": 1.79, "mainda": 1.81, "dvivida": 1.81, "sushena": 1.67, "gandhamadana": 1.79, "dadhimukha": 1.75, "bear": 1.95, "elder": 1.65, "woman": 1.60, "young": 1.71, "child": 1.08, "guard": 1.75, "shuka": 1.62, "vinata": 1.71, "shatabali": 1.71, "cook": 1.71, "singer": 1.60, "potter": 1.71, "boatwoman": 1.6, "r_mother": 1.42, "vibhishana": 1.88}
 LOW = {"Knees_Sunk": 0.55, "Feet": 0.35, "Knee": 0.73, "Kneel": 0.73, "Sit": 0.53, "Veena": 0.53, "Bench": 0.76, "Rail": 0.97, "Wounded": 0.5, "Recline": 0.5, "Shake": 0.7, "Loll_Down": 0.4, "Loll_Sleep": 0.35, "Loll": 0.6, "Strap": 0.8, "Crouch": 0.7}
 
 

@@ -1,6 +1,6 @@
 extends Node
 ## Automated checks for the slice. Run all of it, or in five parts side by
-## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight | part=stealth | part=ui | part=save | part=mood | part=sky | part=boss | part=tale | part=craft | part=bhakti | part=traps | part=tasks (with level=mango_groves). Plays the level by calling the
+## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight | part=stealth | part=ui | part=save | part=mood | part=sky | part=boss | part=tale | part=craft | part=bhakti | part=traps | part=city (with level=rw_home_4) | part=tasks (with level=mango_groves). Plays the level by calling the
 ## same functions the controls use, and checks every stage can be finished.
 
 var fails := 0
@@ -220,12 +220,14 @@ func _ready() -> void:
 		await _frames(5)
 		await EndTests.run(self, lv)
 		return _done()
-	if "part=parts" in only or "part=shut" in only or "part=well" in only or "part=hill" in only:
+	if "part=parts" in only or "part=shut" in only or "part=well" in only or "part=hill" in only or "part=city" in only:
 		await main._begin()
 		if "part=shut" in only:
 			ShutTests.run(self, lv)
 		elif "part=well" in only:
 			await WellTests.run(self, lv)
+		elif "part=city" in only:
+			await load("res://slice/tests/city_tests.gd").run(self, lv)
 		elif "part=hill" in only:
 			await HillTests.run(self, lv)
 		else:
