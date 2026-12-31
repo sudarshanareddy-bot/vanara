@@ -2,6 +2,11 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 31 Dec: The Forbidden Hill, gorge crossing and dark rooms readable
+- Gorge: the crossing read as one wall of leaves. Now four banyans with perches 8 to 9 m apart (CROSS in `tools/levels/rework/forbidden_hill.py`), each crown cut to 2.9 m round the landing place with nothing above his feet: a grove's `"stones": metres` sets `stone` in `foliage.gdshader` per tree (`grove.gd _stone`). The land's own trees keep 13 m away (`SliceExtra.no_trees`, asked in `level.gd` where trees are scattered).
+- Well: the dark rooms were flat boards with hard edges. Now a box per room with `slice/gloom.gdshader`: it darkens by how far the eye looks through the room (scene depth), so it fills the room, is thin at the open front and the shaft side, and has no edge. A lit lamp clears it outwards (`reach`, 12 m a second). The top storey shows no dark because a carved wall stands in its front.
+- Not seen in motion or on a real graphics card (gloom reads the depth picture; stills were made with the Compatibility renderer, the PC uses Forward+).
+
 ## 31 Dec: The Forbidden Hill after First Feel 4 (Reddy: stuck in the well, bone bridge wrong for this place, boulder before the scene)
 - Stepwell: the cut earth hid the lower floors and Angada with them (the tilted cut left the pit through its near wall): `views.gd` `earth()` now ends at a pit's floor. The side view is on only while he is down in it (`"between"`, `"ends": 15`: he comes in through its mouth). A border of stone round the mouth instead of the black slit, darker clear water, and whoever gets under the floor is set on it again.
 - New in the well: its rooms are dark; each has a standing lamp he lights (`[s_interact]`, `stepwell.gd` `ROOMS`, `light()`), then its niche lamps burn and the dark lifts. Ordinary fire, no power. Nothing in the puzzle needs the light.

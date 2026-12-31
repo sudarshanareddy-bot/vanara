@@ -20,6 +20,11 @@ func keeps_clear(x: float, z: float) -> bool:
 	return d.trees.any(func(q): return Vector2(q[1] - x, q[2] - z).length() < 4.5)
 
 
+## Stepping-stone crowns stand alone: no other tree grows between them, or on the rim before them.
+func no_trees(x: float, z: float) -> bool:
+	return d.has("stones") and d.trees.any(func(q): return float(q[3]) > 12.0 and Vector2(q[1] - x, q[2] - z).length() < 13.0)
+
+
 func begin() -> void:
 	for q in d.trees:
 		_stand(q)
@@ -70,7 +75,21 @@ func _stand(q: Array) -> void:
 	var perch: SliceWorld.Perch = lv.world.perches[-1] if lv.world.perches.size() > before else null
 	if d.get("bloom", false) and perch:
 		_bloom(perch.top)
+	if d.has("stones") and perch:
+		_stone(n, perch.top, float(d.stones))
 	trees.append({"kind": kind, "at": at, "tall": float(q[3]), "node": n, "perch": perch, "down": -1.0, "way": Vector3.FORWARD, "cut": 0, "shake": 0.0, "r": clampf(wood[0][3] * sc, 0.2, 0.9)})
+
+
+## A crown to cross on like a stepping stone ("stones": metres): its leaves reach only so far round the place
+## where he lands and none stands higher than his feet, so each crown is apart from the next and he is seen whole.
+func _stone(n: Node3D, top: Vector3, wide: float) -> void:
+	for m in n.get_children():
+		if m is MeshInstance3D:
+			for i in m.mesh.get_surface_count():
+				var own := m.mesh.surface_get_material(i).duplicate() as Material
+				if own is ShaderMaterial:
+					own.set_shader_parameter("stone", Vector4(top.x, top.y, top.z, wide))
+					m.set_surface_override_material(i, own)
 
 
 ## Flame-red blossom on the bough he lands on: a crossing from crown to crown is read from afar ("bloom": true).

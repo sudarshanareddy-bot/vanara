@@ -23,14 +23,14 @@ static func run(t, lv: SliceLevel) -> void:
 	var v: Dictionary = lv.views.now
 	t._check(v.get("look", "") == "stage", "the well is seen from the side")
 	# the dark, and the lamps he lights
-	t._check(w.lit.count(true) == 0 and w._veils[4].albedo_color.a > 0.6, "the rooms are dark at first")
+	t._check(w.lit.count(true) == 0 and w._reach[4] == 0.0, "the rooms are dark at first")
 	put.call(3.6, 0.0)
 	await t._frames(20)
 	Input.action_press("s_interact")
 	await t._frames(3)
 	Input.action_release("s_interact")
 	await t._frames(90)
-	t._check(w.lit[4] and w._veils[4].albedo_color.a < 0.05 and w._glow[4][0].visible, "he lights the lamp of the room and it is seen (%s)" % [w.lit])
+	t._check(w.lit[4] and w._reach[4] > 14.0 and w._glow[4][0].visible, "he lights the lamp of the room and it is seen (%s)" % [w.lit])
 	# nobody stays under the floor
 	h.mover.place(w._mid + Vector3(5.0, -0.6, 0))
 	h.position = h.mover.pos

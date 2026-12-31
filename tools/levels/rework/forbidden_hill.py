@@ -16,7 +16,7 @@ HUNT = [["k_peepal", -1, 22.5, 9], ["k_mango", 17, 24, 9], ["k_mango", 18, 32, 9
         ["k_mango", 36, 44, 9], ["k_mango", 27, 46, 9], ["k_mango", 21, 39, 8.5], ["k_mango", 17, 48, 9], ["k_mango", 9, 44, 9], ["k_mango", 8, 35, 8.5], ["k_banyan", 4, 28, 9]]
 ROUND = [[9, 21], [15.5, 30.2], [25, 31], [36.2, 41.2], [26.2, 44], [10.6, 42], [4.5, 33]]
 OUT = [["k_banyan", 60.5, 99.5, 17], ["k_peepal", 51, 96, 8.5]] # out of the gorge again, for whoever fell; the banyan is also the first crown of the crossing
-CROSS = [["k_peepal", 58.0, 103.8, 18.6, 0], ["k_banyan", 57.9, 110.1, 18.5, 0], ["k_peepal", 63.2, 106.0, 21.1, 270]] # from crown to crown over the gorge, in a zigzag, each a little higher (Reddy, 30 Dec: no bone bridge here)
+CROSS = [["k_banyan", 54.9, 108.85, 18, 0], ["k_banyan", 63.4, 106.55, 19, 0], ["k_banyan", 61.75, 110.36, 19.6, 180]] # perches 8 to 9 m apart, the dark gorge between them ("stones"); from crown to crown over the gorge, in a zigzag, each a little higher (Reddy, 30 Dec: no bone bridge here)
 trees = []
 # none of them between the camera (south-west, above) and the path: tools/check.sh sight:rw_forbidden_hill
 fell = [["k_mango", 23, 57, 8.5], ["k_mango", 43, 58, 8.5], ["k_mango", 30, 66, 8], ["k_mango", 41.5, 66, 9], ["k_mango", 24, 63, 8]]
@@ -73,10 +73,10 @@ d = {
         {"do": "stage_things", "id": "peak_things", "things": THINGS},
         {"do": "stone_feet", "id": "curse", "until": OFF, "free": [[1, -4, 15]]},
         {"do": "grove", "id": "camp_trees", "trees": fell, "axes": ["cutters", "axe_men"]},
-        {"do": "grove", "id": "way_out", "trees": OUT, "when": ["done:cutters"], "bloom": True},
+        {"do": "grove", "id": "way_out", "trees": OUT, "when": ["done:cutters"], "bloom": True, "stones": 2.9},
         {"do": "grove", "id": "first_tree", "trees": [["k_peepal", 13.5, 15, 11]], "drops": [[0, 5.5, -1, 0.1]]},
         {"do": "pilgrim_steps", "id": "camp_steps", "way": [[39.5, 71.5], [46.5, 82.8], [53.5, 92.5]]},
-        {"do": "grove", "id": "crossing_trees", "trees": CROSS, "when": ["done:cutters"], "bloom": True},
+        {"do": "grove", "id": "crossing_trees", "trees": CROSS, "when": ["done:cutters"], "bloom": True, "stones": 2.9},
         {"do": "stepwell", "id": "well", "at": [84, 131], "opens": ["water"]},
         {"do": "grove", "id": "pass_trees", "trees": burn},
         {"do": "fire_climb", "id": "fire", "way": [w[:2] for w in MID[2:]], "wide": 6, "grove": "pass_trees", "lighters": ["pass"], "spouts": [spout(20, 5.2), spout(40, -5.4)], "says": "They have set the pass on fire"},

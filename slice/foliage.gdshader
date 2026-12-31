@@ -19,6 +19,7 @@ uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a 
 uniform float stirs = 0.0; // leaves and twigs of tall plants: how much the wind moves them
 uniform float limb = 0.0; // wood of a tree: CUSTOM0 = the middle of the limb there, and how high above the foot
 uniform float shed = 0.0; // a felled tree: how many of its leaves are gone, 0 to 1
+uniform vec4 stone = vec4(0.0); // a crown he crosses on like a stepping stone: where his soles are, and how far its leaves still reach; nothing above his feet
 uniform float stiff = 1.0; // how far it gives at a touch: 1 a fern, less for a banana stem
 uniform float bows = 0.0; // low leafy plants bend when they are brushed against: how far their leaves reach, metres
 global uniform vec3 hero_chest;
@@ -93,6 +94,11 @@ void vertex() {
 		if (branch) over = smoothstep(0.0, 0.7, over) * max(limbs, smoothstep(0.05, 1.1, CUSTOM0.w)); // a branch thins out to a point, like a twig, and never ends in a stump
 		if (limb > 0.5) over *= limbs;
 		if (shed > 0.0 && limb < 0.5) over = max(over, branch ? shed : step(own, shed));
+		if (stone.w > 0.0 && limb < 0.5) { // cut to a small round crown with an open top (grove.gd, "stones")
+			float out_ = distance(mid.xz, stone.xz) - stone.w - (own - 0.5) * 0.9;
+			float up = mid.y - stone.y + 0.25 + (own - 0.5) * 0.3;
+			if (out_ > 0.0 || up > 0.0) over = 1.0;
+		}
 		// A leaf folds into its own middle, whole. Wood is not folded: its corners know different middles, and a limb
 		// half inside the opening was pulled into grey torn shreds. It stays in its shape and thins out softly instead.
 		if (branch || limb > 0.5) {

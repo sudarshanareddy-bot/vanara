@@ -25,6 +25,11 @@ func plant() -> void:
 	pass
 
 
+## No tree of the land's own may grow here; bushes and grass may.
+func no_trees(_x: float, _z: float) -> bool:
+	return false
+
+
 ## Open ground: only grass and low plants grow here.
 func keeps_clear(_x: float, _z: float) -> bool:
 	return false

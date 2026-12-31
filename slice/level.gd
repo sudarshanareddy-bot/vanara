@@ -799,7 +799,7 @@ func _dress() -> void:
 				continue
 			var d := shape_dist(Vector2(px, pz))
 			var open_: bool = plan.d.meadows.any(func(m): return Vector2(px - m[0], pz - m[1]).length() < m[2])
-			if open_ or missions.any(func(m): return m.keeps_clear(px, pz)) or extras.any(func(x_): return x_.keeps_clear(px, pz)) or SliceViews.before_stage(plan, px, pz) or SlicePieces.no_trees(plan, px, pz):
+			if open_ or missions.any(func(m): return m.keeps_clear(px, pz)) or extras.any(func(x_): return x_.keeps_clear(px, pz) or x_.no_trees(px, pz)) or SliceViews.before_stage(plan, px, pz) or SlicePieces.no_trees(plan, px, pz):
 				_meadow(pos, d, r, size, yaw, patch.get_noise_2d(px * 2.2, pz * 2.2) * 1.8, rng, corruption_at(px, pz) > 0.45)
 				continue
 			var cor := corruption_at(px, pz)

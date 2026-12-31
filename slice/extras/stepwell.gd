@@ -13,7 +13,7 @@ const SHAFT := 3.0
 const LEDGES := [[1, -1], [1, 1], [2, 1], [3, -1], [4, -1], [4, 1], [5, 1], [6, -1], [6, 1]] ## floor, side
 const LIONS := [[2, 1], [1, -1], [4, -1]]
 const ROOMS := [[0, -1, 1], [1, -1, 3], [3, -1, 4], [4, -1, 6], [0, 1, 1], [1, 1, 2], [2, 1, 4], [4, 1, 5], [5, 1, 6]] ## floor, side, the floor above it
-const DARK := 0.74
+const REACH := 18.0 ## a lamp's light has filled its room when it has spread so far
 
 var held: Array = [] ## solid ledges that hang from its walls
 var level_ := 0.0 ## where the water stands, in floors
@@ -33,6 +33,7 @@ var _told := false
 var lit: Array = [] ## which rooms' lamps burn
 var _glow: Array = [] ## room -> its flames and lights
 var _veils: Array = [] ## room -> the dark that lies in it
+var _reach: Array = [] ## room -> how far its lamp's light has spread
 
 
 func first() -> Dictionary:
@@ -85,30 +86,22 @@ func _lamps_and_border() -> void:
 		l.position = foot + Vector3(0, 1.7, -1.4)
 		_glow[r].append(flame)
 		_glow[r].append(l)
-		var veil := MeshInstance3D.new() # the dark: a shade before the room, which the lamp takes away
-		var quad := QuadMesh.new()
+		var veil := MeshInstance3D.new() # the dark: it fills the room, and the lamp drives it out (gloom.gdshader)
 		var s: float = ROOMS[r][1]
-		quad.size = Vector2(WIDE - 3.4, (ROOMS[r][2] - ROOMS[r][0]) * FLOOR - 0.5)
-		veil.mesh = quad
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mat.albedo_color = Color(0.02, 0.016, 0.03, DARK)
-		var fade := GradientTexture2D.new() # soft towards the shaft, where the daylight falls in
-		fade.gradient = Gradient.new()
-		fade.gradient.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1)])
-		fade.gradient.offsets = PackedFloat32Array([0.0, 0.28])
-		fade.fill_from = Vector2(0.0 if s > 0.0 else 1.0, 0)
-		fade.fill_to = Vector2(1.0 if s > 0.0 else 0.0, 0)
-		fade.width = 64
-		fade.height = 4
-		mat.albedo_texture = fade
+		var box := BoxMesh.new()
+		box.size = Vector3(WIDE - SHAFT, (ROOMS[r][2] - ROOMS[r][0]) * FLOOR - 0.3, DEEP * 2.0)
+		veil.mesh = box
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://slice/gloom.gdshader")
+		mat.set_shader_parameter("half", box.size * 0.5)
+		mat.set_shader_parameter("shaft", -s)
 		veil.material_override = mat
 		veil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(veil)
-		veil.position = _mid + Vector3(s * (WIDE + 3.4) * 0.5, (ROOMS[r][2] + ROOMS[r][0]) * 0.5 * FLOOR - 0.25, -DEEP + 0.9)
+		veil.position = _mid + Vector3(s * (WIDE + SHAFT) * 0.5, (ROOMS[r][2] + ROOMS[r][0]) * 0.5 * FLOOR - 0.15, 0.0)
+		mat.set_shader_parameter("lamp", foot + Vector3(0, 1.3, 0) - veil.position)
 		_veils.append(mat)
+		_reach.append(0.0)
 	m.put(self)
 	_show_light(true)
 
@@ -118,7 +111,8 @@ func _show_light(at_once := false) -> void:
 		for n in _glow[r]:
 			n.visible = lit[r]
 		if at_once:
-			_veils[r].albedo_color.a = 0.0 if lit[r] else DARK
+			_reach[r] = REACH if lit[r] else 0.0
+			_veils[r].set_shader_parameter("reach", _reach[r])
 
 
 func light(r: int) -> void:
@@ -295,8 +289,9 @@ func tick(dt: float) -> void:
 			lv.hud.toast("The water is spilt", true)
 			lv.loose._rest(pot, pot.home)
 	for r in ROOMS.size():
-		var mat: StandardMaterial3D = _veils[r]
-		mat.albedo_color.a = move_toward(mat.albedo_color.a, 0.0 if lit[r] else DARK, dt * 0.9)
+		if _reach[r] != (REACH if lit[r] else 0.0): # the light spreads through the room from the lamp
+			_reach[r] = move_toward(_reach[r], REACH if lit[r] else 0.0, dt * 12.0)
+			_veils[r].set_shader_parameter("reach", _reach[r])
 		var foot := lamp_at(r)
 		if not lit[r] and absf(h.position.x - foot.x) < 1.3 and absf(h.position.y - foot.y) < 0.6 and absf(h.position.z - _mid.z) < DEEP and h.mover.state == "ground" and not lv.loose.busy():
 			lv.tip = "[s_interact]  Light the lamp"
