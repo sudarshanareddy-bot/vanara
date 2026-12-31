@@ -863,3 +863,13 @@ func _c2_27_maya() -> void:
 	await frames(120)
 	await way([[22, 7.0], [22, 21.0], [24, 27], [24, 37]], 16.0)
 	await check(h.position.z > 34.0, "he walks out through the gate (z %.1f)" % h.position.z)
+	var temple = extra("rock_temple")
+	await check(not temple.day, "under the earth there is no daylight")
+	await press("s_gift") # he calls the small sun back out of the bronze hands
+	await frames(90)
+	await way([[24, 46], [31, 47], [45, 47]], 14.0)
+	await frames(60)
+	await check(carv.piece("w0").awake and carv.piece("w1").awake, "the carved people in the tunnel wake as he passes with the small sun")
+	await way([[60, 47], [68, 47]], 14.0)
+	await frames(30)
+	await check(temple.day and h.position.x > 64.0, "he steps out into the open court and it is day (x %.1f)" % h.position.x)

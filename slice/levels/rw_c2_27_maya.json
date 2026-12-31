@@ -99,6 +99,23 @@
    ],
    "main": true,
    "after": "s_gate"
+  },
+  {
+   "type": "solve",
+   "id": "s_court",
+   "title": "",
+   "goal": "Follow the carved people to the light",
+   "area": [
+    71,
+    47,
+    8
+   ],
+   "entry": [
+    71,
+    47
+   ],
+   "main": true,
+   "after": "s_on"
   }
  ],
  "id": "rw_c2_27_maya",
@@ -115,11 +132,11 @@
  ],
  "land": {
   "middle": [
-   15,
-   13
+   41,
+   23
   ],
   "half": [
-   38,
+   78,
    50
   ]
  },
@@ -172,6 +189,27 @@
    24,
    46,
    3
+  ],
+  [
+   24,
+   46,
+   31,
+   47,
+   3
+  ],
+  [
+   31,
+   47,
+   62,
+   47,
+   3
+  ],
+  [
+   62,
+   47,
+   77,
+   47,
+   5
   ]
  ],
  "paved": 2.0,
@@ -235,6 +273,14 @@
      6,
      0,
      10.0
+    ],
+    [
+     86,
+     47,
+     24,
+     19,
+     0,
+     10.0
     ]
    ],
    "ways": [
@@ -292,6 +338,20 @@
       41,
       10.0,
       2.2
+     ]
+    ],
+    [
+     [
+      30,
+      47,
+      10.0,
+      2.4
+     ],
+     [
+      63,
+      47,
+      10.0,
+      2.4
      ]
     ]
    ],
@@ -449,6 +509,38 @@
      "who": "jambavan",
      "stays": true,
      "opens": "gate"
+    },
+    {
+     "id": "w0",
+     "at": [
+      34,
+      49.0
+     ],
+     "yaw": 180,
+     "size": [
+      2.4,
+      4.2
+     ],
+     "who": "hermit",
+     "by": "sun",
+     "stays": true,
+     "opens": "w0"
+    },
+    {
+     "id": "w1",
+     "at": [
+      39.5,
+      49.0
+     ],
+     "yaw": 180,
+     "size": [
+      2.4,
+      4.2
+     ],
+     "who": "soldier",
+     "by": "sun",
+     "stays": true,
+     "opens": "w1"
     }
    ],
    "gold": 0.5
@@ -499,6 +591,40 @@
    ]
   },
   {
+   "do": "flag",
+   "id": "w0"
+  },
+  {
+   "do": "flag",
+   "id": "w1"
+  },
+  {
+   "do": "flag",
+   "id": "court",
+   "near": [
+    71,
+    47,
+    5
+   ],
+   "opens": [
+    "s_court"
+   ]
+  },
+  {
+   "do": "rock_temple",
+   "id": "temple",
+   "at": [
+    92,
+    47
+   ],
+   "area": [
+    87,
+    47,
+    24.5,
+    20
+   ]
+  },
+  {
    "do": "temple_door",
    "id": "d_front",
    "at": [
@@ -538,7 +664,7 @@
      ],
      "turn": 270.0,
      "tall": 13.0,
-     "thick": 1.2
+     "thick": 1.7
     },
     {
      "k": "pillar",
@@ -548,7 +674,7 @@
      ],
      "turn": 270.0,
      "tall": 13.0,
-     "thick": 1.2
+     "thick": 1.7
     },
     {
      "k": "pillar",
@@ -558,7 +684,7 @@
      ],
      "turn": 270.0,
      "tall": 13.0,
-     "thick": 1.2
+     "thick": 1.7
     },
     {
      "k": "pillar",
@@ -568,7 +694,7 @@
      ],
      "turn": 270.0,
      "tall": 13.0,
-     "thick": 1.2
+     "thick": 1.7
     },
     {
      "k": "pillar",
@@ -578,7 +704,7 @@
      ],
      "turn": 270.0,
      "tall": 13.0,
-     "thick": 1.2
+     "thick": 1.7
     },
     {
      "k": "panel",
@@ -681,6 +807,123 @@
      "many": 3,
      "tall": 1.2,
      "r": 1.0
+    },
+    {
+     "k": "rock",
+     "at": [
+      3.6,
+      -11.5
+     ],
+     "turn": 0,
+     "up": 14.6,
+     "size": [
+      11,
+      5.5,
+      13
+     ],
+     "seed": 3,
+     "solid": false,
+     "tint": [
+      0.85,
+      0.74,
+      0.62
+     ]
+    },
+    {
+     "k": "rock",
+     "at": [
+      3.6,
+      1.5
+     ],
+     "turn": 0,
+     "up": 14.6,
+     "size": [
+      11,
+      5.5,
+      15
+     ],
+     "seed": 8,
+     "solid": false,
+     "tint": [
+      0.85,
+      0.74,
+      0.62
+     ]
+    },
+    {
+     "k": "rock",
+     "at": [
+      3.6,
+      13.5
+     ],
+     "turn": 0,
+     "up": 14.6,
+     "size": [
+      11,
+      5.5,
+      12
+     ],
+     "seed": 5,
+     "solid": false,
+     "tint": [
+      0.85,
+      0.74,
+      0.62
+     ]
+    },
+    {
+     "k": "rock",
+     "at": [
+      7.4,
+      -17.2
+     ],
+     "turn": 0,
+     "up": 3,
+     "size": [
+      5,
+      14,
+      5
+     ],
+     "seed": 11,
+     "solid": false
+    },
+    {
+     "k": "rock",
+     "at": [
+      7.4,
+      17.4
+     ],
+     "turn": 0,
+     "up": 3,
+     "size": [
+      5,
+      14,
+      5
+     ],
+     "seed": 12,
+     "solid": false
+    },
+    {
+     "k": "figure",
+     "at": [
+      6.3,
+      -6.8
+     ],
+     "turn": 270.0,
+     "who": "soldier",
+     "big": 1.9,
+     "bronze": false
+    },
+    {
+     "k": "figure",
+     "at": [
+      6.3,
+      10.8
+     ],
+     "turn": 270.0,
+     "who": "hermit",
+     "big": 1.9,
+     "bronze": false
     },
     {
      "k": "paving",
@@ -867,6 +1110,64 @@
        40
       ]
      ]
+    },
+    {
+     "k": "rock",
+     "at": [
+      110,
+      47
+     ],
+     "turn": 0,
+     "size": [
+      8,
+      44,
+      34
+     ],
+     "seed": 21,
+     "solid": false
+    },
+    {
+     "k": "figure",
+     "at": [
+      79.0,
+      41.0
+     ],
+     "turn": 270.0,
+     "who": "soldier",
+     "big": 1.9,
+     "bronze": false
+    },
+    {
+     "k": "figure",
+     "at": [
+      79.0,
+      53.0
+     ],
+     "turn": 270.0,
+     "who": "soldier",
+     "big": 1.9,
+     "bronze": false
+    },
+    {
+     "k": "paving",
+     "at": [
+      30,
+      47
+     ],
+     "way": [
+      [
+       30,
+       47
+      ],
+      [
+       64,
+       47
+      ],
+      [
+       77,
+       47
+      ]
+     ]
     }
    ],
    "gold": 0.5,
@@ -891,8 +1192,26 @@
     11
    ],
    "yaw": 90,
-   "shows": 17,
-   "tilt": 13,
+   "shows": 25,
+   "tilt": 9,
+   "high": 2.2,
+   "line": false,
+   "follow": true,
+   "cut": false
+  },
+  {
+   "look": "behind",
+   "at": [
+    70,
+    47
+   ],
+   "half": [
+    8,
+    8
+   ],
+   "yaw": 90,
+   "shows": 24,
+   "tilt": 7,
    "high": 2.2,
    "line": false,
    "follow": true,
