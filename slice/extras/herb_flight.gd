@@ -131,7 +131,7 @@ func _build_land() -> void:
 				var steep := 1.0 - absf((tri[1] - tri[0]).cross(tri[2] - tri[0]).normalized().y)
 				var white := smoothstep(COLD - 200.0, COLD + 60.0, mid.x + mid.y * 1.5)
 				var col := Color(0.13, 0.24, 0.12).lerp(Color(0.20, 0.30, 0.13), fposmod(mid.x * 0.37 + mid.z * 0.73, 1.0)).lerp(Color(0.27, 0.24, 0.21), smoothstep(0.24, 0.42, steep))
-				col = col.lerp(Color(0.80, 0.87, 0.97) if steep < 0.55 else Color(0.36, 0.40, 0.50), white)
+				col = col.lerp(Color(0.86, 0.88, 0.92).lerp(Color(0.42, 0.42, 0.47), smoothstep(0.42, 0.72, steep) * 0.75), white)
 				for v in tri:
 					st.set_color(col)
 					st.add_vertex(at(v))
@@ -286,7 +286,7 @@ func _shine(dt: float) -> void:
 # ------------------------------------------------------------------ the way there
 func _travels(dt: float) -> void:
 	_fly(dt)
-	var under := maxf(high(pos.x, pos.z), high(pos.x + pace * 0.9, pos.z)) + 5.0
+	var under := maxf(high(pos.x, pos.z), high(pos.x + pace * 0.9, pos.z)) + (15.0 if act == HILLS else 6.0)
 	if pos.x > LAND - 40.0 and pos.y < under:
 		pos.y = lerpf(pos.y, under, 1.0 - exp(-dt * 5.0))
 		vel.y = maxf(vel.y, 0.0)
@@ -331,7 +331,7 @@ func _begin_rounds() -> void:
 	lv.hud.toast("The herbs are up there, where it shines")
 
 
-## Always the same way round: turn_ goes down, the mountain is at his right hand.
+## Always the same way round: turn_ goes down, the mountain is at his left hand.
 func _round(dt: float) -> void:
 	var s := _stick()
 	size = lerpf(size, 1.6, 1.0 - exp(-dt * 0.8))
@@ -477,11 +477,11 @@ func _picture(dt: float) -> void:
 	var fov := 58.0
 	var soft := 6.0
 	match act:
-		ROUNDS: # behind him and a little outside: he flies on the left, the mountain fills the right
+		ROUNDS: # behind him and a little outside: the mountain fills the left
 			var way := _way_round()
 			var out := (_ahead * cos(turn_) + _side * sin(turn_)).normalized()
-			eye = here - way * 11.0 + out * 6.5 + Vector3(0, 2.4, 0)
-			look = here + way * 16.0 - out * 9.0 + Vector3(0, 1.0, 0)
+			eye = here - way * 13.0 + out * 11.0 + Vector3(0, 3.0, 0)
+			look = here + way * 15.0 - out * 21.0 + Vector3(0, 1.5, 0)
 		GRIP: # low behind him, the whole mountain over him
 			eye = here - _ahead * (58.0 - 6.0 * _grip / LIFT) + _side * 30.0 + Vector3(0, -4.0, 0)
 			look = here + _ahead * 26.0 + Vector3(0, 27.0, 0)

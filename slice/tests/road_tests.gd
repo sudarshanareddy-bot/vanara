@@ -96,7 +96,9 @@ func run(tests: Node, level: SliceLevel) -> void:
 func _pics_run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://shots/road"))
 	while is_instance_valid(lv):
+		var a := Time.get_ticks_msec()
 		await t._frames(int(_pic * 60.0))
+		print("PLAY %d ms" % (Time.get_ticks_msec() - a))
 		await _picture()
 
 
@@ -251,12 +253,16 @@ func _picture() -> void:
 	(lv.get_viewport() as Window).content_scale_size = Vector2i(1280, 720)
 	(lv.get_viewport() as Window).size = Vector2i(640, 360)
 	RenderingServer.render_loop_enabled = true
-	await t._frames(4)
+	for i in 4:
+		var a := Time.get_ticks_msec()
+		await t._frames(1)
+		print("DRAW %d ms, view %s" % [Time.get_ticks_msec() - a, lv.get_viewport().size])
 	var im: Image = lv.get_viewport().get_texture().get_image()
 	RenderingServer.render_loop_enabled = false
+	lv.get_viewport().disable_3d = true
 	_pics += 1
-	print("%s " % Time.get_time_string_from_system(), "PIC %d at %.0f s, %s" % [_pics, lv.elapsed, road.where(h.position).snapped(Vector2(0.1, 0.1))])
-	im.save_jpg("res://shots/road/%s%04d.jpg" % [_pic_of, _pics], 0.85)
+	print("%s " % Time.get_time_string_from_system(), "PIC %d at %.0f s, %s" % [_pics, lv.elapsed, road.where(h.position).snapped(Vector2(0.1, 0.1)) if road else h.position])
+	im.save_jpg("res://shots/%s/%s%04d.jpg" % ["road_gl" if "gl" in OS.get_cmdline_user_args() else "road", _pic_of, _pics], 0.85)
 
 
 var _pic_of := ""
@@ -497,7 +503,10 @@ func _flight() -> void:
 					Input.action_press("s_jump")
 				else:
 					Input.action_release("s_jump")
-			"far", "hills", "snow": up = sin(lv.elapsed * 0.7)
+			"far", "hills", "snow":
+				up = sin(lv.elapsed * 0.7)
+				if "last" in OS.get_cmdline_user_args() and f.pos.x < 2700.0: # only to look at the mountain
+					f.pos.x = 2700.0
 			"rounds": up = signf(f.sign_at().y - f.man.position.y) if f.found < 3 and absf(f.sign_at().y - f.man.position.y) > 2.0 else 0.0
 			"grip":
 				Input.action_press("s_interact")
