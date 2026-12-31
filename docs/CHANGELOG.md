@@ -4,7 +4,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 
 ## Not in a build yet, 31 December: The Chained Sea Beasts (chapter 8), playable from start to end
 - The goal line, the sign and the button at the foot of the screen now follow every step of the four puzzles (`extras/ocean.gd` `lead`, `extras/chained.gd` and `extras/makara.gd` `_lead`). While he aims, the screen says what the water will do, or why it will not.
-- The mouse wheel now changes the ocean's form while he aims; before, only the pad could. At the Makara's last ring pointing at him sends the wave by itself: with a mouse the level could not be finished before.
+- The mouse wheel now changes the ocean's form while he aims; before, only the pad could. At the Makara's last ring pointing at him sends the wave by itself; with a mouse he got the pillar again there. The wheel itself was not tried in a run.
 - Both scenes mended: Angada was missing from most of the first one, the Makara from the last. The first bridge begins on the beach, the last one closes by itself and reaches the third sandbank; nobody runs through the closing scene.
 - My choice: no deer on the sandbanks. Weak still: the great wave and the pillar look like glass or ice.
 - Checked: one robot run from start to end (`EXTRA="--blocky old-world leg=0" tools/check.sh chained:rw_chained_beasts`), walk, shut, floating, plan, passage, ocean, save. Not checked: a person, a controller, the PC.
