@@ -1,7 +1,7 @@
 extends "res://slice/tests/walk_tests.gd"
 ## The Stealer of Faces from its first step to its last in one go, as a player of usual skill: his own health, the real buttons,
 ## never set down, nobody killed by magic. He may fall and wake at a lamp; that is counted. walk:rw_stealer_of_faces runs it.
-## [side] he also wins the standard back; [from=, until=<step>] only a part; [log] says what hurts him.
+## [side] he also wins the standard back; [wrong] he kneels to the false Laghu first; [finds] he fetches what lies off the path; [from=, until=<step>] only a part; [log] says what hurts him.
 
 const ROOM := 0.24 ## he presses this long before the blow lands
 var n := 0 ## frames, for tests/boss_player.gd
@@ -29,6 +29,8 @@ func whole() -> void:
 	_carried = 0
 	var until_ := _word("until=", "")
 	var times := []
+	if "finds" in OS.get_cmdline_user_args():
+		await _finds()
 	for i in 80:
 		if lv.stage == "won":
 			break
@@ -218,6 +220,12 @@ func _part(m: SliceTask) -> void:
 			while not m.done and lv.elapsed < until:
 				await _one(Vector3.ZERO)
 		"solve":
+			if "wrong" in OS.get_cmdline_user_args(): # the false one first
+				var q: SliceExtra = lv.extras.filter(func(e): return e.id == "laghu_choice")[0]
+				await _walk(lv.ground(q.d["false"]), 1.8, 60.0)
+				await _press("s_interact")
+				await _wait(3.2)
+				t._check(lv.story.holds(["extra:wrong_laghu"]) and m.done, "the wrong Laghu shows himself, and the story goes on")
 			for x in lv.extras:
 				if x.has_method("robot") and x.id == "laghu_choice":
 					await x.robot(self, m)
@@ -233,6 +241,21 @@ func _part(m: SliceTask) -> void:
 					await _fight()
 				else:
 					await _one(Vector3.ZERO)
+
+
+## To every find of the level on foot, and picks it up.
+func _finds() -> void:
+	for x in lv.extras:
+		if x.d.do != "find":
+			continue
+		_step = x.id
+		var near := await _walk(lv.ground(x.d.at), 1.4, 90.0)
+		for i in 60:
+			if x.on:
+				break
+			await _press("s_interact")
+			await _wait(0.2)
+		t._check(near and x.on, "the find \"%s\" can be reached and taken" % x.id)
 
 
 ## For the riddle's own robot.

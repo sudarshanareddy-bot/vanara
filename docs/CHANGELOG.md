@@ -2,6 +2,16 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## The Stealer of Faces, 31 December (branch `claude/project-thread-s3lxgb`, from `vuwlur` 04e92f80, not joined)
+`rw_stealer_of_faces` replaces `c5_71_vajra` (the file stays). Recipe `tools/levels/rework/stealer_of_faces.py`, scenes `tools/stage/ch9_faces.py`, words from the script.
+- Fights lead: the gap in the camp, a trench from both ends, a barricade, an ambush in the smoke, a guarded shelter with trees to drop from, the open field beside the real Nila, two captains before the shrine. Each comes in two to three waves; captains, shields and pairs ask for the parry. One riddle: which of two Laghus. One camera direction throughout.
+- The false Nila fights beside him first, with cold green fires and polite words (`allies/ally.gd`, "nila" and "false_nila", fires `allies/ember.tres`).
+- Boss `face_thief` (`boss/facetaker.gd`): the flooded yard of a shrine, longer than wide, no pillars. Nila's face throws fire (stand in a pool: it dies, the steam blinds him), Chapala's makes copies (the real one leaves diamond light), Angada's own waits for his blow; halfway he breaks the wall and the yard is flooded; without a face he is diamond, and parried blows crack it.
+- New for any level: a boss ground that is not round (`"yard": [half x, half z]`), extras `mirror_shrine`, `two_laghus`, `stakes` (sharpened logs along a trench), `far_lamps` (a city's lamps at night), the hour `moon_night`, `"parched": false` in `land_look` (dry plants without cracked ground), trenches as mounts with negative `high`.
+- Off the path: the left wing's fallen standard (side fight), Chapala's charm (two copies fewer in the boss fight), a drum camp with a chest.
+- My choices: who stands in which wave, all sizes and times, the wrong Laghu costs 30 health at most and never blocks the way.
+- `walk:rw_stealer_of_faces` plays all of it in one go with the real buttons and his own health (`tests/faces_tests.gd`; words: side, finds, wrong). A picture tool that draws only every hundredth frame shows false thick mist here: add `drawn`.
+
 ## Not in a build yet, 31 December: "Parry timing", 1 to 10
 Reddy: the parry is too easy; tougher, or a slider to find the number with.
 - Settings, Help and comfort, under Difficulty: a slider from 1 (easy) to 10 (very hard). It moves the room to parry, the room for a clean one and the late press together, at once, also in the middle of a fight. All numbers: `slice/difficulty.gd` (`TIMING`).

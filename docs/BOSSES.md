@@ -43,3 +43,10 @@ wound round a standing foot, then laid round a stone that stands; hands alone ar
 Stage 2: both (he holds Sugriva). Stage 3: a stone holds for 2 s only, a war tower has to come down. Stones he treads
 on fall and can be heaved up again, and a used tower is pulled upright: no dead end. The talk on his shoulder is `TALK`.
 Test: `tools/check.sh waking:rw_waking_2`; `EXTRA="--blocky old-world last"` plays the third stage only.
+
+## The Stealer of Faces ("face_thief"): a yard instead of a ring
+
+`slice/boss/facetaker.gd` with `slice/extras/mirror_shrine.gd`. In the level's boss: `"yard": [11, 15]` (half x, half z; its +x side is a real
+wall, smoke on the other three) and `ring` a little more than the longer half. A move of kind `mask` changes the body (`wears`: poly, right, tall).
+Pools: `yard.wet(p)`, `yard.steam(at)`, `yard.flood(true, secs)`. Test: `tools/fair.sh rw_stealer_of_faces usual 200` (its seconds count at 24
+pictures: divide by 2.5).
