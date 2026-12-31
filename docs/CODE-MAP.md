@@ -98,6 +98,8 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `score.gd` 8: The music: looks at what happens in the level, chooses a piece from slice/music.json and passes softly from ...
 - `scribe.gd` 1: Writes files while the game goes on.
 - `sea.gd` 8: Salt water: the sheet itself moves.
+- `sea_beast.gd` 10: A timingila, the great fish of the old books, about 11 m long at size 1; chapter 8.
+- `sea_chain.gd` 3: An iron chain between two places, old and rusty: hang(a, b, slack).
 - `sea_life.gd` 17: The living floor of the sea along a road that has opened (extras/ocean.gd): rippled sand, coral, weed, ...
 - `sea_things.gd` 11: Bodies of what the waves carry: rafts, wrecks, giant shells.
 - `senses.gd` 3: What each kind of rakshasa notices, one line each: tune stealth here.
@@ -278,6 +280,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `carved.gd` 17: Carved stone and gold for the halls under the earth: pillars, door frames, friezes, kerbs, sun wheels, bowls ...
 - `carved_things.gd` 10: Stone, wood, bronze, rope and cloth for the things of chapter 4, all in one hand: turned pillars with temple ...
 - `chain_lift.gd` 9: A lift on four chains: lightning into the bronze drum turns the winch, and the platform goes up with whoever ...
+- `chained.gd` 22: The beasts that Ravana's people have chained to the sea floor (chapter 8).
 - `chasm.gd` 3: Cuts a chasm with sheer walls through a mountain, also through a way (climbs), and exactly as wide as written ...
 - `cistern.gd` 4: The last water of the dead forest, in a carved tank.
 - `clefts.gd` 9: Clefts across a way, and loose slabs of rock that can lie over them.
@@ -323,13 +326,14 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `living_wall.gd` 21: The Falling Water: bowls worn into a dead cliff.
 - `long_log.gd` 9: A log for two bearers.
 - `long_ray.gd` 28: Surya's second step: the long ray.
-- `long_road.gd` 5: The finished road: he runs out to sea, and the host builds the bridge before his feet.
+- `long_road.gd` 6: The finished road: he runs out to sea, and the host builds the bridge before his feet.
+- `makara.gd` 17: The Makara, the greatest beast of the sea, in Ravana's chains (chapter 8).
 - `mason.gd` 11: Cuts stone, bronze and wood into ornate Indian shapes for the extras of a level: carved pillars, cornices, ...
 - `music_room.gd` 7: A find on the roofs: Tara's music room.
 - `names.gd` 3: A stone near the water with the names of its builders scratched where nobody will ever look.
 - `night_ring.gd` 10: The night round the two who lie bound.
 - `north_bridge.gd` 1: The old north bridge, taken by the river: the head of it on this bank, two piers that still stand in the ...
-- `ocean.gd` 22: Saagara's ocean in chapter 8.
+- `ocean.gd` 25: Saagara's ocean in chapter 8.
 - `oil_jars.gd` 2: Tall jars of lamp oil standing about a place of battle.
 - `oil_trail.gd` 6: A trail of spilled oil to read (The First Lamp of Harvest).
 - `old_dam.gd` 7: The old dam below the fort (The Drowned Fort, scene "The dam"): courses of stone from bank to bank with one ...
@@ -502,6 +506,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `careless_tests.gd` 6: A careless person with a pad: goes up to everybody, breaks talks off, opens the satchel in the middle of a ...
 - `cast_film.gd` 7: Films people side by side on a plain floor: standing, listening, talking, walking, running, fighting.
 - `chain.gd` 3: The whole journey in a row, through the real way the game takes from one level to the next: no level is ...
+- `chained_tests.gd` 10: Plays The Chained Sea Beasts by its puzzles: tools/check.sh chained:rw_chained_beasts.
 - `chapter_shots.gd` 4: Pictures of the page "Levels" (the map) alone, in seconds, without building a land: godot --fixed-fps 24 ...
 - `clear_sweep.gd` 3: Everybody in the gallery strikes with every blow there is, once without and once with SliceClear: how deep do ...
 - `clip_sheet.gd` 3: Lays a clip out as a strip of pictures, to choose and time moves quickly.
@@ -589,7 +594,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `sky_shots.gd` 4: Pictures of the hours and weathers from the game camera (shots/sky/).
 - `sky_tests.gd` 5: Checks the hours and weathers, and what they do to the guards.
 - `slice_shots.gd` 2: Saves review screenshots of the dark slice to shots/slice/.
-- `slice_tests.gd` 27: Automated checks for the slice.
+- `slice_tests.gd` 28: Automated checks for the slice.
 - `soak_tests.gd` 8: A monkey at the buttons: it runs, jumps, climbs, strikes, throws and dodges without any plan, in any level, ...
 - `speed_shot.gd` 5: How fast the game draws on one graphics setting, always from the same places, and what each thing costs.
 - `speed_tests.gd` 1: Where in a level does one step of a body cost too much script time? (part=speed level=<id>)
@@ -642,7 +647,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `kings_hall.gd` 11: The hall of the kings of Kishkindha, a closed room for a scene of slice/theatre/scene.gd ("set": ...
 - `ravanas_hall.gd` 11: The hall of Ravana in Lanka, the one for the whole game: white marble and gold, very high, a closed room.
 - `scene.gd` 66: A great moment, played on the spot by the people themselves: the arrow of Brahma, the gift of Rama, the lamps ...
-- `things.gd` 42: What the people in the story's scenes hand to each other and stand beside, made for a close camera: ...
+- `things.gd` 44: What the people in the story's scenes hand to each other and stand beside, made for a close camera: ...
 
 ## slice/traps
 - `bait.gd` 2: A ripe mango on a leaf.

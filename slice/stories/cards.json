@@ -81,10 +81,13 @@
 		"chyavana",
 		"fourgates",
 		"hundred",
+		"fishstone",
 		"sampati_wings",
 		"sandyisle",
 		"crownprince",
-		"nala_bridge"
+		"nala_bridge",
+		"timingila",
+		"sagara"
 	],
 	"cards": {
 		"vanaras": {
@@ -515,7 +518,7 @@
 			"title": "Three Stripes",
 			"tag": "Later tradition",
 			"where": "Ranganatha Ramayana, and stories told in the south of India",
-			"picture": "setu",
+			"picture": "council",
 			"view": [0.4, 0.6, 0.6],
 			"text": "The squirrel is not in Valmiki's Ramayana. The Telugu Ranganatha Ramayana tells of it, and so do grandparents all over the south.\n\nThe palm squirrel of India has three light stripes down its back. People say they are the marks of Rama's fingers. The name of Rama on the floating stones is later tradition too."
 		},
@@ -763,9 +766,25 @@
 			"title": "A Hundred Leagues in Five Days",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 22",
-			"picture": "setu",
+			"picture": "council",
 			"view": [0.5, 0.5, 0.6],
 			"text": "Nala is the son of Vishvakarma, the builder of the gods. He builds the bridge in five days: fourteen leagues on the first, then twenty, twenty-one, twenty-two and twenty-three.\n\nHe had kept quiet about what he could do, he says, because nobody had asked him."
+		},
+		"timingila": {
+			"title": "The Great Fish",
+			"tag": "Later tradition",
+			"where": "Mahabharata and Puranas",
+			"picture": "council",
+			"view": [0.5, 0.5, 0.6],
+			"text": "The old books know a fish so great that it swallows whales. They call it timingila. The Makara is the beast on which Varuna, lord of the waters, rides.\n\nThe chains, the calf and the freeing of the beasts are told only in this game."
+		},
+		"sagara": {
+			"title": "Why It Is Called Saagara",
+			"tag": "Valmiki's Ramayana",
+			"where": "Bala Kanda 39 and 40, Sundara Kanda 1",
+			"picture": "council",
+			"view": [0.4, 0.6, 0.6],
+			"text": "Sagara was a forefather of Rama. His sons dug up the earth in search of a lost horse, and later the river Ganga filled what they had dug.\n\nSo the ocean bears the name of Rama's family, and has not forgotten it."
 		}
 	}
 }

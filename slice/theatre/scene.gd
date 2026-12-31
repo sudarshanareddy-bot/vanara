@@ -83,7 +83,7 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	if d.get("even") != null: # one even floor for all, whatever the land does under it
 		_mid.y = float(d.even)
 		_even = true
-	if d.get("floor", false): # on a bridge, not on the ground under it
+	elif d.get("floor", false): # on a bridge, not on the ground under it
 		_mid.y = lv.world.floor_at(_mid + Vector3(0, 9, 0), 0.0, false).y
 	_turn = Basis(Vector3.UP, deg_to_rad(float(d.get("turn", 0.0))))
 	var h := lv.hero

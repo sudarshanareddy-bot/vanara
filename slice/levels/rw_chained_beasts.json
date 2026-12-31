@@ -1,0 +1,573 @@
+{
+	"about": "Written by tools/levels/rework/chained_beasts.py; change it there.",
+	"format": 1,
+	"id": "rw_chained_beasts",
+	"name": "The Chained Sea Beasts",
+	"kicker": "CHAPTER EIGHT",
+	"intro": "In the night something has torn the bridge apart. It is the third time.",
+	"number": 27,
+	"chapter": 8,
+	"source": "Valmiki's Ramayana, Yuddha Kanda 22, and our own",
+	"goal": "Find out what tears the bridge apart",
+	"seed": 127,
+	"realm": "shore",
+	"start": [-26, -34],
+	"trail": [
+		[-26, -34, -26, -34, 2.5],
+		[-27.4, -32.3, -26.9, -30.8, 1.5],
+		[-21.9, -33.7, -21.3, -35.6, 2.0],
+		[-29.5, -35.8, -31.4, -35.0, 2.1],
+		[-26, -34, -26, 0, 3.2],
+		[-26, 0, -26, 0, 3.1],
+		[-22.8, 1.3, -21.9, -0.5, 2.1],
+		[-27.3, -4.4, -29.0, -4.1, 1.8],
+		[-28.5, 3.7, -27.6, 4.7, 1.4]
+	],
+	"sky": {
+		"time": "morning",
+		"weather": "mist",
+		"changes": [
+			{"after": "dark", "time": "morning", "weather": "clear"},
+			{"after": "first", "time": "day", "weather": "clear"},
+			{"after": "mother", "time": "evening", "weather": "clear"},
+			{"after": "makara", "time": "dusk", "weather": "clear"},
+			{"after": "cross", "time": "evening", "weather": "clear"},
+			{"after": "bears", "time": "evening", "weather": "clear"}
+		]
+	},
+	"tasks": [
+		{
+			"type": "scene",
+			"id": "dark",
+			"title": "Something in the Dark",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Go out to the end of the bridge",
+			"area": [-26, 62, 9],
+			"entry": [-26, 48],
+			"main": true,
+			"at": [-17.4, 66.6],
+			"cast": {
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [-1.9, -0.9], "face": "angada", "clip": "Idle"},
+				"nala": {"look": "runner", "tint": "c8b088", "at": [-2.6, 1.0], "face": "angada", "clip": "Idle"},
+				"angada": {"look": "runner", "at": [0.9, 0.2], "face": [9, 1.2], "clip": "Idle"}
+			},
+			"shots": [
+				{
+					"secs": 5.6,
+					"from": [1.9, 1.75, 3.0],
+					"at": [-1.7, 1.45, -0.6],
+					"to": [1.6, 1.75, 2.8],
+					"says": ["Nila", "That's the third time! He promised to carry it! So much for the word of an ocean!"],
+					"fov": 42,
+					"speaker": "nila",
+					"do": {"nila": {"clip": "Talk_Loud", "eyes": "angada"}, "nala": {"eyes": [9, -1, 1]}, "angada": {"face": "nila", "eyes": "nila"}}
+				},
+				{
+					"secs": 4.2,
+					"from": [-1.1, 1.7, 1.5],
+					"at": [0.9, 1.55, 0.2],
+					"to": [-0.9, 1.7, 1.4],
+					"says": ["Angada", "Rama trusted him. Let's look first."],
+					"fov": 36,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Talk_1", "face": "nila", "eyes": "nila"}, "nila": {"clip": "Hear_1"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [5.0, 0.9, -2.2],
+					"at": [1.6, 0.6, 0.4],
+					"to": [4.4, 0.8, -1.9],
+					"fov": 42,
+					"do": {
+						"angada": {"from": [1.9, 0, 0.45], "face": [9, 0, 1.4], "clip": "Kneel_Down", "blend": 0, "eyes": [4, -0.6, 0.7]},
+						"nila": {"clip": "Idle", "eyes": "angada"}
+					}
+				},
+				{
+					"secs": 4.2,
+					"from": [3.7, 0.75, 1.9],
+					"at": [1.95, 0.95, 0.45],
+					"to": [3.5, 0.75, 1.8],
+					"says": ["Angada", "Something's hurting you, isn't it?"],
+					"fov": 34,
+					"speaker": "angada",
+					"do": {"angada": {"eyes": [5, -0.8, 1.0]}}
+				},
+				{
+					"secs": 9.5,
+					"from": [-2.6, 2.1, -1.2],
+					"at": [9, -0.6, 2.2],
+					"to": [-1.6, 2.6, -1.0],
+					"says": ["The Ocean", "Ravana's people have put chains on my children, and driven them against your bridge."],
+					"fov": 50,
+					"do": {"nila": {"from": [-3.4, 0, 1.4], "eyes": [9, 0, 2]}, "nala": {"from": [-4.6, 0, 2.2]}},
+					"cues": [[5.2, "says", "The Ocean", "I have promised to carry it. And I will not hurt them."]]
+				},
+				{
+					"secs": 3.6,
+					"from": [3.7, 0.75, 1.9],
+					"at": [1.95, 0.95, 0.45],
+					"to": [3.6, 0.75, 1.9],
+					"says": ["Angada", "Then let me go down to them."],
+					"fov": 34,
+					"speaker": "angada",
+					"do": {"angada": {"eyes": [9, 0, 2]}}
+				},
+				{
+					"secs": 9.5,
+					"from": [1.0, 1.9, -3.2],
+					"at": [7, -0.8, 3.0],
+					"to": [1.4, 1.5, -2.8],
+					"says": ["The Ocean", "I have never opened for anybody."],
+					"fov": 48,
+					"do": {"angada": {"eyes": [6, -0.6, 1.4]}},
+					"cues": [[4.0, "says", "The Ocean", "The forefathers of Rama dug the bed that I lie in, and I did not open for them."]]
+				},
+				{
+					"secs": 5.0,
+					"from": [4.9, 0.55, -0.9],
+					"at": [2.1, 0.55, 0.5],
+					"to": [4.5, 0.5, -0.7],
+					"fov": 36,
+					"do": {"angada": {"eyes": [4, -0.8, 0.8]}}
+				},
+				{
+					"secs": 4.6,
+					"from": [-1.8, 2.0, -0.6],
+					"at": [9, 0.0, 2.0],
+					"to": [-2.6, 2.3, -0.9],
+					"says": ["The Ocean", "Walk."],
+					"fov": 52,
+					"do": {"angada": {"eyes": [9, 0, 2]}}
+				}
+			],
+			"clear": [[-26, 66, 5.0]]
+		},
+		{
+			"type": "solve",
+			"id": "first",
+			"title": "The Eye in the Water",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Stand at the water's edge and open the sea along the chain",
+			"area": [0, 74, 22],
+			"entry": [-17, 67],
+			"after": "dark",
+			"main": true,
+			"done": {"title": "The first of them is free", "lore": "It has not once tried to bite him."},
+			"clear": [],
+			"intro": "The road stays open while you are inside. Break the ring at its neck, then the one at its tail from the second sandbank."
+		},
+		{
+			"type": "fight",
+			"id": "smiths",
+			"title": "The Chain Smiths",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Drive the chain smiths off the sandbank",
+			"area": [26, 78, 9],
+			"entry": [26, 78],
+			"after": "dark",
+			"guards": [{"kind": "warrior", "at": [25, 74]}, {"kind": "scout", "at": [29, 80]}, {"kind": "brute", "at": [30, 76]}],
+			"late": true,
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "horn",
+			"title": "The Keepers' Horn",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Open the sea towards the temple tower",
+			"area": [26, 82, 14],
+			"entry": [26, 77],
+			"after": "first",
+			"main": true,
+			"done": {"title": "The keepers are gone", "lore": "The sea has taken them, and it has not touched him."},
+			"clear": [],
+			"intro": "Their horn keeps the sea open. Without it the sea can close over all of them."
+		},
+		{
+			"type": "scene",
+			"id": "breath",
+			"title": "The Drowned Temple",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Go to the western edge of the temple bank",
+			"area": [14, 126, 7],
+			"entry": [20, 122],
+			"after": "horn",
+			"main": true,
+			"at": [11.6, 126.6],
+			"clear": [],
+			"cast": {"angada": {"look": "runner", "at": [0, 0], "face": [-9, 0.4], "clip": "Idle"}},
+			"shots": [
+				{
+					"secs": 5.0,
+					"from": [2.6, 2.3, -2.2],
+					"at": [-9, -1.0, 1.0],
+					"to": [2.2, 2.2, -1.9],
+					"fov": 48,
+					"do": {"angada": {"eyes": [-14, -2, 1]}}
+				},
+				{
+					"secs": 7.0,
+					"from": [-2.6, 1.6, 1.6],
+					"at": [0, 1.5, 0],
+					"to": [-2.4, 1.6, 1.4],
+					"says": ["The Ocean", "I breathe in, and I breathe out."],
+					"fov": 36,
+					"do": {"angada": {"eyes": [-9, 0, 0.6]}},
+					"cues": [[4.0, "says", "The Ocean", "Tell me when."]]
+				}
+			]
+		},
+		{
+			"type": "solve",
+			"id": "calf",
+			"title": "The Calf",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Free the calf from under the slab",
+			"area": [-5, 127, 18],
+			"entry": [13, 126],
+			"after": "breath",
+			"main": true,
+			"done": {"title": "The calf is with its mother", "lore": "She has stopped pulling at her chains."},
+			"clear": [],
+			"intro": "Raise the water under the high end of the slab. While it is up, let the sea close towards the mother."
+		},
+		{
+			"type": "solve",
+			"id": "mother",
+			"title": "The Mother",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Raise the mother and break her chains",
+			"area": [-19, 127, 18],
+			"entry": [13, 126],
+			"after": "calf",
+			"main": true,
+			"done": {"title": "Both of them are free", "lore": "Far out, two backs rise side by side."},
+			"clear": []
+		},
+		{
+			"type": "reach",
+			"id": "bank3",
+			"title": "The Swallowed Bridge",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Walk through the sea to the third sandbank",
+			"area": [-37, 125, 8],
+			"entry": [13, 126],
+			"after": "mother",
+			"main": true,
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "makara",
+			"title": "The Makara",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Open his three chains",
+			"area": [-34, 112, 20],
+			"entry": [-40, 128],
+			"after": "bank3",
+			"main": true,
+			"done": {"title": "Nothing holds him any more", "lore": "He stays where he is, and does not understand it."},
+			"clear": [],
+			"intro": "He is in pain, and he bites at everything that comes near."
+		},
+		{
+			"type": "solve",
+			"id": "cross",
+			"title": "The Deepest Place",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Watch the bridge close over his back",
+			"area": [-26, 96, 22],
+			"entry": [-37, 122],
+			"after": "makara",
+			"main": true,
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "bears",
+			"title": "He Came Back",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Go back across the bridge to Nila",
+			"area": [-26, 73, 7],
+			"entry": [-26, 118],
+			"after": "cross",
+			"main": true,
+			"at": [-26, 73],
+			"floor": true,
+			"clear": [],
+			"cast": {
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [-2.0, 0.6], "face": "angada", "clip": "Idle"},
+				"nala": {"look": "runner", "tint": "c8b088", "at": [2.2, -0.4], "face": "angada", "clip": "Idle"},
+				"angada": {"look": "runner", "at": [0.1, 2.0], "face": [0.1, -9], "clip": "Idle"}
+			},
+			"shots": [
+				{
+					"secs": 3.4,
+					"from": [4.2, 1.7, 4.4],
+					"at": [-0.4, 1.35, 0.8],
+					"to": [4.0, 1.7, 4.2],
+					"fov": 42,
+					"do": {"nila": {"eyes": "angada"}, "nala": {"eyes": "angada"}, "angada": {"eyes": "nila"}},
+					"fx": [[2.2, "sound:slam"]]
+				},
+				{
+					"secs": 3.6,
+					"from": [2.6, 1.7, 5.0],
+					"at": [-1.0, 1.5, 0.9],
+					"to": [2.4, 1.7, 4.8],
+					"fov": 40,
+					"do": {
+						"nila": {"face": [-9, 0, 24], "clip": "Combat_Idle", "blend": 0.15, "eyes": [-9, 1, 24]},
+						"nala": {"face": [-9, 0, 24], "eyes": [-9, 1, 24]},
+						"angada": {"face": [-7, 0, 24], "eyes": [-9, 1, 24]}
+					}
+				},
+				{
+					"secs": 6.5,
+					"from": [1.2, 2.9, -4.2],
+					"at": [-7.0, 1.0, 24],
+					"to": [0.8, 3.3, -5.0],
+					"fov": 46,
+					"do": {"nila": {"clip": "Idle", "blend": 0.8}}
+				},
+				{
+					"secs": 4.6,
+					"from": [-2.7, 1.65, 4.6],
+					"at": [0.1, 1.6, 2.0],
+					"to": [-2.5, 1.65, 4.3],
+					"fov": 36,
+					"do": {"angada": {"clip": "Bow_Head", "blend": 0.6, "eyes": [-9, 1, 24]}}
+				}
+			]
+		}
+	],
+	"lamps": [
+		{"id": "beach", "name": "The Beach", "at": [-35, -5], "wake": [-33.0, -4.8]},
+		{"id": "torn", "name": "The Torn End", "at": [-33, 63], "wake": [-31.0, 63.2]},
+		{"id": "second", "name": "The Second Sandbank", "at": [32, 75], "wake": [30.0, 75.2]},
+		{"id": "temple", "name": "The Drowned Temple", "at": [25, 121], "wake": [23.0, 121.2]},
+		{"id": "third", "name": "The Third Sandbank", "at": [-45, 132], "wake": [-43.0, 132.2]}
+	],
+	"buildings": [
+		["gopuram_old", 27, 133, 200, 0.8, {"stone": "granite"}],
+		["mandapa_ruin", -8, 135, 180, 0.8, {"stone": "granite"}],
+		["mandapa_ruin", 1, 118.5, 0, 0.8, {"stone": "granite"}],
+		["lamp_tower", -13, 119.5, 0, 0.8, {"stone": "granite"}]
+	],
+	"palms": [
+		[-35.3, -38.6],
+		[-28.8, 53.3],
+		[35.9, 79.9],
+		[-34.6, -12.1],
+		[-15.4, 1.2],
+		[31.8, 82.6],
+		[30.6, 119.5],
+		[27.1, 73.7],
+		[-48.3, 127.6],
+		[-18.6, -20.8],
+		[-23.0, 13.4],
+		[-21.4, 61.2],
+		[-27.0, 12.9],
+		[24.9, 113.8],
+		[-17.0, -34.7],
+		[-33.1, 57.7]
+	],
+	"animals": [
+		{"kind": "macaque", "at": [-45.7, -30]},
+		{"kind": "peacock", "at": [-35.3, -42]},
+		{"kind": "kite", "at": [-26, 0], "up": -1},
+		{"kind": "myna", "at": [26, 78], "up": -1},
+		{"kind": "kite", "at": [-39, 128], "up": -1}
+	],
+	"camps": [],
+	"places": [{"id": "start", "name": "The start", "what": "In the night something has torn the bridge apart. It is the third time."}],
+	"gift": "ocean",
+	"grown": {"ocean": 1},
+	"mix": false,
+	"mounts": [
+		{"at": [-74, -20], "wide": 34, "high": 24, "flat": 6, "step": 6, "to": [-78, 44]},
+		{"at": [58, -24], "wide": 36, "high": 28, "flat": 6, "step": 6, "to": [66, 40]},
+		{"at": [8, -52], "wide": 30, "high": 14, "flat": 5, "step": 5}
+	],
+	"views": [
+		{
+			"look": "behind",
+			"at": [1.5, 73.2],
+			"half": [4.2, 7.3597611017135804],
+			"yaw": 77,
+			"line": false,
+			"cut": false,
+			"tilt": 12,
+			"high": 1.8,
+			"follow": true,
+			"shows": 13,
+			"when": ["done:dark", "!done:first"]
+		},
+		{
+			"look": "behind",
+			"at": [1.5, 83.8],
+			"half": [4.2, 8.148402474374182],
+			"yaw": -82,
+			"line": false,
+			"cut": false,
+			"tilt": 12,
+			"high": 1.8,
+			"follow": true,
+			"shows": 13,
+			"when": ["done:dark", "!done:first"]
+		},
+		{
+			"look": "behind",
+			"at": [23.5, 101.5],
+			"half": [4.2, 7.077379737113251],
+			"yaw": -6,
+			"line": false,
+			"cut": false,
+			"tilt": 12,
+			"high": 1.8,
+			"follow": true,
+			"shows": 13,
+			"when": ["done:first", "!done:horn"]
+		},
+		{
+			"look": "behind",
+			"at": [-9.5, 127.2],
+			"half": [4.2, 11.009727172489605],
+			"yaw": -88,
+			"line": false,
+			"cut": false,
+			"tilt": 12,
+			"high": 1.8,
+			"follow": true,
+			"shows": 13,
+			"when": ["done:breath", "!done:mother"]
+		},
+		{
+			"look": "behind",
+			"at": [-36, 119],
+			"half": [11, 9],
+			"yaw": 159,
+			"line": false,
+			"cut": false,
+			"tilt": 14,
+			"high": 3.0,
+			"follow": true,
+			"shows": 20,
+			"when": ["done:mother", "!done:makara"]
+		},
+		{
+			"look": "behind",
+			"at": [-31, 97.5],
+			"half": [4.4, 11],
+			"yaw": 169,
+			"line": false,
+			"cut": false,
+			"tilt": 10,
+			"high": 2.4,
+			"follow": true,
+			"shows": 17,
+			"when": ["done:mother", "!done:makara"]
+		}
+	],
+	"extras": [
+		{
+			"do": "shoals",
+			"id": "banks",
+			"at": [0, 0],
+			"list": [[-26, 66, 13, 12, 1.0], [26, 78, 11, 9, 1.0], [20, 126, 12, 11, 1.1], [-39, 128, 12, 12, 1.0]],
+			"free": [[-26, 66, 8], [26, 78, 6], [20, 122, 5], [-37, 122, 7]]
+		},
+		{"do": "ocean", "id": "sea", "at": [0, 0], "tether": 5.0, "floats": [{"id": "sh", "kind": "shell", "at": [-44, 60], "yaw": 40}]},
+		{"do": "long_road", "id": "near_x", "at": [0, 0], "from": 0.5, "to": 57, "x": -26, "half": 5.0, "ready": 999, "when": ["stage:never"]},
+		{
+			"do": "long_road",
+			"id": "far_x",
+			"at": [0, 0],
+			"from": 77.0,
+			"to": 122.5,
+			"x": -26,
+			"half": 5.0,
+			"ready": 0,
+			"alone": true,
+			"when": ["done:makara"],
+			"opens": ["cross"]
+		},
+		{
+			"do": "chained",
+			"id": "first_x",
+			"at": [0.1, 77.3],
+			"part": "first",
+			"yaw": 192,
+			"anchors": [[3.2, 70.6], [-5.4, 84.6]],
+			"out": [-0.35, 1],
+			"when": ["done:dark"],
+			"grows": [["done:dark", 2], ["done:breath", 3]],
+			"ways": [["one", [-20, 69], [24, 78.2], ["done:dark"]], ["two", [22, 81], [-14, 86], ["done:dark"]]],
+			"opens": ["first"]
+		},
+		{
+			"do": "chained",
+			"id": "horn_x",
+			"at": [23, 100],
+			"part": "horn",
+			"kinds": ["scout", "warrior", "archer", "warrior", "captain"],
+			"ways": [["keepers", [26, 80], [21, 124], ["done:first"]]],
+			"when": ["done:first"],
+			"opens": ["horn"]
+		},
+		{
+			"do": "chained",
+			"id": "calf_x",
+			"at": [-5.0, 127.6],
+			"part": "calf",
+			"yaw": 278,
+			"size": 0.36,
+			"ways": [["temple", [17, 126.4], [-36, 128], ["done:breath"]]],
+			"opens": ["calf"]
+		},
+		{
+			"do": "chained",
+			"id": "mother_x",
+			"at": [-19.6, 131.8],
+			"part": "mother",
+			"yaw": 184,
+			"size": 1.0,
+			"anchors": [[-15.6, 124.2], [-23.6, 124.4]],
+			"out": [0.1, 1],
+			"opens": ["mother"]
+		},
+		{
+			"do": "makara",
+			"id": "makara_x",
+			"at": [-26, 96],
+			"shore": [-34, 117.2],
+			"anchor": [-32.2, 103.4],
+			"wreck": [-36.6, 113.4],
+			"way": ["deep", [-37, 124], [-27.4, 70], ["done:mother"]],
+			"back": [-26, 97],
+			"when": ["done:mother"],
+			"opens": ["makara"]
+		}
+	],
+	"land": {"middle": [-6, 70], "half": [76, 130]},
+	"land_look": {"water": "sea", "side": "z", "back": 188, "sand_col": [0.62, 0.54, 0.42]},
+	"props": [
+		["rope", -20, 60, 20, 1.0],
+		["timber", -17, 58, 75, 1.0],
+		["timber", -33, 72, 20, 1.0],
+		["jar", 31, 74, 0, 1.0],
+		["campfire", 28, 75, 0, 1.0],
+		["timber", 32, 82, 40, 1.0]
+	],
+	"ending": {
+		"title": "NOTHING HOLDS HIM",
+		"text": "He could have swum away. He came back, and carried it.",
+		"page": "Nothing Holds Him",
+		"kicker": "The Chained Sea Beasts",
+		"says": "He could have swum away. He came back, and carried it."
+	},
+	"meadows": [[-26, -34, 7], [-26, 0, 9]],
+	"country": {"hills": 1, "places": []},
+	"story": "rw_chained_beasts"
+}

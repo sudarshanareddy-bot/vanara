@@ -31,6 +31,10 @@ var floats: Array[Dictionary] = [] ## {id, kind, node, box, size, at: Vector3 (i
 var heavies: Array[Dictionary] = [] ## {at: Callable -> Vector3, r}: what lies too deep for a wave; pointing at it means a pillar
 var guides: Array = [] ## extras that say where a wave may push what: steer(hero, dir), show_plan(), push(hero) (stones.gd)
 var guide: SliceExtra ## the one that has something to say this time
+var ways: Array[Dictionary] = [] ## roads that belong to the level: {id, a, b (at the two banks), when}; whoever points roughly along one opens exactly that one
+var ours := {} ## the one he has just opened or points along: {id, at, dir}
+var barred := "" ## not empty: something holds the road open, and this says what
+var asks := "" ## what the level needs of the water just here ("wave", ...): comes before the guess, the wheel still changes it
 var aiming := 0 ## above 0 while he aims a wave
 var mode := "wave"
 var pick := "" ## what the wheel has chosen; "" lets the place decide
@@ -39,7 +43,6 @@ var road := {} ## {at, dir, far, left, was_in}
 var pillar := {} ## {at, low, high, up, age, node, box, sinks}
 var life: SliceSeaLife ## the living floor of the road
 var _ride := {} ## the falling water carries him: {to}
-var _said := ""
 var _t := 0.0
 
 
@@ -174,7 +177,7 @@ func own_plan(h: SliceHero) -> bool:
 	var pw := lv.gifts as SlicePowers
 	var s := step()
 	if s > 1 and pw.aim.on:
-		var turn := int(Input.is_action_just_pressed("s_pick_up")) - int(Input.is_action_just_pressed("s_pick_down"))
+		var turn := int(Input.is_action_just_pressed("s_pick_up") or Input.is_action_just_pressed("s_prev")) - int(Input.is_action_just_pressed("s_pick_down") or Input.is_action_just_pressed("s_next"))
 		if turn != 0:
 			var all := ["wave", "shut" if not road.is_empty() else "road", "lift"].slice(0, s)
 			pick = all[posmod(all.find(mode) + turn, all.size())]
@@ -199,9 +202,18 @@ func own_plan(h: SliceHero) -> bool:
 			a.point(LIFT_REACH, 0.0)
 			a.ok = near_sea(a.spot) or _in_road(a.spot)
 			pw.why = "The water can only rise where there is water"
+		"shut":
+			a.ok = barred == ""
+			pw.why = barred
 		"road":
-			a.ok = _road_from(h, a.dir) != Vector3.INF
-			pw.why = "Stand at the water's edge and point out to sea"
+			ours = own_way(h, a.dir)
+			if not ours.is_empty():
+				a.dir = ours.dir
+				a.ok = true
+				return true
+			var from := _road_from(h, a.dir)
+			a.ok = from != Vector3.INF and not _crosses(from, a.dir)
+			pw.why = "Stand at the water's edge and point out to sea" if from == Vector3.INF else "The sea does not open there yet"
 		"wave":
 			a.point(WAVE_FAR, 0.0)
 			a.ok = near_sea(h.position, a.dir, WAVE_FAR * 0.6)
@@ -212,15 +224,19 @@ func own_plan(h: SliceHero) -> bool:
 
 func _guess(a: SliceAim, h: SliceHero) -> String:
 	var s := step()
+	if asks != "":
+		return asks
 	if s > 2:
 		if Vector2(a.spot.x - h.position.x, a.spot.z - h.position.z).length() < 1.8 and near_sea(h.position) :
 			return "lift"
 		for q in heavies:
+			if q.get("floor", false) and not _in_road(h.position):
+				continue
 			if Vector2(q.at.call().x - a.spot.x, q.at.call().z - a.spot.z).length() < q.r + 1.2 and h.position.distance_to(q.at.call()) < LIFT_REACH + 2.0:
 				return "lift"
 	if not road.is_empty():
 		return "shut"
-	if s > 1 and _in_lane(h.position, a.dir, WAVE_FAR).is_empty() and _floats_in(h.position, a.dir, WAVE_FAR).is_empty() and _road_from(h, a.dir) != Vector3.INF:
+	if s > 1 and _in_lane(h.position, a.dir, WAVE_FAR).is_empty() and _floats_in(h.position, a.dir, WAVE_FAR).is_empty() and (_road_from(h, a.dir) != Vector3.INF or not own_way(h, a.dir).is_empty()):
 		return "road"
 	return "wave"
 
@@ -228,6 +244,7 @@ func _guess(a: SliceAim, h: SliceHero) -> String:
 func own_show(h: SliceHero) -> void:
 	var a := (lv.gifts as SlicePowers).aim
 	aiming = 3
+	_say_buttons(a)
 	if guide:
 		var q: Dictionary = guide._plan
 		a.area("lane", h.position, {"far": 5.0, "wide": WAVE_HALF * 2.0}, Vector3(q.way.x, 0, q.way.y) if q.has("way") else a.dir)
@@ -243,22 +260,55 @@ func own_show(h: SliceHero) -> void:
 			a.area("lane", road.at if way.dot(road.dir) > 0.0 else road.at + road.dir * road.far, {"far": road.far, "wide": ROAD_HALF * 2.0}, way)
 		_:
 			a.area("lane", h.position, {"far": WAVE_FAR, "wide": WAVE_HALF * 2.0}, a.dir)
-	if step() > 1 and _said != mode:
-		_said = mode
-		lv.hud.toast(NAMES[mode])
+
+
+## While he aims, the foot of the screen says what the water will do and with which button; or why it will not.
+func _say_buttons(a: SliceAim) -> void:
+	var pw := lv.gifts as SlicePowers
+	lv.tip = ("Let go of [s_gift]" if SliceKeys.pad else "[s_attack]") + "  " + NAMES[mode] if a.ok else str(pw.why)
+	if step() > 1 and guide == null and barred == "":
+		lv.tip += "        %s  Change" % ("[s_pick_up] [s_pick_down]" if SliceKeys.pad else "[wheel]")
+
+
+## A level leads him by the hand: the goal of this step says what comes next, and close to `at` the button for it stands on the screen.
+func lead(id_: String, goal: String, at: Vector3, tip := "", reach := 12.0) -> void:
+	for m in lv.missions:
+		if m.id == id_ and not m.done:
+			m.d.goal = goal
+	if tip == "" or (lv.gifts as SlicePowers).aim.on or lv.hero.dead or not _ride.is_empty():
+		return
+	if ((lv.hero.position - at) * Vector3(1, 0, 1)).length() < reach:
+		lv.tip = tip
+
+
+## The button of the power, with what it is to do now.
+static func with_gift(does: String) -> String:
+	return ("Hold [s_gift]  " if SliceKeys.pad else "[s_gift]  ") + does
+
+
+## The end of one of the level's roads that lies nearest to him: {at, dir}.
+func way_end(id_: String) -> Dictionary:
+	var best := {}
+	for w in ways:
+		if w.id == id_:
+			for e in w.ends:
+				if best.is_empty() or e.at.distance_to(lv.hero.position) < best.at.distance_to(lv.hero.position):
+					best = e
+	return best
 
 
 func own_cast(h: SliceHero) -> bool:
 	var pw := lv.gifts as SlicePowers
-	_said = ""
 	pw.wait["ocean"] = 1.2
+	if pw.news != null:
+		pw.news.used(mode)
 	if guide:
 		guide.push(h)
 		pw.used.emit("ocean", h.position, pw.aim.dir, WAVE_FAR)
 		return true
 	match mode:
 		"lift": raise(pw.aim.spot)
-		"road": open(_road_from(h, pw.aim.dir), pw.aim.dir)
+		"road": open(ours.at if not ours.is_empty() else _road_from(h, pw.aim.dir), pw.aim.dir)
 		"shut": close(_shut_way(pw.aim.dir))
 		_: send(h.position, pw.aim.dir)
 	pw.used.emit("ocean", h.position, pw.aim.dir, WAVE_FAR)
@@ -369,6 +419,51 @@ func _road_from(h: SliceHero, dir: Vector3) -> Vector3:
 	return Vector3.INF
 
 
+## a and b lie on the two banks (or b out in the sea); the road begins where each bank meets the water.
+func add_way(id_: String, a: Vector3, b: Vector3, when: Array = []) -> Dictionary:
+	var ends := []
+	for q in [[a, b], [b, a]]:
+		var dir: Vector3 = ((q[1] - q[0]) * Vector3(1, 0, 1)).normalized()
+		var p: Vector3 = q[0]
+		if lv.height_at(p.x, p.z) > water():
+			for k in 80:
+				if lv.height_at(p.x, p.z) < water() - 0.1:
+					break
+				p += dir * 0.4
+			ends.append({"at": Vector3(p.x, water(), p.z) - dir * 0.6, "dir": dir})
+	var w := {"id": id_, "ends": ends, "when": when}
+	ways.append(w)
+	return w
+
+
+func own_way(h: SliceHero, dir: Vector3) -> Dictionary:
+	if not road.is_empty():
+		return {}
+	var best := {}
+	var most := -INF
+	for w in ways:
+		if not lv.story.holds(w.when) or w.has("ok") and not w.ok.call():
+			continue
+		for e in w.ends:
+			var off: Vector3 = (h.position - e.at) * Vector3(1, 0, 1)
+			var fits: float = dir.dot(e.dir) - off.length() / 30.0
+			if off.length() < 9.0 and dir.dot(e.dir) > 0.86 and fits > most:
+				most = fits
+				best = {"id": w.id, "at": e.at, "dir": e.dir}
+	return best
+
+
+## Only the level's own roads lead from one bank to another.
+func _crosses(from: Vector3, dir: Vector3) -> bool:
+	if ways.is_empty():
+		return false
+	for m in range(10, int(ROAD_FAR) + 4):
+		var q := from + dir * m
+		if lv.height_at(q.x, q.z) > water() - 0.4:
+			return true
+	return false
+
+
 func open(from: Vector3, dir: Vector3, far := ROAD_FAR) -> void:
 	var to := 6.0
 	while to < far: # it ends where the land begins again
@@ -422,6 +517,8 @@ func close(way: Vector3) -> void:
 	lv.kick(0.3)
 	var was := road
 	road = {}
+	ours = {}
+	barred = ""
 	if is_instance_valid(life):
 		life.drown(was.far / 9.0 + 1.0)
 	shut.emit(-was.dir if home else was.dir)
@@ -445,7 +542,7 @@ func _tick_road(dt: float) -> void:
 			var over: float = absf(off.dot(side)) - room
 			if over > 0.0 and lv.hero.position.y < water():
 				lv.hero.mover.shove(-side * signf(off.dot(side)) * over)
-		if road.left <= 0.0:
+		if road.left <= 0.0 and barred == "":
 			close(-road.dir)
 	if not _ride.is_empty():
 		_ride.t += dt
