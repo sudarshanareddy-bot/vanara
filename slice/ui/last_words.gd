@@ -83,6 +83,12 @@ func _process(dt: float) -> void:
 		get_tree().create_timer(4.5).timeout.connect(_end)
 
 
+## While the names fade the home screen already stands below: a second press must not start a level there.
+func _input(e: InputEvent) -> void:
+	if _gone and (e is InputEventKey or e is InputEventAction or e is InputEventJoypadButton or e is InputEventMouseButton):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(e: InputEvent) -> void:
 	if _t > 2.0 and (e.is_action_pressed("ui_accept") or e.is_action_pressed("ui_cancel") or e.is_action_pressed("s_interact")):
 		get_viewport().set_input_as_handled()

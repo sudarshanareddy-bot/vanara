@@ -185,13 +185,13 @@ func _parapet(m: SliceMason, n: Node3D, hx: float, hz: float) -> void:
 	for i in nx:
 		for j in nz:
 			var dark := (i + j) % 2 == 0
-			m.box("pale" if dark else "red", Vector3(-hx + (i + 0.5) * hx * 2 / nx, -0.3, -hz + (j + 0.5) * hz * 2 / nz), Vector3(hx * 2 / nx - 0.03, 0.315 if dark else 0.312, hz * 2 / nz - 0.03), 0.0)
-	m.box("deep", Vector3(0, -0.3, 0), Vector3(hx * 2, 0.30, hz * 2), 0.0)
+			m.box("sand" if dark else "clay", Vector3(-hx + (i + 0.5) * hx * 2 / nx, -0.3, -hz + (j + 0.5) * hz * 2 / nz), Vector3(hx * 2 / nx - 0.03, 0.315 if dark else 0.312, hz * 2 / nz - 0.03), 0.0)
+	m.box("wood", Vector3(0, -0.3, 0), Vector3(hx * 2, 0.30, hz * 2), 0.0)
 	var one := func(a: Vector3, b: Vector3):
 		var mid := (a + b) * 0.5
 		var size := Vector3(absf(a.x - b.x) + 0.34, 0.62, absf(a.z - b.z) + 0.34)
-		m.box("pale", mid + Vector3(0, -0.5, 0), size + Vector3(0, 0.5, 0))
-		m.box("red", mid + Vector3(0, 0.62, 0), Vector3(size.x + 0.1, 0.09, size.z + 0.1))
+		m.box("sand", mid + Vector3(0, -0.5, 0), size + Vector3(0, 0.5, 0))
+		m.box("clay", mid + Vector3(0, 0.62, 0), Vector3(size.x + 0.1, 0.09, size.z + 0.1))
 		_solid(n, 1.0, mid, Vector2(size.x, size.z) * 0.5, 0.7)
 	one.call(Vector3(-hx, 0, -hz), Vector3(-hx, 0, hz))
 	one.call(Vector3(hx, 0, -hz), Vector3(hx, 0, hz))

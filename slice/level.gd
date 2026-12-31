@@ -792,7 +792,10 @@ func _dress() -> void:
 			var pos := Vector3(px, y - 0.05, pz)
 			if e > SliceCountry.HILLS - 1.0:
 				# the thorn forest: bamboo and bramble, too thick to go through
-				if r < 0.13:
+				if r < 0.45 and extras.any(func(x_): return x_.sees_over(px, pz)):
+					if r > 0.3:
+						_mm_add("k_bush", pos, 0.6 + size * 0.4, yaw)
+				elif r < 0.13:
 					_mm_add("k_bamboo", pos - Vector3(0, 0.3, 0), 6.5 + size * 4.0, yaw)
 				elif r < 0.16:
 					_mm_add(["k_banyan", "island_tree", "k_peepal"][int(size * 2.99)], pos - Vector3(0, 0.3, 0), 9.0 + size * 4.0, yaw)

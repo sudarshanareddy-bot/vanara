@@ -113,7 +113,7 @@ func _words() -> void:
 	elif _t > 120.0:
 		_say(false, "the names never end")
 		_stop()
-	elif "skip" in OS.get_cmdline_user_args() and _t > 4.0:
+	elif "skip" in OS.get_cmdline_user_args() and _t > 4.0 and _t < 5.0: # again and again, as an impatient hand does
 		for down in [true, false]:
 			var ev := InputEventAction.new()
 			ev.action = "ui_accept"

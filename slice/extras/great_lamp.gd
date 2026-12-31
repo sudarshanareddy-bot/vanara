@@ -19,6 +19,10 @@ func no_trees(x: float, z: float) -> bool:
 	return p.length() < 7.0 or p.y > 4.0 and p.length() < float(d.opens_view) and absf(p.x) < 9.0 + p.y * 0.9
 
 
+func sees_over(x: float, z: float) -> bool:
+	return d.opens_view > 0.0 and no_trees(x, z)
+
+
 func begin() -> void:
 	position = lv.ground(d.at)
 	var m := SliceMason.new()
@@ -28,8 +32,8 @@ func begin() -> void:
 	lv.world.add_box(Vector2(position.x, position.z), Vector2(0.78, 0.78), 0.0, position.y - 0.5, position.y + 1.15)
 	_flame = Node3D.new()
 	add_child(_flame)
-	_flame.position.y = HIGH - 0.10
-	_flame.add_child(SliceFx.fire(1.5, true))
+	_flame.position.y = HIGH + 0.26
+	_flame.add_child(SliceFx.fire(1.3, true))
 	_light = OmniLight3D.new()
 	_light.light_color = Color(1.0, 0.64, 0.30)
 	_light.omni_range = 26.0

@@ -57,7 +57,7 @@ chats = [{"at": [31, 124], "near": 6.0, "when": ["done:rock", "!done:dinner"], "
 d["extras"] += [
     {"do": "height_rock", "id": "rock_seen", "at": ROCK, "yaw": -90, "what": "", "tip": "Look at the rock", "near": 2.0, "when": ["done:rock"], "third": ["done:rock"], "says": "Three rows now."},
     {"do": "home_things", "id": "things", "at": [0, 0], "things": [["long_table", *TABLE, 0, 1.0], ["parapet", *ROOF, 0, 6.0, 7.0], ["heap", 200, 0, 0, 0.01]][:2]},
-    {"do": "great_lamp", "id": "great_lamp", "at": LAMP, "lit": ["done:both_hills"], "opens_view": 40, "yaw": 14},
+    {"do": "great_lamp", "id": "great_lamp", "at": LAMP, "lit": ["done:both_hills"], "opens_view": 80, "yaw": 14},
     {"do": "answering_fires", "id": "answer", "at": LAMP, "when": ["done:both_hills"], "fires": [[70, 430, 92, 0.1], [-40, 300, 30, 0.2], [130, 330, 46, 0.3], [-90, 400, 38, 0.4], [170, 440, 52, 0.5], [10, 480, 60, 0.6], [-150, 340, 40, 0.7]], "tells": ""},
     {"do": "street_life", "id": "life", "at": [0, 0], "people": people, "chats": chats, "leads": leads, "opens": ["stay"],
      "rest": {"at": [30, 206, 5.0], "yaw": 14, "when": ["done:both_hills"], "tip": "Sit down and look over the valley", "ends": True, "up": "Good night"}},
