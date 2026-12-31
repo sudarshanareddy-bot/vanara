@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## More fights in between, chapters 7 to 9, 31 December (branch `claude/project-thread-xjy0e5`, not in a build yet)
+Reddy: "I told you more combat in between pls". Each fight has a reason that he can know at that moment. All of them stand in `tools/levels/fights_list.py`.
+- The Honey Grove: a wrestling bout with Dadhimukha, three falls, nobody hurt (new step `bout`). In Valmiki's Ramayana (Sundara Kanda 62) Angada throws the old keeper down and hurts him badly; ours: he knows him and takes care. My choice.
+- Rama and the Ocean: those who came with Shuka are no side goal any more, they stand on the way. The Smallest Builder: they come for Nala. The Chained Sea Beasts: the smiths must be beaten, and the master of the chains stands before the Makara.
+- Ravana's Court: the palace guard on the roof after he has called out his name, and the keepers of the second bell. The Serpent Towers: those who come out because the army shouted for joy (Yuddha Kanda 50, 51).
+- Something to win that opens the way: the key of the cages (The March of the Bears), the oil for the last two bowls (The Waiting Fires, first part). The Smoke Captain's wall cannot be walked round at its ends any more. Open: the gate in Fire in the Sacred Grove can still be passed by swimming.
+
 ## 0.58.0 "Full Game 1", 1 January (claude/project-thread-vuwlur)
 Joined on 0.57.0: The Chained Sea Beasts, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Sleeping Asura, The Far Shore, The Lamps of Ayodhya, The Road of the Wounded, repairs of Ravana's Court and The Gates of Lanka, guidance lists, "Parry timing", "Your way", hunters in chapters 1 to 4, common-sense mends, calmer camera. All entries below that say "not in a build yet" with the date 31 December are in it.
 - Bosses: most took the test player 8 to 15 minutes; their health is less than half now (`FAIR` in `tools/levels/bosses.py`), 3 to 6 minutes, 0 to 2 falls. My choice.

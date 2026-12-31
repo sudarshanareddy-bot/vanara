@@ -292,8 +292,14 @@ Lessons (Veera, Dhanvin) come by themselves from: a level won, a camp broken (fo
 ### More fights, lamps and keys for finished levels (tools/levels/fights.py; Reddy, 31 December: "place checkpoints and difficult enemies along the way, with some collectibles that unlock the next areas")
 All of them stand in one list, `tools/levels/fights_list.py`; `python3 tools/levels/fights.py [level ids]` writes them into the level files. RUN IT AGAIN after a level's own recipe, and after a merge that took the other side's level file.
 - `fight(...)`: a step put in before another; that other step then waits for it. `key(...)`: the bronze key their leader dropped (`marks`, `what` bronze_key); a gate with `"when": ["done:<key's id>"]` opens by it. The key's list on the screen is written along.
-- A gate in open country needs a wall of `block` pieces up to the rock on both sides and `limits` that take climbing there. Rock shoulders and the river can still be passed: then leave out `keeps`; the next step waits for the key all the same.
+- A gate in open country needs a wall of `block` pieces up to the rock on both sides and `limits` that take climbing there. Extra `mounts` close a rock shoulder beside the wall. A wide river cannot be walled off: then leave out `keeps`; the next step waits for the key all the same.
 - No archer with his back to a gorge or a river; whoever falls into a `chasm` is out of the fight (tasks/fight.gd).
+
+- `fight(..., top=13.2)`: they stand on a roof so many metres above the plain, in the places given; whoever is thrown off it is out of the fight. Test: `part=play level=<id> from=<step> secs=170`.
+- Every fight has a reason that he can know at that moment, said in its `intro` in one or two sentences.
+
+### A wrestling match with somebody who must not be hurt (step `bout`, slice/tasks/bout.gd)
+`{"type": "bout", "call": the goal before it begins, "goal", "area", "from": [x, z] where he comes from, "falls": 3, "who", "name", "rounds": [["stick"], ["arms", "stick"], ["twice", "arms"]], "says": {"begin", "blow", "fall": [...]}}`. Angada lays his mace down. Stick with a white flash: parry. Open arms with a red flash: step aside. Then he stands open: hold E and he is thrown. It cannot be lost. Example: rw_honey_grove, Dadhimukha. Robot: `EXTRA="--blocky old-world from=bout" tools/check.sh walk:rw_honey_grove` (add `clumsy`).
 
 ### Things worth finding off the road (extra `find`)
 `{"do": "find", "id": "swing", "at": [x, z], "what": "swing" | "mace" | a prop, "tip": "Touch the swing", "says": his words, "tells": a quiet line, "smoke": true, "up": metres over the plain, "gives": {"petals": 1}}`. No arrow points to it: put something odd where he sees it from a treetop. What it gives stays with him for good (petals, dive, mend ...: `value()` in slice/devotion/devotion.gd). One or two a level, each says something about him or his people.
