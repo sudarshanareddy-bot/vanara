@@ -1226,9 +1226,9 @@
 			"half": [74, 45],
 			"lies": 0,
 			"yaw": -45,
-			"tilt": 30,
-			"high": 1.2,
-			"shows": 24,
+			"tilt": 15,
+			"high": 2.0,
+			"shows": 19,
 			"line": false,
 			"cut": false,
 			"follow": true

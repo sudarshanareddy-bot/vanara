@@ -2,6 +2,12 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 31 Dec: The Gates of Lanka as a battle (claude/project-thread-xr25ob)
+- Joined with First Feel 4 (olkydo 2f37868). `slice/extras/flag.gd` now serves both uses ("when"/"from", "near" with 3 or 4 numbers, `of`, `raise`).
+- New steps: "pickets" (first fight, Chapala joins), "hold" (defend Rama's standard in three companies, at most four at once), then the line to the gate (most 4, need 14).
+- One picture direction for the whole level (`YAW = -45` in the recipe): the great wall runs from the left of the picture to its top and nothing tall stands between him and the camera.
+- Trap: a defend wave set down near the moat ends in it (an archer backs off) and the step never finishes.
+
 ## Not in a build yet, 30 December: Ravana's Court (branch `claude/project-thread-ncqqy8`)
 Chapter 9's first level, made from nothing: `tools/levels/rework/ravanas_court.py`, played as `rw_ravanas_court`.
 - THE HALL (`theatre/ravanas_hall.gd`): the one throne hall of the game, for scenes and to walk through (`extras/throne_hall.gd`), by night and by day.
