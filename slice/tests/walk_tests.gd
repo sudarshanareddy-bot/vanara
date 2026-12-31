@@ -11,6 +11,7 @@ var t: Node
 var lv: SliceLevel
 var h: SliceHero
 var _carried := 0
+var walker: Variant ## the honest robot, when it plays with the hands of a level's own robot (slice/tests/robots): it walks, fights and is never set down
 var patience := 200.0 ## seconds for one step
 var honest := false ## tests/honest_tests.gd: nothing is made easier
 var _afresh := false ## a fight or a fall lies between: the way is measured anew
@@ -172,6 +173,9 @@ func _his_part() -> void:
 
 ## What this robot did not do with its hands, so that nobody takes it for proven: grep "SKIP" in the log.
 func _skip(what: String) -> void:
+	if walker:
+		walker._skip(what)
+		return
 	print("    SKIP ", what)
 
 
@@ -351,6 +355,9 @@ func _flat(a: Vector3, b: Vector3) -> float:
 
 
 func _go(p: Vector3, near := 1.2) -> void:
+	if walker:
+		await walker._go(p, near)
+		return
 	var best := INF
 	var still := 0
 	var leaps := 0
@@ -413,6 +420,9 @@ func _leap_over(p: Vector3, aside := 0.0) -> bool:
 
 
 func _put(p: Vector3) -> void:
+	if walker:
+		await walker._put(p)
+		return
 	_stop()
 	h.position = lv.world.collide(lv.ground([p.x, p.z]), 0.5).p
 	if h.position.y < SliceCountry.WATER: # a bridge stands here
@@ -429,6 +439,9 @@ func _talk_on() -> void:
 
 
 func _slay() -> void:
+	if walker:
+		await walker._slay()
+		return
 	if _way != "":
 		await _in_his_way(lv.demons.filter(func(f): return is_instance_valid(f) and not f.dead and f != lv.boss and f.visible and f.position.distance_to(h.position) < 16.0 and absf(f.position.y - h.position.y) < 4.0))
 	for f in lv.demons:
@@ -493,6 +506,9 @@ func _in_his_way(some: Array) -> bool:
 
 
 func _slay_all(some: Array) -> void:
+	if walker:
+		await walker._slay_all(some)
+		return
 	if _way != "" and some.any(func(f): return is_instance_valid(f) and not f.dead):
 		print("WAY %s: %d taken away by the robot: %s" % [_way, some.filter(func(f): return is_instance_valid(f) and not f.dead).size(), some.filter(func(f): return is_instance_valid(f) and not f.dead).map(func(f): return [f.kind, f.state, snappedf(f.position.distance_to(h.position), 0.1)])])
 	for f in some:

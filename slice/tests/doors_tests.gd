@@ -10,6 +10,17 @@ var h: SliceHero
 var g: SlicePowers
 
 
+var walker: Variant ## tests/honest_tests.gd plays with these hands: then nobody is set down, he walks there
+
+
+## Beside the thing: set there, or on his own feet when the honest robot plays.
+func stand(p: Vector3) -> void:
+	if walker:
+		await walker._go(p, 0.6)
+	else:
+		lv.stand_at(p)
+
+
 func run(from: Node, level: SliceLevel) -> void:
 	t = from
 	lv = level
@@ -126,7 +137,8 @@ func _open(id: String) -> bool:
 
 func _secs(s: float) -> void:
 	for i in int(s * 60.0):
-		h.hp = h.max_hp
+		if not walker:
+			h.hp = h.max_hp
 		await t._frames(1)
 
 
