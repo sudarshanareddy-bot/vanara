@@ -33,6 +33,9 @@ func _ready() -> void:
 
 ## Nothing of the hud or of the playground's own signs in the picture: scene=tidy,<others>
 func _tidy() -> void:
+	get_tree().node_added.connect(func(nd: Node): # no damage numbers, no hovering marks
+		if nd is Label3D or nd is Sprite3D:
+			nd.set_deferred("visible", false))
 	get_parent().hud.visible = false
 	for c in lv.get_children():
 		if c is SlicePlayground:

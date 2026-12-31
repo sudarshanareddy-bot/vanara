@@ -102,10 +102,20 @@ func _run() -> void:
 	RenderingServer.render_loop_enabled = false
 	var s0 := Vector2(40.0, 40.0 * map.size.y / map.size.x)
 	var from: Rect2 = map._fit(Rect2(map.geo(80.0, 21.0) - s0 * 0.5, s0))
+	var was := from
+	RenderingServer.render_loop_enabled = true
+	for n in range(1, 11): # and the way between them, so that no land is fetched while it is filmed
+		for i in 24:
+			map.cam = _fly(map, was, place.call(n), i / 23.0)
+			await process_frame
+			OS.delay_msec(60)
+		was = place.call(n)
+	RenderingServer.render_loop_enabled = false
 	var f := 0
 	for n in range(1, 11):
 		var secs := float(o.first) if n == 1 else float(o.last) if n == 10 else float(o.leg)
-		var move := secs - 1.0 if n > 1 else secs - 1.6 # the rest of the time it rests on the place
+		var wait := 1.5 if n == 1 else 0.0 # all of India is seen first
+		var move := secs - 1.0 if n > 1 else secs - wait - 0.9 # the rest of the time it rests on the place
 		var goal: Rect2 = place.call(n)
 		var c: Dictionary = all[n - 1]
 		big.text = c.name
@@ -115,7 +125,11 @@ func _run() -> void:
 		map.chapter = n
 		for i in int(round(secs * fps)):
 			var t := i / fps
-			var r := _fly(map, from, goal, clampf(t / move, 0.0, 1.0))
+			var r := _fly(map, from, goal, clampf((t - wait) / move, 0.0, 1.0))
+			if t < wait: # a slow drift nearer
+				var d0 := 1.0 - 0.04 * t / wait
+				r = Rect2(from.get_center() - from.size * d0 * 0.5, from.size * d0)
+			t -= wait
 			if t > move: # a slow drift nearer while it rests
 				var d := 1.0 - 0.05 * (t - move) / (secs - move)
 				r = Rect2(r.get_center() - r.size * d * 0.5, r.size * d)

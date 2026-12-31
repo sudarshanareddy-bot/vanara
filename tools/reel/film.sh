@@ -24,7 +24,9 @@ parry|hype|playground|scene=tidy,parry near
 chain|hype|playground|scene=tidy,chain sky=night/clear fire
 hunt|hype|playground|scene=tidy,hunt
 craft|craft|playground|scene=tidy,trees,club near
+nine|hype|playground|scene=tidy,gifts clip
 court|hype|rw_ravanas_court|scene=tidy,story step=bends
+court2|hype|rw_ravanas_court|scene=tidy,story step=friend
 rama|hype|rw_forbidden_hill|scene=tidy,story step=epilogue first=19 last=29
 '
 [ -f tools/reel/shots.txt ] && SHOTS=$(cat tools/reel/shots.txt)
