@@ -9,6 +9,15 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Reddy, 31 December: one steady camera; only the rescue on the beach has its own angle. Two more finds off the path (a drum on the western dune, water on the eastern one).
 - My choice, ours and not from the epic: driftwood for the camp fire, the bird hunt in three rounds, both fights, the prayer held for 15 seconds, the three groups of people on the beach.
 - Checked: walk, plan, shut, floating, camera, sight, passage, fight, tasks, and a robot that knows only the screen, start to end. `side` fails one point: its robot cannot carry water (the other robot did it). Not checked: a person, a controller, the PC, how hard the fights are for a person.
+## Not in a build yet, 31 December: "Parry timing", 1 to 10
+Reddy: the parry is too easy; tougher, or a slider to find the number with.
+- Settings, Help and comfort, under Difficulty: a slider from 1 (easy) to 10 (very hard). It moves the room to parry, the room for a clean one and the late press together, at once, also in the middle of a fight. All numbers: `slice/difficulty.gd` (`TIMING`).
+- Choosing a difficulty sets it: Easy 1, Normal 5, Hard 7; then it can be moved. Normal was 3 until now (0.5 s, now 0.38 s); Easy and Hard are as they were. Reddy's own number goes into `KINDS`, "Normal", "timing".
+- The white flash follows, 0.08 s inside the room, for enemies and bosses: about 0.67 s before the blow at 1, 0.30 at 5, 0.20 at 7, 0.08 at 10. From 7 on he must read the swing, the flash is too late to answer.
+- Hammering the button is no parry any more (coordinator's decision): after a press that met nothing, the next one only blocks for a moment (`TIMING`, "empty": nothing at 1, 0.3 s from 5 up; each such press starts it anew). A robot hammering turned aside 1 of 24 blows at 5, before it was 20 of 20. One honest press too early does not cost him the next blow of a chain.
+- Arrows and stones follow the slider too, and flash white on their way instead of at the bow. A guard that is only held blocks them, it no longer sends them back. Not changed: the stones of Vikarala on the wall, any raised guard returns them.
+- `SliceRow` "slider" takes whole numbers with options [least, most]. Check: `tools/check.sh fight boss ui`.
+
 ## 0.57.0 "End to End", 31 December: the whole journey can be played from the first level to the last page
 Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against Brother and Farewell to Vali (`w79nxz`), The Sage's Curse (`h4kdnh`), The Falling Water (`2v9uch`), The House of the Sun and The Palace of Maya (`td2kyb`, holds `ek2l4k`), Hanuman's Leap (`9t8a84`), The Waiting Fires (`glxd30`), The Smallest Builder (`orceu5`), The Serpent Towers (`qig6h8`), The Waking Giant (`kybp5q`), Indrajit's Last Rite (`hmsxbb`), the frame rate work (`8arnqc`).
 - Still in their old version: The Sleeping Asura, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Chained Sea Beasts, The Far Shore, The Stealer of Faces, The Road of the Wounded, Rama and Ravana, The Lamps of Ayodhya.

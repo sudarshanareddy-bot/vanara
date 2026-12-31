@@ -4120,6 +4120,7 @@ func _tick_bolts(dt: float) -> void:
 		bd.life -= dt
 		bd.dir.y -= bd.drop * dt
 		b.global_position += bd.dir * bd.speed * dt
+		hero.parry.warns(bd)
 		if devotion.catches(b.global_position):
 			b.queue_free()
 			bolts.erase(bd)
@@ -4132,7 +4133,7 @@ func _tick_bolts(dt: float) -> void:
 					d.take_hit(bd.dmg * 3.0 / SliceDifficulty.of("endure"), hero.global_position, 1.6, "down", 8.0)
 					hit = true
 					break
-		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 1.3 and hero.parry.returns(bd):
+		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < SliceParry.REACH and hero.parry.returns(bd):
 			continue
 		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
 			var up: bool = hero.in_crown()
