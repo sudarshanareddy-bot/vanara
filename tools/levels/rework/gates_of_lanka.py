@@ -15,7 +15,7 @@ L = Level("rw_gates_of_lanka", 67, 5, "The Gates of Lanka", [(0, -66, 8), (0, -4
           source="Valmiki's Ramayana, Yuddha Kanda 37 and 42 to 49. Laghu's cloths, the healer and Angada's watch are ours", intro="Four gates, and an army in front of each. The south gate is Angada's.", goal="Break open the south gate")
 L.d["land"] = {"middle": [0, 6], "half": [74, 92]}
 L.d["scatter_hills"] = False
-L.d["country"] = {"hills": 0.4, "places": []}
+L.d["country"] = {"hills": 0.4, "places": [{"name": "Lanka", "kind": "city", "at": [-110, 330], "r": 120, "h": 96, "note": "Ravana's city on the three-peaked hill", "builds": [["lanka_tower", -22, -34, -0.8, 2.2], ["lanka_temple", 16, -52, -0.7, 2.0], ["palace_tower", -50, -10, -0.9, 2.0], ["palace_tower", -4, -20, -0.8, 1.7], ["lanka_gate", 36, -28, -0.8, 1.8], ["lanka_tower", -44, -44, -0.8, 1.7]], "map": [-0.4, -0.5]}]}  # his city stands over its wall, seen from everywhere (great.gd)
 L.d["town"] = True
 L.d["mix"] = False
 L.d["land_look"] = {"paved": 0.0, "grass": 0.8, "low_a": [0.10, 0.17, 0.05], "low_b": [0.20, 0.30, 0.09], "earth": [0.86, 0.88, 0.66], "slab": [0.66, 0.61, 0.52]}  # the green plain before the city

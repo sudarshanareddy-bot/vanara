@@ -2,6 +2,10 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Great buildings never vanish, 31 December (branch `claude/project-thread-1w9n0f`, on `xbb33k` 83592176)
+Reddy: "the great buildings don't render in the distance. Especially Lanka or maybe Ayodhya". Each building was switched off beyond 90 to 170 m.
+- `slice/great.gd` is the one place that says how far a piece of a building is seen: 4 m tall or 9 m long = always; small ornaments fade at 90 times their size. Meshes made in code get simpler far forms (`SliceCarver.great_mesh`).
+- The Gates of Lanka: the city on its hill stands behind the wall (`country`, `places`). My choice. Hanuman's Leap shows no Lanka: it lies a hundred leagues away.
 ## The Stealer of Faces, 31 December (branch `claude/project-thread-s3lxgb`, holds `xbb33k` 2c697985)
 `rw_stealer_of_faces` replaces `c5_71_vajra` (the file stays). Recipe `tools/levels/rework/stealer_of_faces.py`, scenes `tools/stage/ch9_faces.py`, words from the script.
 - Fights lead: the gap in the camp, a trench from both ends, a barricade, an ambush in the smoke, a guarded shelter with trees to drop from, the open field beside the real Nila, two captains before the shrine. Each comes in two to three waves; captains, shields and pairs ask for the parry. One riddle: which of two Laghus. One camera direction throughout.

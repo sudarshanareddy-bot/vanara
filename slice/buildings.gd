@@ -136,7 +136,7 @@ func _raise(lv: SliceLevel, kind: String, at: Vector2, turn: float, size: float)
 
 func _dress(lv: SliceLevel, n: Node3D, kind: String) -> void:
 	for m: MeshInstance3D in SliceActor._all(n, "MeshInstance3D", []):
-		m.visibility_range_end = 110.0
+		SliceGreat.stand(m, n.scale.x, 110.0)
 		if kind.begins_with("house_"):
 			homes.append(m)
 		elif (kind.begins_with("lanka_house_") or kind.begins_with("wl_")) and lv.plan.d.sky.get("time", "day") in ["night", "dusk"]:
