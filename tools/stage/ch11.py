@@ -191,9 +191,9 @@ s.shot(3.6, raw([0.25, 1.05, -3.2], [-0.5, 0.92, -1.75], to=[0.2, 1.05, -3.1]), 
 s.shot(7.0, raw([-1.5, 1.35, -3.1], [0.45, 1.55, -1.75], to=[-1.35, 1.35, -2.95]), ("angada", "Then we'll light it again. Put your feet apart. Bend your knees a bit. That's right."), {"angada": {"clip": "Talk_1"}, "child": {"clip": "Idle"}}, fov=38)
 s.shot(6.0, raw([-2.9, 1.25, -2.3], [-0.1, 1.15, -0.75], to=[-2.7, 1.25, -2.1]), None, {"child": {"at": (-0.3, -1.22), "face": (0, 0), "clip": "Look_Up", "blend": 0, "hands": {"R": [-0.12, 1.24, -0.88]}}, "splinter": {"in_hands": ["child", "R"]}, "angada": {"at": (0.55, -1.75), "face": (0, 0), "clip": "Idle", "blend": 0}, "dadhimukha": {"clip": "Idle"}},
        fx=[[2.6, "extra:great_lamp:light", [0, 1.1, 0], 1.0]], fov=40)
-s.shot(4.4, raw([-1.95, 1.1, 0.2], [-0.35, 0.95, -1.25], to=[-1.85, 1.1, 0.15]), None, {"child": {"clip": "Clap", "hands": {}}, "splinter": {"show": False}}, fov=36)
+s.shot(4.4, raw([-1.5, 1.2, 0.95], [-0.3, 1.2, -1.4], to=[-1.45, 1.2, 0.85]), None, {"child": {"clip": "Clap", "hands": {}}, "splinter": {"show": False}}, fov=46)
 s.shot(10.0, raw([0.6, 2.6, 5.6], [0.4, 2.85, 11.6], to=[0.3, 2.7, 6.6]), None, {"child": {"clip": "Idle"}}, fx=[[1.0, "hills", [0, 0, 0], 9, 7.0]], fov=50)
-s.shot(5.4, raw([-1.25, 1.25, -3.7], [-0.1, 1.15, -1.3], to=[-1.15, 1.25, -3.5]), [(1.6, "angada", "Live long.")], {"angada": {"at": (0.25, -1.45), "face": "child", "clip": "Bless_Out", "hands": "bless:child", "blend": 0}, "child": {"at": (-0.42, -1.45), "face": "angada", "blend": 0}}, fov=38)
+s.shot(5.4, raw([-1.7, 1.2, -3.9], [-0.1, 1.05, -1.4], to=[-1.6, 1.2, -3.7]), [(1.6, "angada", "Live long.")], {"angada": {"at": (0.25, -1.45), "face": "child", "clip": "Bless_Out", "hands": "bless:child", "blend": 0}, "child": {"at": (-0.42, -1.45), "face": "angada", "blend": 0}}, fov=38)
 s.shot(9.0, raw([0.1, 1.9, 2.6], [0.0, 1.8, 8.4], to=[0.0, 2.1, 1.7]), None, {"child": {"at": (-1.6, 1.0), "walk": (-7, -6), "speed": 2.4, "clip": "Jog_Fwd", "blend": 0}, "angada": {"at": (0.0, 7.6), "face": (0, 60), "clip": "Idle", "hands": {}, "blend": 0}, "chapala": {"at": (-2.8, 4.6), "walk": (-1.0, 7.6), "speed": 0.95, "face": (0, 60), "blend": 0}, "laghu_lame": {"at": (2.8, 4.8), "walk": (1.0, 7.5), "speed": 0.8, "face": (0, 60), "blend": 0}}, fov=42)
 s.save()
 
