@@ -135,4 +135,20 @@ story = {
         ["tara", "I want you to listen to him. Your father never would."]]}],
     "earned": [{"card": "matanga", "when": ["said:border"]}],
 }
+# ------------------------------------------------ side goals (slice/side.gd): right of the first climb as the screen shows it (-x), at the foot of the
+# hill, outside the hunt and the camp, no camera change. The curse is in the ground: both grounds are free of it, and both are played from the crowns.
+import math
+RING = [["k_mango" if i % 2 else "k_peepal", round(-12 + 8 * math.sin(i * math.tau / 5), 1), round(56 - 8 * math.cos(i * math.tau / 5), 1), 9] for i in range(5)]
+d["trees"] += [["k_mango", -0.5, 37.5, 8.5], ["k_mango", -7, 41.5, 9]] + RING  # one crown leads over from the hunt, one stands over the snare setters, five in a ring
+d["tasks"] += [
+    {"type": "fight", "id": "snares", "title": "The Snare Setters", "goal": "Drive off the snare setters", "area": [-6.5, 41.5, 7], "entry": [-6.5, 41.5], "after": "", "intro": "Drop on them from the bough above.",
+     "side": {"offer": [1.5, 40.5], "near": 14, "asks": "Three rakshasa hunters are laying snares under a mango tree.", "reward": "all your health back, and two mangoes", "heals": 1.0, "bag": {"mango": 2}, "when": ["done:torch"]},
+     "guards": [{"kind": "scout", "at": [-8.8, 41.8]}, {"kind": "warrior", "at": [-7.2, 39.4]}, {"kind": "scout", "at": [-9.3, 40.0]}], "clear": [[0, 0, 8.0]]},
+    {"type": "marks", "id": "crowns", "title": "From Crown to Crown", "goal": "Reach all five garlands in the crowns in time", "area": [-12, 56, 10], "entry": [-10.2, 46.4], "after": "",
+     "side": {"offer": [-2.5, 45], "near": 7, "asks": "Pilgrims hung garlands in these crowns before the hill was cursed.", "reward": "a slightly longer leap, for good", "gives": {"leap": 0.05}, "when": ["done:torch"]},
+     "what": "garland", "perched": True, "secs": 18.0, "begin": "Start the run", "late": "Too slow. Try again from the stone", "marks": [t[1:3] for t in RING]}]
+for e in d["extras"]:
+    if e["id"] == "curse":
+        e["free"] += [[-6.5, 41.5, 9], [1.5, 40.5, 3], [-2.5, 45, 3], [-10.2, 46.4, 3]]
+leaps(d["trees"][-7:] + [["k_mango", 8, 35, 8.5]])
 write(d, story)

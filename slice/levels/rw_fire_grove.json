@@ -224,10 +224,10 @@
    5
   ],
   [
-   -17,
-   42,
-   -17,
-   42,
+   -19,
+   38,
+   -19,
+   38,
    7.5
   ],
   [
@@ -239,9 +239,9 @@
   ],
   [
    -4.6,
-   40,
+   37,
    -4.6,
-   40,
+   37,
    2.5
   ],
   [
@@ -2311,19 +2311,19 @@
    "title": "The Torch Bearers",
    "goal": "Stop the torch bearers",
    "area": [
-    -17,
-    42,
+    -19,
+    38,
     7
    ],
    "entry": [
-    -17,
-    42
+    -19,
+    38
    ],
    "after": "",
    "side": {
     "offer": [
      -4.6,
-     40
+     37
     ],
     "asks": "Three more rakshasas are carrying fire towards the trees that still stand.",
     "reward": "all your health back",
@@ -2336,22 +2336,22 @@
     {
      "kind": "scout",
      "at": [
-      -18.5,
-      43.5
+      -20.5,
+      39.5
      ]
     },
     {
      "kind": "warrior",
      "at": [
-      -16,
-      44.5
+      -18,
+      40.5
      ]
     },
     {
      "kind": "scout",
      "at": [
-      -19.5,
-      40.5
+      -21.5,
+      36.5
      ]
     }
    ],

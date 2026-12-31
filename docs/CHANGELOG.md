@@ -2,6 +2,11 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Side goals in two more levels (31 December)
+- Fire in the Sacred Grove: The Torch Bearers (fight, right of the road before the rows) and Cool Hands (lotus cooler for the keeper's son, small lotus pond right of the road past the shrine).
+- The Forbidden Hill: The Snare Setters (three under a mango tree at the foot of the hill, dropped on from the bough) and From Crown to Crown (five garlands in a ring of crowns, 18 s). Both grounds are free of the curse.
+- The waystone's cloth is a folded band of deep violet with a knot and two loose ends. `marks` knows `perched`; lotus may stand in water for a remedy.
+
 ## 31 Dec: a power that grows says so, and nobody is shut in at the Hall of Two Doors (Reddy on First Feel 4)
 - New: slice/gifts/gift_news.gd. When the twin learns to change places, a card low in the picture shows the button, "Call him back" struck out and "Change places", and stays until he has done it once; the god's sign keeps a ring until then. Shared: any power, by `gifts.grow(..., news)`.
 - The strip of allowed moves lay over the words beside the god's sign: it now goes above them.
