@@ -9,7 +9,7 @@ SCENES = os.path.join(kit.ROOT, "stories", "scenes")
 
 L = Level("last_3", 5, "Rama and Ravana", [(0, 0, 13), (9, 40, 9), (0, 88, 17), (-9, 130, 9), (2, 172, 11)], number=189, realm="field", sky=("evening", "clear"),
           source="Valmiki's Ramayana, Yuddha Kanda 109 to 120, and a side story", intro="Ravana is dead. It is quiet on the field.", goal="Go to Rama", wide=4.6)
-L.d["kicker"], L.d["chapter"] = "CHAPTER TEN", 10
+L.d["kicker"], L.d["chapter"], L.kick = "CHAPTER TEN", 10, "CHAPTER TEN"
 L.d["mix"] = False
 L.d["sky"]["changes"] = [{"after": "wood", "time": "dusk", "weather": "clear"}, {"after": "button", "time": "morning", "weather": "clear"}, {"after": "foot", "time": "day", "weather": "clouds"},
                          {"after": "fire", "time": "evening", "weather": "clear"}, {"after": "who", "time": "night", "weather": "clear"}, {"after": "sleep", "time": "morning", "weather": "clear"}]

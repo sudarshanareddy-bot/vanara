@@ -541,6 +541,9 @@ Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the f
 - The figures of a building are nodes of their own in the group `stone_figure`, metas `top` and `cracked`, so that a level can let the cracked ones fall.
 - New shapes: SliceCarver (`ring` a moulding round a rectangle, `turned` a pillar, `strip`, `face`, `put` turns any mesh to stone) with the carved bands figures, elephants, geese, vine, kudu, petals, diamonds, jali, beads, dentils. Look at them alone: `slice/tests/look_studio.tscn -- show=tower`.
 
+### An open field for a boss, ground that splits (made for Rama and Ravana)
+`"low": true` in `slice/boss/grounds.json`: a knee-high edge instead of a ring with pillars. Extra `torn_field`: arrows that fall where a ring shows (they hurt both), and `cracks` ([[x, z], ...] each) that open at stage 5 and flare in turn; keys at the top of the file. For scenes: `litter`, `great_pyre`, `small_pyre`, `ring_fire`, `low_fire`, `broken_step` (`slice/theatre/field_things.gd`), and `"of_light": True` in the cast for somebody made of light.
+
 ### Falls, pools, bowls (`slice/water.gd`)
 - `SliceWater.fall(lip, way, high, wide)`: a node; `lip` on the very edge of the cliff, `run` 0 to 1 turns it on and off. It brings spray, a boil at its foot and wet rock.
   ALWAYS give it the cliff's stone as fifth argument (`SliceBoulders.material(lv.ground_mask)`): then it brings its own mouth, a bed worn into the rock `back` (5) metres long with banks, rocks that part the water and a round worn edge; `open` true when a brook joins from behind, else it rises in a rock pool. `lip` = the edge at water height, about 0.3 m under the land around; the land may be flat there, the rock covers the join and can be walked on. Without the stone the top looks cut off.

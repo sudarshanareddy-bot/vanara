@@ -12,7 +12,7 @@ GIFTS = ["ashvins", "indra", "vayu", "varuna", "surya", "agni", "ocean", "garuda
 L = Level("last_2", 5, "Rama and Ravana", [(0, 0, 10), (4, 22, 0), (2, 58, 17), (-6, 98, 16), (0, 138, 22)], number=188, realm="field", sky=("morning", "clear"),
           source="Valmiki's Ramayana, Yuddha Kanda 100 to 108, and a side story", intro="The next morning, on the field before Lanka.", goal="Stand at Rama's back", wide=5.0,
           grown={g: 3 for g in GIFTS})
-L.d["kicker"], L.d["chapter"] = "CHAPTER TEN", 10
+L.d["kicker"], L.d["chapter"], L.kick = "CHAPTER TEN", 10, "CHAPTER TEN"
 L.d["mix"] = False
 L.d["sky"]["changes"] = [{"after": "stand", "time": "dusk", "weather": "clouds"}, {"after": "boss", "time": "dusk", "weather": "clear"}]
 L.d["sky"]["own"] = {"warm": 0.35, "wither": 0.75, "mist": 0.18}  # smoke and dust over everything
