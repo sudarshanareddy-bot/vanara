@@ -8,7 +8,7 @@ extends RefCounted
 ##   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
 ##   cloth_red, cloth_white (Laghu's signs)   bonds (the serpents round one who lies)   toy_horse   sky_deck (Pushpaka, its front towards +z)
-##   jackfruit (ripe, 0.48 m; hold it with both hands)   leaf_letter (a palm leaf, written on)   leaf_folded   bean_bowl
+##   jackfruit (ripe, 0.48 m; hold it with both hands)   leaf_letter (a palm leaf, written on)   leaf_folded   bean_bowl   herb_sprig
 ##   shell (sea water in it)   grass_bed (Rama's, on the shore)   arm_ropes (worn on DEF-spine.003)
 ##   grass_blade   dish (food)   plate (covered)   blankets   cup   pack (on a back)
 ##   splinter (a burning stick of pine, held at its lower end)   sand_map (the bay with its three landing places, drawn in the sand)
@@ -131,6 +131,7 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"bean_bowl": _bean_bowl(n)
 		"leaf_letter": _leaf(n, true)
 		"leaf_folded": _leaf(n, false)
+		"herb_sprig": _herb_sprig(n)
 	return n
 
 
@@ -1091,6 +1092,36 @@ static func _jackfruit(n: Node3D) -> void:
 				t.append_array([p + out * 0.020, c[(k + 1) % 4], c[k]])
 	_facets(n, t, skin)
 	_rod(n, Vector3(0.0, 0.225, 0.0), Vector3(0.012, 0.325, 0.0), 0.024, 0.017, _mat(Color(0.30, 0.22, 0.10)), 7)
+
+
+## The herb that wakes the wounded: five stems out of one fist, narrow leaves, pale flowers that shine a little by themselves.
+static func _herb_sprig(n: Node3D) -> void:
+	var stem := _mat(Color(0.24, 0.40, 0.17), 0.8)
+	var leaf := _mat(Color(0.33, 0.55, 0.24), 0.75)
+	var flower := StandardMaterial3D.new()
+	flower.albedo_color = Color(0.98, 0.95, 0.78)
+	flower.emission_enabled = true
+	flower.emission = Color(1.0, 0.92, 0.62)
+	flower.emission_energy_multiplier = 0.7
+	flower.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for i in 5:
+		var a := TAU * i / 5.0 + 0.4
+		var way := Vector3(cos(a) * 0.36, 1.0, sin(a) * 0.36) if i else Vector3(0.05, 1.12, 0.0)
+		var foot := Vector3(cos(a) * 0.006, -0.05, sin(a) * 0.006)
+		var tip := foot + way * 0.20
+		_rod(n, foot, tip, 0.0035, 0.002, stem, 5)
+		var tris := PackedVector3Array()
+		for k in 4:
+			var o := foot.lerp(tip, 0.38 + 0.16 * k)
+			var out := Vector3(cos(a + 2.4 * k), 0.55, sin(a + 2.4 * k)) * 0.062
+			var side := out.cross(Vector3.UP).normalized() * 0.013
+			tris.append_array([o, o + out * 0.5 + side, o + out, o, o + out, o + out * 0.5 - side, o + out, o + out * 0.5 + side, o, o + out * 0.5 - side, o + out, o])
+		_facets(n, tris, leaf)
+		tris = PackedVector3Array()
+		for k in 5: # five petals
+			var b := TAU * k / 5.0
+			tris.append_array([tip, tip + Vector3(cos(b - 0.4), 0.45, sin(b - 0.4)) * 0.026, tip + Vector3(cos(b + 0.4), 0.45, sin(b + 0.4)) * 0.026])
+		_facets(n, tris, flower)
 
 
 ## A strip of palm leaf with four lines scratched into it; folded in three it lies in the hand.

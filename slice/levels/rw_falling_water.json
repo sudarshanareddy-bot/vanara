@@ -1,6 +1,11 @@
 {
 	"intro": "Angada can call the rain now. But the old river is dry, and his friends cannot go on without water.",
-	"ending": {"title": "THE FALLING WATER", "page": "The Falling Water", "text": "The dead forest has its river back.", "says": "The dead forest has its river back."},
+	"ending": {
+		"title": "THE FALLING WATER",
+		"page": "The Falling Water",
+		"text": "The dead forest has its river back.",
+		"says": "The dead forest has its river back."
+	},
 	"number": 114,
 	"format": 1,
 	"id": "rw_falling_water",
@@ -371,8 +376,8 @@
 				},
 				{
 					"secs": 2.8,
-					"from": [-1.356, 1.62, -0.095],
-					"to": [-1.356, 1.62, -0.095],
+					"from": [-1.1, 1.62, -0.55],
+					"to": [-1.06, 1.62, -0.6],
 					"at": [0.62, 0.97, -2.5],
 					"till": [0.62, 0.97, -2.5],
 					"fov": 32,

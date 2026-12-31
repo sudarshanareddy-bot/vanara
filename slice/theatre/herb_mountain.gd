@@ -90,7 +90,7 @@ func _under(r_: int, s: int) -> Vector3:
 
 func _rock() -> ArrayMesh:
 	# one surface a colour: the game's looks keep a plain colour, not one painted on the corners
-	var kinds := [Color(0.27, 0.28, 0.32), Color(0.36, 0.37, 0.40), Color(0.48, 0.49, 0.51), Color(0.93, 0.95, 0.98), Color(0.13, 0.30, 0.11), Color(0.20, 0.38, 0.14), Color(0.30, 0.45, 0.17), Color(0.30, 0.20, 0.13), Color(0.40, 0.29, 0.20)]
+	var kinds := [Color(0.22, 0.23, 0.26), Color(0.30, 0.30, 0.33), Color(0.39, 0.40, 0.42), Color(0.93, 0.95, 0.98), Color(0.09, 0.20, 0.07), Color(0.14, 0.26, 0.10), Color(0.20, 0.31, 0.12), Color(0.25, 0.16, 0.11), Color(0.33, 0.24, 0.16)]
 	var tools: Array[SurfaceTool] = []
 	for k in kinds:
 		var st := SurfaceTool.new()

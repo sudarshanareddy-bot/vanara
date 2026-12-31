@@ -271,13 +271,14 @@
 "fov": 34,
 "do": {
 "angada": {
-"clip": "Uncover"
+"clip": "Cover_Eyes",
+"armed": false
 },
 "hanuman": {
-"clip": "Uncover"
+"clip": "Cover_Eyes"
 },
 "jambavan": {
-"clip": "Uncover"
+"clip": "Cover_Eyes"
 }
 }
 },
@@ -397,7 +398,7 @@
 0.4,
 60.0
 ],
-"clip": "Uncover",
+"clip": "Eyes_Free",
 "eyes": null,
 "show": true,
 "blend": 0
@@ -512,6 +513,13 @@
 "chapala",
 {
 "clip": "Cheer"
+}
+],
+[
+4.6,
+"angada",
+{
+"armed": true
 }
 ]
 ],

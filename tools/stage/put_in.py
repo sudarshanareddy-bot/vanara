@@ -26,10 +26,8 @@ for k in ["cast", "shots", "even", "floor", "set", "clears"]:
         old[k] = new[k]
     elif k in ["cast", "shots"]:
         sys.exit("no %s in %s" % (k, source))
-if "\n\t" in text[:9]: # two hands wrote the levels, each in its own way: only what changed shall show
-    sys.path.insert(0, os.path.join(ROOT, "../tools/levels"))
-    from kit import dump
-    dump(path, d)
-else:
-    json.dump(d, open(path, "w"), ensure_ascii=False, indent=1 if "\n" in text[:9] else None)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mend import mend, save
+mend(level, name, old) # (tools/stage/mends.json)
+save(path, text, d)
 print(level, name, len(new["shots"]), "pictures")

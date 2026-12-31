@@ -67,7 +67,7 @@
 				"peak": {"look": "mountain", "at": [-12.5, -14.5], "face": [0.0, 0.0], "hidden": true, "size": 1.3},
 				"peak_air": {"look": "mountain", "at": [-30.0, -200.0], "face": [0.0, 0.0], "hidden": true, "size": 0.55},
 				"han_air": {"look": "hanuman", "at": [-30.0, -200.0], "face": [0.0, 0.0], "who": "hanuman", "hidden": true, "size": 1.0},
-				"herb": {"look": "prop:herb", "at": [0.3, -0.66], "face": [0.0, 0.0], "hidden": true, "glow": true, "size": 0.22}
+				"herb": {"look": "thing:herb_sprig", "at": [0.3, -0.66], "face": [0.0, 0.0], "hidden": true}
 			},
 			"shots": [
 				{
@@ -184,7 +184,7 @@
 						"hanuman": {
 							"face": [-10.0, -70.0],
 							"from": [-1.0, 1.0, -2.6],
-							"go": [-9.0, 30.0, -38.0],
+							"go": [-22.0, 31.0, -36.0],
 							"over": 3.6,
 							"clip": "Leap_Fly",
 							"blend": 0,
@@ -257,7 +257,7 @@
 							"eyes": null,
 							"tip": 14
 						},
-						"peak_air": {"show": true, "in_hands": ["han_air", "R", 0, 1.27, 0, 200], "within": 0.01}
+						"peak_air": {"show": true, "in_hands": ["han_air", "R", 0, 1.27, 0, 340], "within": 0.01}
 					},
 					"heads": [],
 					"sky": ["morning", "clear", 0.0]
@@ -282,12 +282,16 @@
 				},
 				{
 					"secs": 9.4,
-					"from": [0.14, 1.75, -0.26],
-					"to": [0.13, 1.65, -0.27],
-					"at": [0.06, 0.27, -0.62],
-					"fov": 24,
+					"from": [0.14, 1.85, -0.22],
+					"to": [0.13, 1.75, -0.23],
+					"at": [0.06, 0.27, -0.74],
+					"fov": 28,
 					"speaker": "lakshmana",
-					"do": {"herb": {"show": true}},
+					"do": {
+						"herb": {"show": true, "in_hands": ["sushena", "R"]},
+						"sushena": {"from": [0.42, 0.0, -1.32], "face": [0.1, -0.5], "clip": "Knees", "hands": {"R": [0.27, 0.42, -0.84]}, "reach": 0.01},
+						"hanuman": {"show": false}
+					},
 					"cues": [
 						[2.4, "lakshmana", {"shut": false, "eyes": "rama"}],
 						[4.2, "says", "Lakshmana", "Why are you sitting here? You've got a promise to keep."]
@@ -302,7 +306,7 @@
 					"till": [-0.78, 1.86, -0.36],
 					"fov": 34,
 					"speaker": "rama",
-					"do": {"rama": {"clip": "Knees_Hold"}},
+					"do": {"rama": {"clip": "Knees_Hold"}, "hanuman": {"show": true}, "sushena": {"show": false}, "herb": {"show": false}},
 					"cues": [
 						[1.6, "rama", {"clip": "Knees_Up", "hands": {}, "blend": 0.6}],
 						[4.6, "says", "Rama", "Yes. I have."],
@@ -380,8 +384,8 @@
 				},
 				{
 					"secs": 5.8,
-					"from": [0.9, 1.7, 3.9],
-					"to": [1.1, 1.75, 3.8],
+					"from": [1.6, 1.7, 4.4],
+					"to": [1.8, 1.75, 4.3],
 					"at": ["matali", 0, 1.62, 0],
 					"fov": 38,
 					"speaker": "matali",

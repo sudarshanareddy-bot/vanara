@@ -140,14 +140,15 @@
 					"secs": 5.0
 				},
 				{
-					"from": [0.6, 1.7, 8.6],
-					"at": [2.6, 1.5, 4.4],
+					"from": [3.9, 1.7, 8.8],
+					"at": [2.1, 1.5, 5.4],
 					"fov": 40,
 					"do": {"vibhishana": {"from": [2.9, 0, 4.4], "face": "angada"}, "angada": {"from": [1.6, 0, 6.6], "face": [1.6, 40], "clip": "Idle"}},
 					"cues": [[0.8, "angada", {"face": "vibhishana"}]],
 					"says": ["Vibhishana", "He'll be friendly. Be careful when he's friendly."],
 					"speaker": "vibhishana",
-					"secs": 5.0
+					"secs": 5.0,
+					"to": [3.8, 1.7, 8.6]
 				}
 			],
 			"turn": 0,

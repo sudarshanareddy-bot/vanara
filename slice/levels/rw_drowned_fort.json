@@ -254,9 +254,9 @@
 			"shots": [
 				{
 					"secs": 3.4,
-					"from": [1.9, 0.9, -3.4],
+					"from": [1.2, 0.9, -3.1],
 					"at": [0.1, 1.9, -1.0],
-					"to": [1.7, 0.9, -3.0],
+					"to": [1.0, 0.9, -2.8],
 					"says": ["Angada", "Grandfather! Now!"],
 					"fov": 44,
 					"speaker": "angada",
@@ -891,7 +891,13 @@
 			]
 		}
 	],
-	"ending": {"title": "THE DROWNED FORT", "text": "The villages below the fort are safe. And Angada knows now where his uncle goes at night.", "page": "The Drowned Fort", "kicker": "The Drowned Fort", "says": "The villages below the fort are safe. And Angada knows now where his uncle goes at night."},
+	"ending": {
+		"title": "THE DROWNED FORT",
+		"text": "The villages below the fort are safe. And Angada knows now where his uncle goes at night.",
+		"page": "The Drowned Fort",
+		"kicker": "The Drowned Fort",
+		"says": "The villages below the fort are safe. And Angada knows now where his uncle goes at night."
+	},
 	"meadows": [[0, -34, 6]],
 	"story": "rw_drowned_fort"
 }
