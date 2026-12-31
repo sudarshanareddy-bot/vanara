@@ -599,14 +599,14 @@
 		{
 			"type": "solve",
 			"id": "road",
-			"title": "Five Days",
+			"title": "Four Days",
 			"kicker": "CHAPTER EIGHT",
 			"goal": "Run south, the bridge grows before you",
 			"area": [0, 226, 86],
 			"entry": [0, 145],
 			"after": "t_rain",
 			"main": true,
-			"done": {"title": "A hundred leagues in five days", "lore": "Far ahead lies Lanka."},
+			"done": {"title": "Seventy-seven leagues in four days", "lore": "One more day, and they will be there."},
 			"clear": []
 		}
 	],
@@ -847,10 +847,10 @@
 	],
 	"ending": {
 		"title": "EVERYBODY COUNTS",
-		"text": "A hundred leagues of stone, and a little sand.",
+		"text": "Seventy-seven leagues of stone, and a little sand.",
 		"page": "Everybody Counts",
 		"kicker": "The Smallest Builder",
-		"says": "A hundred leagues of stone, and a little sand."
+		"says": "Seventy-seven leagues of stone, and a little sand."
 	},
 	"meadows": [[0, -34, 6], [0, -6, 8], [0, 50, 9]],
 	"country": {"hills": 1, "places": []},

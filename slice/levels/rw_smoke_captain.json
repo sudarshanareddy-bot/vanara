@@ -1323,6 +1323,48 @@
      }
     },
     {
+     "secs": 8.6,
+     "from": [
+      -1.6,
+      2.01,
+      2.55
+     ],
+     "to": [
+      -1.6,
+      2.01,
+      2.473
+     ],
+     "at": [
+      0.347,
+      1.57,
+      0.254
+     ],
+     "fov": 34,
+     "speaker": "elder",
+     "says": [
+      "Elder",
+      "Then put his fires out first. He keeps three pits burning down there, and he hides in the smoke. None of the nine ever saw him coming."
+     ],
+     "do": {
+      "elder": {
+       "clip": "Point",
+       "rate": 0.4
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     },
+     "cues": [
+      [
+       3.0,
+       "elder",
+       {
+        "clip": "Talk_1"
+       }
+      ]
+     ]
+    },
+    {
      "secs": 7.4,
      "from": [
       -1.6,
@@ -1343,7 +1385,7 @@
      "speaker": "elder",
      "says": [
       "Elder",
-      "Then I'd like to ask you one thing before you go. Is it for our nine people, or so that we'll think well of you?"
+      "I'd also like to ask you one thing before you go. Is it for our nine people, or so that we'll think well of you?"
      ],
      "do": {
       "elder": {

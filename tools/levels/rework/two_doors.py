@@ -42,7 +42,7 @@ L.lamp("court", "The Door of Two", 4, -8, -4)
 L.says("closed", "elder", 0, """
 elder: Angada, wait! Robbers have broken into the temple. Your two scouts went in after them, and the great door shut behind them.
 angada: Then open it.
-elder: I can't. Every door in there needs two people. It was built for the Ashvins, the twin gods. They never went anywhere without each other.
+elder: I can't. The bars are on this side, so they can't lift them from in there. And every bar needs two people. It was built for the Ashvins, the twin gods. They never went anywhere without each other.
 angada: Well, there's only me.
 elder: Go in anyway. They've helped people before, if they came for somebody else and not for themselves.
 elder: Is it true, what they're saying? That the king nearly killed his brother this morning?

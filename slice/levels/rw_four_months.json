@@ -527,7 +527,7 @@
 			"id": "roof",
 			"title": "Alone in the rain",
 			"kicker": "CHAPTER THREE",
-			"goal": "Climb the old gate",
+			"goal": "Climb the old gate and look for a dry way",
 			"area": [62, 58, 7],
 			"entry": [56, 54],
 			"after": "t_three",

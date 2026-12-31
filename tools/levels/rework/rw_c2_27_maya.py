@@ -99,6 +99,8 @@ mirrors = [{"id": "m_push", "rail": [[26.4, 3], [30, 3]], "stops": [0.0, 1.0], "
 wheels = [{"id": "w_noon", "at": [TX + 8.5, CZ - 6.9], "yaw": 180, "r": 0.75, "stay": -1, "opens": "noon"}]
 
 extras = [
+    # why he goes in at all: he is looking for Sita
+    {"do": "overheard", "id": "why_in", "says": [{"when": [], "lines": [["angada", "Somebody cut a door down here, where nobody would ever look. If I wanted to hide her, I'd hide her behind this.", 7.0], ["laghu", "And if she's in there?", 2.5], ["angada", "Then we take her home. Tonight.", 3.5]]}]},
     {"do": "halls", "id": "halls", "rooms": rooms, "ways": ways, "pits": pits, "wall": 15},
     {"do": "small_sun", "id": "sun", "rows": [], "given": ["start"]},
     {"do": "long_ray", "id": "ray", "hands": hands, "mirrors": mirrors, "wheels": wheels, "walls": [], "pools": [], "gold": 0.5},
@@ -125,7 +127,7 @@ EYES = json.load(open(os.path.join(ROOT, "stories", "scenes", "maya_close_your_e
 
 write({
     "id": "rw_c2_27_maya", "name": "The Palace of Maya",
-    "intro": "Behind the House of the Sun the hill goes on, and somebody has cut a door into it.",
+    "intro": "The month is almost over, and they have not found Sita. Behind the House of the Sun stands a door as high as a tree, and nobody has looked behind it yet.",
     "goal": "Find the way through the palace under the earth", "source": "Valmiki's Ramayana, Kishkindha Kanda 50 to 53; the carvings that wake, the guardian and Laghu at the door are ours",
     "seed": 127, "mix": False, "realm": "cave", "start": [-24, 2],
     "land": {"middle": [47, 29], "half": [85, 55]}, "open_sky": [[CX + 1, CZ, 27, 16]],

@@ -54,7 +54,7 @@ func things() -> Array:
 	for l in lv.lookouts.list:
 		out.append({"id": "look:" + l.id, "kind": "look", "at": l.pos, "name": l.name if l.seen else "A lookout", "tells": l.says if l.seen else "A high place with a flag on it. Climb up and look.", "done": l.seen})
 	for s in lv.plan.d.stones:
-		out.append({"id": "stone:" + s.id, "kind": "stone", "at": lv.ground(s.at), "name": "Name stone", "tells": "Rama's name is cut into it. Chant it here, and Bhakti grows.", "done": false})
+		out.append({"id": "stone:" + s.id, "kind": "stone", "at": lv.ground(s.at), "name": SliceDevotion.plain("Name stone"), "tells": SliceDevotion.plain("Rama's name is cut into it. Chant it here, and Bhakti grows."), "done": false})
 	for b in lv.plan.d.buildings:
 		if b[0] in ["gopuram", "gopuram_old", "hall"]:
 			out.append({"id": "place:%d,%d" % [int(b[1]), int(b[2])], "kind": "place", "at": lv.ground([b[1], b[2]]), "done": false,

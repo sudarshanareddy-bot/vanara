@@ -588,13 +588,13 @@
 		"hills": 1,
 		"places": [
 			{
-				"name": "The Vindhya hills",
+				"name": "Rishyamukha",
 				"kind": "hill",
-				"at": [270, 330],
-				"r": 180,
-				"h": 130,
-				"note": "Beyond them, the unknown south",
-				"map": [-0.2, -0.6]
+				"at": [112, 372],
+				"r": 125,
+				"h": 92,
+				"note": "The one hill Vali could never enter",
+				"map": [0.62, -0.56]
 			}
 		]
 	},

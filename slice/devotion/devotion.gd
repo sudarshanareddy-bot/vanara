@@ -20,13 +20,16 @@ const SILENT := {
 	"Chant Rama's name": "Sit in silence",
 	"Rama's name, chanted": "A silent hour at an old stone",
 	"Chanting Rama's name at a name stone": "Sitting in silence at an old standing stone",
+	"Name stone": "Old standing stone",
+	"Rama's name is cut into it. Chant it here, and Bhakti grows.": "An old bare stone with a garland. Sit here in silence, and Bhakti grows.",
 	"Rama's name circles you for six seconds.": "A still light circles you for six seconds.",
 	"Rama's name carries you back to the last light": "You wake at the last light",
 }
 
 static var rama_known := false ## set when a level is built
 static var chapter := 0
-const HEARD := 2 ## the chapter in which Rama comes into the story (The Two Brothers)
+## A note of lore with one of these words opens in the chapter that has told of it.
+const TOLD := {"Rama": 2, "Hanuman": 4, "yojanas": 7, "Lanka": 7, "bridge": 8, "Garuda": 9, "Ravana's court": 9, "In the war": 10, "healing herbs": 10, "Kumbhakarna": 10}
 
 
 ## A text for the screen: before chapter 8 without Rama's name.
@@ -44,7 +47,10 @@ static func plain(text: String) -> String:
 static func lore_of(text: String) -> String:
 	if not rama_known and ("Rama's name" in text or "name of Rama" in text):
 		return ""
-	return "" if chapter < HEARD and "Rama" in text else text # a note about him opens once the story has brought word of him
+	for word in TOLD: # what the story has not told yet stays shut
+		if chapter < TOLD[word] and word in text:
+			return ""
+	return text
 
 const SHAPE := {"points": 0, "level": 0, "deeds": [], "powers": [], "broken": 0, "found": {}}
 const FAR := 2.7 ## how near he must stand to let somebody go
@@ -478,7 +484,8 @@ func _let_go(s: Dictionary, by_him: bool) -> void:
 		h.facing = atan2(e.position.x - h.position.x, e.position.z - h.position.z)
 		SliceFx.burst(lv, e.position + Vector3(0, 2.4, 0), "blessing", Vector3.DOWN, 1.0)
 		lv.audio.play("bell", -7.0, 0.0)
-		lv.hud.say(SliceOutlaws.name_of(e), book.thanks[_rng.randi() % book.thanks.size()], 5.0)
+		var words: Array = book.thanks.filter(func(t): return chapter >= int(t.get("from", 0)) and chapter <= int(t.get("to", 99)))
+		lv.hud.say(SliceOutlaws.name_of(e), words[_rng.randi() % words.size()].says, 5.0)
 	deed("spare", str(e.get_meta("post", "someone")))
 	# away from him, along the longest open way
 	var most := -INF
