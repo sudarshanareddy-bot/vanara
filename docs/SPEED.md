@@ -47,6 +47,8 @@ on High, 72 on Medium (3440x1369, card at 100%). Now `slice/ui/still.gd` lets th
 screen, one picture of it in a pause. Check and measure: `slice/tests/still_tests.gd` (top of the file).
 High on a very wide screen starts at 0.7 of the size and remembers what the card managed (`SlicePace.fit`, setting `eased`);
 before, the first level of every sitting ran at full size.
+Reddy's PC, 31 Dec, The Gates of Lanka, a second, one run each: High before 95 home, 87 level, 80 pause; after 599, 126 (at 0.7), 661;
+Medium after 620, 122, 648. (The 47 above is the finished exe, with whatever level the saved journey stands in behind it.)
 
 ## Single jerks
 `tools/check.sh` with `EXTRA=watch`, or the word `watch` after any robot, lists every picture in which one
