@@ -19,6 +19,7 @@ extends Node3D
 ##                 shut: his eyes are closed (until false)      falls: true, thing:empty_armour comes apart      in the cast, gilded: true: all gold, with the tenth face; mask: 0..9, one of the guard's faces, -1 all ten
 ##                 lines: 9, every: secs   thing:nine_lines wakes      tip: degrees, how a thing lies that nobody holds
 ##                 blend: secs into the clip (a cut: 0)      gaze: how fast his look may wander to new "eyes", radians a second (1.5 calm; else at once)
+##                 reach: secs his hands take to get to new "hands" places (else at once)      drops: secs, his bow slides out of his hand and falls ("drop": how far, 2 m)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
 ##   set          a room of its own for the whole scene, not the land: "kings_hall" or "kings_hall:night" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd), or "ravanas_hall:<hour>" (slice/theatre/ravanas_hall.gd)
 ##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
@@ -44,6 +45,7 @@ var _mid := Vector3.ZERO
 var _turn := Basis()
 var _now := {} ## id -> what he is about in this shot
 var _hidden: Array = []
+var _reach := {} ## id + side -> where a hand is on its way ("reach")
 var _still: Array = [] ## rakshasas who wait until it is over
 var _made: Array[Node] = []
 var _veil: ColorRect
@@ -687,7 +689,7 @@ func _next() -> void:
 		if n.has("on"):
 			_now[id].on = n.on
 			_now[id].size = n.get("size", 1.0)
-		for k_ in ["in_hands", "in_arms", "worn", "fist", "came", "within", "shut", "tip", "gaze"]:
+		for k_ in ["in_hands", "in_arms", "worn", "fist", "came", "within", "shut", "tip", "gaze", "reach"]:
 			if n.has(k_):
 				_now[id][k_] = n[k_]
 	for id in s.get("do", {}):
@@ -721,6 +723,17 @@ func _next() -> void:
 func _told(id: String, w: Dictionary) -> void:
 	if w.has("show"):
 		(figs[id] as Node3D).visible = w.show
+	if w.has("drops") and figs[id].has_meta("bow"): # his bow slides out of his hand and falls
+		var b: Node3D = figs[id].get_meta("bow")
+		var g := b.global_transform
+		b.get_parent().remove_child(b)
+		add_child(b)
+		b.global_transform = g
+		_made.append(b)
+		figs[id].remove_meta("bow")
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(b, "global_position:y", g.origin.y - float(w.get("drop", 2.0)), float(w.drops)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(b, "rotation:z", b.rotation.z + 1.2, float(w.drops)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	if w.has("armed"):
 		figs[id].armed = w.armed and d.cast[id].get("bow", false)
 		if figs[id].has_meta("bow"):
@@ -976,6 +989,11 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			var to := _where(n.hands[side])
 			if n.get("kneel", 0) > 0: # one who kneels folds his hands before his face at most, never over his head
 				to.y = minf(to.y, _bone(id, "DEF-head").y + 0.04 * f.global_basis.y.length())
+			if float(n.get("reach", 0.0)) > 0.0: # the hand travels there, it is not there at once
+				var key: String = id + side
+				var was: Vector3 = _reach.get(key, _bone(id, "DEF-hand." + side))
+				to = was.lerp(to, 1.0 - exp(-dt * 3.0 / float(n.reach)))
+				_reach[key] = to
 			l.aim("hand." + side, to, 1.0)
 		if SliceFace.of(f.skel):
 			SliceFace.of(f.skel).mood = float(n.get("mood", 0.0))
