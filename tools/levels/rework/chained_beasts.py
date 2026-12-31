@@ -30,8 +30,8 @@ L.extra("chained", "calf_x", (-5.0, 127.6), part="calf", yaw=278, size=0.36, way
 L.extra("chained", "mother_x", (-19.6, 131.8), part="mother", yaw=184, size=1.0, anchors=[[-15.6, 124.2], [-23.6, 124.4]], out=[0.1, 1], opens=["mother"])
 L.extra("makara", "makara_x", (-26, 96), shore=[-34, 117.2], anchor=[-32.2, 103.4], wreck=[-36.6, 113.4], way=["deep", [-37, 124], [-27.4, 70], ["done:mother"]], back=[-26, 97], when=["done:mother"], opens=["makara"])
 
-# Low in the parted sea only the first time; after that the usual picture, till the Makara.
-for a, b, when in (((-13, 70), (16, 76.5), ["done:dark", "!done:first"]),):
+# Low along each parted way: from the usual picture the wall of water hides him (seen on film, 31 Dec).
+for a, b, when in (((-13, 70), (16, 76.5), ["done:dark", "!done:first"]), ((17, 81.7), (-14, 86), ["done:dark", "!done:first"]), ((25, 87), (22, 116), ["done:first", "!done:horn"]), ((9, 126.6), (-28, 127.8), ["done:breath", "!done:mother"])):
     d = math.dist(a, b)
     L.view("behind", ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), (4.2, d / 2 - 7.5), yaw=round(math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))), shows=13, tilt=12, high=1.8, when=when)
 

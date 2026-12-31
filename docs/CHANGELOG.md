@@ -2,6 +2,12 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Fewer camera angles, 31 December (branch `d8dm3y`)
+Reddy: "Camera angle switches at every place not necessary. They need to be peppered in where relevant only." 16 level parts keep a camera area only for a main puzzle or one great moment; every level with what is left and why: `docs/CAMERA-TABLE.md`.
+- No wide view by itself on every hill and roof any more (`lookouts.gd`). My choice.
+- The Smallest Builder shows its three gaps from above again: the picture for the whole level had kept them from showing (`"over"` in `views.gd`).
+- New checks: `hidden:<level>` (does stone hide him in the usual picture? it does not know walls of water), `lie:<level>` (Reddy's rule for walls).
+
 ## 0.57.0 "End to End", 31 December: the whole journey can be played from the first level to the last page
 Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against Brother and Farewell to Vali (`w79nxz`), The Sage's Curse (`h4kdnh`), The Falling Water (`2v9uch`), The House of the Sun and The Palace of Maya (`td2kyb`, holds `ek2l4k`), Hanuman's Leap (`9t8a84`), The Waiting Fires (`glxd30`), The Smallest Builder (`orceu5`), The Serpent Towers (`qig6h8`), The Waking Giant (`kybp5q`), Indrajit's Last Rite (`hmsxbb`), the frame rate work (`8arnqc`).
 - Still in their old version: The Sleeping Asura, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Chained Sea Beasts, The Far Shore, The Stealer of Faces, The Road of the Wounded, Rama and Ravana, The Lamps of Ayodhya.

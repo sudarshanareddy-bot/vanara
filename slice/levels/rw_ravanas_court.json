@@ -1407,7 +1407,32 @@
 			"cut": false,
 			"follow": true
 		},
-		{"look": "stage", "at": [48.3, 196], "half": [24, 3], "yaw": 90, "shows": 21, "tall": 40, "why": "The wall is polished marble"}
+		{
+			"look": "behind",
+			"at": [22, 143],
+			"half": [24, 34],
+			"yaw": 40,
+			"tilt": 14,
+			"high": 2.8,
+			"shows": 20,
+			"line": false,
+			"cut": false,
+			"follow": true,
+			"when": ["done:seize"]
+		},
+		{"look": "stage", "at": [48.3, 196], "half": [24, 3], "yaw": 90, "shows": 21, "tall": 40, "why": "The wall is polished marble"},
+		{
+			"look": "behind",
+			"at": [54, 232],
+			"half": [16, 13],
+			"yaw": 60,
+			"tilt": 14,
+			"high": 2.8,
+			"shows": 20,
+			"line": false,
+			"cut": false,
+			"follow": true
+		}
 	],
 	"pieces": [
 		{"kind": "fire", "look": "basket", "lit": true, "at": [-3.6, -50]},
