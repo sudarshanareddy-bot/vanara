@@ -468,6 +468,7 @@ func _do(m: SliceTask) -> void:
 				if m.id in x.d.opens and not x.on and await _plays(x):
 					continue
 				if m.id in x.d.opens and not x.on:
+					print("  NOT PLAYED: %s, step %s: the robot only calls %s solved" % [lv.plan.id, m.id, x.id]) # another robot must prove it
 					x.recall({"on": true})
 					x.on = true
 			await t._frames(30)

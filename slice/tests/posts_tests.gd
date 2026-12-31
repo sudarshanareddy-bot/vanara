@@ -1,5 +1,5 @@
 extends RefCounted
-## Indrajit's rings (extra fed_posts): wrong ways light up again, the thought-out way ends each ring. The blow is told to the ring directly,
+## Indrajit's rings (extra fed_posts): wrong ways light up again, the thought-out way ends each ring. The blow is the real button,
 ## the stones are raised with the real buttons.   tools/check.sh posts:rw_rite_2
 
 var t: Node
@@ -109,8 +109,11 @@ func _hit(a, i: int) -> void:
 	var p: Vector3 = a.posts[i].at
 	_stand(p + Vector3(0, 0, -1.7))
 	lv.hero.facing = 0.0
-	a.struck(lv.hero, {})
+	lv.using_pad = true # he strikes where he looks
+	Input.action_press("s_attack")
 	await t._frames(3)
+	Input.action_release("s_attack")
+	await t._frames(34)
 
 
 func _stand(p: Vector3) -> void:

@@ -232,7 +232,7 @@
     {"say": "Look at the stones on the ground. Water makes them round"},
     {"say": "At every fork take the way with the round stones. Sharp stones lead nowhere"}],
   "stones": [
-    {"say": "[s_interact]  Lift the stones out of the well, one by one", "is": "its('well').left <= 0"},
+    {"say": "[s_interact]  Lift the stones out of the well, one by one", "is": "its('well').left <= 1"},
     {"say": "[s_attack]  The last stone sits fast. Strike it"}],
   "old_ones": [
     {"say": "Go into the first basin and let it rain on yourself:  [s_gift], then [s_attack]", "is": "its('stairs').riders[2].k > 0 or its('stairs').riders[2]['in'] or lv.hero.position.y > its('stairs').locks[0].floor + 4.0", "part": 1},
