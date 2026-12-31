@@ -11,6 +11,7 @@ var t: Node
 var lv: SliceLevel
 var h: SliceHero
 var _carried := 0
+var walker: Variant ## the honest robot, when it plays with the hands of a level's own robot (slice/tests/robots): it walks, fights and is never set down
 var patience := 200.0 ## seconds for one step
 var _doing: SliceTask ## honest: the step he is at
 var honest := false ## tests/honest_tests.gd: nothing is made easier
@@ -168,11 +169,16 @@ func _his_part() -> void:
 				break
 		_key(b, false)
 	else:
+		if "pics" in OS.get_cmdline_user_args(): # who photographs a scene lets every picture last
+			return
 		await _press("s_interact")
 
 
 ## What this robot did not do with its hands, so that nobody takes it for proven: grep "SKIP" in the log.
 func _skip(what: String) -> void:
+	if walker:
+		walker._skip(what)
+		return
 	print("    SKIP ", what)
 
 
@@ -352,6 +358,9 @@ func _flat(a: Vector3, b: Vector3) -> float:
 
 
 func _go(p: Vector3, near := 1.2) -> void:
+	if walker:
+		await walker._go(p, near)
+		return
 	var best := INF
 	var still := 0
 	var leaps := 0
@@ -364,6 +373,8 @@ func _go(p: Vector3, near := 1.2) -> void:
 			best = INF
 			still = 0
 			continue
+		if honest and _there(p):
+			break
 		var to := p
 		if not lv.world.open_way(h.position, p):
 			for q in lv.world.way(h.position, p):
@@ -373,6 +384,8 @@ func _go(p: Vector3, near := 1.2) -> void:
 		_steer(to)
 		await _slay()
 		await _talk_on()
+		while lv.in_scene() and "pics" in OS.get_cmdline_user_args(): # it has begun on the way: his leaps would skip its pictures
+			await t._frames(6)
 		await t._frames(3)
 		if _afresh:
 			_afresh = false
@@ -402,6 +415,11 @@ func _go(p: Vector3, near := 1.2) -> void:
 	_stop()
 
 
+## The honest robot: the step has begun although he does not stand in its very middle.
+func _there(_p: Vector3) -> bool:
+	return false
+
+
 ## Straight at it with a double leap, up any wall that stands there: true if he stands nearer to it afterwards, or higher.
 func _leap_over(p: Vector3, aside := 0.0) -> bool:
 	var from := h.position
@@ -422,6 +440,9 @@ func _leap_over(p: Vector3, aside := 0.0) -> bool:
 
 
 func _put(p: Vector3) -> void:
+	if walker:
+		await walker._put(p)
+		return
 	_stop()
 	h.position = lv.world.collide(lv.ground([p.x, p.z]), 0.5).p
 	if h.position.y < SliceCountry.WATER: # a bridge stands here
@@ -433,11 +454,17 @@ func _put(p: Vector3) -> void:
 func _talk_on() -> void:
 	while not lv.story.talk.is_empty():
 		_stop()
+		if lv.in_scene() and "pics" in OS.get_cmdline_user_args(): # a press would skip a picture of the scene
+			await t._frames(6)
+			continue
 		await _press("s_interact")
 		await t._frames(2)
 
 
 func _slay() -> void:
+	if walker:
+		await walker._slay()
+		return
 	if _way != "":
 		await _in_his_way(lv.demons.filter(func(f): return is_instance_valid(f) and not f.dead and f != lv.boss and f.visible and f.position.distance_to(h.position) < 16.0 and absf(f.position.y - h.position.y) < 4.0))
 	for f in lv.demons:
@@ -502,6 +529,9 @@ func _in_his_way(some: Array) -> bool:
 
 
 func _slay_all(some: Array) -> void:
+	if walker:
+		await walker._slay_all(some)
+		return
 	if _way != "" and some.any(func(f): return is_instance_valid(f) and not f.dead):
 		print("WAY %s: %d taken away by the robot: %s" % [_way, some.filter(func(f): return is_instance_valid(f) and not f.dead).size(), some.filter(func(f): return is_instance_valid(f) and not f.dead).map(func(f): return [f.kind, f.state, snappedf(f.position.distance_to(h.position), 0.1)])])
 	for f in some:
@@ -776,6 +806,8 @@ func _do(m: SliceTask) -> void:
 			while not m.done and lv.elapsed < limit:
 				await t._frames(20)
 				await _press("s_jump")
+		"bout":
+			await (load("res://slice/tests/bout_robot.gd").new()).play(self, m, limit)
 		"remedy":
 			await _go(m._at(m.d.area), 2.0)
 			while not m.done and lv.elapsed < limit:

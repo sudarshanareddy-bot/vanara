@@ -26,7 +26,7 @@ d = {
     "id": "rw_fire_grove", "name": "Fire in the Sacred Grove", "kicker": "CHAPTER ONE", "chapter": 1, "number": 2,
     "intro": "Kishkindha, the kingdom of the vanaras, at the end of that night.",
     "source": "Side story, after Valmiki's Ramayana, Aranya Kanda 54", "goal": "Drive the hunters out of the grove",
-    "seed": 2031, "mix": False, "realm": "jungle", "start": [0, -4],
+    "seed": 2031, "mix": False, "teach": ["parry"], "realm": "jungle", "start": [0, -4],
     "land": {"middle": [-6, 98], "half": [72, 126]},
     "sky": {"time": "last_dark", "weather": "clear", "changes": [{"after": "tree", "time": "before_dawn"}, {"after": "road", "time": "sunrise"}, {"after": "rows", "time": "day", "weather": "mist"}, {"after": "watchers", "time": "day", "weather": "clear"}, {"at": "boss", "time": "evening", "weather": "clouds"}, {"after": "boss", "time": "evening", "weather": "clear"}]},
     "country": {"hills": 1.0, "places": [
@@ -82,7 +82,9 @@ d = {
         {"type": "talk", "id": "t_seal", "title": "The Seal", "goal": "Look at what he left behind", "area": [0, 194, 9], "entry": [0, 190], "main": True, "say": "seal", "after": "boss"}],
     "boss": {"file": "karkasha", "at": [0, 194], "burnt": 16, "ring": 14.6, "wake": 12, "lamp": "smoke", "goal": "Defeat Karkasha", "when": ["said:gate"], "calls": "Karkasha whistles for his men", "calls_none": "Karkasha whistles, and nobody comes"},
     "views": [{"at": [4, 70], "half": [26, 24], "yaw": 45, "look": "behind", "shows": 31, "tilt": 40, "high": 1, "line": False, "cut": False, "follow": True, "climb": True, "secs": 2.0}],
-    "ending": {"title": "KARKASHA IS DEFEATED", "page": "The Grove Is Free", "kicker": "", "says": "Angada goes home to tell his mother."},
+    # the same evening: Angada shows his father the seal (tools/stage/seal_evening.py makes the scene; ours)
+    "epilogue": {**{k: v for k, v in json.load(open(os.path.join(SCENES, "seal_evening.json"))).items() if k != "about"}, "after": 1.0},
+    "ending": {"title": "KARKASHA IS DEFEATED", "page": "The Grove Is Free", "kicker": "", "says": "Vali will not hear a word against Ravana. He looks at his brother's hill."},
 }
 d["journey"] = [
     {"do": "done:tree", "goal": "Watch"}, {"do": "said:meet", "goal": "Talk to Chapala", "at": [1.6, 2]}, {"do": "done:road", "goal": "Drive the hunters off the road"},

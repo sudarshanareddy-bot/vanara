@@ -1693,7 +1693,7 @@
 		"goal": "Beat Karkasha in the dark",
 		"when": ["done:shuka"]
 	},
-	"ending": {"title": "THE LAST CLOUD", "text": "", "page": "The Last Cloud", "kicker": "A Stranger in the Palace", "says": ""},
+	"ending": {"title": "THE LAST CLOUD", "text": "The rain is over, and the king keeps his promise.", "page": "The Last Cloud", "kicker": "A Stranger in the Palace", "says": "The rain is over, and the king keeps his promise."},
 	"meadows": [[0, -18, 6], [0, 0, 7], [0, 26, 6], [0, 50, 5], [0, 77, 5], [0, 170, 9], [0, 211, 9]],
 	"story": "rw_stranger"
 }

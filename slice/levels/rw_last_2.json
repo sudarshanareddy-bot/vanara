@@ -1340,7 +1340,7 @@
 		"when": ["done:fathers"]
 	},
 	"duel": [0, 138],
-	"ending": {"title": "BRING IT TO AN END", "text": "", "page": "Bring It to an End", "kicker": "Rama and Ravana", "says": "", "quiet": true},
+	"ending": {"title": "RAVANA HAS FALLEN", "text": "", "page": "Ravana Has Fallen", "kicker": "Rama and Ravana", "says": "", "quiet": true},
 	"meadows": [
 		[0, 0, 10],
 		[2, 58, 17],

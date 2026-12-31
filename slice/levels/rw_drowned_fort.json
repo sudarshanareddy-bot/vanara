@@ -879,7 +879,7 @@
 							"Nobody can. In a storm the lightning came down the bronze on the towers, and every gate in here opened by itself.",
 							7.0
 						],
-						["chapala", "Now the rakshasas have torn the bronze down. Look, there it lies.", 4.5],
+						["chapala", "Now the outlaws have torn the bronze down. Look, there it lies.", 4.5],
 						["laghu", "Did you see that? It ran along the water!", 3.5],
 						[
 							"angada",
@@ -891,7 +891,7 @@
 			]
 		}
 	],
-	"ending": {"title": "THE DROWNED FORT", "text": "", "page": "The Drowned Fort", "kicker": "The Drowned Fort", "says": ""},
+	"ending": {"title": "THE DROWNED FORT", "text": "The villages below the fort are safe. And Angada knows now where his uncle goes at night.", "page": "The Drowned Fort", "kicker": "The Drowned Fort", "says": "The villages below the fort are safe. And Angada knows now where his uncle goes at night."},
 	"meadows": [[0, -34, 6]],
 	"story": "rw_drowned_fort"
 }

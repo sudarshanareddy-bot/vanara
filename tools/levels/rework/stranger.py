@@ -147,6 +147,6 @@ staged("ch3_king_asleep", "asleep", "The king is asleep", "Go to the king", ALL,
 staged("ch3_at_the_gate", "gate", "At the gate", "Some weeks later", ALL, [0, -18], sky=["morning", "clear", 0.1])
 staged("ch3_garland_on_floor", "garland", "The garland on the floor", "Go in with Lakshmana", ALL, [0, 205], sky=["day", "clear", 0.1])
 staged("ch3_last_cloud", "cloud", "The last cloud", "Follow the others up to the cave", ALL, [0, -40], 180, sky=["evening", "clear", 0.1])
-L.ending("The Last Cloud", "")
+L.ending("The Last Cloud", "The rain is over, and the king keeps his promise.")
 if __name__ == "__main__":
     L.write()

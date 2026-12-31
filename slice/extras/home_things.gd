@@ -4,8 +4,8 @@ extends SliceExtra
 ##   heap          fallen bricks and split beams, swept together
 ##   ladder        leans against a wall that is 0.9 m behind it (+z)
 ##   beans         a clay bowl of beans
-##   long_table    a table 5.6 m long (along z), 0.74 high, laid for twelve, with lamps down the middle; benches at x -1.02 and 1.02
-##   parapet       a low carved wall round a roof terrace: size = half its length along x; "deep" as the sixth value = half along z; open towards +z in the middle
+##   long_table    a table 8.2 m long (along z), 0.74 high, laid for twelve 1.25 m apart, with lamps down the middle; benches at x -1.02 and 1.02
+##   parapet       a low carved wall round a roof terrace, small lamps on it, a floor of long slabs with a woven mat (its middle 1 m towards +z), four standing lamps: size = half its length along x; "deep" as the sixth value = half along z; open towards +z in the middle
 ##   chariot       the flying chariot, standing on the ground (1.1 m high, a stair at its front)
 ##   fruits        ripe jackfruits, hanging from the trunk of the tree that stands there (a "trees" line at the same place)
 
@@ -148,30 +148,43 @@ func _near(p: Vector3) -> Array:
 	return out
 
 
+const LONG := 8.2 ## the table
+const APART := 1.25 ## from one place to the next (tools/stage/ch11.py, SIDE)
+
 func _table(m: SliceMason, n: Node3D) -> void:
-	m.box("wood", Vector3(0, 0.66, 0), Vector3(1.25, 0.08, 5.7))
-	m.box("red", Vector3(0, 0.735, 0), Vector3(0.62, 0.012, 5.74), 0.0)
-	for z in [-2.4, 0.0, 2.4]:
+	m.box("wood", Vector3(0, 0.66, 0), Vector3(1.25, 0.08, LONG))
+	m.box("madder", Vector3(0, 0.735, 0), Vector3(0.56, 0.012, LONG + 0.04), 0.0)
+	for s in [-1.0, 1.0]:
+		m.box("gold", Vector3(s * 0.265, 0.7365, 0), Vector3(0.035, 0.012, LONG + 0.04), 0.0)
+	for z in [-3.7, -1.25, 1.25, 3.7]:
 		for x in [-0.42, 0.42]:
 			m.turned("wood", Vector3(x, 0.0, z), [[0.09, 0.0], [0.06, 0.08], [0.05, 0.3], [0.08, 0.42], [0.05, 0.55], [0.08, 0.67]], 8)
 	for s in [-1.0, 1.0]:
-		m.box("wood", Vector3(s * 1.02, 0.37, 0), Vector3(0.46, 0.08, 5.4))
-		for z in [-2.3, 0.0, 2.3]:
+		m.box("wood", Vector3(s * 1.02, 0.37, 0), Vector3(0.46, 0.08, LONG - 0.5))
+		for z in [-3.4, -1.15, 1.15, 3.4]:
 			m.box("wood", Vector3(s * 1.02, 0.0, z), Vector3(0.36, 0.38, 0.12))
-		_solid(n, 1.0, Vector3(s * 1.02, 0, 0), Vector2(0.25, 2.7), 0.44)
+		_solid(n, 1.0, Vector3(s * 1.02, 0, 0), Vector2(0.25, LONG * 0.5 - 0.2), 0.44)
 	for i in 6: # plates down both sides
 		for s in [-1.0, 1.0]:
-			m.turned("bronze", Vector3(s * 0.46, 0.745, -2.0 + i * 0.8), [[0.0, 0.0], [0.14, 0.0], [0.17, 0.025], [0.15, 0.025], [0.12, 0.012], [0.0, 0.012]], 14)
-	for z in [-1.7, -0.75, 0.75, 1.7]:
+			m.turned("bronze", Vector3(s * 0.46, 0.745, (i - 2.5) * APART), [[0.0, 0.0], [0.14, 0.0], [0.17, 0.025], [0.15, 0.025], [0.12, 0.012], [0.0, 0.012]], 14)
+	var small := SliceLampLights.new()
+	for i in 5: # small lamps between them, down the middle
+		var z := (i - 2) * APART * 1.0 + (0.32 if i == 2 else 0.0) # the jackfruit lies in the middle
 		m.turned("bronze", Vector3(0, 0.745, z), [[0.07, 0.0], [0.02, 0.03], [0.02, 0.12], [0.07, 0.16], [0.075, 0.18], [0.0, 0.165]], 10)
-		var f := SliceStageThings.make("flame")
-		for x in f.get_children(): # one light for the whole table is enough
-			if x is OmniLight3D and z != 0.75:
-				f.remove_child(x)
-				x.queue_free()
-		n.add_child(f)
-		f.position = Vector3(0, 0.92, z)
-	_solid(n, 1.0, Vector3.ZERO, Vector2(0.62, 2.85), 0.74)
+		small.add(Vector3(0, 0.96, z), 0.42)
+	n.add_child(small.node())
+	for z in [-2.3, 2.3]:
+		_shine(n, Vector3(0, 1.85, z), 0.85, 7.0)
+	_solid(n, 1.0, Vector3.ZERO, Vector2(0.62, LONG * 0.5), 0.74)
+
+
+func _shine(n: Node3D, at: Vector3, bright: float, far: float) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.66, 0.34)
+	l.light_energy = bright
+	l.omni_range = far
+	n.add_child(l)
+	l.position = at
 
 
 ## The roof terrace is paved: no grass between its slabs.
@@ -180,12 +193,30 @@ func no_grass(x: float, z: float) -> bool:
 
 
 func _parapet(m: SliceMason, n: Node3D, hx: float, hz: float) -> void:
-	var nx := int(hx * 2 / 1.5)
-	var nz := int(hz * 2 / 1.5)
-	for i in nx:
-		for j in nz:
-			var dark := (i + j) % 2 == 0
-			m.box("sand" if dark else "clay", Vector3(-hx + (i + 0.5) * hx * 2 / nx, -0.3, -hz + (j + 0.5) * hz * 2 / nz), Vector3(hx * 2 / nx - 0.03, 0.315 if dark else 0.312, hz * 2 / nz - 0.03), 0.0)
+	var floor_ := MeshInstance3D.new()
+	floor_.mesh = _paving(hx, hz)
+	floor_.material_override = _painted()
+	floor_.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(floor_)
+	var small := SliceLampLights.new()
+	for x in [-1.0, 1.0]: # standing lamps at the corners of the mat, five flames on each
+		for z in [-1.0, 1.0]:
+			var foot := Vector3(x * 4.1, 0.0, 1.0 + z * 4.9)
+			m.turned("bronze", foot, [[0.24, 0.0], [0.25, 0.04], [0.14, 0.10], [0.05, 0.16], [0.04, 0.42], [0.075, 0.48], [0.04, 0.54], [0.035, 0.92], [0.07, 0.98], [0.035, 1.04], [0.05, 1.14], [0.20, 1.20], [0.21, 1.23], [0.05, 1.21], [0.03, 1.32], [0.05, 1.37], [0.0, 1.45]], 12)
+			for i in 5:
+				small.add(foot + Vector3(cos(TAU * i / 5) * 0.19, 1.29, sin(TAU * i / 5) * 0.19), 0.36)
+			_solid(n, 1.0, foot, Vector2(0.2, 0.2), 1.3)
+	for q in [[-1, 0], [1, 0], [0, 1], [0, -1]]: # clay lamps along the wall
+		var long := hz if q[0] else hx
+		var many := int(long * 2.0 / 1.15)
+		for i in many:
+			var s := ((i + 0.5) / many - 0.5) * 2.0 * long
+			var p := Vector3(q[0] * hx, 0.71, s) if q[0] else Vector3(s, 0.71, q[1] * hz)
+			if q[1] == -1 and absf(s) < 2.2:
+				continue
+			m.turned("clay", p, [[0.05, 0.0], [0.11, 0.05], [0.12, 0.065], [0.09, 0.055], [0.0, 0.035]], 9)
+			small.add(p + Vector3.UP * 0.13, 0.46)
+	n.add_child(small.node())
 	m.box("wood", Vector3(0, -0.3, 0), Vector3(hx * 2, 0.30, hz * 2), 0.0)
 	var one := func(a: Vector3, b: Vector3):
 		var mid := (a + b) * 0.5
@@ -201,6 +232,82 @@ func _parapet(m: SliceMason, n: Node3D, hx: float, hz: float) -> void:
 	for x in [-hx, hx]:
 		for z in [-hz, hz]:
 			m.turned("pale", Vector3(x, 0.6, z), [[0.26, 0.0], [0.26, 0.2], [0.18, 0.28], [0.24, 0.4], [0.16, 0.55], [0.0, 0.7]], 10)
+
+
+## Long slabs of sandstone in rows, joint over the middle of the slab before it, no two quite the same; a darker border by
+## the wall, and under the table a woven mat.
+func _paving(hx: float, hz: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var flat := func(x0: float, x1: float, z0: float, z1: float, y: float, c: Color) -> void:
+		st.set_color(c)
+		for p in [Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]:
+			st.set_normal(Vector3.UP)
+			st.set_color(c)
+			st.add_vertex(p)
+	var r := RandomNumberGenerator.new()
+	r.seed = 4
+	var stone := Color(0.60, 0.49, 0.37)
+	flat.call(-hx, hx, -hz, hz, 0.006, stone.darkened(0.30)) # the joints
+	var edge := 0.8
+	var rows := int((hz - edge) * 2.0 / 0.95)
+	var deep := (hz - edge) * 2.0 / rows
+	for j in rows:
+		var x := -hx + edge
+		var z := -hz + edge + j * deep
+		var next := x + (0.95 if j % 2 else 1.9)
+		while x < hx - edge - 0.01:
+			next = minf(next, hx - edge)
+			if hx - edge - next < 0.5:
+				next = hx - edge
+			var c := stone.lightened(r.randf_range(0.0, 0.07)).lerp(Color(0.64, 0.46, 0.34), r.randf_range(0.0, 0.18))
+			flat.call(x + 0.012, next - 0.012, z + 0.012, z + deep - 0.012, 0.014, c)
+			x = next
+			next = x + 1.9
+	var border := Color(0.45, 0.31, 0.23)
+	for s in [-1.0, 1.0]:
+		flat.call(minf(s * hx, s * (hx - edge + 0.04)), maxf(s * hx, s * (hx - edge + 0.04)), -hz, hz, 0.014, border)
+		flat.call(-hx + edge, hx - edge, minf(s * hz, s * (hz - edge + 0.04)), maxf(s * hz, s * (hz - edge + 0.04)), 0.014, border)
+	# the mat: madder red, a border of indigo and undyed cotton, a row of small diamonds, fringes at both ends
+	var red := Color(0.42, 0.13, 0.09)
+	var cotton := Color(0.72, 0.60, 0.42)
+	var blue := Color(0.12, 0.17, 0.27)
+	var mx := 2.75
+	var mz := 5.0
+	var mid := 1.0
+	for q in [[0.0, cotton], [0.07, blue], [0.36, cotton], [0.41, red]]:
+		flat.call(-mx + q[0], mx - q[0], mid - mz + q[0], mid + mz - q[0], 0.020 + q[0] * 0.012, q[1])
+	for i in 92:
+		var x := -mx + (i + 0.5) * mx * 2.0 / 92
+		for s in [-1.0, 1.0]:
+			var z: float = mid + s * mz
+			flat.call(x - 0.012, x + 0.012, minf(z, z + s * 0.13), maxf(z, z + s * 0.13), 0.019, cotton)
+	var gem := func(x: float, z: float, k: float, c: Color) -> void:
+		for t in [[Vector3(-k, 0, 0), Vector3(0, 0, -k), Vector3(k, 0, 0)], [Vector3(-k, 0, 0), Vector3(k, 0, 0), Vector3(0, 0, k)]]:
+			for p in t:
+				st.set_normal(Vector3.UP)
+				st.set_color(c)
+				st.add_vertex(p + Vector3(x, 0.026, z))
+	for i in 34:
+		for s in [-1.0, 1.0]:
+			gem.call(s * (mx - 0.215), mid + ((i + 0.5) / 34 - 0.5) * (mz * 2.0 - 0.5), 0.085, cotton)
+	for i in 18:
+		for s in [-1.0, 1.0]:
+			gem.call(((i + 0.5) / 18 - 0.5) * (mx * 2.0 - 0.5), mid + s * (mz - 0.215), 0.085, cotton)
+	for i in 13: # quiet stripes across the field
+		var z := mid + (i - 6) * 0.72
+		for w in [[-0.05, -0.03], [0.03, 0.05]]:
+			flat.call(-mx + 0.42, mx - 0.42, z + w[0], z + w[1], 0.026, red.lerp(cotton, 0.42))
+	return st.commit()
+
+
+func _painted() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.roughness = 0.95
+	return m
 
 
 func _chariot(m: SliceMason, n: Node3D) -> void:

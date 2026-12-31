@@ -36,8 +36,8 @@ s.shot(4.0, raw([2.8, 2.6, -5.0], [0.0, 0.8, 0.8], to=[3.2, 3.0, -5.8]), None, {
 s.save()
 
 s = Stage("ch7_keeper", "Chapter 7, 'The keeper': at the broken fence behind the grove (z = 3.2). The root he sits down on comes with the scene. Flat 5 m.", {
-    "angada": (None, 0, 0, (0, 9)), "dadhimukha": (None, 0.3, 7.6, (0, 0)), "root": ("thing:seat_rock", 1.25, 2.55, (1.25, -9))})
-s.shot(4.6, raw([-1.5, 1.8, -2.6], [0.2, 1.4, 4.0], to=[-1.4, 1.75, -2.3]), ("dadhimukha", "Thieves! In the king's own grove! I'll have every one of you"), {"dadhimukha": {"walk": (0.2, 2.3), "over": 3.6, "speed": 1.6, "face": "angada"}, "angada": {"eyes": "dadhimukha"}}, [(3.6, "dadhimukha", {"clip": "Talk_Loud"})], fov=44, heads=["dadhimukha"])
+    "angada": (None, 0, 0, (0, 9)), "dadhimukha": (None, 0.2, 2.3, (0, 0)), "root": ("thing:seat_rock", 1.25, 2.55, (1.25, -9))})
+s.shot(3.4, raw([-1.5, 1.7, -2.2], [0.2, 1.1, 2.2], to=[-1.4, 1.65, -1.9]), None, {"dadhimukha": {"clip": "Kneel_Up", "eyes": "angada"}, "angada": {"clip": "Idle", "eyes": "dadhimukha"}}, [(1.6, "dadhimukha", {"clip": "Idle"})], fov=42, heads=[])  # after the bout he gets up
 s.shot(2.4, on("dadhimukha", 22, 1.9), None, {"dadhimukha": {"clip": "Idle", "eyes": "angada"}})
 s.shot(3.6, over("angada", "dadhimukha", 1), ("dadhimukha", "Angada? We thought you were dead!"), {"dadhimukha": {"clip": "Talk_1"}})
 s.shot(3.8, over("dadhimukha", "angada", -1), ("angada", "I'm sorry about your trees."), {"dadhimukha": {"clip": "Idle"}, "angada": {"clip": "Talk_1"}})

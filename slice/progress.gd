@@ -109,6 +109,7 @@ func go_on() -> void:
 	for m in lv.missions:
 		if r.missions.get(m.id) is Dictionary:
 			m.recall(r.missions[m.id])
+	lv.gifts.begin() # before the extras: some of them give him a power again (tests/gifts_tests.gd)
 	if lv.pieces and r.missions.get("extra:pieces") is Dictionary:
 		lv.pieces.recall(r.missions["extra:pieces"])
 	for x in lv.extras:
@@ -128,7 +129,6 @@ func go_on() -> void:
 			d.queue_free()
 	for m in lv.missions:
 		m.recount()
-	lv.gifts.begin()
 	lv.devotion.recall()
 	lv.checkpoint = _safe(r.at)
 	h.revive(lv.checkpoint)

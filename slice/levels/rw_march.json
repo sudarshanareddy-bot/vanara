@@ -2129,7 +2129,71 @@
       52
      ]
     }
+   ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "captain",
+       28,
+       50
+      ],
+      [
+       "scout",
+       31,
+       45
+      ]
+     ],
+     "Their leader comes. The key of the cages hangs at his belt!",
+     0.25
+    ]
    ]
+  },
+  {
+   "type": "marks",
+   "id": "cage_key",
+   "title": "The Key of the Cages",
+   "goal": "Take their leader's key",
+   "what": "bronze_key",
+   "marks": [
+    [
+     25,
+     46
+    ]
+   ],
+   "hold": 0.5,
+   "verb": "Take the key",
+   "area": [
+    25,
+    46,
+    4
+   ],
+   "entry": [
+    25,
+    46
+   ],
+   "main": true,
+   "clear": [
+    [
+     25,
+     46,
+     2.5
+    ]
+   ],
+   "done": {
+    "title": "The key fits every cage",
+    "lore": "They only had one lock for all of them."
+   },
+   "how": [
+    {
+     "say": "Go to the bronze key their leader dropped"
+    },
+    {
+     "say": "Hold [s_interact]  Take the key"
+    }
+   ],
+   "after": "snarers"
   },
   {
    "type": "marks",
@@ -2142,13 +2206,13 @@
     13
    ],
    "main": true,
-   "after": "snarers",
+   "after": "cage_key",
    "what": "cage",
    "inside": [
     "myna",
     3
    ],
-   "by": "blow",
+   "by": "",
    "blows": 1,
    "marks": [
     [
@@ -2171,7 +2235,9 @@
      18,
      39
     ]
-   ]
+   ],
+   "verb": "Unlock the cage",
+   "hold": 0.5
   },
   {
    "type": "solve",
@@ -3492,9 +3558,9 @@
  ],
  "ending": {
   "title": "THE MARCH OF THE BEARS",
-  "text": "",
+  "text": "The bears have come. The river people are still on their way.",
   "page": "The March of the Bears",
-  "says": ""
+  "says": "The bears have come. The river people are still on their way."
  },
  "format": 1,
  "story": "rw_march"

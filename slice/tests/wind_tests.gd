@@ -13,6 +13,17 @@ var _every := 15
 var _for := ""
 
 
+var walker: Variant ## tests/honest_tests.gd plays with these hands: then nobody is set down, he walks there
+
+
+## Beside the thing: set there, or on his own feet when the honest robot plays.
+func stand(p: Vector3) -> void:
+	if walker:
+		await walker._go(p, 0.6)
+	else:
+		lv.stand_at(p)
+
+
 func run(from: Node, level: SliceLevel) -> void:
 	t = from
 	lv = level
@@ -82,7 +93,7 @@ func blow(p: Vector3, secs := 0.08) -> void:
 
 
 func _gust() -> void:
-	lv.stand_at(Vector3(0, 0, 4))
+	await stand(Vector3(0, 0, 4))
 	await wait(0.3)
 	await blow(Vector3(0, 0, 12))
 	t._check(w.steady == 0.0, "step 1: a press is only a gust")
@@ -92,7 +103,7 @@ func _gust() -> void:
 
 
 func _lift() -> void:
-	lv.stand_at(Vector3(0, 0, 4))
+	await stand(Vector3(0, 0, 4))
 	await wait(0.3)
 	point(Vector3.INF)
 	var from := h.position
@@ -139,22 +150,22 @@ func _logs() -> void:
 	var b := extra("bridge_b")
 	var c := extra("log_c")
 	var bears: SliceBears = extra("bears")
-	lv.stand_at(Vector3(3, 0, 27) - Vector3(0, 0, 6))
+	await stand(Vector3(3, 0, 27) - Vector3(0, 0, 6))
 	await until(func(): return bears.reached() >= 1, 15.0)
 	await wait(1.5)
 	t._check(bears.reached() == 1, "the bears stop before the gap (%d)" % bears.reached())
-	lv.stand_at(Vector3(0, 0, 18))
+	await stand(Vector3(0, 0, 18))
 	await wait(0.2)
 	await blow(Vector3(9, 0, 18))
 	await wait(2.5)
 	t._check(not a.on, "a wind from the side leaves the pine standing")
 	if _film:
-		lv.stand_at(Vector3(3, 0, 18))
+		await stand(Vector3(3, 0, 18))
 	await blow(Vector3(0, 0, 26))
 	t._check(await until(func(): return a.on, 6.0), "from behind it falls across (lean %.2f of %.2f)" % [a._lean, a._bent])
-	lv.stand_at(Vector3(4, 0, 27)) # they follow only somebody who stays near
+	await stand(Vector3(4, 0, 27)) # they follow only somebody who stays near
 	t._check(await until(func(): return bears.all_at() >= 3, 75.0), "all of them come over the trunk (%s)" % [bears.walkers.map(func(q): return [q.leg, q.v.position.round()])])
-	lv.stand_at(Vector3(3, 0, 45))
+	await stand(Vector3(3, 0, 45))
 	await wait(1.0)
 	await blow(Vector3(6, 0, 50))
 	t._check(await until(func(): return b.on, 4.0), "the wheel lets the bridge down (turn %.2f, k %.2f)" % [extra("wheel_b").turn, b.k])
@@ -162,7 +173,7 @@ func _logs() -> void:
 	var some := bears.walkers.filter(func(q): return q.leg >= 4).size()
 	t._check(some >= 2 and some < 7, "one gust brings a few over (%d)" % some)
 	t._check(not b.on or b.load > 0, "then it rises")
-	lv.stand_at(Vector3(3, 0, 45))
+	await stand(Vector3(3, 0, 45))
 	for i in 6:
 		if bears.all_at() >= 5:
 			break
@@ -172,7 +183,7 @@ func _logs() -> void:
 			print("    TRACE turn %.2f left %.2f k %.2f load %d hero %s wait %s bears %s" % [extra("wheel_b").turn, extra("wheel_b")._left, b.k, b.load, h.position, lv.gifts.wait, bears.walkers.map(func(q): return [q.leg, q.on, q.v.position.round()])])
 		await wait(5.8)
 	t._check(await until(func(): return bears.all_at() >= 5, 50.0), "a few more, and all are over (%s)" % [bears.walkers.map(func(q): return q.leg)])
-	lv.stand_at(Vector3(3, 0, 76))
+	await stand(Vector3(3, 0, 76))
 	await wait(0.5)
 	await blow(Vector3(7, 0, 80))
 	await wait(9.0)
@@ -183,12 +194,12 @@ func _logs() -> void:
 	await blow(Vector3(0, 0, 88))
 	t._check(await until(func(): return c.on, 6.0), "raised and blown round, it lies across (up %.2f turn %.2f)" % [c._up, c._turn])
 	t._check(await until(func(): return bears.on, 40.0), "the bears are at the end of their way (%s)" % [bears.walkers.map(func(q): return q.leg)])
-	lv.stand_at(Vector3(0, 0, 80))
+	await stand(Vector3(0, 0, 80))
 
 
 func _steady() -> void:
 	lv.gifts.grow("vayu", 2)
-	lv.stand_at(Vector3(0, 0, 4))
+	await stand(Vector3(0, 0, 4))
 	await wait(0.3)
 	var foe: SliceDemon = lv._spawn("grunt", Vector3(0, 0, 10), "")
 	point(Vector3(0, 0, 14))
@@ -211,7 +222,7 @@ func _steady() -> void:
 
 func _whirl() -> void:
 	lv.gifts.grow("vayu", 3)
-	lv.stand_at(Vector3(0, 0, 4))
+	await stand(Vector3(0, 0, 4))
 	await wait(0.3)
 	await blow(Vector3(0, 0, 10), 0.08)
 	await wait(0.5)

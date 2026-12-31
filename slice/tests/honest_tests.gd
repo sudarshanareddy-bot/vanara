@@ -12,6 +12,109 @@ var _dead := false
 var _step_id := ""
 var _hard := {} ## foes he gave up: seconds spent on each
 var _told := 0.0
+var hands: Variant ## this level's own robot, slice/tests/robots/<id>.gd; it is asked first for the steps in its STEPS
+
+
+var _now: SliceTask
+
+
+## Somebody or something stands in the middle: what counts is that the step begins.
+func _there(p: Vector3) -> bool:
+	if _now == null or not _now.d.type in ["scene", "reach"] or _now.d.area.size() < 3 or _flat(p, _now._at(_now.d.area)) > 0.5:
+		return false
+	return _now.done or _now.get("_scene") != null or _now.d.type == "scene" and _now.area_dist(h.position) < -0.5 and _flat(p, h.position) < 6.0 and _now.entered
+
+
+## A step. A level's own robot does what it knows, with solve(robot, step); whatever it leaves open is tried in the usual way.
+func _do(m: SliceTask) -> void:
+	_now = m
+	if hands and m.id in hands.STEPS:
+		await hands.solve(self, m)
+		await t._frames(10)
+		if m.done or lv.stage != "roam":
+			return
+		if m.d.type == "solve":
+			for i in 100:
+				if m.done:
+					return
+				await t._frames(3)
+			for x in lv.extras:
+				if m.id in x.d.opens and not x.on:
+					_skip("%s (%s) not solved by its own robot; he is at %s, tip %s" % [x.id, x.d.do, h.position.snappedf(0.1), lv.tip])
+					x.recall({"on": true})
+					x.on = true
+			await t._frames(30)
+			return
+	await super(m)
+
+
+## A god's power on this place: waits until it is ready, the power button, then the strike button for so long. The place is the mouse's.
+func power(p: Vector3, secs := 0.08) -> void:
+	for i in 1200:
+		if lv.gifts.wait.get(lv.gifts.now(), 0.0) <= 0.0 and h.mover.grounded():
+			break
+		await t._frames(3)
+	var pad: bool = lv.using_pad
+	lv.using_pad = false
+	lv.gifts.aim.fixed = p
+	_stop()
+	await _press("s_gift", 3)
+	await t._frames(6)
+	Input.action_press("s_attack")
+	await t._frames(maxi(3, int(secs * 60.0)))
+	Input.action_release("s_attack")
+	await t._frames(3)
+	lv.gifts.aim.fixed = Vector3.INF
+	lv.using_pad = pad
+
+
+## In a straight line, without the map of ways: along a wall, over a plank. False: something stopped him.
+func line(p: Vector3, near := 0.6, secs := 12.0) -> bool:
+	var still := 0
+	var was := h.position
+	for i in int(secs * 30.0):
+		if _flat(p, h.position) < near:
+			_stop()
+			return true
+		_steer(p)
+		await t._frames(2)
+		still = still + 1 if h.position.distance_to(was) < 0.02 else 0
+		was = h.position
+		if still > 30:
+			break
+	_stop()
+	return false
+
+
+## Runs at it and leaps twice at the edge.
+func leap(to: Vector3, wind := false) -> void:
+	for i in 200:
+		var way := ((to - h.position) * Vector3(1, 0, 1)).normalized()
+		_steer(to)
+		if h.mover.grounded() and lv.world.floor_at(h.position + way * 0.7 + Vector3(0, 0.4, 0), 0.0, false).y < h.position.y - 1.2:
+			break
+		await t._frames(1)
+	Input.action_press("s_jump")
+	var second := false
+	var third := false
+	for i in 400:
+		_steer(to)
+		await t._frames(1)
+		if i == 12:
+			Input.action_release("s_jump")
+		if not second and i > 14 and h.mover.vel.y < 1.0:
+			second = true
+			Input.action_press("s_jump")
+		elif second and h.mover.vel.y < 6.0 and Input.is_action_pressed("s_jump") and i > 40:
+			Input.action_release("s_jump")
+		if wind and second and not third and h.mover.vel.y < -1.0:
+			third = true
+			await _press("s_gift", 3)
+		if i > 20 and h.mover.grounded():
+			break
+	Input.action_release("s_jump")
+	_stop()
+	await t._frames(6)
 
 
 func run(from: Node, level: SliceLevel) -> void:
@@ -27,6 +130,17 @@ func run(from: Node, level: SliceLevel) -> void:
 	play.lv = lv
 	play.h = h
 	play.skill = float(_arg("skill", "0.7"))
+	var own := "res://slice/tests/robots/%s.gd" % lv.plan.id
+	if ResourceLoader.exists(own):
+		var q: Variant = load(own).new()
+		if "STEPS" in q:
+			hands = q
+			hands.walker = self
+			hands.t = t
+			hands.lv = lv
+			hands.h = h
+			if hands.has_method("ready"):
+				hands.ready()
 	if _arg("from", "") != "":
 		await _from()
 		unproven.clear()
@@ -223,8 +337,6 @@ func _boss() -> void:
 	if lv.stage != "boss" or not is_instance_valid(lv.boss):
 		_skip("the boss does not come")
 		return
-	var own := "res://slice/tests/robots/%s.gd" % lv.plan.id
-	var hands: Variant = load(own).new() if ResourceLoader.exists(own) else null
 	var began := lv.elapsed
 	var fell := falls
 	var limit := lv.elapsed + float(_arg("boss_secs", "1100"))

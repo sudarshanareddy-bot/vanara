@@ -2,6 +2,18 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## More fights in between, chapters 7 to 9, 31 December (branch `claude/project-thread-xjy0e5`, not in a build yet)
+Reddy: "I told you more combat in between pls". Each fight has a reason that he can know at that moment. All of them stand in `tools/levels/fights_list.py`.
+- The Honey Grove: a wrestling bout with Dadhimukha, three falls, nobody hurt (new step `bout`). In Valmiki's Ramayana (Sundara Kanda 62) Angada throws the old keeper down and hurts him badly; ours: he knows him and takes care. My choice.
+- Rama and the Ocean: those who came with Shuka are no side goal any more, they stand on the way. The Smallest Builder: they come for Nala. The Chained Sea Beasts: the smiths must be beaten, and the master of the chains stands before the Makara.
+- Ravana's Court: the palace guard on the roof after he has called out his name, and the keepers of the second bell. The Serpent Towers: those who come out because the army shouted for joy (Yuddha Kanda 50, 51).
+- Something to win that opens the way: the key of the cages (The March of the Bears), the oil for the last two bowls (The Waiting Fires, first part). The Smoke Captain's wall cannot be walked round at its ends any more. Open: the gate in Fire in the Sacred Grove can still be passed by swimming.
+## The story as one whole (31 December)
+- New closing scene of Fire in the Sacred Grove: Vali and Angada, the same evening (`tools/stage/seal_evening.py`, then the "epilogue" of the level). New: `thing:bench`, clips Push_Son (Vali), Moved (Angada).
+- Leaves of lore: `slice/stories/cards.json`, "from": [level, facts] says where a leaf is found; "order" is the book in the order of the journey. The check `tale` fails if a leaf of the book can't be found in today's levels.
+- Leaders of the added fights call out why they stand there: `CALLS` in `tools/levels/fights_list.py`.
+- `python3 tools/read_game.py /tmp/st` prints the whole game as one story, a file for each chapter.
+
 ## 0.58.0 "Full Game 1", 1 January (claude/project-thread-vuwlur)
 Joined on 0.57.0: The Chained Sea Beasts, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Sleeping Asura, The Far Shore, The Lamps of Ayodhya, The Road of the Wounded, repairs of Ravana's Court and The Gates of Lanka, guidance lists, "Parry timing", "Your way", hunters in chapters 1 to 4, common-sense mends, calmer camera. All entries below that say "not in a build yet" with the date 31 December are in it.
 - Bosses: most took the test player 8 to 15 minutes; their health is less than half now (`FAIR` in `tools/levels/bosses.py`), 3 to 6 minutes, 0 to 2 falls. My choice.
@@ -9,6 +21,13 @@ Joined on 0.57.0: The Chained Sea Beasts, The Stolen Shadows, The Honey Grove, R
 - The walk robot leaps and climbs with real buttons and prints SKIP for all it does not do by hand.
 
 
+## The last pictures of the game, 31 December (branch `claude/project-thread-ygbepv`, not joined)
+Three pictures of The Lamps of Ayodhya made anew.
+- Kishkindha from the air is a carved round city (`extras/small_city.gd`): palace, temple towers, houses with kiosks, wall, river steps. My choice: before it the chariot comes down from 60 to 38 m.
+- The last hill: a valley with a shining river and about 1,700 lamps that answer from hill to hill (`extras/lamps_answer.gd`, `extras/lamp_lights.gd`), a night of its own ("night_of_lamps"). My choice: in this part Rishyamukha stands farther off and lower, and the last shot is 2 s longer, the one before 1.5 s.
+- The dinner: long slabs of stone, a woven mat, lamps on the wall and on stands, a longer table with 1.25 m from seat to seat.
+- Found and left alone: in every level with a river, `country.gd` wet() forgets the river past its bend, so none is seen there. Mended only where a level "opens" a valley, because all other land was made with it.
+- The picture robot (`pics`) no longer skips shots of a scene.
 ## The Lamps of Ayodhya, whole, 31 December (branch `claude/project-thread-xm7xov`, not joined)
 The last level of the game, chapter 11, in five parts `rw_home_1` to `_5`. Quiet, no fight.
 - The lane in Lanka, the flying chariot over the whole way back (he looks down at every place of the game), the truth to Tara, a street and the river in Ayodhya, the last hill of Kishkindha one year later.
@@ -74,6 +93,11 @@ Three parts, `rw_last_1` to `rw_last_3`, stand in the list of levels; the four o
 - My choice, ours and not in the epic: the drummers' side fight, the two finds, the stones for the doorway.
 - The robot of `boss:` that knows the fight at middling skill beat the Ten-Faced Guard in 456 s with 4 falls, Mahaparshva in 119 to 251 s. Easy: 212 s, no fall. Hard: 576 s, 8 falls (one run each).
 - Not mended: when Mahaparshva dies within three seconds of coming up (only a robot does that) the picture swings fast for 0.1 s; `camera:rw_last_1` fails by it.
+## Not in a build yet, 31 December: the first parry is taught in Fire in the Sacred Grove
+- New lesson, first in the list (`ui/coach.gd`, "parry"): "[s_parry]  Parry when his weapon flashes white, then strike". Every level shows it to whoever has never parried.
+- Led by the hand the first time (`ui/parry_lesson.gd`), in any level that says `"teach": ["parry"]` (now only `rw_fire_grove`): one hunter strikes alone, half a second slower, at 40% strength; at the flash time nearly stands still for about a second, whatever "Parry timing" says, and the large button "Parry now" appears. Until the first parry he neither reels nor falls, so that whoever only strikes sees it too. After 5 blows (or 60 seconds) without a parry it lets go with a kind word.
+- My choices: the numbers at the top of `ui/parry_lesson.gd`. With "Teach me the moves" off there is no lesson.
+- Check: `part=own file=parry_lesson_tests level=rw_fire_grove who=kb|pad|never|strikes timing=1..10`.
 
 ## Not in a build yet, 31 December: "Parry timing", 1 to 10
 Reddy: the parry is too easy; tougher, or a slider to find the number with.

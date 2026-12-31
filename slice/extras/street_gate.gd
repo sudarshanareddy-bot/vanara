@@ -34,6 +34,12 @@ func out(v: Vector3) -> Vector3:
 	return position + v.rotated(Vector3.UP, yaw)
 
 
+## Its carved wall is the one place in the shaking streets that he can climb: only so does he get to the lotus.
+func rock_holds(p: Vector3) -> int:
+	var q := (p - position).rotated(Vector3.UP, -yaw)
+	return 1 if absf(q.x) < float(d.wide) * 0.5 + 0.5 and absf(q.z) < 2.4 else 0
+
+
 func plate() -> Vector3:
 	return out(Vector3(0, 0, 6.2))
 

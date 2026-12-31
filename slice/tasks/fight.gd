@@ -9,7 +9,15 @@ var _owed := false ## the guards are still to come
 
 
 func first() -> Dictionary:
-	return {"goal": "Drive the enemies out", "more": []}
+	return {"goal": "Drive the enemies out", "more": [], "top": 0.0}
+
+
+## "top": metres; they stand on a roof so high above the plain. at: their places, [[x, z], ...] (on the ground below, the house has pushed them aside).
+func _raise(some: Array, at: Array) -> void:
+	if float(d.top) > 0.0:
+		for i in mini(some.size(), at.size()):
+			some[i].position = Vector3(at[i][0], d.top, at[i][1])
+			some[i].home = some[i].position
 
 
 ## "late": true: they come only when their hour has come, and stand in nobody's way before it. "awake": true: they come for him at once ("awake": 4.5: so many seconds after the level began).
@@ -18,6 +26,7 @@ func start() -> void:
 	_owed = d.get("late", false) and waits()
 	if not _owed:
 		super()
+		_raise(foes(), d.guards.map(func(g): return g.at))
 
 
 func tick(_dt: float) -> bool:
@@ -26,6 +35,7 @@ func tick(_dt: float) -> bool:
 	if _owed:
 		_owed = false
 		super.start()
+		_raise(foes(), d.guards.map(func(g): return g.at))
 		if d.get("awake") is bool and d.awake:
 			for f: SliceDemon in foes():
 				f.known = lv.hero.position
@@ -41,11 +51,17 @@ func tick(_dt: float) -> bool:
 	for f: SliceDemon in foes(): # who steps back into a gorge does not stand down there unreachable, so that the fight never ends
 		if lv.extras.any(func(x): return x.has_method("swallows") and x.swallows(f.position)):
 			f.die(Vector3.ZERO)
+	if float(d.top) > 0.0:
+		for f: SliceDemon in foes(): # thrown off the roof: he is out of the fight
+			if f.position.y < float(d.top) - 2.0:
+				f.die(Vector3.ZERO)
 	var left := foes().size()
 	if entered and _came < d.more.size() and left <= int(d.more[_came][0]): # [how few are left, [[kind, x, z], ...], what is told, share of health given back]
 		var m: Array = d.more[_came]
 		_came += 1
-		for one: SliceDemon in _send_wave(m[1]):
+		var them := _send_wave(m[1])
+		_raise(them, m[1].map(func(q): return [q[1], q[2]]))
+		for one: SliceDemon in them:
 			SliceFx.burst(lv, one.position + Vector3(0, 0.6, 0), "dust", Vector3.UP, 1.2)
 			one.rouse(false) # they come for him, else they would stand far off and he looks for them
 		if m.size() > 2:

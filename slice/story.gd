@@ -53,12 +53,20 @@ static func found() -> Array:
 	return SliceSave.part("lore", LORE).found
 
 
+var _given: Array = [] ## the leaves that something done here earns: {"card", "when"}
+
+
 func setup(level: SliceLevel, file: String) -> void:
 	lv = level
 	d = read(file) if file != "" else {}
 	for part in PARTS: # a level may have only some of them, or no story
 		if not d.has(part):
 			d[part] = PARTS[part].duplicate()
+	var cards: Dictionary = read("cards").cards # most leaves say themselves where they are found
+	for id in cards:
+		if cards[id].get("from", [""])[0] == lv.plan.id:
+			_given.append({"card": id, "when": cards[id].from.slice(1)})
+	_given.append_array(d.earned)
 	box = SliceTalkBox.new()
 	add_child(box)
 	for l in d.leaves:
@@ -79,7 +87,7 @@ func begin(heard := []) -> void:
 	for b in _bundles:
 		b.node.visible = true
 	# what was earned before is not told again
-	for e in d.earned:
+	for e in _given:
 		if holds(e.when):
 			earn(e.card, false)
 
@@ -148,7 +156,7 @@ func tick(dt: float) -> void:
 	if lv.hero.dead:
 		return
 	var calm := not _danger() and lv.stage != "boss"
-	for e in d.earned:
+	for e in _given:
 		if not e.card in found() and holds(e.when):
 			earn(e.card)
 	var may: bool = _quiet <= 0.0 and lv.stage == "roam" and lv.hud.story_box.modulate.a < 0.05

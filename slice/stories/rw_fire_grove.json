@@ -212,6 +212,7 @@
   }
  ],
  "barks": [
+  {"id": "b_lane_post", "when": ["entered:lane_post", "!done:lane_post"], "who": "leader", "says": "There's the boy who put our fire out! Don't let him through!", "now": true},
   {
    "id": "b_karkasha",
    "when": [

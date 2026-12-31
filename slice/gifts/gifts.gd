@@ -65,8 +65,10 @@ func begin() -> void:
 		if book().has(g):
 			have.append(g)
 	for m in lv.missions:
-		if m.done and m.d.type == "gift":
+		if m.done and book().has(m.d.get("gives")): # at an altar, or in a scene
 			grant(m.d.gives, false)
+			if int(m.d.get("to", 0)) > 0:
+				grow(m.d.gives, int(m.d.to), false)
 	at = 0
 
 

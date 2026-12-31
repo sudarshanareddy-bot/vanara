@@ -1,4 +1,5 @@
 {
+ "barks": [{"id": "b_landing_camp", "when": ["entered:landing_camp", "!done:landing_camp"], "who": "leader", "says": "That was our chain you broke. Nobody takes a boat down this river without paying us.", "now": true}],
  "about": "The River of Sails",
  "cast": {},
  "talks": [
