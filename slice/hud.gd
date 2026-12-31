@@ -1229,7 +1229,7 @@ func _draw_steps(s: Vector2, y: float, a: float) -> void:
 		wide = maxf(wide, SliceUi.line_width(l, font_body, 23))
 	SliceUi.veil(board, Rect2(s.x - wide - 190, y - 20, wide + 190, g.list.size() * 34.0 + 12.0), 0.8 * a, true, false)
 	for i in g.list.size():
-		var here := i == g.at_step
+		var here := i >= g.at_step and i <= g.till_step
 		var col: Color = SliceUi.GOLD.lerp(SliceUi.IVORY, 0.35) if here else Color(SliceUi.IVORY, 0.5)
 		var big := 23 if here else 20
 		var w := SliceUi.line_width(g.list[i], font_body, big)

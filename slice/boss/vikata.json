@@ -4,7 +4,7 @@
  "escapes": true,
  "name": "Vikata, the Smoke Captain",
  "intro": "The Smoke Captain. Ravana's butcher of the southern woods.",
- "hp": 2900,
+ "hp": 1200,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,

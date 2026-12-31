@@ -3,8 +3,8 @@
  "name": "The Smoke Captain",
  "kicker": "CHAPTER FOUR",
  "chapter": 4,
- "number": 15,
- "intro": "Vikata, who got away at the gate, sits in the hill people's temple. He has killed nine of them.",
+ "number": 45,
+ "intro": "A rakshasa called Vikata sits in the hill people's temple. He has killed nine of them.",
  "source": "Valmiki's Ramayana, Kishkindha Kanda 40 to 44, and a side story",
  "goal": "Drive Vikata out of the temple",
  "seed": 406,
@@ -572,21 +572,7 @@
    ]
   }
  ],
- "views": [
-  {
-   "at": [
-    0,
-    229
-   ],
-   "half": [
-    15,
-    25
-   ],
-   "yaw": 20,
-   "look": "behind",
-   "shows": 20
-  }
- ],
+ "views": [],
  "lamps": [
   {
    "id": "slope",
@@ -1162,7 +1148,7 @@
   "when": [
    "done:f_court2"
   ],
-  "calls": "Vikata calls his warband",
+  "calls": "Vikata calls the men he has hired",
   "calls_none": "Vikata calls, and no one is left to answer"
  },
  "tasks": [
@@ -1232,7 +1218,7 @@
    },
    "shots": [
     {
-     "secs": 7.8,
+     "secs": 11.0,
      "from": [
       -1.75,
       1.75,
@@ -1250,10 +1236,6 @@
      ],
      "fov": 40,
      "speaker": "elder",
-     "says": [
-      "Elder",
-      "Vikata sits down there in our temple. He's killed nine of us. Your father would have gone down there an hour ago."
-     ],
      "do": {
       "elder": {
        "clip": "Talk_1"
@@ -1278,7 +1260,21 @@
        ],
        "blend": 0
       }
-     }
+     },
+     "cues": [
+      [
+       0,
+       "says",
+       "Elder",
+       "There's a rakshasa in our temple. His name is Vikata. He paid the men who burned your grove, and he's killed nine of us."
+      ],
+      [
+       7.0,
+       "says",
+       "Elder",
+       "Your father would have gone down there an hour ago."
+      ]
+     ]
     },
     {
      "secs": 4.2,
@@ -1301,7 +1297,7 @@
      "speaker": "angada",
      "says": [
       "Angada",
-      "I let him get away once. I won't do it again."
+      "I let the man he paid get away once. Vikata won't get away."
      ],
      "do": {
       "angada": {
@@ -1311,6 +1307,48 @@
        "clip": "Idle"
       }
      }
+    },
+    {
+     "secs": 8.6,
+     "from": [
+      -1.6,
+      2.01,
+      2.55
+     ],
+     "to": [
+      -1.6,
+      2.01,
+      2.473
+     ],
+     "at": [
+      0.347,
+      1.57,
+      0.254
+     ],
+     "fov": 34,
+     "speaker": "elder",
+     "says": [
+      "Elder",
+      "Then put his fires out first. He keeps three pits burning down there, and he hides in the smoke. None of the nine ever saw him coming."
+     ],
+     "do": {
+      "elder": {
+       "clip": "Point",
+       "rate": 0.4
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     },
+     "cues": [
+      [
+       3.0,
+       "elder",
+       {
+        "clip": "Talk_1"
+       }
+      ]
+     ]
     },
     {
      "secs": 7.4,
@@ -1333,7 +1371,7 @@
      "speaker": "elder",
      "says": [
       "Elder",
-      "Then I'd like to ask you one thing before you go. Is it for our nine people, or so that we'll think well of you?"
+      "I'd also like to ask you one thing before you go. Is it for our nine people, or so that we'll think well of you?"
      ],
      "do": {
       "elder": {
@@ -2271,6 +2309,35 @@
      "do": {
       "sugriva": {
        "clip": "Talk_3"
+      }
+     }
+    },
+    {
+     "secs": 6.8,
+     "from": [
+      1.0,
+      2.35,
+      2.7
+     ],
+     "to": [
+      0.95,
+      2.35,
+      2.5
+     ],
+     "at": [
+      0.0,
+      2.65,
+      0.1
+     ],
+     "fov": 36,
+     "speaker": "sugriva",
+     "says": [
+      "Sugriva",
+      "My brother called Ravana his friend for years, and in all that time Ravana never told us where Lanka is."
+     ],
+     "do": {
+      "sugriva": {
+       "clip": "Talk_2"
       }
      }
     },

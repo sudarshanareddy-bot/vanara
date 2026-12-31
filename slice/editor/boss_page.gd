@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Those who can be fought anywhere. Kumbhakarna (climbed and tied with ropes) and Makara (a beast of the river) are
 ## beaten only by what stands in their own levels.
-const WHO := [["vikata", "Vikata, the Smoke Captain"], ["vikata2", "Vikata come back, thicker smoke"], ["vikarala", "Vikarala, Breaker of Gates"], ["asura", "The Asura of the Dead Forest"], ["guardian", "The Golden Guardian"],
+const WHO := [["vikata", "Vikata, the Smoke Captain"], ["vikata2", "Vikata come back, thicker smoke"], ["karkasha", "Karkasha, leader of the hunters"], ["karkasha2", "Karkasha in the dark yard"], ["vikarala", "Vikarala, Breaker of Gates"], ["asura", "The Asura of the Dead Forest"], ["guardian", "The Golden Guardian"],
 	["seizer", "The Shadow Seizer"], ["indrajit", "Indrajit"], ["indrajit2", "Indrajit, Unseen"], ["vajradamshtra", "Vajradamshtra"], ["narantaka", "Narantaka"], ["mahaparshva", "Mahaparshva"], ["tenfaced", "The Ten-Faced Guard"],
 	["shuka", "Shuka of the Borrowed Forms"]]
 const PLACES := [["", "His own"], ["vikata", "Ruins"], ["asura", "Dead forest"], ["guardian", "Gold"], ["seizer", "Sea rocks"], ["indrajit", "Storm"], ["vajradamshtra", "Diamonds"], ["narantaka", "Dust"], ["indrajit2", "Black altar"], ["mahaparshva", "Gate of Lanka"], ["tenfaced", "Battlefield"], ["shuka", "The curse"]]

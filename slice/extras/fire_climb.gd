@@ -156,7 +156,7 @@ func _spit(dt: float, s: float) -> void:
 	if _next > 0.0 or _grove == null:
 		return
 	for e in lv.demons:
-		if is_instance_valid(e) and not e.dead and e.group in d.lighters and e.kind in ["spy", "sorcerer"] and not e.state in ["dormant", "guard", "sleep"] and e.position.distance_to(lv.hero.position) < 30.0:
+		if is_instance_valid(e) and not e.dead and e.group in d.lighters and (e.kind in ["spy", "sorcerer"] or e.outlaw and e.kind == "archer") and not e.state in ["dormant", "guard", "sleep"] and e.position.distance_to(lv.hero.position) < 30.0:
 			var best := {}
 			var near := 99.0
 			for t in _grove.trees:

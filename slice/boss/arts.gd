@@ -482,7 +482,7 @@ func _go_seize() -> void:
 	_set_state("seize")
 	_attack_clip(own_or("Ground_Reach", "Boss_Cast"))
 	action_left = 9.0
-	level.audio.play_at("roar", position, -4.0, 0.55)
+	_voice("roar", position, -4.0, 0.55)
 	level.hud.toast(move.get("says", "She reaches for your shadow! Keep a fire between you and her"))
 	_strip = SliceShadowHand.new()
 	level.add_child(_strip)
@@ -568,7 +568,7 @@ func _on_ride(dt: float, _to: Vector3, _dist: float) -> void:
 		_struck = false
 		_set_state("aims")
 		_mark("lane", position, facing, {"far": 27.0, "wide": 2.8})
-		level.audio.play_at("roar", position, -4.0, 0.9)
+		_voice("roar", position, -4.0, 0.9)
 
 
 ## On the chariot he is an archer: the sword is away.
@@ -851,7 +851,7 @@ func _on_unseen(_dt: float, to: Vector3, _dist: float) -> void:
 		return
 	if marks.is_empty():
 		_mark("lane", position, facing, {"far": 26.0, "wide": 1.3})
-		level.audio.play_at("growl%d" % (randi() % 2), position, 2.0, 1.2)
+		_voice("growl%d" % (randi() % 2), position, 2.0, 1.2)
 		var h: SliceHero = level.hero # who knows him points: a line of light from Angada's feet
 		for i in 9:
 			SliceBits.of(level).throw("glow", 3, h.position - to.normalized() * (0.8 + i * 0.4) + Vector3(0, 0.25, 0), {"spread": 20.0, "speed": [0.1, 0.4], "fall": -0.4, "delay": i * 0.04, "life": [0.7, 1.0], "size": [0.05, 0.09], "colours": [Color(2.6, 2.1, 1.0)]})

@@ -20,6 +20,8 @@ func _ready() -> void:
 	var only := OS.get_cmdline_user_args()
 	if "watch" in only: # which parts of the level take too long in script
 		load("res://slice/tests/speed_watch.gd").on(lv)
+	if "howlog" in only: # when do the lines of the lists tick
+		HowLog.on(lv)
 	if "looks" in only: # what is drawn for the first time in the middle of play
 		load("res://slice/tests/looks_watch.gd").on(lv)
 	if "part=still" in only: # needs a real picture
@@ -47,6 +49,16 @@ func _ready() -> void:
 	if "part=trunks" in only:
 		await main._begin()
 		load("res://slice/tests/trunk_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=hidden" in only:
+		await main._begin()
+		await _frames(5)
+		load("res://slice/tests/hidden_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=lie" in only:
+		await main._begin()
+		await _frames(5)
+		load("res://slice/tests/lie_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=sight" in only:
 		await main._begin()
@@ -81,6 +93,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/devotion_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=styles" in only:
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/styles_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=sky" in only:
 		await main._begin()
 		await _frames(5)
@@ -114,6 +131,9 @@ func _ready() -> void:
 		return _done()
 	if "part=pad" in only:
 		await load("res://slice/tests/pad_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=powers" in only: # does the journey give every power?
+		load("res://slice/tests/powers_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=save" in only:
 		await load("res://slice/tests/save_tests.gd").new().run(self, lv)
@@ -198,16 +218,16 @@ func _ready() -> void:
 		return
 	if "part=fort" in only: # with level=rw_drowned_fort
 		await load("res://slice/tests/fort_tests.gd").new().run(self, lv)
-		return
+		return _done()
 	if "part=dark" in only: # Vikarala, with level=rw_stranger
 		await load("res://slice/tests/dark_tests.gd").new().run(self, lv)
-		return
+		return _done()
 	if "part=palace" in only: # with level=rw_stranger
 		await load("res://slice/tests/palace_tests.gd").new().run(self, lv)
-		return
+		return _done()
 	if "part=rain" in only: # with level=rw_four_months [order=mill,weaver,shy]
 		await load("res://slice/tests/rain_tests.gd").new().run(self, lv)
-		return
+		return _done()
 	if "part=own" in only: # with file=<name> level=<id>: the checks of one chapter's own mechanics, slice/tests/<name>.gd
 		await main._begin()
 		await _frames(5)

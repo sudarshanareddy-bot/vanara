@@ -28,7 +28,7 @@ var _twin := "" ## who he is in the story's cast, "" if he is not in it
 
 func first() -> Dictionary:
 	return {"goal": "Bring them home", "name": "Vanara", "look": "runner", "tint": "ffffff", "at": [0, 0], "path": [], "hp": 110.0, "pace": 2.7,
-		"waves": [], "begin": "", "asks": "", "danger": "Rakshasas! Help me!", "thanks": "", "waits": "Wait for me!", "rides": false, "stops": [], "child": false, "answer": ""}
+		"waves": [], "begin": "", "asks": "", "danger": "They're coming! Help me!", "thanks": "", "waits": "Wait for me!", "rides": false, "stops": [], "child": false, "answer": ""}
 
 
 ## His name within a sentence: "Sampati", but "the old pilgrim".
@@ -334,7 +334,7 @@ func _on_struck(share: float) -> void:
 
 
 func _lost() -> void:
-	lv.hud.toast("%s is hurt and falls back. Stay close, and stand in the way of the rakshasas" % _called(true))
+	lv.hud.toast("%s is hurt and falls back. Stay close, and stand in the way of those who attack" % _called(true))
 	_fall_back()
 	lv.hero.position = lv.world.collide(who.position + Vector3(1.2, 0, 1.2), 0.5).p
 	lv.hero.mover.place(lv.hero.position)

@@ -99,6 +99,8 @@ mirrors = [{"id": "m_push", "rail": [[26.4, 3], [30, 3]], "stops": [0.0, 1.0], "
 wheels = [{"id": "w_noon", "at": [TX + 8.5, CZ - 6.9], "yaw": 180, "r": 0.75, "stay": -1, "opens": "noon"}]
 
 extras = [
+    # why he goes in at all: he is looking for Sita
+    {"do": "overheard", "id": "why_in", "says": [{"when": [], "lines": [["angada", "Somebody cut a door down here, where nobody would ever look. If I wanted to hide her, I'd hide her behind this.", 7.0], ["laghu", "And if she's in there?", 2.5], ["angada", "Then we take her home. Tonight.", 3.5]]}]},
     {"do": "halls", "id": "halls", "rooms": rooms, "ways": ways, "pits": pits, "wall": 15},
     {"do": "small_sun", "id": "sun", "rows": [], "given": ["start"]},
     {"do": "long_ray", "id": "ray", "hands": hands, "mirrors": mirrors, "wheels": wheels, "walls": [], "pools": [], "gold": 0.5},
@@ -125,7 +127,7 @@ EYES = json.load(open(os.path.join(ROOT, "stories", "scenes", "maya_close_your_e
 
 write({
     "id": "rw_c2_27_maya", "name": "The Palace of Maya",
-    "intro": "Behind the House of the Sun the hill goes on, and somebody has cut a door into it.",
+    "intro": "The month is almost over, and they have not found Sita. Behind the House of the Sun stands a door as high as a tree, and nobody has looked behind it yet.",
     "goal": "Find the way through the palace under the earth", "source": "Valmiki's Ramayana, Kishkindha Kanda 50 to 53; the carvings that wake, the guardian and Laghu at the door are ours",
     "seed": 127, "mix": False, "realm": "cave", "start": [-24, 2],
     "land": {"middle": [47, 29], "half": [85, 55]}, "open_sky": [[CX + 1, CZ, 27, 16]],
@@ -135,8 +137,7 @@ write({
     "grown": {"surya": 2}, "extras": extras,
     "lamps": [{"id": "rm_front", "name": "The Sleeping Door", "at": [-19, 4.4], "wake": [-19, 2.6]}, {"id": "rm_sower", "name": "The Hall of the Sower", "at": [19.4, -1.6], "wake": [20.5, 0]},
               {"id": "rm_garden", "name": "The Golden Garden", "at": [28.5, 43], "wake": [27, 43.5]}, {"id": "rm_court", "name": "The Temple under the Sky", "at": [66, CZ - 7], "wake": [66, CZ - 5]}],
-    "views": [{"look": "behind", "at": [-15, 2], "half": [4.5, 11], "yaw": 90, "shows": 25, "tilt": 9, "high": 2.2, "line": False, "follow": True, "cut": False},
-              {"look": "behind", "at": [CX - 27, CZ], "half": [9, 8], "yaw": 45, "lies": 90, "shows": 24, "tilt": -5, "high": 1.6, "line": False, "follow": True, "cut": False}],
+    "views": [{"look": "behind", "at": [-15, 2], "half": [4.5, 11], "yaw": 90, "shows": 25, "tilt": 9, "high": 2.2, "line": False, "follow": True, "cut": False}],
     "limits": [{"off": ["climb"], "why": "The stone is polished smooth here"}],
     "boss": {"file": "guardian", "at": [CX - 18, CZ], "ring": 11.0, "burnt": 0, "lamp": "rm_court", "goal": "Defeat the golden guardian", "when": ["done:t_guardian"]},
     "epilogue": {"at": EYES["uv"], "turn": EYES["turn"], "cast": EYES["cast"], "shots": EYES["shots"]},

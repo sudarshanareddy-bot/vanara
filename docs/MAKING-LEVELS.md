@@ -286,6 +286,9 @@ Any step of `tasks` that is not `main` becomes a side goal with `"side": {"offer
 - Picture of the offer card and the small line: `--slice-ui scene=side level=test_side size=3440x1440` (VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json; about a minute).
 - A side goal never opens a gate and lies outside every puzzle's ground. A side fight has no more foes at once than the level's largest fight; nothing is looted.
 
+### What teaches him new moves (`slice/styles/tree.json`)
+Lessons (Veera, Dhanvin) come by themselves from: a level won, a camp broken (four guards or more count double), a boss, a side goal, a lookout, a `find`. Each counts once in his life. Flowers (Bhakta) come from devotion, so from good deeds. Something new that deserves a lesson: `lv.styles.feat("find", "<its own name>")`. A level needs no entry for any of this; give it camps, side goals and finds.
+
 ### Things worth finding off the road (extra `find`)
 `{"do": "find", "id": "swing", "at": [x, z], "what": "swing" | "mace" | a prop, "tip": "Touch the swing", "says": his words, "tells": a quiet line, "smoke": true, "up": metres over the plain, "gives": {"petals": 1}}`. No arrow points to it: put something odd where he sees it from a treetop. What it gives stays with him for good (petals, dive, mend ...: `value()` in slice/devotion/devotion.gd). One or two a level, each says something about him or his people.
 
@@ -390,6 +393,10 @@ Say these every frame while they hold; they go away by themselves two frames lat
 - A camera area with a `"behind"` view switches climbing OFF unless it says `"climb": True`. A level whose goal is up a wall needs it.
 - Try it: `tools/newcomer.sh`, with `MORE="from=<step> patience=130"` for one step. It cannot leap over roofs. `walk` fails if the picture stays black for over 1.5 s.
 
+**Does a line tick at the right moment?** Add `howlog` to any robot run (`EXTRA="--blocky old-world howlog" tools/check.sh walk:<level id>`): the log then has a `HOW <step>` line with the second each line ticked. `python3 tools/how_odd.py <logs>` names the odd ones; `howfrom=<step>` starts later.
+
+**Can a player really do it?** The walk robot prints `NOT PLAYED` where it only calls a step solved. Each of those needs a robot that presses the real buttons until the step ends by itself: `part=own file=real_tests level=<id>` (`slice/tests/real_tests.gd`). In an extra, `other("x")` finds by KIND (`do`), never by `id`.
+
 ## Nothing floats, nothing sinks in (Reddy, 30 December: "pay attention to detail, everywhere in the game")
 Nothing hangs above the ground or sinks into it, no pieces pass through each other, people stand on what they stand on and hold what they hold. Look at every place close up from the play camera before handing over: feet, hands, the foot of each wall on a slope, where roof meets pillar. On a slope carry foundations down (`up` negative on a block, or a plinth).
 
@@ -468,6 +475,7 @@ A picture that turns often, fast or by itself makes people sick, and then they s
 Rules for every level. `tools/check.sh camera:<level id>` plays the level with the robot, lists every move of the picture and fails where a rule is broken; `python3 tools/camera_plan.py` lists the directions of all levels without starting the game.
 
 1. One direction for a whole level, the usual one (`"yaw": 45`), wherever possible. An area that looks another way needs a reason one can name (a wall he climbs, a gallery seen from the side), and there are at most three turns in a level and one in two minutes.
+   **Reddy, 31 Dec: "Camera angle switches at every place not necessary. They need to be peppered in where relevant only."** So a camera area (`views`) is only for a main puzzle that cannot be read or solved without it, or for one great moment of the level. Ordinary walks, small puzzles, fights and side places have the usual picture. A puzzle's area ends with it (`"when": ["!done:<step>"]`). If a level needs another picture in many places, give it ONE area for the whole level (The Waiting Fires, The Smallest Builder) and mark a puzzle inside it `"over": true`. After taking an area out: `tools/check.sh hidden:<level id>` (does stone hide him in the usual picture?).
 2. Areas beside each other look the same way. A road that runs north is still seen in the usual direction: `"yaw": 45, "lies": 0` (the area lies north to south, the camera looks as always). Let the areas touch, so the picture goes straight from one into the next.
 3. Eight seconds of quiet between two turns, and never straight back. `views.gd` holds a change for 4 s (`SURE`).
 4. No snapping. The game paces every flight by its size (`SliceViews.span`: 28 degrees a second of turn, 20 of tilt, eased at both ends), so `"secs"` can only make it slower. The check allows 50 degrees a second of turn and 40 of tilt at the fastest.
@@ -483,7 +491,7 @@ Rules for every level. `tools/check.sh camera:<level id>` plays the level with t
 
 ### Nothing hides him, and the player's own small turn (Reddy, 30 Dec: "the flat 2d wall blocks angada completely ... give camera control to player")
 - **Where a wall with rooms or a puzzle stands (Reddy, 30 Dec, after getting stuck in The Hall of Two Doors).** Take the top of the screen in the usual play view as north. Such a wall runs from west to north, behind the action, and its open face looks south-east, at the camera. Nothing tall stands on the line from south to east (between him and the camera, lower right): there it hides Angada, the way in and the way out. In the level's own directions (the usual camera stands in the south-west and looks north-east): the wall stands on the north side and opens to the south, and the south side stays low. Ways that run from north-east to south-east on the screen carry fights, tree hopping and small side finds, nothing that needs the camera to turn.
-- A wide view from a high place (`slice/lookouts.gd`) opens only while he stands or strolls (under 3 m a second), never where the usual camera looks down steeply beside a wall, and with "Calm camera" on the picture closes for a moment when he drops over an edge out of it or when the way back would tilt more than 58 degrees: it never flies after him there.
+- A wide view from a high place (`slice/lookouts.gd`) opens only on a lookout the level names (`lookouts`; since 31 Dec no longer on every hill and roof), only while he stands or strolls (under 3 m a second), never where the usual camera looks down steeply beside a wall, and with "Calm camera" on the picture closes for a moment when he drops over an edge out of it or when the way back would tilt more than 58 degrees: it never flies after him there.
 - A long talk at the start of a level: the first lines that give the task stay a talk, the rest are spoken on the way (extra `overheard`, `"when": ["done:t_<id>"]`), as in The Drowned Fort. No word of the script is cut.
 - A building's open side faces the usual camera (it looks north-east, so fronts look west or south), and its way in is seen from where he comes: broad lit steps, paving that leads to them, the marker at their foot (a step `solve` with `"lead": true` points at `entry` until he has been there, then at the pieces).
 - Whatever is built and stands between camera and him opens in a soft round window (`slice/veil.gd`, `veil_window.gdshaderinc`; in temple.gdshader, ornate.gdshader and all carved stone of `SliceMason`). A new shader for buildings includes it and calls `veil_open()`.
@@ -519,7 +527,7 @@ usual values: `FIRST` in `slice/pieces.gd`.
 - The Ocean: bay (`at` the middle of its shore, `yaw` from the sea to the land, `far`, `wide`, `low` how deep the water sinks, `secs`) and beast (`size`, `rings`, `blows`; on the sea floor inside a bay; on when the wave has freed it). How: `slice/bay.gd`; an example: `tools/builder_levels/sea_beasts.py`.
 - Only looks or ground: mirror (`yaw`: where the light leaves, `step`), veil, smoke, block (`wide deep high up`: also hanging; `roof` true: not drawn while he is under it), boat (`to`), sign, dark, cave.
 - Chest: `holds` {material: how many}. `gift` of the level: a god's name, and in the trial he has only that power ("" = all nine).
-- `views`: `{"look": "side", "at", "half": [across, deep], "yaw": where the camera looks, "shows", "tilt", "high", "line", "follow", "cut", "secs", "when": facts, "lies": degrees the area itself is turned when the camera looks another way}`; `slice/views.gd`.
+- `views`: `{"look": "side", "at", "half": [across, deep], "yaw": where the camera looks, "shows", "tilt", "high", "line", "follow", "cut", "secs", "when": facts, "over": it wins against a wider area around it, "lies": degrees the area itself is turned when the camera looks another way}`; `slice/views.gd`.
   side = 2D, still, he keeps to the line through `at`; above = like a map; behind = low, moves along. `cut`: all before the area is cut away, like a room cut open.
 - In code: `lv.pieces.of(id)`, `.is_on(id)`, `.asked(id)`; `lv.views.right()` and `.ahead()` say what the keys mean. Check: `tools/check.sh pieces`.
 

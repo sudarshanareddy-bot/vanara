@@ -3,7 +3,7 @@
  "script": "arts",
  "name": "Chhayagrahi, the Shadow Seizer",
  "intro": "Whoever crosses her sea loses his shadow first, and then his life.",
- "hp": 3400,
+ "hp": 1500,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,

@@ -16,9 +16,7 @@ L.extra("twin_grows", "silent", ends=["!camp:none"])
 L.lamp("palace", "The Palace Steps", 0, 5, 3)
 L.lamp("field", "The Field", 4, 5, -3)
 L.lamp("river", "The River Steps", 6, 6.3, 2.4)
-L.view("behind", HILL, (7, 7), yaw=-72, shows=15, tilt=15, high=2.8, climb=True)  # over the field to the river and the isle
 L.view("behind", (-24, 214), (34, 26), yaw=-48, shows=17, tilt=9, high=2.6, when=["done:sandalwood"])
-L.view("behind", (STEPS[0], STEPS[1] + 6), (8, 8.5), yaw=-14, shows=13, tilt=16, high=2.4, when=["done:fire"])
 L.d["allies"] = [{"who": "chapala", "when": ["done:morning"], "until": ["done:sandalwood"]}]
 
 L.step("scene", "morning", "The Morning", 0, "Go to your mother", plays=["morning"], area=[0, 0, 9])

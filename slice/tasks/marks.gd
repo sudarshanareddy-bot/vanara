@@ -210,7 +210,7 @@ func tick(dt: float) -> bool:
 		if i in got or d.by != "" or not _touches(i, 0.9 if d.hold > 0.0 else 0.0):
 			continue
 		if d.guards_first and foes().any(func(g): return g.position.distance_to(_nodes[i].position) < 14.0):
-			lv.tip = "Drive the rakshasas off first"
+			lv.tip = "Drive the enemies off first"
 		elif d.hold <= 0.0 or _held(d.verb, _nodes[i].position, dt, d.hold):
 			_take(i)
 			break

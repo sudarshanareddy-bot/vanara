@@ -242,6 +242,10 @@ func won() -> void:
 	_wanted = false
 	var rec := level_record()
 	rec.done += 1
+	lv.devotion._give_powers() # what this level gives is his at once, also when the picture goes dark right away
+	lv.styles.feat("level", "won")
+	if not lv.plan.boss.is_empty():
+		lv.styles.feat("boss", "boss")
 	if _from == "start" and (rec.best <= 0.0 or lv.elapsed < rec.best):
 		rec.best = lv.elapsed
 		rec.falls = lv.hero.deaths

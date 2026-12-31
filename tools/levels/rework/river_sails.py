@@ -133,11 +133,11 @@ d = {
         {"type": "solve", "id": "get_in", "title": "The Grandmother's Boat", "goal": "Get in the boat", "area": [*at(S0, 5), 6], "entry": at(S0, 12), "main": True, "after": "t_boat"},
         {"type": "solve", "id": "wind_given", "title": "Vayu", "goal": "Hold out your hand to the wind", "area": [*at(S_WIND, 0), 9], "entry": at(S0, 12), "main": True, "after": "get_in"},
         {"type": "solve", "id": "first_chain", "title": "The Chain", "goal": "Get the boat past the chain", "area": [*at(S_A, 0), 12], "entry": at(S_A, 8), "main": True, "after": "wind_given"},
-        {"type": "fight", "id": "fight_c", "title": "The Old Weir", "goal": "Drive the rakshasas off the old weir", "area": [*at(S_C - 2, 0), 18], "entry": at(S_C, 9), "main": True, "after": "first_chain", "guards": [
+        {"type": "fight", "id": "fight_c", "title": "The Old Weir", "goal": "Drive the outlaws off the old weir", "area": [*at(S_C - 2, 0), 18], "entry": at(S_C, 9), "main": True, "after": "first_chain", "guards": [
             foe("archer", S_C + 1, -12), foe("shield", S_C - 1.5, 12.5), foe("warrior", S_C + 1.5, 16.5), foe("scout", S_C - 1.5, 8.5), foe("warrior", S_C + 0.5, 10.5), foe("shield", S_C, 14.5)]},
         {"type": "solve", "id": "two_mills", "title": "Two Mills", "goal": "Get the boat past the old weir", "area": [*at(S_C, 0), 12], "entry": at(S_C, 9), "main": True, "after": "fight_c"},
         {"type": "solve", "id": "fog_", "title": "The Fog", "goal": "Find a way through the fog", "area": [*at(FOG[0][0] + 8, 0), 12], "entry": at(S_C, 9), "main": True, "after": "two_mills"},
-        {"type": "fight", "id": "fight_e", "title": "The Lower Weir", "goal": "Drive the rakshasas off the lower weir", "area": [*at(S_E - 2, 0), 18], "entry": at(S_E, 9), "main": True, "after": "fog_", "guards": [
+        {"type": "fight", "id": "fight_e", "title": "The Lower Weir", "goal": "Drive the outlaws off the lower weir", "area": [*at(S_E - 2, 0), 18], "entry": at(S_E, 9), "main": True, "after": "fog_", "guards": [
             foe("captain", S_E, 9, health=1.5), foe("warrior", S_E - 0.5, 12.5), foe("shield", S_E - 1.5, 7), foe("archer", S_E + 2, -13), foe("stalker", S_E + 1.5, 14), foe("warrior", S_E + 2, 11), foe("shield", S_E - 1, -12.5)]},
         {"type": "solve", "id": "one_line", "title": "One Wind", "goal": "Get the boat past the lower weir", "area": [*at(S_E, 0), 12], "entry": at(S_E, 9), "main": True, "after": "fight_e"},
         {"type": "solve", "id": "narrows", "title": "The Last Narrows", "goal": "Get the boat through the last narrows", "area": [*at(S_F, 0), 14], "entry": at(S_F, 8.6), "main": True, "after": "one_line"},

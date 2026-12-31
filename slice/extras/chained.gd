@@ -6,6 +6,7 @@ extends SliceExtra
 ##   calf    a slab lies on the calf: a pillar of water lifts it, and while it is up the closing sea carries the calf out.
 ##   mother  she lets nobody near before her calf is back; she lies on her own chains, so the water must lift her.
 ##   horn    the keepers' road: while their horn-bearer stands the sea stays open; without him it closes over all of them.
+##           "pulls": {"at", "yaw", "size"}: the beast they hold on their chains beside the road ("anchors"); for its sake the sea stands back.
 ## "ways" [[id, [x, z], [x, z], [facts]], ...]: roads through the sea, from bank to bank. "at": the beast, "yaw": where it looks.
 
 const BLOWS := 3.0
@@ -56,6 +57,8 @@ func begin() -> void:
 	oc.shut.connect(_shut)
 	oc.opened.connect(_opened)
 	if d.part == "horn":
+		if d.has("pulls"):
+			_chain_up(d.pulls)
 		return
 	beast = SliceSeaBeast.new(lv, d.size)
 	add_child(beast)
@@ -91,6 +94,35 @@ func sign_at() -> Vector3:
 	if beast and not beast.free:
 		return beast.position + Vector3(0, SliceCountry.WATER - beast.position.y + 1.5, 0)
 	return super()
+
+
+## The keepers' beast, on two chains that end beside the road.
+func _chain_up(q: Dictionary) -> void:
+	beast = SliceSeaBeast.new(lv, q.size)
+	add_child(beast)
+	beast.position = _floor(q.at[0], q.at[1], 1.34 * float(q.size))
+	beast.rotation.y = deg_to_rad(q.yaw)
+	for i in d.anchors.size():
+		var r := {"z": 1.3 - 1.1 * i, "took": 0.0, "broken": false, "chain": SliceSeaChain.new(48), "anchor": _floor(d.anchors[i][0], d.anchors[i][1], 0.0)}
+		r.collar = SliceSeaChain.collar(1.62, 0.11)
+		beast.add_child(r.collar)
+		r.collar.position.z = r.z
+		r.collar.scale = Vector3(1, 1, 0.86)
+		add_child(r.chain)
+		SliceSeaChain.anchor(lv, r.anchor, i * 0.7 + 0.3)
+		rings.append(r)
+	beast.sore(1.3)
+
+
+## While the horn sounds it is made to pull; once the keepers are gone it swims away.
+func _pulled(dt: float) -> void:
+	if beast == null or beast.gone or beast.free:
+		return
+	var made := _came and oc.barred != ""
+	beast.fear = move_toward(beast.fear, 1.0 if made else 0.0, dt * 0.9)
+	beast.watch = lv.hero.position + Vector3(0, 1.4, 0) if lv.hero.position.distance_to(beast.position) < 16.0 else null
+	for r in rings:
+		r.chain.hang(_ring_at(r), r.anchor + Vector3(0, 0.95, 0), 0.05 if made else 0.5, r.anchor.y)
 
 
 func _say(key: String, who: String, what: String, secs := 5.0) -> void:
@@ -173,7 +205,7 @@ func _lead() -> void:
 				else:
 					_to_road("keepers", "Open the sea towards the temple tower")
 			elif oc.barred != "" and is_instance_valid(bearer) and not bearer.dead:
-				_point("Silence the horn-bearer: his horn holds the sea open", bearer.position + Vector3(0, 2.4, 0))
+				_point("Silence the horn-bearer: at his horn the beast must pull at its chains", bearer.position + Vector3(0, 2.4, 0))
 			elif dry:
 				_to_close("Let the sea close over the keepers")
 			else:
@@ -297,6 +329,7 @@ func tick(dt: float) -> void:
 	if not lv.in_scene():
 		_lead()
 	if d.part == "horn":
+		_pulled(dt)
 		return _keepers()
 	if beast.gone or beast.free:
 		if not beast.gone and d.part != "calf" and beast._age > 3.4 and beast._age < 8.6 and oc._ride.is_empty() and lv.demons.all(func(x): return not is_instance_valid(x) or x.dead or x.state in ["guard", "return", "dormant"]):
@@ -414,7 +447,7 @@ func _mother(dt: float, by: float) -> void:
 
 # ------------------------------------------------------------------ his blows
 func struck(h: SliceHero, c: Dictionary) -> void:
-	if beast == null or beast.free or _wait > 0.0 and d.part != "mother":
+	if beast == null or beast.free or d.part == "horn" or _wait > 0.0 and d.part != "mother":
 		return
 	if d.part == "mother" and not other("calf").on or not oc._in_road(h.position):
 		return
@@ -470,7 +503,7 @@ func _come(from: Vector3, dir: Vector3) -> void:
 	(horn.material_override as StandardMaterial3D).albedo_color = Color(0.62, 0.42, 0.14)
 	bearer.add_child(horn)
 	horn.position = Vector3(0.42, 1.65, -0.1)
-	oc.barred = "Their horn holds the sea open. Silence the horn-bearer first"
+	oc.barred = "While he blows, the beast must pull at its chains, and the sea stands back for its sake. Silence him first"
 	_came = true
 	lv.hud.toast("A horn sounds from the sea floor")
 	lv.audio.play_at("drum", bearer.position, 2.0, 0.6)
@@ -492,6 +525,12 @@ func _keepers() -> void:
 func _over() -> void:
 	if _came and not on and foes.all(func(x): return not is_instance_valid(x) or x.dead):
 		oc.barred = ""
+		if beast and not beast.free:
+			for r in rings:
+				r.broken = true
+				r.chain.snap(lv, _ring_at(r))
+				r.collar.hide()
+			beast.go(Vector3(d.out[0], 0, d.out[1]))
 		finish()
 
 
@@ -537,7 +576,7 @@ func recall(m: Dictionary) -> void:
 	loose_ = m.get("loose", false)
 	if loose_ and beast and m.get("at", []).size() == 2:
 		beast.position = _floor(m.at[0], m.at[1], 1.34 * d.size)
-	if on and d.part in ["first", "mother"]:
+	if on and beast and d.part in ["first", "mother", "horn"]:
 		for b in [beast, other("calf").beast if d.part == "mother" else null]:
 			if b:
 				b.free = true

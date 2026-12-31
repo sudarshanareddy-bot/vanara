@@ -3,7 +3,7 @@
  "script": "lord",
  "name": "Vikata, the Smoke Captain",
  "intro": "You burned well, little prince. Let us see how you breathe.",
- "hp": 3300,
+ "hp": 1400,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,

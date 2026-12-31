@@ -16,6 +16,7 @@ var lv: SliceLevel
 var ask := {} ## {"button", "words", "hold", "k", "down"}: for hud.gd
 var list: Array = []
 var at_step := 0
+var till_step := 0
 var fresh := 0.0 ## a step has just been done: the next one glows
 var place := Vector3.INF
 var reach := 1.0
@@ -84,7 +85,8 @@ func _say(button: String, what: String, long: bool, k: float) -> void:
 
 
 ## soft: the lines of a step's own file ("how", tasks/task.gd); whatever an extra or a boss says itself comes before them.
-func steps(lines: Array, now: int, soft := false) -> void:
+## till: the last line that is lit with it (several may be his business at once).
+func steps(lines: Array, now: int, soft := false, till := -1) -> void:
 	if soft and _own >= Engine.get_process_frames() - STAYS:
 		return
 	if not soft:
@@ -94,6 +96,7 @@ func steps(lines: Array, now: int, soft := false) -> void:
 	_listed = Engine.get_process_frames()
 	list = lines
 	at_step = now
+	till_step = maxi(now, till)
 
 
 ## p: on the ground or on a roof. Says whether he stands in it.

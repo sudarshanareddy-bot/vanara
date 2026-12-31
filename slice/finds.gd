@@ -43,8 +43,8 @@ func things() -> Array:
 		var c: Dictionary = lv.plan.camps[g]
 		var broken: bool = g in lv.camps_broken
 		var left := lv.demons.filter(func(d): return is_instance_valid(d) and not d.dead and d.group == g).size()
-		out.append({"id": "camp:" + g, "kind": "camp", "at": lv.ground(c.at), "name": "Broken camp" if broken else "Rakshasa camp", "done": broken,
-			"tells": "The rakshasas are gone and the land is healing." if broken else "%d rakshasas hold this place." % left})
+		out.append({"id": "camp:" + g, "kind": "camp", "at": lv.ground(c.at), "name": "Broken camp" if broken else "Hunters' camp" if SliceOutlaws.here(lv) else "Rakshasa camp", "done": broken,
+			"tells": ("The hunters are gone and the animals come back." if SliceOutlaws.here(lv) else "The rakshasas are gone and the land is healing.") if broken else ("%d men hold this place." if SliceOutlaws.here(lv) else "%d rakshasas hold this place.") % left})
 	for m in lv.missions:
 		out.append({"id": "done:" + m.id, "kind": lv.objectives.kind_of(m), "at": m._at(m.d.entry), "name": m.d.title if m.d.title != "" else m.d.goal, "done": m.done,
 			"tells": str(m.d.done.get("lore", "Done.")) if m.done else m.d.intro if m.d.intro != "" else m.d.goal, "main": m.d.main})
@@ -54,7 +54,7 @@ func things() -> Array:
 	for l in lv.lookouts.list:
 		out.append({"id": "look:" + l.id, "kind": "look", "at": l.pos, "name": l.name if l.seen else "A lookout", "tells": l.says if l.seen else "A high place with a flag on it. Climb up and look.", "done": l.seen})
 	for s in lv.plan.d.stones:
-		out.append({"id": "stone:" + s.id, "kind": "stone", "at": lv.ground(s.at), "name": "Name stone", "tells": "Rama's name is cut into it. Chant it here, and Bhakti grows.", "done": false})
+		out.append({"id": "stone:" + s.id, "kind": "stone", "at": lv.ground(s.at), "name": SliceDevotion.plain("Name stone"), "tells": SliceDevotion.plain("Rama's name is cut into it. Chant it here, and Bhakti grows."), "done": false})
 	for b in lv.plan.d.buildings:
 		if b[0] in ["gopuram", "gopuram_old", "hall"]:
 			out.append({"id": "place:%d,%d" % [int(b[1]), int(b[2])], "kind": "place", "at": lv.ground([b[1], b[2]]), "done": false,

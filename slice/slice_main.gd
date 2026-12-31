@@ -209,6 +209,9 @@ func _ready() -> void:
 	if "--slice-model" in args:
 		add_child(load("res://slice/tests/model_shots.gd").new())
 		return
+	if "--slice-styles" in args:
+		add_child(load("res://slice/tests/styles_shots.gd").new())
+		return
 	if "--slice-fight" in args:
 		add_child(load("res://slice/tests/fight_shots.gd").new())
 		return
