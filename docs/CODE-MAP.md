@@ -248,6 +248,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 ## slice/extras
 - `alarm_bell.gd` 6: A great bell that calls the garrison.
 - `altar.gd` 6: An altar stained long ago.
+- `answering_fires.gd` 2: Fires that answer from hill to hill, far away, one after the other (The First Lamp of Harvest).
 - `ashoka_grove.gd` 2: Sita's ashoka grove on the land of a level (slice/theatre/ashoka_grove.gd; its first lines tell the places).
 - `bears.gd` 10: Jambavan and his bears on their way.
 - `bells.gd` 3: Bronze bells in an open tower, and the storm that strikes the point on its top again and again.
@@ -271,11 +272,14 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `gatekeepers.gd` 5: An envoy goes up a street between the king's guards.
 - `grove.gd` 8: Trees that can fall: each stands on its own, he sits in it, and an axe, a fire or a boss brings it down for ...
 - `halls.gd` 5: Halls under the earth: floors at different heights, ways between them and shafts, cut into the rock.
+- `height_rock.gd` 2: The rock where two brothers were measured as they grew (The First Lamp of Harvest): a tall boulder with two ...
 - `iron_gate.gd` 6: The iron gate that shuts the river: two bronze-bound leaves between towers, behind them the river stands ...
 - `last_water.gd` 3: The last mouthful of water, held up to the rising sun as his father did every morning.
 - `leaning_tree.gd` 10: A dead tree that leans.
 - `mason.gd` 11: Cuts stone, bronze and wood into ornate Indian shapes for the extras of a level: carved pillars, cornices, ...
 - `ocean.gd` 20: Saagara's ocean in chapter 8.
+- `oil_jars.gd` 2: Tall jars of lamp oil standing about a place of battle.
+- `oil_trail.gd` 6: A trail of spilled oil to read (The First Lamp of Harvest).
 - `old_dam.gd` 7: The old dam below the fort (The Drowned Fort, scene "The dam"): courses of stone from bank to bank with one ...
 - `old_oar.gd` 2: An old oar that has fallen over beside a boatman's shrine.
 - `ornaments.gd` 23: What stands in the halls under the earth.

@@ -1,0 +1,1850 @@
+{
+ "format": 1,
+ "id": "rw_harvest_lamp",
+ "name": "The First Lamp of Harvest",
+ "kicker": "CHAPTER ONE",
+ "chapter": 1,
+ "number": 5,
+ "about": "Written by tools/levels/rework/harvest_lamp.py; change it there.",
+ "intro": "Harvest evening in the orchard below Kishkindha. The baskets lie where the people dropped them.",
+ "source": "Dadhimukha is in Valmiki's Ramayana (Sundara Kanda 62); this evening is a side story",
+ "goal": "Light the harvest lamp",
+ "seed": 105,
+ "mix": false,
+ "realm": "jungle",
+ "start": [
+  0,
+  -4
+ ],
+ "land": {
+  "middle": [
+   8,
+   102
+  ],
+  "half": [
+   62,
+   124
+  ]
+ },
+ "sky": {
+  "time": "evening",
+  "weather": "clear",
+  "changes": [
+   {
+    "after": "baskets",
+    "time": "dusk"
+   },
+   {
+    "after": "keeper",
+    "time": "night"
+   }
+  ]
+ },
+ "country": {
+  "hills": 1.0,
+  "places": [
+   {
+    "name": "Rishyamukha",
+    "kind": "hill",
+    "at": [
+     70,
+     430
+    ],
+    "r": 125,
+    "h": 92,
+    "note": "Sugriva hides here with Hanuman and three friends",
+    "map": [
+     0.62,
+     -0.56
+    ]
+   }
+  ]
+ },
+ "trail": [
+  [
+   0,
+   -4,
+   0,
+   22,
+   2.4
+  ],
+  [
+   0,
+   22,
+   2,
+   44,
+   2.4
+  ],
+  [
+   2,
+   44,
+   5,
+   48,
+   2.4
+  ],
+  [
+   2,
+   56,
+   1,
+   100,
+   2.4
+  ],
+  [
+   1,
+   100,
+   8,
+   128,
+   2.4
+  ],
+  [
+   8,
+   128,
+   18,
+   134,
+   2.4
+  ],
+  [
+   14,
+   54,
+   14,
+   120,
+   2.4
+  ],
+  [
+   30,
+   54,
+   30,
+   122,
+   2.4
+  ],
+  [
+   9.5,
+   46,
+   9.5,
+   57,
+   2.4
+  ],
+  [
+   25.5,
+   54,
+   25.5,
+   65,
+   2.4
+  ],
+  [
+   9.5,
+   14,
+   9.5,
+   26,
+   2.4
+  ],
+  [
+   25.5,
+   26,
+   25.5,
+   38,
+   2.4
+  ],
+  [
+   9.5,
+   57,
+   25.5,
+   54,
+   2.4
+  ],
+  [
+   18,
+   134,
+   12,
+   150,
+   2.4
+  ],
+  [
+   12,
+   150,
+   26,
+   161,
+   2.4
+  ],
+  [
+   26,
+   161,
+   13,
+   174,
+   2.4
+  ],
+  [
+   13,
+   174,
+   23,
+   185,
+   2.4
+  ],
+  [
+   23,
+   185,
+   30,
+   196,
+   2.4
+  ],
+  [
+   14,
+   4,
+   14,
+   46,
+   3.0
+  ],
+  [
+   30,
+   4,
+   30,
+   46,
+   3.0
+  ],
+  [
+   -22,
+   4,
+   -22,
+   46,
+   3.0
+  ],
+  [
+   9.5,
+   57,
+   13.5,
+   62,
+   1.6
+  ],
+  [
+   13.5,
+   62,
+   14,
+   75,
+   1.6
+  ],
+  [
+   14,
+   75,
+   14.6,
+   88,
+   1.6
+  ],
+  [
+   9.5,
+   57,
+   16,
+   56,
+   1.6
+  ],
+  [
+   16,
+   56,
+   25.5,
+   54.5,
+   1.6
+  ],
+  [
+   25.5,
+   65,
+   30,
+   66.5,
+   1.6
+  ],
+  [
+   30,
+   66.5,
+   33.6,
+   68.6,
+   1.6
+  ],
+  [
+   3,
+   42,
+   5,
+   48,
+   1.6
+  ],
+  [
+   5,
+   48,
+   3,
+   56,
+   1.6
+  ],
+  [
+   3,
+   56,
+   2.5,
+   70,
+   1.6
+  ],
+  [
+   2.5,
+   70,
+   2.6,
+   92,
+   1.6
+  ]
+ ],
+ "scatter_hills": false,
+ "mounts": [
+  {
+   "at": [
+    84,
+    -20
+   ],
+   "to": [
+    84,
+    150
+   ],
+   "wide": 44,
+   "high": 38,
+   "flat": 8,
+   "step": 0,
+   "rough": 1.2
+  },
+  {
+   "at": [
+    30,
+    196
+   ],
+   "wide": 56,
+   "high": 16,
+   "flat": 15,
+   "step": 0,
+   "rough": 0.6
+  },
+  {
+   "at": [
+    -70,
+    60
+   ],
+   "to": [
+    -66,
+    200
+   ],
+   "wide": 26,
+   "high": 30,
+   "flat": 5,
+   "step": 0,
+   "rough": 1.3
+  }
+ ],
+ "climbs": [
+  {
+   "way": [
+    [
+     17.5,
+     -8,
+     3.5,
+     6.5
+    ],
+    [
+     17.5,
+     126,
+     3.5,
+     6.5
+    ]
+   ],
+   "bank": 2.5
+  },
+  {
+   "way": [
+    [
+     33.5,
+     -8,
+     7.0,
+     6.9
+    ],
+    [
+     33.5,
+     126,
+     7.0,
+     6.9
+    ]
+   ],
+   "bank": 2.5
+  },
+  {
+   "way": [
+    [
+     9.5,
+     46,
+     0.0,
+     1.8
+    ],
+    [
+     9.5,
+     57,
+     3.5,
+     1.8
+    ]
+   ],
+   "bank": 1.2
+  },
+  {
+   "way": [
+    [
+     25.5,
+     54,
+     3.5,
+     1.8
+    ],
+    [
+     25.5,
+     65,
+     7.0,
+     1.8
+    ]
+   ],
+   "bank": 1.2
+  },
+  {
+   "way": [
+    [
+     9.5,
+     14,
+     0.0,
+     1.6
+    ],
+    [
+     9.5,
+     26,
+     3.5,
+     1.6
+    ]
+   ],
+   "bank": 1.2
+  },
+  {
+   "way": [
+    [
+     25.5,
+     26,
+     3.5,
+     1.6
+    ],
+    [
+     25.5,
+     38,
+     7.0,
+     1.6
+    ]
+   ],
+   "bank": 1.2
+  },
+  {
+   "way": [
+    [
+     18,
+     134,
+     0,
+     5
+    ],
+    [
+     12,
+     150,
+     3,
+     3.4
+    ],
+    [
+     26,
+     161,
+     7,
+     5.5
+    ],
+    [
+     13,
+     174,
+     11.5,
+     3.4
+    ],
+    [
+     23,
+     185,
+     16,
+     4
+    ],
+    [
+     30,
+     196,
+     16,
+     13
+    ]
+   ],
+   "bank": 3.0
+  }
+ ],
+ "plants": [
+  {
+   "mix": "mango",
+   "all": true
+  }
+ ],
+ "trees": [
+  [
+   "k_mango",
+   5.0,
+   4,
+   8.5
+  ],
+  [
+   "k_mango",
+   5.0,
+   24,
+   9.3
+  ],
+  [
+   "k_mango",
+   5.0,
+   34,
+   8.5
+  ],
+  [
+   "k_mango",
+   5.0,
+   44,
+   8.9
+  ],
+  [
+   "k_mango",
+   21.0,
+   4,
+   8.5
+  ],
+  [
+   "k_mango",
+   21.0,
+   14,
+   8.9
+  ],
+  [
+   "k_mango",
+   21.0,
+   24,
+   9.3
+  ],
+  [
+   "k_mango",
+   21.0,
+   34,
+   8.5
+  ],
+  [
+   "k_mango",
+   21.0,
+   44,
+   8.9
+  ],
+  [
+   "k_mango",
+   38.0,
+   4,
+   8.5
+  ],
+  [
+   "k_mango",
+   38.0,
+   14,
+   8.9
+  ],
+  [
+   "k_mango",
+   38.0,
+   24,
+   9.3
+  ],
+  [
+   "k_mango",
+   38.0,
+   34,
+   8.5
+  ],
+  [
+   "k_mango",
+   38.0,
+   44,
+   8.9
+  ],
+  [
+   "k_mango",
+   -17,
+   2.0,
+   9
+  ],
+  [
+   "k_mango",
+   -27,
+   8.5,
+   9
+  ],
+  [
+   "k_mango",
+   -19,
+   15.0,
+   9
+  ],
+  [
+   "k_mango",
+   -26,
+   21.5,
+   9
+  ],
+  [
+   "k_mango",
+   -18,
+   28.0,
+   9
+  ],
+  [
+   "k_mango",
+   -28,
+   34.5,
+   9
+  ],
+  [
+   "k_mango",
+   -17,
+   41.0,
+   9
+  ],
+  [
+   "k_mango",
+   -27,
+   47.5,
+   9
+  ],
+  [
+   "k_banyan",
+   -34,
+   30,
+   11
+  ],
+  [
+   "k_peepal",
+   33,
+   150,
+   10
+  ],
+  [
+   "k_mango",
+   38,
+   163,
+   9
+  ],
+  [
+   "k_mango",
+   30,
+   176,
+   8.5
+  ],
+  [
+   "k_banyan",
+   -6,
+   150,
+   10
+  ],
+  [
+   "k_mango",
+   -8,
+   166,
+   9
+  ]
+ ],
+ "buildings": [
+  [
+   "house_a",
+   5.6,
+   64,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_c",
+   5.6,
+   73,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_a",
+   5.6,
+   82,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_c",
+   5.6,
+   108,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_a",
+   5.6,
+   117,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_a",
+   20.6,
+   70,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_c",
+   20.6,
+   79,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_a",
+   20.6,
+   97,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_c",
+   20.6,
+   106,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_a",
+   20.6,
+   115,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_a",
+   36.6,
+   70,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_c",
+   36.6,
+   79,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_a",
+   36.6,
+   88,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_c",
+   36.6,
+   97,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_a",
+   36.6,
+   106,
+   -1.57,
+   0.85
+  ],
+  [
+   "house_c",
+   36.6,
+   115,
+   -1.57,
+   0.85
+  ],
+  [
+   "pillar_carved",
+   3.5,
+   131,
+   0.4,
+   0.9
+  ],
+  [
+   "pillar_carved",
+   24,
+   199,
+   1.2,
+   0.9
+  ],
+  [
+   "pillar_carved",
+   36,
+   199,
+   2.0,
+   0.9
+  ],
+  [
+   "nandi",
+   -6,
+   128,
+   1.2,
+   0.9
+  ]
+ ],
+ "loose": [
+  [
+   "pot",
+   3.4,
+   60.5
+  ],
+  [
+   "pot",
+   3.0,
+   78
+  ],
+  [
+   "stone",
+   15.6,
+   66
+  ],
+  [
+   "pot",
+   16.4,
+   92
+  ],
+  [
+   "stone",
+   31.5,
+   60
+  ],
+  [
+   "pot",
+   20,
+   136
+  ],
+  [
+   "stone",
+   24,
+   190
+  ]
+ ],
+ "animals": [
+  {
+   "kind": "peacock",
+   "at": [
+    -6,
+    8
+   ]
+  },
+  {
+   "kind": "macaque",
+   "at": [
+    8,
+    14
+   ]
+  },
+  {
+   "kind": "chital",
+   "at": [
+    -26,
+    40
+   ]
+  },
+  {
+   "kind": "chital",
+   "at": [
+    -29,
+    43
+   ]
+  }
+ ],
+ "lamps": [
+  {
+   "id": "gate",
+   "name": "The Orchard Gate",
+   "at": [
+    3.2,
+    -2
+   ],
+   "wake": [
+    1.5,
+    -3
+   ]
+  },
+  {
+   "id": "street",
+   "name": "The Foot of the Village",
+   "at": [
+    1.5,
+    47
+   ],
+   "wake": [
+    2.5,
+    45.5
+   ]
+  },
+  {
+   "id": "foot",
+   "name": "The Foot of the Hill",
+   "at": [
+    22,
+    132
+   ],
+   "wake": [
+    20,
+    133
+   ]
+  },
+  {
+   "id": "ledge",
+   "name": "The Ledge",
+   "at": [
+    29,
+    159
+   ],
+   "wake": [
+    27,
+    160
+   ]
+  }
+ ],
+ "views": [
+  {
+   "at": [
+    30,
+    206.5
+   ],
+   "half": [
+    8,
+    3.5
+   ],
+   "yaw": 14,
+   "look": "behind",
+   "line": false,
+   "cut": false,
+   "tilt": 10,
+   "high": 2,
+   "follow": true,
+   "shows": 18,
+   "when": [
+    "done:harvest_lamp"
+   ]
+  }
+ ],
+ "extras": [
+  {
+   "do": "pilgrim_steps",
+   "id": "ramp_1",
+   "way": [
+    [
+     9.5,
+     46
+    ],
+    [
+     9.5,
+     57
+    ]
+   ],
+   "wide": 3.2
+  },
+  {
+   "do": "pilgrim_steps",
+   "id": "ramp_2",
+   "way": [
+    [
+     25.5,
+     54
+    ],
+    [
+     25.5,
+     65
+    ]
+   ],
+   "wide": 3.2
+  },
+  {
+   "do": "pilgrim_steps",
+   "id": "steps_1",
+   "way": [
+    [
+     9.5,
+     14
+    ],
+    [
+     9.5,
+     26
+    ]
+   ],
+   "wide": 2.8
+  },
+  {
+   "do": "pilgrim_steps",
+   "id": "steps_2",
+   "way": [
+    [
+     25.5,
+     26
+    ],
+    [
+     25.5,
+     38
+    ]
+   ],
+   "wide": 2.8
+  },
+  {
+   "do": "pilgrim_steps",
+   "id": "hill_steps",
+   "way": [
+    [
+     18,
+     134
+    ],
+    [
+     12,
+     150
+    ],
+    [
+     26,
+     161
+    ],
+    [
+     13,
+     174
+    ],
+    [
+     23,
+     185
+    ]
+   ],
+   "wide": 3.0
+  },
+  {
+   "do": "oil_trail",
+   "id": "oil",
+   "at": [
+    9.5,
+    52
+   ],
+   "opens": [
+    "trail"
+   ],
+   "when": [
+    "done:baskets"
+   ],
+   "hint": "Fresh oil shines. Old oil is dull with dust.",
+   "ways": [
+    {
+     "way": [
+      [
+       3,
+       42
+      ],
+      [
+       5,
+       48
+      ]
+     ],
+     "fresh": true
+    },
+    {
+     "way": [
+      [
+       5,
+       48
+      ],
+      [
+       3,
+       56
+      ],
+      [
+       2.5,
+       70
+      ],
+      [
+       2.6,
+       92
+      ]
+     ],
+     "fresh": false,
+     "end": "press",
+     "says": "It's the oil press. These drops are old and full of dust."
+    },
+    {
+     "way": [
+      [
+       9.5,
+       57
+      ],
+      [
+       13.5,
+       62
+      ],
+      [
+       14,
+       75
+      ],
+      [
+       14.6,
+       88
+      ]
+     ],
+     "fresh": true,
+     "back": true,
+     "end": "jar",
+     "says": "A broken jar. The drops go back the way they came, so he turned round here."
+    },
+    {
+     "way": [
+      [
+       5,
+       48
+      ],
+      [
+       9.5,
+       49
+      ],
+      [
+       9.5,
+       57
+      ],
+      [
+       16,
+       56
+      ],
+      [
+       25.5,
+       54.5
+      ],
+      [
+       25.5,
+       65
+      ],
+      [
+       30,
+       66.5
+      ],
+      [
+       33.6,
+       68.6
+      ]
+     ],
+     "fresh": true,
+     "end": "wall",
+     "right": true,
+     "says": "The drops stop under the eaves. He went up over the roofs."
+    }
+   ]
+  },
+  {
+   "do": "find",
+   "id": "press_lamp",
+   "at": [
+    0.4,
+    95
+   ],
+   "what": "diya",
+   "tip": "Look",
+   "says": "Somebody left a lamp burning for the harvest.",
+   "gives": {
+    "petals": 1
+   }
+  },
+  {
+   "do": "height_rock",
+   "id": "rock",
+   "at": [
+    30.5,
+    163.5
+   ],
+   "yaw": -90,
+   "what": "",
+   "tip": "Look at the rock",
+   "near": 2.8,
+   "says": "Somebody has been measuring children here. That's my father's name. Whose is the other one?",
+   "gives": {
+    "petals": 1
+   }
+  },
+  {
+   "do": "oil_jars",
+   "id": "jars",
+   "jars": [
+    [
+     24,
+     192
+    ],
+    [
+     35.5,
+     191
+    ],
+    [
+     37,
+     200
+    ],
+    [
+     29,
+     203.5
+    ],
+    [
+     22.5,
+     199.5
+    ]
+   ],
+   "tells": "Oil jars. A blow sets one alight, and fire burns everybody"
+  },
+  {
+   "do": "answering_fires",
+   "id": "answer",
+   "at": [
+    30,
+    196
+   ],
+   "when": [
+    "done:harvest_lamp"
+   ],
+   "fires": [
+    [
+     -40,
+     300,
+     30,
+     2
+    ],
+    [
+     130,
+     330,
+     46,
+     5
+    ],
+    [
+     -90,
+     400,
+     38,
+     8
+    ],
+    [
+     170,
+     440,
+     52,
+     11
+    ],
+    [
+     70,
+     430,
+     92,
+     16
+    ]
+   ],
+   "tells": "From hill to hill the fires answer"
+  }
+ ],
+ "tasks": [
+  {
+   "type": "fight",
+   "id": "looters",
+   "title": "Thieves in the Orchard",
+   "goal": "Drive the rakshasas out of the orchard",
+   "area": [
+    1,
+    16,
+    15
+   ],
+   "entry": [
+    0,
+    6
+   ],
+   "main": true,
+   "awake": 5.0,
+   "guards": [
+    {
+     "kind": "scout",
+     "at": [
+      -2.5,
+      15
+     ],
+     "strolls": false
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      2.5,
+      18
+     ],
+     "strolls": false
+    },
+    {
+     "kind": "scout",
+     "at": [
+      0.5,
+      23
+     ],
+     "strolls": false
+    }
+   ]
+  },
+  {
+   "type": "talk",
+   "id": "orchard",
+   "title": "The Orchard",
+   "goal": "Talk to Dadhimukha",
+   "say": "orchard",
+   "area": [
+    -4,
+    7,
+    4
+   ],
+   "after": "looters",
+   "main": true
+  },
+  {
+   "type": "marks",
+   "id": "baskets",
+   "title": "The Dropped Harvest",
+   "goal": "Gather the mango baskets",
+   "area": [
+    16,
+    24,
+    26
+   ],
+   "entry": [
+    2,
+    10
+   ],
+   "after": "orchard",
+   "main": true,
+   "what": "mango",
+   "guards": [
+    {
+     "kind": "scout",
+     "at": [
+      16,
+      20
+     ],
+     "strolls": false
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      17,
+      30
+     ],
+     "strolls": false
+    },
+    {
+     "kind": "scout",
+     "at": [
+      31,
+      28
+     ],
+     "strolls": false
+    },
+    {
+     "kind": "archer",
+     "at": [
+      33,
+      37
+     ],
+     "strolls": false
+    }
+   ],
+   "marks": [
+    [
+     2.5,
+     30
+    ],
+    [
+     15,
+     12
+    ],
+    [
+     17.5,
+     35
+    ],
+    [
+     31,
+     20
+    ],
+    [
+     32.5,
+     41
+    ]
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "trail",
+   "title": "The Oil Thief",
+   "goal": "Follow the spilled oil to the thief",
+   "area": [
+    16,
+    60,
+    22
+   ],
+   "entry": [
+    4,
+    46
+   ],
+   "after": "baskets",
+   "main": true,
+   "takes": 80
+  },
+  {
+   "type": "fight",
+   "id": "lane_b",
+   "title": "Looters in the Lane",
+   "goal": "Drive the looters out",
+   "area": [
+    14.5,
+    100,
+    9
+   ],
+   "entry": [
+    14,
+    84
+   ],
+   "after": "baskets",
+   "main": false,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      14.5,
+      98
+     ],
+     "strolls": false
+    },
+    {
+     "kind": "scout",
+     "at": [
+      16,
+      102
+     ],
+     "strolls": false
+    },
+    {
+     "kind": "archer",
+     "at": [
+      14,
+      108
+     ],
+     "strolls": false
+    }
+   ]
+  },
+  {
+   "type": "chase",
+   "id": "thief",
+   "title": "Over the Roofs",
+   "goal": "Catch the oil thief",
+   "area": [
+    33,
+    70,
+    6
+   ],
+   "entry": [
+    30,
+    62
+   ],
+   "after": "trail",
+   "main": true,
+   "kind": "scout",
+   "who": "The oil thief",
+   "at": [
+    32.4,
+    66.5
+   ],
+   "path": [
+    [
+     36.1,
+     68.3,
+     1
+    ],
+    [
+     36.1,
+     71.7,
+     2
+    ],
+    [
+     36.1,
+     76.8,
+     1
+    ],
+    [
+     36.1,
+     81.2,
+     2
+    ],
+    [
+     36.1,
+     86.3,
+     1
+    ],
+    [
+     36.1,
+     89.7,
+     2
+    ],
+    [
+     36.1,
+     94.8,
+     1
+    ],
+    [
+     36.1,
+     99.2,
+     2
+    ],
+    [
+     36.1,
+     104.3,
+     1
+    ],
+    [
+     36.1,
+     107.7,
+     2
+    ],
+    [
+     36.1,
+     112.8,
+     1
+    ],
+    [
+     36.1,
+     117.2,
+     2
+    ],
+    [
+     31,
+     122
+    ],
+    [
+     26,
+     131
+    ],
+    [
+     16,
+     138
+    ],
+    [
+     6,
+     134
+    ],
+    [
+     4,
+     126
+    ],
+    [
+     13,
+     131
+    ],
+    [
+     25,
+     135
+    ],
+    [
+     28,
+     128
+    ],
+    [
+     16,
+     138
+    ],
+    [
+     6,
+     134
+    ]
+   ],
+   "pace": 4.8,
+   "blows": 3,
+   "says": ""
+  },
+  {
+   "type": "escort",
+   "id": "keeper",
+   "title": "The Way Up to the Lamp",
+   "goal": "Walk up the hill with Dadhimukha",
+   "area": [
+    18,
+    135,
+    6
+   ],
+   "entry": [
+    18,
+    132
+   ],
+   "after": "thief",
+   "main": true,
+   "name": "Dadhimukha",
+   "look": "runner",
+   "tint": "d8d2c8",
+   "at": [
+    16.5,
+    136.5
+   ],
+   "pace": 2.6,
+   "hp": 150,
+   "path": [
+    [
+     15,
+     143
+    ],
+    [
+     12,
+     150
+    ],
+    [
+     19,
+     156
+    ],
+    [
+     25.5,
+     160.5
+    ]
+   ],
+   "waves": [
+    {
+     "at": 1,
+     "guards": [
+      [
+       "warrior",
+       17,
+       154
+      ],
+      [
+       "scout",
+       21,
+       157
+      ],
+      [
+       "archer",
+       25,
+       161
+      ]
+     ]
+    }
+   ],
+   "asks": "Not so fast, please. You walk just like your father.",
+   "thanks": ""
+  },
+  {
+   "type": "talk",
+   "id": "rest",
+   "title": "The Ledge",
+   "goal": "Let Dadhimukha get his breath back",
+   "say": "brothers",
+   "area": [
+    25.5,
+    160.5,
+    4
+   ],
+   "after": "keeper",
+   "main": true
+  },
+  {
+   "type": "reach",
+   "id": "top",
+   "title": "The Lamp Hill",
+   "goal": "Go up to the lamp",
+   "area": [
+    26,
+    190,
+    5
+   ],
+   "after": "rest",
+   "main": true
+  },
+  {
+   "type": "talk",
+   "id": "flame",
+   "title": "The Lamp",
+   "goal": "Take the flame from Dadhimukha",
+   "say": "flame",
+   "area": [
+    27,
+    193.5,
+    4
+   ],
+   "after": "top",
+   "main": true
+  },
+  {
+   "type": "defend",
+   "id": "harvest_lamp",
+   "title": "The Harvest Lamp",
+   "goal": "Keep the lamp burning",
+   "area": [
+    30,
+    196,
+    13
+   ],
+   "entry": [
+    26,
+    190
+   ],
+   "after": "flame",
+   "main": true,
+   "takes": 110,
+   "clear": [
+    [
+     30,
+     196,
+     14
+    ]
+   ],
+   "at": [
+    30,
+    196
+   ],
+   "what": "lamp",
+   "name": "The lamp",
+   "hp": 280,
+   "every": 24,
+   "begin": "Light the lamp",
+   "waves": [
+    [
+     [
+      "scout",
+      20,
+      202
+     ],
+     [
+      "scout",
+      39,
+      203
+     ],
+     [
+      "warrior",
+      30,
+      208
+     ]
+    ],
+    [
+     [
+      "warrior",
+      41,
+      195
+     ],
+     [
+      "warrior",
+      19,
+      194
+     ],
+     [
+      "archer",
+      37,
+      206
+     ],
+     [
+      "archer",
+      22,
+      206
+     ]
+    ],
+    [
+     [
+      "brute",
+      30,
+      209
+     ],
+     [
+      "warrior",
+      41,
+      200
+     ],
+     [
+      "warrior",
+      19,
+      200
+     ],
+     [
+      "scout",
+      36,
+      186
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "talk",
+   "id": "lights",
+   "title": "Fires on the Hills",
+   "goal": "Look out over the valley",
+   "say": "lights",
+   "area": [
+    30,
+    206.5,
+    4
+   ],
+   "after": "harvest_lamp",
+   "main": true
+  },
+  {
+   "type": "marks",
+   "id": "race",
+   "title": "The Harvest Race",
+   "kicker": "A RACE",
+   "intro": "The children hang marigolds through the mango grove for the race on harvest night.",
+   "goal": "Run through the garlands in time",
+   "area": [
+    -13,
+    3,
+    4
+   ],
+   "entry": [
+    -13,
+    3
+   ],
+   "what": "garland",
+   "secs": 26,
+   "main": false,
+   "marks": [
+    [
+     -17,
+     9
+    ],
+    [
+     -24,
+     16
+    ],
+    [
+     -18,
+     23
+    ],
+    [
+     -26,
+     30
+    ],
+    [
+     -19,
+     37
+    ],
+    [
+     -25,
+     44
+    ],
+    [
+     -16,
+     46
+    ],
+    [
+     -13,
+     30
+    ],
+    [
+     -13,
+     12
+    ]
+   ]
+  }
+ ],
+ "ending": {
+  "title": "THE LAMP BURNS",
+  "page": "The First Lamp of Harvest",
+  "kicker": "The First Lamp of Harvest",
+  "says": "The harvest lamp burns, and every village can see it. There is a light on Rishyamukha too, as there is every year."
+ },
+ "story": "rw_harvest_lamp"
+}
