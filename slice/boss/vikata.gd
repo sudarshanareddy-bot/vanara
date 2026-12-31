@@ -161,7 +161,7 @@ func _on_emerge(dt: float, to: Vector3, _dist: float) -> void:
 		play_clip("idle", 0.0)
 	elif action == "" and arena.intro_t < 1.4:
 		play_action("Boss_Roar", 1.1, 0.2)
-		level.audio.play_at("roar", position, 2.0, 0.8)
+		_voice("roar", position, 2.0, 0.8)
 	elif arena.intro_t > 1.75 and arena.intro_t - dt <= 1.75:
 		level.kick(0.8)
 	solid_t = 0.6 if arena.intro_t > 1.3 and arena.intro_t < 2.5 else solid_t
@@ -226,7 +226,7 @@ func _on_blink(dt: float, _to: Vector3, _dist: float) -> void:
 	if fmod(st_t, 0.34) < dt and st_t < _gone - 0.3:
 		SliceFx.burst(level, _false[randi() % _false.size()] + Vector3(0, 0.8, 0), "smoke", Vector3.UP, 0.7)
 	if st_t >= _gone - 0.3 and st_t - dt < _gone - 0.3:
-		level.audio.play_at("growl%d" % (randi() % 2), _behind(), 3.0, 0.7)
+		_voice("growl%d" % (randi() % 2), _behind(), 3.0, 0.7)
 	if st_t < _gone:
 		return
 	target_pos = _behind()
@@ -274,7 +274,7 @@ func _go_flood() -> void:
 	_set_state("sink")
 	play_action("Boss_Call", 0.8, 0.2)
 	arena.flood(true, wind)
-	level.audio.play_at("roar", position, 0.0, 0.6)
+	_voice("roar", position, 0.0, 0.6)
 	level.hud.toast("Smoke fills the ring. Climb!")
 
 
@@ -308,7 +308,7 @@ func _on_under(dt: float, to: Vector3, dist: float) -> void:
 		_glint = false
 		move_name = "step"
 		_puff(1.8)
-		level.audio.play_at("growl0", position, 2.0, 0.8)
+		_voice("growl0", position, 2.0, 0.8)
 		_set_state("windup")
 		_attack_clip(blow.clip)
 		_mark("fan", position, facing, {"far": blow.range, "arc": blow.arc})

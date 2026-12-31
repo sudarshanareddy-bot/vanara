@@ -295,7 +295,7 @@ func _hurt(d: SliceDemon, amount: float, power: float) -> void:
 	hits += 1
 	d.ally_hit(ward, amount * randf_range(0.9, 1.1), fig.position, power, "", way == "bow" or d.position.distance_to(lv.hero.position) > 7.0)
 	var at := d.global_position + Vector3(0, minf(d.tall() * 0.62, 1.5), 0)
-	SliceFx.burst(lv, at, "ichor", ((d.global_position - fig.global_position) * Vector3(1, 0, 1)).normalized() + Vector3.UP * 0.5, 0.7)
+	SliceFx.burst(lv, at, SliceOutlaws.struck(d), ((d.global_position - fig.global_position) * Vector3(1, 0, 1)).normalized() + Vector3.UP * 0.5, 0.7)
 	SliceBits.of(lv).star(at + (lv.cam.global_position - at).normalized() * 0.35, 0.34)
 	lv.audio.play_at("hit%d" % (randi() % 3), d.global_position, -10.0, 1.15)
 

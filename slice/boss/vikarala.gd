@@ -231,7 +231,7 @@ func _on_climbs(dt: float, _to: Vector3, _dist: float) -> void:
 	if lift <= 0.0:
 		st_t = 3.0
 		_climb_from = position
-		level.audio.play_at("growl0", position, 0.0, 0.6)
+		_voice("growl0", position, 0.0, 0.6)
 		_once("wall", "He is up on the wall, somewhere in the dark. A lit lamp would show him, and a parry sends a stone back")
 	turn_towards(there - arena.centre, dt, 14.0)
 	lift = move_toward(lift, plan.get("high", [0, 13.4, 4.4])[2], dt * 5.0)
@@ -263,7 +263,7 @@ func _on_onwall(dt: float, to: Vector3, _dist: float) -> void:
 		_set_state("leaps")
 		_mark("ring", _landing(), 0.0, {"far": 4.2})
 		wind = 1.0
-		level.audio.play_at("roar", position, -3.0, 0.8)
+		_voice("roar", position, -3.0, 0.8)
 
 
 ## Between two stones he keeps them flying (lord.gd lets go of what he holds in any other state than "hurl").
@@ -364,7 +364,7 @@ func _go_fells() -> void:
 	_felled = 0
 	_set_state("fells")
 	play_action("Boss_Roar", 1.0, 0.12)
-	level.audio.play_at("roar", position, 2.0, 0.7)
+	_voice("roar", position, 2.0, 0.7)
 
 
 func _on_fells(_dt: float, _to: Vector3, _dist: float) -> void:

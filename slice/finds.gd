@@ -43,8 +43,8 @@ func things() -> Array:
 		var c: Dictionary = lv.plan.camps[g]
 		var broken: bool = g in lv.camps_broken
 		var left := lv.demons.filter(func(d): return is_instance_valid(d) and not d.dead and d.group == g).size()
-		out.append({"id": "camp:" + g, "kind": "camp", "at": lv.ground(c.at), "name": "Broken camp" if broken else "Rakshasa camp", "done": broken,
-			"tells": "The rakshasas are gone and the land is healing." if broken else "%d rakshasas hold this place." % left})
+		out.append({"id": "camp:" + g, "kind": "camp", "at": lv.ground(c.at), "name": "Broken camp" if broken else "Hunters' camp" if SliceOutlaws.here(lv) else "Rakshasa camp", "done": broken,
+			"tells": ("The hunters are gone and the animals come back." if SliceOutlaws.here(lv) else "The rakshasas are gone and the land is healing.") if broken else ("%d men hold this place." if SliceOutlaws.here(lv) else "%d rakshasas hold this place.") % left})
 	for m in lv.missions:
 		out.append({"id": "done:" + m.id, "kind": lv.objectives.kind_of(m), "at": m._at(m.d.entry), "name": m.d.title if m.d.title != "" else m.d.goal, "done": m.done,
 			"tells": str(m.d.done.get("lore", "Done.")) if m.done else m.d.intro if m.d.intro != "" else m.d.goal, "main": m.d.main})

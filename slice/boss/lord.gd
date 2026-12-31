@@ -449,7 +449,7 @@ func _to_his_knees() -> void:
 			arena.flood(false, 0.5)
 			_part()
 			level.hud.say(plan.name.get_slice(",", 0), plan.get("last", "You will see me again."), 4.5)
-			level.audio.play_at("roar", position, -2.0, 1.4)
+			_voice("roar", position, -2.0, 1.4)
 			_set_state("held")
 			_vanish_for_good(3.2)
 		"hollow":
@@ -561,7 +561,7 @@ func _go_volley() -> void:
 	move_name = "volley"
 	_set_state("volley")
 	_attack_clip("Boss_Call")
-	level.audio.play_at("roar", position, -8.0, 1.3)
+	_voice("roar", position, -8.0, 1.3)
 
 
 func _on_volley(dt: float, to: Vector3, _dist: float) -> void:
@@ -893,7 +893,7 @@ func _go_pull() -> void:
 	_set_state("pull")
 	_attack_clip("Boss_Cast")
 	action_left = 9.0
-	level.audio.play_at("roar", position, -4.0, 0.55)
+	_voice("roar", position, -4.0, 0.55)
 	level.hud.toast(move.get("says", "Something drags at your shadow. Get behind a pillar!"))
 
 
@@ -937,7 +937,7 @@ func _go_gust() -> void:
 func _go_summon() -> void:
 	_set_state("calling")
 	play_action("Boss_Roar", 1.1, 0.15)
-	level.audio.play_at("roar", position, 0.0, 0.9)
+	_voice("roar", position, 0.0, 0.9)
 	var who: Array = move.who
 	for i in who.size():
 		var a := TAU * i / who.size() + randf()

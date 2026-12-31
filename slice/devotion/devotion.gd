@@ -382,7 +382,7 @@ func _may_yield(e: SliceDemon) -> bool:
 	var camp: Dictionary = lv.plan.camps[e.group]
 	if camp.has("more") and not e.group in lv._reinforced:
 		return false
-	return lv._group_left(e.group) <= int(camp.yields) and _gave.get(e.group, 0) < int(camp.yields)
+	return lv._group_left(e.group) <= int(camp.yields) + int(e.outlaw) and _gave.get(e.group, 0) < int(camp.yields) + int(e.outlaw)
 
 
 func gives_up(e: SliceDemon) -> void:
@@ -409,7 +409,7 @@ func gives_up(e: SliceDemon) -> void:
 	e.anim.seek(0.3, true)
 	e.action_left = 999.0
 	lv.audio.play_at("step", e.position, 0.0, 1.5)
-	lv.hud.say("Rakshasa", ["Stop! I lay down my weapon.", "Enough! I yield, son of Vali."][spared.size() % 2], 4.0)
+	lv.hud.say(SliceOutlaws.name_of(e), ["Stop! I lay down my weapon.", "Enough! I yield, son of Vali."][spared.size() % 2], 4.0)
 	spared.append({"e": e, "t": 0.0, "to": _room_to_kneel(e), "at": e.position, "warned": -1.0, "gone": false, "way": Vector3.ZERO})
 
 
@@ -478,7 +478,7 @@ func _let_go(s: Dictionary, by_him: bool) -> void:
 		h.facing = atan2(e.position.x - h.position.x, e.position.z - h.position.z)
 		SliceFx.burst(lv, e.position + Vector3(0, 2.4, 0), "blessing", Vector3.DOWN, 1.0)
 		lv.audio.play("bell", -7.0, 0.0)
-		lv.hud.say("Rakshasa", book.thanks[_rng.randi() % book.thanks.size()], 5.0)
+		lv.hud.say(SliceOutlaws.name_of(e), book.thanks[_rng.randi() % book.thanks.size()], 5.0)
 	deed("spare", str(e.get_meta("post", "someone")))
 	# away from him, along the longest open way
 	var most := -INF
