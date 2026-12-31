@@ -47,16 +47,20 @@ static func declare() -> void:
 	RenderingServer.global_shader_parameter_add("weather", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, 0, 1, 0)) # weather/weather.gd
 
 
+var _much := 1.0 ## this level's own wish (its "sky", "own", "dread"): how far the shadow of rakshasas lies, 1 = as everywhere
+
+
 func setup(level: SliceLevel) -> void:
 	lv = level
 	_sun = lv.get_node("Sun")
+	_much = float(lv.plan.d.sky.get("own", {}).get("dread", 1.0))
 	for g in lv.plan.camps:
 		var c: Dictionary = lv.plan.camps[g]
 		if c.burnt > 0:
-			sites.append({"id": g, "at": Vector2(c.at[0], c.at[1]), "reach": c.burnt * REACH, "front": -9.0, "beaten": false})
+			sites.append({"id": g, "at": Vector2(c.at[0], c.at[1]), "reach": c.burnt * REACH * _much, "front": -9.0, "beaten": false})
 	for m in lv.missions:
 		if not m.d.guards.is_empty():
-			sites.append({"id": m.id, "at": Vector2(m.d.area[0], m.d.area[1]), "reach": m.d.area[2] + 5.0, "front": -9.0, "beaten": false})
+			sites.append({"id": m.id, "at": Vector2(m.d.area[0], m.d.area[1]), "reach": (m.d.area[2] + 5.0) * _much, "front": -9.0, "beaten": false})
 	if not lv.plan.boss.is_empty() and lv.plan.boss.burnt > 0:
 		sites.append({"id": "boss", "at": Vector2(lv.plan.boss_at.x, lv.plan.boss_at.z), "reach": lv.plan.boss.burnt * REACH, "front": -9.0, "beaten": false})
 	for f in get_tree().get_nodes_in_group("camp_fire"):
@@ -154,7 +158,7 @@ func _tick_hunt(dt: float) -> void:
 		now = mid if hunt.z < 0.5 else now.lerp(mid, clampf(dt * 2.5, 0, 1))
 		hunt.x = now.x
 		hunt.y = now.y
-	hunt.z = smoothstep(0.0, 1.0, _hunt_far) * (HUNT_REACH + minf(n, 5) * 0.8)
+	hunt.z = smoothstep(0.0, 1.0, _hunt_far) * (HUNT_REACH + minf(n, 5) * 0.8) * _much
 
 
 func _tick_air(dt: float) -> void:
