@@ -284,6 +284,7 @@ Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to 
 - ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
 - ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
 - My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
+## Not in a build yet, 30 December: scenes of chapters 3 and 4 (branch `claude/project-thread-gunebm`)
 
 ## Not in a build yet, 30 December: Hanuman's Leap, new
 Chapter 7, first level, from nothing: ten scenes of the new script, Sampati carried down his cliff (the way has to be made with slabs of rock), the breaking stones in the surf, the hermit and the child on the cracking mountain, and the leap as Hanuman: Mainaka, Surasa, the golden city.

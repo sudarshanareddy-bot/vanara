@@ -42,6 +42,8 @@ extends Node3D
 ##                a name that begins with "!" is offered only after at least one of the others
 ##   heads        [ids] whose heads must be whole in the picture, instead of the one who speaks and the one it looks at
 ##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and extra:<id>:<word> (an extra of the level does something, its cue()), shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps, splash, rings (on water)
+##   ask, least   a picture that asks for one button ("s_attack"): only that one is on the screen, and only that one goes on, not before `least` seconds
+##                hurt: true   Laghu limps from now on (SliceManners.hurt)
 
 signal over
 
@@ -64,6 +66,7 @@ var _layer: CanvasLayer
 var _ending := -1.0
 var _spot := Vector3.ZERO
 var _petals: CPUParticles3D
+var _rain: SliceRainCloud
 var _cam: Array = []
 var _far := 0.0
 var _bolt: SliceWonderStay
@@ -655,6 +658,9 @@ func _next() -> void:
 		var w: Dictionary = s.do[id]
 		var f: Node3D = figs[id]
 		_told(id, w)
+		if w.get("hurt", false):
+			f.play_clip("Idle", 0.0) # his movements are changed for others: none of the old ones may be running
+			SliceManners.hurt(f)
 		if w.has("from"): # he has been moved while nobody looked
 			_place(f, _where(w.from))
 		_now[id].start = f.global_position
@@ -960,7 +966,7 @@ func _process(real: float) -> void:
 	_veil.color = Color(1.0, 0.96, 0.88, white) if white > 0.0 else Color(0, 0, 0, dark)
 	for i in 2:
 		_bars[i].modulate.a = move_toward(_bars[i].modulate.a, 1.0, dt * 2.0)
-	if s.has("ask"):
+	if s.has("ask") and s.ask is Array:
 		if s.ask[0] is String:
 			_asks_who(s, dt)
 		else:
@@ -977,8 +983,16 @@ func _process(real: float) -> void:
 			lv.hud.prompt("")
 			_next()
 		return
-	if _t > 0.4:
-		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
+	var ask: String = s.get("ask", "") # one button, and no other
+	if ask != "" or lv.hud.front.has_meta("asks"):
+		lv.hud.front.visible = ask != ""
+		lv.hud.prompt("[%s]" % ask if ask != "" else "")
+		if ask != "":
+			lv.hud.front.set_meta("asks", true)
+		else:
+			lv.hud.front.remove_meta("asks")
+	if _t > float(s.get("least", 0.4)):
+		for a in [ask] if ask != "" else ["s_interact", "s_jump", "s_attack", "ui_accept"]:
 			pressed = pressed or Input.is_action_just_pressed(a)
 	if s.has("asks"): # only he himself can do it: the picture waits for that button
 		pressed = _t > 0.8 and (_alone or Input.is_action_just_pressed(s.asks[0]) or Input.is_action_just_pressed("s_interact"))
@@ -1240,6 +1254,15 @@ func _effect(f: Array) -> void:
 		"bolt_out":
 			if is_instance_valid(_bolt):
 				_bolt.end()
+		"rain": # a cloud over this place, until the scene ends or "dry": [secs, "rain", place, how wide]
+			_rain = SliceWonder.cloud(lv, at, much)
+			_made.append(_rain)
+		"dry":
+			if is_instance_valid(_rain):
+				_made.erase(_rain)
+				_rain.end()
+		"green": # the land comes alive again: [secs, "green", place, how wide]
+			SliceLife.of(lv).wake(at, much)
 		"splash": # somebody falls into water, or beats it: [secs, "splash", place, strength]
 			SliceWaterWork.splash(lv, at, much)
 		"rings": # rings run out over the water: [secs, "rings", place, how wide]
