@@ -62,6 +62,8 @@ func begin() -> void:
 	if not d.peak.is_empty():
 		_make_peak()
 	_lamps()
+	if d.wakes.any(func(q): return q[0].is_empty()): # he begins up here too, not in the street below
+		again.call_deferred()
 
 
 ## The lamps of the city: a small flame on every parapet, balcony and window sill.

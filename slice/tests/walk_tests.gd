@@ -112,6 +112,7 @@ func _shoot(what: String) -> void:
 
 func _reel() -> void:
 	while is_instance_valid(lv):
+		RenderingServer.render_loop_enabled = false # only what is kept is drawn; needs --fixed-fps
 		await t._frames(_every)
 		if _rolling:
 			_small(false)
@@ -806,6 +807,9 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 			m.entered = true
 			if m is SliceSceneStep and is_instance_valid(m._scene): # it had begun by itself
 				m._scene.stop()
+	for x in lv.extras: # what he has solved by then stands solved: the beacons burn
+		if not x.on and x.d.opens.any(func(o): return lv._mission(o) != null and lv._mission(o).done):
+			x.recall({"on": true})
 	var files := [] # or scenes that belong to no level yet: file=res://slice/stories/scenes/the_reason.json,the_goodbye  "bare": only the people, on a plain floor (quick)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("file="):
@@ -839,7 +843,7 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 	if "bare" in OS.get_cmdline_user_args():
 		_bare()
 	if files.is_empty():
-		await _one_scene(what, "", each, first_, draw)
+		await _one_scene(what, "%s_%s" % [lv.plan.id, take if take != "" else "end"], each, first_, draw)
 	for f: String in files:
 		var path := f if f.begins_with("res://") else "res://slice/stories/scenes/%s.json" % f
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -895,7 +899,12 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 		await t.get_tree().process_frame
 		if watch and not ended[0] and is_instance_valid(s) and s._ending < 0.0:
 			watch.see()
-		if not ended[0] and is_instance_valid(s) and s._ending < 0.0 and what.shots[s._i].has("ask") and s._t > float(what.shots[s._i].secs): # every answer is heard once, in turn
+		if not ended[0] and is_instance_valid(s) and s._ending < 0.0 and what.shots[s._i].has("ask") and what.shots[s._i].ask[0] is String and s._t > 1.0: # the first of what he could say
+			Input.action_press("s_interact")
+			await t.get_tree().process_frame
+			Input.action_release("s_interact")
+			continue
+		if not ended[0] and is_instance_valid(s) and s._ending < 0.0 and what.shots[s._i].has("ask") and what.shots[s._i].ask[0] is Array and s._t > float(what.shots[s._i].secs): # every answer is heard once, in turn
 			for q in what.shots[s._i].ask.size():
 				if not what.shots[s._i].ask[q][1] in s.asked:
 					s.answer(q)

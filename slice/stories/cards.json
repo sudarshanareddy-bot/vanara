@@ -40,6 +40,11 @@
 		"root",
 		"mahendra",
 		"waiting",
+		"simshapa",
+		"tokenring",
+		"shestays",
+		"coolassnow",
+		"threefires",
 		"varuna",
 		"simhika",
 		"madhuvana",
@@ -400,6 +405,46 @@
 			"picture": "council",
 			"view": [0.4, 0.5, 0.5],
 			"text": "The gods sent sons among the vanaras. Varuna, lord of rain, was the father of Sushena, the healer. Sushena's daughter was Tara, Angada's mother.\n\nSo Angada has Indra for a grandfather on one side and Varuna for a great-grandfather on the other."
+		},
+		"simshapa": {
+			"title": "In the Ashoka Grove",
+			"tag": "Valmiki's Ramayana",
+			"where": "Sundara Kanda 15 to 34",
+			"picture": "grove",
+			"view": [0.5, 0.5, 0.7],
+			"text": "Hanuman searches all of Lanka by night and finds Sita under a tree, guarded by rakshasis. One of them, Trijata, has dreamed that Rama will come.\n\nHe does not want to frighten her, so he stays in the tree and quietly tells Rama's story. At first Sita thinks that he is Ravana in another shape."
+		},
+		"tokenring": {
+			"title": "Rama's Ring",
+			"tag": "Valmiki's Ramayana",
+			"where": "Sundara Kanda 35 and 36",
+			"picture": "hanuman",
+			"view": [0.45, 0.5, 0.5],
+			"text": "Sita asks Hanuman to describe Rama, and he does, from head to foot. Then he gives her the ring that bears Rama's name.\n\nShe asks how Rama lives without her. Hanuman tells her that he hardly sleeps, and that he thinks of nothing else."
+		},
+		"shestays": {
+			"title": "Why Sita Stays",
+			"tag": "Valmiki's Ramayana",
+			"where": "Sundara Kanda 37 and 38",
+			"picture": "grove",
+			"view": [0.5, 0.5, 0.6],
+			"text": "Hanuman offers to carry Sita home over the sea on his back. She says no. In the epic she names the danger of the flight, she will not touch another man of her own will, and it is Rama who should come and defeat Ravana.\n\nShe gives Hanuman her jewel, so that Rama will know he has seen her. That she will not be carried off a second time is our way of saying it."
+		},
+		"coolassnow": {
+			"title": "As Cool as Snow",
+			"tag": "Valmiki's Ramayana",
+			"where": "Sundara Kanda 51 to 54",
+			"picture": "ravana",
+			"view": [0.5, 0.45, 0.7],
+			"text": "Ravana wants the messenger killed. His brother Vibhishana reminds him that a messenger may not be put to death, so they set fire to Hanuman's tail instead.\n\nSita prays to Agni to be cool to him, and the fire feels like snow. Then Hanuman leaps from roof to roof, and Lanka burns. That he spares the houses where people call for help is our addition."
+		},
+		"threefires": {
+			"title": "Three Fires on the Shore",
+			"tag": "Side story",
+			"where": "Nila: Bala Kanda 17",
+			"picture": "angada",
+			"view": [0.5, 0.45, 0.6],
+			"text": "The Ramayana says little about those who waited on the northern shore. The beacons, the lamp in the widow's window and Angada's talk with Agni are ours.\n\nNila comes from Valmiki. He is the son of Agni, the god of fire."
 		},
 		"simhika": {
 			"title": "She Who Catches Shadows",

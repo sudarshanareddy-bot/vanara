@@ -81,7 +81,7 @@ const ALL := [
 			["Valmiki's Ramayana", "Sundara Kanda 1", "Hanuman presses down on Mount Mahendra. Water bursts from the rock, the trees drop all their flowers, and he leaps for Lanka."]],
 		"levels": [
 			{"name": "Hanuman's Leap", "parts": ["c2_31_sampati", "c2_32_leap", "c3_33_mahendra"], "at": [77.42, 8.62]},
-			{"name": "The Waiting Fires", "parts": [], "at": [77.62, 8.1]},
+			{"name": "The Waiting Fires", "parts": ["rw_waiting_fires_1", "rw_waiting_fires_2", "rw_waiting_fires_3", "rw_waiting_fires_4"], "at": [77.62, 8.1]},
 			{"name": "The Stolen Shadows", "parts": ["c3_34_camp", "c3_37_boats", "c3_39_seizer"], "at": [77.95, 8.62]},
 			{"name": "The Honey Grove", "parts": ["c3_44_feast"], "at": [77.72, 8.42]}]},
 	{"name": "The Bridge to Lanka", "place": "Rameswaram and Dhanushkodi", "at": [79.5, 9.145], "wide": 1.5, "god": "ocean", "gift": "Saagara, the Ocean", "shrine": ["Thiruppullani", 78.82, 9.28],

@@ -4,6 +4,7 @@ extends RefCounted
 ##   golden_bundle (Sita's scarf with the knot tied)   plate_king (Sugriva's, covered; plate_open: rice on it; lid)   campfire   seat_log
 ##   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
+##   clay_lamp (without its flame) and flame ("lies": it bows down)   blade (one blade of grass, lying)   wild_fire (a creeping fire)   tail_fire (the burning end of Hanuman's tail)   seal_ring (Rama's, with his name cut in the seal)   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ##   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
 ##   cloth_red, cloth_white (Laghu's signs)   bonds (the serpents round one who lies)   toy_horse   sky_deck (Pushpaka, its front towards +z)
@@ -45,6 +46,21 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"toy_horse": _toy_horse(n)
 		"sky_deck": _sky_deck(n)
 		"oil_jug": _oil_jug(n)
+		"seal_ring": _seal_ring(n)
+		"blade": _blade(n)
+		"clay_lamp":
+			SliceArsenal._lathe(n, [[0.0, 0.0], [0.045, 0.002], [0.085, 0.03], [0.095, 0.055], [0.086, 0.055], [0.05, 0.022], [0.0, 0.018]], _mat(Color(0.5, 0.2, 0.09)), 20)
+		"flame":
+			n.add_child(SliceFx.fire(0.12, false))
+			var l := OmniLight3D.new()
+			l.light_color = Color(1.0, 0.62, 0.3)
+			l.light_energy = 1.3
+			l.omni_range = 4.0
+			l.position.y = 0.3
+			n.add_child(l)
+		"wild_fire": # burning wreckage that creeps over the sand; "grow" lets it bow down or rise
+			n = WildFire.new()
+		"tail_fire": n.add_child(SliceFx.fire(0.55, true))
 		"splinter": _splinter(n)
 		"plate": _plate(n, true)
 		"plate_open": _plate(n, false)
@@ -154,6 +170,33 @@ static func _dam_stone(n: Node3D) -> void:
 		r.material_override = hemp
 		r.position = q[0]
 		n.add_child(r)
+
+
+## Tongues of fire that live in the world keep their size when their node is scaled; so the size is handed to them.
+class WildFire extends Node3D:
+	var _was := -1.0
+
+	func _init() -> void:
+		add_child(SliceFx.fire(1.25, true))
+		add_child(SliceFx.fire(0.8, false))
+		get_child(1).position = Vector3(0.15, 0, 0.8)
+
+	func _process(_dt: float) -> void:
+		var k := scale.x
+		if is_equal_approx(k, _was):
+			return
+		_was = k
+		for f in get_children():
+			var big := 1.25 if f.get_index() == 0 else 0.8
+			var m: ParticleProcessMaterial = (f.get_child(0) as GPUParticles3D).process_material
+			m.scale_min = 0.6 * k
+			m.scale_max = 1.2 * k
+			m.gravity.y = 1.6 * big * k
+			m.initial_velocity_min = 0.6 * big * k
+			m.initial_velocity_max = 1.4 * big * k
+			for l in f.get_children():
+				if l is FlickerLight:
+					l.base_energy = 2.6 * big * (0.35 + 0.65 * k)
 
 
 static func _mat(c: Color, rough := 0.85, metal := 0.0) -> StandardMaterial3D:
@@ -732,4 +775,47 @@ static func _sky_deck(n: Node3D) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = c.mesh()
 	m.material_override = SliceOrnate.stone("lanka", null)
+	n.add_child(m)
+
+
+## Rama's ring: a heavy band and a flat seal with fine lines cut into it.
+static func _seal_ring(n: Node3D) -> void:
+	var band := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 0.0085
+	t.outer_radius = 0.0125
+	t.rings = 28
+	t.ring_segments = 10
+	band.mesh = t
+	band.material_override = _mat(GOLD, 0.22, 1.0)
+	band.rotation.x = PI / 2
+	band.position.y = 0.0125
+	n.add_child(band)
+	SliceArsenal._lathe(n, [[0.0, 0.0225], [0.008, 0.0225], [0.0095, 0.025], [0.0092, 0.0275], [0.0078, 0.0272], [0.0, 0.0268]], _mat(GOLD, 0.25, 1.0), 20)
+	for i in 5: # his name
+		var l := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.0009, 0.0006, [0.009, 0.006, 0.008, 0.005, 0.009][i])
+		l.mesh = b
+		l.material_override = _mat(Color(0.35, 0.16, 0.03), 0.6, 0.5)
+		l.position = Vector3((i - 2) * 0.0024, 0.0271, 0.0)
+		n.add_child(l)
+	n.scale = Vector3.ONE * 1.5
+
+
+static func _blade(n: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in 9:
+		var k := i / 8.0
+		var w := 0.007 * (1.0 - k * k)
+		var p := Vector3(sin(k * 1.1) * 0.05, 0.012 + sin(k * PI) * 0.022, k * 0.24)
+		for s in [-1.0, 1.0]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(p + Vector3(w * s, 0, 0))
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	var mat := _mat(Color(0.36, 0.62, 0.12), 0.6)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.material_override = mat
 	n.add_child(m)

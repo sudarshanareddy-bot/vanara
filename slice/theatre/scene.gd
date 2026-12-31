@@ -35,6 +35,10 @@ extends Node3D
 ##   waits        the player's own part; no other key goes on from there:
 ##                {"hold": words, "breaks": 0..1, "fx": [...], "cues": [[secs after it broke, id, {...}]], "after": secs}  a button to hold that never fills: at `breaks` it is torn away
 ##                {"walk": id, "way": [[x, z], ...], "pace": m/s, "clip": while he goes, "stands": while he does not, "says": words}  he goes only while the player walks, and there the picture ends
+##                double: true   in the cast, for look "hanuman" while he is the player: a figure of its own plays him (all clips of slice/anim/shared.gd)
+##   id, then     a picture's name, and the name of the one that follows it instead of the next in the list
+##   ask          also as [who, [[words, name of the picture that follows], ...]]: the player chooses; the picture stays until he has. What he has chosen is not offered again;
+##                a name that begins with "!" is offered only after at least one of the others
 ##   heads        [ids] whose heads must be whole in the picture, instead of the one who speaks and the one it looks at
 ##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and extra:<id>:<word> (an extra of the level does something, its cue()), shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps, splash, rings (on water)
 
@@ -64,6 +68,7 @@ var _far := 0.0
 var _bolt: SliceWonderStay
 var _alone := OS.get_cmdline_user_args().has("watch") ## a test looks on: no one is there to press a button
 var _even := false ## "even" was given: heights count from there, not from the land under each foot
+var _gone := {} ## what he has chosen already (the form [who, choices])
 var room: Node3D ## the set, if it is not played on the land
 
 
@@ -126,7 +131,7 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	_curtain()
 	if lv.events:
 		lv.events.settle()
-	if not d.cast.keys().any(func(id): return d.cast[id].get("look", id) in ["player", lv.hero.me.who]): # his double plays him, or he is not there at all
+	if not d.cast.keys().any(func(id): return not d.cast[id].get("double", false) and d.cast[id].get("look", id) in ["player", lv.hero.me.who]): # his double plays him, or he is not there at all
 		_hide(lv.hero)
 	for id in d.cast:
 		_enter(id, d.cast[id])
@@ -178,7 +183,7 @@ func _hide(n: Variant) -> void:
 func _enter(id: String, c: Dictionary) -> void:
 	var look: String = c.look if c.has("look") else id
 	var fig: Node3D
-	if look in ["player", lv.hero.me.who]:
+	if look in ["player", lv.hero.me.who] and not c.get("double", false):
 		fig = lv.hero
 		SliceManners.lend(lv.hero)
 	elif look.begins_with("chariot:"):
@@ -623,7 +628,7 @@ func _face_light(s: Dictionary, from: Vector3, at: Vector3, cut: bool, dt: float
 
 func _next() -> void:
 	var was_: Dictionary = d.shots[_i] if _i >= 0 else {}
-	_i = d.shots.size() if was_.get("ends", false) else _named(_to) if _to != "" else _named(was_.back) if was_.has("back") else _i + 1
+	_i = d.shots.size() if was_.get("ends", false) else _named(_to) if _to != "" else _named(was_.back) if was_.has("back") else _named(was_.then) if was_.get("then") is String and was_.then != "" else _i + 1
 	_to = ""
 	_t = 0.0
 	Engine.time_scale = 1.0
@@ -664,7 +669,7 @@ func _next() -> void:
 		_mouth(s, s.says[1])
 	elif _i > 0 and (d.shots[_i - 1].has("says") or d.shots[_i - 1].get("cues", []).any(func(c): return c[1] == "says")):
 		lv.hud.say("", "", 0.0)
-	if s.has("ask"):
+	if s.has("ask") and s.ask[0] is Array:
 		_open_ask(s.ask)
 	if s.has("sky"):
 		lv.weather.hold = [s.sky[0], s.sky[1], float(s.sky[2]) if s.sky.size() > 2 else 1.0]
@@ -684,7 +689,7 @@ var _box: SliceTalkBox
 
 func _named(what: String) -> int:
 	for i in d.shots.size():
-		if d.shots[i].get("name", "") == what:
+		if d.shots[i].get("name", d.shots[i].get("id", "")) == what:
 			return i
 	push_error("no picture is called " + what)
 	return d.shots.size()
@@ -953,7 +958,7 @@ func _process(real: float) -> void:
 	for i in 2:
 		_bars[i].modulate.a = move_toward(_bars[i].modulate.a, 1.0, dt * 2.0)
 	if s.has("ask"):
-		return _asks(s.ask)
+		return _asks_who(s, dt) if s.ask[0] is String else _asks(s.ask)
 	if s.get("waits") is Dictionary:
 		if _waits(s.waits, dt):
 			_next()
@@ -974,6 +979,29 @@ func _process(real: float) -> void:
 		if pressed:
 			_next()
 	elif pressed or _t >= float(s.secs):
+		_next()
+
+
+## What he could say next, one under the other; the picture stands still in the meantime.
+func _asks_who(s: Dictionary, _dt: float) -> void:
+	var opts: Array = s.ask[1].filter(func(o): return not _gone.has(o[1]) and (not String(o[1]).begins_with("!") or s.ask[1].any(func(q): return _gone.has(q[1]))))
+	if _box == null:
+		_box = SliceTalkBox.new()
+		add_child(_box)
+		_pick = 0
+		_box.choose(opts.map(func(o): return o[0]), 0, s.ask[0])
+	var y := Input.get_axis("s_up", "s_down")
+	if absf(y) > 0.5 and not _moved:
+		_pick = posmod(_pick + (1 if y > 0.0 else -1), opts.size())
+		_box.choose(opts.map(func(o): return o[0]), _pick, s.ask[0])
+		lv.audio.play("click", -16.0)
+	_moved = absf(y) > 0.5
+	if _t > 0.5 and (Input.is_action_just_pressed("s_interact") or Input.is_action_just_pressed("s_jump") or Input.is_action_just_pressed("ui_accept")):
+		var o: Array = opts[_pick]
+		_gone[o[1]] = true
+		_to = String(o[1]).trim_prefix("!")
+		_box.queue_free()
+		_box = null
 		_next()
 
 

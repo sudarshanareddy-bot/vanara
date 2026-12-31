@@ -128,7 +128,11 @@ func begin() -> void:
 	_nets(wood)
 	_lamp()
 	# solid: the walls as one, the roof to sit on
-	for b in [[Vector3.ZERO, Vector2(HX + 0.2, HZ + 0.2), -0.5, WALL], [Vector3.ZERO, Vector2(HX - 0.2, 1.1), WALL, WALL + 1.2]]:
+	var solid := [[Vector3.ZERO, Vector2(HX + 0.2, HZ + 0.2), -0.5, WALL]]
+	for k in [0.2, 0.4, 0.6, 0.8, 1.0]: # the thatch rises in five low steps, so that his feet stand on the straw
+		var up := lerpf(4.05, WALL - 0.12, k - 0.1) + 0.06
+		solid.append([Vector3.ZERO, Vector2(lerpf(1.15, HX + 0.75, k), (HZ + 1.05) * k), up - 0.45, up])
+	for b in solid:
 		held.append(lv.world.add_box(Vector2(global_position.x, global_position.z), b[1], global_rotation.y, global_position.y + b[2], global_position.y + b[3]))
 
 
