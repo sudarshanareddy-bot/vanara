@@ -46,6 +46,9 @@ WALL = 25  # the city wall stands so far up the hill
 FIRE = [194, 216.8]
 bow = lambda s, up: at(s, WALL - 3.5, B + TOP + up)
 RING = [232, 284]
+# torches the rakshasas' watch has left burning along the hill side, and fire baskets where it is wide: the night must be easy to read
+TORCHES = [("torch", s, 3.1) for s in (3, 13, 23.4, 45, 58.5, 89, 98.6, 111, 125, 148.8, 171, 181, 206, 219)] + [("basket", s, l) for s, l in
+          ((32, 9.6), (40, 9.6), (67, 10), (81, 10), (105, 6.6), (153.5, 10), (164, 10), (187, 8), (236, 7.2), (250, 7.2), (264, 7.2), (280, 7.2))]
 road = {"do": "wounded_road", "id": "road", "way": way, "parts": parts, "base": B, "start": 12.5, "goal": 288, "people": people,
         "slabs": [{"s": 90, "long": 7.6, "turn": 4.6}],
         "chutes": [{"s": 176, "wall": 185, "every": 6.0}],
@@ -69,7 +72,8 @@ d = {"format": 1, "id": ID, "name": "The Road of the Wounded", "kicker": "CHAPTE
      "intro": "Whoever can still stand must get up to the hill before sunrise, where the wind will bring the scent of the herbs.", "goal": "Bring the wounded up the hill road",
      "source": "Valmiki's Ramayana, Yuddha Kanda 69 and 74", "land": {"middle": [-35, 146], "half": [75, 182]}, "start": at(3), "trail": trail([at(s) + [0, 2] for s in S0], half=2.6),
      "grown": {"vishvakarma": 1}, "stone_heights": [0.5, 1.0, 1.5], "land_look": {"dread": 0.35, "grass": 0.7, "thin": 0.35, "dead": 0.2},
-     "sky": {"time": "night", "weather": "rain", "changes": [{"after": "raid_4", "time": "night", "weather": "clouds"}]},
+     "sky": {"time": "last_dark", "weather": "rain", "changes": [{"after": "viaduct", "time": "last_dark", "weather": "clouds"}, {"after": "arrows", "time": "before_dawn", "weather": "clouds"}]},
+     "pieces": [{"kind": "fire", "id": "t%d" % s, "look": look, "lit": True, "at": at(s, l)} for look, s, l in TORCHES],
      "extras": [road, mark("m_ledges", 24.3), mark("m_gap", 57.6), mark("m_block", 97.8), mark("m_bridge", 148), mark("m_chute", 178.5), mark("m_arrows", 217.2), mark("m_top", 287.5, "front"), {"do": "road_mark", "id": "m_barrier", "s": 0, "who": "barrier", "opens": ["m_barrier"]}],
      "views": [{"look": "stage", "at": at(136.9), "half": [13.5, 3], "yaw": 90 - LEGS[3][1] + 0, "shows": 21, "tall": 8, "ends": 1.0}],
      "lamps": [{"id": "foot", "name": "The Foot of the Road", "at": at(6, 3.5), "wake": at(6, 1)}, {"id": "broken", "name": "Before the Broken Road", "at": at(41, 7), "wake": at(41, 4.4)}, {"id": "torrent", "name": "By the Torrent", "at": at(84, 8), "wake": at(84, 5.2)},

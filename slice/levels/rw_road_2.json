@@ -84,16 +84,283 @@
   "dead": 0.2
  },
  "sky": {
-  "time": "night",
+  "time": "last_dark",
   "weather": "rain",
   "changes": [
    {
-    "after": "raid_4",
-    "time": "night",
+    "after": "viaduct",
+    "time": "last_dark",
+    "weather": "clouds"
+   },
+   {
+    "after": "arrows",
+    "time": "before_dawn",
     "weather": "clouds"
    }
   ]
  },
+ "pieces": [
+  {
+   "kind": "fire",
+   "id": "t3",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    3.1,
+    3.0
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t13",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    3.1,
+    13.0
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t23",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    3.1,
+    23.4
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t45",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    0.39,
+    45.74
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t58",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -5.1,
+    58.08
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t89",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -14.54,
+    84.63
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t98",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -13.2,
+    94.14
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t111",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -11.48,
+    106.42
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t125",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -13.05,
+    121.42
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t148",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -21.19,
+    143.78
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t171",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -19.93,
+    163.29
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t181",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -17.51,
+    172.99
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t206",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -11.46,
+    197.25
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t219",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -8.32,
+    209.87
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t32",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    9.6,
+    32.0
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t40",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    8.36,
+    43.82
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t67",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -2.25,
+    68.65
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t81",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -7.95,
+    81.44
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t105",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -8.84,
+    99.99
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t153",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -16.32,
+    150.56
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t164",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -14.93,
+    154.83
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t187",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -11.31,
+    177.63
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t236",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -2.13,
+    228.01
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t250",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -3.6,
+    241.93
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t264",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -5.06,
+    255.86
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t280",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -6.73,
+    271.77
+   ]
+  }
+ ],
  "extras": [
   {
    "do": "wounded_road",

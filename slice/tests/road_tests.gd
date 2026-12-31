@@ -248,12 +248,14 @@ var _pics := 0
 ## "pics=4": a picture of the play every 4 seconds, in shots/road (needs a window: tools/road_pics.sh). Drawing is off in between.
 func _picture() -> void:
 	lv.get_viewport().disable_3d = false # "shots" loads without it
+	(lv.get_viewport() as Window).content_scale_size = Vector2i(1280, 720)
+	(lv.get_viewport() as Window).size = Vector2i(640, 360)
 	RenderingServer.render_loop_enabled = true
 	await t._frames(4)
 	var im: Image = lv.get_viewport().get_texture().get_image()
 	RenderingServer.render_loop_enabled = false
 	_pics += 1
-	print("PIC %d at %.0f s, %s" % [_pics, lv.elapsed, road.where(h.position).snapped(Vector2(0.1, 0.1))])
+	print("%s " % Time.get_time_string_from_system(), "PIC %d at %.0f s, %s" % [_pics, lv.elapsed, road.where(h.position).snapped(Vector2(0.1, 0.1))])
 	im.save_jpg("res://shots/road/%s%04d.jpg" % [_pic_of, _pics], 0.85)
 
 
