@@ -14,7 +14,7 @@ do:     as in scene.gd, and: walk=(x, z) with then=, speed=   at=(x, z)   face=i
 import json, math, os
 
 OUT = os.path.join(os.path.dirname(__file__), "../../slice/stories/scenes/")
-NAMES = {"laghu_lame": "Laghu", "old_man": "Old man", "old_bear": "Old bear"}
+NAMES = {"laghu_lame": "Laghu", "old_man": "Old man", "old_bear": "Old bear", "ocean": "The Ocean"}
 LOOK = {"rama": "prince", "lakshmana": "prince", "bharata": "prince", "sita": "lady", "hanuman": "hanuman", "jambavan": "jambavan", "sugriva": "king", "vali": "king",
         "tara": "queen", "angada": "runner", "chapala": "chapala", "laghu": "chapala", "laghu_lame": "chapala"}
 # where the eyes are when they stand; measured: part=scene ... watch heads

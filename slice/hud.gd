@@ -642,16 +642,20 @@ func revive() -> void:
 	_death_tw.tween_property(fade, "color:a", 0.0, 0.8)
 
 
-## One curtain, one hand on it: a new wish ends the old one, or two of them pull at once and the slower one wins.
+var _fade_n := 0
+
+
+## The newest wish alone moves it: an older one that still runs could otherwise leave the game black for good.
 func fade_to(a: float, t := 0.8) -> Tween:
-	if _fade_tw:
-		_fade_tw.kill()
-	_fade_tw = create_tween()
-	_fade_tw.tween_property(fade, "color:a", a, t)
-	return _fade_tw
+	_fade_n += 1
+	var n := _fade_n
+	var tw := create_tween()
+	tw.tween_method(func(x: float) -> void:
+		if n == _fade_n:
+			fade.color.a = x, fade.color.a, a, t)
+	return tw
 
 
-var _fade_tw: Tween
 var _black := 0.0 ## seconds the picture has been closed while he could play
 const TOO_LONG := 2.5
 

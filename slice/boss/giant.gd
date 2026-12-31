@@ -551,6 +551,7 @@ func _mount(h: SliceHero, where: Array) -> void:
 	_asked = 0.0
 	_grips.clear()
 	_heading = Vector3.ZERO
+	_tilt = INF
 	at = hide.outer(where)
 	if beast or state == "rest": # an arm on the ground: he starts on its upper side
 		for i in 24:
@@ -1061,7 +1062,9 @@ func _picture(h: SliceHero, p: Vector3, dt: float) -> void:
 		level.frame_shot(_level_eye(_eye_at(p, _turned), see, dt), see, 58.0, clampf(dt * 5.0, 0, 1), 3.2)
 
 
+const TURNS := 1.5 ## radians a second at most: a calm picture (it was 2.6, up to 175 degrees a second with what follows)
 var _heading := Vector3.ZERO ## from him to the eye, flat
+var _tilt := INF
 
 
 ## Under his belly or on top of his shoulder "away from the skin" is straight
@@ -1074,9 +1077,11 @@ func _level_eye(eye_: Vector3, see: Vector3, dt: float) -> Vector3:
 		_heading = flat.normalized() if flat.length() > 0.1 else Vector3.BACK
 	elif flat.length() > 1.4:
 		var by := _heading.signed_angle_to(flat, Vector3.UP)
-		_heading = _heading.rotated(Vector3.UP, clampf(by, -dt * 2.6, dt * 2.6)).normalized()
+		_heading = _heading.rotated(Vector3.UP, clampf(by, -dt * TURNS, dt * TURNS)).normalized()
 	var wide := maxf(flat.length(), to.length() * 0.66)
-	var out_ := see + _heading * wide + Vector3(0, clampf(to.y, -wide * 0.85, wide * 1.1), 0)
+	var tilt := atan(clampf(to.y / wide, -0.85, 1.1))
+	_tilt = tilt if _tilt == INF else move_toward(_tilt, tilt, dt * TURNS * 0.8)
+	var out_ := see + _heading * wide + Vector3(0, tan(_tilt) * wide, 0)
 	out_.y = maxf(out_.y, level.height_at(out_.x, out_.z) + 0.7)
 	return out_
 
@@ -1141,6 +1146,14 @@ func _off(thrown: bool) -> void:
 ## From below his hide is too thick.
 func _share(from: Vector3, _power: float, _effect: String, _wear: float) -> float:
 	return 1.0 if _hand_struck(from) else 0.0
+
+
+## His hand on the ground is a body of its own, about a metre round.
+func met_at(from: Vector3) -> Vector3:
+	if beast or not _held or state != "rest" or _flat_far(from, target_pos) - 1.0 > _flat_far(from, position) - radius:
+		return position
+	var on := (target_pos - from) * Vector3(1, 0, 1)
+	return target_pos + (on.normalized() if on.length() > 0.2 else forward()) * (radius - 1.0)
 
 
 func _hand_struck(from: Vector3) -> bool:

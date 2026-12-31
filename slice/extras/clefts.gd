@@ -12,6 +12,9 @@ const FALL := 1.15
 const DRAG := 3.2
 
 var slabs := {}
+var held: Array: ## what lies across a cleft hangs on its rims, not on the ground below (part=shut)
+	get:
+		return slabs.values().map(func(s): return s.box)
 
 
 func first() -> Dictionary:

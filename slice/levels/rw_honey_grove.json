@@ -1,0 +1,4415 @@
+{
+ "id": "rw_honey_grove",
+ "name": "The Honey Grove",
+ "kicker": "CHAPTER SEVEN",
+ "chapter": 7,
+ "number": 0,
+ "intro": "On the road home they come to the king's own honey grove. Nobody is allowed to touch it.",
+ "source": "Valmiki's Ramayana, Sundara Kanda 61 to 66, and a side story",
+ "goal": "Bring the news home to Rama",
+ "seed": 70,
+ "realm": "garden",
+ "land_look": {
+  "water": "none"
+ },
+ "scatter_hills": false,
+ "land": {
+  "middle": [
+   76.37,
+   76.37
+  ],
+  "half": [
+   104,
+   104
+  ]
+ },
+ "start": [
+  0.71,
+  0.71
+ ],
+ "sky": {
+  "time": "morning",
+  "weather": "clear",
+  "changes": [
+   {
+    "after": "orchard",
+    "time": "day"
+   }
+  ]
+ },
+ "trail": [
+  [
+   -4.24,
+   -4.24,
+   9.9,
+   9.9,
+   1.9
+  ],
+  [
+   9.9,
+   9.9,
+   19.09,
+   19.09,
+   1.9
+  ],
+  [
+   19.09,
+   19.09,
+   33.23,
+   30.41,
+   1.9
+  ],
+  [
+   33.23,
+   30.41,
+   42.43,
+   42.43,
+   1.9
+  ],
+  [
+   42.43,
+   42.43,
+   56.57,
+   56.57,
+   1.9
+  ],
+  [
+   56.57,
+   56.57,
+   66.47,
+   60.81,
+   1.9
+  ],
+  [
+   66.47,
+   60.81,
+   77.07,
+   68.59,
+   1.9
+  ],
+  [
+   77.07,
+   68.59,
+   89.1,
+   89.1,
+   1.9
+  ],
+  [
+   89.1,
+   89.1,
+   97.58,
+   97.58,
+   1.9
+  ],
+  [
+   97.58,
+   97.58,
+   113.14,
+   113.14,
+   1.9
+  ],
+  [
+   113.14,
+   113.14,
+   123.04,
+   125.87,
+   1.9
+  ],
+  [
+   123.04,
+   125.87,
+   136.47,
+   129.4,
+   1.9
+  ],
+  [
+   136.47,
+   129.4,
+   143.54,
+   140.71,
+   1.9
+  ],
+  [
+   143.54,
+   140.71,
+   149.91,
+   149.91,
+   1.9
+  ],
+  [
+   149.91,
+   149.91,
+   156.27,
+   156.27,
+   1.9
+  ]
+ ],
+ "climbs": [
+  {
+   "way": [
+    [
+     123.04,
+     125.87,
+     0,
+     3
+    ],
+    [
+     136.47,
+     129.4,
+     4.0,
+     3
+    ],
+    [
+     143.54,
+     140.71,
+     8.4,
+     3.2
+    ],
+    [
+     149.91,
+     149.91,
+     12,
+     5
+    ],
+    [
+     156.27,
+     156.27,
+     12,
+     13
+    ]
+   ],
+   "bank": 4
+  }
+ ],
+ "mounts": [
+  {
+   "at": [
+    159.81,
+    159.81
+   ],
+   "wide": 36,
+   "high": 13,
+   "flat": 15,
+   "step": 0,
+   "rough": 0.6
+  }
+ ],
+ "country": {
+  "hills": 1.0
+ },
+ "powers": [],
+ "extras": [
+  {
+   "do": "honey_grove",
+   "id": "honey",
+   "at": [
+    0,
+    0
+   ],
+   "crowns": {
+    "a1": {
+     "at": [
+      27.58,
+      14.85
+     ],
+     "tall": 8,
+     "combs": 1
+    },
+    "a2": {
+     "at": [
+      26.16,
+      26.16
+     ],
+     "tall": 8.5,
+     "combs": 1
+    },
+    "a3": {
+     "at": [
+      15.56,
+      28.28
+     ],
+     "tall": 8,
+     "combs": 1
+    },
+    "b1": {
+     "at": [
+      42.43,
+      31.11
+     ],
+     "tall": 8.5
+    },
+    "b2": {
+     "at": [
+      52.33,
+      32.53
+     ],
+     "tall": 9,
+     "combs": 1
+    },
+    "b3": {
+     "at": [
+      54.45,
+      43.13
+     ],
+     "tall": 9.5,
+     "combs": 1
+    },
+    "b4": {
+     "at": [
+      49.14,
+      53.53
+     ],
+     "tall": 9
+    },
+    "b5": {
+     "at": [
+      41.01,
+      56.57
+     ],
+     "tall": 9.5,
+     "combs": 1
+    },
+    "b6": {
+     "at": [
+      31.11,
+      53.74
+     ],
+     "tall": 9,
+     "combs": 1
+    },
+    "b7": {
+     "at": [
+      31.11,
+      42.43
+     ],
+     "tall": 8.5
+    },
+    "b8": {
+     "at": [
+      43.49,
+      41.37
+     ],
+     "tall": 9,
+     "combs": 1
+    },
+    "s1": {
+     "at": [
+      56.5,
+      61.31
+     ],
+     "tall": 9,
+     "combs": 5,
+     "store": true
+    },
+    "t": {
+     "at": [
+      64.7,
+      66.11
+     ],
+     "tall": 11,
+     "leans": [
+      -7.85,
+      13.36
+     ]
+    },
+    "g": {
+     "at": [
+      56.85,
+      79.48
+     ],
+     "tall": 14,
+     "only": "t",
+     "combs": 1,
+     "size": 1.3
+    },
+    "s2": {
+     "at": [
+      72.62,
+      79.13
+     ],
+     "tall": 9,
+     "combs": 5,
+     "store": true
+    },
+    "y1": {
+     "at": [
+      77.43,
+      87.33
+     ],
+     "tall": 11,
+     "leans": [
+      13.36,
+      -7.85
+     ]
+    },
+    "y2": {
+     "at": [
+      90.79,
+      79.48
+     ],
+     "tall": 11,
+     "leans": [
+      7.85,
+      -13.36
+     ],
+     "only": "y1"
+    },
+    "o": {
+     "at": [
+      98.64,
+      66.11
+     ],
+     "tall": 15,
+     "only": "y2",
+     "combs": 1,
+     "size": 1.4
+    },
+    "r0": {
+     "at": [
+      106.77,
+      123.74
+     ],
+     "tall": 8.0
+    },
+    "r1": {
+     "at": [
+      104.65,
+      134.35
+     ],
+     "tall": 8.6
+    },
+    "r2": {
+     "at": [
+      106.77,
+      144.96
+     ],
+     "tall": 9.2
+    },
+    "r3": {
+     "at": [
+      117.38,
+      148.49
+     ],
+     "tall": 8.0
+    },
+    "r4": {
+     "at": [
+      127.28,
+      145.66
+     ],
+     "tall": 8.6
+    },
+    "r5": {
+     "at": [
+      125.87,
+      134.35
+     ],
+     "tall": 9.2
+    }
+   },
+   "parts": [
+    {
+     "step": "first",
+     "flag": "f_first",
+     "need": 3,
+     "from": [
+      "a1",
+      "a2",
+      "a3"
+     ],
+     "mat": [
+      19.09,
+      19.09
+     ],
+     "helps": 3,
+     "eaters": [
+      [
+       "nila",
+       21.35,
+       17.96
+      ],
+      [
+       "mainda",
+       17.82,
+       21.21
+      ],
+      [
+       "laghu",
+       18.24,
+       16.55
+      ]
+     ]
+    },
+    {
+     "step": "orchard",
+     "flag": "f_orchard",
+     "need": 5,
+     "from": [
+      "b2",
+      "b3",
+      "b5",
+      "b6",
+      "b8",
+      "b1",
+      "b4",
+      "b7"
+     ],
+     "mat": [
+      33.94,
+      33.94
+     ],
+     "helps": 2,
+     "eaters": [
+      [
+       "dvivida",
+       35.0,
+       31.47
+      ],
+      [
+       "chapala",
+       31.61,
+       35.14
+      ],
+      [
+       "gandhamadana",
+       33.09,
+       31.11
+      ],
+      [
+       "mainda",
+       31.11,
+       32.81
+      ],
+      [
+       "nila",
+       32.81,
+       37.05
+      ]
+     ]
+    },
+    {
+     "step": "one_bear",
+     "flag": "f_one",
+     "need": 1,
+     "from": [
+      "s1",
+      "t",
+      "g"
+     ],
+     "mat": [
+      52.33,
+      69.3
+     ],
+     "helps": 4,
+     "eaters": [
+      [
+       "chapala",
+       49.92,
+       70.29
+      ],
+      [
+       "nila",
+       52.89,
+       66.75
+      ]
+     ]
+    },
+    {
+     "step": "two_bears",
+     "flag": "f_two",
+     "need": 1,
+     "from": [
+      "s2",
+      "y1",
+      "y2",
+      "o"
+     ],
+     "mat": [
+      86.97,
+      64.35
+     ],
+     "helps": 1,
+     "eaters": [
+      [
+       "mainda",
+       87.96,
+       61.94
+      ],
+      [
+       "dvivida",
+       84.43,
+       64.91
+      ]
+     ]
+    }
+   ],
+   "bears": [
+    {
+     "tree": "t",
+     "at": [
+      69.3,
+      65.05
+     ],
+     "secs": 32
+    },
+    {
+     "tree": "y1",
+     "at": [
+      76.72,
+      92.28
+     ],
+     "secs": 42
+    },
+    {
+     "tree": "y2",
+     "at": [
+      97.93,
+      79.55
+     ],
+     "secs": 32
+    }
+   ],
+   "keepers": [
+    {
+     "who": "elder",
+     "way": [
+      [
+       46.67,
+       31.11
+      ],
+      [
+       53.74,
+       38.18
+      ],
+      [
+       49.14,
+       43.49
+      ],
+      [
+       42.07,
+       36.42
+      ]
+     ],
+     "pace": 1.5,
+     "when": [
+      "done:first"
+     ],
+     "until": [
+      "done:orchard"
+     ]
+    },
+    {
+     "who": "young",
+     "way": [
+      [
+       37.48,
+       54.45
+      ],
+      [
+       30.41,
+       47.38
+      ],
+      [
+       36.42,
+       42.07
+      ],
+      [
+       42.78,
+       49.85
+      ]
+     ],
+     "pace": 1.7,
+     "when": [
+      "done:first"
+     ],
+     "until": [
+      "done:orchard"
+     ]
+    },
+    {
+     "who": "young",
+     "way": [
+      [
+       56.57,
+       48.08
+      ],
+      [
+       49.14,
+       59.04
+      ],
+      [
+       41.72,
+       61.52
+      ],
+      [
+       44.19,
+       51.27
+      ]
+     ],
+     "pace": 1.4,
+     "when": [
+      "done:first"
+     ],
+     "until": [
+      "done:orchard"
+     ]
+    },
+    {
+     "who": "woman",
+     "way": [
+      [
+       74.25,
+       68.59
+      ],
+      [
+       67.18,
+       79.9
+      ],
+      [
+       61.52,
+       81.32
+      ],
+      [
+       68.59,
+       71.42
+      ]
+     ],
+     "pace": 1.5,
+     "when": [
+      "done:orchard"
+     ],
+     "until": [
+      "done:one_bear"
+     ]
+    },
+    {
+     "who": "elder",
+     "way": [
+      [
+       92.63,
+       64.35
+      ],
+      [
+       82.38,
+       76.72
+      ],
+      [
+       72.12,
+       83.44
+      ],
+      [
+       80.26,
+       74.6
+      ]
+     ],
+     "pace": 1.6,
+     "when": [
+      "done:one_bear"
+     ],
+     "until": [
+      "done:two_bears"
+     ]
+    }
+   ],
+   "fences": [
+    {
+     "from": [
+      25.46,
+      -11.31
+     ],
+     "to": [
+      -11.31,
+      25.46
+     ],
+     "down": [
+      "done:fence"
+     ]
+    },
+    {
+     "from": [
+      116.81,
+      94.19
+     ],
+     "to": [
+      94.19,
+      116.81
+     ],
+     "down": [
+      "done:two_bears"
+     ]
+    }
+   ],
+   "clear": [
+    [
+     6.36,
+     6.36,
+     14
+    ],
+    [
+     97.58,
+     97.58,
+     16
+    ],
+    [
+     105.36,
+     105.36,
+     11
+    ],
+    [
+     154.15,
+     154.15,
+     16
+    ]
+   ],
+   "pool": [
+    98.57,
+    98.57,
+    2.0
+   ],
+   "pool_when": [
+    "done:two_bears"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "f_first",
+   "at": [
+    21.21,
+    21.21
+   ],
+   "opens": [
+    "first"
+   ],
+   "up": 4
+  },
+  {
+   "do": "flag",
+   "id": "f_orchard",
+   "at": [
+    42.43,
+    42.43
+   ],
+   "opens": [
+    "orchard"
+   ],
+   "up": 4
+  },
+  {
+   "do": "flag",
+   "id": "f_one",
+   "at": [
+    56.5,
+    61.31
+   ],
+   "opens": [
+    "one_bear"
+   ],
+   "up": 4
+  },
+  {
+   "do": "flag",
+   "id": "f_two",
+   "at": [
+    72.62,
+    79.13
+   ],
+   "opens": [
+    "two_bears"
+   ],
+   "up": 4
+  },
+  {
+   "do": "rama_cave",
+   "id": "cave",
+   "at": [
+    164.76,
+    164.76
+   ],
+   "yaw": 225
+  },
+  {
+   "do": "find",
+   "id": "best_jar",
+   "at": [
+    63.64,
+    29.7
+   ],
+   "what": "honey",
+   "tip": "Look at the jar",
+   "says": "This one is sealed, with the king's name on it. He has kept it for the day my uncle comes home. I'll leave it where it is.",
+   "gives": {
+    "petals": 1
+   }
+  }
+ ],
+ "buildings": [
+  [
+   "hut",
+   70.0,
+   28.99,
+   2.36,
+   1.0
+  ]
+ ],
+ "lamps": [
+  {
+   "id": "gate",
+   "name": "The King's Fence",
+   "at": [
+    4.24,
+    0.0
+   ],
+   "wake": [
+    3.18,
+    1.06
+   ]
+  },
+  {
+   "id": "combs",
+   "name": "Under the Combs",
+   "at": [
+    26.16,
+    34.65
+   ],
+   "wake": [
+    27.22,
+    33.59
+   ]
+  },
+  {
+   "id": "bears",
+   "name": "The Old Trees",
+   "at": [
+    74.95,
+    72.12
+   ],
+   "wake": [
+    73.89,
+    73.19
+   ]
+  },
+  {
+   "id": "middle",
+   "name": "The Ring",
+   "at": [
+    86.27,
+    97.58
+   ],
+   "wake": [
+    87.33,
+    96.52
+   ]
+  },
+  {
+   "id": "hill",
+   "name": "The Rain Hill",
+   "at": [
+    123.74,
+    119.5
+   ],
+   "wake": [
+    122.68,
+    120.56
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "scene",
+   "id": "fence",
+   "title": "The King's Honey",
+   "goal": "Go to the others at the fence",
+   "area": [
+    4.24,
+    4.24,
+    5
+   ],
+   "main": true,
+   "at": [
+    5.66,
+    5.66
+   ],
+   "turn": 45,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.2,
+      0.7
+     ],
+     "face": [
+      0.0,
+      30.0
+     ]
+    },
+    "nila": {
+     "look": "runner",
+     "at": [
+      -0.95,
+      0.75
+     ],
+     "face": [
+      0.0,
+      30.0
+     ]
+    },
+    "mainda": {
+     "look": "runner",
+     "at": [
+      -2.0,
+      0.6
+     ],
+     "face": [
+      0.0,
+      30.0
+     ]
+    },
+    "dvivida": {
+     "look": "runner",
+     "at": [
+      -3.05,
+      0.7
+     ],
+     "face": [
+      0.0,
+      30.0
+     ]
+    },
+    "laghu": {
+     "look": "chapala",
+     "at": [
+      1.4,
+      1.62
+     ],
+     "face": [
+      0.0,
+      30.0
+     ]
+    },
+    "jambavan": {
+     "look": "jambavan",
+     "at": [
+      2.75,
+      0.4
+     ],
+     "face": [
+      0.0,
+      30.0
+     ]
+    },
+    "chapala": {
+     "look": "chapala",
+     "at": [
+      3.9,
+      0.7
+     ],
+     "face": [
+      0.0,
+      30.0
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      5.0,
+      0.3
+     ],
+     "face": [
+      0.0,
+      30.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.0,
+     "from": [
+      1.2,
+      1.75,
+      7.6
+     ],
+     "to": [
+      1.1,
+      1.7,
+      6.9
+     ],
+     "at": [
+      0.7,
+      1.25,
+      1.0
+     ],
+     "fov": 50,
+     "do": {
+      "laghu": {
+       "from": [
+        1.4,
+        0.34,
+        1.62
+       ]
+      }
+     },
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      0.9,
+      2.5,
+      -4.2
+     ],
+     "to": [
+      0.8,
+      2.4,
+      -3.6
+     ],
+     "at": [
+      0.0,
+      3.0,
+      16.0
+     ],
+     "fov": 50,
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      0.9,
+      1.75,
+      3.4
+     ],
+     "to": [
+      0.9,
+      1.75,
+      3.4
+     ],
+     "at": [
+      -0.3,
+      1.6,
+      0.7
+     ],
+     "fov": 36,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "That's the king's own honey."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_1"
+      }
+     },
+     "heads": [
+      "angada",
+      "nila"
+     ]
+    },
+    {
+     "secs": 2.6,
+     "from": [
+      -0.2,
+      1.7,
+      2.9
+     ],
+     "to": [
+      -0.2,
+      1.7,
+      2.9
+     ],
+     "at": [
+      -1.0,
+      1.66,
+      0.7
+     ],
+     "fov": 36,
+     "speaker": "nila",
+     "says": [
+      "Nila",
+      "Yes."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      0.9,
+      1.75,
+      3.4
+     ],
+     "to": [
+      0.9,
+      1.75,
+      3.4
+     ],
+     "at": [
+      -0.3,
+      1.6,
+      0.7
+     ],
+     "fov": 36,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Nobody's allowed to touch it."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_2",
+       "eyes": "nila"
+      }
+     },
+     "heads": [
+      "angada",
+      "nila"
+     ]
+    },
+    {
+     "secs": 2.6,
+     "from": [
+      -0.2,
+      1.7,
+      2.9
+     ],
+     "to": [
+      -0.2,
+      1.7,
+      2.9
+     ],
+     "at": [
+      -1.0,
+      1.66,
+      0.7
+     ],
+     "fov": 36,
+     "speaker": "nila",
+     "says": [
+      "Nila",
+      "No."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      -0.524,
+      1.97,
+      2.457
+     ],
+     "to": [
+      -0.473,
+      1.97,
+      2.334
+     ],
+     "at": [
+      0.2,
+      1.89,
+      0.7
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "We're a month late already."
+     ],
+     "do": {
+      "angada": {
+       "eyes": null
+      }
+     }
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      -3.6,
+      1.75,
+      3.7
+     ],
+     "to": [
+      1.9,
+      1.7,
+      3.9
+     ],
+     "at": [
+      -1.0,
+      1.35,
+      0.9
+     ],
+     "till": [
+      2.6,
+      1.3,
+      1.0
+     ],
+     "fov": 44,
+     "do": {
+      "angada": {
+       "eyes": "laghu"
+      }
+     },
+     "heads": []
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      1.5,
+      1.8,
+      3.7
+     ],
+     "to": [
+      1.4,
+      1.75,
+      3.4
+     ],
+     "at": [
+      0.3,
+      1.5,
+      0.8
+     ],
+     "fov": 42,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Well, he can't punish us twice. Go on, all of you! I'll explain it to him!"
+     ],
+     "do": {
+      "angada": {
+       "face": [
+        0.6,
+        9.0
+       ],
+       "clip": "Talk_Loud",
+       "eyes": null
+      }
+     },
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      -3.0,
+      2.6,
+      -4.4
+     ],
+     "to": [
+      -2.8,
+      2.5,
+      -4.0
+     ],
+     "at": [
+      0.2,
+      1.0,
+      4.0
+     ],
+     "fov": 50,
+     "do": {
+      "laghu": {
+       "from": [
+        1.4,
+        0.0,
+        1.1
+       ]
+      },
+      "angada": {
+       "face": [
+        0.0,
+        30.0
+       ],
+       "clip": "Idle"
+      },
+      "nila": {
+       "go": [
+        -1.6,
+        0.0,
+        13.0
+       ],
+       "over": 3.6,
+       "steps": true,
+       "soft": [
+        0.15,
+        0
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": [
+        -4.85,
+        74.25
+       ]
+      },
+      "mainda": {
+       "go": [
+        -3.2,
+        0.0,
+        13.0
+       ],
+       "over": 3.5,
+       "steps": true,
+       "soft": [
+        0.15,
+        0
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": [
+        -9.2,
+        75.0
+       ]
+      },
+      "dvivida": {
+       "go": [
+        -4.8,
+        0.0,
+        12.4
+       ],
+       "over": 3.7,
+       "steps": true,
+       "soft": [
+        0.15,
+        0
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": [
+        -13.55,
+        70.9
+       ]
+      },
+      "chapala": {
+       "go": [
+        4.2,
+        0.0,
+        13.4
+       ],
+       "over": 3.3,
+       "steps": true,
+       "soft": [
+        0.15,
+        0
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": [
+        5.7,
+        76.9
+       ]
+      },
+      "jambavan": {
+       "go": [
+        2.6,
+        0.0,
+        11.4
+       ],
+       "over": 4.0,
+       "steps": true,
+       "soft": [
+        0.15,
+        0
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": [
+        1.85,
+        66.4
+       ]
+      },
+      "hanuman": {
+       "go": [
+        6.0,
+        0.0,
+        12.4
+       ],
+       "over": 3.9,
+       "steps": true,
+       "soft": [
+        0.15,
+        0
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": [
+        11.0,
+        72.9
+       ]
+      }
+     },
+     "cues": [
+      [
+       0.9,
+       "laghu",
+       {
+        "go": [
+         1.6,
+         0.0,
+         5.0
+        ],
+        "over": 3.4,
+        "steps": true,
+        "soft": [
+         0.3,
+         0
+        ],
+        "clip": "Walk",
+        "then": "Idle",
+        "face": [
+         2.6,
+         24.5
+        ]
+       }
+      ]
+     ],
+     "breaks": 0,
+     "fx": [
+      [
+       0.35,
+       "dust",
+       [
+        0,
+        0.2,
+        2.0
+       ],
+       1.2
+      ]
+     ],
+     "heads": []
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "first",
+   "title": "The First Combs",
+   "goal": "Throw three combs down to your friends",
+   "area": [
+    21.21,
+    21.21,
+    14
+   ],
+   "entry": [
+    16.97,
+    16.97
+   ],
+   "after": "fence",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "orchard",
+   "title": "The Keepers",
+   "goal": "Bring five combs to your friends",
+   "area": [
+    42.43,
+    42.43,
+    20
+   ],
+   "entry": [
+    35.36,
+    31.11
+   ],
+   "after": "first",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "one_bear",
+   "title": "A Hungry Bear",
+   "goal": "Bring down the great comb",
+   "area": [
+    63.64,
+    66.47,
+    18
+   ],
+   "entry": [
+    56.57,
+    56.57
+   ],
+   "after": "orchard",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "two_bears",
+   "title": "The Oldest Tree",
+   "goal": "Bring down the king's comb",
+   "area": [
+    83.44,
+    79.2,
+    24
+   ],
+   "entry": [
+    73.54,
+    73.54
+   ],
+   "after": "one_bear",
+   "main": true
+  },
+  {
+   "type": "stand",
+   "id": "ring",
+   "title": "Nobody Moves Him",
+   "goal": "Let nobody push you over",
+   "area": [
+    97.58,
+    97.58,
+    5
+   ],
+   "entry": [
+    94.75,
+    94.75
+   ],
+   "after": "two_bears",
+   "main": true,
+   "merry": true,
+   "tries": 6,
+   "quick": 0.9,
+   "begin": "Stand firm in the ring",
+   "lost": "They have pushed you out of the ring. Step in again",
+   "who": [
+    [
+     "Nila",
+     "chapala",
+     "",
+     {
+      "id": "nila"
+     }
+    ],
+    [
+     "Mainda",
+     "runner",
+     "",
+     {
+      "id": "mainda"
+     }
+    ],
+    [
+     "Dvivida",
+     "runner",
+     "",
+     {
+      "id": "dvivida",
+      "feint": true
+     }
+    ],
+    [
+     "Nila",
+     "chapala",
+     "",
+     {
+      "id": "nila",
+      "feint": true
+     }
+    ],
+    [
+     "Mainda and Dvivida",
+     "runner",
+     "",
+     {
+      "id": "mainda",
+      "with": "runner",
+      "with_id": "dvivida"
+     }
+    ],
+    [
+     "Mainda and Dvivida",
+     "runner",
+     "",
+     {
+      "id": "mainda",
+      "with": "runner",
+      "with_id": "dvivida",
+      "feint": true
+     }
+    ]
+   ]
+  },
+  {
+   "type": "scene",
+   "id": "pushed",
+   "title": "Pushed Over",
+   "goal": "Stay in the ring",
+   "area": [
+    97.58,
+    97.58,
+    6
+   ],
+   "main": true,
+   "at": [
+    97.58,
+    97.58
+   ],
+   "turn": 45,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      -9.0
+     ]
+    },
+    "nila": {
+     "look": "runner",
+     "at": [
+      -1.0,
+      3.9
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "mainda": {
+     "look": "runner",
+     "at": [
+      -3.3,
+      1.2
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "dvivida": {
+     "look": "runner",
+     "at": [
+      -2.3,
+      2.7
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "chapala": {
+     "look": "chapala",
+     "at": [
+      3.2,
+      1.1
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "jambavan": {
+     "look": "jambavan",
+     "at": [
+      3.6,
+      -0.7
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "gandhamadana": {
+     "look": "runner",
+     "at": [
+      2.5,
+      2.6
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      1.3,
+      3.8
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "laghu": {
+     "look": "chapala",
+     "at": [
+      1.5,
+      -3.6
+     ],
+     "face": [
+      0.0,
+      0.0
+     ],
+     "who": "laghu"
+    }
+   },
+   "shots": [
+    {
+     "secs": 3.6,
+     "from": [
+      1.5,
+      1.75,
+      -5.2
+     ],
+     "to": [
+      1.4,
+      1.7,
+      -4.9
+     ],
+     "at": [
+      -0.5,
+      1.3,
+      0.2
+     ],
+     "fov": 46,
+     "speaker": "dvivida",
+     "says": [
+      "Dvivida",
+      "He's grown roots!"
+     ],
+     "do": {
+      "dvivida": {
+       "clip": "Talk_Loud",
+       "eyes": "angada"
+      },
+      "angada": {
+       "clip": "Idle_FoldArms"
+      },
+      "nila": {
+       "clip": "Clap"
+      },
+      "chapala": {
+       "clip": "Clap"
+      }
+     },
+     "heads": [
+      "dvivida"
+     ]
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      1.553,
+      1.23,
+      -1.401
+     ],
+     "to": [
+      1.549,
+      1.23,
+      -1.555
+     ],
+     "at": [
+      1.5,
+      1.15,
+      -3.6
+     ],
+     "fov": 34,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "Let me try."
+     ],
+     "do": {
+      "laghu": {
+       "clip": "Talk_1",
+       "eyes": "angada"
+      },
+      "dvivida": {
+       "face": "laghu",
+       "clip": "Idle"
+      },
+      "mainda": {
+       "face": "laghu"
+      },
+      "jambavan": {
+       "face": "laghu"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      -2.7,
+      1.35,
+      -3.4
+     ],
+     "to": [
+      -2.5,
+      1.3,
+      -3.1
+     ],
+     "at": [
+      0.15,
+      1.0,
+      -0.7
+     ],
+     "fov": 42,
+     "do": {
+      "laghu": {
+       "go": [
+        0.05,
+        0.0,
+        -0.85
+       ],
+       "over": 4.0,
+       "steps": true,
+       "soft": [
+        0.4,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": "angada"
+      },
+      "angada": {
+       "eyes": "laghu"
+      },
+      "mainda": {
+       "face": [
+        0.0,
+        0.0
+       ]
+      },
+      "jambavan": {
+       "face": [
+        0.0,
+        0.0
+       ]
+      },
+      "nila": {
+       "clip": "Idle"
+      },
+      "chapala": {
+       "clip": "Idle"
+      }
+     },
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      -2.1,
+      1.25,
+      -1.5
+     ],
+     "to": [
+      -2.0,
+      1.22,
+      -1.45
+     ],
+     "at": [
+      0.05,
+      1.1,
+      -0.45
+     ],
+     "fov": 40,
+     "do": {
+      "laghu": {
+       "sink": 0.1,
+       "bend": 0.12,
+       "hands": {
+        "R": [
+         "angada",
+         "DEF-spine.003",
+         0.0,
+         0.02,
+         0.21
+        ]
+       },
+       "eyes": "angada"
+      }
+     },
+     "heads": [
+      "angada",
+      "laghu"
+     ],
+     "asks": [
+      "s_interact",
+      "Fall over",
+      "s_jump",
+      "Stand"
+     ],
+     "stays": {
+      "laghu": {
+       "sink": 0.16,
+       "bend": 0.34,
+       "hands": {
+        "R": [
+         "angada",
+         "DEF-spine.003",
+         0.0,
+         0.02,
+         0.21
+        ]
+       },
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      -3.3,
+      1.5,
+      -2.0
+     ],
+     "to": [
+      -3.2,
+      1.45,
+      -1.9
+     ],
+     "at": [
+      0.0,
+      0.8,
+      0.8
+     ],
+     "fov": 48,
+     "do": {
+      "angada": {
+       "lies": 1.0,
+       "clip": "Idle",
+       "eyes": null
+      },
+      "laghu": {
+       "sink": 0.0,
+       "bend": 0.0,
+       "hands": {},
+       "clip": "Startle"
+      }
+     },
+     "cues": [
+      [
+       1.2,
+       "nila",
+       {
+        "clip": "Clap"
+       }
+      ],
+      [
+       1.2,
+       "mainda",
+       {
+        "clip": "Cheer"
+       }
+      ],
+      [
+       1.2,
+       "dvivida",
+       {
+        "clip": "Clap"
+       }
+      ],
+      [
+       1.2,
+       "chapala",
+       {
+        "clip": "Cheer"
+       }
+      ],
+      [
+       1.2,
+       "jambavan",
+       {
+        "clip": "Clap"
+       }
+      ],
+      [
+       1.2,
+       "gandhamadana",
+       {
+        "clip": "Cheer"
+       }
+      ],
+      [
+       1.2,
+       "hanuman",
+       {
+        "clip": "Clap"
+       }
+      ]
+     ],
+     "fx": [
+      [
+       1.0,
+       "dust",
+       [
+        0,
+        0.1,
+        1.5
+       ],
+       0.5
+      ],
+      [
+       1.0,
+       "sound:slam",
+       [
+        0,
+        0,
+        1.2
+       ]
+      ]
+     ],
+     "heads": [
+      "laghu"
+     ]
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      -0.931,
+      1.23,
+      0.893
+     ],
+     "to": [
+      -0.862,
+      1.23,
+      0.771
+     ],
+     "at": [
+      0.05,
+      1.15,
+      -0.85
+     ],
+     "fov": 34,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "You did that on purpose!"
+     ],
+     "do": {
+      "laghu": {
+       "clip": "Talk_1",
+       "eyes": [
+        0,
+        0.3,
+        1.5
+       ]
+      },
+      "angada": {
+       "lies": 0.01
+      }
+     },
+     "heads": [
+      "laghu"
+     ]
+    },
+    {
+     "secs": 4.2,
+     "from": [
+      -1.6,
+      1.5,
+      1.0
+     ],
+     "to": [
+      -1.5,
+      1.4,
+      1.05
+     ],
+     "at": [
+      0.0,
+      0.2,
+      1.5
+     ],
+     "fov": 42,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "No. You moved me."
+     ],
+     "do": {
+      "angada": {
+       "lies": 0.01,
+       "eyes": "laghu"
+      },
+      "laghu": {
+       "clip": "Idle"
+      }
+     },
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      0.479,
+      1.23,
+      0.795
+     ],
+     "to": [
+      0.449,
+      1.23,
+      0.68
+     ],
+     "at": [
+      0.05,
+      1.15,
+      -0.85
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "lies": 0.01
+      },
+      "laghu": {
+       "eyes": null
+      }
+     },
+     "cues": [
+      [
+       1.8,
+       "laghu",
+       {
+        "clip": "Cheer",
+        "mood": 0.0
+       }
+      ]
+     ],
+     "heads": [
+      "laghu"
+     ]
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      2.8,
+      2.6,
+      -5.0
+     ],
+     "to": [
+      3.2,
+      3.0,
+      -5.8
+     ],
+     "at": [
+      0.0,
+      0.8,
+      0.8
+     ],
+     "fov": 48,
+     "do": {
+      "angada": {
+       "lies": 0.01
+      },
+      "mainda": {
+       "clip": "Dance"
+      },
+      "dvivida": {
+       "clip": "Dance"
+      },
+      "chapala": {
+       "clip": "Dance"
+      },
+      "nila": {
+       "clip": "Clap"
+      }
+     },
+     "heads": []
+    }
+   ],
+   "after": "ring"
+  },
+  {
+   "type": "scene",
+   "id": "keeper",
+   "title": "The Keeper",
+   "goal": "Somebody is shouting at the back fence",
+   "area": [
+    103.24,
+    103.24,
+    4
+   ],
+   "main": true,
+   "at": [
+    103.24,
+    103.24
+   ],
+   "turn": 45,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "dadhimukha": {
+     "look": "runner",
+     "at": [
+      0.3,
+      7.6
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "root": {
+     "look": "thing:seat_rock",
+     "at": [
+      1.25,
+      2.55
+     ],
+     "face": [
+      1.25,
+      -9.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.6,
+     "from": [
+      -1.5,
+      1.8,
+      -2.6
+     ],
+     "to": [
+      -1.4,
+      1.75,
+      -2.3
+     ],
+     "at": [
+      0.2,
+      1.4,
+      4.0
+     ],
+     "fov": 44,
+     "speaker": "dadhimukha",
+     "says": [
+      "Dadhimukha",
+      "Thieves! In the king's own grove! I'll have every one of you"
+     ],
+     "do": {
+      "dadhimukha": {
+       "go": [
+        0.2,
+        0.0,
+        2.3
+       ],
+       "over": 3.6,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": "angada"
+      },
+      "angada": {
+       "eyes": "dadhimukha"
+      }
+     },
+     "cues": [
+      [
+       3.6,
+       "dadhimukha",
+       {
+        "clip": "Talk_Loud"
+       }
+      ]
+     ],
+     "heads": [
+      "dadhimukha"
+     ]
+    },
+    {
+     "secs": 2.4,
+     "from": [
+      -0.662,
+      1.77,
+      0.607
+     ],
+     "to": [
+      -0.601,
+      1.77,
+      0.725
+     ],
+     "at": [
+      0.2,
+      1.69,
+      2.3
+     ],
+     "fov": 34,
+     "do": {
+      "dadhimukha": {
+       "clip": "Idle",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      0.483,
+      2.01,
+      -1.146
+     ],
+     "to": [
+      0.489,
+      2.01,
+      -1.069
+     ],
+     "at": [
+      -0.179,
+      1.67,
+      2.248
+     ],
+     "fov": 34,
+     "speaker": "dadhimukha",
+     "says": [
+      "Dadhimukha",
+      "Angada? We thought you were dead!"
+     ],
+     "do": {
+      "dadhimukha": {
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      0.873,
+      1.81,
+      3.346
+     ],
+     "to": [
+      0.866,
+      1.81,
+      3.269
+     ],
+     "at": [
+      -0.365,
+      1.87,
+      0.117
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "I'm sorry about your trees."
+     ],
+     "do": {
+      "dadhimukha": {
+       "clip": "Idle"
+      },
+      "angada": {
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 7.4,
+     "from": [
+      -1.4,
+      1.65,
+      0.2
+     ],
+     "to": [
+      -1.3,
+      1.62,
+      0.35
+     ],
+     "at": [
+      0.25,
+      1.35,
+      2.3
+     ],
+     "fov": 42,
+     "speaker": "dadhimukha",
+     "says": [
+      "Dadhimukha",
+      "Do you know how long it takes until a comb like that is full? Do you know what the king will do?"
+     ],
+     "do": {
+      "dadhimukha": {
+       "clip": "Point_Trees",
+       "eyes": null
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     },
+     "heads": [
+      "dadhimukha"
+     ]
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      -0.283,
+      1.81,
+      3.446
+     ],
+     "to": [
+      -0.289,
+      1.81,
+      3.369
+     ],
+     "at": [
+      0.379,
+      1.87,
+      0.052
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Tell him that it was me. And tell him we've found her."
+     ],
+     "do": {
+      "dadhimukha": {
+       "clip": "Idle",
+       "eyes": "angada"
+      },
+      "angada": {
+       "clip": "Talk_2"
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      -1.6,
+      1.4,
+      0.1
+     ],
+     "to": [
+      -1.5,
+      1.35,
+      0.2
+     ],
+     "at": [
+      0.75,
+      1.1,
+      2.2
+     ],
+     "fov": 44,
+     "do": {
+      "angada": {
+       "clip": "Idle"
+      },
+      "dadhimukha": {
+       "go": [
+        1.05,
+        0.0,
+        1.95
+       ],
+       "over": 1.8,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        0.4,
+        -9.0
+       ]
+      }
+     },
+     "cues": [
+      [
+       2.2,
+       "dadhimukha",
+       {
+        "from": [
+         1.05,
+         0.0,
+         2.05
+        ],
+        "clip": "Bench"
+       }
+      ]
+     ],
+     "heads": [
+      "dadhimukha"
+     ]
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      0.336,
+      1.35,
+      0.398
+     ],
+     "to": [
+      0.386,
+      1.35,
+      0.513
+     ],
+     "at": [
+      1.05,
+      1.27,
+      2.05
+     ],
+     "fov": 34,
+     "speaker": "dadhimukha",
+     "says": [
+      "Dadhimukha",
+      "You've found her?"
+     ],
+     "do": {
+      "dadhimukha": {
+       "from": [
+        1.05,
+        0.0,
+        2.05
+       ],
+       "face": [
+        0.4,
+        -9.0
+       ],
+       "clip": "Bench_Talk",
+       "blend": 0,
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 3.2,
+     "from": [
+      0.236,
+      1.97,
+      1.885
+     ],
+     "to": [
+      0.219,
+      1.97,
+      1.753
+     ],
+     "at": [
+      0.0,
+      1.89,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "She's alive."
+     ],
+     "do": {
+      "angada": {
+       "face": "dadhimukha",
+       "eyes": "dadhimukha",
+       "clip": "Talk_1"
+      },
+      "dadhimukha": {
+       "clip": "Bench"
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      0.265,
+      1.35,
+      0.656
+     ],
+     "to": [
+      0.32,
+      1.35,
+      0.753
+     ],
+     "at": [
+      1.05,
+      1.27,
+      2.05
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "clip": "Idle"
+      },
+      "dadhimukha": {
+       "eyes": [
+        0.6,
+        0.2,
+        0.6
+       ]
+      }
+     },
+     "cues": [
+      [
+       2.6,
+       "dadhimukha",
+       {
+        "eyes": [
+         -6,
+         9,
+         -6
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      0.177,
+      1.35,
+      0.363
+     ],
+     "to": [
+      0.238,
+      1.35,
+      0.481
+     ],
+     "at": [
+      1.05,
+      1.27,
+      2.05
+     ],
+     "fov": 38,
+     "speaker": "dadhimukha",
+     "says": [
+      "Dadhimukha",
+      "The best ones are at the top, you know. I'll get you a ladder."
+     ],
+     "do": {
+      "dadhimukha": {
+       "clip": "Bench_Talk",
+       "eyes": "angada"
+      }
+     },
+     "heads": [
+      "dadhimukha"
+     ]
+    }
+   ],
+   "after": "pushed"
+  },
+  {
+   "type": "reach",
+   "id": "road",
+   "title": "The Hill of the Rain Cave",
+   "goal": "Go up the hill to Rama",
+   "area": [
+    148.49,
+    148.49,
+    4
+   ],
+   "entry": [
+    113.14,
+    113.14
+   ],
+   "after": "keeper",
+   "main": true
+  },
+  {
+   "type": "scene",
+   "id": "jewel",
+   "title": "The Jewel",
+   "goal": "Go to Rama",
+   "area": [
+    152.03,
+    152.03,
+    7
+   ],
+   "main": true,
+   "at": [
+    157.68,
+    157.68
+   ],
+   "turn": 225,
+   "cast": {
+    "seat": {
+     "look": "thing:seat_rock",
+     "at": [
+      0.55,
+      -0.42
+     ],
+     "face": [
+      0.55,
+      9.0
+     ],
+     "size": 1.12
+    },
+    "rama": {
+     "look": "prince",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      40.0
+     ],
+     "clip": "Bench"
+    },
+    "lakshmana": {
+     "look": "prince",
+     "at": [
+      1.9,
+      -0.7
+     ],
+     "face": [
+      0.0,
+      40.0
+     ],
+     "bow": true
+    },
+    "sugriva": {
+     "look": "king",
+     "at": [
+      -2.6,
+      2.9
+     ],
+     "face": [
+      0.0,
+      40.0
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      0.3,
+      13.5
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      -0.9,
+      13.2
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "jambavan": {
+     "look": "jambavan",
+     "at": [
+      1.7,
+      14.6
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "nila": {
+     "look": "runner",
+     "at": [
+      -2.1,
+      14.8
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "chapala": {
+     "look": "chapala",
+     "at": [
+      -3.2,
+      14.2
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "laghu": {
+     "look": "chapala",
+     "at": [
+      2.8,
+      14.0
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "mainda": {
+     "look": "runner",
+     "at": [
+      -0.3,
+      15.8
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "dvivida": {
+     "look": "runner",
+     "at": [
+      0.9,
+      16.2
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "jewel": {
+     "look": "prop:chudamani",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      50.0
+     ],
+     "hidden": true,
+     "size": 0.42
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.6,
+     "from": [
+      1.7,
+      1.9,
+      -3.0
+     ],
+     "to": [
+      1.6,
+      1.85,
+      -2.7
+     ],
+     "at": [
+      -0.9,
+      1.1,
+      5.0
+     ],
+     "fov": 44,
+     "do": {
+      "sugriva": {
+       "go": [
+        1.0,
+        0.0,
+        3.3
+       ],
+       "over": 5.4,
+       "steps": true,
+       "soft": [
+        0,
+        0.3
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        19.0,
+        5.3
+       ],
+       "blend": 0
+      },
+      "hanuman": {
+       "show": false
+      },
+      "angada": {
+       "show": false
+      },
+      "jambavan": {
+       "show": false
+      },
+      "nila": {
+       "show": false
+      },
+      "chapala": {
+       "show": false
+      },
+      "laghu": {
+       "show": false
+      },
+      "mainda": {
+       "show": false
+      },
+      "dvivida": {
+       "show": false
+      }
+     },
+     "heads": [
+      "rama"
+     ]
+    },
+    {
+     "secs": 8.4,
+     "from": [
+      -1.2,
+      1.7,
+      1.2
+     ],
+     "to": [
+      -1.05,
+      1.7,
+      1.35
+     ],
+     "at": [
+      0.95,
+      1.55,
+      3.3
+     ],
+     "fov": 36,
+     "speaker": "sugriva",
+     "says": [
+      "Sugriva",
+      "They're drinking my honey. Do you know what that means? They'd never dare, if they hadn't found her! They'd never dare!"
+     ],
+     "do": {
+      "sugriva": {
+       "face": "rama",
+       "clip": "Talk_Loud",
+       "eyes": "rama"
+      }
+     },
+     "heads": [
+      "sugriva"
+     ]
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      1.3,
+      1.95,
+      -2.7
+     ],
+     "to": [
+      1.2,
+      1.9,
+      -2.5
+     ],
+     "at": [
+      -0.2,
+      1.15,
+      6.0
+     ],
+     "fov": 44,
+     "do": {
+      "hanuman": {
+       "go": [
+        0.0,
+        0.0,
+        3.0
+       ],
+       "over": 6.2,
+       "steps": true,
+       "soft": [
+        0,
+        0.6
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -1.5,
+        -49.5
+       ],
+       "show": true,
+       "blend": 0
+      },
+      "angada": {
+       "go": [
+        -1.3,
+        0.0,
+        5.6
+       ],
+       "over": 4.6,
+       "steps": true,
+       "soft": [
+        0,
+        0.6
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -3.3,
+        -32.4
+       ],
+       "show": true,
+       "blend": 0
+      },
+      "jambavan": {
+       "go": [
+        1.6,
+        0.0,
+        6.6
+       ],
+       "over": 5.4,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        1.1,
+        -33.4
+       ],
+       "show": true,
+       "blend": 0
+      },
+      "nila": {
+       "go": [
+        -2.5,
+        0.0,
+        6.7
+       ],
+       "over": 5.6,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -4.5,
+        -33.8
+       ],
+       "show": true,
+       "blend": 0
+      },
+      "chapala": {
+       "go": [
+        -3.7,
+        0.0,
+        6.2
+       ],
+       "over": 5.8,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -6.2,
+        -33.8
+       ],
+       "show": true,
+       "blend": 0
+      },
+      "laghu": {
+       "go": [
+        2.9,
+        0.0,
+        5.8
+       ],
+       "over": 6.0,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        3.4,
+        -35.2
+       ],
+       "show": true,
+       "blend": 0
+      },
+      "mainda": {
+       "go": [
+        -0.6,
+        0.0,
+        7.8
+       ],
+       "over": 6.0,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -2.1,
+        -32.2
+       ],
+       "show": true,
+       "blend": 0
+      },
+      "dvivida": {
+       "go": [
+        0.7,
+        0.0,
+        8.1
+       ],
+       "over": 6.0,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -0.3,
+        -32.4
+       ],
+       "show": true,
+       "blend": 0
+      },
+      "rama": {
+       "clip": "Bench_Up"
+      },
+      "sugriva": {
+       "from": [
+        2.3,
+        0.0,
+        2.0
+       ],
+       "face": "hanuman",
+       "clip": "Idle",
+       "blend": 0
+      }
+     },
+     "heads": [
+      "rama"
+     ]
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      1.6,
+      2.04,
+      -0.95
+     ],
+     "to": [
+      1.6,
+      2.04,
+      -0.873
+     ],
+     "at": [
+      -0.39,
+      1.87,
+      1.477
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "I have seen her, my lord. She is alive. She has never given in."
+     ],
+     "do": {
+      "rama": {
+       "from": [
+        0.0,
+        0.0,
+        0.15
+       ],
+       "face": "hanuman",
+       "clip": "Idle",
+       "blend": 0,
+       "eyes": "hanuman"
+      },
+      "hanuman": {
+       "from": [
+        0.0,
+        0.0,
+        1.75
+       ],
+       "face": "rama",
+       "clip": "Bow_Head",
+       "blend": 0,
+       "eyes": "rama"
+      },
+      "lakshmana": {
+       "face": "hanuman"
+      },
+      "sugriva": {
+       "face": "hanuman"
+      }
+     },
+     "cues": [
+      [
+       0.9,
+       "hanuman",
+       {
+        "clip": "Talk_1"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      0.525,
+      2.0,
+      1.767
+     ],
+     "to": [
+      0.489,
+      2.0,
+      1.654
+     ],
+     "at": [
+      0.0,
+      1.92,
+      0.15
+     ],
+     "fov": 34,
+     "do": {
+      "rama": {
+       "eyes": [
+        0,
+        0.6,
+        1.4
+       ]
+      },
+      "hanuman": {
+       "clip": "Idle"
+      }
+     },
+     "cues": [
+      [
+       4.0,
+       "rama",
+       {
+        "eyes": "hanuman"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 2.6,
+     "from": [
+      0.494,
+      2.0,
+      1.672
+     ],
+     "to": [
+      0.46,
+      2.0,
+      1.565
+     ],
+     "at": [
+      0.0,
+      1.92,
+      0.15
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "Where?"
+     ],
+     "do": {
+      "rama": {
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 11.6,
+     "from": [
+      1.6,
+      2.04,
+      -0.95
+     ],
+     "to": [
+      1.6,
+      2.04,
+      -0.873
+     ],
+     "at": [
+      -0.39,
+      1.87,
+      1.477
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "In Lanka, across the sea. She sits under a tree and sleeps on the ground, and there are guards all round her. She thinks of nothing but you. She gave me this."
+     ],
+     "do": {
+      "rama": {
+       "clip": "Idle"
+      },
+      "hanuman": {
+       "clip": "Talk_2"
+      }
+     },
+     "cues": [
+      [
+       9.4,
+       "hanuman",
+       {
+        "clip": "Hold"
+       }
+      ],
+      [
+       9.4,
+       "jewel",
+       {
+        "show": true,
+        "in_hands": [
+         "hanuman",
+         "both",
+         0,
+         0.05,
+         0.02
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      -1.95,
+      1.62,
+      1.4
+     ],
+     "to": [
+      -1.8,
+      1.58,
+      1.3
+     ],
+     "at": [
+      0.0,
+      1.12,
+      0.62
+     ],
+     "fov": 42,
+     "do": {
+      "hanuman": {
+       "from": [
+        0.0,
+        0.0,
+        1.12
+       ],
+       "face": "rama",
+       "blend": 0,
+       "clip": "Give_Out"
+      },
+      "rama": {
+       "clip": "Take_Out",
+       "eyes": "jewel"
+      }
+     },
+     "cues": [
+      [
+       2.2,
+       "jewel",
+       {
+        "in_hands": [
+         "rama",
+         "both",
+         0,
+         0.05,
+         0.02
+        ]
+       }
+      ],
+      [
+       3.0,
+       "hanuman",
+       {
+        "clip": "Give_Back"
+       }
+      ],
+      [
+       3.4,
+       "rama",
+       {
+        "clip": "Hold_Heart",
+        "eyes": null
+       }
+      ]
+     ],
+     "heads": [
+      "rama",
+      "hanuman"
+     ]
+    },
+    {
+     "secs": 7.0,
+     "from": [
+      -1.047,
+      2.0,
+      1.49
+     ],
+     "to": [
+      -0.973,
+      2.0,
+      1.396
+     ],
+     "at": [
+      0.0,
+      1.92,
+      0.15
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "Her father gave it to her on our wedding day. She wore it in her hair."
+     ],
+     "do": {
+      "rama": {
+       "clip": "Heart",
+       "eyes": [
+        0.0,
+        0.9,
+        1.1
+       ]
+      },
+      "hanuman": {
+       "from": [
+        0.0,
+        0.0,
+        1.7
+       ],
+       "blend": 0,
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      -1.2,
+      1.75,
+      1.05
+     ],
+     "to": [
+      -1.05,
+      1.7,
+      0.95
+     ],
+     "at": [
+      0.0,
+      1.17,
+      0.35
+     ],
+     "fov": 46,
+     "do": {
+      "rama": {
+       "clip": "Hold",
+       "eyes": "jewel"
+      }
+     },
+     "heads": [
+      "rama"
+     ]
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      1.047,
+      2.0,
+      1.49
+     ],
+     "to": [
+      0.973,
+      2.0,
+      1.396
+     ],
+     "at": [
+      0.0,
+      1.92,
+      0.15
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "What did she say, Hanuman? Tell me every word."
+     ],
+     "do": {
+      "rama": {
+       "eyes": "hanuman"
+      }
+     }
+    },
+    {
+     "secs": 7.0,
+     "from": [
+      1.6,
+      2.04,
+      -0.95
+     ],
+     "to": [
+      1.6,
+      2.04,
+      -0.873
+     ],
+     "at": [
+      -0.375,
+      1.87,
+      1.433
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "She says that she remembers the crow. And she asks where your blade of grass is now."
+     ],
+     "do": {
+      "hanuman": {
+       "clip": "Talk_1",
+       "eyes": "rama"
+      }
+     }
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      1.15,
+      1.8,
+      1.25
+     ],
+     "to": [
+      1.2,
+      1.8,
+      1.15
+     ],
+     "at": [
+      1.9,
+      1.72,
+      -0.7
+     ],
+     "fov": 34,
+     "do": {
+      "lakshmana": {
+       "face": [
+        4.5,
+        4.0
+       ],
+       "eyes": null
+      },
+      "hanuman": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      1.5,
+      1.7,
+      1.9
+     ],
+     "to": [
+      1.35,
+      1.68,
+      1.75
+     ],
+     "at": [
+      0.0,
+      1.62,
+      0.15
+     ],
+     "fov": 34,
+     "do": {
+      "rama": {
+       "face": [
+        -9.0,
+        14.0
+       ],
+       "eyes": null
+      }
+     },
+     "heads": [
+      "rama"
+     ]
+    },
+    {
+     "secs": 4.2,
+     "from": [
+      1.35,
+      1.68,
+      1.75
+     ],
+     "to": [
+      1.25,
+      1.67,
+      1.65
+     ],
+     "at": [
+      0.0,
+      1.62,
+      0.15
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "Did you offer to carry her home?"
+     ],
+     "do": {
+      "rama": {
+       "eyes": "hanuman"
+      }
+     },
+     "heads": [
+      "rama"
+     ]
+    },
+    {
+     "secs": 9.4,
+     "from": [
+      1.6,
+      2.04,
+      -0.95
+     ],
+     "to": [
+      1.6,
+      2.04,
+      -0.873
+     ],
+     "at": [
+      -0.375,
+      1.87,
+      1.433
+     ],
+     "fov": 34,
+     "speaker": "hanuman",
+     "says": [
+      "Hanuman",
+      "I did, my lord. She said: he shall come here, in the daylight, and Ravana shall see him. Then I will walk out of this garden on my own feet."
+     ],
+     "do": {
+      "rama": {
+       "face": "hanuman"
+      },
+      "hanuman": {
+       "clip": "Talk_2"
+      }
+     }
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      1.061,
+      2.0,
+      1.414
+     ],
+     "to": [
+      0.986,
+      2.0,
+      1.325
+     ],
+     "at": [
+      0.0,
+      1.92,
+      0.15
+     ],
+     "fov": 34,
+     "do": {
+      "rama": {
+       "mood": -0.4
+      },
+      "hanuman": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      0.996,
+      2.0,
+      1.337
+     ],
+     "to": [
+      0.927,
+      2.0,
+      1.254
+     ],
+     "at": [
+      0.0,
+      1.92,
+      0.15
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "Yes. That is Sita."
+     ],
+     "do": {
+      "rama": {
+       "mood": -0.3
+      }
+     }
+    },
+    {
+     "secs": 8.6,
+     "from": [
+      -1.108,
+      2.0,
+      1.568
+     ],
+     "to": [
+      -1.031,
+      2.0,
+      1.469
+     ],
+     "at": [
+      0.0,
+      1.92,
+      0.15
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "No one else on this earth could have done what you did. You have saved my life, and hers, and my brother's."
+     ],
+     "do": {
+      "rama": {
+       "clip": "Hold",
+       "eyes": "hanuman",
+       "mood": 0.0
+      }
+     }
+    },
+    {
+     "secs": 6.8,
+     "from": [
+      -1.9,
+      1.6,
+      1.7
+     ],
+     "to": [
+      -1.75,
+      1.57,
+      1.6
+     ],
+     "at": [
+      0.0,
+      1.35,
+      0.45
+     ],
+     "fov": 38,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "I have no kingdom, and nothing that I could give you. I have only this."
+     ],
+     "do": {
+      "rama": {
+       "clip": "Open_Hand"
+      },
+      "jewel": {
+       "in_hands": null,
+       "show": false
+      },
+      "hanuman": {
+       "eyes": "rama"
+      }
+     },
+     "heads": [
+      "rama"
+     ]
+    },
+    {
+     "secs": 6.6,
+     "from": [
+      -1.75,
+      1.7,
+      2.0
+     ],
+     "to": [
+      -1.6,
+      1.68,
+      1.9
+     ],
+     "at": [
+      0.0,
+      1.22,
+      0.5
+     ],
+     "fov": 36,
+     "do": {
+      "rama": {
+       "clip": "Hug",
+       "hands": "hug:hanuman",
+       "eyes": null
+      },
+      "hanuman": {
+       "from": [
+        0.0,
+        0.0,
+        0.86
+       ],
+       "face": "rama",
+       "blend": 0,
+       "clip": "Idle"
+      }
+     },
+     "cues": [
+      [
+       3.0,
+       "hanuman",
+       {
+        "clip": "Hug_Low",
+        "hands": "hug_low:rama",
+        "eyes": null
+       }
+      ]
+     ],
+     "heads": [
+      "rama",
+      "hanuman"
+     ]
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      1.1,
+      1.85,
+      -2.3
+     ],
+     "to": [
+      1.3,
+      1.95,
+      -2.75
+     ],
+     "at": [
+      -0.1,
+      1.2,
+      4.0
+     ],
+     "fov": 46,
+     "heads": [
+      "rama"
+     ]
+    }
+   ],
+   "after": "road"
+  },
+  {
+   "type": "scene",
+   "id": "home",
+   "title": "Home, and Late",
+   "goal": "Go to Sugriva",
+   "area": [
+    148.49,
+    155.56,
+    12
+   ],
+   "main": true,
+   "at": [
+    148.49,
+    158.39
+   ],
+   "turn": 135,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.2,
+      5.4
+     ]
+    },
+    "sugriva": {
+     "look": "king",
+     "at": [
+      0.2,
+      5.4
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.0,
+     "from": [
+      -1.4,
+      1.75,
+      -2.2
+     ],
+     "to": [
+      -1.3,
+      1.72,
+      -2.0
+     ],
+     "at": [
+      0.1,
+      1.4,
+      3.0
+     ],
+     "fov": 42,
+     "do": {
+      "sugriva": {
+       "go": [
+        0.0,
+        0.0,
+        1.75
+       ],
+       "over": 4.6,
+       "steps": true,
+       "soft": [
+        0,
+        0.6
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": "angada",
+       "blend": 0
+      },
+      "angada": {
+       "eyes": "sugriva"
+      }
+     },
+     "heads": [
+      "sugriva"
+     ]
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      -0.68,
+      1.96,
+      2.85
+     ],
+     "to": [
+      -0.68,
+      1.96,
+      2.773
+     ],
+     "at": [
+      0.314,
+      1.87,
+      0.094
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "I'm late. It's my fault, and nobody else's. And I gave them your honey."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      -0.712,
+      1.92,
+      -0.012
+     ],
+     "to": [
+      -0.662,
+      1.92,
+      0.112
+     ],
+     "at": [
+      0.0,
+      1.84,
+      1.75
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "clip": "Idle"
+      },
+      "sugriva": {
+       "eyes": [
+        0,
+        0.3,
+        0
+       ]
+      }
+     },
+     "cues": [
+      [
+       1.8,
+       "sugriva",
+       {
+        "eyes": "angada"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      -0.525,
+      1.92,
+      0.133
+     ],
+     "to": [
+      -0.489,
+      1.92,
+      0.246
+     ],
+     "at": [
+      0.0,
+      1.84,
+      1.75
+     ],
+     "fov": 34,
+     "speaker": "sugriva",
+     "says": [
+      "Sugriva",
+      "You're so thin."
+     ],
+     "do": {
+      "sugriva": {
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      -2.5,
+      1.6,
+      0.3
+     ],
+     "to": [
+      -2.35,
+      1.58,
+      0.35
+     ],
+     "at": [
+      0.0,
+      1.35,
+      0.4
+     ],
+     "fov": 38,
+     "do": {
+      "sugriva": {
+       "go": [
+        0.0,
+        0.0,
+        0.74
+       ],
+       "over": 1.4,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Hug",
+       "face": "angada"
+      }
+     },
+     "cues": [
+      [
+       1.5,
+       "sugriva",
+       {
+        "clip": "Hug",
+        "hands": "hug:angada",
+        "eyes": null
+       }
+      ]
+     ],
+     "heads": [
+      "sugriva",
+      "angada"
+     ]
+    },
+    {
+     "secs": 5.8,
+     "from": [
+      1.35,
+      1.75,
+      1.95
+     ],
+     "to": [
+      1.25,
+      1.73,
+      1.8
+     ],
+     "at": [
+      0.02,
+      1.68,
+      0.2
+     ],
+     "fov": 34,
+     "speaker": "sugriva",
+     "says": [
+      "Sugriva",
+      "I counted the days. After thirty I went on counting."
+     ],
+     "do": {
+      "angada": {
+       "eyes": [
+        2,
+        1.2,
+        4
+       ]
+      }
+     },
+     "heads": [
+      "angada"
+     ]
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      -3.0,
+      2.0,
+      -2.6
+     ],
+     "to": [
+      -3.6,
+      2.6,
+      -3.6
+     ],
+     "at": [
+      0.0,
+      1.4,
+      1.2
+     ],
+     "fov": 42,
+     "heads": [
+      "angada"
+     ]
+    }
+   ],
+   "after": "jewel"
+  },
+  {
+   "type": "marks",
+   "id": "race",
+   "title": "First Up the Hill",
+   "goal": "Run through the crowns",
+   "perched": true,
+   "secs": 34,
+   "begin": "Start the run",
+   "late": "Too slow. Try again from the stone",
+   "marks": [
+    [
+     106.77,
+     123.74
+    ],
+    [
+     104.65,
+     134.35
+    ],
+    [
+     106.77,
+     144.96
+    ],
+    [
+     117.38,
+     148.49
+    ],
+    [
+     127.28,
+     145.66
+    ],
+    [
+     125.87,
+     134.35
+    ]
+   ],
+   "area": [
+    105.36,
+    116.67,
+    4
+   ],
+   "entry": [
+    103.59,
+    114.9
+   ],
+   "side": {
+    "offer": [
+     105.36,
+     116.67
+    ],
+    "asks": "Six crowns with a garland in each. Can you run through all of them before the time is up?",
+    "reward": "Your wounds are washed, and one petal",
+    "gives": {
+     "petals": 1
+    },
+    "heals": 1.0,
+    "when": [
+     "done:keeper"
+    ]
+   }
+  }
+ ],
+ "folk": [
+  {
+   "at": [
+    102.88,
+    96.52
+   ],
+   "yaw": 225,
+   "look": "chapala",
+   "clip": "Clap",
+   "when": [
+    "done:one_bear",
+    "!done:pushed"
+   ],
+   "tint": "e8703c"
+  },
+  {
+   "at": [
+    96.52,
+    103.59
+   ],
+   "yaw": 225,
+   "look": "runner",
+   "clip": "Clap",
+   "when": [
+    "done:one_bear",
+    "!done:pushed"
+   ]
+  },
+  {
+   "at": [
+    92.49,
+    101.26
+   ],
+   "yaw": 135,
+   "look": "runner",
+   "clip": "Dance",
+   "when": [
+    "done:one_bear",
+    "!done:pushed"
+   ],
+   "tint": "c0a070"
+  },
+  {
+   "at": [
+    101.47,
+    92.98
+   ],
+   "yaw": 315,
+   "look": "runner",
+   "clip": "Clap",
+   "when": [
+    "done:one_bear",
+    "!done:pushed"
+   ],
+   "tint": "b8a0c8"
+  },
+  {
+   "at": [
+    98.99,
+    90.51
+   ],
+   "yaw": 245,
+   "look": "runner",
+   "clip": "Dance",
+   "when": [
+    "done:pushed",
+    "!done:road"
+   ],
+   "tint": "f0d890"
+  },
+  {
+   "at": [
+    91.22,
+    99.7
+   ],
+   "yaw": 205,
+   "look": "chapala",
+   "clip": "Dance",
+   "when": [
+    "done:pushed",
+    "!done:road"
+   ],
+   "tint": "e8703c"
+  },
+  {
+   "at": [
+    103.94,
+    92.63
+   ],
+   "yaw": 135,
+   "look": "runner",
+   "clip": "Sit_Eat",
+   "when": [
+    "done:pushed",
+    "!done:road"
+   ],
+   "tint": "b8a0c8"
+  },
+  {
+   "at": [
+    93.34,
+    104.65
+   ],
+   "yaw": 315,
+   "look": "runner",
+   "clip": "Sit_Eat",
+   "when": [
+    "done:pushed",
+    "!done:road"
+   ],
+   "tint": "c0a070"
+  }
+ ],
+ "animals": [
+  {
+   "kind": "peacock",
+   "at": [
+    5.66,
+    22.63
+   ]
+  },
+  {
+   "kind": "macaque",
+   "at": [
+    25.46,
+    5.66
+   ]
+  },
+  {
+   "kind": "peacock",
+   "at": [
+    90.51,
+    110.31
+   ]
+  }
+ ],
+ "mix": false,
+ "ending": {
+  "after": "home",
+  "title": "THE HONEY GROVE",
+  "text": "",
+  "page": "The Honey Grove",
+  "kicker": "End of Chapter Seven",
+  "says": ""
+ },
+ "plants": [
+  {
+   "mix": "open",
+   "all": true,
+   "thick": 80
+  }
+ ],
+ "format": 1,
+ "story": "rw_honey_grove"
+}

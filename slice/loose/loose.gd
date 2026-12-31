@@ -627,6 +627,10 @@ func _strew() -> void:
 			spots.append([t.area[0], t.area[1], t.area[2], t.type])
 		if t is Dictionary and t.get("what", "") in ["cage", "pen"]:
 			_cages.append_array(t.marks)
+	for x in lv.plan.d.extras: # somebody will lie in a giant's footprint: no stone on his feet
+		for q in x.get("prints", []) if x is Dictionary else []:
+			if q.size() > 4:
+				_cages.append_array([[q[0], q[1] - 1.3], [q[0], q[1]], [q[0], q[1] + 1.3]])
 	for l in lv.plan.d.lamps:
 		if l.has("at"):
 			spots.append([l.at[0], l.at[1], 4.0, "lamp"])
