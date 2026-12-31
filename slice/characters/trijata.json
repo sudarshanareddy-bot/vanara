@@ -1,5 +1,6 @@
 {
 	"tall": 1.6,
 	"body": "trijata",
-	"bearing": "queen"
+	"bearing": "queen",
+	"held": {"L": [0.007, -0.053, 0.039], "R": [-0.007, -0.053, 0.039]}
 }

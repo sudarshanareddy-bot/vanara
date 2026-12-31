@@ -475,6 +475,7 @@ func _start(t: Dictionary) -> void:
 		_hero_eyes = SliceLookMod.new()
 		h.skel.add_child(_hero_eyes)
 		_hero_eyes.low = 0.14
+		_hero_eyes.pace = 4.2
 	if t.has("mark"): # the place where he stands for these words
 		_mark = lv.world.collide(_ground(t.mark), 0.5).p
 	else:
@@ -623,6 +624,16 @@ func _stop() -> void:
 			if SliceFace.of(f.skel):
 				SliceFace.of(f.skel).hush()
 			f.eyes.speaks = false
+			_feet(f.skel, false)
+	_feet(lv.hero.skel, false)
+
+
+## Who turns to somebody lifts his feet for it and does not glide round.
+func _feet(sk: Skeleton3D, stand: bool) -> void:
+	if sk and (stand or sk.has_node("Steps")):
+		var s := SliceSteps.on_feet(sk)
+		if s:
+			s.hold = stand
 
 
 ## Somebody who only runs away ends no talk.
@@ -659,7 +670,11 @@ func _talking(dt: float) -> void:
 		var f := fig_of(who) as SliceVanara
 		if f and not f.leaping() and not _sits(who):
 			var back: Vector3 = (_heeds(who).position - f.position) * Vector3(1, 0, 1)
-			f.rotation.y = lerp_angle(f.rotation.y, atan2(back.x, back.z), clampf(dt * 6.0, 0, 1))
+			var by := wrapf(atan2(back.x, back.z) - f.rotation.y, -PI, PI)
+			f.rotation.y += signf(by) * minf(absf(by), minf(absf(by) * 4.5, 2.8) * dt) # a body has weight
+			f.eyes.pace = 4.2
+			_feet(f.skel, true)
+	_feet(h.skel, _mark == Vector3.INF)
 	if at_line < 0: # nobody speaks before both of them stand well
 		_aim()
 		if _mark == Vector3.INF:

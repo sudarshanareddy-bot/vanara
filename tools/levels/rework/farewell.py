@@ -48,7 +48,7 @@ L.step("solve", "sandalwood", "Sandalwood", 4, "Carry the sandalwood to the sand
 # ------------------------------------------------ the fire
 at = lambda dx, dz: [ISLE[0] + dx, ISLE[1] + dz]
 L.extra("kings_pyre", "pyre", ISLE, bowl=at(5.2, -1.2), opens=["fire"], laid=["entered:laid"], gone=["done:lamps"], people=[
-    ["tara", "queen", "ffffff"] + at(-1.7, -6.6), ["sugriva", "king", "ffffff"] + at(-0.2, -7.4), ["chapala", "chapala", "ffffff"] + at(1.5, -7.1), ["one", "runner", "c89a70"] + at(-3.4, -6.4),
+    ["tara", "queen", "ffffff"] + at(-1.7, -6.6), ["sugriva_exile", "king", "ffffff"] + at(-0.2, -7.4), ["chapala", "chapala", "ffffff"] + at(1.5, -7.1), ["one", "runner", "c89a70"] + at(-3.4, -6.4),
     ["two", "runner", "a87850"] + at(-4.7, -5.4), ["three", "runner", "d8b088"] + at(3.1, -7.6), ["four", "runner", "b88860"] + at(-3.9, -7.9), ["five", "runner", "c0a080"] + at(0.6, -8.8)])
 L.step("scene", "laid", "The Pyre", 5, "Go to your father", plays=["the_pyre"], at=list(ISLE), area=at(5, 2) + [8])
 L.step("solve", "fire", "The Fire", 5, "Light the fire", area=at(5, 2) + [12])

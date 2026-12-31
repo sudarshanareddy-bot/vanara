@@ -323,6 +323,12 @@ func attacking() -> bool:
 	return combo_i >= 0
 
 
+## A fight takes his breath; it shows when he stands or runs again (slice/anim/breath.gd).
+func tire(by: float) -> void:
+	if skel and skel.find_bone("DEF-spine.003") >= 0 and level._in_a_fight():
+		SliceBreath.of(skel).tire(by)
+
+
 func _stick() -> Vector2:
 	## x = right, y = up on the screen.
 	if not input_enabled:
@@ -380,6 +386,8 @@ func tick(dt: float) -> void:
 		if _dive_streak <= 0.0 and not attacking():
 			arsenal_trail(false)
 	call_cd = maxf(0.0, call_cd - dt)
+	if skel and skel.has_node("Breath"):
+		SliceBreath.of(skel).shows = mounted or action == "" and not attacking() and mover.state == "ground" and gather.is_empty() and not crouching
 	if poison > 0.0:
 		var sip := minf(poison, 3.0 * dt)
 		poison -= sip
@@ -1235,11 +1243,13 @@ func _chain() -> void:
 	var was := light.find(move_id)
 	if queued == "heavy":
 		var after: Array = kit.after
+		tire(0.08)
 		_begin_move(after[mini(was, after.size() - 1)] if was >= 0 else kit.heavy)
 		if was < 0:
 			combo_i = 0
 		return
 	combo_i = (was + 1) % light.size() if was >= 0 else 0
+	tire(0.045)
 	_begin_move(light[combo_i])
 
 
@@ -1927,6 +1937,7 @@ func dodge(dir: Vector3) -> void:
 	facing = atan2(dodge_dir.x, dodge_dir.z)
 	var l := anim.get_animation("Roll").length if anim and anim.has_animation("Roll") else 0.8
 	play_action("Roll", l / 0.45, 0.05)
+	tire(0.06)
 	dodge_t = 0.45
 	dodge_cd = 0.75 if level.bag.swift <= 0.0 else 0.5
 	invuln = 0.48
@@ -2024,6 +2035,7 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 		anim.speed_scale = 1.0
 	crouch(false)
 	last_hit = Time.get_ticks_msec() / 1000.0
+	tire(0.08)
 	flash(0.7)
 	SliceKeys.feel("hurt", clampf(dmg / 24.0, 0.45, 1.0))
 	if mover.perch and not firm and hp > 0.0 and dmg >= 10.0: # nobody keeps his seat under a hard blow
@@ -2151,6 +2163,8 @@ func sting(much: float) -> void:
 
 func revive(at: Vector3) -> void:
 	dead = false
+	if skel and skel.has_node("Breath"):
+		SliceBreath.of(skel).spent = 0.0
 	poison = 0.0
 	caught = null
 	crouching = false

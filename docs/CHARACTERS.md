@@ -59,7 +59,8 @@ To see a new Angada in the real game, every movement from close by:
 
 | Key | Meaning |
 |---|---|
-| `tall` | Metres to the top of the head, without the crown. For rakshasas the kind says it (`slice/rakshasa.gd`, `slice/boss`). |
+| `tall` | Metres to the top of the head, without the crown. For rakshasas the kind says it (`slice/rakshasa.gd`, `slice/boss`). In a fight; in a scene the card says it, and a card without it turns into a vanara of the crowd. |
+| `model`, `without` | Borrows another's model and leaves out one thing he wears (`sugriva_exile`: Sugriva without the crown). |
 | `bearing` | How he stands when he is at ease: a name from `slice/poly/poly_stance.gd`. |
 | `body` | The body he has as long as there is no `.glb` (`slice/poly/cast`). |
 | `size` | 1.05 makes the new model 5 % larger, if a big head or hood fooled the measure. |
@@ -132,6 +133,10 @@ scene, `mood` in a scene draws his brows. Nothing has to be set up; a model with
 `slice/stories/scenes/<name>.json`, the example is `kings_hall.json`. Movements made for one scene: `slice/anim/stagings.gd`.
 - `"set": "kings_hall"` plays it in a room of its own; without it, on the land.
 - `steps` with `go`: he walks there and his feet keep pace. `then`: what he does after. `soft: [0, 0]`: he is already walking when the picture begins.
+- **By itself, unless the scene says otherwise** (`slice/theatre/heed.gd`): whoever listens looks at the one who speaks, a moment later than he begins; whoever speaks looks at the one he faces or answers, and his hands speak when he only stands ("Idle") and the line is long enough. `"eyes": null` = he looks at nobody (grief, guilt). Who mourns, prays, sleeps, fights or carries is left alone (`BUSY` there).
+- **After a cut** everybody is already at what he does, looks where he shall look, and his hands are where they belong. Within a picture head and hands travel ("gaze" and "reach" change how fast). Two shots with the same camera count as one picture.
+- Who goes over the ground walks, also without `steps`; Angada (the player himself) looks and steps like everybody else.
+- **Out of breath**: `SliceBreath.of(skel).spent` 0 to 1 (`slice/anim/breath.gd`). Angada tires in fights by himself (`hero.gd tire`), and it is seen in the scene that follows.
 - `cues` change what somebody does, or who speaks, in the middle of a picture.
 - `hands` with `at: ["vali", "DEF-forearm.L", x, up, z]`, `skin`, `along`, `pole`: a hand on somebody's arm or shoulder.
 - See it: `-- --blocky old-world --slice-tests part=scene level=c1_08_duel take=words file=res://slice/stories/scenes/kings_hall.json each=3` (stills in `shots/scene`, 2 minutes); with `movie` and godot's `--write-movie <file.avi>` a film (14 minutes).

@@ -1,27 +1,16 @@
 {
-	"about": "Chapter 2, Farewell to Vali, 'The morning'. In the king's hall, the doors shut. The covered body lies at z = 1.2, across.",
-	"set": "kings_hall", "at": [0, 0], "turn": 0,
-	"cast": {
-		"body": {"look": "prop:shroud", "at": [0, 0.6]},
-		"tara": {"look": "queen", "at": [0.5, 3.0], "face": [0.3, -6], "clip": "Sit"},
-		"angada": {"look": "runner", "at": [-3.6, 7.2], "face": [-0.5, 3.0]}
-	},
-	"shots": [
-		{"secs": 6.0, "from": [0.4, 2.3, 8.2], "to": [0.3, 2.1, 7.4], "at": [0.0, 0.75, 1.0], "fov": 38,
-			"do": {"tara": {"clip": "Sit_Low_Stay"}, "angada": {"from": [-3.4, 0, 7.4], "face": [-0.55, 0, 3.4], "go": [-0.55, 0, 3.55], "over": 5.2, "steps": true, "soft": [0, 0.6], "clip": "Walk", "then": "Idle"}}},
-		{"secs": 5.6, "from": [2.3, 1.15, 0.9], "to": [2.15, 1.1, 0.95], "at": [0.05, 0.95, 3.0], "fov": 36, "speaker": "tara",
-			"do": {"angada": {"from": [-0.45, 0, 3.05], "face": [-0.3, 0, -6], "clip": "Idle", "blend": 0, "steps": false}},
-			"cues": [[0.7, "says", "Tara", "Come and sit with me for a minute."], [0.7, "tara", {"clip": "Sit_Hear"}], [2.0, "angada", {"clip": "Sit_Down"}], [4.2, "says", "Tara", "Did you sleep?"]]},
-		{"secs": 5.6, "from": [0.1, 0.95, 0.75], "to": [0.1, 0.92, 0.95], "at": [0.03, 0.72, 3.0], "fov": 34, "speaker": "angada",
-			"do": {"tara": {"clip": "Sit"}, "angada": {"clip": "Sit", "blend": 0, "eyes": "tara"}},
-			"cues": [[0.9, "says", "Angada", "No. Did you?"], [3.2, "says", "Tara", "No."], [3.3, "tara", {"clip": "Sit_Low"}], [3.9, "angada", {"clip": "Sit_Low", "eyes": null}]]},
-		{"secs": 6.0, "from": [0.2, 1.7, 6.9], "to": [0.2, 1.6, 6.2], "at": [0.03, 0.75, 1.4], "fov": 34,
-			"do": {"tara": {"clip": "Sit_Low_Stay"}, "angada": {"clip": "Sit_Low_Stay"}}},
-		{"secs": 8.6, "from": [-1.35, 0.95, 1.4], "to": [-1.25, 0.95, 1.5], "at": [0.4, 0.74, 3.0], "fov": 32, "speaker": "tara", "says": ["Tara", "We need sandalwood, and flowers. I'd like them to come from places that he loved."],
-			"do": {"tara": {"clip": "Sit_Talk", "blend": 0.6}}, "cues": [[5.6, "says", "Tara", "You know those better than anybody."], [5.6, "tara", {"clip": "Sit_Hear", "eyes": "angada"}]]},
-		{"secs": 4.4, "from": [1.45, 0.95, 1.5], "to": [1.4, 0.95, 1.55], "at": [-0.35, 0.78, 3.0], "fov": 32, "speaker": "angada",
-			"do": {"angada": {"clip": "Sit_Low_Stay", "blend": 0}}, "cues": [[0.8, "angada", {"clip": "Sit", "eyes": "tara", "blend": 0.8}], [1.2, "says", "Angada", "Will Sugriva be there?"]]},
-		{"secs": 8.4, "from": [-1.2, 0.98, 1.3], "to": [-1.05, 0.98, 1.45], "at": [0.4, 0.74, 3.0], "fov": 34, "speaker": "tara", "says": ["Tara", "He's his brother, Angada."],
-			"do": {"tara": {"clip": "Sit_Talk", "blend": 0.5}}, "cues": [[2.7, "says", "Tara", "He's been sitting outside that door all night, because he doesn't dare to knock."], [6.0, "angada", {"eyes": [0, 1.5, -12]}]]}
-	]
+ "about": "Chapter 2, Farewell to Vali, 'The morning'. In the king's hall, the doors shut. The covered body lies at z = 1.2, across.",
+ "set": "kings_hall",
+ "at": [0, 0],
+ "turn": 0,
+ "cast": {"body": {"look": "prop:shroud", "at": [0, 0.6]}, "tara": {"look": "queen", "at": [0.5, 3.0], "face": [0.3, -6], "clip": "Sit"}, "angada": {"look": "runner", "at": [-3.6, 7.2], "face": [-0.5, 3.0]}},
+ "shots": [
+  {"secs": 6.0, "from": [0.4, 2.3, 8.2], "to": [0.3, 2.1, 7.4], "at": [0.0, 0.75, 1.0], "fov": 38, "do": {"tara": {"clip": "Sit_Low_Stay"}, "angada": {"from": [-3.4, 0, 7.4], "face": [-0.55, 0, 3.4], "go": [-0.55, 0, 3.55], "over": 5.2, "steps": true, "soft": [0, 0.6], "clip": "Walk", "then": "Grief"}}},
+  {"secs": 5.6, "from": [2.3, 1.15, 0.9], "to": [2.15, 1.1, 0.95], "at": [0.05, 0.95, 3.0], "fov": 36, "speaker": "tara", "do": {"angada": {"from": [-0.45, 0, 3.05], "face": [-0.3, 0, -6], "clip": "Grief", "blend": 0, "steps": false}}, "cues": [[0.7, "says", "Tara", "Come and sit with me for a minute."], [0.7, "tara", {"clip": "Sit_Hear"}], [2.0, "angada", {"clip": "Sit_Down"}], [4.2, "says", "Tara", "Did you sleep?"]]},
+  {"secs": 5.6, "from": [0.1, 0.95, 0.75], "to": [0.1, 0.92, 0.95], "at": [0.03, 0.72, 3.0], "fov": 34, "speaker": "angada", "do": {"tara": {"clip": "Sit"}, "angada": {"clip": "Sit", "blend": 0, "eyes": "tara"}}, "cues": [[0.9, "says", "Angada", "No. Did you?"], [3.2, "says", "Tara", "No."], [3.3, "tara", {"clip": "Sit_Low"}], [3.9, "angada", {"clip": "Sit_Low", "eyes": null}]]},
+  {"secs": 6.0, "from": [0.2, 1.7, 6.9], "to": [0.2, 1.6, 6.2], "at": [0.03, 0.75, 1.4], "fov": 34, "do": {"tara": {"clip": "Sit_Low_Stay"}, "angada": {"clip": "Sit_Low_Stay"}}},
+  {"secs": 8.6, "from": [-1.35, 0.95, 1.4], "to": [-1.25, 0.95, 1.5], "at": [0.4, 0.74, 3.0], "fov": 32, "speaker": "tara", "says": ["Tara", "We need sandalwood, and flowers. I'd like them to come from places that he loved."], "do": {"tara": {"clip": "Sit_Talk", "blend": 0.6}}, "cues": [[5.6, "says", "Tara", "You know those better than anybody."], [5.6, "tara", {"clip": "Sit_Hear", "eyes": "angada"}]]},
+  {"secs": 4.4, "from": [1.45, 0.95, 1.5], "to": [1.4, 0.95, 1.55], "at": [-0.35, 0.78, 3.0], "fov": 32, "speaker": "angada", "do": {"angada": {"clip": "Sit_Low_Stay", "blend": 0}}, "cues": [[0.8, "angada", {"clip": "Sit", "eyes": "tara", "blend": 0.8}], [1.2, "says", "Angada", "Will Sugriva be there?"]]},
+  {"secs": 8.4, "from": [-1.2, 0.98, 1.3], "to": [-1.05, 0.98, 1.45], "at": [0.4, 0.74, 3.0], "fov": 34, "speaker": "tara", "says": ["Tara", "He's his brother, Angada."], "do": {"tara": {"clip": "Sit_Talk", "blend": 0.5}}, "cues": [[2.7, "says", "Tara", "He's been sitting outside that door all night, because he doesn't dare to knock."], [6.0, "angada", {"eyes": [0, 1.5, -12]}]]}
+ ]
 }

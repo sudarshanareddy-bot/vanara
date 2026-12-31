@@ -59,7 +59,7 @@ static var old := "old-bodies" in OS.get_cmdline_user_args() ## the bodies befor
 
 
 static func has_model(name: String) -> bool:
-	return not old and not name.ends_with("_bare") and ResourceLoader.exists(DIR + name + ".glb")
+	return not old and not name.ends_with("_bare") and ResourceLoader.exists(DIR + String(card(name).get("model", name)) + ".glb")
 
 
 ## Dresses the game's bones in the artist's model.
@@ -154,7 +154,7 @@ static func _dotted(n: String) -> String:
 ## is carried from the pose it was made in to the pose our bones rest in.
 static func _fit(skel: Skeleton3D, name: String) -> Dictionary:
 	var c := card(name)
-	var scene := (load(DIR + name + ".glb") as PackedScene).instantiate() as Node3D
+	var scene := (load(DIR + String(c.get("model", name)) + ".glb") as PackedScene).instantiate() as Node3D
 	var their: Skeleton3D = SliceActor._find(scene, "Skeleton3D")
 	assert(their != null, "%s.glb has no bones" % name)
 	var into := _in_scene(their, scene)
@@ -267,6 +267,8 @@ static func _fit(skel: Skeleton3D, name: String) -> Dictionary:
 			binds.append([n, carry * Transform3D(face.scaled(Vector3.ONE * up), Vector3(0, -low * up, 0)) * x])
 		for k in m.mesh.get_surface_count():
 			var a := m.mesh.surface_get_arrays(k)
+			if c.has("without"):
+				_leave_out(a, c.without)
 			var count: int = a[Mesh.ARRAY_VERTEX].size()
 			var flags := 0
 			if a[Mesh.ARRAY_BONES] == null or not m.skin:
@@ -291,6 +293,21 @@ static func _fit(skel: Skeleton3D, name: String) -> Dictionary:
 	out.mesh = mesh
 	scene.free()
 	return out
+
+
+## The model without one thing it wears: "without" on a card is {"above": metres in the model's own size, "colours": [[u, v], ...]
+## on its little palette}. Only what is of these colours and as high as that is left out, so hair and skin stay.
+static func _leave_out(a: Array, w: Dictionary) -> void:
+	var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var out := PackedInt32Array()
+	for i in range(0, ix.size(), 3):
+		var c := uv[ix[i]]
+		if minf(minf(at[ix[i]].y, at[ix[i + 1]].y), at[ix[i + 2]].y) > float(w.above) and w.colours.any(func(q): return absf(q[0] - c.x) < 0.02 and absf(q[1] - c.y) < 0.02):
+			continue
+		out.append_array([ix[i], ix[i + 1], ix[i + 2]])
+	a[Mesh.ARRAY_INDEX] = out
 
 
 ## One part of the model in every shape of the face; what has none of them stays as it is.

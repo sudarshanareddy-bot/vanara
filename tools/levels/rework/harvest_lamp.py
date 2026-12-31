@@ -119,8 +119,8 @@ d = {
         {"do": "height_rock", "id": "rock", "at": [30.5, 163.5], "yaw": -90, "what": "", "tip": "Look at the rock", "near": 2.8,
             "says": "Somebody has been measuring children here. That's my father's name. Whose is the other one?", "gives": {"petals": 1}},
         {"do": "oil_jars", "id": "jars", "jars": [[24, 192], [35.5, 191], [37, 200], [29, 203.5], [22.5, 199.5]], "tells": "Oil jars. A blow sets one alight, and fire burns everybody"},
-        {"do": "answering_fires", "id": "answer", "at": LAMP, "when": ["done:harvest_lamp"], "fires": [[-40, 300, 30, 2], [130, 330, 46, 5], [-90, 400, 38, 8], [170, 440, 52, 11], [70, 430, 92, 16]],
-            "tells": "From hill to hill the fires answer"},
+        {"do": "answering_fires", "id": "answer", "at": LAMP, "when": ["entered:lights"], "fires": [[-40, 300, 30, 1], [130, 330, 46, 2.4], [-90, 400, 38, 3.8], [170, 440, 52, 5.2], [70, 430, 92, 8.6]],
+            "tells": ""},
     ],
     "tasks": [
         {"type": "fight", "id": "looters", "title": "Thieves in the Orchard", "goal": "Drive the thieves out of the orchard", "area": [1, 16, 15], "entry": [0, 6], "main": True, "awake": 5.0, "guards": [
@@ -146,7 +146,7 @@ d = {
                 [["scout", 20, 202], ["scout", 39, 203], ["warrior", 30, 208]],
                 [["warrior", 41, 195], ["warrior", 19, 194], ["archer", 37, 206], ["archer", 22, 206]],
                 [["brute", 30, 209], ["warrior", 41, 200], ["warrior", 19, 200], ["scout", 36, 186]]]},
-        {"type": "talk", "id": "lights", "title": "Fires on the Hills", "goal": "Look out over the valley", "say": "lights", "area": [30, 206.5, 4], "after": "harvest_lamp", "main": True},
+        {"type": "scene", "id": "lights", "title": "Fires on the Hills", "goal": "Look out over the valley", "area": [30, 206.5, 4], "after": "harvest_lamp", "main": True, "plays": ["ch1_lights"], "at": [30, 206.5], "turn": 0, "clear": [[30, 206.5, 5]]},
         {"type": "marks", "id": "race", "title": "The Harvest Race", "kicker": "A RACE", "intro": "The children hang marigolds through the mango grove for the race on harvest night.", "goal": "Run through the garlands in time",
             "area": [-13, 3, 4], "entry": [-13, 3], "what": "garland", "secs": 26, "main": False, "marks": [[-17, 9], [-24, 16], [-18, 23], [-26, 30], [-19, 37], [-25, 44], [-16, 46], [-13, 30], [-13, 12]]},
     ],
@@ -178,12 +178,7 @@ story = {
             [DAD, "I'm their mother's brother, you know. I watched them grow up. I never saw one of them without the other."],
             ["angada", "My father says that Sugriva was always a traitor."],
             [DAD, "I know he does. He's been angry for so long that I don't think he remembers the rest."]]},
-        {"id": "flame", "who": DAD, "when": ["done:top", "!said:flame"], "lines": [[DAD, "Here. You do it this year."]]},
-        {"id": "lights", "who": DAD, "when": ["done:harvest_lamp", "!said:lights"], "lines": [
-            ["angada", "There's a light on my uncle's hill."],
-            [DAD, "There's one every year."],
-            ["angada", "Does my father know?"],
-            [DAD, "He's seen it. He's never said a word about it."]]}],
+        {"id": "flame", "who": DAD, "when": ["done:top", "!said:flame"], "lines": [[DAD, "Here. You do it this year."]]}],
     "barks": [
         {"id": "oil", "now": True, "when": ["done:baskets", "!done:trail"], "who": DAD, "says": "Angada, he's got the oil! We can't light it without the oil!"},
         {"id": "says_that", "when": ["entered:keeper", "!done:keeper"], "past": [0, 141], "who": "angada", "says": "Everybody says that."},

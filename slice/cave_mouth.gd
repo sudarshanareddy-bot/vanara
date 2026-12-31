@@ -44,6 +44,7 @@ void fragment() {
 }
 """
 
+var dents := -INF ## how far the rock may dip inwards; a cave one looks into from within must not be pierced
 var lv: SliceLevel
 var mid := Vector3.ZERO
 var r := 15.0
@@ -159,7 +160,7 @@ func _dome() -> ArrayMesh:
 		var dir := Vector3(sin(a), 0, cos(a))
 		var p := dir * cos(t) * r + Vector3.UP * sin(t) * high
 		var n := _rough.get_noise_3dv(p * 1.0) * 2.6 + _rough.get_noise_3dv(p * 2.7 + Vector3.ONE * 40.0) * 0.8
-		p += (dir * cos(t) + Vector3.UP * sin(t)) * n * (1.0 if k < UP else 0.0)
+		p += (dir * cos(t) + Vector3.UP * sin(t)) * maxf(n, dents) * (1.0 if k < UP else 0.0)
 		if k == 0:
 			p.y = lv.height_at(mid.x + p.x, mid.z + p.z) - mid.y - 1.2
 		return p

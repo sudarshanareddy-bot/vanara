@@ -1,5 +1,6 @@
 {
 	"tall": 1.66,
 	"body": "chapala",
-	"bearing": "guard"
+	"bearing": "guard",
+	"held": {"L": [0.007, -0.052, 0.039], "R": [-0.007, -0.052, 0.039]}
 }

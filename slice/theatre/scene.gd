@@ -82,6 +82,10 @@ var _alone := OS.get_cmdline_user_args().has("watch") ## a test looks on: no one
 var _even := false ## "even" was given: heights count from there, not from the land under each foot
 var _gone := {} ## what he has chosen already (the form [who, choices])
 var room: Node3D ## the set, if it is not played on the land
+var heed: SliceHeed ## who looks at whom where the scene does not say it
+var _cut := true ## this picture is seen from somewhere else than the one before
+var _first := true ## its first moment: after a cut everybody is already at what he does
+var _his_eyes: SliceLookMod ## Angada himself, while he plays: he looks at people like everybody else
 
 
 func play(level: SliceLevel, what: Dictionary) -> void:
@@ -224,6 +228,10 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig.scale = Vector3.ONE * float(c.get("size", 1.0))
 	else:
 		fig = SliceVanara.new()
+	if fig == lv.hero and _his_eyes == null and lv.hero.skel.find_bone("DEF-head") >= 0:
+		_his_eyes = SliceLookMod.new()
+		lv.hero.skel.add_child(_his_eyes)
+		lv.hero.skel.move_child(_his_eyes, lv.hero.mod.get_index() + 1) # before the hands are put in their places
 	if fig != lv.hero:
 		var on_: Node3D = self
 		if c.has("rides"):
@@ -250,6 +258,8 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig.scale = Vector3.ONE * size
 		if room: # here everything he does is written down
 			fig._now_and_then = INF
+		if id in ["chapala", "laghu", "laghu_lame", "nila", "nala"] and lv.hero.skel.has_node("Breath") and fig.skel: # they fought beside him
+			SliceBreath.of(fig.skel).spent = SliceBreath.of(lv.hero.skel).spent * 0.75
 		if c.get("bow", false):
 			if not fig.anim.has_animation("Bow_Draw"):
 				SliceRakshasa._bow_clips(fig.anim.get_animation_library(""), fig.skel)
@@ -611,6 +621,10 @@ func _next() -> void:
 	if _i >= d.shots.size():
 		return _close()
 	var s: Dictionary = d.shots[_i]
+	if heed == null:
+		heed = SliceHeed.new(self)
+	_first = true
+	_cut = s.get("cut", true) and not (was_.get("to", was_.get("from")) == s.from and was_.get("till", was_.get("at")) == s.at)
 	if s.has("set") and room == null: # they have come somewhere else
 		_build_room(s.set)
 	for id in _now: # what was begun in the last picture is finished in this one
@@ -637,7 +651,7 @@ func _next() -> void:
 			_place(f, _where(w.from))
 		_now[id].start = f.global_position
 		_now[id].since = 0.0
-		if w.has("face") and s.get("cut", true):
+		if w.has("face") and _cut:
 			_look(f, w.face, 1.0)
 		if w.has("act"):
 			f.play_action(w.act, float(w.get("speed", 1.0)), 0.15)
@@ -647,7 +661,7 @@ func _next() -> void:
 		room.set_doors(0.0 if room is SliceRavanasHall else 1.0)
 	if s.has("says"):
 		lv.hud.say(s.says[0], s.says[1], float(s.secs) + 0.2)
-		_mouth(s, s.says[1])
+		_mouth(heed.voice(s.says[0], s.get("speaker", "")), s.says[1])
 	elif _i > 0 and (d.shots[_i - 1].has("says") or d.shots[_i - 1].get("cues", []).any(func(c): return c[1] == "says")):
 		lv.hud.say("", "", 0.0)
 	if s.has("ask") and s.ask[0] is Array:
@@ -740,6 +754,7 @@ func _told(id: String, w: Dictionary) -> void:
 		_now[id].pose = []
 		_now[id].erase("blend")
 	_now[id].merge(w, true)
+	heed.told(id, w)
 
 
 ## The player's own part of the story. True once it is over.
@@ -823,8 +838,9 @@ func _draw_ask(w: Dictionary) -> void:
 
 
 ## Whoever has a face that moves speaks the words himself.
-func _mouth(s: Dictionary, words: String) -> void:
-	var f: Variant = figs.get(s.get("speaker", ""))
+func _mouth(id: String, words: String) -> void:
+	heed.says(id, words)
+	var f: Variant = figs.get(id)
 	if f is SliceActor and SliceFace.of(f.skel):
 		SliceFace.of(f.skel).say(words)
 
@@ -839,7 +855,7 @@ func _cues(s: Dictionary) -> void:
 		_cued += 1
 		if c[1] == "says":
 			lv.hud.say(c[2], c[3], float(s.secs) - _t + 0.2)
-			_mouth(s, c[3])
+			_mouth(heed.voice(c[2]), c[3])
 		elif c[1] == "doors":
 			room.slow = float(c[3])
 			room.doors = float(c[2])
@@ -919,10 +935,12 @@ func _process(real: float) -> void:
 	var was := _t
 	_t += dt
 	var k := clampf(_t / float(s.secs), 0.0, 1.0)
+	heed.tick(dt)
 	_cues(s)
 	for id in figs:
 		if is_instance_valid(figs[id]):
 			_acts(id, figs[id], _now[id], k, dt)
+	_first = false
 	for f in s.get("fx", []):
 		if was <= f[0] and _t > f[0]:
 			_effect(f)
@@ -1074,6 +1092,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		f.position.y += lift - (0.0 if n.has("go") else float(f.get_meta("lift", 0.0)))
 		f.set_meta("lift", lift)
 	if f is SliceActor:
+		var gathers: bool = n.has("go") and _t - float(n.get("since", 0.0)) - float(n.get("wait", 0.0)) < float(n.get("over", d.shots[_i].secs)) * 0.5 ## the first half of a way
+		var afoot: bool = n.has("go") and not n.go[0] is String and n.go[1] == 0 and not n.has("arc") and not n.has("falls") and not d.cast[id].has("rides") and absf(f.global_position.y - _where(n.go).y) < 0.5 ## he goes over the ground
 		var pose: Array = n.get("pose", [])
 		if not pose.is_empty():
 			var a: SliceActor = f
@@ -1089,30 +1109,41 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			var clip: String = n.clip
 			var rate := float(n.get("rate", 1.0))
 			if n.get("steps", false):
-				if float(n.get("speed", 0.0)) > 0.25: # as fast as the ground goes by under him
+				if float(n.get("speed", 0.0)) > 0.03 and (clip.begins_with("Idle") or clip.begins_with("Talk") or clip.begins_with("Hear")): # nobody glides along standing
+					clip = "Jog_Fwd" if float(n.speed) > 2.3 else "Walk"
+				if float(n.get("speed", 0.0)) > (0.03 if gathers else 0.32): # as fast as the ground goes by under him
 					rate = f.stride_rate(clip, n.speed) if f is SliceVanara else n.speed / 1.4
 				elif n.has("then") and _t > float(n.get("since", 0.0)) + 0.3:
 					clip = n.then
 					rate = 1.0
+			elif afoot and float(n.get("speed", 0.0)) > 0.9 and f is SliceVanara: # written without "steps": his feet keep pace all the same
+				if clip.begins_with("Idle") or clip.begins_with("Talk") or clip.begins_with("Hear"):
+					clip = "Jog_Fwd" if float(n.speed) > 2.3 else "Walk"
+				if clip in ["Walk", "Walk_Formal", "Jog_Fwd"]:
+					rate = f.stride_rate(clip, n.speed)
 			var after := _follows(f, clip, n.has("go"))
 			if after != "": # not once more from the start: he would get up only to kneel down again
 				clip = after
 				n.clip = after
 				n.blend = 0.35
-			f.play_clip(clip, float(n.get("blend", 0.3)), rate)
-		var feet: SliceSteps = SliceSteps.on_feet(f.skel) if f is SliceVanara else null
+			clip = heed.clip(id, f, n, clip)
+			f.play_clip(clip, float(n.get("blend", 0.0 if _first and _cut else 0.3)), rate) # nobody changes his posture right after a cut
+		var feet: SliceSteps = SliceSteps.on_feet(f.skel) if f is SliceVanara or f == lv.hero else null
 		if feet: # who stands or kneels lifts his feet to turn
 			var c_: String = n.clip
-			feet.hold = not (n.get("steps", false) and float(n.get("speed", 0.0)) > 0.1) and not (n.has("go") and not n.get("steps", false)) and not n.has("in_arms") and n.get("kneel", 0) == 0 and float(n.get("fallen", 0.0)) < 0.5 and not n.has("lies") and (n.get("pose", []) as Array).is_empty() \
+			feet.hold = not (n.get("steps", false) and float(n.get("speed", 0.0)) > (0.32 if n.has("then") and not gathers else 0.1)) and not (n.has("go") and not n.get("steps", false) and not (afoot and float(n.get("speed", 0.0)) < 0.9)) and not n.has("in_arms") and n.get("kneel", 0) == 0 and float(n.get("fallen", 0.0)) < 0.5 and not n.has("lies") and (n.get("pose", []) as Array).is_empty() \
 				and not ["Sit", "Bench", "Leap", "Climb", "Carried", "Jog", "Walk", "Charge", "Fall", "Swim", "Wounded", "Dance", "Drum", "Veena"].any(func(w): return c_.begins_with(w) and not (n.get("steps", false) and n.has("then")))
-			if _t < 0.06:
+			if _first and _cut:
 				feet.forget()
 		var l := SliceLimbs.on(f.skel)
+		l.calm = true
+		if _first and _cut:
+			l.at_once = true
 		if n.get("kneel", 0) > 0:
 			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * (1.4 if n.get("slowly") is bool else 1.0 / maxf(0.3, float(n.get("slowly", 0.7))))) # "slowly": true = 0.7 s, or the seconds it takes
 			_kneels(f, smoothstep(0.0, 1.0, n.down))
 		else:
-			l.sink = move_toward(l.sink, float(n.get("sink", 0.0)), dt * 0.8)
+			l.sink = move_toward(l.sink, float(n.get("sink", 0.0)), 9.0 if _first and _cut and float(n.get("sink", 0.0)) == 0.0 else dt * 0.8) # who knelt before the cut stands after it
 		var folded := _folds(id, n)
 		l.bend = move_toward(l.bend, minf(float(n.get("bend", 0.0)), 0.2 if folded else 9.0), dt * 0.8)
 		l.look_up = move_toward(l.look_up, float(n.get("raise", 0.0)), dt)
@@ -1146,13 +1177,16 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			SliceFace.of(f.skel).shut = n.get("shut", String(n.clip).ends_with("_Sleep"))
 		if f is SliceVanara: # she lies in his arms ("clip" of the one who is carried: Borne)
 			f.bears = figs.get(n.get("bears", ""))
-		if f is SliceVanara and f.eyes:
+		var look: SliceLookMod = f.eyes if f is SliceVanara else _his_eyes if f == lv.hero else null
+		if look:
 			var e: Variant = n.get("eyes")
-			f.eyes.at = (_where(e) if e is Array else _bone(e, "DEF-head") + Vector3.UP * 0.02 if figs[e] is SliceActor else (figs[e] as Node3D).global_position) if e != null else Vector3.INF
+			look.at = (_where(e) if e is Array else _bone(e, "DEF-head") + Vector3.UP * 0.02 if figs[e] is SliceActor else (figs[e] as Node3D).global_position) if e != null else heed.eyes(id, n)
 			if e != null: # and what he shoots at
-				f.skel.set_meta("aim_at", f.eyes.at)
-			f.eyes.pace = float(n.get("gaze", 99.0))
-			f.eyes.speaks = d.shots[_i].has("says") and d.shots[_i].get("speaker", "") == id
+				f.skel.set_meta("aim_at", look.at)
+			look.pace = float(n.get("gaze", 4.2))
+			if _first and _cut:
+				look.snap()
+			look.speaks = heed.speaks(id)
 	elif n.get("draw", -1) is String: # an arrow on somebody's string
 		var who: SliceActor = figs[n.draw]
 		var sk := who.skel
@@ -1480,6 +1514,11 @@ func _clear() -> void:
 	_still.clear()
 	var h := lv.hero
 	SliceLimbs.on(h.skel).rest()
+	SliceLimbs.on(h.skel).calm = false
+	if h.skel.has_node("Steps"): # on his own feet again
+		h.skel.get_node("Steps").free()
+	if is_instance_valid(_his_eyes):
+		_his_eyes.free()
 	h.rotation.x = 0.0
 	h.mounted = false
 	h.input_enabled = true

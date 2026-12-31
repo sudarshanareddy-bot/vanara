@@ -1,5 +1,6 @@
 {
 	"tall": 1.6,
 	"body": "mother",
-	"bearing": "queen"
+	"bearing": "queen",
+	"held": {"L": [0.007, -0.05, 0.037], "R": [-0.007, -0.05, 0.037]}
 }

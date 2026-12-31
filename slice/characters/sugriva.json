@@ -1,5 +1,6 @@
 {
 	"tall": 1.95,
 	"body": "sugriva",
-	"bearing": "king"
+	"bearing": "king",
+	"held": {"L": [0.012, -0.085, 0.063], "R": [-0.012, -0.085, 0.063]}
 }

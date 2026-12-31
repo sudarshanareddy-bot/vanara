@@ -1,5 +1,6 @@
 {
 	"tall": 1.86,
 	"body": "mainda",
-	"bearing": "ease"
+	"bearing": "ease",
+	"held": {"L": [0.011, -0.08, 0.06], "R": [-0.011, -0.08, 0.06]}
 }
