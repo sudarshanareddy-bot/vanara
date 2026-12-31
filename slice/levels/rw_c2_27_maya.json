@@ -1,0 +1,924 @@
+{
+ "about": "Written by tools/levels/rework/rw_c2_27_maya.py; change it there.",
+ "format": 1,
+ "number": 0,
+ "chapter": 6,
+ "kicker": "The Golden Cave",
+ "camps": [],
+ "lamps": [
+  {
+   "id": "rm_front",
+   "name": "The Sleeping Door",
+   "at": [
+    -19,
+    4.4
+   ],
+   "wake": [
+    -19,
+    2.6
+   ]
+  },
+  {
+   "id": "rm_sower",
+   "name": "The Hall of the Sower",
+   "at": [
+    19.4,
+    -1.6
+   ],
+   "wake": [
+    20.5,
+    0
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "solve",
+   "id": "s_front",
+   "title": "",
+   "goal": "Wake the keepers of the door",
+   "area": [
+    4,
+    2,
+    9
+   ],
+   "entry": [
+    4,
+    2
+   ],
+   "main": true,
+   "after": ""
+  },
+  {
+   "type": "solve",
+   "id": "s_sower",
+   "title": "",
+   "goal": "Find a way over the shaft",
+   "area": [
+    26,
+    2,
+    10
+   ],
+   "entry": [
+    26,
+    2
+   ],
+   "main": true,
+   "after": "s_front"
+  },
+  {
+   "type": "solve",
+   "id": "s_gate",
+   "title": "",
+   "goal": "Open the gate on the other side",
+   "area": [
+    26,
+    24,
+    10
+   ],
+   "entry": [
+    26,
+    24
+   ],
+   "main": true,
+   "after": "s_sower"
+  },
+  {
+   "type": "solve",
+   "id": "s_on",
+   "title": "",
+   "goal": "Go on into the palace",
+   "area": [
+    24,
+    45,
+    6
+   ],
+   "entry": [
+    24,
+    45
+   ],
+   "main": true,
+   "after": "s_gate"
+  }
+ ],
+ "id": "rw_c2_27_maya",
+ "name": "The Palace of Maya",
+ "intro": "Behind the House of the Sun the hill goes on, and somebody has cut a door into it.",
+ "goal": "Find the way through the palace under the earth",
+ "source": "Valmiki's Ramayana, Kishkindha Kanda 50 to 53; the carvings that wake are ours",
+ "seed": 127,
+ "mix": false,
+ "realm": "cave",
+ "start": [
+  -24,
+  2
+ ],
+ "land": {
+  "middle": [
+   15,
+   13
+  ],
+  "half": [
+   38,
+   50
+  ]
+ },
+ "trail": [
+  [
+   -28,
+   2,
+   -8,
+   2,
+   3
+  ],
+  [
+   -8,
+   2,
+   6,
+   2,
+   4
+  ],
+  [
+   6,
+   2,
+   18,
+   2,
+   3
+  ],
+  [
+   18,
+   2,
+   22,
+   8,
+   4
+  ],
+  [
+   22,
+   8,
+   22,
+   20,
+   3
+  ],
+  [
+   22,
+   20,
+   24,
+   30,
+   4
+  ],
+  [
+   24,
+   30,
+   24,
+   46,
+   3
+  ]
+ ],
+ "paved": 2.0,
+ "slab": [
+  0.34,
+  0.3,
+  0.26
+ ],
+ "loose": [
+  [
+   "pot",
+   -5.6,
+   -11.5
+  ],
+  [
+   "pot",
+   -6.2,
+   -10.4
+  ]
+ ],
+ "sky": {
+  "time": "sun_house",
+  "weather": "clear"
+ },
+ "grown": {
+  "surya": 2
+ },
+ "extras": [
+  {
+   "do": "halls",
+   "id": "halls",
+   "rooms": [
+    [
+     0,
+     0,
+     8,
+     17,
+     0,
+     10.0
+    ],
+    [
+     26,
+     2,
+     9,
+     6,
+     0,
+     10.0
+    ],
+    [
+     26,
+     25,
+     9,
+     5,
+     0,
+     10.0
+    ],
+    [
+     24,
+     47,
+     7,
+     6,
+     0,
+     10.0
+    ]
+   ],
+   "ways": [
+    [
+     [
+      -30,
+      2,
+      10.0,
+      3.2
+     ],
+     [
+      -7,
+      2,
+      10.0,
+      3.2
+     ]
+    ],
+    [
+     [
+      7,
+      2,
+      10.0,
+      2.1
+     ],
+     [
+      18,
+      2,
+      10.0,
+      2.1
+     ]
+    ],
+    [
+     [
+      26,
+      6,
+      10.0,
+      9
+     ],
+     [
+      26,
+      22,
+      10.0,
+      9
+     ]
+    ],
+    [
+     [
+      24,
+      29,
+      10.0,
+      2.2
+     ],
+     [
+      24,
+      41,
+      10.0,
+      2.2
+     ]
+    ]
+   ],
+   "pits": [
+    [
+     26,
+     14,
+     11.5,
+     6,
+     0,
+     -4
+    ]
+   ],
+   "wall": 15
+  },
+  {
+   "do": "small_sun",
+   "id": "sun",
+   "rows": [],
+   "given": [
+    "start"
+   ]
+  },
+  {
+   "do": "long_ray",
+   "id": "ray",
+   "hands": [
+    {
+     "id": "h_sower",
+     "at": [
+      30,
+      -1.6
+     ],
+     "yaw": 0
+    }
+   ],
+   "mirrors": [
+    {
+     "id": "m_push",
+     "rail": [
+      [
+       26.4,
+       3
+      ],
+      [
+       30,
+       3
+      ]
+     ],
+     "stops": [
+      0.0,
+      1.0
+     ],
+     "place": 1.0,
+     "sets": [
+      135,
+      315
+     ],
+     "now": 0
+    },
+    {
+     "id": "m_far",
+     "at": [
+      30,
+      24
+     ],
+     "sets": [
+      315,
+      135
+     ],
+     "now": 0
+    }
+   ],
+   "wheels": [],
+   "walls": [],
+   "pools": [],
+   "gold": 0.5
+  },
+  {
+   "do": "waking_carvings",
+   "id": "carvings",
+   "carvings": [
+    {
+     "id": "k_left",
+     "at": [
+      7.6,
+      -1.9
+     ],
+     "yaw": 270.0,
+     "size": [
+      2.5,
+      4.4
+     ],
+     "who": "soldier",
+     "by": "sun",
+     "stays": true,
+     "opens": "kl"
+    },
+    {
+     "id": "k_right",
+     "at": [
+      7.6,
+      5.9
+     ],
+     "yaw": 270.0,
+     "size": [
+      2.5,
+      4.4
+     ],
+     "who": "soldier",
+     "by": "sun",
+     "stays": true,
+     "opens": "kr"
+    },
+    {
+     "id": "sower",
+     "at": [
+      34.6,
+      3
+     ],
+     "yaw": 270.0,
+     "size": [
+      3.0,
+      5.0
+     ],
+     "who": "tara",
+     "opens": "sown",
+     "rows": [
+      {
+       "from": [
+        22,
+        9.5
+       ],
+       "to": [
+        22,
+        18.5
+       ],
+       "high": 10.0,
+       "deep": 13,
+       "gap": 2.25
+      }
+     ]
+    },
+    {
+     "id": "porter",
+     "at": [
+      34.6,
+      24
+     ],
+     "yaw": 270.0,
+     "size": [
+      3.0,
+      5.0
+     ],
+     "who": "jambavan",
+     "stays": true,
+     "opens": "gate"
+    }
+   ],
+   "gold": 0.5
+  },
+  {
+   "do": "flag",
+   "id": "kl"
+  },
+  {
+   "do": "flag",
+   "id": "kr"
+  },
+  {
+   "do": "flag",
+   "id": "keepers",
+   "when": [
+    "extra:kl",
+    "extra:kr"
+   ],
+   "opens": [
+    "s_front"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "sown",
+   "opens": [
+    "s_sower"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "gate",
+   "opens": [
+    "s_gate"
+   ]
+  },
+  {
+   "do": "flag",
+   "id": "on",
+   "near": [
+    24,
+    45,
+    4.5
+   ],
+   "opens": [
+    "s_on"
+   ]
+  },
+  {
+   "do": "temple_door",
+   "id": "d_front",
+   "at": [
+    8.8,
+    2
+   ],
+   "yaw": 90,
+   "when": [
+    "extra:keepers"
+   ],
+   "wide": 3.6,
+   "gold": 0.6
+  },
+  {
+   "do": "temple_door",
+   "id": "d_gate",
+   "at": [
+    24,
+    30.8
+   ],
+   "yaw": 0,
+   "when": [
+    "extra:gate"
+   ],
+   "wide": 3.6,
+   "gold": 0.7
+  },
+  {
+   "do": "ornaments",
+   "id": "deco",
+   "items": [
+    {
+     "k": "pillar",
+     "at": [
+      5.5,
+      -14
+     ],
+     "turn": 270.0,
+     "tall": 13.0,
+     "thick": 1.2
+    },
+    {
+     "k": "pillar",
+     "at": [
+      5.5,
+      -9
+     ],
+     "turn": 270.0,
+     "tall": 13.0,
+     "thick": 1.2
+    },
+    {
+     "k": "pillar",
+     "at": [
+      5.5,
+      -4.5
+     ],
+     "turn": 270.0,
+     "tall": 13.0,
+     "thick": 1.2
+    },
+    {
+     "k": "pillar",
+     "at": [
+      5.5,
+      8.5
+     ],
+     "turn": 270.0,
+     "tall": 13.0,
+     "thick": 1.2
+    },
+    {
+     "k": "pillar",
+     "at": [
+      5.5,
+      13
+     ],
+     "turn": 270.0,
+     "tall": 13.0,
+     "thick": 1.2
+    },
+    {
+     "k": "panel",
+     "at": [
+      7.7,
+      -11.5
+     ],
+     "turn": 270.0,
+     "size": [
+      3.4,
+      6.6,
+      0.7
+     ],
+     "carve": "lotus"
+    },
+    {
+     "k": "panel",
+     "at": [
+      7.7,
+      -6.8
+     ],
+     "turn": 270.0,
+     "size": [
+      3.0,
+      6.6,
+      0.7
+     ],
+     "carve": "vine"
+    },
+    {
+     "k": "panel",
+     "at": [
+      7.7,
+      10.8
+     ],
+     "turn": 270.0,
+     "size": [
+      3.0,
+      6.6,
+      0.7
+     ],
+     "carve": "vine"
+    },
+    {
+     "k": "panel",
+     "at": [
+      7.7,
+      15.0
+     ],
+     "turn": 270.0,
+     "size": [
+      2.6,
+      6.6,
+      0.7
+     ],
+     "carve": "lotus"
+    },
+    {
+     "k": "panel",
+     "at": [
+      7.9,
+      2
+     ],
+     "turn": 270.0,
+     "up": 5.3,
+     "size": [
+      4.6,
+      4.6,
+      0.6
+     ],
+     "carve": "sun"
+    },
+    {
+     "k": "lotus_floor",
+     "at": [
+      2.2,
+      2
+     ],
+     "turn": 0,
+     "r": 2.5
+    },
+    {
+     "k": "spires",
+     "at": [
+      -6.2,
+      14.6
+     ],
+     "turn": 270.0,
+     "many": 4,
+     "tall": 2.2,
+     "r": 1.2
+    },
+    {
+     "k": "spires",
+     "at": [
+      -6.6,
+      -3
+     ],
+     "turn": 270.0,
+     "many": 3,
+     "tall": 1.2,
+     "r": 1.0
+    },
+    {
+     "k": "paving",
+     "at": [
+      -28,
+      2
+     ],
+     "way": [
+      [
+       -28,
+       2
+      ],
+      [
+       -8,
+       2
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       17,
+       2
+      ]
+     ]
+    },
+    {
+     "k": "kerb",
+     "at": [
+      17.4,
+      7.12
+     ],
+     "to": [
+      34.6,
+      7.12
+     ],
+     "high": 0.12,
+     "wide": 1.8,
+     "down": 14.0
+    },
+    {
+     "k": "kerb",
+     "at": [
+      17.4,
+      20.88
+     ],
+     "to": [
+      34.6,
+      20.88
+     ],
+     "high": 0.12,
+     "wide": 1.8,
+     "down": 14.0
+    },
+    {
+     "k": "deep_water",
+     "up": 8,
+     "at": [
+      26,
+      14
+     ],
+     "turn": 0,
+     "size": [
+      25,
+      14
+     ]
+    },
+    {
+     "k": "pillar",
+     "at": [
+      33.5,
+      -2.6
+     ],
+     "turn": 270.0,
+     "tall": 7.4,
+     "thick": 0.7
+    },
+    {
+     "k": "pillar",
+     "at": [
+      33.5,
+      28.6
+     ],
+     "turn": 270.0,
+     "tall": 7.4,
+     "thick": 0.7
+    },
+    {
+     "k": "pillar",
+     "at": [
+      19.6,
+      28.9
+     ],
+     "turn": 180,
+     "tall": 7.0,
+     "thick": 0.62
+    },
+    {
+     "k": "pillar",
+     "at": [
+      28.6,
+      28.9
+     ],
+     "turn": 180,
+     "tall": 7.0,
+     "thick": 0.62
+    },
+    {
+     "k": "panel",
+     "at": [
+      34.7,
+      -0.2
+     ],
+     "turn": 270.0,
+     "size": [
+      2.2,
+      5.6,
+      0.7
+     ],
+     "carve": "vine"
+    },
+    {
+     "k": "panel",
+     "at": [
+      24,
+      30.2
+     ],
+     "turn": 180,
+     "up": 5.2,
+     "size": [
+      4.2,
+      4.2,
+      0.6
+     ],
+     "carve": "sun"
+    },
+    {
+     "k": "lotus_floor",
+     "at": [
+      24,
+      25
+     ],
+     "turn": 0,
+     "r": 2.0
+    },
+    {
+     "k": "paving",
+     "at": [
+      17,
+      2
+     ],
+     "way": [
+      [
+       17,
+       2
+      ],
+      [
+       22,
+       4
+      ],
+      [
+       22,
+       7
+      ]
+     ]
+    },
+    {
+     "k": "paving",
+     "at": [
+      22,
+      21
+     ],
+     "way": [
+      [
+       22,
+       21
+      ],
+      [
+       24,
+       26
+      ],
+      [
+       24,
+       40
+      ]
+     ]
+    }
+   ],
+   "gold": 0.5,
+   "tint": [
+    0.6,
+    0.52,
+    0.42
+   ],
+   "worms": 160,
+   "roots": 16
+  }
+ ],
+ "views": [
+  {
+   "look": "behind",
+   "at": [
+    -15,
+    2
+   ],
+   "half": [
+    4.5,
+    11
+   ],
+   "yaw": 90,
+   "shows": 17,
+   "tilt": 13,
+   "high": 2.2,
+   "line": false,
+   "follow": true,
+   "cut": false
+  }
+ ],
+ "limits": [
+  {
+   "off": [
+    "climb"
+   ],
+   "why": "The stone is polished smooth here"
+  }
+ ],
+ "ending": {
+  "title": "THE PALACE OF MAYA",
+  "text": "The first hall is open.",
+  "page": "The Palace of Maya",
+  "kicker": "The Golden Cave",
+  "says": "The first hall is open."
+ },
+ "places": [
+  {
+   "id": "start",
+   "name": "Before the door",
+   "what": "A door as high as a tree, cut into the rock, deep under the earth."
+  }
+ ]
+}

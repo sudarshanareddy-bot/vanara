@@ -465,11 +465,13 @@ func push(id_: String, place: float, u: float, v: float, u2: float, v2: float) -
 	for i in 900:
 		steer(p.x, p.z)
 		await frames(1)
+		if o.has("tell") and i % 20 == 0:
+			print("    light: push %d place %.3f he %s %s '%s' wait %.2f stick %s tip %s" % [i, m.place, h.position.snappedf(0.01), h.mover.state, h.action, m.wait, extra("long_ray")._world_stick().snappedf(0.01), lv.tip])
 		if absf(m.place - place) < 0.012:
 			break
 	stop()
 	await frames(50)
-	await check(absf(m.place - place) < 0.01, "%s rolls to %.2f (%.3f)" % [id_, place, m.place])
+	await check(absf(m.place - place) < 0.01, "%s rolls to %.2f (%.3f; he at %s, %s %s)" % [id_, place, m.place, h.position.snappedf(0.1), h.mover.state, h.action])
 
 
 func way_of_light() -> Array:
@@ -820,3 +822,44 @@ func _block() -> void:
 	for x in lv.demons:
 		if is_instance_valid(x) and x.position.distance_to(h.position) < 5.0:
 			print("    demon ", x.kind, x.state, x.position)
+
+
+## The Palace of Maya, as far as it is built: the front, the hall of the sower. Places in the level's own x, z.
+func _c2_27_maya() -> void:
+	var carv = extra("waking_carvings")
+	var uv := func(x: float, z: float) -> Array: return [(z - x) * 0.7071, (z + x) * 0.7071]
+	await check(not has("extra:keepers"), "the door is shut while he is far away")
+	await go(-6, 2)
+	await check(not carv.piece("k_left").awake, "the keepers sleep while the light is far")
+	await go(2.5, 2)
+	await frames(90)
+	await check(has("extra:keepers"), "both keepers wake in the small sun, the door opens")
+	await way([[12, 2], [20, 2]], 10.0)
+	await check(h.position.x > 18.5, "he is in the hall of the sower (x %.1f)" % h.position.x)
+	await go(22, 7.0)
+	await go(22, 12.0, 3.0)
+	await frames(60)
+	await check(h.position.z < 9.5, "without light nobody crosses the shaft (z %.1f)" % h.position.z)
+	await go(26, 0)
+	await lay("h_sower")
+	await frames(120)
+	await check(carv.piece("sower").awake and has("extra:sown"), "the ray ends on the sower and she wakes")
+	await way([[22, 7.0], [22, 21.0]], 12.0)
+	await check(h.position.z > 20.0 and h.position.y > 9.5, "her lotuses carry him over (z %.1f)" % h.position.z)
+	var q: Array = uv.call(28.4, 24.0)
+	await turn_to("m_far", 1, q[0], q[1])
+	await check(not has("extra:gate"), "the far mirror is turned, but no light comes to it yet")
+	await way([[22, 21.0], [22, 7.0]], 12.0)
+	var a: Array = uv.call(31.5, 3.0)
+	var b: Array = uv.call(22.0, 3.0)
+	await push("m_push", 0.0, a[0], a[1], b[0], b[1])
+	await frames(150)
+	await check(has("extra:gate") and carv.piece("porter").awake, "the ray crosses the shaft, the porter wakes, the gate opens")
+	await check(not carv.piece("sower").awake, "the sower sleeps again: the lotuses are shut")
+	await way([[28, 5.6], [24.4, 5.6]], 8.0)
+	a = uv.call(24.6, 3.0)
+	b = uv.call(34.0, 3.0)
+	await push("m_push", 1.0, a[0], a[1], b[0], b[1])
+	await frames(120)
+	await way([[22, 7.0], [22, 21.0], [24, 27], [24, 37]], 16.0)
+	await check(h.position.z > 34.0, "he walks out through the gate (z %.1f)" % h.position.z)

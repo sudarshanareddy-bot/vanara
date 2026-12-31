@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## The Palace of Maya, first part, 31 December (branch `claude/project-thread-wzhwot`, not joined)
+New from scratch as a cave temple (Reddy, 30 Dec 23:56: cave temples like Ajanta and Ellora): `rw_c2_27_maya`, recipe `tools/levels/rework/rw_c2_27_maya.py`. The House of the Sun (`ek2l4k` eec327f) joined into the base first.
+- The front: he walks straight at it under a low camera; five great pillars, a door between two keepers of stone who wake in the small sun.
+- The hall of the sower: a shaft right across, the carved wall on the +x side (Reddy's rule on walls). The ray on the sower opens her lotuses over the shaft; the ray sent on to the porter opens the gate; both at once is not possible, so the far mirror is turned first.
+- New piece `slice/extras/waking_carvings.gd`. Robot `_c2_27_maya` plays it start to end; floating passes.
+- My choices: the carvings (keepers, sower, porter), all sizes and the camera of the approach. Not checked: a person playing, controller, save in the middle, speed on the PC. Left: everything after the first hall.
+
 ## 0.56.0 "First Feel 5", 31 December: the joined build of the night
 Joined on `claude/project-thread-ew6u0v` from `14sdb9` b2013dc (Four Months of Rain, The Drowned Fort, The March of the Bears, The River of Sails on First Feel 4), each with its own entry below:
 - side goals and the notice of a grown power (`moys0f` a0a6137), Fire in the Sacred Grove (`w5pw4e` aa371fe), The First Lamp of Harvest (`gmw538` fc938e1, polish `y38g5l` 23086ba), The Gates of Lanka (`xr25ob` f790d15), characters (`pdzeqd` fa47b74, a7c7704), speed (`nepzxh` 0318c36b, fcbe4226), one way in and out of every level (`c7dv16` 084dded), The Smoke Captain (`dpo40v` 244c587), A Stranger in the Palace (`op1gql` 03c1a81), The Forbidden Hill's gorge, well and side goals (`lqazf9` 1495b6b, `b9oazr` 83f719e), golden signs (`o083rg` 1062809d), looks prepared while a level loads (`t76k8x` 234db5a).

@@ -389,6 +389,11 @@ wide torn cloud lit from below, and all smoke leans with one wind (`"wind": [x, 
 depth give the far fires a much higher ridge (`high` 125 to 165, `wide` 700) than the near ones (30 to 55), so that they stand behind and
 above them, and make the nearest fire the biggest. Trap: an unlit colour of 0.1 already shows pale grey at night, so the ridge's colours
 are a tenth of that; and the fires' one light must not light the air (`light_volumetric_fog_energy` 0).
+### Carvings that wake in the light (`waking_carvings`, The Palace of Maya)
+- `slice/extras/waking_carvings.gd`: people of stone asleep in niches. Light on one wakes it: it lifts its head, turns to gold, raises its flag (`opens`) and opens its own stone lotuses (`rows`). Without `"stays": true` it sleeps again when the light leaves, and its lotuses shut. `"by": "sun"`: the small sun within 6.5 m is enough; else the long ray must END on it (a ray that passes by does nothing).
+- A niche is solid and stops the ray. Stand it 0.4 m inside the edge of the room, on the +x wall, `yaw` 270 (Reddy's rule on walls). Recipe that uses it: `tools/levels/rework/rw_c2_27_maya.py` (written in the level's own x, z); robot `_c2_27_maya` in `slice/tests/golden_tests.gd`: `tools/golden/par.sh rw_c2_27_maya ""`.
+- A step that is the LAST of a level ends the level the moment its flag goes up: keep a walking step after the last puzzle.
+
 ### The long ray, mirrors on wheels, false walls (`long_ray`, chapter 6)
 - `slice/extras/long_ray.gd`, with `small_sun` in the same level. Its head lists every key: bronze `hands` he lays the sun into, `mirrors` (on a foot, or with `rail` and `stops`: he pushes them by walking against them, E turns them), sun `wheels` (`stay` seconds, `opens` a flag), false `walls`, black `pools`. The light's way is worked out from what stands there: land and solid boxes stop it, so check each ray with `do=still` (prints its corners as u, v, height).
 - A light that comes along u or v turns by a quarter on a mirror whose normal is 0, 90, 180 or 270. Slanting ones: `{"from": [x, z, y], "to": [x, z, y]}`. The ray runs 1.85 m above the floor.
