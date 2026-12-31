@@ -244,6 +244,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `bones.gd` 9: The skeleton of the buffalo demon Dundubhi, lying across a gorge as Vali's throw left it.
 - `carved.gd` 17: Carved stone and gold for the halls under the earth: pillars, door frames, friezes, kerbs, sun wheels, bowls ...
 - `dark_ones.gd` 8: What lives in the dark.
+- `far_fires.gd` 2: Fires that answer from hill to hill, far away, one after the other (The First Lamp of Harvest).
 - `find.gd` 4: Something worth finding off the road.
 - `fire_climb.gd` 8: A fire that climbs behind him.
 - `fires.gd` 22: Agni's fire as it grows through chapter 7.
@@ -251,9 +252,12 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `gate_tower.gd` 8: The front of a temple gate, climbed from ledge to ledge, seen from the side view.
 - `grove.gd` 9: Trees that can fall: each stands on its own, he sits in it, and an axe, a fire or a boss brings it down for ...
 - `halls.gd` 5: Halls under the earth: floors at different heights, ways between them and shafts, cut into the rock.
+- `height_rock.gd` 2: The rock where two brothers were measured as they grew (The First Lamp of Harvest): a tall boulder with two ...
 - `last_water.gd` 3: The last mouthful of water, held up to the rising sun as his father did every morning.
 - `mason.gd` 11: Cuts stone, bronze and wood into ornate Indian shapes for the extras of a level: carved pillars, cornices, ...
 - `ocean.gd` 20: Saagara's ocean in chapter 8.
+- `oil_jars.gd` 2: Tall jars of lamp oil standing about a place of battle.
+- `oil_trail.gd` 6: A trail of spilled oil to read (The First Lamp of Harvest).
 - `ornaments.gd` 23: What stands in the halls under the earth.
 - `party.gd` 9: His people come after him along one way, in a line, as people do who are afraid of the dark: they walk where ...
 - `pilgrim_steps.gd` 4: An old processional stair: worn slabs laid up a slope, each a little higher than the ground, with a carved ...

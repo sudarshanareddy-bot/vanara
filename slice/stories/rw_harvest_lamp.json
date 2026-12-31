@@ -1,0 +1,245 @@
+{
+ "about": "The First Lamp of Harvest. Words: script, chapters 1 and 2. Dadhimukha stands in the orchard, then at the foot of the hill, on the ledge and by the lamp.",
+ "cast": {
+  "dadhimukha": [
+   {
+    "when": [
+     "!done:baskets"
+    ],
+    "at": [
+     2.2,
+     3.5
+    ],
+    "yaw": 200,
+    "there": true
+   },
+   {
+    "when": [
+     "done:baskets",
+     "!done:thief"
+    ],
+    "at": [
+     5,
+     46
+    ],
+    "yaw": 20,
+    "there": true
+   },
+   {
+    "when": [
+     "done:thief",
+     "!done:keeper"
+    ],
+    "at": [
+     16.5,
+     136.5
+    ],
+    "yaw": 200,
+    "there": true
+   },
+   {
+    "when": [
+     "done:keeper",
+     "!done:rest"
+    ],
+    "at": [
+     25.5,
+     160.5
+    ],
+    "yaw": 230,
+    "there": true
+   },
+   {
+    "when": [
+     "done:rest",
+     "!done:harvest_lamp"
+    ],
+    "at": [
+     27,
+     193.5
+    ],
+    "yaw": 200,
+    "there": true
+   },
+   {
+    "when": [
+     "done:harvest_lamp"
+    ],
+    "at": [
+     31.6,
+     206.5
+    ],
+    "yaw": 10,
+    "there": true
+   }
+  ]
+ },
+ "talks": [
+  {
+   "id": "orchard",
+   "who": "dadhimukha",
+   "when": [
+    "!said:orchard"
+   ],
+   "lines": [
+    [
+     "dadhimukha",
+     "Angada! I'm so glad to see you. There were rakshasas in the orchard, and everybody ran. They dropped the whole harvest."
+    ],
+    [
+     "angada",
+     "Is anybody hurt?"
+    ],
+    [
+     "dadhimukha",
+     "No, thank the gods. But look at that lamp up there. Every year we light it on this night, and every village can see it."
+    ],
+    [
+     "dadhimukha",
+     "If it stays dark, they'll think the city has fallen."
+    ],
+    [
+     "angada",
+     "Then we'll light it. You rest for a minute. I'll get the baskets."
+    ]
+   ]
+  },
+  {
+   "id": "brothers",
+   "who": "dadhimukha",
+   "when": [
+    "done:keeper",
+    "!said:brothers"
+   ],
+   "lines": [
+    [
+     "dadhimukha",
+     "He used to run up here every year on this night. He and Sugriva, to see who'd be first."
+    ],
+    [
+     "dadhimukha",
+     "I shouldn't have said that name."
+    ],
+    [
+     "angada",
+     "I won't tell anybody. Who won?"
+    ],
+    [
+     "dadhimukha",
+     "Your father, nearly always. Then he'd wait at the top, so that they could light the lamp together."
+    ],
+    [
+     "dadhimukha",
+     "I'm their mother's brother, you know. I watched them grow up. I never saw one of them without the other."
+    ],
+    [
+     "angada",
+     "My father says that Sugriva was always a traitor."
+    ],
+    [
+     "dadhimukha",
+     "I know he does. He's been angry for so long that I don't think he remembers the rest."
+    ]
+   ]
+  },
+  {
+   "id": "flame",
+   "who": "dadhimukha",
+   "when": [
+    "done:top",
+    "!said:flame"
+   ],
+   "lines": [
+    [
+     "dadhimukha",
+     "Here. You do it this year."
+    ]
+   ]
+  },
+  {
+   "id": "lights",
+   "who": "dadhimukha",
+   "when": [
+    "done:harvest_lamp",
+    "!said:lights"
+   ],
+   "lines": [
+    [
+     "angada",
+     "There's a light on my uncle's hill."
+    ],
+    [
+     "dadhimukha",
+     "There's one every year."
+    ],
+    [
+     "angada",
+     "Does my father know?"
+    ],
+    [
+     "dadhimukha",
+     "He's seen it. He's never said a word about it."
+    ]
+   ]
+  }
+ ],
+ "barks": [
+  {
+   "id": "oil",
+   "now": true,
+   "when": [
+    "done:baskets",
+    "!done:trail"
+   ],
+   "who": "dadhimukha",
+   "says": "Angada, he's got the oil! We can't light it without the oil!"
+  },
+  {
+   "id": "says_that",
+   "when": [
+    "entered:keeper",
+    "!done:keeper"
+   ],
+   "past": [
+    0,
+    141
+   ],
+   "who": "angada",
+   "says": "Everybody says that."
+  },
+  {
+   "id": "rock_1",
+   "when": [
+    "extra:rock"
+   ],
+   "who": "dadhimukha",
+   "says": "You know whose it is."
+  },
+  {
+   "id": "rock_2",
+   "when": [
+    "extra:rock",
+    "said:rock_1"
+   ],
+   "who": "angada",
+   "says": "And this small one at the bottom?"
+  },
+  {
+   "id": "rock_3",
+   "when": [
+    "extra:rock",
+    "said:rock_2"
+   ],
+   "who": "dadhimukha",
+   "says": "That's you. Your father brought you up here when you were three. You wouldn't stand still."
+  }
+ ],
+ "earned": [
+  {
+   "card": "dadhimukha",
+   "when": [
+    "done:keeper"
+   ]
+  }
+ ]
+}
