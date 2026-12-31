@@ -2,6 +2,14 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## After First Feel 5, 31 December: Ravana's Court and The Gates of Lanka, Reddy's playtest, first part
+- Black screen after the court scene: a leaning shot closed the picture and never opened it when the next scene had already begun (`level.gd` `_lean_shot`). Any level could do it. It always opens now, `hud.gd` opens a picture that stays shut over 2.5 s, and `walk` fails on it.
+- New shared guidance, `guide.gd`: big held button, steps under the goal, marked place (MAKING-LEVELS.md, "Telling the player what to do").
+- The foot: hold the button all the way, no word of striking; striking slips and that round starts again. Two men at the foot, the others pull behind them. My choice: the foot costs no breath.
+- The golden peak breaks by three stamps in a marked ring. Windows have a fixed rhythm: 1.2 s of warning, a lane of light where the arrows fly, ledges are safe. The goal's sign goes from ledge to ledge.
+- The Gates of Lanka: the towers could not be climbed at all with real buttons (the camera area switched climbing off). Now vines on a face without light; the beam ends above his head; tower one is led step by step, two and three with less help.
+- Goals (`objectives.gd`): beating a side camp made the goal jump to the boss in every level without a written journey.
+
 ## 0.56.1 "First Feel 5", 31 December: faults seen in the exported game
 - After "Play" the loading page stood half faded over the menu while the first level was built. It appears whole at once now (`ui/menu.gd` `_open`: no fade for the page "wait") and stays, with no black frames, until the level is ready (`slice_main.gd` `begin_from`, and the page is put up again right after the reload). The old picture cards before the first level told what Fire in the Sacred Grove now plays, so there are none.
 - White glowing dots in Sita's garden ("The blade of grass"): the level's rain fell through the scene's own room, 160 m above the land, close to the camera. A scene in a room of its own shuts the land's rain, rings and fireflies out (`weather/rain.gd` `shut`, `theatre/scene.gd` `_build_room`, `_clear`): every level with a room in rain.

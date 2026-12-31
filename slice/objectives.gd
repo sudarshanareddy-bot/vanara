@@ -28,15 +28,14 @@ var fresh := 0.0 ## 1 when the first of the list is new, then fading
 var busy: SliceTask ## the task that had the word this frame
 var _here := "" ## the camp he stands in
 var _first := ""
+var _by_order := false
 
 
 func setup(level: SliceLevel) -> void:
 	lv = level
 	steps = lv.plan.d.journey.duplicate(true)
 	if steps.is_empty():
-		for m in lv.missions:
-			if m.d.main:
-				steps.append({"do": "done:" + m.id})
+		_by_order = true
 		for g in lv.plan.camps:
 			steps.append({"do": "camp:" + g})
 		if not lv.plan.boss.is_empty():
@@ -105,6 +104,10 @@ func tick(dt: float) -> void:
 
 ## The step after the last one done: whoever goes past a camp is not sent back.
 func _main() -> Dictionary:
+	if _by_order: # no journey written down: the first main step that is open. (A camp beaten on the way once made it leap to the boss.)
+		for m in lv.missions:
+			if m.d.main and not m.done and not m.waits():
+				return of_task(m)
 	var n := 0
 	for i in steps.size():
 		if lv.story._fact(steps[i].do):
