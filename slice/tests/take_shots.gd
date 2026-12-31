@@ -2,7 +2,7 @@ extends Node
 ## Short looks at a level from the real play camera: walk or stand somewhere, use the power, save a picture. Between two
 ## pictures nothing is drawn, so it is quick without a graphics card.
 ##   xvfb-run -a godot --rendering-driver vulkan --fixed-fps 30 -- --slice-take level=<id> "do=at 0,17; strike 0,14; shot; turn b w; wait 3; low 45; shot" size=960x540
-## Words: at x,z | walk x,z | wait secs | strike x,z | catch | turn <extra> <wheel> | done <step id> | sky <hour>/<weather>
+## Words: at x,z | up x,z (on the roof there) | boss | walk x,z | wait secs | strike x,z | catch | turn <extra> <wheel> | done <step id> | sky <hour>/<weather>
 ##        | scene <step> [first shot] [last shot]
 ##        | grow <god> <step> | usual | low <yaw> [back up] | shot [name] | film <secs>   Saved in shots/take.
 
@@ -56,6 +56,18 @@ func _one(w: PackedStringArray) -> void:
 			lv.stand_at(lv.ground([p.x, p.y]))
 			lv.snap_camera()
 			await _wait(1.2)
+		"up": # on top of what stands there: a roof, a wall
+			var p := _xz(w[1])
+			h.mover.place(Vector3(p.x, float(lv.world.floor_at(Vector3(p.x, 60.0, p.y), 0.0, false).y) + 0.05, p.y))
+			lv.snap_camera()
+			await _wait(1.0)
+		"boss": # the level's boss comes now, and nothing hurts Angada
+			lv.arena.told["intro"] = true
+			lv.stage = "roam"
+			lv._start_boss()
+			h.max_hp = 99999.0
+			h.hp = 99999.0
+			await _wait(0.5)
 		"walk":
 			var p := _xz(w[1])
 			for i in 900:
@@ -92,8 +104,8 @@ func _one(w: PackedStringArray) -> void:
 		"done":
 			for m in lv.missions:
 				if m.id == w[1]:
-					if m is SliceSceneStep and is_instance_valid(m._scene):
-						m._scene.stop()
+					if m is SliceSceneStep: # stops it, if it has begun
+						m.reset()
 					m._finish()
 			await _wait(0.3)
 		"grow":

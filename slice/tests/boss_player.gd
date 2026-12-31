@@ -173,6 +173,8 @@ func _arts(b: SliceArts, to: Vector3) -> bool:
 		_sure = 0.0
 	_sure += 1.0 / 24.0
 	var knows: bool = _sure > k.late + k.thinks * 0.4
+	if b is SliceVikarala and await _night(b, to, knows):
+		return true
 	match b.state:
 		"ride": # round and round: away from the walls, arrows go back
 			if to.length() < 3.4:
@@ -212,6 +214,34 @@ func _arts(b: SliceArts, to: Vector3) -> bool:
 		if b.state in ["chase", "recover", "exposed"]:
 			await s._frame(_flat(-to) if to.length() < 5.0 else Vector3.ZERO)
 			return true
+	return false
+
+
+var _light_t := 0.0
+
+
+## Vikarala: light shows him, and on the wall a stone turned back or the lightning brings him down.
+func _night(b: SliceVikarala, to: Vector3, knows: bool) -> bool:
+	if b.state == "onwall":
+		for q in b._things:
+			if q.secs - q.t < 0.2 and h.position.distance_to(q.to) < q.r + 0.4 and _turn_seen != str(q.node.get_instance_id()):
+				_turn_seen = str(q.node.get_instance_id())
+				if randf() < k.turns:
+					await s._press("s_parry", 2)
+					return true
+	_light_t += 1.0 / 24.0
+	if knows and lv.gifts.wait.get("indra", 0.0) <= 0.0 and b.state in ["chase", "recover", "onwall"] and b.in_dark() and _light_t > 4.0 + k.thinks * 3.0:
+		_light_t = 0.0
+		if randf() < k.sees:
+			var g := lv.gifts as SlicePowers
+			g.aim.fixed = g.aim.on_top(b.position)
+			g.use(h)
+			g.aim.fixed = Vector3.INF
+			b.tally["bolts"] = b.tally.get("bolts", 0) + 1
+			return true
+	if b.state in ["climbs", "onwall", "leaps"]:
+		await s._frame(_flat(h.position - b.position) if _sure > k.late and _in_mark(b, h.position) else Vector3.ZERO)
+		return true
 	return false
 
 

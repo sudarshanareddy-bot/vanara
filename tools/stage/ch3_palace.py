@@ -126,7 +126,7 @@ s.shot(6.4, raw([-2.1, 1.25, 2.2], [0.05, 0.95, 0.2], to=[-2.0, 1.2, 2.1]), None
 s.shot(5.2, on("angada", -32, 1.9), ("angada", "I took it up there with me. That night. I didn't use it."), {"angada": {"clip": "Kneel", "blend": 0, "eyes": "mace"}})
 s.shot(5.0, raw([-0.75, 0.75, -1.7], [0.2, 2.1, 1.6]), ("indra", "That is why I left it with you until today."), {"angada": {"clip": "Kneel", "eyes": CLOUD}}, fov=46)
 s.shot(5.4, raw([-1.6, 0.55, -1.2], [0.32, 0.35, 0.8], till=[0.6, 3.4, 4.0]), None, {"angada": {"eyes": "mace"}}, [(2.2, "angada", {"eyes": CLOUD})], fov=44, fx=[[0.6, "god:home", CLOUD, 1, "indra"]])
-s.shot(3.6, on("angada", 26, 1.8), ("angada", "So it's over? The rain?"), {"angada": {"eyes": CLOUD}})
+s.shot(3.6, on("angada", 26, 1.8), ("angada", "So it's over for good? The rain?"), {"angada": {"eyes": CLOUD}})
 s.shot(5.6, raw([-0.75, 0.75, -1.7], [0.2, 2.1, 1.6], to=[-0.7, 0.8, -1.6]), ("indra", "It has rained for four months. He would have lost patience with both of us by now."), None, fov=46)
 s.shot(5.0, on("angada", -24, 1.7), [(1.4, "angada", "He'd have told us to get up and mend the roof.")], {"angada": {"eyes": "mace"}}, [(3.2, "angada", {"eyes": CLOUD})])
 s.shot(3.2, raw([-0.75, 0.75, -1.7], [0.2, 2.1, 1.6]), ("indra", "Then go and mend it."), None, fov=46)

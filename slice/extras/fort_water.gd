@@ -347,7 +347,7 @@ func _make_basin(q: Dictionary) -> void:
 	mat.set_shader_parameter("still", 1.0)
 	mat.set_shader_parameter("front", 99.0)
 	var m := PlaneMesh.new()
-	m.size = Vector2(q.half[0], q.half[1]) * 2.0
+	m.size = (Vector2(q.half[0], q.half[1]) + Vector2.ONE * q.get("brim", 0.0)) * 2.0 # brim: under a bank of earth, where the ground slopes for a metre
 	m.subdivide_width = 1
 	var node := _node(m, mat, Vector3(q.at[0], q.y, q.at[1]))
 	basins[q.id] = {"d": q, "y": float(q.y), "high": float(q.get("low", 0.12)), "node": node, "mat": mat, "glow": 0.0, "hint": 0.0, "wet": true, "sinks": false}

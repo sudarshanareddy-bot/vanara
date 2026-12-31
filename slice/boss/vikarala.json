@@ -1,9 +1,9 @@
 {
  "about": "Ours, a side story, not from Valmiki's Ramayana.",
- "script": "arts",
+ "script": "vikarala",
  "name": "Vikarala, the Breaker of Gates",
- "intro": "Ravana sends one who has never needed to knock. He stands across the south road, and the road ends at his feet.",
- "hp": 3000,
+ "intro": "He came over the wall to fetch the spy. The night is black, and so is he.",
+ "hp": 2000,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -29,12 +29,12 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "jar",
+   "opener": "club",
    "moves": {
-    "club": 4,
-    "jar": 6,
-    "stamp": 3
-   }
+    "club": 5,
+    "rush": 4
+   },
+   "sky": 7.0
   },
   {
    "from": 0.66,
@@ -43,25 +43,14 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "jar2",
+   "opener": "wall",
    "moves": {
-    "club": 3,
-    "jar2": 6,
-    "stamp": 3,
-    "rush": 5
+    "club": 4,
+    "wall": 9,
+    "rush": 3
    },
-   "says": "He breaks the water jars of the whole street",
-   "guard": {
-    "share": 0.35,
-    "by": [
-     "heavy",
-     "fire"
-    ],
-    "times": 4,
-    "secs": 8,
-    "says": "His hide is broken! Strike!",
-    "hint": "His hide is as hard as horn. Lead him into the water and call the lightning, or break it with heavy blows"
-   }
+   "says": "He goes where the lightning does not find him",
+   "sky": 12.0
   },
   {
    "from": 0.33,
@@ -69,26 +58,14 @@
     0.58,
     0.94
    ],
-   "quick": 1.19,
-   "opener": "rush",
+   "quick": 1.17,
+   "opener": "fells",
    "moves": {
-    "club3": 4,
-    "jar2": 6,
-    "rush": 4,
-    "stamp": 3
+    "club3": 5,
+    "drag": 5,
+    "rush": 3
    },
-   "says": "Vikarala no longer feels his wounds",
-   "guard": {
-    "share": 0.3,
-    "by": [
-     "heavy",
-     "fire"
-    ],
-    "times": 5,
-    "secs": 8,
-    "says": "His hide is broken! Strike!",
-    "hint": "Water and lightning, or heavy blows"
-   }
+   "says": "He tears down every light in the yard"
   }
  ],
  "moves": {
@@ -99,17 +76,17 @@
    "blows": [
     {
      "clip": "Boss_Cleave",
-     "wind": 1.0,
-     "arc": 170,
-     "range": 4.6,
-     "dmg": 23
-    },
-    {
-     "clip": "Boss_Back",
-     "wind": 0.75,
+     "wind": 1.05,
      "arc": 170,
      "range": 4.6,
      "dmg": 20
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.8,
+     "arc": 170,
+     "range": 4.6,
+     "dmg": 18
     }
    ]
   },
@@ -120,105 +97,98 @@
    "blows": [
     {
      "clip": "Boss_Cleave",
-     "wind": 0.9,
+     "wind": 0.95,
      "arc": 170,
      "range": 4.6,
-     "dmg": 20
+     "dmg": 19
     },
     {
      "clip": "Boss_Back",
-     "wind": 0.65,
+     "wind": 0.75,
      "arc": 170,
      "range": 4.6,
-     "dmg": 18
+     "dmg": 17
     },
     {
      "clip": "Boss_Hew",
-     "wind": 1.0,
+     "wind": 1.05,
      "arc": 360,
      "range": 4.6,
-     "dmg": 24
+     "dmg": 22
     }
    ],
-   "tired": 1.3
-  },
-  "jar": {
-   "kind": "hurl",
-   "near": 0,
-   "far": 40.0,
-   "wind": 0.95,
-   "what": "mortar",
-   "shots": 1,
-   "radius": 2.4,
-   "dmg": 19,
-   "every": 6,
-   "leaves": "pool"
-  },
-  "jar2": {
-   "kind": "hurl",
-   "near": 0,
-   "far": 40.0,
-   "wind": 0.95,
-   "what": "mortar",
-   "shots": 2,
-   "radius": 2.4,
-   "dmg": 18,
-   "every": 7,
-   "leaves": "pool",
-   "open": 1.94
-  },
-  "stamp": {
-   "kind": "quake",
-   "near": 0,
-   "far": 20.0,
-   "wind": 1.1,
-   "rings": 1,
-   "dmg": 17,
-   "every": 9,
-   "open": 1.94
+   "tired": 1.4
   },
   "rush": {
    "kind": "rush",
    "near": 2.5,
    "far": 30.0,
-   "wind": 1.2,
+   "wind": 1.25,
    "width": 2.6,
    "pace": 17.0,
-   "dmg": 26,
-   "open": 2.82,
+   "dmg": 24,
+   "open": 2.29,
    "tired": 1.3,
-   "every": 7
+   "every": 8
+  },
+  "wall": {
+   "kind": "wall",
+   "near": 0,
+   "far": 60.0,
+   "wind": 1.0,
+   "shots": 3,
+   "radius": 2.6,
+   "dmg": 17,
+   "gap": 1.5,
+   "every": 17
+  },
+  "fells": {
+   "kind": "fells",
+   "near": 0,
+   "far": 60.0,
+   "every": 9999
+  },
+  "drag": {
+   "kind": "drag",
+   "near": 0,
+   "far": 40.0,
+   "wind": 0.9,
+   "last": 3.0,
+   "force": 4.2,
+   "dmg": 14,
+   "every": 13,
+   "open": 1.94,
+   "says": "He drags you towards the pool. Get a pillar between you, or roll away"
   }
  },
  "arena": {
-  "pillars": [
-   [
-    -8.0,
-    5.0,
-    0.3,
-    0.95
-   ],
-   [
-    7.6,
-    -3.8,
-    1.4,
-    0.9
-   ],
-   [
-    2.5,
-    8.6,
-    2.3,
-    0.95
-   ],
-   [
-    -7.6,
-    -7.0,
-    0.9,
-    0.85
-   ]
-  ],
+  "pillars": [],
   "smoke_height": 1.7
  },
  "mire": 4.6,
- "last": "The south... will bury you... son of Vali."
+ "last": "The south... will bury you... son of Vali.",
+ "lamps": [
+  [
+   -8.5,
+   3.0
+  ],
+  [
+   8.5,
+   6.5
+  ],
+  [
+   0.5,
+   -9.0
+  ]
+ ],
+ "pool": [
+  4.5,
+  7.5
+ ],
+ "high": [
+  -1.5,
+  15.0,
+  3.4
+ ],
+ "wall": "storm"
 }

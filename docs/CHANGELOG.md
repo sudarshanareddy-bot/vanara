@@ -56,6 +56,7 @@ Chapter 9's first level, made from nothing: `tools/levels/rework/ravanas_court.p
 - THE FOOT (`tasks/foot.gd`, `still`): he wins by doing nothing; striking is the temptation.
 - THE ROOFS (`extras/roofs.gd`): roofs, ledges, hanging lamps that sink, archers in windows, flowers and pavilions; who falls stands on the last roof again. THE BELLS (`extras/alarm_bell.gd`): the rope's peg, and the bell on whoever stands beneath.
 - My choices: the captains' order, the three bells, the clay army on the palace roof, where the fights are.
+
 ## Not in a build yet, 30 December: scenes of chapters 3 and 4 (branch `claude/project-thread-gunebm`)
 
 - A STRANGER IN THE PALACE: nine scenes, CHAPTER 4: ten, written by `tools/stage/ch3.py` and `ch4.py`. The March of the Bears plays its opening, the old bear and the forgotten guard as scenes; `kit.py staged()` puts a scene into a level.
@@ -72,6 +73,7 @@ Reddy on First Feel 4: "the level exit and entries are rough and poorly managed"
 - `pilgrim_steps` with `"landing": 1.8` is a built stair: even treads set into the slope, an unbroken kerb, a round landing with a lotus at every turn. The climb must be level that far on both sides of a turn (`with_rests` in `tools/levels/rework/harvest_lamp.py`). Without "landing" it is the old loose stair.
 - A level's own sky (`"sky": {"own": {...}}`) knows two more words: `shade` (brightness where the sun does not reach, 1 = as everywhere) and `dread` (how far the grey shadow of rakshasas lies round camps, tasks with guards and hunters). My choice for this level: shade 1.7, warm -0.3, dread 0.25, because thieves in an orchard have no camp and a guarded task of 26 m turned the whole orchard grey.
 - Checked: walk, plan, floating of rw_harvest_lamp; mood; sky.
+
 
 ## 0.55.0 "First Feel 4", 30 December: the joined build after Reddy's third play
 Joined on `claude/project-thread-olkydo` from First Feel 3 (957788ab), each with its own entry below or in its branch's notes:
@@ -171,6 +173,7 @@ Chapter 9's first level, made from nothing: `tools/levels/rework/ravanas_court.p
 - A STRANGER IN THE PALACE: nine scenes, CHAPTER 4: ten, written by `tools/stage/ch3.py` and `ch4.py`. The March of the Bears plays its opening, the old bear and the forgotten guard as scenes; `kit.py staged()` puts a scene into a level.
 - Everybody in a scene turns with weight, no jerk of the head; feet stop when the walk is over; animals near a scene step aside.
 - Sita, carried off by Ravana, reaches for the forest and calls.
+
 
 
 ## Not in a build yet, 30 December: effects (branch `claude/project-thread-thobwz`)
