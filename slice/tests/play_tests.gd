@@ -89,7 +89,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		if "log" in OS.get_cmdline_user_args() and lv.elapsed > told + 10.0:
 			told = lv.elapsed
 			print("      %.0f %s at %s hp %d foes %d %s %s" % [lv.elapsed, step, h.position.round(), h.hp, _foes(20.0).size(), h.mover.state, lv.tip])
-			print("        goal %s way %s open %s, next foe %s, %s" % [_goal().round(), lv.world.way(h.position, _goal()).slice(0, 3), lv.world.open_way(h.position, _goal()), _foes(60.0).slice(0, 2).map(func(f): return [f.position.round(), f.state]), "input" if h.input_enabled else "no input: played %s talk %s stage %s" % [lv.played, str(lv.story.talk).left(200), lv.stage]])
+			print("        goal %s way %s open %s, next foe %s, %s" % [_goal().round(), lv.world.way(h.position, _goal()).slice(0, 3), lv.world.open_way(h.position, _goal()), _foes(60.0).slice(0, 2).map(func(f): return [f.position.round(), f.state]), "input" if h.input_enabled else "no input: played %s talk %s stage %s" % [str(lv.played.d.get("id", "")) + " shot %d of %d t %.1f %s" % [lv.played._i, lv.played.d.shots.size(), lv.played._t, str(lv.played.d.shots[mini(lv.played._i, lv.played.d.shots.size() - 1)]).left(500)] if is_instance_valid(lv.played) else "-", str(lv.story.talk).left(200), lv.stage]])
 		if lv.elapsed - began > 240.0:
 			break
 		await _turn()
