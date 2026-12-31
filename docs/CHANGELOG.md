@@ -15,6 +15,13 @@ Joined on 0.57.0: The Chained Sea Beasts, The Stolen Shadows, The Honey Grove, R
 - The walk robot leaps and climbs with real buttons and prints SKIP for all it does not do by hand.
 
 
+## The last pictures of the game, 31 December (branch `claude/project-thread-ygbepv`, not joined)
+Three pictures of The Lamps of Ayodhya made anew.
+- Kishkindha from the air is a carved round city (`extras/small_city.gd`): palace, temple towers, houses with kiosks, wall, river steps. My choice: before it the chariot comes down from 60 to 38 m.
+- The last hill: a valley with a shining river and about 1,700 lamps that answer from hill to hill (`extras/lamps_answer.gd`, `extras/lamp_lights.gd`), a night of its own ("night_of_lamps"). My choice: in this part Rishyamukha stands farther off and lower, and the last shot is 2 s longer, the one before 1.5 s.
+- The dinner: long slabs of stone, a woven mat, lamps on the wall and on stands, a longer table with 1.25 m from seat to seat.
+- Found and left alone: in every level with a river, `country.gd` wet() forgets the river past its bend, so none is seen there. Mended only where a level "opens" a valley, because all other land was made with it.
+- The picture robot (`pics`) no longer skips shots of a scene.
 ## The Lamps of Ayodhya, whole, 31 December (branch `claude/project-thread-xm7xov`, not joined)
 The last level of the game, chapter 11, in five parts `rw_home_1` to `_5`. Quiet, no fight.
 - The lane in Lanka, the flying chariot over the whole way back (he looks down at every place of the game), the truth to Tara, a street and the river in Ayodhya, the last hill of Kishkindha one year later.

@@ -204,6 +204,9 @@ func _turn() -> void:
 func _takes() -> bool:
 	if lv.stage != "roam":
 		return false
+	if lv.tip.begins_with("[s_interact]  Talk to"):
+		await _press("s_interact")
+		return true
 	for m in lv.missions:
 		if m.d.main and not m.done and not m.waits():
 			if not m is SliceMarks or m.d.hold <= 0.0 or m.d.by != "" or m.goals().is_empty():
