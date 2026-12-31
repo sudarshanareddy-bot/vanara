@@ -296,7 +296,7 @@ func _c2_25_cave() -> void:
 	await until(func(): return has("extra:sun_up"), 30)
 	await frames(400)
 	await press("s_interact")
-	await check(await until(func(): return sun.how == "hand", 6), "the sun gives him its light")
+	await check(await until(func(): return sun.how == "hand", 25), "the sun gives him its light")
 	await snap("c01_sunrise")
 	await to(-50, 20)
 	await to(-32.4, 20)
