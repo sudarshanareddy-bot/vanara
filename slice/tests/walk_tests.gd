@@ -37,8 +37,13 @@ func run(from: Node, level: SliceLevel) -> void:
 	if not _film.is_empty():
 		_reel()
 	var turns := 0
-	while turns < 60 and lv.stage == "roam":
+	while turns < 60 and lv.stage in ["roam", "boss"]:
 		turns += 1
+		if lv.stage == "boss": # he came by himself, while the robot still stood in his court
+			await _boss()
+			if not "boss" in lv.camps_broken:
+				break
+			continue
 		var m := _next()
 		if m == null and lv.plan.boss.has("when") and not "boss" in lv.camps_broken: # a boss in the middle of the level
 			await _boss()
@@ -649,11 +654,12 @@ func _carry(m: SliceTask, limit: float) -> void:
 
 # ------------------------------------------------------------------ the boss
 func _boss() -> void:
-	for l in lv.lamps:
-		if l.id == lv.plan.boss.lamp:
-			await _go(l.position + Vector3(0, 0, 1.4), 2.4)
-	await _go(lv.plan.boss_at, 6.0)
-	await t._frames(20)
+	if lv.stage != "boss":
+		for l in lv.lamps:
+			if l.id == lv.plan.boss.lamp:
+				await _go(l.position + Vector3(0, 0, 1.4), 2.4)
+		await _go(lv.plan.boss_at, 6.0)
+		await t._frames(20)
 	t._check(lv.stage == "boss" and is_instance_valid(lv.boss), "%s: the boss comes" % lv.plan.id)
 	if lv.stage != "boss":
 		return

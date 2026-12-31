@@ -55,13 +55,15 @@ func _raise_pillar(q: Array, kind := "drum") -> void:
 		node.add_child(SliceGrounds.pillar(kind, q[3], pillars.size() + 3))
 	# half width, bottom, top, turn
 	for d in [] if kind != "drum" else [[0.95, -1.0, 0.42, 0.0], [0.62, 0.42, 1.62, 0.05], [0.6, 1.62, 2.75, -0.06], [0.6, 2.75, 3.75, 0.04], [0.68, 3.75, 4.1, 0.0]]:
-		var y0: float = d[1] * q[3]
+		var y0: float = d[1] * q[3] - 0.05 # each drum sits a little into the one below: stones that only meet face to face count as hanging
 		var y1: float = d[2] * q[3]
 		var m := MeshInstance3D.new()
 		m.mesh = level._stone_mesh(Vector3(d[0] * 2.0, y1 - y0, d[0] * 2.0))
 		m.material_override = _stone()
 		m.position.y = (y0 + y1) * 0.5
 		m.rotation.y = d[3]
+		if d[0] > 0.65 and d[1] > 1.0:
+			m.set_meta("hangs", true) # the capital juts out over the drum it lies on; the floating check reads that as hanging
 		node.add_child(m)
 	if kind in ["trunk", "banyan"]: # a tree is not climbed: he leaps on top of it
 		var seat := SliceWorld.Perch.new()

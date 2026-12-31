@@ -52,7 +52,7 @@ const ALL := [
 		"levels": [
 			{"name": "The March of the Bears", "parts": ["rw_march"], "at": [76.4448, 15.3605]},
 			{"name": "The River of Sails", "parts": ["rw_river_sails"], "at": [76.4394, 15.3409]},
-			{"name": "The Smoke Captain", "parts": ["c1_15_valley", "c1_16_directions"], "at": [76.4667, 15.3611]}]},
+			{"name": "The Smoke Captain", "parts": ["rw_smoke_captain"], "at": [76.4667, 15.3611]}]},
 	{"name": "The Dead Forest", "place": "Hogenakkal falls on the Kaveri", "at": [77.78, 12.12], "wide": 3.0, "god": "varuna", "gift": "Varuna, lord of the waters",
 		"tale": "A sage's curse has killed a whole forest. The search party goes through it without water, and one month is all they have.",
 		"sure": "Valmiki names the Kaveri on the road south. The falls are our choice; his dead forest lies nearer the Vindhya hills.",
