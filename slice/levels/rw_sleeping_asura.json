@@ -1,6 +1,7 @@
 {
  "id": "rw_sleeping_asura",
  "name": "The Sleeping Asura",
+ "number": 115,
  "chapter": -1,
  "gift": "varuna",
  "grown": {
@@ -42,6 +43,7 @@
   {
    "do": "ravine",
    "id": "ravine",
+   "sheer": 66,
    "line": [
     [
      0,
@@ -71,12 +73,27 @@
     [
      0,
      68,
-     14
+     13
     ],
     [
-     0,
-     92,
-     23.5
+     -4,
+     79,
+     17.5
+    ],
+    [
+     2,
+     90,
+     21
+    ],
+    [
+     -3,
+     101,
+     18.5
+    ],
+    [
+     3,
+     111,
+     12
     ]
    ],
    "prints": [
@@ -84,8 +101,7 @@
      0.2,
      15.5,
      4,
-     2.7,
-     "man"
+     2.7
     ],
     [
      -2.6,
@@ -106,10 +122,11 @@
      2.7
     ],
     [
-     2.4,
-     57.5,
-     4,
-     2.7
+     0,
+     59.5,
+     0,
+     2.7,
+     "man"
     ]
    ],
    "pits": [
@@ -175,6 +192,14 @@
    ]
   },
   {
+   "do": "giants_bed",
+   "id": "bed",
+   "at": [
+    0,
+    90
+   ]
+  },
+  {
    "do": "sleeper",
    "id": "sleeper",
    "at": [
@@ -182,6 +207,55 @@
     70
    ],
    "mouth": "wakes"
+  },
+  {
+   "do": "last_walk",
+   "id": "last_walk",
+   "rock": [
+    4.4,
+    61.5,
+    180
+   ],
+   "giant": [
+    0,
+    99.6,
+    0
+   ],
+   "mace": [
+    2.7,
+    86,
+    20
+   ],
+   "tree": [
+    -5.6,
+    27
+   ],
+   "lines": [
+    [
+     4,
+     "Laghu",
+     "It wasn't Ravana.",
+     4.0
+    ],
+    [
+     10,
+     "Angada",
+     "No.",
+     3.0
+    ],
+    [
+     24,
+     "Laghu",
+     "Are you angry with me because I came out from behind the rock?",
+     6.0
+    ],
+    [
+     39,
+     "Angada",
+     "No. No, Laghu. I'm not angry with you.",
+     5.0
+    ]
+   ]
   }
  ],
  "views": [
@@ -253,6 +327,29 @@
    "when": [
     "!extra:fallen"
    ]
+  },
+  {
+   "look": "behind",
+   "at": [
+    0,
+    38
+   ],
+   "half": [
+    26,
+    50
+   ],
+   "yaw": 180,
+   "tilt": 17,
+   "high": 1.9,
+   "shows": 15,
+   "line": false,
+   "cut": false,
+   "follow": true,
+   "climb": true,
+   "secs": 1.6,
+   "when": [
+    "done:one_blow"
+   ]
   }
  ],
  "lamps": [
@@ -272,12 +369,12 @@
    "id": "before",
    "name": "The Breathing Hills",
    "at": [
-    6.4,
-    61
+    -6.6,
+    63.5
    ],
    "wake": [
-    5,
-    60
+    -5,
+    62.6
    ]
   }
  ],
@@ -381,6 +478,552 @@
    ]
   },
   {
+   "type": "scene",
+   "id": "tracks",
+   "title": "The Tracks",
+   "goal": "Look at the last footprint",
+   "area": [
+    0,
+    57.5,
+    5
+   ],
+   "main": true,
+   "at": [
+    0,
+    59.5
+   ],
+   "turn": 0,
+   "cast": {
+    "laghu": {
+     "look": "chapala",
+     "at": [
+      0.0,
+      -0.62
+     ],
+     "face": [
+      0.0,
+      -9.0
+     ],
+     "fallen": 1,
+     "clip": "Idle"
+    },
+    "chapala": {
+     "look": "chapala",
+     "at": [
+      1.35,
+      0.55
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      -1.45,
+      0.15
+     ],
+     "face": [
+      0.0,
+      0.0
+     ],
+     "holds": "mace"
+    }
+   },
+   "shots": [
+    {
+     "secs": 6.2,
+     "from": [
+      1.9,
+      3.1,
+      -2.9
+     ],
+     "to": [
+      1.6,
+      2.7,
+      -2.5
+     ],
+     "at": [
+      0.0,
+      0.2,
+      0.25
+     ],
+     "fov": 42,
+     "speaker": "laghu",
+     "do": {
+      "laghu": {
+       "fallen": 1,
+       "hands": {
+        "R": [
+         0.62,
+         0.2,
+         0.3
+        ],
+        "L": [
+         -0.62,
+         0.2,
+         0.3
+        ]
+       }
+      },
+      "chapala": {
+       "eyes": "laghu"
+      },
+      "angada": {
+       "eyes": "laghu"
+      }
+     },
+     "cues": [
+      [
+       2.6,
+       "says",
+       "Laghu",
+       "Is it him? Is it Ravana?"
+      ]
+     ]
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      -0.381,
+      1.63,
+      1.042
+     ],
+     "to": [
+      -0.26,
+      1.63,
+      1.008
+     ],
+     "at": [
+      1.35,
+      1.55,
+      0.55
+     ],
+     "fov": 34,
+     "speaker": "chapala",
+     "says": [
+      "Chapala",
+      "I don't know. It's big enough. Angada, we should wait for Hanuman and the others."
+     ],
+     "do": {
+      "chapala": {
+       "face": "angada",
+       "clip": "Talk_1",
+       "eyes": "angada"
+      },
+      "laghu": {
+       "from": [
+        0.55,
+        0.0,
+        1.5
+       ],
+       "face": "angada",
+       "fallen": 0,
+       "blend": 0,
+       "clip": "Idle",
+       "hands": {}
+      }
+     }
+    },
+    {
+     "secs": 5.2,
+     "from": [
+      0.334,
+      1.97,
+      0.803
+     ],
+     "to": [
+      0.209,
+      1.97,
+      0.757
+     ],
+     "at": [
+      -1.45,
+      1.89,
+      0.15
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "If he hadn't taken her, Rama would never have come to our hill."
+     ],
+     "do": {
+      "angada": {
+       "eyes": [
+        0,
+        0,
+        0.2
+       ],
+       "clip": "Idle",
+       "mood": 0.5
+      },
+      "chapala": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 2.6,
+     "from": [
+      -0.314,
+      1.63,
+      0.9
+     ],
+     "to": [
+      -0.197,
+      1.63,
+      0.875
+     ],
+     "at": [
+      1.35,
+      1.55,
+      0.55
+     ],
+     "fov": 34,
+     "speaker": "chapala",
+     "says": [
+      "Chapala",
+      "What?"
+     ],
+     "do": {
+      "chapala": {
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 7.2,
+     "from": [
+      -0.35,
+      1.45,
+      1.75
+     ],
+     "to": [
+      -0.45,
+      1.42,
+      1.6
+     ],
+     "at": [
+      -1.45,
+      1.55,
+      0.15
+     ],
+     "till": [
+      -1.45,
+      1.6,
+      0.15
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Everything started with him. If he'd stayed at home, my father would be sitting down to dinner now."
+     ],
+     "do": {
+      "angada": {
+       "face": [
+        -0.5,
+        3.0
+       ],
+       "clip": "Knot",
+       "eyes": null,
+       "mood": 0.8
+      }
+     }
+    },
+    {
+     "secs": 7.4,
+     "from": [
+      -2.463,
+      2.01,
+      -0.54
+     ],
+     "to": [
+      -2.386,
+      2.01,
+      -0.529
+     ],
+     "at": [
+      1.204,
+      1.53,
+      0.969
+     ],
+     "fov": 34,
+     "speaker": "chapala",
+     "says": [
+      "Chapala",
+      "You're not listening to me. We're here to find Sita. If she's in there with him, and you go in like this"
+     ],
+     "do": {
+      "chapala": {
+       "clip": "Talk_2"
+      },
+      "angada": {
+       "face": "chapala",
+       "clip": "Idle",
+       "eyes": "chapala"
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      2.515,
+      1.7,
+      0.171
+     ],
+     "to": [
+      2.439,
+      1.7,
+      0.16
+     ],
+     "at": [
+      -1.428,
+      1.87,
+      0.593
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Then go and get Hanuman! I'm not waiting!"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_Loud",
+       "mood": 1.0,
+       "turns": 9
+      },
+      "chapala": {
+       "clip": "Startle"
+      }
+     }
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      -0.149,
+      1.63,
+      -0.252
+     ],
+     "to": [
+      -0.044,
+      1.63,
+      -0.195
+     ],
+     "at": [
+      1.35,
+      1.55,
+      0.55
+     ],
+     "fov": 34,
+     "do": {
+      "chapala": {
+       "clip": "Idle",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 3.2,
+     "from": [
+      -3.4,
+      1.9,
+      2.6
+     ],
+     "to": [
+      -3.4,
+      1.9,
+      2.6
+     ],
+     "at": [
+      0.8,
+      1.0,
+      -1.2
+     ],
+     "fov": 44,
+     "do": {
+      "chapala": {
+       "go": [
+        2.0,
+        0.0,
+        -11.5
+       ],
+       "over": 3.4,
+       "steps": true,
+       "soft": [
+        0.25,
+        0
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": [
+        5.25,
+        -71.75
+       ]
+      },
+      "angada": {
+       "face": "chapala",
+       "clip": "Idle",
+       "eyes": null
+      },
+      "laghu": {
+       "eyes": "chapala"
+      }
+     }
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      2.0,
+      1.55,
+      3.7
+     ],
+     "to": [
+      2.15,
+      1.5,
+      3.5
+     ],
+     "at": [
+      3.95,
+      1.2,
+      1.2
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Laghu, you stay behind this rock, whatever happens. Promise me."
+     ],
+     "do": {
+      "chapala": {
+       "show": false
+      },
+      "laghu": {
+       "from": [
+        4.25,
+        0.0,
+        1.0
+       ],
+       "face": "angada",
+       "blend": 0,
+       "clip": "Idle",
+       "eyes": "angada"
+      },
+      "angada": {
+       "from": [
+        3.6,
+        0.0,
+        1.0
+       ],
+       "face": "laghu",
+       "blend": 0,
+       "clip": "Idle",
+       "hands": "shoulder:laghu",
+       "eyes": "laghu",
+       "mood": 0.3
+      }
+     }
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      3.0,
+      1.5,
+      0.35
+     ],
+     "to": [
+      3.0,
+      1.5,
+      0.35
+     ],
+     "at": [
+      4.25,
+      1.12,
+      1.0
+     ],
+     "fov": 34,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "I promise."
+     ],
+     "do": {
+      "laghu": {
+       "clip": "Idle"
+      }
+     },
+     "heads": [
+      "laghu"
+     ]
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      3.3,
+      1.35,
+      -0.4
+     ],
+     "to": [
+      3.35,
+      1.4,
+      -0.7
+     ],
+     "at": [
+      2.2,
+      1.35,
+      5.0
+     ],
+     "fov": 42,
+     "do": {
+      "laghu": {
+       "from": [
+        4.4,
+        0.0,
+        1.0
+       ],
+       "face": [
+        4.4,
+        9.0
+       ],
+       "blend": 0,
+       "clip": "Low",
+       "eyes": "angada"
+      },
+      "angada": {
+       "from": [
+        2.3,
+        0.0,
+        1.7
+       ],
+       "go": [
+        0.4,
+        0.0,
+        7.0
+       ],
+       "over": 4.6,
+       "steps": true,
+       "soft": [
+        0.2,
+        0
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -9.1,
+        33.5
+       ],
+       "hands": {},
+       "eyes": null
+      }
+     }
+    }
+   ],
+   "after": "feeders"
+  },
+  {
    "type": "reach",
    "id": "shoulder_step",
    "title": "The Breathing Hills",
@@ -390,12 +1033,12 @@
     78.5,
     5.5
    ],
-   "up": 4.5,
+   "high": 4.5,
    "entry": [
     -4,
     66
    ],
-   "after": "feeders",
+   "after": "tracks",
    "main": true
   },
   {
@@ -408,7 +1051,7 @@
     89,
     5
    ],
-   "up": 10,
+   "high": 5.0,
    "entry": [
     -2,
     79
@@ -426,7 +1069,6 @@
     104.2,
     3
    ],
-   "up": 10,
    "entry": [
     2,
     90
@@ -435,31 +1077,1434 @@
    "main": true
   },
   {
-   "type": "reach",
+   "type": "scene",
    "id": "wakes",
-   "title": "x",
-   "goal": "x",
+   "title": "The Giant",
+   "goal": "Go up to the face of the hill",
    "area": [
     0,
     104.2,
-    3
+    3.4
    ],
-   "up": 10,
-   "after": "hand_step",
-   "main": true
+   "main": true,
+   "at": [
+    0,
+    102.9
+   ],
+   "turn": 0,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "holds": "mace"
+    }
+   },
+   "shots": [
+    {
+     "secs": 3.4,
+     "from": [
+      1.3,
+      1.7,
+      2.2
+     ],
+     "to": [
+      1.2,
+      1.65,
+      2.0
+     ],
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "clip": "Idle",
+       "eyes": [
+        0,
+        1.0,
+        6
+       ]
+      }
+     },
+     "fx": [
+      [
+       0.9,
+       "quake",
+       [
+        0,
+        0,
+        1
+       ],
+       0.35
+      ],
+      [
+       2.2,
+       "quake",
+       [
+        0,
+        0,
+        1
+       ],
+       0.5
+      ]
+     ]
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      1.5,
+      2.5,
+      -4.6
+     ],
+     "to": [
+      1.3,
+      2.4,
+      -4.0
+     ],
+     "at": [
+      0.0,
+      2.4,
+      9.0
+     ],
+     "fov": 50,
+     "do": {
+      "angada": {
+       "eyes": [
+        0,
+        3,
+        9
+       ]
+      }
+     },
+     "fx": [
+      [
+       1.0,
+       "quake",
+       [
+        0,
+        0,
+        4
+       ],
+       0.3
+      ]
+     ]
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      -1.3,
+      1.9,
+      -2.0
+     ],
+     "to": [
+      -1.2,
+      1.9,
+      -1.4
+     ],
+     "at": [
+      0.0,
+      3.0,
+      9.0
+     ],
+     "fov": 46,
+     "speaker": "asura",
+     "says": [
+      "Asura",
+      "Little ones. You are all dead."
+     ],
+     "fx": [
+      [
+       0.1,
+       "sound:roar",
+       -4.0,
+       0.5
+      ],
+      [
+       3.4,
+       "quake",
+       [
+        0,
+        0,
+        4
+       ],
+       0.8
+      ]
+     ]
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      15.0,
+      9.0,
+      -46.0
+     ],
+     "to": [
+      14.0,
+      7.5,
+      -44.0
+     ],
+     "at": [
+      0.0,
+      7.0,
+      -12.0
+     ],
+     "fov": 52,
+     "do": {
+      "angada": {
+       "clip": "Low"
+      }
+     },
+     "fx": [
+      [
+       0.3,
+       "quake",
+       [
+        0,
+        0,
+        -10
+       ],
+       1.2
+      ],
+      [
+       1.5,
+       "quake",
+       [
+        0,
+        0,
+        -14
+       ],
+       1.0
+      ],
+      [
+       2.6,
+       "quake",
+       [
+        0,
+        0,
+        -10
+       ],
+       0.8
+      ]
+     ]
+    }
+   ],
+   "after": "hand_step"
   },
   {
-   "type": "reach",
+   "type": "scene",
    "id": "one_blow",
-   "title": "x",
-   "goal": "x",
+   "title": "One Blow Too Many",
+   "goal": "",
    "area": [
     0,
-    92,
-    20
+    90,
+    40
+   ],
+   "main": true,
+   "at": [
+    0,
+    90
+   ],
+   "turn": 0,
+   "cast": {
+    "giant": {
+     "look": "runner",
+     "at": [
+      0.0,
+      9.6
+     ],
+     "face": [
+      0.0,
+      30.0
+     ],
+     "fallen": 1,
+     "who": "r_asura",
+     "size": 7.3
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      1.75,
+      -4.6
+     ],
+     "face": [
+      0.0,
+      -4.4
+     ],
+     "holds": "mace"
+    },
+    "laghu": {
+     "look": "chapala",
+     "at": [
+      5.0,
+      -21.0
+     ],
+     "face": [
+      1.0,
+      0.0
+     ],
+     "hidden": true
+    },
+    "mace": {
+     "look": "thing:his_mace",
+     "at": [
+      2.7,
+      -4.0
+     ],
+     "face": [
+      2.7,
+      46.0
+     ],
+     "hidden": true
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.8,
+     "from": [
+      13.0,
+      3.4,
+      -13.0
+     ],
+     "to": [
+      12.0,
+      3.0,
+      -12.8
+     ],
+     "at": [
+      0.0,
+      1.4,
+      0.0
+     ],
+     "fov": 46,
+     "do": {
+      "angada": {
+       "clip": "Idle",
+       "eyes": [
+        0,
+        1,
+        -4
+       ]
+      }
+     },
+     "fx": [
+      [
+       0.1,
+       "dust",
+       [
+        2,
+        0.3,
+        2
+       ],
+       2.5
+      ],
+      [
+       0.4,
+       "dust",
+       [
+        -3,
+        0.3,
+        -3
+       ],
+       2.5
+      ]
+     ]
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      9.5,
+      2.6,
+      -12.5
+     ],
+     "to": [
+      9.2,
+      2.5,
+      -12.0
+     ],
+     "at": [
+      1.0,
+      1.3,
+      -4.2
+     ],
+     "fov": 38,
+     "least": 0.8,
+     "ask": "s_attack"
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      9.5,
+      2.6,
+      -12.5
+     ],
+     "to": [
+      9.2,
+      2.5,
+      -12.0
+     ],
+     "at": [
+      1.0,
+      1.3,
+      -4.2
+     ],
+     "fov": 38,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Get up! Get up!"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Gada_1",
+       "blend": 0.1,
+       "mood": 1
+      }
+     },
+     "cues": [
+      [
+       1.0,
+       "angada",
+       {
+        "clip": "Gada_2"
+       }
+      ],
+      [
+       2.0,
+       "angada",
+       {
+        "clip": "Idle"
+       }
+      ]
+     ],
+     "least": 1.8,
+     "fx": [
+      [
+       0.45,
+       "sound:slam",
+       -8,
+       1.1
+      ],
+      [
+       1.5,
+       "sound:slam",
+       -8,
+       1.0
+      ]
+     ],
+     "ask": "s_attack"
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      8.7,
+      2.6,
+      -12.5
+     ],
+     "to": [
+      8.4,
+      2.5,
+      -12.0
+     ],
+     "at": [
+      1.0,
+      1.3,
+      -4.2
+     ],
+     "fov": 38,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "My father's dead because of you!"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Gada_Over",
+       "blend": 0.1
+      }
+     },
+     "cues": [
+      [
+       1.5,
+       "angada",
+       {
+        "clip": "Gada_1"
+       }
+      ],
+      [
+       2.6,
+       "angada",
+       {
+        "clip": "Idle"
+       }
+      ]
+     ],
+     "least": 2.2,
+     "fx": [
+      [
+       0.7,
+       "sound:slam",
+       -6,
+       0.95
+      ],
+      [
+       1.95,
+       "sound:slam",
+       -8,
+       1.1
+      ]
+     ],
+     "ask": "s_attack"
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      7.9,
+      2.6,
+      -12.5
+     ],
+     "to": [
+      7.6,
+      2.5,
+      -12.0
+     ],
+     "at": [
+      1.0,
+      1.3,
+      -4.2
+     ],
+     "fov": 38,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "I didn't even say goodbye to him!"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Gada_2",
+       "blend": 0.1
+      }
+     },
+     "cues": [
+      [
+       1.1,
+       "angada",
+       {
+        "clip": "Gada_Over"
+       }
+      ],
+      [
+       2.7,
+       "angada",
+       {
+        "clip": "Idle"
+       }
+      ]
+     ],
+     "least": 2.4,
+     "fx": [
+      [
+       0.5,
+       "sound:slam",
+       -8,
+       1.05
+      ],
+      [
+       1.8,
+       "sound:slam",
+       -6,
+       0.9
+      ]
+     ],
+     "ask": "s_attack"
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      6.4,
+      1.5,
+      -23.4
+     ],
+     "to": [
+      6.4,
+      1.5,
+      -23.4
+     ],
+     "at": [
+      4.2,
+      1.1,
+      -14.0
+     ],
+     "fov": 40,
+     "do": {
+      "laghu": {
+       "from": [
+        5.0,
+        0.0,
+        -21.0
+       ],
+       "go": [
+        3.4,
+        0.0,
+        -11.5
+       ],
+       "over": 2.6,
+       "steps": true,
+       "soft": [
+        0.3,
+        0
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Jog_Fwd",
+       "face": [
+        -4.6,
+        36.0
+       ],
+       "show": true,
+       "wait": 0.7,
+       "eyes": [
+        0,
+        1,
+        -4
+       ]
+      },
+      "angada": {
+       "clip": "Gada_1"
+      }
+     },
+     "cues": [
+      [
+       1.2,
+       "angada",
+       {
+        "clip": "Gada_2"
+       }
+      ],
+      [
+       2.3,
+       "angada",
+       {
+        "clip": "Gada_1"
+       }
+      ]
+     ],
+     "ask": "s_attack",
+     "least": 2.4,
+     "fx": [
+      [
+       0.45,
+       "sound:slam",
+       -14,
+       1.1
+      ],
+      [
+       1.7,
+       "sound:slam",
+       -14,
+       1.0
+      ],
+      [
+       2.8,
+       "sound:slam",
+       -14,
+       1.1
+      ]
+     ]
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      7.5,
+      2.6,
+      -12.5
+     ],
+     "to": [
+      7.2,
+      2.5,
+      -12.0
+     ],
+     "at": [
+      1.0,
+      1.3,
+      -4.2
+     ],
+     "fov": 38,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "Angada, stop! It isn't him! He's dead, Angada, he's already dead!"
+     ],
+     "do": {
+      "laghu": {
+       "from": [
+        3.4,
+        0.0,
+        -11.5
+       ],
+       "go": [
+        2.3,
+        0.0,
+        -5.0
+       ],
+       "over": 2.6,
+       "steps": true,
+       "soft": [
+        0,
+        0.3
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": [
+        -3.2,
+        27.5
+       ],
+       "blend": 0
+      },
+      "angada": {
+       "clip": "Gada_Over"
+      }
+     },
+     "cues": [
+      [
+       1.5,
+       "angada",
+       {
+        "clip": "Gada_1"
+       }
+      ],
+      [
+       2.7,
+       "laghu",
+       {
+        "face": "angada",
+        "hands": "arm:angada",
+        "clip": "Walk_Plead",
+        "eyes": "angada"
+       }
+      ],
+      [
+       2.8,
+       "angada",
+       {
+        "clip": "Idle"
+       }
+      ]
+     ],
+     "ask": "s_attack",
+     "least": 3.4,
+     "heads": [
+      "angada"
+     ],
+     "fx": [
+      [
+       0.7,
+       "sound:slam",
+       -8,
+       1.0
+      ],
+      [
+       1.95,
+       "sound:slam",
+       -8,
+       1.1
+      ]
+     ]
+    },
+    {
+     "secs": 1.1,
+     "from": [
+      7.5,
+      2.6,
+      -12.5
+     ],
+     "to": [
+      7.2,
+      2.5,
+      -12.0
+     ],
+     "at": [
+      1.0,
+      1.3,
+      -4.2
+     ],
+     "fov": 38,
+     "do": {
+      "angada": {
+       "clip": "Gada_Round",
+       "blend": 0.08
+      },
+      "laghu": {
+       "clip": "Idle",
+       "hands": {}
+      }
+     },
+     "cues": [
+      [
+       0.42,
+       "laghu",
+       {
+        "clip": "Topple",
+        "go": [
+         2.95,
+         0,
+         -5.55
+        ],
+        "over": 0.5
+       }
+      ]
+     ],
+     "ask": "s_attack",
+     "least": 1.05
+    },
+    {
+     "secs": 7.4,
+     "from": [
+      10.5,
+      2.3,
+      -11.5
+     ],
+     "to": [
+      10.2,
+      2.25,
+      -11.2
+     ],
+     "at": [
+      2.0,
+      0.9,
+      -4.8
+     ],
+     "fov": 36,
+     "do": {
+      "angada": {
+       "face": "laghu",
+       "clip": "Idle",
+       "blend": 0.5,
+       "eyes": "laghu",
+       "turns": 2.5,
+       "mood": 0
+      },
+      "laghu": {
+       "from": [
+        2.95,
+        0.0,
+        -5.55
+       ],
+       "face": [
+        6.0,
+        -8.0
+       ],
+       "clip": "Wounded_Rest",
+       "blend": 0,
+       "hurt": true
+      }
+     },
+     "cues": [
+      [
+       2.6,
+       "angada",
+       {
+        "armed": false
+       }
+      ],
+      [
+       2.6,
+       "mace",
+       {
+        "show": true
+       }
+      ]
+     ],
+     "fx": [
+      [
+       2.65,
+       "sound:hit1",
+       -12,
+       0.8
+      ]
+     ]
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      4.6,
+      0.95,
+      -7.3
+     ],
+     "to": [
+      4.4,
+      0.92,
+      -7.0
+     ],
+     "at": [
+      2.95,
+      0.62,
+      -5.55
+     ],
+     "fov": 34,
+     "speaker": "laghu",
+     "says": [
+      "Laghu",
+      "I only wanted you to stop."
+     ],
+     "do": {
+      "laghu": {
+       "eyes": "angada",
+       "clip": "Wounded_Talk"
+      }
+     },
+     "heads": [
+      "laghu"
+     ]
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      5.6,
+      1.6,
+      -7.6
+     ],
+     "to": [
+      5.4,
+      1.55,
+      -7.3
+     ],
+     "at": [
+      2.4,
+      1.0,
+      -5.0
+     ],
+     "fov": 38,
+     "do": {
+      "angada": {
+       "from": [
+        2.2,
+        0.0,
+        -4.95
+       ],
+       "face": "laghu",
+       "blend": 0.3,
+       "clip": "Kneel_Down"
+      },
+      "laghu": {
+       "clip": "Wounded_Rest"
+      }
+     }
+    }
    ],
    "after": "boss",
-   "main": true
+   "rest": 3.0
+  },
+  {
+   "type": "scene",
+   "id": "give_him",
+   "title": "The Way Back",
+   "goal": "Carry Laghu back through the ravine",
+   "area": [
+    0,
+    24,
+    5
+   ],
+   "main": true,
+   "at": [
+    0,
+    20
+   ],
+   "turn": 180,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.0,
+      -3.4
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "clip": "Bear"
+    },
+    "laghu": {
+     "look": "chapala",
+     "at": [
+      0.0,
+      -3.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "chapala": {
+     "look": "chapala",
+     "at": [
+      0.35,
+      13.5
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      1.7,
+      16.5
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.0,
+     "from": [
+      -0.95,
+      1.95,
+      -5.2
+     ],
+     "to": [
+      -0.9,
+      1.9,
+      -3.6
+     ],
+     "at": [
+      0.2,
+      1.4,
+      4.0
+     ],
+     "fov": 46,
+     "do": {
+      "laghu": {
+       "in_arms": "angada",
+       "clip": "Idle"
+      },
+      "angada": {
+       "go": [
+        0.0,
+        0.0,
+        -0.6
+       ],
+       "over": 3.2,
+       "steps": true,
+       "soft": [
+        0,
+        0.5
+       ],
+       "clip": "Bear_Walk",
+       "then": "Bear",
+       "face": [
+        0.0,
+        13.4
+       ],
+       "blend": 0
+      },
+      "chapala": {
+       "go": [
+        0.1,
+        0.0,
+        2.4
+       ],
+       "over": 4.0,
+       "steps": true,
+       "soft": [
+        0,
+        0.8
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": [
+        -1.15,
+        -53.1
+       ],
+       "eyes": "laghu",
+       "blend": 0
+      },
+      "hanuman": {
+       "go": [
+        1.5,
+        0.0,
+        4.6
+       ],
+       "over": 4.2,
+       "steps": true,
+       "soft": [
+        0,
+        0.8
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": [
+        0.5,
+        -54.9
+       ],
+       "eyes": "laghu",
+       "blend": 0
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      0.655,
+      2.01,
+      -1.973
+     ],
+     "to": [
+      0.658,
+      2.01,
+      -1.878
+     ],
+     "at": [
+      -0.384,
+      1.53,
+      2.311
+     ],
+     "fov": 34,
+     "speaker": "chapala",
+     "says": [
+      "Chapala",
+      "Did that thing get him?"
+     ],
+     "do": {
+      "chapala": {
+       "face": "angada",
+       "clip": "Talk_Ask",
+       "eyes": "laghu"
+      },
+      "hanuman": {
+       "face": "angada"
+      }
+     }
+    },
+    {
+     "secs": 4.2,
+     "from": [
+      0.508,
+      1.97,
+      1.438
+     ],
+     "to": [
+      0.472,
+      1.97,
+      1.295
+     ],
+     "at": [
+      0.0,
+      1.89,
+      -0.6
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "clip": "Bear",
+       "eyes": "laghu"
+      },
+      "chapala": {
+       "clip": "Idle"
+      }
+     },
+     "cues": [
+      [
+       2.4,
+       "angada",
+       {
+        "eyes": "chapala"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      0.33,
+      1.97,
+      1.271
+     ],
+     "to": [
+      0.307,
+      1.97,
+      1.14
+     ],
+     "at": [
+      0.0,
+      1.89,
+      -0.6
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "No. It was me. I hit him."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Bear",
+       "eyes": "chapala"
+      }
+     }
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      0.571,
+      1.63,
+      0.767
+     ],
+     "to": [
+      0.538,
+      1.63,
+      0.881
+     ],
+     "at": [
+      0.1,
+      1.55,
+      2.4
+     ],
+     "fov": 34,
+     "do": {
+      "chapala": {
+       "clip": "Idle",
+       "eyes": "angada",
+       "mood": 0.4
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      0.543,
+      1.63,
+      0.863
+     ],
+     "to": [
+      0.512,
+      1.63,
+      0.97
+     ],
+     "at": [
+      0.1,
+      1.55,
+      2.4
+     ],
+     "fov": 34,
+     "speaker": "chapala",
+     "says": [
+      "Chapala",
+      "You said you wouldn't let anything happen to him."
+     ],
+     "do": {
+      "chapala": {
+       "clip": "Idle",
+       "eyes": "angada",
+       "mood": 0.7
+      }
+     }
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      0.435,
+      1.97,
+      1.147
+     ],
+     "to": [
+      0.405,
+      1.97,
+      1.024
+     ],
+     "at": [
+      0.0,
+      1.89,
+      -0.6
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "clip": "Bear",
+       "eyes": null
+      }
+     }
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      -3.0,
+      1.83,
+      -0.05
+     ],
+     "to": [
+      -2.82,
+      1.83,
+      -0.05
+     ],
+     "at": [
+      0.0,
+      1.62,
+      -0.05
+     ],
+     "fov": 34,
+     "speaker": "chapala",
+     "says": [
+      "Chapala",
+      "Give him to me."
+     ],
+     "do": {
+      "chapala": {
+       "go": [
+        0.0,
+        0.0,
+        0.5
+       ],
+       "over": 1.8,
+       "steps": true,
+       "soft": [
+        0.2,
+        0.4
+       ],
+       "clip": "Walk",
+       "then": "Bear",
+       "face": "angada",
+       "eyes": "laghu"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      -3.0,
+      1.75,
+      1.2
+     ],
+     "to": [
+      -3.0,
+      1.75,
+      1.2
+     ],
+     "at": [
+      0.1,
+      1.25,
+      1.6
+     ],
+     "fov": 44,
+     "do": {
+      "laghu": {
+       "in_arms": "chapala"
+      },
+      "angada": {
+       "clip": "Bear",
+       "eyes": "laghu"
+      },
+      "chapala": {
+       "from": [
+        0.0,
+        0.0,
+        0.9
+       ],
+       "go": [
+        0.35,
+        0.0,
+        6.4
+       ],
+       "over": 5.6,
+       "steps": true,
+       "soft": [
+        0.4,
+        0
+       ],
+       "clip": "Bear_Walk",
+       "then": "Bear_Walk",
+       "face": [
+        0.4,
+        14.0
+       ],
+       "blend": 0,
+       "eyes": null
+      },
+      "hanuman": {
+       "clip": "Idle",
+       "eyes": "laghu"
+      }
+     },
+     "cues": [
+      [
+       3.4,
+       "hanuman",
+       {
+        "eyes": "angada"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      0.75,
+      1.7,
+      1.9
+     ],
+     "to": [
+      0.9,
+      1.7,
+      2.6
+     ],
+     "at": [
+      0.0,
+      1.25,
+      -0.6
+     ],
+     "fov": 36,
+     "do": {
+      "chapala": {
+       "show": false
+      },
+      "laghu": {
+       "show": false
+      },
+      "angada": {
+       "clip": "Bear",
+       "eyes": null
+      }
+     },
+     "heads": [
+      "angada"
+     ]
+    }
+   ],
+   "after": "one_blow"
+  },
+  {
+   "type": "scene",
+   "id": "night",
+   "title": "The Night After",
+   "goal": "",
+   "area": [
+    0,
+    20,
+    30
+   ],
+   "main": true,
+   "after": "give_him",
+   "plays": [
+    "ch5_night",
+    "ch5_varuna"
+   ],
+   "at": [
+    1,
+    8
+   ],
+   "turn": 0
   }
  ],
  "boss": {
@@ -468,13 +2513,17 @@
    0,
    90
   ],
-  "ring": 20.0,
+  "ring": 24.5,
   "wake": 26.0,
   "lamp": "before",
   "goal": "Defeat the giant",
   "when": [
    "extra:fallen"
   ]
+ },
+ "ending": {
+  "title": "THE SLEEPING ASURA",
+  "quiet": true
  },
  "format": 1,
  "story": "rw_sleeping_asura"

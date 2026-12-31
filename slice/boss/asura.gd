@@ -4,7 +4,8 @@ extends SliceGiant
 ##   2 "roots"  the roots that Angada woke on the sleeper still hang on his arm and his flank. Rain that stays over him wakes
 ##              first the one, then the other; they grow into the ground and hold his arm, and he can be climbed
 ##   3 "ring"   the walking rain is led round him. When the ring of soft ground is closed he sinks to the chest, and one
-##              blow with the open hand on his throat ends it (Kishkindha Kanda 48)
+##              blow with the open hand on his throat ends it (Kishkindha Kanda 48). By then the dead river has risen in
+##              his own bed (extras/giants_bed.gd): whoever lures him in there finds half of the ring soft already
 ## In the file: "asks" of a stage: print, roots or ring; "soft": seconds the ground stays soft; "needs": seconds of rain a root needs.
 ## No kneeling and no last words: he falls, and the level goes on (extras/one_blow.gd).
 
@@ -65,6 +66,13 @@ func _count_ring() -> void:
 		for i in BINS:
 			if absf(angle_difference(TAU * (i + 0.5) / BINS, atan2(out.x, out.z))) < half:
 				_wet[i] = maxf(_wet[i], q.t)
+	var bed: Array = level.extras.filter(func(x): return x.has_method("soft_at"))
+	var free := BINS / 2 # rain has to do the other half
+	for i in BINS:
+		var a := TAU * (i + 0.5) / BINS
+		if free > 0 and _wet[i] <= 0.0 and bed.any(func(x): return x.soft_at(position + Vector3(sin(a), 0, cos(a)) * 5.0)):
+			_wet[i] = 0.1
+			free -= 1
 
 
 func _grow(secs: float) -> void:
@@ -119,9 +127,9 @@ func _tell_again(dt: float) -> void:
 	if _hint > (9.0 if _hints == 0 else 38.0):
 		_hint = 0.0
 		_hints += 1
-		level.hud.toast({"print": "He puts his foot down where Angada stands. Soft ground would not carry him",
-			"roots": "Dead roots still hang on his arm and his side. Hold the rain over him",
-			"ring": "Lead the rain in a ring round him. The soft ground will swallow him"}[asks()])
+		level.hud.toast({"print": "He treads where Angada stands. Let it rain there ([s_gift], then hold [s_attack]) and step aside",
+			"roots": "Dead roots still hang on his arm and his side. [s_gift], then hold [s_attack]: keep the rain over him",
+			"ring": "Lure him into the water of his own bed. Then lead the rain in a ring round him: hold [s_attack] and run"}[asks()])
 
 
 func _show_roots() -> void:

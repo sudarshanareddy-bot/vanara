@@ -7,7 +7,116 @@ var hurt := 0.0
 
 
 func _parts() -> Array:
-	return ["hand"] if "hand" in OS.get_cmdline_user_args() else ["asura"]
+	for p in ["hand", "whole"]:
+		if p in OS.get_cmdline_user_args():
+			return [p]
+	return ["asura"]
+
+
+## The level as a player goes through it, from the first step to the last picture. Only the long ways on foot are cut short.
+func _whole() -> void:
+	h.max_hp = 99999.0
+	h.hp = h.max_hp
+	lv.using_pad = true
+	var x = extra("sleeper")
+	await wait(4.0)
+	beside_(0, 36)
+	await until(func(): return lv.demons.any(func(e): return is_instance_valid(e) and e.group == "feeders"), 8.0)
+	await beat("feeders")
+	await scene("tracks", Vector3(0, 0, 53.5))
+	# the hollow: rain while he breathes out, then onto the leaf
+	beside_(-4.5, 71.6)
+	await until(func(): return x.breath < 0.05 and fposmod(x.clock, x.ROUND) > x.IN + x.FULL + x.OUT, 12.0)
+	await rain(true, x._place(x.NICHE.x, x.NICHE.y, 0))
+	await wait(0.4)
+	await rain(false)
+	point(Vector3.INF)
+	await until(func(): return x.water > 0.6, 4.0)
+	await walk_to(Vector3(-4.5, 0, 73.5), 3.0, true)
+	stick(Vector2.ZERO)
+	await until(func(): return x.breath > 0.98, 14.0)
+	print("  on the leaf: y %.1f %s" % [h.position.y, x.report()])
+	await walk_to(Vector3(-4.5, 0, 79.0), 4.0, true)
+	t._check(done("shoulder_step"), "the leaf has carried him up")
+	# the roots: rain, climb, hang still while he holds his breath
+	beside_(4.5, 80.5)
+	await rain(true, x._place(x.VINES, 14.5, 0))
+	await wait(0.5)
+	await rain(false)
+	point(Vector3.INF)
+	await until(func(): return x.life > 0.9, 5.0)
+	for i in 2400:
+		if done("flank_step"):
+			break
+		var still_: bool = x._held > 0.0
+		var go := Vector3(clampf(4.5 - h.position.x, -0.5, 0.5), 0, 1.0)
+		stick(Vector2.ZERO if still_ else Vector2(go.dot(lv.views.right()), go.dot(lv.views.ahead())))
+		await wait(1.0 / 60.0)
+	stick(Vector2.ZERO)
+	t._check(done("flank_step"), "the roots carry him, hanging still twice (at %s)" % h.position.snappedf(0.1))
+	await _hand()
+	await scene("wakes", Vector3(0, 0, 103.6))
+	t._check(await until(func(): return lv.boss != null, 20.0), "he comes")
+	b = lv.boss
+	await until(func(): return b.state not in ["dormant", "emerge"], 25.0)
+	h.input_enabled = true
+	for part in 3:
+		t._check(await [_print, _roots, _ring][part].call(), "stage %d answered" % (part + 1))
+	await scene("one_blow", Vector3.INF)
+	var w = extra("last_walk")
+	t._check(h.bears == w and w._borne != null, "he has Laghu in his arms")
+	var from := h.position
+	var began := lv.elapsed
+	await walk_to(Vector3(0, 0, 62), 60.0)
+	await walk_to(Vector3(0, 0, 29), 60.0)
+	print("  carried him from %s to %s in %.0f s, %d of 4 lines said" % [from.snappedf(0.1), h.position.snappedf(0.1), lv.elapsed - began, w._said])
+	t._check(w._said == 4, "all is said on the way")
+	await walk_to(Vector3(0, 0, 25), 20.0)
+	await scene("give_him", Vector3.INF)
+	t._check(h.bears == null, "his arms are empty")
+	await scene("night", Vector3.INF)
+	t._check(await until(func(): return lv.stage == "won", 15.0), "the level ends")
+
+
+func beside_(x: float, z: float) -> void:
+	lv.stand_at(Vector3(x, lv.height_at(x, z), z))
+
+
+## By the stick, as the picture stands.
+func walk_to(p: Vector3, secs: float, hops := false) -> bool:
+	for i in int(secs * 60.0):
+		var v := (p - h.position) * Vector3(1, 0, 1)
+		if v.length() < 0.5:
+			break
+		v = v.normalized()
+		stick(Vector2(v.dot(lv.views.right()), v.dot(lv.views.ahead())))
+		if hops:
+			press("s_jump", i % 50 < 10)
+		await wait(1.0 / 60.0)
+	press("s_jump", false)
+	stick(Vector2.ZERO)
+	return ((p - h.position) * Vector3(1, 0, 1)).length() < 0.6
+
+
+## A step that is played: it has to begin by itself, and to end. He presses what the picture asks for.
+func scene(id: String, at: Vector3) -> void:
+	if at != Vector3.INF:
+		beside_(at.x, at.z)
+	var began := lv.elapsed
+	var on_ := await until(func(): return lv.in_scene() or done(id), 25.0)
+	var n := 0
+	for i in (3000 if on_ else 1):
+		if done(id) and not lv.in_scene():
+			break
+		n += 1
+		if i % 5 == 0:
+			press("s_attack")
+		await wait(0.05)
+		press("s_attack", false)
+	if not done(id):
+		print("  he stands at %s, boss %s, stage %s, waits %s" % [h.position.snappedf(0.1), lv.boss, lv.stage, task(id).waits()])
+	t._check(on_ and done(id), "scene %s begins and ends (%.0f s)" % [id, lv.elapsed - began])
+	await wait(0.3)
 
 
 ## The last of the puzzle: rain fills his palm, the fist closes, Angada goes over it.
@@ -133,7 +242,7 @@ func _print() -> bool:
 
 func _climb() -> void:
 	var g := b as SliceGiant
-	for i in 700:
+	for i in 2400:
 		_keep()
 		if g.dead or not is_instance_valid(g):
 			return
@@ -156,6 +265,8 @@ func _climb() -> void:
 				else:
 					press("s_attack", false)
 					stick(g.guide())
+			if i % 240 == 239:
+				print("  he %d at %s scar %.1f guide %s shake %.1f charge %.1f stab %.1f flight %.1f dangle %.1f swat %.1f" % [i, g.at, g.scar().distance_to(h.position + g._up), g.guide(), g._shake, g._charge, g._stab, g._flight, g._dangle, g._swat])
 			await wait(1.0 / 60.0)
 			continue
 		await wait(0.05)

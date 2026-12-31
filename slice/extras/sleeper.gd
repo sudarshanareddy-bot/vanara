@@ -73,19 +73,19 @@ func _hill(x: float, u: float) -> Vector2:
 	var y := Vector2.ZERO
 	# the shoulder, with the hollow behind his forearm in it
 	var up := pow(smoothstep(3.2 + n1, 6.2 + n1, u), 0.72)
-	y += Vector2(5.5, 6.5) * up + Vector2.ONE * 0.5 * sin(x * 0.33 + 1.0) * up * smoothstep(6.0, 9.0, u) * (1.0 - smoothstep(11.0, 13.5, u))
+	y += Vector2(6.1, 7.1) * up + Vector2.ONE * 0.5 * sin(x * 0.33 + 1.0) * up * smoothstep(6.0, 9.0, u) * (1.0 - smoothstep(11.0, 13.5, u))
 	var side := absf(x - NICHE.x)
 	var inner := minf(smoothstep(WIDE + 0.6, WIDE, side), minf(smoothstep(0.9, 1.7, u), smoothstep(6.6, 5.7, u)))
 	# a bent arm: round, thick at the elbow, thinner towards the wrist
 	var bow := Vector2(x - NICHE.x, minf(u - 3.6, 0.0) * 1.05).length() - (WIDE + 1.15)
 	var thick := 1.45 + 0.28 * sin(x * 0.7 + 2.0)
 	var arm := sqrt(maxf(0.0, 1.0 - pow(bow / thick, 2.0))) * (1.0 - smoothstep(4.2, 5.6, u))
-	y = y.max(Vector2(0.95, 6.8) * arm)
+	y = y.max(Vector2(0.95, 7.4) * arm)
 	y = y.lerp(Vector2(0.12, 0.9), inner)
 	# his flank: ribs under the earth
 	var rib := 0.55 * sin(x * 1.25 + 0.6) * (0.25 if near else 1.0)
 	var n2 := 0.0 if near else n * 1.0
-	y += Vector2(6.2, 6.2) * (smoothstep(13.6, 15.2, u) if near else pow(smoothstep(13.8 + n2 + rib, 16.2 + n2 + rib, u), 0.72))
+	y += Vector2(5.6, 5.6) * (smoothstep(13.6, 15.2, u) if near else pow(smoothstep(13.8 + n2 + rib, 16.2 + n2 + rib, u), 0.72))
 	# the gap in which his hand lies
 	var gap := smoothstep(22.2 + n * 0.5, 23.4 + n * 0.5, u) * (1.0 - smoothstep(31.0 + n * 0.5, 32.0 + n * 0.5, u))
 	y = y.lerp(Vector2(3.6, 3.8), gap)
@@ -540,7 +540,7 @@ func _carry_him() -> void:
 	var side := absf(q.x - NICHE.x)
 	if breath > 0.12 and breath < 0.98 and _was < breath and q.y < 1.9 and side < WIDE + 2.2 and h.mover.state == "ground" and h.position.y > 1.2 and water < 0.5:
 		_shake_off(Vector3(0, 3.5, -5.5))
-	elif breath > 0.12 and _was < breath and side > WIDE + 0.2 and side < WIDE + 2.2 and q.y < 4.4 and h.mover.state == "ground" and h.position.y > 1.2 and h.position.y < 6.0:
+	elif breath > 0.12 and _was < breath and side > WIDE + 0.2 and side < WIDE + 2.2 and q.y < 4.4 and h.mover.state == "ground" and h.position.y > 1.2 and h.position.y < 6.6:
 		_shake_off(Vector3(signf(q.x - NICHE.x) * 5.0, 3.5, -3.0))
 	_was = breath
 	if swallows(h.position) and h.mover.state != "fly": # down there is nothing but the dark and a hand
@@ -571,14 +571,14 @@ func _shake_off(way: Vector3) -> void:
 func _tick_hollow(dt: float) -> void:
 	var h := lv.hero
 	var q := _here(h.position.x, h.position.z)
-	var in_it := absf(q.x - NICHE.x) < WIDE and absf(q.y - NICHE.y) < 2.2 and h.position.y < 7.2
+	var in_it := absf(q.x - NICHE.x) < WIDE and absf(q.y - NICHE.y) < 2.2 and h.position.y < 7.8
 	_keeps -= dt
 	if _keeps <= 0.0 and not in_it:
 		_pour = 0.0
 	water = move_toward(water, _pour, dt * (0.9 if _pour > water else 0.35))
 	_pool.visible = water > 0.02
 	var floor_ := lerpf(0.12, 0.9, breath)
-	var top := lerpf(floor_, lerpf(0.72, 6.45, breath), water)
+	var top := lerpf(floor_, lerpf(0.72, 7.05, breath), water)
 	_pool.position = _place(NICHE.x, NICHE.y + 0.1, top)
 	for l in _leaves:
 		l[0].visible = water > 0.05
@@ -609,7 +609,7 @@ func _tick_roots(dt: float) -> void:
 				_has("roots")
 				_green_land.wake(_place(VINES, 16.5, 12.0), 5.0)
 		return
-	var far := (h.position.y - skin(VINES, 13.0)) / 6.2
+	var far := (h.position.y - skin(VINES, 13.0)) / 5.6
 	if _asked < 2 and _held <= 0.0 and far > [0.16, 0.52][_asked]:
 		_asked += 1
 		_held = 2.6

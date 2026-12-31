@@ -1,7 +1,60 @@
 {
  "about": "The Sleeping Asura",
  "films": {},
- "cast": {},
+ "cast": {
+  "laghu": [
+   {
+    "when": [
+     "!done:feeders"
+    ],
+    "at": [
+     2.6,
+     7
+    ],
+    "yaw": 180,
+    "there": true
+   },
+   {
+    "when": [
+     "done:feeders",
+     "!done:tracks"
+    ],
+    "at": [
+     1.6,
+     53.4
+    ],
+    "yaw": 0,
+    "there": true,
+    "walks": true
+   }
+  ],
+  "chapala": [
+   {
+    "when": [
+     "!done:feeders"
+    ],
+    "at": [
+     -2.4,
+     8
+    ],
+    "yaw": 180,
+    "there": true
+   },
+   {
+    "when": [
+     "done:feeders",
+     "!done:tracks"
+    ],
+    "at": [
+     -1.8,
+     54.6
+    ],
+    "yaw": 0,
+    "there": true,
+    "walks": true
+   }
+  ]
+ },
  "talks": [],
  "barks": []
 }

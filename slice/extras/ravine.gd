@@ -1,6 +1,7 @@
 extends SliceExtra
 ## A ravine with a flat bed between two cliffs of loose shale, closed at both ends: nobody gets out over the sides.
 ##   "line": [[x, z, half as wide as the bed there], ...]   "high": metres of the cliffs
+##   "sheer": from this z on the cliffs are one wall, without the ledge halfway up that the rest has
 ##   "prints": [[x, z, yaw, length, "man" (a rim of pressed earth that somebody can lie in)], ...] footprints of a giant
 ##   "torn": [[x, z, yaw, size, kind], ...] trees that somebody has pulled out and thrown away: they lie, a trunk one can step over
 ##   "pits": [[x, z, r], ...] where his heel sank in: rain fills them, and whoever feeds in one sticks in it
@@ -11,7 +12,7 @@ var pits: Array = [] ## {c, r, y, pool, level, wet}
 
 
 func first() -> Dictionary:
-	return {"high": 15.0, "prints": [], "pits": [], "torn": []}
+	return {"high": 15.0, "sheer": 9999.0, "prints": [], "pits": [], "torn": []}
 
 
 ## Metres past the edge of the bed: negative inside.
@@ -35,7 +36,8 @@ func shape(w: SliceWorld) -> void:
 			var o := off(p) - n * 0.8
 			var y := w._noise.get_noise_2d(p.x * 1.6, p.y * 1.6) * 0.10
 			if o > 0.0:
-				y += float(d.high) * (0.62 * smoothstep(0.0, 1.8, o) + 0.38 * smoothstep(4.0 + n, 6.5 + n, o))
+				var first_ := 0.62 if p.y < float(d.sheer) else 1.0
+				y += float(d.high) * (first_ * smoothstep(0.0, 1.8, o) + (1.0 - first_) * smoothstep(4.0 + n, 6.5 + n, o))
 				y += w._roll.get_noise_2d(p.x, p.y) * 5.0 * smoothstep(6.0, 16.0, o)
 			for q in d.pits:
 				y -= DEEP * (1.0 - smoothstep(0.35, 1.0, p.distance_to(Vector2(q[0], q[1])) / float(q[2])))
