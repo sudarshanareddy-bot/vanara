@@ -1126,7 +1126,7 @@ func _draw_band() -> void:
 
 ## What to do now, under the small map: each with the sign and the colour that
 ## its marks have in the world and on the map, and how far it is.
-const CARD := 760.0 ## how wide the small card at the top is
+const CARD := 680.0 ## how wide the small card at the top is
 const GOAL_ROW := 28.0
 
 
@@ -1177,12 +1177,12 @@ func _seat_goals(real: float) -> void:
 		var head := _on_screen(h + Vector3(0, 2.0, 0))
 		if r.intersects(Rect2(minf(foot.x, head.x) - 30.0, head.y, absf(foot.x - head.x) + 60.0, maxf(foot.y - head.y, 1.0)).grow(24.0)):
 			cost[i] += 10.0
-		var goals: Array = level.objectives.list[0].at.slice(0, 1) if not level.objectives.list.is_empty() else []
+		var goals: Array = level.objectives.list[0].at if not level.objectives.list.is_empty() else []
 		if level.guide and level.guide.marks():
 			goals = [level.guide.place]
 		for p: Vector3 in goals:
 			if not level.cam.is_position_behind(p) and r.grow(20.0).has_point(_on_screen(p + Vector3(0, 1.0, 0))):
-				cost[i] += 3.0
+				cost[i] += 2.0
 	var to: bool = cost[1] < cost[0]
 	if to != _goal_left and _goal_wait <= 0.0:
 		_goal_k = move_toward(_goal_k, 0.0, real * 6.0)

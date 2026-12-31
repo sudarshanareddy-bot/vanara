@@ -67,6 +67,7 @@ var _squeezed := "" ## a trigger or stick that has not been let go since it was 
 var _map_rest := 0.0 ## where the list of steps on the map page ends
 var _scroll: ScrollContainer
 var _quiet := 0.0
+var _hid := false ## the pause page has put away the signs of play
 
 
 func _init() -> void:
@@ -85,8 +86,11 @@ func press_sound() -> void:
 
 
 func close() -> void:
-	if page in ["satchel", "bhakti", "ways", "map"] and main.level.mode == "play":
+	if page in ["satchel", "bhakti", "ways", "map"] and main.level.mode == "play" or _hid:
 		main.hud.set_play_visible(true)
+	if _hid:
+		_news(1.0)
+	_hid = false
 	page = ""
 	_waits = null
 	if _root:
@@ -780,18 +784,75 @@ func pause() -> void:
 		["Resume", main.toggle_pause, "", false, "Back to the game."],
 		["Map", chart.bind(pause), SliceKeys.words("s_map"), false, "Where you are and where to go."],
 		["Satchel", satchel.bind(pause), SliceKeys.words("s_bag"), false, "Make medicine, traps and weapons."],
-		["Your way", ways.bind(pause), "", false, "Learn new moves: with the mace, from a distance, or with your devotion."],
+		["Your way", ways.bind(pause), "", false, "Learn new moves, and fight your own way."],
 		["Bhakti", bhakti.bind(pause), "", false, "Your good deeds and blessings."],
 		["Settings", settings.bind(pause), "", false, "Buttons, picture, sound and text size."],
 		["More", more.bind(pause), "", false, "How to play, the stories, feedback."],
 		["Try things here", ground, "", false, "The boss, day or night, start afresh, the gallery."] if main.level.playground else ["Return to the last lamp", main.last_light, "", false, "Go back to the last lamp you lit."],
 		[last[0], main.leave, "", false, last[1]],
 	], Vector2(100, 196), 440.0)
-	var o: Array = main.level.objectives.list
-	if not o.is_empty(): # what he was doing, for whoever comes back after a while
-		var now := SliceUi.label(_root, "Now:  " + SliceUi.plain(o[0].goal), SliceUi.title_font(), 30, SliceUi.GOLD, 6)
-		now.position = Vector2(104, 158)
+	if main.level.mode == "play":
+		if main.hud.board.visible: # in a great moment it is hidden already, and stays so afterwards
+			main.hud.set_play_visible(false)
+			_hid = true
+			_news(0.0)
+		_to_do()
 	_go()
+
+
+## The card of a grown power lies where the words beside the buttons are.
+func _news(a: float) -> void:
+	if main.level.gifts and main.level.gifts.news:
+		main.level.gifts.news.modulate.a = a
+
+
+## All he has to do, at the right: each goal, and the whole list of steps of which the screen shows only the present one.
+func _to_do() -> void:
+	var goals: Array = main.level.objectives.list
+	if goals.is_empty():
+		return
+	var g: SliceGuide = main.level.guide
+	var lines: Array = g.list if g and g.kept else []
+	var under := maxi(0, goals.find_custom(func(o): return g != null and o.id == "done:" + g.of))
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	const WIDE := 380.0
+	SliceUi.pin(c, Control.PRESET_TOP_RIGHT, Vector2(-WIDE - 90.0, 150), Vector2(WIDE + 90.0, 600))
+	_root.add_child(c)
+	c.draw.connect(func():
+		var f := SliceUi.body_font()
+		var all := [] # [row, size, colour, how far down, sign]
+		for i in goals.size():
+			var o: Dictionary = goals[i]
+			var rows := SliceHud.rows_of(("Side goal: " if o.get("small", false) else "") + o.goal, SliceUi.title_font(), 26, WIDE)
+			for k in rows.size():
+				all.append([rows[k], 26, SliceUi.IVORY, 32.0, o.kind if k == 0 else ""])
+			if o.state != "":
+				all.append([o.state, 20, SliceUi.GOLD, 28.0, ""])
+			if i == under:
+				for n in lines.size():
+					var own := SliceHud.rows_of(lines[n], f, 21, WIDE)
+					var here: bool = n >= g.at_step and n <= g.till_step
+					for k in own.size():
+						all.append([own[k], 21, SliceUi.GOLD if here else Color(SliceUi.IVORY, 0.6 if n < g.at_step else 0.85), 30.0 if k < own.size() - 1 else 38.0, ("_done" if n < g.at_step else "_now" if here else "_next") if k == 0 else ""])
+			all[-1][3] += 18.0
+		var tall := 40.0
+		for q in all:
+			tall += q[3]
+		var small := minf(1.0, (c.get_viewport_rect().size.y - 230.0) / tall)
+		c.draw_set_transform(Vector2(c.size.x * (1.0 - small), 0), 0.0, Vector2.ONE * small)
+		SliceUi.veil(c, Rect2(-50, -36, c.size.x + 50, tall + 16.0), 0.8, true, false)
+		var y := 0.0
+		for q in all:
+			var at := Vector2(20, y)
+			match q[4]:
+				"": pass
+				"_done": c.draw_polyline(PackedVector2Array([at + Vector2(-7, 0), at + Vector2(-2, 6), at + Vector2(8, -7)]), SliceUi.GREEN, 3.0, true)
+				"_now": c.draw_circle(at, 7.0, SliceUi.GOLD, true, -1.0, true)
+				"_next": c.draw_arc(at, 6.0, 0.0, TAU, 20, Color(SliceUi.IVORY, 0.6), 2.0, true)
+				_: SliceChart.sign_(c, at, 11.0, q[4])
+			SliceUi.draw_line(c, Vector2(46, y), q[0], SliceUi.title_font() if q[1] == 26 else f, q[1], q[2], 5)
+			y += q[3])
 
 
 ## What the keys T, Y, N, P and Backspace do in the playground, for whoever holds a gamepad.

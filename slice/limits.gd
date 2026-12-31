@@ -97,7 +97,7 @@ func tick(dt: float) -> void:
 	var talks: bool = not lv.story.talk.is_empty() # the box of words stands there, and nobody learns moves while he listens
 	var hud := lv.hud
 	var taught: bool = hud != null and (hud.coach.shown in SliceCoach.FIGHT or hud._eye > 0.05 or hud._prompt_k > 0.0 or lv.guide.asks()) # the foot of the screen holds one thing at a time
-	if hud != null and hud.coach.shown != "" and alpha <= 0.0:
+	if hud != null and hud.coach.shown != "" and alpha <= 0.0 or lv.gifts and lv.gifts.news and lv.gifts.news.up():
 		taught = true
 	if not talks and not taught:
 		_t += dt
