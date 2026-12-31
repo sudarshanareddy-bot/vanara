@@ -87,6 +87,7 @@ var wheel_open := false ## he is choosing a weapon: time nearly stops
 var shake_enabled := true
 var elapsed := 0.0
 var cam_dist := CAM_DIST
+var styles: SliceStyles ## Veera, Dhanvin, Bhakta: the moves he has learned (styles/)
 var om_view := 0.0 ## 1: he sits in meditation, the camera has come nearer and lower (devotion/meditation.gd)
 var _kick := Vector3.ZERO
 var _cam_pos := Vector3.ZERO
@@ -149,6 +150,9 @@ func _ready() -> void:
 	devotion = SliceDevotion.new()
 	add_child(devotion)
 	devotion.setup(self)
+	styles = SliceStyles.new()
+	add_child(styles)
+	styles.setup(self)
 	grove = SliceGrove.new()
 	add_child(grove)
 	grove.setup(self)
@@ -2073,6 +2077,7 @@ func start_play(place := "start") -> void:
 	loose.clear()
 	traps.clear()
 	devotion.clear()
+	styles.clear()
 	allies.clear()
 	cam.fov = 40.0
 	hero.input_enabled = true
@@ -2199,6 +2204,7 @@ func _process(dt: float) -> void:
 	SlicePace.lap("trees")
 	bag.tick(dt)
 	devotion.tick(dt)
+	styles.tick(dt)
 	_tick_orbs(dt)
 	SlicePace.lap("satchel")
 	story.tick(dt)
@@ -3162,6 +3168,7 @@ func _respawn() -> void:
 	loose.clear()
 	traps.clear()
 	devotion.clear()
+	styles.clear()
 	gifts.clear()
 	events.clear()
 	trail.clear()
@@ -3277,7 +3284,7 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	if d.state == "turn": # a boss between two stages
 		return
 	var crit: bool = randf() < 0.15 or c.get("sure", false)
-	share *= gifts.share(d, c)
+	share *= gifts.share(d, c) * styles.share_of(d, c)
 	if not c.get("gift", false):
 		share *= SliceMoves.suits(h.weapon, d.kind)
 	share /= SliceDifficulty.of("endure")
@@ -3628,7 +3635,8 @@ func _tick_shots(dt: float) -> void:
 			if struck:
 				if s.c.get("pierce", false) and s.c.charge > 0.8 and s.c.through.size() < 4:
 					s.c.through.append(struck) # a full draw goes on to the next one
-					_hurt(struck, s.c, 1.0, p - s.vel * 0.1, p)
+					var high: bool = s.c.has("perfect") and p.y > struck.global_position.y + struck.tall() * 0.78
+					_hurt(struck, s.c, 1.5 if high else 1.0, p - s.vel * 0.1, p)
 					continue
 				_shot_lands(s, struck, p)
 				break
@@ -3680,9 +3688,11 @@ func _shot_lands(s: Dictionary, d: SliceDemon, p: Vector3) -> void:
 		n.reparent(d)
 		d.spear = n
 	else:
-		if c.shot == "spear":
+		if c.shot == "spear" and not styles.has("d_vine"):
 			lay_spear(d.global_position)
 		s.node.queue_free()
+	if c.shot == "spear":
+		styles.dhanvin.speared(d)
 
 
 ## A spear left on the ground for him to pick up.
@@ -3908,7 +3918,7 @@ func ground_impact(pos: Vector3, power: float) -> void:
 	kick(0.2 * power)
 
 
-func bhakti_wave(pos: Vector3) -> void:
+func wave_out(pos: Vector3) -> void:
 	audio.play("conch", -2.0, 0.0)
 	SliceFx.burst(self, pos + Vector3(0, 0.6, 0), "gold", Vector3.UP, 1.5)
 	SliceGround.spread(self, pos, 7.5, Color(1.5, 1.0, 0.38), 0.5, 0.6, 0.12, true)

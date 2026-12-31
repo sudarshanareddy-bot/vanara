@@ -263,7 +263,7 @@ func raise_shield() -> void:
 	if h.dead or not h.takedown.is_empty() or not h.finishing.is_empty():
 		return
 	if not has("shield"):
-		lv.hud.toast("Rama Nama shield: " + how("shield").to_lower().replace("bhakti", "Bhakti"))
+		lv.hud.toast(plain("Good deeds, like lighting lamps and freeing captives, will give you the Rama Nama shield").replace("the Shield of", "the shield of"))
 		return
 	var p := power("shield")
 	if shield.left > 0.0:
@@ -273,6 +273,7 @@ func raise_shield() -> void:
 		return
 	h.bhakti -= p.cost
 	shield.raise(p.lasts)
+	lv.styles.bhakta.raised()
 
 
 func shield_left() -> float:
@@ -621,6 +622,7 @@ func begin() -> void:
 	lv.hero.hp = lv.hero.max_hp
 	_give_powers()
 	shown = share()
+	lv.styles.begin()
 
 
 ## A journey from before there was devotion: what it has done counts too.

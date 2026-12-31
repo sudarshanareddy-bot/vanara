@@ -286,6 +286,9 @@ Any step of `tasks` that is not `main` becomes a side goal with `"side": {"offer
 - Picture of the offer card and the small line: `--slice-ui scene=side level=test_side size=3440x1440` (VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json; about a minute).
 - A side goal never opens a gate and lies outside every puzzle's ground. A side fight has no more foes at once than the level's largest fight; nothing is looted.
 
+### What teaches him new moves (`slice/styles/tree.json`)
+Lessons (Veera, Dhanvin) come by themselves from: a level won, a camp broken (four guards or more count double), a boss, a side goal, a lookout, a `find`. Each counts once in his life. Flowers (Bhakta) come from devotion, so from good deeds. Something new that deserves a lesson: `lv.styles.feat("find", "<its own name>")`. A level needs no entry for any of this; give it camps, side goals and finds.
+
 ### Things worth finding off the road (extra `find`)
 `{"do": "find", "id": "swing", "at": [x, z], "what": "swing" | "mace" | a prop, "tip": "Touch the swing", "says": his words, "tells": a quiet line, "smoke": true, "up": metres over the plain, "gives": {"petals": 1}}`. No arrow points to it: put something odd where he sees it from a treetop. What it gives stays with him for good (petals, dive, mend ...: `value()` in slice/devotion/devotion.gd). One or two a level, each says something about him or his people.
 

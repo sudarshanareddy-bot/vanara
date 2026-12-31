@@ -2,6 +2,20 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Ways to play, second round (31 December)
+- Every move has an icon of its own: `tools/style_icons.py` draws them. Before chapter 8 the signs with Rama's name are changed for `stillness` and `silentstone` in one place, `SliceUi.icon()`.
+- Lights of Devotion do 17 harm instead of 14, and the lotus fills by 4 a second instead of 3: with the old numbers the robot lost half of its fights with Vikata.
+- Robots: `tests/styles_player.gd`; a whole level with `part=walk level=<id> way=veera|dhanvin|bhakta many=3`; a boss with `--slice-boss scene=fair level=<id> way=...`. `scene=fair` does not work in The Smoke Captain: the level's smoke hurts him all the time, because the pits are not closed there.
+
+## Ways to play: Veera, Dhanvin, Bhakta, 31 December (claude/project-thread-1f284o, for the build after Full Game 1)
+Reddy: "a build and unlock powers/special moves tree". The names Dhanvin and Bhakta, all moves and all numbers are my choice.
+- **Pause, Your way**: three trees of six moves. Everything about them (names, words, prices, what follows what) is in `slice/styles/tree.json`; `"mix": false` there binds a player to one way.
+- **Lessons** open Veera and Dhanvin: from camps, bosses, finished levels, side goals, lookouts and finds, each once. **Flowers** open Bhakta: only from devotion. Forgetting is free outside a fight. An old save gets lessons for the levels it has finished. Nothing that existed before was taken away.
+- **Veera** (`veera.gd`): Whirlwind, Shockwave, Answering Blow, Elephant's Charge, Warrior's Fire, No Escape. **Dhanvin** (`dhanvin.gd`): Perfect Release, Three at Once, Make Room, Vine Spear, Easy Prey, Rain of Arrows. **Bhakta** (`bhakta.gd`): Lights of Devotion, Gathering Wave, The Shield Answers, Circle of Light, Tree of Light, The Great Wave.
+- With Lights of Devotion the Wave goes out when its button is let go. On a controller whose shield button was taken away, the held Wave button stays the shield.
+- `level.bhakti_wave` is now `level.wave_out` (the blast alone); `hero.bhakti_wave` is still what the button does.
+- Checks: `tools/check.sh styles`, or one part with `EXTRA="--blocky old-world only=dhanvin"`. A robot wins a camp of five with each way (`only=camp_bhakta`); without the moves it loses with the bow and with devotion alone.
+
 ## Not in a build yet, 31 December: "Parry timing", 1 to 10
 Reddy: the parry is too easy; tougher, or a slider to find the number with.
 - Settings, Help and comfort, under Difficulty: a slider from 1 (easy) to 10 (very hard). It moves the room to parry, the room for a clean one and the late press together, at once, also in the middle of a fight. All numbers: `slice/difficulty.gd` (`TIMING`).

@@ -85,7 +85,7 @@ func press_sound() -> void:
 
 
 func close() -> void:
-	if page in ["satchel", "bhakti", "map"] and main.level.mode == "play":
+	if page in ["satchel", "bhakti", "ways", "map"] and main.level.mode == "play":
 		main.hud.set_play_visible(true)
 	page = ""
 	_waits = null
@@ -534,6 +534,16 @@ func bhakti(back: Callable, at := "") -> void:
 	p.build(_root, at)
 
 
+## The ways to play: Veera, Dhanvin, Bhakta (slice/styles).
+func ways(back: Callable, at := "") -> void:
+	_open("ways", back, 0.42)
+	main.hud.set_play_visible(false)
+	_heading("Your way", "", 34.0)
+	var p := SliceStylesPage.new()
+	p.menu = self
+	p.build(_root, at)
+
+
 # ------------------------------------------------------------------ settings
 func settings(back: Callable, tab := 0) -> void:
 	_open("settings", back, 0.3)
@@ -770,6 +780,7 @@ func pause() -> void:
 		["Resume", main.toggle_pause, "", false, "Back to the game."],
 		["Map", chart.bind(pause), SliceKeys.words("s_map"), false, "Where you are and where to go."],
 		["Satchel", satchel.bind(pause), SliceKeys.words("s_bag"), false, "Make medicine, traps and weapons."],
+		["Your way", ways.bind(pause), "", false, "Learn new moves: with the mace, from a distance, or with your devotion."],
 		["Bhakti", bhakti.bind(pause), "", false, "Your good deeds and blessings."],
 		["Settings", settings.bind(pause), "", false, "Buttons, picture, sound and text size."],
 		["More", more.bind(pause), "", false, "How to play, the stories, feedback."],
