@@ -191,7 +191,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `r_vikarala.gd` 2: Vikarala, the Breaker of Gates: everything he does begins with the shoulder.
 - `r_vikata.gd` 2: Vikata, the Smoke Captain: a butcher who enjoys his work.
 - `r_warrior.gd` 7: The rakshasa warrior: a raider who has never lost.
-- `rama.gd` 10: How Rama moves.
+- `rama.gd` 11: How Rama moves.
 - `ravana.gd` 6: Ravana, king of Lanka: he has beaten gods and knows it.
 - `shuka.gd` 2: Shuka in the scenes of the story, without his staff (in a fight: r_shuka.gd).
 - `sita.gd` 10: How Sita moves.
@@ -371,6 +371,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `shadows.gd` 9: Shadows that something in the sea reaches for (The Stolen Shadows).
 - `shelter_cart.gd` 4: The temple cart of the festival, with a stone roof on four pillars.
 - `shoals.gd` 4: Sandbanks in the sea, solid ground to build and to fight on: "list" [[x, z, half wide, half long, metres ...
+- `shore_land.gd` 2: The land's end: dunes, a wide beach, and a sea floor so flat that the sea can draw back far over it (Rama and ...
 - `sky_chase.gd` 17: Jatayu hunts Ravana's flying chariot: the player is the old vulture (level "player": "jatayu").
 - `sky_towers.gd` 28: The Serpent Towers: round towers above a sea of clouds, and what lives on them.
 - `slow_walk.gd` 4: Somebody slow walks beside him ("At Laghu's speed"): Laghu goes the way on Angada's left; if Angada runs ...

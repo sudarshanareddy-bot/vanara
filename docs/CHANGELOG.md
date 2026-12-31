@@ -11,6 +11,13 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - Menus at rest draw at most 120 pictures a second (`ui/still.gd`).
 - One scene file knows two forms of `ask` and of `waits` now, both kept (`theatre/scene.gd`). `thing:ring` is the small ring, `thing:seal_ring` Rama's with his name.
 - New check `tools/chain.sh`: opens every level in order, calls it done, presses "Next", to the last page.
+## Not in a build yet, 31 December: Rama and the Ocean (chapter 8), new, playable from start to end
+- The level (`tools/levels/rework/rama_ocean.py`, scenes `tools/stage/ch8.py`): the last dune, Vibhishana comes over the sea, Shuka as a green bird is caught, three evenings beside Rama on the grass, a fight in the dark in three waves, the shared prayer, the bow, the rescue on the beach, the Ocean. It takes the place of c4_50_message and c4_52_anger.
+- New extras: `shore_land`, `bird_posts`, `grass_bed`, `shared_prayer`, `clear_beach` (MAKING-LEVELS.md, "By the sea"). In scenes nobody who holds a pose fidgets any more (`theatre/scene.gd`).
+- Reddy, 31 December: more fighting and parrying. The night fight has three waves (a captain to parry in the second, water from the watch before the third), the later ones come for him instead of waiting far off (`tasks/fight.gd` "more", with a share of health as fourth word). New side fight "The Others Who Came": spies in the palms.
+- Reddy, 31 December: one steady camera; only the rescue on the beach has its own angle. Two more finds off the path (a drum on the western dune, water on the eastern one).
+- My choice, ours and not from the epic: driftwood for the camp fire, the bird hunt in three rounds, both fights, the prayer held for 15 seconds, the three groups of people on the beach.
+- Checked: walk, plan, shut, floating, camera, sight, passage, fight, tasks, and a robot that knows only the screen, start to end. `side` fails one point: its robot cannot carry water (the other robot did it). Not checked: a person, a controller, the PC, how hard the fights are for a person.
 
 ## Not in a build yet, 31 December: The Chained Sea Beasts (chapter 8), playable from start to end
 - The goal line, the sign and the button at the foot of the screen now follow every step of the four puzzles (`extras/ocean.gd` `lead`, `extras/chained.gd` and `extras/makara.gd` `_lead`). While he aims, the screen says what the water will do, or why it will not.
