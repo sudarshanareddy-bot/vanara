@@ -354,8 +354,13 @@ func _raid(m: SliceTask) -> void:
 	var p: Vector2 = road.where(Vector3(m.d.area[0], 0, m.d.area[1]))
 	var n := 0
 	var till := lv.elapsed + 240.0
+	var slope: bool = "slope" in OS.get_cmdline_user_args() # he runs down the slope first: can everybody still get at everybody?
 	while not m.done and lv.elapsed < till:
 		n += 1
+		if slope and m.entered:
+			slope = false
+			await _to(p.x, -10.5, 0.8, 8.0)
+			print("    down the slope: %s, %.1f m under the road" % [road.where(h.position).snapped(Vector2(0.1, 0.1)), road.base - h.position.y])
 		if not m.entered:
 			await _to(p.x, 1.0, 1.0, 8.0)
 			continue
@@ -375,6 +380,8 @@ func _lift(man: Dictionary) -> void:
 
 
 ## One moment of a fight: he parries half of what can be parried, steps aside from some of the rest, and strikes in between.
+var _slow := 0
+
 func _fight(foes: Array) -> void:
 	_watch_falls()
 	if h.dead or lv.in_scene():
@@ -421,6 +428,10 @@ func _fight(foes: Array) -> void:
 		_busy = 16
 	elif to.length() > 2.2 + near.radius * 0.6:
 		_steer(to)
+		_slow = _slow + 1 if h.velocity_flat() < 0.8 else 0
+		if _slow > 25: # something low stands between them, or he is down the slope: he jumps, as anybody would
+			_slow = 0
+			await _press("s_jump")
 		await t._frames(1)
 	elif _busy <= 0:
 		_steer(to)
@@ -451,6 +462,7 @@ func _boss() -> void:
 			said = b.state
 			print("    %.1f %s %s hp %d of %d, stage %d, felled %d, %.1f m; he %d" % [lv.elapsed, b.state, b.move_id, b.hp, b.max_hp, b.stage, b._shied, b.position.distance_to(h.position), h.hp])
 		if b.state == "last_fist":
+			t._check(not b.has_node("Horse"), "Narantaka fights his last on foot")
 			_steer(Vector3.ZERO)
 			if b._dark > (6.0 if _pics > 0.0 else 2.4): # long enough for a picture
 				await _press("s_attack")

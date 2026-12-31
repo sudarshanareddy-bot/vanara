@@ -693,6 +693,7 @@ func _process(dt: float) -> void:
 	_task_t += real
 	var h := level.hero
 	_never_black(real)
+	front.z_index = 1 if fade.color.a > 0.3 and level.guide and level.guide.asks() else 0 # a button he must press is never under the black
 	hurt_t = maxf(0.0, hurt_t - dt * 2.2)
 	var low := clampf(1.0 - h.hp / (h.max_hp * 0.3), 0, 1) if not h.dead and level.mode == "play" else 0.0
 	var post := get_node("Post") as ColorRect
@@ -1192,7 +1193,7 @@ func _draw_front() -> void:
 		var y := s.y - (146.0 if s.x > 1400.0 else 170.0) + (1.0 - _prompt_k) * 8.0
 		front.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.80 * _prompt_k), 25, Color(SliceUi.GOLD, 0.5 * _prompt_k), 1), Rect2(s.x * 0.5 - w * 0.5 - 28, y - 25, w + 56, 50))
 		SliceUi.draw_line(front, Vector2((s.x - w) * 0.5, y), _prompt_was, font_body, 25, Color(SliceUi.IVORY, _prompt_k))
-	if boss_fill >= 0.0:
+	if boss_fill >= 0.0 and front.z_index == 0:
 		_draw_boss(s)
 
 

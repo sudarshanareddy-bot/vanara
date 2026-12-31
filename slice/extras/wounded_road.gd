@@ -193,6 +193,7 @@ func _land(s: float, l: float, x: float, z: float) -> float:
 		y = lerpf(g[2], g[3], (s - g[0]) / (g[1] - g[0]))
 		var bed: float = y - float(d.deep) + rough * 0.6
 		return bed + maxf(l - 7.0, 0.0) * 1.7 * smoothstep(0.0, 5.0, l - 7.0) - (0.6 if k > 2.5 else 0.0) if l > -7.0 else bed - minf(-l - 7.0, 12.0) * 0.4
+	var soft := 0.0
 	for q in d.yards: # level ground beside the road, its edges never quite straight
 		var room := minf(s - q[0], q[1] - s) + 3.0
 		if room > 0.0:
@@ -200,6 +201,7 @@ func _land(s: float, l: float, x: float, z: float) -> float:
 			if out <= wide:
 				return y - 0.06
 			out = out - maxf(wide, 0.0)
+			soft = maxf(soft, smoothstep(0.0, 3.0, room))
 	if out <= 0.6:
 		return y - 0.4
 	if l > 0.0: # the hill climbs beside it; a chute is a trough in it
@@ -209,7 +211,8 @@ func _land(s: float, l: float, x: float, z: float) -> float:
 			if k < 4.0:
 				up = lerpf(out * 0.55, up, smoothstep(1.6, 4.0, k))
 		return y - 0.4 + up
-	return y - 0.4 - minf(out * 1.5, float(d.deep)) - minf(out, 22.0) * 0.25 + rough * smoothstep(1.0, 5.0, out)
+	var ease := minf(out, 6.0) * soft # below a yard the slope begins gently: whoever is driven over its edge in a fight walks up again
+	return y - 0.4 - minf((out - ease) * 1.5, float(d.deep)) - ease * 0.2 - minf(out, 22.0) * 0.25 + rough * smoothstep(1.0, 5.0, out)
 
 
 func keeps_clear(x: float, z: float) -> bool:
@@ -450,11 +453,13 @@ func _raids(dt: float) -> void:
 		if not _hunting.get(id_, false):
 			_hunting[id_] = true
 			row.struck = 0
-		for q in foes: # nobody stays hanging behind the end of the yard, where the ground falls away
+		for q in foes: # nobody stays hanging behind the end of the yard or on the slope below it, where the ground falls away
 			var w := where(q.position)
 			for y in d.yards:
-				if w.x > y[0] - 6.0 and w.x < y[1] + 6.0 and (w.x < y[0] + 1.0 or w.x > y[1] - 1.0):
-					q.position += (at(clampf(w.x, y[0] + 1.0, y[1] - 1.0), w.y) - at(w.x, w.y)).limit_length(3.5 * dt)
+				if w.x > y[0] - 6.0 and w.x < y[1] + 6.0:
+					var in_ := Vector2(clampf(w.x, y[0] + 1.0, y[1] - 1.0), clampf(w.y, 0.8 - float(d.wide) - float(y[2]), float(d.wide) + float(y[3]) - 0.8))
+					if in_ != w:
+						q.position += (at(in_.x, in_.y) - at(w.x, w.y)).limit_length(3.5 * dt)
 		var after := foes.filter(func(q): return q.prey is SliceWard and is_instance_valid(q.prey) and not q.prey.down)
 		var taken := after.map(func(q): return q.prey)
 		for q in foes:

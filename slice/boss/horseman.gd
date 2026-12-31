@@ -292,6 +292,8 @@ func _drop_lance() -> void:
 
 func _turn_stage() -> void:
 	super()
+	if _mounted(): # the horse stays down; from now on he is on foot
+		_unhorse(get_node("Horse"))
 	_drop_lance()
 	var y: float = level.world.floor_at(position + Vector3(0, 1.0, 0), 0.0, false).y
 	position.y = y
