@@ -7,7 +7,7 @@ var hurt := 0.0
 
 
 func _parts() -> Array:
-	for p in ["hand", "whole"]:
+	for p in ["hand", "whole", "pics"]:
 		if p in OS.get_cmdline_user_args():
 			return [p]
 	return ["asura"]
@@ -15,6 +15,11 @@ func _parts() -> Array:
 
 ## The level as a player goes through it, from the first step to the last picture. Only the long ways on foot are cut short.
 func _whole() -> void:
+	await whole()
+
+
+func whole() -> void:
+	w = SliceWind.of(lv)
 	h.max_hp = 99999.0
 	h.hp = h.max_hp
 	lv.using_pad = true
@@ -98,6 +103,114 @@ func walk_to(p: Vector3, secs: float, hops := false) -> bool:
 	return ((p - h.position) * Vector3(1, 0, 1)).length() < 0.6
 
 
+## Pictures of the real thing, a sheet's worth: pics [after]: each picture of a scene once, and what lies between them. Needs --fixed-fps
+## and a picture (xvfb-run); only what is kept is drawn. shots/asura/.
+var _shots_n := 0
+
+
+func _snap(name_: String) -> void:
+	if "dry" in OS.get_cmdline_user_args(): # no picture, only whether one could be seen
+		_shots_n += 1
+		return print("  %s %d black %.1f at %s" % [name_, _shots_n, t.main.hud.fade.color.a, h.position.snappedf(0.1)])
+	var ms := Time.get_ticks_msec()
+	t.get_viewport().disable_3d = false
+	t.main.hud.visible = true
+	for i in (45 if name_ == "night" and _shots_n % 9 == 0 else 3): # a fire needs some frames until it burns
+		await RenderingServer.frame_post_draw
+	t.get_viewport().get_texture().get_image().save_jpg("res://shots/asura/%s_%02d.jpg" % [name_, _shots_n], 0.88)
+	t.get_viewport().disable_3d = true
+	t.main.hud.visible = false
+	_shots_n += 1
+	print("  picture %s %d in %.1f s, black %.1f, shot way %d" % [name_, _shots_n, (Time.get_ticks_msec() - ms) / 1000.0, t.main.hud.fade.color.a, lv._shot_way])
+
+
+func _watch_scene(id: String, at: Vector3) -> void:
+	if at != Vector3.INF:
+		beside_(at.x, at.z)
+	if not await until(func(): return lv.in_scene(), 20.0):
+		return print("  he waits in vain for ", id)
+	var was := -1
+	while not done(id) or lv.in_scene():
+		var s: SliceScene = lv.played if is_instance_valid(lv.played) else null
+		if s and s.on and s._i != was and s._t > minf(1.9, float(s.d.shots[s._i].secs) * 0.6):
+			was = s._i
+			if "only" in OS.get_cmdline_user_args() and not was in [0, 1, 3, 6, 9]:
+				continue
+			await _snap(id)
+		await wait(0.05)
+
+
+func _pics() -> void:
+	t.get_viewport().scaling_3d_scale = 0.45
+	DirAccess.make_dir_recursive_absolute("res://shots/asura")
+	t.get_viewport().disable_3d = true
+	h.max_hp = 99999.0
+	h.hp = h.max_hp
+	h.died.connect(func(_w): print("  HE DIED at %s, stage %s, hp %s" % [h.position, lv.stage, h.max_hp]))
+	var x = extra("sleeper")
+	if not "after" in OS.get_cmdline_user_args():
+		await wait(6.0)
+		await _snap("a")
+		beside_(0, 33)
+		await wait(2.5)
+		await _snap("a")
+		await beat("feeders")
+		beside_(0, 50)
+		await wait(1.5)
+		await _snap("a")
+		await _watch_scene("tracks", Vector3(0, 0, 54))
+		for p in [[-3, 68], [-4.5, 71.6], [2, 80], [4.5, 80.5], [0, 90]]:
+			beside_(p[0], p[1])
+			await wait(2.5)
+			await _snap("b")
+		x.done_ = {"hollow": true, "roots": true, "hand": true}
+		for id in ["shoulder_step", "flank_step"]:
+			task(id)._finish()
+		await _watch_scene("wakes", Vector3(0, 0, 103.6))
+		return
+	for m in lv.missions:
+		if m.id == "one_blow":
+			break
+		for e in m.foes():
+			if is_instance_valid(e):
+				e.die(Vector3.UP)
+		m._finish()
+	x._gone()
+	x._lay(true)
+	beside_(0, 78)
+	await until(func(): return lv.boss != null, 20.0)
+	b = lv.boss
+	for i in 3:
+		for k in 26:
+			_keep()
+			await wait(0.1)
+		await _snap("c")
+	await until(func(): return b.state not in ["dormant", "emerge"], 20.0)
+	for s in 3:
+		if s > 0:
+			b._turn_stage()
+		for i in 70:
+			_keep()
+			await wait(0.1)
+		await _snap("d%d" % (s + 1))
+	b._to_his_knees()
+	await wait(2.0)
+	await _snap("e")
+	press("s_attack", false)
+	await _watch_scene("one_blow", Vector3.INF)
+	for z in [80, 62, 40]:
+		beside_(0, z)
+		await wait(2.5)
+		stick(Vector2(0, 1))
+		await wait(1.2)
+		await _snap("f")
+	await walk_to(Vector3(0, 0, 25), 20.0)
+	await _watch_scene("give_him", Vector3.INF)
+	await _watch_scene("night", Vector3.INF)
+	await wait(4.0)
+	await _snap("g")
+
+
 ## A step that is played: it has to begin by itself, and to end. He presses what the picture asks for.
 func scene(id: String, at: Vector3) -> void:
 	if at != Vector3.INF:
@@ -115,6 +228,7 @@ func scene(id: String, at: Vector3) -> void:
 		press("s_attack", false)
 	if not done(id):
 		print("  he stands at %s, boss %s, stage %s, waits %s" % [h.position.snappedf(0.1), lv.boss, lv.stage, task(id).waits()])
+	print("  scene %s over at %.1f s" % [id, lv.elapsed])
 	t._check(on_ and done(id), "scene %s begins and ends (%.0f s)" % [id, lv.elapsed - began])
 	await wait(0.3)
 
@@ -254,7 +368,7 @@ func _climb() -> void:
 				put(g.hide.spot(it[0][0], it[0][1], it[0][2]) + (h.position - g.position).normalized() * 0.4)
 				await tap("s_interact")
 		else:
-			if g._shake < SliceGiant.WARN:
+			if g._shake < SliceGiant.WARN or g._swat > 1.0: # he shakes himself, or his hand comes down
 				press("s_attack", false)
 				press("s_interact")
 			else:

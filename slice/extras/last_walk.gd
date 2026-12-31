@@ -114,6 +114,11 @@ func _take(yes: bool) -> void:
 			_borne = null
 
 
+## No weapon and no word of advice about blows on this way.
+func solemn() -> bool:
+	return true
+
+
 ## How fast he goes with the boy: a walk, never a run.
 func pace() -> float:
 	return PACE

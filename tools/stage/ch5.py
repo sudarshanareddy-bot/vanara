@@ -13,9 +13,9 @@ s.shot(7.4, over("angada", "chapala", 1), ("chapala", "You're not listening to m
 s.shot(3.8, over("chapala", "angada", -1), ("angada", "Then go and get Hanuman! I'm not waiting!"), {"angada": {"clip": "Talk_Loud", "mood": 1.0, "turns": 9}, "chapala": {"clip": "Startle"}})
 s.shot(3.0, on("chapala", -20, 1.7), None, {"chapala": {"clip": "Idle", "eyes": "angada"}})
 s.shot(3.2, raw([-3.4, 1.9, 2.6], [0.8, 1.0, -1.2]), None, {"chapala": {"walk": (2.0, -11.5), "over": 3.4, "soft": [0.25, 0], "clip": "Jog_Fwd"}, "angada": {"clip": "Idle", "eyes": None, "face": "chapala"}, "laghu": {"eyes": "chapala"}}, fov=44)
-s.shot(6.0, raw([2.0, 1.55, 3.7], [3.95, 1.2, 1.2], to=[2.15, 1.5, 3.5]), ("angada", "Laghu, you stay behind this rock, whatever happens. Promise me."), {"chapala": {"show": False}, "laghu": {"at": (4.25, 1.0), "blend": 0, "face": "angada", "clip": "Idle", "eyes": "angada"}, "angada": {"at": (3.6, 1.0), "blend": 0, "face": "laghu", "clip": "Idle", "hands": "shoulder:laghu", "eyes": "laghu", "mood": 0.3}})
-s.shot(3.4, raw([3.0, 1.5, 0.35], [4.25, 1.12, 1.0]), ("laghu", "I promise."), {"laghu": {"clip": "Idle"}}, heads=["laghu"])
-s.shot(4.6, raw([3.3, 1.35, -0.4], [2.2, 1.35, 5.0], to=[3.35, 1.4, -0.7]), None, {"laghu": {"at": (4.4, 1.0), "blend": 0, "face": (4.4, 9), "clip": "Low", "eyes": "angada"}, "angada": {"at": (2.3, 1.7), "hands": {}, "walk": (0.4, 7.0), "over": 4.6, "soft": [0.2, 0], "eyes": None}}, fov=42)
+s.shot(6.0, raw([3.75, 1.6, -1.9], [3.95, 1.25, 1.0], to=[3.8, 1.55, -1.7]), ("angada", "Laghu, you stay behind this rock, whatever happens. Promise me."), {"chapala": {"show": False}, "laghu": {"at": (4.25, 1.0), "blend": 0, "face": "angada", "clip": "Idle", "eyes": "angada"}, "angada": {"at": (3.6, 1.0), "blend": 0, "face": "laghu", "clip": "Idle", "hands": "shoulder:laghu", "eyes": "laghu", "mood": 0.3, "armed": False}})
+s.shot(3.4, raw([3.4, 1.3, -0.35], [4.25, 1.12, 1.0]), ("laghu", "I promise."), {"laghu": {"clip": "Idle"}}, heads=["laghu"])
+s.shot(4.6, raw([3.3, 1.35, -0.4], [2.2, 1.35, 5.0], to=[3.35, 1.4, -0.7]), None, {"laghu": {"at": (4.4, 1.0), "blend": 0, "face": (4.4, 9), "clip": "Low", "eyes": "angada"}, "angada": {"at": (2.3, 1.7), "hands": {}, "armed": True, "walk": (0.4, 7.0), "over": 4.6, "soft": [0.2, 0], "eyes": None}}, fov=42)
 s.save()
 
 # ---------------------------------------------------------------- the hill opens its eyes (extras/sleeper.gd: eyes from picture 2 on, he rises in the last)
@@ -45,6 +45,8 @@ s.shot(1.1, far(-2.0), None, {"angada": {"clip": "Gada_Round", "blend": 0.08}, "
 s.shot(7.4, raw([10.5, 2.3, -11.5], [2.0, 0.9, -4.8], to=[10.2, 2.25, -11.2]), None, {"angada": {"clip": "Idle", "blend": 0.5, "face": "laghu", "eyes": "laghu", "turns": 2.5, "mood": 0}, "laghu": {"at": (2.95, -5.55), "face": (6.0, -8.0), "clip": "Wounded_Rest", "blend": 0, "hurt": True}}, [(2.6, "angada", {"armed": False}), (2.6, "mace", {"show": True})], fov=36, fx=[[2.65, "sound:hit1", -12, 0.8]])
 s.shot(5.4, raw([4.6, 0.95, -7.3], [2.95, 0.62, -5.55], to=[4.4, 0.92, -7.0]), ("laghu", "I only wanted you to stop."), {"laghu": {"eyes": "angada", "clip": "Wounded_Talk"}}, heads=["laghu"])
 s.shot(4.4, raw([5.6, 1.6, -7.6], [2.4, 1.0, -5.0], to=[5.4, 1.55, -7.3]), None, {"angada": {"at": (2.2, -4.95), "blend": 0.3, "face": "laghu", "clip": "Kneel_Down"}, "laghu": {"clip": "Wounded_Rest"}}, fov=38)
+for q in s.d["shots"]:  # he is dead: not a finger of his moves
+    q.setdefault("do", {}).setdefault("giant", {})["pose"] = ["Idle", 0.0, 0.0]
 s.save()
 
 # ---------------------------------------------------------------- give him to me: he comes along +z with the boy in his arms

@@ -148,23 +148,23 @@
    ],
    "torn": [
     [
-     -6.0,
-     20,
-     70,
+     -7.2,
+     27,
+     12,
      1.15,
      1
     ],
     [
-     5.6,
-     33,
-     -120,
+     6.6,
+     28,
+     -12,
      1.0,
      3
     ],
     [
-     -7.4,
-     38,
-     20,
+     7.8,
+     43,
+     160,
      1.2,
      5
     ],
@@ -183,9 +183,9 @@
      4
     ],
     [
-     -4.0,
-     63.5,
-     80,
+     9.6,
+     65.5,
+     -10,
      1.0,
      6
     ]
@@ -227,8 +227,8 @@
     20
    ],
    "tree": [
-    -5.6,
-    27
+    -5.4,
+    20
    ],
    "lines": [
     [
@@ -259,29 +259,6 @@
   }
  ],
  "views": [
-  {
-   "look": "behind",
-   "at": [
-    0,
-    28
-   ],
-   "half": [
-    26,
-    38
-   ],
-   "yaw": 0,
-   "tilt": 13,
-   "high": 1.9,
-   "shows": 17,
-   "line": false,
-   "cut": false,
-   "follow": true,
-   "climb": true,
-   "secs": 1.6,
-   "when": [
-    "!done:one_blow"
-   ]
-  },
   {
    "look": "wall",
    "at": [
@@ -357,12 +334,12 @@
    "id": "mouth",
    "name": "The Mouth of the Ravine",
    "at": [
-    -6,
-    4
+    6.2,
+    1.4
    ],
    "wake": [
-    -4.4,
-    4
+    4.7,
+    2
    ]
   },
   {
@@ -877,19 +854,19 @@
     {
      "secs": 6.0,
      "from": [
-      2.0,
-      1.55,
-      3.7
+      3.75,
+      1.6,
+      -1.9
      ],
      "to": [
-      2.15,
-      1.5,
-      3.5
+      3.8,
+      1.55,
+      -1.7
      ],
      "at": [
       3.95,
-      1.2,
-      1.2
+      1.25,
+      1.0
      ],
      "fov": 34,
      "speaker": "angada",
@@ -923,21 +900,22 @@
        "clip": "Idle",
        "hands": "shoulder:laghu",
        "eyes": "laghu",
-       "mood": 0.3
+       "mood": 0.3,
+       "armed": false
       }
      }
     },
     {
      "secs": 3.4,
      "from": [
-      3.0,
-      1.5,
-      0.35
+      3.4,
+      1.3,
+      -0.35
      ],
      "to": [
-      3.0,
-      1.5,
-      0.35
+      3.4,
+      1.3,
+      -0.35
      ],
      "at": [
       4.25,
@@ -1016,12 +994,20 @@
         33.5
        ],
        "hands": {},
+       "armed": true,
        "eyes": null
       }
      }
     }
    ],
-   "after": "feeders"
+   "after": "feeders",
+   "clear": [
+    [
+     0,
+     59.5,
+     5
+    ]
+   ]
   },
   {
    "type": "reach",
@@ -1394,6 +1380,13 @@
         1,
         -4
        ]
+      },
+      "giant": {
+       "pose": [
+        "Idle",
+        0.0,
+        0.0
+       ]
       }
      },
      "fx": [
@@ -1438,7 +1431,16 @@
      ],
      "fov": 38,
      "least": 0.8,
-     "ask": "s_attack"
+     "ask": "s_attack",
+     "do": {
+      "giant": {
+       "pose": [
+        "Idle",
+        0.0,
+        0.0
+       ]
+      }
+     }
     },
     {
      "secs": 3.0,
@@ -1468,6 +1470,13 @@
        "clip": "Gada_1",
        "blend": 0.1,
        "mood": 1
+      },
+      "giant": {
+       "pose": [
+        "Idle",
+        0.0,
+        0.0
+       ]
       }
      },
      "cues": [
@@ -1530,6 +1539,13 @@
       "angada": {
        "clip": "Gada_Over",
        "blend": 0.1
+      },
+      "giant": {
+       "pose": [
+        "Idle",
+        0.0,
+        0.0
+       ]
       }
      },
      "cues": [
@@ -1592,6 +1608,13 @@
       "angada": {
        "clip": "Gada_2",
        "blend": 0.1
+      },
+      "giant": {
+       "pose": [
+        "Idle",
+        0.0,
+        0.0
+       ]
       }
      },
      "cues": [
@@ -1679,6 +1702,13 @@
       },
       "angada": {
        "clip": "Gada_1"
+      },
+      "giant": {
+       "pose": [
+        "Idle",
+        0.0,
+        0.0
+       ]
       }
      },
      "cues": [
@@ -1771,6 +1801,13 @@
       },
       "angada": {
        "clip": "Gada_Over"
+      },
+      "giant": {
+       "pose": [
+        "Idle",
+        0.0,
+        0.0
+       ]
       }
      },
      "cues": [
@@ -1845,6 +1882,13 @@
       "laghu": {
        "clip": "Idle",
        "hands": {}
+      },
+      "giant": {
+       "pose": [
+        "Idle",
+        0.0,
+        0.0
+       ]
       }
      },
      "cues": [
@@ -1905,6 +1949,13 @@
        "clip": "Wounded_Rest",
        "blend": 0,
        "hurt": true
+      },
+      "giant": {
+       "pose": [
+        "Idle",
+        0.0,
+        0.0
+       ]
       }
      },
      "cues": [
@@ -1959,6 +2010,13 @@
       "laghu": {
        "eyes": "angada",
        "clip": "Wounded_Talk"
+      },
+      "giant": {
+       "pose": [
+        "Idle",
+        0.0,
+        0.0
+       ]
       }
      },
      "heads": [
@@ -1996,6 +2054,13 @@
       },
       "laghu": {
        "clip": "Wounded_Rest"
+      },
+      "giant": {
+       "pose": [
+        "Idle",
+        0.0,
+        0.0
+       ]
       }
      }
     }
@@ -2482,7 +2547,14 @@
      ]
     }
    ],
-   "after": "one_blow"
+   "after": "one_blow",
+   "clear": [
+    [
+     0,
+     17,
+     7
+    ]
+   ]
   },
   {
    "type": "scene",
@@ -2504,7 +2576,14 @@
     1,
     8
    ],
-   "turn": 0
+   "turn": 0,
+   "clear": [
+    [
+     0,
+     7,
+     7.5
+    ]
+   ]
   }
  ],
  "boss": {
@@ -2523,6 +2602,7 @@
  },
  "ending": {
   "title": "THE SLEEPING ASURA",
+  "says": "In the morning the cracked ground round the camp is green, and Laghu's fever is gone.",
   "quiet": true
  },
  "format": 1,

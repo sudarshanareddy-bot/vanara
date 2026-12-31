@@ -10,6 +10,7 @@ const PARTS := [[0, -4, 0, 7, 5.4], [0, 14, 0, 15, 3.0], [-5, 7, -12, 0, 2.0], [
 
 var water := 0.0
 var _pools: Array = []
+var _looks := 0.0 ## seconds the picture has stayed on the fallen one
 
 
 func first() -> Dictionary:
@@ -58,10 +59,20 @@ func tick(dt: float) -> void:
 			var at := lv.ground([float(d.at[0]) + q[2], float(d.at[1]) + q[3]])
 			SliceFx.splash(lv, at + Vector3(0, 0.3, 0), 3.0)
 			SliceLife.of(lv).wake(at, 5.0)
+	if lv.in_scene() and "boss" in lv.camps_broken:
+		_looks = 9.0
+	elif "boss" in lv.camps_broken and _looks < 5.0: # he falls: seen from where the scene that follows begins
+		_looks += dt
+		lv.frame_shot(lv.ground(d.at) + Vector3(13.0, 4.2, -13.0), lv.ground(d.at) + Vector3(0, 2.4, 0), 46.0, 1.0, 99.0)
 	water = move_toward(water, 1.0 if on_ else 0.0, dt * (0.35 if on_ else 0.4))
 	for p: SliceWaterWork.Pool in _pools:
 		p.visible = water > 0.02
 		p.position.y = lerpf(p.low, p.high, smoothstep(0.0, 1.0, water))
+
+
+func recall(m: Dictionary) -> void:
+	super(m)
+	_looks = 9.0
 
 
 func report() -> String:

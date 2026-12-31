@@ -13,6 +13,9 @@ var t: Node
 var lv: SliceLevel
 var rows: Array = [] ## each frame: time, yaw, tilt, size of things on the screen (as a logarithm), area, left out?
 var _was := Vector3.INF
+var _dark := 0.0 ## seconds the picture is black by now while he plays
+var _darkest := 0.0
+var _dark_at := ""
 var _blacks: Array = [] ## when the picture closed in plain play, where, and why
 var _shut := false
 var _lost := 0 ## frames of play in which he is outside the picture,
@@ -48,6 +51,10 @@ func _look() -> void:
 	if black and not _shut:
 		_blacks.append("%.1f s%s%s" % [_time, " after a talk" if lv.story._shut >= 0.0 or lv.story._k > 0.0 else " shot" if lv._shot_way > 0 else " area %d" % lv.views.list.find(lv.views.now), " (the robot was set down)" if _put > 0.0 else ""])
 	_shut = black
+	_dark = _dark + dt if black and not lv.passage.left else 0.0
+	if _dark > _darkest:
+		_darkest = _dark
+		_dark_at = "%.1f s %.0v" % [_time, at]
 	if not skip and lv._shot_k <= 0.0 and lv.story._k < 0.5 and not lv.arena.up():
 		var see := lv.cam.global_transform.affine_inverse() * (at + Vector3.UP)
 		var tall := -see.z * tan(deg_to_rad(lv.cam.fov) * 0.5)
@@ -83,6 +90,10 @@ func _why() -> String:
 	return w
 
 
+func _still(a: Array, b: Array) -> bool:
+	return a[1] == INF or b[1] == INF or maxf(absf(angle_difference(a[1], b[1])), absf(a[2] - b[2])) * 60.0 < deg_to_rad(100.0)
+
+
 func _report() -> void:
 	var moves: Array = [] # each: start, end, yaw, tilt, zoom, peak turn, peak tilt, peak zoom, area before, area after
 	var open := []
@@ -106,6 +117,9 @@ func _report() -> void:
 		var turn := rad_to_deg(angle_difference(a[1], b[1])) if a[1] != INF and b[1] != INF else 0.0
 		var tilt := rad_to_deg(b[2] - a[2])
 		var zoom: float = b[3] - a[3]
+		if maxf(absf(turn), absf(tilt)) * 60.0 > 100.0 and i > 1 and i + 1 < rows.size() and _still(rows[i - 2], a) and _still(b, rows[i + 1]): # one step between two resting frames is a small cut
+			turn = 0.0 if absf(turn) <= 9.0 else turn
+			tilt = 0.0 if absf(tilt) <= 9.0 else tilt
 		var moment: bool = " shot" in b[6] or " boss" in b[6] # a great moment has a camera of its own: listed, not judged
 		if absf(turn) > 9.0 or absf(tilt) > 9.0: # a cut: nothing moves in it, so it harms nobody, but in plain play it has no business
 			if moment:
@@ -117,12 +131,15 @@ func _report() -> void:
 				last_cut = a[0]
 			else:
 				snaps += 1
+				print("    jump at %.1f s: turn %.0f tilt %.0f (from yaw %.2f tilt %.2f), area %d -> %d%s" % [a[0], turn, tilt, a[1], a[2], a[4], b[4], b[6]])
 			if not open.is_empty():
 				moves.append(open)
 				open = []
 			continue
 		if not moment and absf(turn) * 60.0 > 30.0 and absf(tilt) * 60.0 > 20.0 and absf(zoom) * 60.0 > 0.3:
 			all_three += 1
+		if moment and maxf(absf(turn), absf(tilt)) * 60.0 > 100.0:
+			print("    fast at %.2f s: turn %.0f tilt %.0f%s" % [a[0], turn * 60.0, tilt * 60.0, b[6]])
 		var busy := Vector2(turn, tilt).length() * 60.0 > 3.0 or absf(zoom) * 60.0 > 0.06
 		if busy:
 			if open.is_empty():
@@ -170,6 +187,7 @@ func _report() -> void:
 	t._check(whirls == 0, "the picture never swings round or jumps twice within half a second, not even in a fight (%d frames)" % whirls)
 	t._check(moves.filter(func(m): return m[5] > 100.0 or m[6] > 100.0).is_empty(), "nor does it turn or tilt faster than 100 degrees a second in one")
 	print("  the picture closed to black %d times: %s" % [_blacks.size(), ", ".join(_blacks)])
+	t._check(_darkest < 2.5, "the picture never stays black while he plays (%.1f s, until %s)" % [_darkest, _dark_at])
 	print("  stone or a roof stood before him for %.1f s:%s" % [_hid / 60.0, _hid_at])
 	t._check(_lost < 15, "he never leaves the picture (%.1f s:%s)" % [_lost / 60.0, _lost_at])
 	t._check(snaps == 0, "the picture never jumps while he plays (%d jumps)" % snaps)

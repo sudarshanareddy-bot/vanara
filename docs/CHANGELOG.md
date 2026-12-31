@@ -2,6 +2,16 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## The Sleeping Asura, 31 December (branch `claude/project-thread-dfxgwi`, not joined)
+`rw_sleeping_asura` replaces the old level (`c2_20_asura` has number 0). Recipe `tools/levels/rework/sleeping_asura.py`, scenes `tools/stage/ch5.py`.
+- A ravine up to hills that breathe: rain in the hollow of his shoulder, dead roots up his side (hold still while he breathes out), the hand that must fill with water. Then he opens his eyes.
+- The fight (`boss/asura.gd`, `extras/giants_bed.gd`) is in the bed he slept in: lopsided, pressed into the ground in his own shape, no pillars, no drawn circle. Three stages ask three things of him: strike the hand caught in its own print, wet the dead roots on his arm, lead the rain in a ring round him. From the third stage on his bed fills with water.
+- The blow on Laghu, and the walk back with him in his arms (`extras/last_walk.gd`): slow, no fighting, four lines by distance.
+- Mended for all levels: the picture could close to black and never open again (`views.gd` `snap()` forgot that it was closing; `level.gd` left it closed when a scene began meanwhile; `hud.gd` `fade_to`: only the newest wish counts). `camera:<level id>` fails now if the picture stays black over 2.5 s.
+- `boss/giant.gd`: a giant one can climb turns at most 1.5 radians a second (Kumbhakarna too: not looked at with him).
+- My choices: all sizes and times; the shape of the bed; a loose stone never lies in a footprint somebody will lie in; one camera for the level, other directions only on the two climbs and on the last walk.
+- Checked by robot: start to end in one go; plan, walk, shut, floating, camera, sight. Not checked: a person or controller, speed on Reddy's PC, saving in the middle.
+
 ## 0.57.0 "End to End", 31 December: the whole journey can be played from the first level to the last page
 Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against Brother and Farewell to Vali (`w79nxz`), The Sage's Curse (`h4kdnh`), The Falling Water (`2v9uch`), The House of the Sun and The Palace of Maya (`td2kyb`, holds `ek2l4k`), Hanuman's Leap (`9t8a84`), The Waiting Fires (`glxd30`), The Smallest Builder (`orceu5`), The Serpent Towers (`qig6h8`), The Waking Giant (`kybp5q`), Indrajit's Last Rite (`hmsxbb`), the frame rate work (`8arnqc`).
 - Still in their old version: The Sleeping Asura, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Chained Sea Beasts, The Far Shore, The Stealer of Faces, The Road of the Wounded, Rama and Ravana, The Lamps of Ayodhya.

@@ -10,6 +10,9 @@ extends SliceGiant
 ## No kneeling and no last words: he falls, and the level goes on (extras/one_blow.gd).
 
 const BINS := 12 ## the ring is asked for in so many pieces,
+const GOALS := {"print": "Let rain soften the ground where he treads. When he sinks in, strike his hand",
+	"roots": "Rain on the dead roots that hang on him. When they hold him, climb to the wound",
+	"ring": "Lead the rain in a ring round him. When he sinks in, climb to his throat"}
 const CLOSED := 10 ## and so many must be wet at once
 
 var _soft: Array = [] ## {at, t}: ground that rain has softened
@@ -90,6 +93,7 @@ func _every_frame(dt: float) -> void:
 	super(dt)
 	if dead or state in ["dormant", "emerge"]:
 		return
+	level.plan.boss.goal = GOALS[asks()]
 	for q in _soft:
 		q.t -= dt
 	_soft = _soft.filter(func(q): return q.t > 0.0)

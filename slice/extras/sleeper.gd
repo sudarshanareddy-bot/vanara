@@ -192,17 +192,21 @@ func _draw_trees() -> void:
 		var u: float = [5.6, 9.0, 12.4, 16.8, 20.8, 34.8, 38.0, 42.0][i % 8] + rng.randf_range(-0.9, 0.9)
 		if absf(x - VINES) < 3.6 and u > 11.0 and u < 18.5 or absf(x - NICHE.x) < WIDE + 2.0 and u < 7.5 or absf(x) < 3.4 and u > 19.0:
 			continue
+		var by := _place(x, u, 0)
+		if [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)].any(func(q: Vector2) -> bool: return lv.height_at(by.x + q.x, by.z + q.y) > skin(x, u) - 0.5) or absf(skin(x, u + 0.5) - skin(x, u - 0.5)) > 0.8 or absf(skin(x + 0.5, u) - skin(x - 0.5, u)) > 0.8: # in the cliff, or on a steep place: nothing lies there
+			continue
 		var m := MeshInstance3D.new()
 		m.mesh = kinds[i % kinds.size()]
 		m.material_override = stone
 		var s := rng.randf_range(0.18, 0.55) * (1.6 if i % 9 == 0 and absf(x) > 9.0 else 1.0)
 		m.scale = Vector3(s, s * rng.randf_range(0.7, 1.0), s)
 		m.rotation.y = rng.randf() * TAU
-		_ride(m, x, u, 0.22 * s + 0.1)
+		_ride(m, x, u, 0.2 * s) # deeper, and the small ones are gone in the earth
 	for q in [[-12.0, 5.8], [8.5, 5.4], [12.5, 16.4], [-3.0, 16.6], [-9.5, 16.9], [3.0, 38.4], [-4.5, 39.0]]: # dead roots hang over the edges
 		var v := SliceVines.new()
 		v.tangle(Vector3.ZERO, Vector3.FORWARD, Vector3.RIGHT, int(q[1] * 7.0))
 		v.show_life(0.0, 0.0, 0.0)
+		v.set_meta("hangs", true)
 		_ride(v, q[0], q[1], 0.45)
 
 
@@ -477,6 +481,28 @@ func tick(dt: float) -> void:
 	_tick_hand(dt)
 	_lay(false)
 	_carry_him()
+	if lv.tip == "" and not lv.in_scene():
+		lv.tip = _what_now()
+
+
+## What he can do where he stands, with the button for it.
+func _what_now() -> String:
+	var h := lv.hero
+	var q := _here(h.position.x, h.position.z)
+	if not done_.get("hollow", false) and q.distance_to(NICHE) < 10.0 and q.y < 6.5:
+		if water < 0.5:
+			return "[s_gift], then [s_attack]  Rain into the hollow" if breath < 0.45 else "Wait until he breathes out"
+		if absf(q.x - NICHE.x) < WIDE and absf(q.y - NICHE.y) < 2.4 and h.position.y > skin(NICHE.x, NICHE.y) + 0.3:
+			return "Stay on the leaf until he breathes in" if breath < 0.9 else "Now run up onto his shoulder"
+		return "[s_jump]  Jump onto the leaf in the hollow" if breath < 0.3 else "Wait until he breathes out"
+	if done_.get("hollow", false) and not done_.get("roots", false) and q.y > 6.0 and q.y < 14.5 and absf(q.x - VINES) < 9.0 and not h.mover.on_climb():
+		return "[s_gift], then [s_attack]  Rain on the dead roots" if life < 0.55 else "Run against the green roots to climb"
+	if done_.get("roots", false) and q.y > 15.0 and q.y < 23.0:
+		if fist <= 0.0:
+			return "[s_gift], then hold [s_attack]  Keep the rain over the hand"
+		if fist >= 1.0:
+			return "[s_jump]  Leap over the closed fist"
+	return ""
 
 
 func _breathe(dt: float) -> void:

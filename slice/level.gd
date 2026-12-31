@@ -2140,7 +2140,7 @@ func back_to_light() -> void:
 
 ## A day of mourning: no enemies, no weapons, no hurry.
 func solemn() -> bool:
-	return plan.peace() and plan.d.ending.get("quiet", false)
+	return plan.peace() and plan.d.ending.get("quiet", false) or hero != null and hero.bears != null and hero.bears.has_method("solemn") # the last walk with Laghu
 
 
 ## Does the use button already mean something else here? Whatever wrote a hint
@@ -2752,7 +2752,7 @@ func _lean_shot(dt: float) -> void:
 			_shot_k = 0.0
 			views.settle()
 			_aim_tilt = INF
-			if not in_scene():
+			if not passage.left: # also when a scene began meanwhile: nobody else would open it again, and he would play on in black
 				hud.fade_to(0.0, SliceViews.DIP * 1.6)
 	if _shot_k <= 0.0:
 		if was > 0.0:

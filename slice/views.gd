@@ -440,6 +440,8 @@ func snap() -> void:
 	air = 1.0
 	_k = 0.0
 	_fly = 1.0
+	if _dip >= 0.0: # it was just closing for a turn: nobody else would open it again
+		lv.hud.fade_to(0.0, DIP * 1.6)
 	_dip = -1.0
 	turn = 0.0
 	_want = 0.0

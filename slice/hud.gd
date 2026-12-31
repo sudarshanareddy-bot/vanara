@@ -641,9 +641,17 @@ func revive() -> void:
 	_death_tw.tween_property(fade, "color:a", 0.0, 0.8)
 
 
+var _fade_n := 0
+
+
+## The newest wish alone moves it: an older one that still runs could otherwise leave the game black for good.
 func fade_to(a: float, t := 0.8) -> Tween:
+	_fade_n += 1
+	var n := _fade_n
 	var tw := create_tween()
-	tw.tween_property(fade, "color:a", a, t)
+	tw.tween_method(func(x: float) -> void:
+		if n == _fade_n:
+			fade.color.a = x, fade.color.a, a, t)
 	return tw
 
 
