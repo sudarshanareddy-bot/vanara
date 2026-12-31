@@ -11,11 +11,11 @@
 			"who": "elder",
 			"when": ["!said:closed"],
 			"lines": [
-				["elder", "Angada, wait! Your two scouts went into the temple, and the great door shut behind them."],
+				["elder", "Angada, wait! Your two scouts heard somebody calling in the temple. They went in, and the great door shut behind them."],
 				["angada", "Then open it."],
 				[
 					"elder",
-					"I can't. Every door in there needs two people. It was built for the Ashvins, the twin gods. They never went anywhere without each other."
+					"I can't. The bars are on this side, so they can't lift them from in there. And every bar needs two people. It was built for the Ashvins, the twin gods. They never went anywhere without each other."
 				],
 				["angada", "Well, there's only me."],
 				["elder", "Go in anyway. They've helped people before, if they came for somebody else and not for themselves."],

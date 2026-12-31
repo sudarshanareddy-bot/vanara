@@ -23,7 +23,7 @@ PAMPA = {"name": "Lake Pampa", "kind": "lake", "at": [64, 264], "r": 52, "note":
 VINDHYA = {"name": "The Vindhya hills", "kind": "hill", "at": [270, 330], "r": 180, "h": 130, "note": "Beyond them, the unknown south", "map": [-0.2, -0.6]}
 MAHENDRA = {"name": "Mahendra", "kind": "hill", "at": [230, 260], "r": 130, "h": 110, "note": "The hill from which Hanuman leapt", "map": [-0.4, -0.5]}
 LANKA = {"name": "Lanka", "kind": "city", "at": [250, 230], "r": 110, "h": 70, "note": "Ravana's city on the three-peaked hill", "builds": GOLD_CITY, "map": [-0.4, -0.5]}
-FAR = {1: [KISHKINDHA, RISHYAMUKHA, PRASRAVANA], 2: [VINDHYA], 3: [MAHENDRA], 4: [MAHENDRA], 5: [LANKA], 6: [LANKA], 9: [LANKA], 10: [LANKA]}
+FAR = {1: [KISHKINDHA, RISHYAMUKHA, PRASRAVANA], 2: [RISHYAMUKHA], 3: [MAHENDRA], 4: [MAHENDRA], 5: [LANKA], 6: [LANKA], 9: [LANKA], 10: [LANKA]}
 LIFE = {"jungle": ["peacock", "macaque", "macaque", "chital", "chital", "elephant", "blackbuck"], "hills": ["blackbuck", "blackbuck", "macaque", "peacock", "chital"],
         "garden": ["peacock", "peacock", "macaque", "macaque", "chital"], "shore": ["macaque", "peacock", "chital", "macaque"], "isle": ["macaque", "peacock", "macaque"],
         "quarry": ["blackbuck", "macaque", "blackbuck"], "golden": ["peacock", "chital", "macaque"], "lanka": ["peacock", "macaque"]}

@@ -521,7 +521,7 @@
     {"say": "Walk out of the sea bed. The sea closes, and the beast swims free", "part": 2}],
   "horn": [
     {"say": "Open the sea towards the temple tower:  [s_gift], then [s_attack]", "is": "its('horn_x')._came", "once": true},
-    {"say": "Defeat the one with the horn first. His horn keeps the sea open"},
+    {"say": "Defeat the one with the horn first. While he blows, the beast must pull at its chains"},
     {"say": "When it is silent, close the sea over the others:  [s_gift], then [s_attack]"}],
   "calf": [
     {"say": "Open the sea and walk to the calf", "is": "by([-5, 127.6], 14.0)", "once": true},

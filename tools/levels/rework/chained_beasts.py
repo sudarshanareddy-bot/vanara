@@ -7,7 +7,7 @@ kit.FAR.setdefault(8, [])
 kit.LIFE["shore"] = [] # no deer on a sandbank in the sea
 BEACH, A, B, T, C = range(1, 6)
 L = Level("chained_beasts", 8, "The Chained Sea Beasts", [(-26, -34, 7), (-26, 0, 9), (-26, 66, 0), (26, 78, 0), (20, 126, 0), (-39, 128, 0)], number=27, realm="shore", sky=("morning", "mist"),
-          source="Valmiki's Ramayana, Yuddha Kanda 22, and our own", intro="In the night something has torn the bridge apart. It is the third time.",
+          source="Valmiki's Ramayana, Yuddha Kanda 22, and our own", intro="The bridge lacks one more day. In the night something has torn it apart, for the third time.",
           goal="Find out what tears the bridge apart", gift="ocean", grown={"ocean": 1}, mix=False)
 L.d["animals"] = [{"kind": "macaque", "at": [-45.7, -30]}, {"kind": "peacock", "at": [-35.3, -42]}, {"kind": "kite", "at": [-26, 0], "up": -1}, {"kind": "myna", "at": [26, 78], "up": -1}, {"kind": "kite", "at": [-39, 128], "up": -1}]
 L.d["trail"] = [t for t in L.d["trail"] if t[3] <= 8]
@@ -25,7 +25,8 @@ L.extra("long_road", "near_x", **{"from": 0.5}, to=57, x=-26, half=5.0, ready=99
 L.extra("long_road", "far_x", **{"from": 77.0}, to=122.5, x=-26, half=5.0, ready=0, alone=True, when=["done:makara"], opens=["cross"])
 L.extra("chained", "first_x", (0.1, 77.3), part="first", yaw=192, anchors=[[3.2, 70.6], [-5.4, 84.6]], out=[-0.35, 1], when=["done:dark"], grows=[["done:dark", 2], ["done:breath", 3]],
         ways=[["one", [-20, 69], [24, 78.2], ["done:dark"]], ["two", [22, 81], [-14, 86], ["done:dark"]]], opens=["first"])
-L.extra("chained", "horn_x", (23, 100), part="horn", kinds=["scout", "warrior", "archer", "warrior", "captain"], ways=[["keepers", [26, 80], [21, 124], ["done:first"]]], when=["done:first"], opens=["horn"])
+L.extra("chained", "horn_x", (23, 100), part="horn", kinds=["scout", "warrior", "archer", "warrior", "captain"], ways=[["keepers", [26, 80], [21, 124], ["done:first"]]], when=["done:first"], opens=["horn"],
+        anchors=[[24.6, 97.5], [23.6, 107.5]], pulls={"at": [28.2, 102.0], "yaw": 262, "size": 0.7}, out=[1, -0.25])
 L.extra("chained", "calf_x", (-5.0, 127.6), part="calf", yaw=278, size=0.36, ways=[["temple", [17, 126.4], [-36, 128], ["done:breath"]]], opens=["calf"])
 L.extra("chained", "mother_x", (-19.6, 131.8), part="mother", yaw=184, size=1.0, anchors=[[-15.6, 124.2], [-23.6, 124.4]], out=[0.1, 1], opens=["mother"])
 L.extra("makara", "makara_x", (-26, 96), shore=[-34, 117.2], anchor=[-32.2, 103.4], wreck=[-36.6, 113.4], way=["deep", [-37, 124], [-27.4, 70], ["done:mother"]], back=[-26, 97], when=["done:mother"], opens=["makara"])
@@ -63,7 +64,7 @@ L.stand("nila", A, -3, -6, face=(-26, 96), there=True)
 L.lamp("second", "The Second Sandbank", B, 6, -3)
 L.fight("smiths", "The Chain Smiths", B, "warrior scout brute", "Drive the chain smiths off the sandbank", late=True, clear=[], area=[26, 78, 9], after="dark", main=False)
 L.d["tasks"][-1]["guards"] = [{"kind": k, "at": p} for k, p in (("warrior", [25, 74]), ("scout", [29, 80]), ("brute", [30, 76]))]
-L.step("solve", "horn", "The Keepers' Horn", B, "Open the sea towards the temple tower", area=[26, 82, 14], entry=[26, 77], clear=[], after="first", intro="Their horn keeps the sea open. Without it the sea can close over all of them.", done=("The keepers are gone", "The sea has taken them, and it has not touched him."))
+L.step("solve", "horn", "The Keepers' Horn", B, "Open the sea towards the temple tower", area=[26, 82, 14], entry=[26, 77], clear=[], after="first", intro="The keepers have another one on their chains. At their horn it must pull, and the sea stands back so as not to hurt it. Silence the horn.", done=("The keepers are gone", "The sea has taken them, and it has not touched him."))
 
 # ------------------------------------------------ the drowned temple
 L.lamp("temple", "The Drowned Temple", T, 5, -5)

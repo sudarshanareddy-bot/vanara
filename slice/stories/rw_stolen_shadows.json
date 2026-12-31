@@ -56,7 +56,7 @@
    "when": [
     "done:lookout"
    ],
-   "says": "Two lamps, and both are making for the rocks. That's where they'll land tonight."
+   "says": "Their ship's lying behind the reef, and it's put out two boats. Both of them are making for the rocks. That's where they'll land tonight."
   },
   {
    "id": "ringed",
@@ -104,12 +104,6 @@
    "card": "simhika",
    "when": [
     "done:depth"
-   ]
-  },
-  {
-   "card": "shukaname",
-   "when": [
-    "done:song"
    ]
   }
  ]

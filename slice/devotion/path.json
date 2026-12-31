@@ -8,6 +8,7 @@
 		"           cure (medicine gives more), thrift (one less of each thing in a recipe), aura (rakshasa magic hurts less)",
 		"  powers   by = what gives it: start, level (Bhakti) or done (a task or camp, or the lord of a level as level:<id>).",
 		"           built = false: written of on the page, not yet in the game. cost = how much of the lotus it takes.",
+		"  thanks   what a spared one says; from, to = the chapters it fits (devotion.gd TOLD: the same for the notes).",
 		"Never rename an id or a kind: saves use them."
 	],
 	"deeds": {
@@ -55,9 +56,10 @@
 		{"id": "sanjeevani", "name": "Sanjeevani blessing", "by": {"done": "level:c5_79_narantaka", "lore": "In Valmiki's Ramayana, Hanuman brings a mountain of healing herbs through the night, and the fallen stand up again."}, "tell": "Once in every level, when you fall, you rise again with all your strength."}
 	],
 	"thanks": [
-		"You could have struck. I will not forget it.",
-		"Mercy? From a vanara? Shuka never told us of this.",
-		"I go. I will not come back to this forest.",
-		"Whose name is that, on your lips? I will remember it."
+		{"says": "You could have struck. I will not forget it."},
+		{"says": "Mercy? From a vanara? Nobody told us of this."},
+		{"says": "I go. I will not come back to this forest.", "to": 6},
+		{"says": "I go. I have had enough of this war.", "from": 9},
+		{"says": "Whose name is that, on your lips? I will remember it.", "from": 8}
 	]
 }

@@ -86,7 +86,7 @@ for s in (-1, 1):
 B.append(["palace_front", 0, 110, 0, 1.0, W])
 L.keep += [[0, z, 16] for z in range(0, 110, 10)]
 
-L.step("reach", "over_wall", "Over the Wall", 1, "Climb the wall of Lanka and drop into the street", area=[0, 5, 5.5], entry=[0, 2], done=("Inside", "Nobody has ever come over this wall alone. He has not even drawn a weapon."))
+L.step("reach", "over_wall", "Over the Wall", 1, "Climb the wall of Lanka and drop into the street", area=[0, 5, 5.5], entry=[0, 2], done=("Inside", "Before him only Hanuman has come over this wall alone. He has not even drawn a weapon."))
 folk = lambda look, x, z, face, **k: {"look": look, "at": [x, z], "face": face, **k}
 six = {"g%d" % i: folk("rakshasa", -2.6 if i % 2 else 2.6, 1.5 - 2.4 * (i // 2), [0, 30]) for i in range(6)}
 walkers = {"g%d" % i: {"from": [-2.6 if i % 2 else 2.6, 0, 1.5 - 2.4 * (i // 2)], "go": [-2.6 if i % 2 else 2.6, 0, 7.5 - 2.4 * (i // 2)], "over": 5.0, "steps": True, "clip": "Walk_Formal", "soft": [0.2, 0], "face": [0, 60]} for i in range(6)}

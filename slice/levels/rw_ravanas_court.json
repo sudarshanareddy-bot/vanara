@@ -164,7 +164,7 @@
 			"entry": [0, 2],
 			"after": "offer",
 			"main": true,
-			"done": {"title": "Inside", "lore": "Nobody has ever come over this wall alone. He has not even drawn a weapon."},
+			"done": {"title": "Inside", "lore": "Before him only Hanuman has come over this wall alone. He has not even drawn a weapon."},
 			"clear": [[0, -20, 8]]
 		},
 		{

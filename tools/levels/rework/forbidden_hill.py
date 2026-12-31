@@ -47,7 +47,7 @@ def q_run(q):
 
 d = {
     "format": 1, "id": "rw_forbidden_hill", "name": "The Forbidden Hill", "kicker": "CHAPTER ONE", "chapter": 1, "number": 6,
-    "intro": "Before dawn, at the foot of the one hill where King Vali cannot go.",
+    "intro": "Some weeks after the fire. Before dawn, at the foot of the one hill where King Vali cannot go.",
     "source": "Valmiki's Ramayana, Kishkindha Kanda 6, 11 and 12, and a side story", "goal": "Climb the hill",
     "seed": 106, "mix": False, "realm": "hills", "land_look": {"water": "none"}, "start": [0, -4],
     "land": {"middle": [40, 134], "half": [72, 154]},
@@ -123,7 +123,7 @@ story = {
     "cast": {"tara": [{"when": ["!said:border", "done:ambush"], "at": [2.4, 1.2], "yaw": 235}]},
     "talks": [{"id": "border", "who": "tara", "when": ["!said:border", "done:ambush"], "lines": [
         ["tara", "I thought I'd find you here."],
-        ["angada", "The ones who burned the grove went up there, because they know Father can't follow them. So I'm going."],
+        ["angada", "I've been looking for the ones who burned the grove for weeks. They're up there, because they know Father can't follow them. So I'm going."],
         ["tara", "You know why he can't."],
         ["angada", "Because of the curse. He killed a demon and threw the body away, and it came down beside a holy man's house. It was an accident, Mother."],
         ["tara", "It was. He went there and begged to be forgiven, and the holy man wouldn't listen."],
