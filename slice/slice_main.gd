@@ -123,6 +123,8 @@ func _ready() -> void:
 		add_child(SliceRound.new())
 	if "--slice-passage" in args: # films beginnings and ends, level after level (tests/passage_film.gd)
 		add_child(load("res://slice/tests/passage_film.gd").new())
+	if "--slice-chain" in args: # from level to level to the end of the journey (tests/chain.gd)
+		add_child(load("res://slice/tests/chain.gd").new())
 	if "--slice-tests" in args:
 		add_child(load("res://slice/tests/slice_tests.gd").new())
 		return
@@ -484,7 +486,7 @@ func _on_finished(stats: Dictionary) -> void:
 	level.hero.input_enabled = false
 	hud.set_play_visible(false)
 	await _show("ending")
-	var on := SliceCampaign.goes_on(level.plan.id) if not SliceDesk.trying and not _testing else ""
+	var on := SliceCampaign.goes_on(level.plan.id) if not SliceDesk.trying and (not _testing or "chain" in OS.get_cmdline_user_args()) else ""
 	if on != "": # the same level goes on in another place
 		begin_from("start", on)
 		return
