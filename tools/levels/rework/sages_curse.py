@@ -42,7 +42,7 @@ hut = P(131, -11)
 well = P(134, 5)
 
 level = {
-    "format": 1, "id": "rw_sages_curse", "name": "The Sage's Curse", "chapter": -1, "realm": "cursed", "seed": 48, "scatter_hills": False,
+    "format": 1, "id": "rw_sages_curse", "name": "The Sage's Curse", "chapter": -1, "number": 48, "realm": "cursed", "seed": 48, "scatter_hills": False,
     "intro": "", "goal": "Follow the dead river", "source": "Valmiki's Ramayana, Kishkindha Kanda 48, and a side story", "story": "rw_sages_curse", "mix": False,
     "land": {"middle": [46, 99], "half": [80, 133]}, "start": P(0),
     "trail": path([P(0), P(13), P(30)], 2.6) + path([P(118), P(134)], 3) + [P(105) + P(105) + [8]] + [P(134) + P(134) + [9]] + [[X, 100, X, 112, 4], [X, 190, X, 204, 6]],

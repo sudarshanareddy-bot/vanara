@@ -42,7 +42,7 @@ for i in range(26):  # the host on the great field, in a wide ring that leaves t
     folk.append({"at": [x, z], "yaw": round(math.degrees(math.atan2(FIELD[0] - x, FIELD[1] - z))) % 360, "look": tribes[i % 6][0], "tint": tribes[i % 6][1], "clip": ["Idle", "Idle", "Idle_Talking"][i % 3], "when": ["camp:boss"]})
 foe = lambda kind, x, z, **k: {"kind": kind, "at": [x, z], **k}
 d = {
-    "id": "rw_smoke_captain", "name": "The Smoke Captain", "kicker": "CHAPTER FOUR", "chapter": 4, "number": 0,
+    "id": "rw_smoke_captain", "name": "The Smoke Captain", "kicker": "CHAPTER FOUR", "chapter": 4, "number": 45,
     "intro": "A rakshasa called Vikata sits in the hill people's temple. He has killed nine of them.",
     "source": "Valmiki's Ramayana, Kishkindha Kanda 40 to 44, and a side story", "goal": "Drive Vikata out of the temple",
     "seed": 406, "mix": False, "realm": "hills", "land_look": {"water": "none"}, "start": [0, -10],
