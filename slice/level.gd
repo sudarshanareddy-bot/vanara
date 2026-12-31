@@ -2265,7 +2265,30 @@ func _wakes(d: SliceDemon, dt: float, his_turn: bool) -> void:
 		d.process_mode = Node.PROCESS_MODE_INHERIT
 		dt += d.owed
 	d.owed = 0.0
+	if his_turn or not d.anim.active and d.state != "guard": # whoever stirs has his limbs at once
+		_fine(d)
 	d.tick(dt)
+
+
+static var spares := true ## for comparing in a test
+
+## Outside the picture nobody needs his fingers closed, his soles on the stones and his weapon kept out of his
+## body: that is the dearest work on a figure. It wakes a little before he comes into the picture.
+func _fine(d: SliceDemon) -> void:
+	var p := d.global_position + Vector3(0, 1.0, 0)
+	var seen := d.group == "boss" or not spares or in_scene() or cam.is_position_in_frustum(p + (hero.global_position + Vector3(0, 1.0, 0) - p).limit_length(4.0))
+	var still := not seen and d.state == "guard" and d.fly == Vector3.ZERO # and on his round his limbs may rest altogether
+	if d.anim.active == still:
+		d.anim.active = not still
+	if seen == not d.has_meta("plain"):
+		return
+	if seen:
+		d.remove_meta("plain")
+	else:
+		d.set_meta("plain", true)
+	for m in d.skel.get_children():
+		if m is SliceClear or m is SliceSoles or m is PolyFingers or m is PolyPad:
+			m.active = seen
 
 
 ## Does the picture show him, all but the outermost edge? Whoever shoots at Angada

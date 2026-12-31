@@ -25,6 +25,11 @@ var _busy := false
 var _t := 0.0
 var _n := 0
 var _script: Array[float] = []
+var _was := [Viewport.SCALING_3D_MODE_BILINEAR, 1.0]
+var _laps := {} ## what each part of the level's script took
+var _turn := 0 ## when this picture's work began
+var _nodes := 0.0 ## all nodes' own work: the level's script, figures' movements, small effects, in microseconds
+var _own := 0.0 ## this test's own bursts
 
 
 func _ready() -> void:
@@ -50,6 +55,8 @@ func _ready() -> void:
 			SlicePace.sharp = float(o.scale)
 			SlicePace.card = 12.0
 			SlicePace.settle(lv)
+		_was = [get_viewport().scaling_3d_mode, get_viewport().scaling_3d_scale]
+	get_tree().process_frame.connect(func(): _turn = Time.get_ticks_usec())
 	at = _densest()
 	print("HEAVY %s at %d,%d: %d trees within 25 m, graphics %d, %s" % [lv.plan.id, at.x, at.z, lv.world.near_perches(at, 25.0).size(), SliceLevel.quality, get_viewport().get_visible_rect().size if drawn else "no picture"])
 	lv.hero.max_hp = 1e7
@@ -62,6 +69,8 @@ func _ready() -> void:
 	await _measure("fight by day")
 	if drawn and "parts" in OS.get_cmdline_user_args():
 		await _parts("day")
+	if "nodes" in OS.get_cmdline_user_args():
+		await _kinds()
 	_night()
 	await _measure("fight at night, %d fires" % FIRES)
 	if drawn and "parts" in OS.get_cmdline_user_args():
@@ -118,9 +127,17 @@ func _night() -> void:
 func _process(dt: float) -> void:
 	if lv == null:
 		return
+	var now := Time.get_ticks_usec()
+	_nodes += now - _turn
+	_load(dt)
+	_own += Time.get_ticks_usec() - now
+
+
+func _load(dt: float) -> void:
 	var sum := 0.0
 	for k in SlicePace.laps:
 		sum += SlicePace.laps[k]
+		_laps[k] = _laps.get(k, 0) + SlicePace.laps[k]
 	_script.append(sum / 1000.0)
 	if not _busy or get_tree().paused:
 		return
@@ -146,6 +163,10 @@ func _measure(what: String, counts := true) -> void:
 	for i in 90: # looks and shadows settle
 		await get_tree().process_frame
 	_script.clear()
+	_laps.clear()
+	_nodes = 0.0
+	_own = 0.0
+	var setup := 0.0
 	var rid := get_viewport().get_viewport_rid()
 	var t0 := Time.get_ticks_usec()
 	var last := t0
@@ -160,6 +181,7 @@ func _measure(what: String, counts := true) -> void:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
 		n += 1
+		setup += RenderingServer.get_frame_setup_time_cpu()
 		in_second += 1
 		slowest = maxf(slowest, (now - last) / 1000.0)
 		last = now
@@ -171,6 +193,11 @@ func _measure(what: String, counts := true) -> void:
 			card += RenderingServer.viewport_get_measured_render_time_gpu(rid)
 	var most: float = _script.max()
 	var mean: float = _script.reduce(func(a, b): return a + b, 0.0) / _script.size()
+	print("       %d of %d rakshasas awake, %d of them outside the picture" % [lv.demons.filter(func(d): return is_instance_valid(d) and not d.has_meta("rests")).size(), lv.demons.size(), lv.demons.filter(func(d): return is_instance_valid(d) and d.has_meta("plain") and not d.has_meta("rests")).size()])
+	var parts: Array = _laps.keys()
+	parts.sort_custom(func(x, y): return _laps[x] > _laps[y])
+	print("       the level's script: ", ", ".join(parts.slice(0, 7).map(func(k): return "%s %.2f" % [k, _laps[k] / 1000.0 / n])))
+	print("       where a picture's %.1f ms go: all nodes %.1f (the level's script %.1f of it), the test's own bursts %.1f, drawing prepared %.1f; the rest is bodies set right after their movements, and waiting for the card" % [(last - t0) / 1000.0 / n, _nodes / 1000.0 / n, mean, _own / 1000.0 / n, setup / n])
 	if not drawn:
 		_say(what, "script %.1f ms a picture, at most %.0f; the whole picture %.1f" % [mean, most, (last - t0) / 1000.0 / n], not counts or mean <= SCRIPT.average and most <= SCRIPT["one picture"])
 		return
@@ -214,8 +241,8 @@ func _parts(when: String) -> void:
 		"no low plants": [func(): plants.map(func(m): m.hide()), func(): plants.map(func(m): m.show())],
 		"no trees": [func(): trees.map(func(m): m.hide()), func(): trees.map(func(m): m.show())],
 		"no bodies": [func(): bodies.map(func(m): m.hide()), func(): bodies.map(func(m): m.show())],
-		"drawn at 0.8": [func(): _size(vp, 0.8), func(): _size(vp, 1.0)],
-		"drawn at 0.67": [func(): _size(vp, 0.67), func(): _size(vp, 1.0)],
+		"drawn at 0.8": [func(): _size(vp, 0.8), func(): _size(vp, 0.0)],
+		"drawn at 0.67": [func(): _size(vp, 0.67), func(): _size(vp, 0.0)],
 		"as it is, again": [func(): pass, func(): pass],
 	}
 	if "cheaper" in OS.get_cmdline_user_args():
@@ -237,7 +264,54 @@ func _parts(when: String) -> void:
 	get_tree().paused = false
 
 
+## Which kind of node costs the processor how much: each kind is put to sleep in turn while the fight goes on.
+func _kinds() -> void:
+	var count := {}
+	for n in get_tree().root.find_children("*", "", true, false):
+		count[n.get_class()] = int(count.get(n.get_class(), 0)) + 1
+	print("       nodes: ", count)
+	await _measure("nothing asleep", false)
+	var took := [0, 0]
+	for i in 24: # now with what is spared outside the picture, now without, by turns
+		SliceLevel.spares = i % 2 == 0
+		for k in 12:
+			await get_tree().process_frame
+		var t := Time.get_ticks_usec()
+		for k in 60:
+			await get_tree().process_frame
+		took[i % 2] += Time.get_ticks_usec() - t
+	SliceLevel.spares = true
+	print("       spared outside the picture: %.2f ms a picture, without that %.2f" % [took[0] / 720000.0, took[1] / 720000.0])
+	var mods := {}
+	for m: SkeletonModifier3D in get_tree().root.find_children("*", "SkeletonModifier3D", true, false):
+		if m.active and m.get_script():
+			var f: String = m.get_script().resource_path.get_file()
+			mods[f] = mods.get(f, []) + [m]
+	for f in mods:
+		mods[f] = mods[f].filter(func(m): return is_instance_valid(m))
+		for m in mods[f]:
+			m.active = false
+		await _measure("still: %d %s" % [mods[f].size(), f], false)
+		for m in mods[f]:
+			if is_instance_valid(m):
+				m.active = true
+	for k in ["AnimationMixer", "MeshInstance3D"]:
+		var them := get_tree().root.find_children("*", k, true, false).filter(func(n): return n.process_mode != PROCESS_MODE_DISABLED)
+		var was := them.map(func(n): return n.process_mode)
+		for n in them:
+			n.process_mode = PROCESS_MODE_DISABLED
+		await _measure("asleep: %d %s" % [them.size(), k], false)
+		for i in them.size():
+			if is_instance_valid(them[i]):
+				them[i].process_mode = was[i]
+
+
+## How large the picture is drawn; 0 = as it was when the test began.
 func _size(vp: Viewport, k: float) -> void:
+	if k == 0.0:
+		vp.scaling_3d_mode = _was[0]
+		vp.scaling_3d_scale = _was[1]
+		return
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if k > 0.99 else Viewport.SCALING_3D_MODE_FSR
 	vp.scaling_3d_scale = k
 
