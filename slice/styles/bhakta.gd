@@ -55,7 +55,7 @@ func tick(dt: float) -> void:
 # ------------------------------------------------------------------ the lights
 ## The Wave's button. True: it was dealt with here.
 func button(dt: float) -> bool:
-	if not s.has("b_lights"):
+	if not s.has("b_lights") or s.lv.using_pad and SliceKeys.bound("s_shield", true) == "": # there the held button is the shield
 		return false
 	var h := s.lv.hero
 	if Input.is_action_just_pressed("s_power"):
@@ -127,18 +127,18 @@ func light(from: Vector3, vel: Vector3, e: SliceDemon, harm: float) -> void:
 	var n := Node3D.new()
 	var m := MeshInstance3D.new()
 	var b := SphereMesh.new()
-	b.radius = 0.12
-	b.height = 0.24
+	b.radius = 0.15
+	b.height = 0.3
 	b.radial_segments = 10
 	b.rings = 5
 	m.mesh = b
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(2.8, 2.0, 0.8)
+	mat.albedo_color = Color(2.0, 1.15, 0.3)
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(m)
-	n.add_child(SliceStreak.tail(1.5, 0.13, Color(2.0, 1.2, 0.4, 0.7)))
+	n.add_child(SliceStreak.tail(2.0, 0.16, Color(1.8, 0.9, 0.2, 0.8)))
 	s.lv.add_child(n)
 	n.global_position = from
 	lights.append({"node": n, "vel": vel, "e": e, "harm": harm, "t": 0.0})
@@ -268,21 +268,8 @@ func raised() -> void:
 		return
 	_end_circle()
 	var h := s.lv.hero
-	var n := MeshInstance3D.new()
-	var q := PlaneMesh.new()
-	q.size = Vector2.ONE * WIDE * 2.0
-	n.mesh = q
-	var m := SliceFx.ring_mat(Color(1.0, 0.72, 0.28), 0.1)
-	m.set_shader_parameter("thick", 0.05)
-	m.set_shader_parameter("fill", 0.12)
-	n.material_override = m
-	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	s.lv.add_child(n)
-	n.global_position = h.position + Vector3(0, 0.1, 0)
-	var g: Vector2 = s.lv.world.grad(h.position.x, h.position.z)
-	var up := Vector3(-g.x, 1.0, -g.y).normalized()
-	n.global_basis = Basis(Quaternion(Vector3.UP, up)) # it lies on the slope
-	circle = {"at": h.position, "left": STAYS, "node": n, "mat": m}
+	var n := SliceGround.lay(s.lv, h.position, WIDE, Color(1.5, 1.0, 0.38), 0.2, false) # it follows the ground
+	circle = {"at": h.position, "left": STAYS, "node": n, "mat": n.material_override}
 
 
 func in_circle() -> bool:
@@ -293,7 +280,8 @@ func _tick_circle(dt: float) -> void:
 	circle.left -= dt
 	if circle.left <= 0.0:
 		return _end_circle()
-	circle.mat.set_shader_parameter("alpha", clampf(circle.left, 0.0, 1.0) * (0.85 + 0.15 * sin(circle.left * 3.0)))
+	circle.mat.set_shader_parameter("front", clampf((STAYS - circle.left) * 2.5, 0.0, 0.96 + 0.02 * sin(circle.left * 3.0)))
+	circle.mat.set_shader_parameter("gone", clampf(1.0 - circle.left, 0.0, 1.0))
 	var h := s.lv.hero
 	if in_circle() and not h.dead:
 		h.hp = minf(h.max_hp, h.hp + 3.5 * dt)
@@ -317,8 +305,10 @@ func landed(c: Dictionary) -> void:
 	tree_t = 0.2
 	dv.hurl(h, {"dmg": 55.0})
 	var gold := StandardMaterial3D.new()
-	gold.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	gold.albedo_color = Color(2.0, 1.35, 0.45)
+	gold.albedo_color = Color(1.0, 0.62, 0.16) # shaded, or one would see no leaves in it
+	gold.emission_enabled = true
+	gold.emission = Color(1.0, 0.5, 0.08)
+	gold.emission_energy_multiplier = 0.7
 	for m in (dv._flying[-1].node as Node).find_children("*", "MeshInstance3D", true, false) + ([dv._flying[-1].node] if dv._flying[-1].node is MeshInstance3D else []):
 		m.material_override = gold
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -17,7 +17,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 		if is_instance_valid(d):
 			d.queue_free()
 	lv.demons.clear()
-	for w in ["learning", "veera", "dhanvin", "bhakta"]:
+	for w in ["learning", "page", "veera", "dhanvin", "bhakta"]:
 		if not "only=" in args or "only=" + w in args:
 			await call("_" + w)
 	for w in ["veera", "dhanvin", "bhakta"]:
@@ -82,6 +82,53 @@ func _learning() -> void:
 	t._check(old.known.is_empty() and not old.fed, "a save from before opens with nothing learned")
 	for m in SliceStyles.read().moves:
 		t._check(SliceStyles.way(m.way).size() > 0 and m.get("after", []).all(func(a): return not SliceStyles.move(a).is_empty()) and FileAccess.file_exists("res://slice/ui/icons/%s.svg.import" % m.icon), "%s hangs together" % m.id)
+
+
+## The page, with a controller, the keys and the mouse.
+func _page() -> void:
+	var menu: SliceMenu = t.get_parent().menu
+	st.d = SliceStyles.SHAPE.duplicate(true)
+	st.d.points = 40
+	menu.ways(menu.pause)
+	await _wait(0.5)
+	var on := func() -> String: return str(t.get_viewport().gui_get_focus_owner().get("id"))
+	t._check(on.call() == "v_whirl", "the page opens on a move he can learn (%s)" % on.call())
+	for q in [[JOY_BUTTON_A, "v_whirl"], [JOY_BUTTON_DPAD_DOWN, ""], [JOY_BUTTON_A, ""]]:
+		for down in [true, false]:
+			var ev := InputEventJoypadButton.new()
+			ev.button_index = q[0]
+			ev.pressed = down
+			Input.parse_input_event(ev)
+			await _wait(0.1)
+	t._check(st.d.known.size() == 2 and "v_whirl" in st.d.known, "a controller learns two moves (%s)" % str(st.d.known))
+	var seen := {}
+	for way_ in [JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP]:
+		for i in 9:
+			for down in [true, false]:
+				var ev := InputEventJoypadButton.new()
+				ev.button_index = way_
+				ev.pressed = down
+				Input.parse_input_event(ev)
+				await _wait(0.04)
+			seen[on.call()] = true
+	t._check(seen.size() >= 8, "and gets about on the page (%d places)" % seen.size())
+	var spot: Control = null
+	for c in t.get_viewport().gui_get_focus_owner().get_parent().get_children():
+		if c.get("id") == "d_release":
+			spot = c
+	for down in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = down
+		ev.position = t.get_viewport().get_screen_transform() * spot.get_global_transform_with_canvas() * Vector2(50, 40)
+		ev.global_position = ev.position
+		Input.parse_input_event(ev)
+		await _wait(0.1)
+	t._check("d_release" in st.d.known, "the mouse learns one as well")
+	menu.close()
+	t.get_parent().hud.set_play_visible(true)
+	h.input_enabled = true
+	await _wait(0.3)
 
 
 func _veera() -> void:
@@ -350,6 +397,9 @@ func _camp(way: String, many := 3) -> void:
 		_hold(a, false)
 	var left := lv.demons.filter(func(e): return is_instance_valid(e) and not e.dead).size()
 	t._check(left == 0 and not h.dead, "%s wins a camp of five with %d moves: %.0f s, health %d, %d left" % [way, many, secs, h.hp, left])
+	for e in lv.demons:
+		if is_instance_valid(e) and not e.dead:
+			print("   left: %s %s %d of %d, %.1f m" % [e.kind, e.state, e.hp, e.max_hp, e.position.distance_to(h.position)])
 	await _wait(0.5)
 	if h.dead:
 		h.revive(Vector3(0, lv.height_at(0, 3), 3))
@@ -382,6 +432,8 @@ func _play(way: String, step: int) -> void:
 		if _busy[a] <= 0:
 			_hold(a, false)
 			_busy.erase(a)
+	if way == "dhanvin" and h.charge >= 1.0 and _busy.get("s_heavy", 0) > 8: # he sees it shine and lets go
+		_busy.s_heavy = 8
 	var foe: SliceDemon = null
 	var threat: SliceDemon = null
 	for e in lv.demons:
@@ -400,6 +452,7 @@ func _play(way: String, step: int) -> void:
 		_for("s_interact", 3)
 	if step % 15 != 0:
 		return
+	var away := (-to.normalized() + (Vector3(0, 0, 8) - h.position) * Vector3(1, 0, 1) * 0.12).normalized() # back, but not out of the fight
 	match way:
 		"veera":
 			_walk(to if to.length() > 2.0 else Vector3.ZERO)
@@ -409,17 +462,17 @@ func _play(way: String, step: int) -> void:
 				else:
 					_for("s_attack", 4)
 		"dhanvin":
-			_walk(-to if to.length() < 5.5 else Vector3.ZERO)
+			_walk(away if to.length() < 5.5 else to if to.length() > 15.0 else Vector3.ZERO)
 			if to.length() < 5.0 and h.dodge_cd <= 0.0 and to.length() > 2.4:
 				_for("s_dodge", 3)
 			elif to.length() < 7.0:
 				_for("s_attack", 4)
-			else:
+			elif to.length() < 20.0:
 				_walk(Vector3.ZERO)
-				_for("s_heavy", 62)
+				_for("s_heavy", 100)
 		"bhakta":
 			var many := lv.demons.filter(func(e): return is_instance_valid(e) and not e.dead and e.position.distance_to(h.position) < 6.0).size()
-			_walk(-to if to.length() < 4.0 else Vector3.ZERO)
+			_walk(away if to.length() < 4.0 else to if to.length() > 14.0 else Vector3.ZERO)
 			if h.bhakti >= 45.0 and many >= 2:
 				_for("s_power", 4)
 			elif h.bhakti >= 12.0:

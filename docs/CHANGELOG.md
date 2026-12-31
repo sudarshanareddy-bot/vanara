@@ -2,6 +2,15 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Ways to play: Veera, Dhanvin, Bhakta, 31 December (claude/project-thread-1f284o, for the build after Full Game 1)
+Reddy: "a build and unlock powers/special moves tree". The names Dhanvin and Bhakta, all moves and all numbers are my choice.
+- **Pause, Your way**: three trees of six moves. Everything about them (names, words, prices, what follows what) is in `slice/styles/tree.json`; `"mix": false` there binds a player to one way.
+- **Lessons** open Veera and Dhanvin: from camps, bosses, finished levels, side goals, lookouts and finds, each once. **Flowers** open Bhakta: only from devotion. Forgetting is free outside a fight. An old save gets lessons for the levels it has finished. Nothing that existed before was taken away.
+- **Veera** (`veera.gd`): Whirlwind, Shockwave, Answering Blow, Elephant's Charge, Warrior's Fire, No Escape. **Dhanvin** (`dhanvin.gd`): Perfect Release, Three at Once, Make Room, Vine Spear, Easy Prey, Rain of Arrows. **Bhakta** (`bhakta.gd`): Lights of Devotion, Gathering Wave, The Shield Answers, Circle of Light, Tree of Light, The Great Wave.
+- With Lights of Devotion the Wave goes out when its button is let go. On a controller whose shield button was taken away, the held Wave button stays the shield.
+- `level.bhakti_wave` is now `level.wave_out` (the blast alone); `hero.bhakti_wave` is still what the button does.
+- Checks: `tools/check.sh styles`, or one part with `EXTRA="--blocky old-world only=dhanvin"`. A robot wins a camp of five with each way (`only=camp_bhakta`); without the moves it loses with the bow and with devotion alone.
+
 ## 0.57.0 "End to End", 31 December: the whole journey can be played from the first level to the last page
 Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against Brother and Farewell to Vali (`w79nxz`), The Sage's Curse (`h4kdnh`), The Falling Water (`2v9uch`), The House of the Sun and The Palace of Maya (`td2kyb`, holds `ek2l4k`), Hanuman's Leap (`9t8a84`), The Waiting Fires (`glxd30`), The Smallest Builder (`orceu5`), The Serpent Towers (`qig6h8`), The Waking Giant (`kybp5q`), Indrajit's Last Rite (`hmsxbb`), the frame rate work (`8arnqc`).
 - Still in their old version: The Sleeping Asura, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Chained Sea Beasts, The Far Shore, The Stealer of Faces, The Road of the Wounded, Rama and Ravana, The Lamps of Ayodhya.

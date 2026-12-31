@@ -65,6 +65,9 @@ func tick(dt: float) -> void:
 		if q.t <= 0.0:
 			_drops.erase(q)
 			s.lv.hero_shot(q.at + Vector3(randf_range(-1, 1), 13.0, randf_range(-1, 1)), q.at, q.c)
+			var tail := SliceStreak.tail(5.0, 0.06, Color(1.8, 1.1, 0.35, 0.85)) # or the eye would miss them
+			s.lv.shots[-1].node.add_child(tail)
+			tail.create_tween().tween_callback(tail.queue_free).set_delay(0.36) # gone when the arrow stands in the ground
 	_tick_vines(dt)
 
 

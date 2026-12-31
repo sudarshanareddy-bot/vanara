@@ -26,8 +26,8 @@ func build(root: Control, at := "") -> void:
 	_back = Control.new()
 	_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_back.position = Vector2(60, TOP)
-	_back.size = Vector2(WIDE * 3.0 + 40.0, 640.0)
-	_back.scale = Vector2.ONE * minf(_k, (room.y - TOP - 90.0) / 640.0)
+	_back.size = Vector2(WIDE * 3.0 + 40.0, 706.0)
+	_back.scale = Vector2.ONE * minf(_k, (room.y - TOP - 90.0) / 706.0)
 	_back.set_meta("page", self) # keeps this alive as long as the page
 	_back.draw.connect(_draw_back)
 	root.add_child(_back)
@@ -51,7 +51,7 @@ func build(root: Control, at := "") -> void:
 		_back.add_child(s)
 		_spots[m.id] = s
 	_forget = SliceRow.make("go", "Forget all moves and choose anew")
-	_forget.position = Vector2(20, 588)
+	_forget.position = Vector2(20, 652)
 	_forget.size = Vector2(430, 50)
 	_forget.on_press = _start_over
 	_forget.focus_entered.connect(func():
@@ -78,7 +78,7 @@ func _first() -> String:
 
 func _place(m: Dictionary) -> Vector2:
 	var i: int = SliceStyles.read().ways.map(func(w): return w.id).find(m.way)
-	return Vector2(i * (WIDE + 20.0) + WIDE * 0.5 + (float(m.at[0]) - 1.0) * 92.0, 156.0 + float(m.at[1]) * 114.0)
+	return Vector2(i * (WIDE + 20.0) + WIDE * 0.5 + (float(m.at[0]) - 1.0) * 92.0, 154.0 + float(m.at[1]) * 128.0)
 
 
 func _start_over() -> void:
@@ -147,24 +147,32 @@ class Spot extends Control:
 		draw_arc(c, 35.0, 0, TAU, 48, SliceUi.SAFFRON if have else SliceUi.GOLD if can else Color(SliceUi.GOLD, 0.35), 4.0 if have or can else 2.0, true)
 		if _lit > 0.0:
 			draw_arc(c, 41.0, 0, TAU, 48, Color(SliceUi.IVORY, _lit), 3.0, true)
-		SliceUi.draw_icon(self, m.icon, c, 48.0, Color.WHITE if have or can else Color(0.7, 0.75, 0.72, 0.45))
+		SliceUi.draw_icon(self, "hands" if m.icon == "nameshield" and not SliceDevotion.rama_known else m.icon, c, 48.0, Color.WHITE if have or can else Color(0.7, 0.75, 0.72, 0.45))
 		if have:
 			var q := c + Vector2(26, 24)
 			draw_circle(q, 11.0, Color("2f6b1f"), true, -1.0, true)
 			draw_polyline(PackedVector2Array([q + Vector2(-5, 0), q + Vector2(-1, 5), q + Vector2(6, -5)]), SliceUi.IVORY, 2.5, true)
 		var f := SliceUi.body_font()
 		var col := SliceUi.IVORY if have or can or _lit > 0.5 else Color(SliceUi.IVORY, 0.62)
-		draw_multiline_string(f, Vector2(-4, 92), m.name, HORIZONTAL_ALIGNMENT_CENTER, size.x + 8, 17, 2, col)
+		var lines: Array = [m.name]
+		if SliceUi.line_width(m.name, f, 17) > 128.0: # in two lines, broken near the middle
+			var words: PackedStringArray = str(m.name).split(" ")
+			var cut := ceili(words.size() * 0.5) if words.size() != 3 else 2 if words[0].length() < 5 else 1
+			lines = [" ".join(words.slice(0, cut)), " ".join(words.slice(cut))]
+		for i in lines.size():
+			var w := SliceUi.line_width(lines[i], f, 17)
+			SliceUi.draw_line(self, Vector2(size.x * 0.5 - w * 0.5, 87 + i * 18), lines[i], f, 17, col, 4)
 
 
 func _draw_back() -> void:
 	var book := SliceStyles.read()
 	var t := SliceUi.title_font()
 	var f := SliceUi.body_font()
+	_back.draw_style_box(SliceUi.box(SliceUi.LEAF, 8, Color(SliceUi.RED, 0.6), 2), Rect2(12, 648, 446, 56))
 	for i in book.ways.size():
 		var w: Dictionary = book.ways[i]
 		var x: float = i * (WIDE + 20.0)
-		_back.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.86), 14, Color(SliceUi.GOLD, 0.45), 2), Rect2(x, 0, WIDE, 574))
+		_back.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.86), 14, Color(SliceUi.GOLD, 0.45), 2), Rect2(x, 0, WIDE, 636))
 		SliceUi.draw_icon(_back, w.icon, Vector2(x + 44, 46), 56.0)
 		SliceUi.draw_line(_back, Vector2(x + 84, 32), w.name, t, 34, SliceUi.GOLD)
 		SliceUi.draw_line(_back, Vector2(x + 84, 62), w.means, f, 20, SliceUi.IVORY)
@@ -227,8 +235,8 @@ func _draw_side() -> void:
 	var high := f.get_multiline_string_size(say, HORIZONTAL_ALIGNMENT_CENTER, s.x - 110, 23).y
 	var foot := Rect2(36, s.y - 44 - high, s.x - 72, high + 18)
 	if cost != "":
-		var cw := SliceUi.line_width("Price: " + cost.to_lower(), f, 19)
-		SliceUi.draw_line(_side, Vector2(s.x * 0.5 - cw * 0.5, foot.position.y - 18), "Price: " + cost.to_lower(), f, 19, SliceUi.INK_SOFT)
+		var cw := SliceUi.line_width("It takes " + cost.to_lower(), f, 19)
+		SliceUi.draw_line(_side, Vector2(s.x * 0.5 - cw * 0.5, foot.position.y - 18), "It takes " + cost.to_lower(), f, 19, SliceUi.INK_SOFT)
 	_side.draw_style_box(SliceUi.box(Color("2f6b1f") if good else Color(SliceUi.INK_SOFT, 0.85), 10, Color(SliceUi.GOLD, 0.8), 2), foot)
 	_side.draw_multiline_string(f, Vector2(55, foot.position.y + 9 + f.get_ascent(23)), say, HORIZONTAL_ALIGNMENT_CENTER, s.x - 110, 23, 3, SliceUi.LEAF_LIT)
 
