@@ -555,6 +555,7 @@ usual values: `FIRST` in `slice/pieces.gd`.
 - In code: `lv.pieces.of(id)`, `.is_on(id)`, `.asked(id)`; `lv.views.right()` and `.ahead()` say what the keys mean. Check: `tools/check.sh pieces`.
 
 ### Ornate buildings (`slice/ornate*.gd`)
+Great buildings are seen from everywhere: never set `visibility_range_end` on a building by hand, call `SliceGreat.stand(node, size, near)`; cut whole buildings with `great_mesh()`, not `mesh()`.
 Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the front looks to -z at turn 0. Options for all: `stone` (sandstone, pale, granite, red, lanka = white marble and gold, marble, dark, cave, bronze, gold, wood), `up` (metres above the ground), `y` (exact height), `solid` false (looks only: you set the boxes).
 
 | kind | options (usual value) | what it is |

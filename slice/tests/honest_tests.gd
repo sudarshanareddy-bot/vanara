@@ -344,7 +344,8 @@ func _slay_all(some: Array) -> void:
 
 
 func _boss() -> void:
-	_doing = null # the last step is over: else _go takes him nowhere after a fall
+	_doing = null # the last step is over: else _go and _there take him nowhere after a fall
+	_now = null
 	if lv.stage != "boss":
 		for l in lv.lamps:
 			if l.id == lv.plan.boss.lamp:

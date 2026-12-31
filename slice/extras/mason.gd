@@ -246,7 +246,7 @@ func put(on: Node3D, far := 130.0) -> Array[MeshInstance3D]:
 		var n := MeshInstance3D.new()
 		n.mesh = s.commit()
 		n.material_override = SliceVeil.through(stuff(what))
-		n.visibility_range_end = far
+		SliceGreat.stand(n, 1.0, far)
 		if what == "glow":
 			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		on.add_child(n)

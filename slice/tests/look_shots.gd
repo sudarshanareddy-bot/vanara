@@ -89,6 +89,9 @@ func _ready() -> void:
 				print("LOOK he %.1v %s, boss %.1v, open at %.1v, camera %.1v" % [lv.hero.position, lv.hero.mover.state, lv.boss.position, lv._open_at, lv.cam.position])
 			print("LOOK %s %s: %.0f s, %d triangles, %d draws" % [spot, cam, Time.get_ticks_msec() * 0.001, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 			main.hud.visible = o.get("hud", "") != ""
+			for r: ColorRect in get_tree().root.find_children("*", "ColorRect", true, false): # the picture may still be opening from black
+				if r.color.v < 0.05 and r.size.x > 400.0 and r.material == null:
+					r.visible = false
 			if DisplayServer.get_name() == "headless":
 				continue
 			await RenderingServer.frame_post_draw
