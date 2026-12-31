@@ -161,7 +161,7 @@ func _water() -> ArrayMesh:
 		pts.append(Vector3(cos(turn) * w, _high(cos(turn) * w, sin(turn) * w) + 0.07, sin(turn) * w))
 	var out := Vector3(cos(a), 0, sin(a))
 	for i in 7: # it falls, and is blown thin
-		pts.append(pts[25] + out * (0.10 + 0.05 * i) + Vector3.DOWN * (0.5 * (i + 1)))
+		pts.append(pts[25] + out * (0.10 + 0.05 * i) + Vector3.DOWN * (0.24 * (i + 1)))
 	var side := Vector3(-sin(a), 0, cos(a))
 	for i in pts.size() - 1:
 		var w0 := (0.07 + 0.004 * i) * (1.0 if i < 26 else 1.0 - (i - 25) * 0.13)
@@ -173,7 +173,7 @@ func _water() -> ArrayMesh:
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.emission_enabled = true
 	mat.emission = Color(0.55, 0.65, 0.7)
-	mat.emission_energy_multiplier = 0.35
+	mat.emission_energy_multiplier = 0.08
 	st.set_material(mat)
 	return st.commit()
 

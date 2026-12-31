@@ -2,7 +2,7 @@
 put_in.py puts them on again whenever a scene is written anew, so that no recipe loses them.
 
     python3 tools/stage/mend.py            all of them, into the levels
-A mend: {"level", "step" (or "end"), "shot", "of": who speaks or acts there, "set": {keys of the picture}, "do": {who: {...}}, "swap": [who, old, new]}"""
+A mend: {"level", "step" (or "end"), "shot", "of": who speaks or acts there, "set": {keys of the picture}, "do": {who: {...}}, "swap": [who, old, new], "scene": {keys of the scene}}"""
 import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +27,9 @@ def mend(level, step, m):
             continue
         if "swap" in x:
             names(m, *x["swap"])
+            continue
+        if "scene" in x: # keys of the whole scene, such as "even"
+            m.update(x["scene"])
             continue
         s = m["shots"][x["shot"]]
         if x["of"] != s.get("speaker"):

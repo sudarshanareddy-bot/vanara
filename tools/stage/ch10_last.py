@@ -119,7 +119,7 @@ s.shot(14.0, raw([0.75, 1.2, 1.3], [0.65, 1.12, -1.7], to=[0.74, 1.18, 1.1]), [(
 # 7 the mountain comes: first his face, calm, the wind in his fur and the broken root on his palm; then the picture draws back, and it is a whole mountain
 s.shot(8.0, raw(["han_air", 1.2, 1.55, 2.5], ["han_air", -0.1, 1.80, 0], to=["han_air", 4.8, 3.0, 15.0], till=["han_air", -0.3, 3.95, 0]), None,
        {"han_air": {"show": True, "from": [26.0, 36.0, 52.0], "go": [6.0, 30.0, 6.0], "over": 8.0, "ease": False, "clip": "Mountain_Palm", "blend": 0, "face": (-20, -60), "eyes": None, "tip": 14},
-        "peak_air": {"show": True, "in_hands": ["han_air", "R", 0, 1.27, 0, 340], "within": 0.01}}, fov=42, heads=[], sky=["morning", "clear", 0.0])
+        "peak_air": {"show": True, "in_hands": ["han_air", "R", 0, 1.27, 0, 305], "within": 0.01}}, fov=42, heads=[], sky=["morning", "clear", 0.0])
 # 8 later: the peak stands beside the tents, and they are small before it
 s.shot(5.6, raw([4.4, 1.2, 7.0], [-6.0, 4.0, -7.0], to=[4.2, 1.2, 6.6]), None, {"han_air": {"show": False}, "peak_air": {"show": False, "in_hands": None}, "peak": {"show": True},
        "hanuman": {"show": True, "from": [-3.2, 0, -3.6], "at": (-3.2, -3.6), "face": (0, 0), "clip": "Idle", "eyes": "lakshmana"}, "angada": {"at": (-0.2, 3.2), "face": FACE, "eyes": "lakshmana", "mood": 0.0},

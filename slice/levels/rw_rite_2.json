@@ -890,7 +890,7 @@
      ],
      "do": {
       "indrajit": {
-       "clip": "Talk_1"
+       "clip": "Point"
       }
      }
     },
@@ -949,7 +949,7 @@
      ],
      "do": {
       "indrajit": {
-       "clip": "Talk_2"
+       "clip": "Idle"
       }
      }
     },
@@ -1002,7 +1002,7 @@
      "fov": 36,
      "do": {
       "indrajit": {
-       "clip": "Talk_Loud"
+       "clip": "Idle"
       }
      },
      "cues": [

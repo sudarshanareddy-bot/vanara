@@ -257,7 +257,7 @@
 							"eyes": null,
 							"tip": 14
 						},
-						"peak_air": {"show": true, "in_hands": ["han_air", "R", 0, 1.27, 0, 340], "within": 0.01}
+						"peak_air": {"show": true, "in_hands": ["han_air", "R", 0, 1.27, 0, 305], "within": 0.01}
 					},
 					"heads": [],
 					"sky": ["morning", "clear", 0.0]

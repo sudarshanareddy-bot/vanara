@@ -1244,6 +1244,12 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	s.over.connect(func() -> void: ended[0] = true)
 	if lv.has_node("Bare"): # flat, wherever that is
 		lv.get_node("Bare").position = lv.ground(what.at) + Vector3(0, 0.0, 0)
+	for x in lv.extras: # after the fight with the sleeping asura his hill is gone: he got up
+		if x.get("id") == "sleeper" and what.get("id", "") in ["one_blow", "give_him", "night"]:
+			x._gone()
+			x._lay(true)
+			for i in 40: # until the ground is known
+				await get_tree().physics_frame
 	s.play(lv, what)
 	print("SCENE begins at picture ", Engine.get_process_frames())
 	var due := {}
