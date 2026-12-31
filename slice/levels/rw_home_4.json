@@ -1752,7 +1752,8 @@
      ]
     },
     {
-     "who": "child_human",
+     "who": "woman3",
+     "size": 0.68,
      "at": [
       -2.7,
       -1.6
@@ -1874,7 +1875,8 @@
      "lights": true
     },
     {
-     "who": "child_human",
+     "who": "woman3",
+     "size": 0.68,
      "at": [
       3.0,
       9
@@ -1902,7 +1904,8 @@
      "lights": true
     },
     {
-     "who": "child_human",
+     "who": "woman3",
+     "size": 0.68,
      "at": [
       -15,
       46.4
@@ -2252,7 +2255,8 @@
      ]
     },
     {
-     "who": "child_human",
+     "who": "woman3",
+     "size": 0.68,
      "at": [
       2.74,
       52.92
@@ -2300,7 +2304,8 @@
      ]
     },
     {
-     "who": "child_human",
+     "who": "woman3",
+     "size": 0.68,
      "at": [
       3.93,
       55.08
@@ -2348,7 +2353,8 @@
      ]
     },
     {
-     "who": "child_human",
+     "who": "woman3",
+     "size": 0.68,
      "at": [
       6.09,
       57.8

@@ -81,15 +81,15 @@ for s in (-1, 1):
 one("citizen3", -6.3, -2.4, [0, -1.6], "Drum")
 one("citizen1", -6.0, -0.9, [0, -1.6], "Flute")
 one("woman2", -5.0, -3.4, [0, -1.6], "Clap"); one("hermit", -5.2, 0.3, [0, -1.6], "Clap")
-one("woman2", -3.6, -2.6, [-6, -1.6], "Dance", does="dance"); one("citizen2", -3.4, -0.6, [-6, -1.6], "Dance"); one("child_human", -2.7, -1.6, [-6, -1.6], "Dance")
+one("woman2", -3.6, -2.6, [-6, -1.6], "Dance", does="dance"); one("citizen2", -3.4, -0.6, [-6, -1.6], "Dance"); one("woman3", -2.7, -1.6, [-6, -1.6], "Dance", size=0.68)
 one("woman1", 4.0, -1.0, [-6, -1.6], "Clap"); one("child_human", 3.6, -2.1, [-6, -1.6], "Clap")
 # something to eat
 one("woman3", 4.0, -11.4, [0, -12], "Give", holds="dish", does="sweet", name="Woman", says="Take one. Take two, they're small.")
 one("woman3", -3.9, 16.2, [0, 16], "Give", holds="dish", does="sweet", name="Old woman", says="Eat, eat. You've come such a long way.")
 one("woman1", 7.6, 44.6, [4, 46], "Give", holds="dish", does="sweet", name="Woman", says="These are for whoever brought him home.")
 # children: three light lamps, one has a question
-for x, z in ((-3.2, -20), (3.0, 9), (-3.0, 30), (-15, 46.4)):
-    one("child_human", x, z, 0, lights=True)
+for k, (x, z) in enumerate(((-3.2, -20), (3.0, 9), (-3.0, 30), (-15, 46.4))):  # boys and girls
+    one("woman3" if k % 2 else "child_human", x, z, 0, lights=True, **({"size": 0.68} if k % 2 else {}))
 one("child_human", 1.7, 24.5, [0, 20], does="tail", asks="Is that real? May I touch it?", says="It's warm!")
 # strollers
 for k, way in enumerate(([[1.6, -28], [1.9, 32]], [[-1.7, 34], [-2.0, -26]], [[2.3, 30], [2.4, 4]], [[-9, 47.5], [-26, 47.2]], [[3, 60], [3.4, 74]], [[-26.8, 22], [-26.9, 44]], [[-27.2, 78], [-27, 56]])):
@@ -104,7 +104,7 @@ one("jambavan", 5.6, 55.6, [2.6, 54.4], "Sit")
 for k in range(9):
     a = 0.35 + k * 0.33 + (k % 2) * 0.1
     r = 2.1 + 0.85 * (k % 2)
-    one("child_human", round(5.6 - r * math.sin(a + 0.55), 2), round(55.6 - r * math.cos(a - 0.35), 2), [5.6, 55.6], "Listen" if k % 4 else "Sit")
+    one("woman3" if k % 3 == 1 else "child_human", round(5.6 - r * math.sin(a + 0.55), 2), round(55.6 - r * math.cos(a - 0.35), 2), [5.6, 55.6], "Listen" if k % 4 else "Sit", **({"size": 0.68} if k % 3 == 1 else {}))
 chats.append({"at": [4.0, 54.0], "near": 7.5, "when": EVE, "lines": [["jambavan", "And there I was, high up in the air, and Vali turned his head.", 4.2], ["jambavan", "Nobody ever talks about that day, and I'm going to tell you why he did it.", 4.8]]})
 # Nila and the oven
 OVEN = [8.4, 41.4, 200]
