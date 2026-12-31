@@ -61,7 +61,7 @@ func tick(dt: float) -> void:
 
 
 ## The checks play it with the same button.
-func robot(w: Node, m: SliceTask) -> bool:
+func robot(w: Object, m: SliceTask) -> bool:
 	if not id in m.d.get("opens", []) and not m.id in d.opens:
 		return false
 	await w._go(lv.ground(d["true"]), 1.8)

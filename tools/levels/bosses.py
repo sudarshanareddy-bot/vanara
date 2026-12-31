@@ -125,7 +125,7 @@ boss("vajradamshtra", "Vajradamshtra, Diamond Tusk", "He wore a dead woman's fac
 # The Stealer of Faces, chapter 9: every face fights as its owner does (slice/boss/facetaker.gd)
 def mask(says, **wears): return {"kind": "mask", "near": 0, "far": 60.0, "wears": wears, "says": says}
 def thrust(wind, dmg, reach=5.4): return {"clip": "Boss_Lunge", "wind": wind, "arc": 60, "range": reach, "wide": 1.6, "dmg": dmg}
-boss("face_thief", "Vajradamshtra, Diamond Tusk", "He can take any face that he has seen. Under all of them there is none of his own.", 2100,
+boss("face_thief", "Vajradamshtra, Diamond Tusk", "He can take any face that he has seen. Under all of them there is none of his own.", 2400,
      [stage(1.0, {"club": 6, "fires": 4, "lanes": 2}, "nila", pause=(0.5, 0.9)),
       stage(0.76, {"spear": 6, "spring": 3, "crowd": 5}, "chapala", pause=(0.45, 0.85), says="Nila's face tears like a cloth"),
       stage(0.5, {"mace": 5, "mace3": 4, "stance": 3, "dash": 3}, "angada", pause=(0.6, 1.0), says="He strikes the old wall, and the water breaks in"),

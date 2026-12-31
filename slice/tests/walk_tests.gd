@@ -5,7 +5,7 @@ extends RefCounted
 ## finished and leads to the next, and that the level ends. It does not judge
 ## how hard or how pretty the level is.
 
-const OWN := {"rw_sleeping_asura": "asura_tests"} ## levels that a robot of their own plays from end to end
+const OWN := {"rw_sleeping_asura": "asura_tests", "rw_stealer_of_faces": "faces_tests"} ## levels that a robot of their own plays from end to end
 
 var t: Node
 var lv: SliceLevel

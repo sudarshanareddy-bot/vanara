@@ -42,7 +42,7 @@ def men(*rows):
 # ------------------------------------------------------------------ the gap in the left wing
 L.lamp("camp", "The Left Wing", 2, 6.4, 2)
 L.step("fight", "gap", "The Gap", 1, "Lanka's men stand in our own camp. Throw them out", area=[0, -14, 12], entry=[0, -26],
-       guards=men(("warrior", -2, -13), ("scout", 3, -14), ("shield", 0, -9)), more=[[1, [["captain", 0, -2], ["scout", -5, -3]], "Their captain! Three blows. Parry them all"]],
+       guards=men(("warrior", -2, -13), ("scout", 3, -14), ("shield", 0, -9)), more=[[1, [["captain", 0, -2], ["scout", -5, -3]], "Their captain! Three blows. Parry them all"], [1, [["warrior", 4, -3], ["shield", -4, -1], ["scout", 6, -9]], "The last of them, out of our own tents"]],
        done=("The camp is ours again", ""))
 staged_step("ch9_order", "order", "Somebody Gave an Order", (0, 4), "Go to Nila", r=7)
 L.d["folk"] += [{"at": [-3.2, 7.4], "yaw": 160, "look": "runner", "who": "nala", "clip": "Idle", "when": ["done:order", "!done:polite"]},
@@ -54,15 +54,15 @@ for i, (x, z, look) in enumerate([(7.5, -2.5, "runner"), (9.0, 6.0, "elder"), (-
 L.d["allies"] = [{"who": "false_nila", "when": ["done:order"], "until": ["done:polite"]}, {"who": "nila", "when": ["done:tied"], "until": ["done:cord"]}, {"who": "chapala", "when": ["done:cord"], "until": ["done:two"]}]
 L.step("fight", "trench", "Both Ends of the Trench", 3, "Take back the trench", area=[2, 36, 13], entry=[2, 20], late=True,
        guards=men(("warrior", 0, 34), ("shield", 3, 36), ("scout", 1, 40), ("archer", 3, 46)),
-       more=[[1, [["scout", 1, 21], ["warrior", 3, 20], ["captain", 0, 48]], "From behind as well! Nila keeps your back free"]], done=("Nobody stands in the first trench", ""))
+       more=[[1, [["scout", 1, 21], ["warrior", 3, 20], ["captain", 0, 48]], "From behind as well! Nila keeps your back free"], [1, [["stalker", -2, 46], ["shield", 4, 47], ["warrior", 1, 50], ["archer", 1, 22]], "And from the front again"]], done=("Nobody stands in the first trench", ""))
 L.step("fight", "works", "The Barricade", 4, "Break through the barricade", area=[1, 62, 13], entry=[1, 50], late=True,
        guards=men(("shield", -1, 62), ("shield", 3, 62), ("sorcerer", 1, 71), ("archer", -2, 69), ("archer", 4, 69)),
-       more=[[2, [["brute", 1, 76], ["warrior", 4, 75], ["scout", -2, 75]], "Something heavy is coming down the trench"]], done=("The barricade is down", ""))
+       more=[[2, [["brute", 1, 76], ["warrior", 4, 75], ["scout", -2, 75]], "Something heavy is coming down the trench"], [1, [["captain", -1, 76], ["captain", 4, 74], ["scout", 1, 52]], "Two captains, side by side. Parry one, and strike the other"]], done=("The barricade is down", ""))
 L.lamp("lamp_works", "The Broken Barricade", 4, 2.2, 14)
 staged_step("ch9_polite", "polite", "The Polite Nila", (3, 84), "Go on down the trench with Nila", r=6)
 L.step("fight", "smoke", "Out of the Smoke", 5, "He has led you into an ambush. Fight your way out", area=[4, 86, 15], entry=[3, 84], late=True, awake=True,
        guards=men(("stalker", -4, 90), ("stalker", 11, 84), ("warrior", 5, 95), ("shield", 0, 95)),
-       more=[[2, [["captain", 9, 95], ["scout", -5, 84], ["scout", 12, 90]], "Their captain! Parry all three of his blows"]], done=("The smoke lifts", "Then where is the real Nila?"))
+       more=[[2, [["captain", 9, 95], ["scout", -5, 84], ["scout", 12, 90]], "Their captain! Parry all three of his blows"], [1, [["stalker", -5, 88], ["stalker", 12, 87], ["brute", 5, 97], ["sorcerer", 9, 98]], "The smoke is still full of them"]], done=("The smoke lifts", "Then where is the real Nila?"))
 
 # ------------------------------------------------------------------ the shelter
 B.append(["pillared_hall", 48, 104, math.pi / 2, 0.8, {"stone": "wood", "bays": [3, 1], "high": 3.6, "roof": True}])
@@ -72,19 +72,19 @@ L.lamp("lamp_shelter", "Before the Shelter", 6, -14, -6)
 L.step("fight", "shelter", "The Shelter", 6, "They are guarding something in that shelter. Get past them", area=[36, 103, 13], entry=[23, 95], late=True,
        guards=[{"kind": "warrior", "at": [30, 101], "beat": [[29, 98], [31, 109]]}, {"kind": "scout", "at": [37, 98], "beat": [[36, 97], [41, 99]]}, {"kind": "archer", "at": [42, 110], "looks": [200, 260]},
                {"kind": "shield", "at": [42, 101]}, {"kind": "captain", "at": [42, 105], "strolls": False}],
-       done=("The guards are gone", "Somebody is cursing inside."))
+       more=[[1, [["captain", 28, 112], ["scout", 25, 110], ["warrior", 30, 113], ["shield", 26, 94]], "They have heard it in the field. More of them!"]], done=("The guards are gone", "Somebody is cursing inside."))
 staged_step("ch9_tied", "tied", "The Real Nila", (43, 104), "Look into the shelter", r=4.5, turn=90)
 
 # ------------------------------------------------------------------ the open field, with real fires at his side
 L.step("line", "field", "Nila's Own Fires", 7, "Drive them off the field, with the real Nila beside you", area=[28, 128, 16], entry=[32, 116], **{"from": [31, 116], "to": [16, 150]}, wide=14,
-       kinds=["warrior", "shield", "scout", "captain", "archer", "warrior", "brute", "sorcerer", "scout", "captain"], most=4, need=13, done=("The field is ours", "This time the fires at his side burn as they always do."))
+       kinds=["warrior", "shield", "scout", "captain", "warrior", "archer", "scout", "brute", "warrior", "captain", "scout"], most=4, need=11, done=("The field is ours", "This time the fires at his side burn as they always do."))
 L.lamp("lamp_field", "The Edge of the Field", 8, 5.5, 1)
 staged_step("ch9_cord", "cord", "The Cord", (4, 168.4), "Something red lies in the mud of the next trench", r=3.4, turn=-37)
 
 # ------------------------------------------------------------------ the shrine
 sx, sz = SHRINE
 L.step("fight", "steps", "Before the Shrine", 10, "Two captains hold the way to the shrine. Turn their blades aside", area=[-9, 187, 12], entry=[1, 173], late=True,
-       guards=men(("captain", -11, 190), ("captain", -7, 191), ("archer", -12, 195), ("scout", -6, 186)), more=[[1, [["shield", -12, 196], ["stalker", -7, 196]], "Two more, out of the shrine"]], done=("The way to the shrine is open", ""))
+       guards=men(("captain", -11, 190), ("captain", -7, 191), ("archer", -12, 195), ("scout", -6, 186)), more=[[1, [["shield", -12, 196], ["stalker", -7, 196]], "Two more, out of the shrine"], [1, [["captain", -10, 197], ["sorcerer", -7, 198], ["warrior", -4, 186]], "And their own captain"]], done=("The way to the shrine is open", ""))
 L.lamp("shrine", "The Broken Steps", 11, 5.0, -4)
 POOLS = [[-5.5, -8.5, 3.0, 2.6], [5.6, -4.6, 2.6, 3.0], [-5.8, 9.0, 2.6, 3.0], [3.6, 9.6, 3.4, 2.6], [-6.4, 0.6, 2.2, 2.4]]
 extra(L, "mirror_shrine", "mirror", at=[sx, sz], half=[11, 15], pools=POOLS, spring=[10.6, 1.0])
