@@ -9,9 +9,7 @@ func play(w: Object, m: SliceBout, limit: float) -> void:
 	var from := lv.elapsed
 	var slips := 2 if "clumsy" in OS.get_cmdline_user_args() else 0
 	var was := ""
-	print("    start %s waits %s input %s played %s" % [h.position, m.waits(), h.input_enabled, lv.played])
 	await w._go(m._at(m.d.area), 2.0)
-	print("    there after %.1f s at %s" % [lv.elapsed - from, h.position])
 	while not m.done and lv.elapsed < limit and lv.elapsed - from < 150.0:
 		if m.state != was and "log" in OS.get_cmdline_user_args():
 			was = m.state

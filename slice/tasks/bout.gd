@@ -12,6 +12,9 @@ extends SliceTask
 
 const REACH := 2.1 ## how near his stick reaches
 const GRIP := 2.6 ## how near Angada must be to take hold
+const FLIGHT := 0.55 ## seconds he is in the air when he is thrown
+const FLAT := 1.05 ## where in "Hit_Knockback" he lies flat
+const DOWN := 2.1 ## seconds from the throw till he gets up
 const PUSH := 0.85 ## seconds he must be held till he goes over
 const OPEN := 2.4 ## seconds he stands open
 
@@ -112,7 +115,7 @@ func tick(dt: float) -> bool:
 	call("_on_" + state, dt, dir, far)
 	if him and state != "clinch":
 		him.position = lv.world.collide(him.position, 0.45).p
-		him.position.y = lv.height_at(him.position.x, him.position.z)
+		him.position.y = lv.height_at(him.position.x, him.position.z) + _air()
 	return true
 
 
@@ -286,14 +289,12 @@ func _on_clinch(dt: float, dir: Vector3, far: float) -> void:
 	wins += 1
 	_n = 0
 	h.play_action("Gada_Parry", 0.9, 0.05)
-	him.play_action("Hit_Knockback", 1.0, 0.05)
+	him.play_action("Hit_Knockback", FLAT / FLIGHT * 0.9, 0.05)
 	_run = dir.rotated(Vector3.UP, 0.5) * -1.0
 	lv.kick(0.35)
 	lv.hitstop(0.08)
-	lv.audio.play_at("slam", him.global_position, -4.0, 1.2)
-	SliceFx.burst(lv, him.global_position + Vector3(0, 0.2, 0), "dust", Vector3.UP, 1.3)
-	_say("fall", wins - 1)
-	_go("down", 1.7)
+	lv.audio.play_at("swing0", him.global_position, -2.0, 0.7)
+	_go("down", DOWN)
 
 
 func _let_go() -> void:
@@ -301,8 +302,25 @@ func _let_go() -> void:
 	lv.hero.mover.place(lv.hero.position)
 
 
+## How high he is on his way through the air.
+func _air() -> float:
+	var k := (DOWN - _t) / FLIGHT
+	return 4.0 * 0.95 * k * (1.0 - k) if state == "down" and k > 0.0 and k < 1.0 else 0.0
+
+
+## He flies out of Angada's arms, lands on his back in the grass and stays there for a moment.
 func _on_down(dt: float, _dir: Vector3, _far: float) -> void:
-	him.position += _run * 3.2 * maxf(0.0, _t - 1.2) * dt
+	var gone := DOWN - _t
+	if gone < FLIGHT:
+		him.position += _run * 5.4 * dt
+	elif gone - dt < FLIGHT:
+		lv.kick(0.35)
+		lv.audio.play_at("slam", him.global_position, -4.0, 1.2)
+		SliceFx.burst(lv, him.global_position + Vector3(0, 0.2, 0), "dust", Vector3.UP, 1.3)
+		_say("fall", wins - 1)
+	if him.anim.current_animation == "Hit_Knockback" and him.anim.current_animation_position >= FLAT:
+		him.anim.speed_scale = 0.0 # flat on his back
+		him.action_left = maxf(him.action_left, 0.2)
 	if _t > 0.0:
 		return
 	if wins >= int(d.falls):
