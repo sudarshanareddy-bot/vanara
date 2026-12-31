@@ -173,7 +173,7 @@ func _turn() -> void:
 			await t._frames(6)
 			await _press("s_gift", 2)
 			await t._frames(8)
-			if lv.gifts.aim.on:
+			if "aim" in lv.gifts and lv.gifts.aim.on:
 				await _press("s_attack", 2)
 			return
 	if not near.is_empty():

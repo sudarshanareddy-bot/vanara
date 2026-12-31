@@ -12,6 +12,7 @@ var lv: SliceLevel
 var h: SliceHero
 var _carried := 0
 var patience := 200.0 ## seconds for one step
+var _doing: SliceTask ## honest: the step he is at
 var honest := false ## tests/honest_tests.gd: nothing is made easier
 var _afresh := false ## a fight or a fall lies between: the way is measured anew
 var _far := {}
@@ -355,6 +356,14 @@ func _go(p: Vector3, near := 1.2) -> void:
 	var still := 0
 	var leaps := 0
 	while _flat(p, h.position) > near:
+		if honest and (lv.in_scene() or _doing and _doing.done): # a scene began on his way: it plays, and what he went for is over
+			_stop()
+			if _doing and _doing.done:
+				return
+			await t._frames(6)
+			best = INF
+			still = 0
+			continue
 		var to := p
 		if not lv.world.open_way(h.position, p):
 			for q in lv.world.way(h.position, p):
@@ -593,10 +602,11 @@ func _do(m: SliceTask) -> void:
 		"solve": # puzzles have robots of their own (well, hill, twin, ...); here only: does the way go on once it is solved?
 			var own := "res://slice/tests/robots/%s.gd" % lv.plan.id # this level's own robot knows the way
 			if ResourceLoader.exists(own):
-				await load(own).new().solve(self, m)
+				var knows: Variant = await load(own).new().solve(self, m) # false: not this one
 				if m.done:
 					return
-				t._check(false, "%s: played by its own robot" % m.id)
+				if not knows is bool or knows:
+					t._check(false, "%s: played by its own robot" % m.id)
 			await _go(m._at(m.d.entry if m.d.entry != null else m.d.area), 2.0)
 			for x in lv.extras:
 				if m.id in x.d.opens and not x.on and await _plays(x):
@@ -1069,7 +1079,10 @@ func _climb(b: SliceGiant) -> void:
 		_key(q, false)
 	if b._may_climb(h):
 		var at: Vector3 = b._hand() if b.beast else b._joint("DEF-shin.L") + b.forward() * 2.5
-		await _put(Vector3(at.x + 0.6, b.position.y, at.z + 0.6))
+		if honest:
+			await _go(at, 1.8)
+		else:
+			await _put(Vector3(at.x + 0.6, b.position.y, at.z + 0.6))
 		await _press("s_interact")
 	else:
 		if _flat(h.position, b.position) > 8.0:

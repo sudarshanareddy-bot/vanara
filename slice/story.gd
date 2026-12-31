@@ -105,6 +105,7 @@ func _fact(w: String) -> bool:
 		"deed": return lv.devotion.did(name_)
 		"power": return lv.devotion.has(name_)
 		"ally": return lv.allies.has(name_)
+		"never": return false
 	push_error("story: no such fact: " + w)
 	return false
 

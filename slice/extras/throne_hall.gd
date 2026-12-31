@@ -119,6 +119,17 @@ func _carry(dt: float) -> void:
 			lv.audio.tone("bell", -14.0, 0.6)
 
 
+## A door that takes him closer to this place than his feet would: the sign leads there. INF: none.
+func door_to(goal: Vector3) -> Vector3:
+	var he := lv.hero.position
+	for q: Dictionary in d.moves:
+		if q.has("at") and (q.from == "hall") == inside and lv.story.holds(q.when):
+			var door := lv.ground(q.at)
+			if door.distance_to(he) + lv.ground(q.to).distance_to(goal) < he.distance_to(goal):
+				return door
+	return Vector3.INF
+
+
 func _travel(dt: float) -> void:
 	if _going.is_empty():
 		for q: Dictionary in d.moves:
