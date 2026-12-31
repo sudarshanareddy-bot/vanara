@@ -78,23 +78,23 @@ d = {
     "litter": [["fire", 28, 73, 0], ["sack", 31, 70, 30], ["jar", 25, 76, 0], ["sack", 97, 219, 20], ["sack", 98, 220, 80], ["rope", 103, 221, 0], ["jar", 103.6, 219, 0], ["meal", 96, 221.5, 40]],
     "animals": [{"kind": "kite", "at": [0, 40], "up": -1}, {"kind": "myna", "at": [96, 240], "up": -1}, {"kind": "elephant", "at": [124, 262]}],
     "buildings": [["rock_front", 0, 293, 0, 1.0, {"wide": 20, "high": 12, "stone": "granite"}], ["rail", -22, 252, 0, 1.0, {"long": 10}], ["rail", 16, 252, 0, 1.0, {"long": 10}],
-                  ["statue", -9, 288, 0, 1.0, {"who": "guardian"}], ["statue", 9, 288, 0, 1.0, {"who": "guardian2"}], ["pillar_tall", -24, 276, 0, 1.0], ["pillar_tall", -24, 262, 0, 0.9],
-                  ["lotus_bud", 22, 284, 0, 1.0], ["hill_shrine", -10, 20, 1.2, 0.6], ["lamp_tower", 6, 240, 0, 0.9]],
+                  ["elephant_stone", -11, 287, 0.6, 0.8], ["elephant_stone", 11, 287, -0.6, 0.8], ["pillar_carved", -24, 276, 0.4, 1.0], ["pillar_carved", -24, 262, 0.4, 0.9],
+                  ["pillar_carved", 22, 284, 0.4, 1.0], ["hill_shrine", -10, 20, 1.2, 0.6], ["lamp_tower", 6, 240, 0, 0.9]],
     "boss": {"takes": 180, "file": "vikata", "at": [3, 270], "burnt": 0, "ring": 14.5, "wake": 12, "lamp": "court", "goal": "Defeat Vikata", "when": ["done:f_court2"],
              "calls": "Vikata calls his warband", "calls_none": "Vikata calls, and no one is left to answer"},
     "tasks": [
         staged("ch4_elders", "elders", "The Elders", "Speak with the elders", [0, 6, 8], [0, 6], -90),
         {"type": "solve", "id": "wind_given", "title": "Vayu", "goal": "Go down to the whirls of ash", "area": [0, 34, 8], "entry": [0, 26], "main": True, "after": "elders", "takes": 15},
-        {"type": "fight", "id": "f_camp", "title": "The Torch Camp", "goal": "Take the torch camp. The trees stand close", "area": [27, 73, 15], "entry": [10, 56], "main": True, "after": "wind_given", "guards": [
-            foe("captain", 28, 71), foe("warrior", 24, 76), foe("shield", 32, 75), foe("archer", 31, 67), foe("scout", 22, 68, lookout=True)]},
+        {"type": "fight", "id": "f_camp", "title": "The Torch Camp", "goal": "Take the torch camp. The trees stand close", "area": [27, 73, 15], "main": True, "after": "wind_given", "guards": [
+            foe("captain", 28, 71), foe("warrior", 24, 76), foe("brute", 32, 75), foe("archer", 31, 67), foe("scout", 22, 68, lookout=True)]},
         {"type": "solve", "id": "first_pit", "title": "The First Pit", "goal": "Set a whirlwind on the pit and tip its cauldron", "area": [0, 112, 9], "entry": [0, 98], "main": True, "after": "f_camp", "takes": 40},
-        {"type": "fight", "id": "f_haze", "title": "The Valley of Smoke", "goal": "Part the smoke and fight what hides in it", "area": [2, 150, 16], "entry": [0, 130], "main": True, "after": "first_pit", "guards": [
-            foe("stalker", -6, 144), foe("stalker", 9, 156), foe("warrior", 0, 150), foe("sorcerer", 6, 160), foe("shield", -2, 156), foe("warrior", 10, 148)]},
+        {"type": "fight", "id": "f_haze", "title": "The Valley of Smoke", "goal": "Part the smoke and fight what hides in it", "area": [2, 150, 16], "main": True, "after": "first_pit", "guards": [
+            foe("stalker", -6, 144), foe("stalker", 9, 156), foe("warrior", 0, 150), foe("sorcerer", 6, 160), foe("scout", -2, 156), foe("warrior", 10, 148)]},
         {"type": "solve", "id": "two_pits", "title": "Two Pits", "goal": "Put out both pits before one lights the other", "area": [0, 184, 20], "entry": [0, 172], "main": True, "after": "f_haze", "takes": 70},
-        {"type": "fight", "id": "archers", "title": "The Temple Road", "goal": "Break the archers' line. A whirlwind takes their arrows", "area": [0, 234, 14], "entry": [0, 212], "main": True, "after": "two_pits", "guards": [
-            foe("archer", -7, 240), foe("archer", -2.5, 242), foe("archer", 2.5, 242), foe("archer", 7, 240), foe("shield", -3, 233), foe("shield", 3, 233), foe("brute", 0, 229)]},
+        {"type": "fight", "id": "archers", "title": "The Temple Road", "goal": "Break the archers' line. A whirlwind takes their arrows", "area": [0, 234, 14], "main": True, "after": "two_pits", "guards": [
+            foe("archer", -7, 240), foe("archer", -2.5, 242), foe("archer", 2.5, 242), foe("archer", 7, 240), foe("warrior", -3, 233), foe("warrior", 3, 233), foe("brute", 0, 229)]},
         {"type": "solve", "id": "third_pit", "title": "The Pit under the Grate", "goal": "Turn the mill with a steady wind, then tip the cauldron", "area": [-13, 264, 8], "entry": [-4, 256], "main": True, "after": "archers", "takes": 50},
-        {"type": "fight", "id": "f_court", "title": "The Court", "goal": "Clear the temple court", "area": [3, 270, 15], "entry": [0, 258], "main": True, "after": "third_pit", "awake": 3.0, "guards": [
+        {"type": "fight", "id": "f_court", "title": "The Court", "goal": "Clear the temple court", "area": [3, 270, 15], "main": True, "after": "third_pit", "awake": 3.0, "guards": [
             foe("captain", 3, 274), foe("warrior", -2, 271), foe("warrior", 8, 271), foe("ghoul", 0, 278), foe("ghoul", 6, 278)]},
         {"type": "fight", "id": "f_court2", "title": "The Court", "goal": "More come out of the temple", "area": [3, 272, 16], "main": True, "after": "f_court", "late": True, "awake": True, "guards": [
             foe("brute", 0, 284), foe("stalker", -5, 282), foe("sorcerer", 6, 286), foe("archer", -9, 283), foe("archer", 12, 283)]},

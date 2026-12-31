@@ -1081,44 +1081,38 @@
    }
   ],
   [
-   "statue",
-   -9,
-   288,
-   0,
-   1.0,
-   {
-    "who": "guardian"
-   }
+   "elephant_stone",
+   -11,
+   287,
+   0.6,
+   0.8
   ],
   [
-   "statue",
-   9,
-   288,
-   0,
-   1.0,
-   {
-    "who": "guardian2"
-   }
+   "elephant_stone",
+   11,
+   287,
+   -0.6,
+   0.8
   ],
   [
-   "pillar_tall",
+   "pillar_carved",
    -24,
    276,
-   0,
+   0.4,
    1.0
   ],
   [
-   "pillar_tall",
+   "pillar_carved",
    -24,
    262,
-   0,
+   0.4,
    0.9
   ],
   [
-   "lotus_bud",
+   "pillar_carved",
    22,
    284,
-   0,
+   0.4,
    1.0
   ],
   [
@@ -1419,10 +1413,6 @@
     73,
     15
    ],
-   "entry": [
-    10,
-    56
-   ],
    "main": true,
    "after": "wind_given",
    "guards": [
@@ -1441,7 +1431,7 @@
      ]
     },
     {
-     "kind": "shield",
+     "kind": "brute",
      "at": [
       32,
       75
@@ -1492,10 +1482,6 @@
     150,
     16
    ],
-   "entry": [
-    0,
-    130
-   ],
    "main": true,
    "after": "first_pit",
    "guards": [
@@ -1528,7 +1514,7 @@
      ]
     },
     {
-     "kind": "shield",
+     "kind": "scout",
      "at": [
       -2,
       156
@@ -1571,10 +1557,6 @@
     234,
     14
    ],
-   "entry": [
-    0,
-    212
-   ],
    "main": true,
    "after": "two_pits",
    "guards": [
@@ -1607,14 +1589,14 @@
      ]
     },
     {
-     "kind": "shield",
+     "kind": "warrior",
      "at": [
       -3,
       233
      ]
     },
     {
-     "kind": "shield",
+     "kind": "warrior",
      "at": [
       3,
       233
@@ -1656,10 +1638,6 @@
     3,
     270,
     15
-   ],
-   "entry": [
-    0,
-    258
    ],
    "main": true,
    "after": "third_pit",
