@@ -21,7 +21,7 @@ s.save()
 # ---------------------------------------------------------------- the cellar ("set": "cellar")
 s = Stage("ch9_healer", "The Gates of Lanka, 'The healer': in the set cellar; three beds at z 1.9.", {
     "healer": ("r_mother", 0.95, 1.7, "hurt", {"clip": "Kneel"}), "hurt": ("rakshasa", 0, 1.0, (0, 9), {"fallen": 1, "bed": 0.16}), "asleep": ("runner", 1.9, 1.0, (1.9, 9), {"fallen": 1, "bed": 0.16, "tint": "b08a62"}),
-    "girl": ("child_human", -1.7, 0.4, "angada"), "boy": ("child_human", -2.2, 1.6, "hurt"), "small": ("child_human", -2.5, 0.9, "hurt", {"size": 0.85}), "angada": (None, 0, -5.4, (0, 9)), "horse": ("thing:toy_horse", 0, 0)}, set="cellar")
+    "girl": ("lady", -1.7, 0.4, "angada", {"who": "woman3", "size": 0.68}), "boy": ("child_human", -2.2, 1.6, "hurt"), "small": ("child_human", -2.5, 0.9, "hurt", {"size": 0.85}), "angada": (None, 0, -5.4, (0, 9)), "horse": ("thing:toy_horse", 0, 0)}, set="cellar")
 IN = {"in_hands": ["girl", "both"]}
 s.shot(4.0, raw([-2.4, 1.7, 0.2], [0.2, 1.2, -3.6]), ("healer", "Shut the door! There's dust getting in!"), {"angada": {"at": (0, -4.9), "walk": (0, -2.9)}, "horse": IN}, [(2.2, "doors", 0.0, 1.0)], fov=52, heads=["angada"])
 s.shot(3.4, on("healer", 30, 1.9), ("healer", "Have you come to kill him?"), {"healer": {"face": "angada", "eyes": "angada"}})

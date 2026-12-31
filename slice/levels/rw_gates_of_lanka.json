@@ -246,7 +246,7 @@
 				"healer": {"look": "r_mother", "at": [0.95, 1.7], "face": [0.0, 1.0], "clip": "Kneel"},
 				"hurt": {"look": "rakshasa", "at": [0.0, 1.0], "face": [0.0, 9.0], "fallen": 1, "bed": 0.16},
 				"asleep": {"look": "runner", "at": [1.9, 1.0], "face": [1.9, 9.0], "fallen": 1, "bed": 0.16, "tint": "b08a62"},
-				"girl": {"look": "child_human", "at": [-1.7, 0.4], "face": [0.0, -5.4]},
+				"girl": {"look": "lady", "who": "woman3", "size": 0.68, "at": [-1.7, 0.4], "face": [0.0, -5.4]},
 				"boy": {"look": "child_human", "at": [-2.2, 1.6], "face": [0.0, 1.0]},
 				"small": {"look": "child_human", "at": [-2.5, 0.9], "face": [0.0, 1.0], "size": 0.85},
 				"angada": {"look": "runner", "at": [0.0, -5.4], "face": [0.0, 9.0]},

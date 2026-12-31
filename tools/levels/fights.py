@@ -9,7 +9,7 @@ times: what it added before is taken out first. A step of the level itself with 
 A line's "before" is the step of the level that now waits for it. A key is a step of its own after the fight.
 Chapters 1 to 4 (Reddy, 31 December): hunters, trappers and outlaws, not rakshasas: fighters with weapons only, no
 sorcerers or ghouls, and words that fit human hunters ("leader", "camp"). Rakshasas from chapter 5 on."""
-import json, os, sys
+import json, os, re, sys
 import kit
 
 DIR = os.path.join(kit.ROOT, "levels")
@@ -78,8 +78,33 @@ def put(level, add):
     print(level, "+", ", ".join(ids) or "-", "| lamps", len(d.get("lamps", [])))
 
 
+def call(step, level, who, words):
+    """The leader's own reason, in the story file (it goes in as text, so that the file keeps its shape)."""
+    path = os.path.join(kit.ROOT, "stories", level + ".json")
+    was = open(path).read()
+    d = json.loads(was)
+    bark = {"id": "b_" + step, "when": ["entered:" + step, "!done:" + step], "who": who, "says": words, "now": True}
+    if bark in d.get("barks", []):
+        return
+    old = [b for b in d.get("barks", []) if b["id"] == bark["id"]]
+    text = json.dumps(bark, ensure_ascii=False)
+    if old:
+        sys.exit(f"{level}: take the old line {bark['id']} out of {path} first")
+    if d.get("barks"):
+        new = was.replace('"barks": [', '"barks": [\n  ' + text + ",", 1)
+    elif '"barks"' in was:
+        new = re.sub(r'"barks": \[\s*\]', lambda _: '"barks": [' + text + "]", was, count=1)
+    else:
+        new = was.replace("{", '{\n "barks": [' + text + "],", 1)
+    assert bark in json.loads(new)["barks"], level
+    open(path, "w").write(new)
+
+
 if __name__ == "__main__":
-    from fights_list import LEVELS
+    from fights_list import CALLS, LEVELS
     for l, a in LEVELS.items():
         if len(sys.argv) < 2 or l in sys.argv[1:]:
             put(l, a)
+    for step, (l, who, words) in CALLS.items():
+        if len(sys.argv) < 2 or l in sys.argv[1:]:
+            call(step, l, who, words)

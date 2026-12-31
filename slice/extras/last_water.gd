@@ -1,6 +1,6 @@
 extends SliceExtra
 ## The last mouthful of water, held up to the rising sun as his father did every morning. Before the sun is over the
-## hills nothing happens: he has to wait for it. Then Surya gives him the small sun (small_sun.gd).
+## hills nothing happens: he has to wait for it. Then Surya speaks, and gives him the small sun (small_sun.gd).
 
 const Flag := preload("res://slice/extras/flag.gd")
 var _t := 0.0
@@ -9,6 +9,13 @@ var _thread: MeshInstance3D
 var _mat: ShaderMaterial
 var _said := 0.0
 var _early := 0
+var _line := 0
+var _next := 0.0
+const TALK := [["Surya", "Your father did that every day of his life. He was never late.", 5.2],
+	["Angada", "You're Sugriva's father.", 3.0],
+	["Surya", "I am. And still you gave me your last water.", 4.4],
+	["Angada", "They need light in there. It isn't for me.", 3.8],
+	["Surya", "Then hold out your hands. It will show you things as they are, Angada. You will not like all of them.", 6.6]]
 
 
 func first() -> Dictionary:
@@ -52,8 +59,16 @@ func tick(dt: float) -> void:
 	if _pour >= 0.0:
 		_pour += dt
 		_mat.set_shader_parameter("k", smoothstep(0.0, 0.8, _pour) * 1.3)
-		if _pour > 2.6:
+		if _pour > 2.6 and _line <= TALK.size(): # Surya answers, before he gives
 			_thread.visible = false
+			_next -= dt
+			if _next <= 0.0:
+				if _line < TALK.size():
+					lv.hud.say(TALK[_line][0], TALK[_line][1], TALK[_line][2])
+					_next = TALK[_line][2] + 0.3
+				_line += 1
+			return
+		if _pour > 2.6:
 			var sun := other("small_sun")
 			if sun:
 				sun.give()

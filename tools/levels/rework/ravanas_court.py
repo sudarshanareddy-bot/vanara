@@ -92,7 +92,7 @@ six = {"g%d" % i: folk("rakshasa", -2.6 if i % 2 else 2.6, 1.5 - 2.4 * (i // 2),
 walkers = {"g%d" % i: {"from": [-2.6 if i % 2 else 2.6, 0, 1.5 - 2.4 * (i // 2)], "go": [-2.6 if i % 2 else 2.6, 0, 7.5 - 2.4 * (i // 2)], "over": 5.0, "steps": True, "clip": "Walk_Formal", "soft": [0.2, 0], "face": [0, 60]} for i in range(6)}
 on = lambda dz: {k: {**v, "from": [v["from"][0], 0, v["from"][2] + dz], "go": [v["go"][0], 0, v["go"][2] + dz]} for k, v in walkers.items()}
 scene("inside", "A Roof Seen from Inside", (0, 8), {**six, "captain": folk("general", 0.0, 4.0, [0, 0]), "angada": {"at": [0, 0], "face": [0, 30]},
-      "baker": folk("rakshasa", -4.9, 9.0, [0, 6]), "mother": folk("r_mother", 4.7, 13.0, [0, 9]), "child": folk("child_human", 4.2, 12.2, [0, 9])}, [
+      "baker": folk("rakshasa", -4.9, 9.0, [0, 6]), "mother": folk("r_mother", 4.7, 13.0, [0, 9]), "child": folk("lady", 4.2, 12.2, [0, 9], who="woman3", size=0.68)}, [
     sh([-3.6, 2.6, -5.2], [0.2, 1.4, 3.5], "Captain: Where's your army?", fov=50, speaker="captain"),
     sh([1.2, 1.6, 3.4], [-0.1, 1.45, 0], "Angada: Outside. I only came to talk."),
     sh([0.8, 1.5, 11.0], [-0.6, 1.5, 3.0], None, to=[0.8, 1.5, 12.4], secs=4.6, fov=46, do={**walkers, "captain": {"from": [0, 0, 4.0], "face": [0, 40], "go": [0, 0, 10.0], "over": 5.0, "steps": True, "clip": "Walk_Formal", "soft": [0.2, 0]},

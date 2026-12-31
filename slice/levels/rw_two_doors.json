@@ -85,7 +85,7 @@
 			"entry": [0, 24.6],
 			"after": "watch",
 			"main": true,
-			"gives": "ashvins",
+			"gives": "ashvins", "talk": [["Angada", "There's only me. I'm sorry. I don't know who else to ask."], ["The First", "We heard you at the door."], ["The Second", "You did not ask for yourself."], ["The First", "We have two sons among your people."], ["The First", "In all their lives, neither of them has had to open a door alone."], ["Angada", "Mainda and Dvivida."], ["The Second", "Nor will you."]],
 			"clear": [[0, 24, 7]]
 		},
 		{

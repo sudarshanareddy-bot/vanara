@@ -3,13 +3,14 @@ extends SliceTask
 ## The step "gift": the place of prayer where a god lends Angada his power.
 ## gives: a name from slice/gifts/gifts.json. The good deed that earns it is
 ## the step this one comes "after".
+## talk: [[name, words], ...] what he and the god say to each other, one picture to a line, in place of his prayer.
 
 var _stone: Node3D
 var _light: OmniLight3D
 
 
 func first() -> Dictionary:
-	return {"goal": "", "gives": "surya", "says": ""}
+	return {"goal": "", "gives": "surya", "says": "", "talk": []}
 
 
 func build() -> void:
@@ -190,11 +191,35 @@ func answer() -> Dictionary:
 		"fx": [[0.2, "god:grow", [0, 1.3, 1.9], 1.0, d.gives], [0.4, "sound:bell", -9.0, 1.2]]}
 	first_.merge(views[0])
 	third.merge(views[2])
-	for shot: Dictionary in [first_, second, third]:
+	var all := [first_, second, third] if d.talk.is_empty() else _talk(first_, second, third, views, g)
+	for shot: Dictionary in all:
 		_free(shot, at, turn)
 	return {"at": [at.x, at.z], "turn": rad_to_deg(turn),
 		"cast": there,
-		"shots": [first_, second, third]}
+		"shots": all}
+
+
+## The same scene as a talk: he kneels at the first line, and the sign comes with the first word that is not his.
+func _talk(first_: Dictionary, second: Dictionary, third: Dictionary, views: Array, g: Dictionary) -> Array:
+	var all := []
+	var came := false
+	for line: Array in d.talk:
+		var his: bool = line[0] == "Angada"
+		var shot: Dictionary = first_.duplicate(true)
+		if not his and not came:
+			came = true
+			shot = second.duplicate(true)
+		else:
+			shot.erase("speaker")
+			shot.merge(views[2 if his and came else (0 if his else 1)], true)
+			shot.do = {} if came or not all.is_empty() else first_.do
+		if all.is_empty() and not his: # the god speaks first: he kneels while he listens
+			shot.do.angada = first_.do.angada
+		shot.says = [line[0], line[1]]
+		shot.secs = maxf(3.4, 1.4 + String(line[1]).length() * 0.062)
+		all.append(shot)
+	all.append(third)
+	return all
 
 
 ## Where the sign shows itself: over his open hands, or on the ground before him.

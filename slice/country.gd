@@ -24,6 +24,7 @@ var river := PackedVector2Array() ## its middle line, far past both ends of the 
 var places: Array = [] ## {name, kind, at, r, h, ...}
 var steep_hills := 1.0 ## 0 flat country, 1 as at Hampi
 var road: Array = [] ## a road of stones across the sea, instead of a land
+var opens := {} ## a wide view from one place, see rise()
 var gap: Array = [] ## [[z, z], ...]: here the road is still broken off ("gap" of the land; carry.gd closes it)
 var _bend := 0.0 ## up to here the river runs straight
 var _x := 0.0
@@ -56,6 +57,7 @@ func _init(of: SlicePlan) -> void:
 	_crag.fractal_octaves = 3
 	steep_hills = float(plan.d.country.get("hills", 1.0))
 	places = plan.d.country.get("places", [])
+	opens = plan.d.country.get("opens", {})
 	_x = plan.middle.x - plan.half.x - HALF_RIVER
 	_bend = plan.middle.y + plan.half.y + 66.0
 	river = [Vector2(_x, plan.middle.y - 900.0), Vector2(_x, _bend)]
@@ -113,8 +115,11 @@ func wet(x: float, z: float) -> float:
 	var off := absf(x - _x)
 	if z > _bend - 30.0:
 		var p := Vector2(x, z)
+		var bends := not opens.is_empty() # else only the last stretch counts past the bend, so that no river is seen there: an old slip, kept because every other level's land was made with it
+		if bends and z >= _bend:
+			off = INF
 		for i in range(1, river.size() - 1):
-			off = minf(off if z < _bend else INF, p.distance_to(Geometry2D.get_closest_point_to_segment(p, river[i], river[i + 1])))
+			off = minf(off if z < _bend or bends else INF, p.distance_to(Geometry2D.get_closest_point_to_segment(p, river[i], river[i + 1])))
 	var out := HALF_RIVER - off + _edge.get_noise_2d(x * 0.6, z * 0.6) * 5.0
 	for p in places:
 		if p.kind == "lake":
@@ -122,8 +127,25 @@ func wet(x: float, z: float) -> float:
 	return out
 
 
-## What the hills add at a point this far past the edge of the land.
+## What the hills add at a point this far past the edge of the land. "opens" of the country: {"at": [x, z], "yaw", "wide": degrees
+## to either side, "far": metres}: seen from there the hills lie low so far out, and one looks over a valley to the next ones.
 func rise(x: float, z: float, e: float, s: float) -> float:
+	var low := open_at(x, z) if e > 0.0 else 0.0
+	if low <= 0.0:
+		return _rise(x, z, e, s)
+	return _rise(x, z, e, s) * lerpf(1.0, 0.13, low) - low * (0.4 - WATER) * smoothstep(-75.0, -3.0, s) * smoothstep(0.0, 30.0, e) # and the ground sinks to the river, so that its water is seen
+
+
+## 1 in the middle of the valley that "opens" there, 0 outside it. Few trees stand in it (far.gd): the river must be seen.
+func open_at(x: float, z: float) -> float:
+	if opens.is_empty():
+		return 0.0
+	var q := Vector2(x - opens.at[0], z - opens.at[1])
+	var off := absf(wrapf(rad_to_deg(atan2(q.x, q.y)) - float(opens.yaw), -180.0, 180.0))
+	return (1.0 - smoothstep(float(opens.wide) * 0.72, float(opens.wide), off)) * (1.0 - smoothstep(float(opens.far), float(opens.far) * 1.7, q.length()))
+
+
+func _rise(x: float, z: float, e: float, s: float) -> float:
 	if e <= 0.0:
 		return 0.0
 	if walls > 0.0:

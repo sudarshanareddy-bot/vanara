@@ -188,7 +188,7 @@
 				"angada": {"at": [0, 0], "face": [0, 30]},
 				"baker": {"look": "rakshasa", "at": [-4.9, 9.0], "face": [0, 6]},
 				"mother": {"look": "r_mother", "at": [4.7, 13.0], "face": [0, 9]},
-				"child": {"look": "child_human", "at": [4.2, 12.2], "face": [0, 9]}
+				"child": {"look": "lady", "who": "woman3", "size": 0.68, "at": [4.2, 12.2], "face": [0, 9]}
 			},
 			"shots": [
 				{

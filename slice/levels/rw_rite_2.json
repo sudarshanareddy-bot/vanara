@@ -1493,5 +1493,11 @@
   "ground": "banyan",
   "goal": "Find Indrajit where the leaves move"
  },
- "story": "rw_rite_2"
+ "story": "rw_rite_2",
+ "ending": {
+  "text": "Indrajit is dead. Now Ravana has nobody left to send.",
+  "says": "Indrajit is dead. Now Ravana has nobody left to send.",
+  "title": "INDRAJIT'S LAST RITE",
+  "page": "Indrajit's Last Rite"
+ }
 }

@@ -89,6 +89,12 @@
 			"colour": 1.08, "contrast": 1.04, "sight": 0.62, "night": 1.0, "petals": 0.0, "pollen": 0.0, "fireflies": 0.2, "halo": 2.2,
 			"east": [0.46, 0.055, 0.015], "says": "Midnight. The sky over the sea is red"
 		},
+		"night_of_lamps": {
+			"name": "The night of the lamps", "dome": 1.0, "top": [0.016, 0.042, 0.150], "sun": [0.62, 0.76, 1.0], "power": 1.5, "high": 25, "from": 34,
+			"sky": 1.15, "own": 0.90, "shade": [0.32, 0.45, 0.80], "back": 0.30,
+			"fog": [0.070, 0.115, 0.240], "fog_thick": 0.0055, "mist": 0.003, "mist_col": [0.16, 0.22, 0.40],
+			"colour": 0.62, "contrast": 1.04, "sight": 0.62, "night": 1.0, "stars": 1.2, "bare": 0.3, "petals": 0.2, "pollen": 0.0, "fireflies": 0.5, "halo": 1.3
+		},
 		"night": {
 			"name": "Night", "dome": 1.0, "top": [0.010, 0.022, 0.065], "sun": [0.60, 0.78, 1.0], "power": 0.42, "high": 56, "from": 215,
 			"sky": 0.42, "own": 0.92, "shade": [0.34, 0.46, 0.74], "back": 0.10,

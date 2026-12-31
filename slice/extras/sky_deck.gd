@@ -1,6 +1,6 @@
 extends SliceExtra
 ## The flying chariot on its way home (The Lamps of Ayodhya, part 2): a deck 9 m wide and 14 m long that flies towards +z,
-## and 60 m below it the places of the whole game, very small, one after the other. The land's own height is the deck, so
+## and 60 m below it (before Kishkindha 38 m) the places of the whole game, very small, one after the other. The land's own height is the deck, so
 ## that everybody stands and walks as anywhere; its ground is hidden and nobody can get over the rail.
 ##   "stops": [{"at": metres along the way, "after": [facts], "opens": id of a "solve" step}]   it waits there, drifting, until the next one's facts hold
 ##   "sights": [{"at": metres, "who": a body of street_life, "name", "says", "secs", "x": how far to the left (+) it lies, "call": how he is called to the rail}]   heard when he looks down at that place
@@ -8,6 +8,8 @@ extends SliceExtra
 ## the cave of the rains 1750, Rishyamukha 2020, Kishkindha 2250.
 
 const DEEP := -60.0
+const TOWN := Vector2(6.0, 2250.0)
+const LOW := -38.0 ## before Kishkindha they come down, and see its towers from the side
 const HALF := Vector2(4.5, 7.0)
 const PACE := 13.0
 const AHEAD := 92.0 ## what lies so far ahead is what one sees over the rail
@@ -25,6 +27,7 @@ var _out := Vector3.FORWARD
 var _life: SliceExtra
 var _noise := FastNoiseLite.new()
 var _rain: CPUParticles3D
+var _white := _plain(Color.WHITE, true)
 
 
 func first() -> Dictionary:
@@ -138,8 +141,8 @@ func _high(x: float, z: float) -> float:
 	for q in [[70.0, 1150.0, 70.0, 34.0], [-90.0, 1400.0, 80.0, 24.0], [34.0, 1750.0, 60.0, 27.0], [-95.0, 2020.0, 60.0, 30.0], [-10.0, 2320.0, 60.0, 14.0]]:
 		var k := maxf(0.0, 1.0 - Vector2(x - q[0], z - q[1]).length() / q[2])
 		h = maxf(h, smoothstep(0.0, 1.0, k) * q[3] + 1.5)
-	var town := 1.0 - smoothstep(34.0, 60.0, Vector2(x - 6.0, z - 2250.0).length())
-	h = lerpf(h, 2.5, town)
+	var off := Vector2(x, z).distance_to(TOWN)
+	h = lerpf(h, 2.5 + SliceSmallCity.hill(off), 1.0 - smoothstep(38.0, 64.0, off))
 	if z > 1500.0:
 		h = lerpf(-1.4, h, smoothstep(4.0, 13.0, absf(x - _river(z))))
 	return h
@@ -149,11 +152,14 @@ func _land() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var step := 7.0
+	var under := func(x: float, z: float) -> float: # the city lays its own ground (small_city.gd)
+		var h := _high(x, z)
+		return h - 2.0 if h > 1.0 and Vector2(x, z).distance_to(TOWN) < SliceSmallCity.OUT - 1.0 else h
 	for zi in range(-28, 414):
 		for xi in range(-48, 48):
 			var z := zi * step
 			var x := xi * step
-			var p := [Vector3(x, _high(x, z), z), Vector3(x + step, _high(x + step, z), z), Vector3(x + step, _high(x + step, z + step), z + step), Vector3(x, _high(x, z + step), z + step)]
+			var p := [Vector3(x, under.call(x, z), z), Vector3(x + step, under.call(x + step, z), z), Vector3(x + step, under.call(x + step, z + step), z + step), Vector3(x, under.call(x, z + step), z + step)]
 			if p.all(func(v): return v.y < -1.9):
 				continue
 			for t in [[0, 1, 2], [0, 2, 3]]:
@@ -204,7 +210,7 @@ func _land() -> void:
 		var x := r.randf_range(-330, 330)
 		var z := r.randf_range(930, 2880)
 		var h := _high(x, z)
-		if h < 2.2 or _noise.get_noise_2d(x * 2.3 + 500, z * 2.3) < -0.12 or Vector2(x - 6, z - 2250).length() < 44 or Vector2(x - 14, z - 990).length() < 26 or Vector2(x - 12, z - 1750).length() < 9:
+		if h < 2.2 or _noise.get_noise_2d(x * 2.3 + 500, z * 2.3) < -0.12 or Vector2(x, z).distance_to(TOWN) < 49 or Vector2(x - 14, z - 990).length() < 26 or Vector2(x - 12, z - 1750).length() < 9:
 			continue
 		var s := r.randf_range(1.1, 2.7)
 		woods.append(Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3(s, s * r.randf_range(0.8, 1.15), s)), Vector3(x, h + s * 0.35, z)))
@@ -227,6 +233,18 @@ func _put(mesh: Mesh, m: Material) -> MeshInstance3D:
 
 
 func _many(mesh: Mesh, at: Array[Transform3D], cols: Array[Color]) -> void:
+	var parts := {} # stretch by stretch: what lies behind them or beyond the haze is not drawn
+	for i in at.size():
+		var k := int(at[i].origin.z / 200.0)
+		if not parts.has(k):
+			parts[k] = [[] as Array[Transform3D], [] as Array[Color]]
+		parts[k][0].append(at[i])
+		parts[k][1].append(cols[i])
+	for k in parts:
+		_stretch(mesh, parts[k][0], parts[k][1])
+
+
+func _stretch(mesh: Mesh, at: Array[Transform3D], cols: Array[Color]) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -237,7 +255,7 @@ func _many(mesh: Mesh, at: Array[Transform3D], cols: Array[Color]) -> void:
 		mm.set_instance_color(i, cols[i])
 	var n := MultiMeshInstance3D.new()
 	n.multimesh = mm
-	n.material_override = _plain(Color.WHITE, true)
+	n.material_override = _white
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_world.add_child(n)
 
@@ -275,23 +293,8 @@ func _places() -> void:
 	# the cave of the rains: a dark mouth in the grey rock, a ledge before it
 	block.call(12, _high(12, 1735), 1736, 11, 4.5, 9, Color(0.50, 0.46, 0.41), 0.2)
 	block.call(12, _high(12, 1735) + 0.2, 1731.2, 4.4, 3.0, 1.2, Color(0.05, 0.045, 0.05), 0.2)
-	# Kishkindha: streets of white and red houses round a palace, a wall about it
-	for i in 21:
-		for k in 21:
-			var x := 6 + (i - 10) * 3.5
-			var z := 2250 + (k - 10) * 3.5
-			var far := Vector2(x - 6, z - 2250).length()
-			if far > 34 or i == 10 or k == 10 or far < 8 or _high(x, z) < 1.0:
-				continue
-			block.call(x, _high(x, z), z, r.randf_range(1.9, 2.7), r.randf_range(1.4, 3.2), r.randf_range(1.9, 2.7), [Color(0.90, 0.84, 0.72), Color(0.78, 0.44, 0.30), Color(0.86, 0.72, 0.50)][r.randi() % 3])
-	for i in 5:
-		block.call(6, 2.4 + i * 1.5, 2250, 10.0 - i * 1.9, 1.6, 9.0 - i * 1.7, Color(0.95, 0.90, 0.78) if i < 4 else Color(0.95, 0.70, 0.25))
-	for i in 64:
-		var a := i * TAU / 64
-		var p := Vector2(6 + cos(a) * 38, 2250 + sin(a) * 38)
-		if _high(p.x, p.y) > 0.5:
-			block.call(p.x, 1.6, p.y, 1.4, 3.4, 3.9, Color(0.80, 0.70, 0.54), -a)
 	_many(box, at, cols)
+	SliceSmallCity.build(_world, TOWN, _high, _river)
 
 
 ## Puffs that drift between the deck and the land; over the cave one that rains.
@@ -306,6 +309,21 @@ func _clouds() -> void:
 		m.mesh = q
 		m.position = Vector3(r.randf_range(26, 190) * (1 if i % 2 else -1), r.randf_range(8, 34), 60 + i * 50)
 		m.material_override = _puff(Color(1, 1, 1, 0.34))
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_world.add_child(m)
+		if m.position.z > 2080.0 and m.position.z < 2420.0: # they come down there, and look between them
+			m.position = Vector3(m.position.x + 45.0 * signf(m.position.x), r.randf_range(5, 13), m.position.z)
+	# the mist of the morning round the foot of the city's hill, on the river and in the valleys behind
+	for q in [[-52, 2212, 46], [-40, 2262, 40], [-46, 2305, 52], [58, 2226, 44], [62, 2275, 50], [34, 2312, 56], [-8, 2318, 54], [96, 2330, 80], [-104, 2345, 84], [10, 2380, 90], [130, 2400, 100], [-150, 2420, 110], [-60, 2440, 100], [70, 2470, 110]]:
+		var m := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(q[2], q[2] * 0.30)
+		m.mesh = quad
+		m.position = Vector3(q[0], maxf(_high(q[0], q[1]), 0.0) + q[2] * 0.06, q[1])
+		var air := _puff(Color(1.0, 0.95, 0.86, 0.46))
+		air.proximity_fade_enabled = true
+		air.proximity_fade_distance = 7.0
+		m.material_override = air
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_world.add_child(m)
 	for i in 7:
@@ -352,14 +370,21 @@ func _process(dt: float) -> void:
 	var stops: Array = d.stops
 	while _stop < stops.size() - 1 and lv.story.holds(stops[_stop + 1].after) and gone >= float(stops[_stop].at) - 1.0:
 		_stop += 1
+	if not stops.is_empty() and gone < float(stops[_stop].at) - 60.0 and stops[_stop].has("opens") and lv.story.holds(["done:" + str(stops[_stop].opens)]):
+		gone = float(stops[_stop].at) - 14.0 # he comes back to a later part of the flight: they are there already
 	var left := (float(stops[_stop].at) - gone) if not stops.is_empty() else 0.0
 	var want := clampf(left * 0.45, 0.5, PACE * (0.6 if looks else 1.0)) if left > -30.0 else 0.0 # at a stop it only drifts
 	_speed = move_toward(_speed, want, 5.0 * dt)
 	gone += _speed * dt
-	_world.position = Vector3(0, DEEP + sin(_t * 0.21) * 1.2, -gone)
+	_world.position = Vector3(0, deep() + sin(_t * 0.21) * 1.2, -gone)
 	_rain.emitting = absf(1768.0 - gone) < 330.0
 	if looks:
 		_aim(dt)
+
+
+## How far below the deck the land lies here.
+func deep() -> float:
+	return lerpf(DEEP, LOW, smoothstep(2030.0, 2150.0, gone))
 
 
 func tick(_dt: float) -> void:
@@ -415,7 +440,7 @@ func _look(yes: bool) -> void:
 func _aim(dt: float) -> void:
 	_leant += dt
 	var from := lv.hero.position + _out * 1.9 + Vector3.UP * 2.0
-	var at := lv.hero.position + _out * 34.0 + Vector3(0, DEEP, 40.0 if _out.z == 0.0 else 26.0 * _out.z)
+	var at := lv.hero.position + _out * 34.0 + Vector3(0, deep(), 40.0 if _out.z == 0.0 else 26.0 * _out.z)
 	var want := Transform3D(Basis(), from).looking_at(at)
 	_cam.global_transform = _cam.global_transform.interpolate_with(want, 1.0 - exp(-2.0 * smoothstep(0.0, 1.3, _leant) * dt)) # it sets out gently
 

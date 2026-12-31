@@ -105,7 +105,7 @@ d = {
         staged("ch4_ring", "ring", "The Ring", "", [*FIELD, 14], FIELD, 180, after="wind_goes"),
         staged("ch4_packed", "packed", "Packed for the Road", "Go to the start of the south road", [100, 222, 9], [100, 222], 180, after="ring"),
     ],
-    "ending": {"title": "THE SMOKE CAPTAIN", "text": "", "page": "The Smoke Captain", "says": ""},
+    "ending": {"title": "THE SMOKE CAPTAIN", "text": "Angada leads the search to the south. He has one month to find Sita.", "page": "The Smoke Captain", "says": "Angada leads the search to the south. He has one month to find Sita."},
 }
 story = {"about": d["name"], "cast": {}, "talks": [], "barks": [
     {"id": "b_vikata", "when": ["stage:boss"], "who": "vikata", "says": "So you're Vali's boy. My man at the gate told you to ask your father about his friends. Did you?", "now": True},

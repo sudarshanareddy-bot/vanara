@@ -50,6 +50,7 @@
  },
  "talks": [],
  "barks": [
+  {"id": "b_beach_watch", "when": ["entered:beach_watch", "!done:beach_watch"], "who": "r_captain", "says": "You burned our boats! How are we supposed to get home now?", "now": true},
   {
    "id": "count",
    "who": "chapala",

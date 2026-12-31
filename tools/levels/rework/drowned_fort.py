@@ -113,7 +113,7 @@ L.talk("gate", "chapala", 1, [
 d["extras"].append({"do": "overheard", "id": "gate_words", "says": [{"when": ["done:t_gate"], "lines": [
     ["laghu", "Can't we just open the gate?", 3.5],
     ["chapala", "Nobody can. In a storm the lightning came down the bronze on the towers, and every gate in here opened by itself.", 7.0],
-    ["chapala", "Now the rakshasas have torn the bronze down. Look, there it lies.", 4.5],
+    ["chapala", "Now the outlaws have torn the bronze down. Look, there it lies.", 4.5],
     ["laghu", "Did you see that? It ran along the water!", 3.5],
     ["angada", "Yes. I saw it. Laghu, you're a clever boy. Now get up on that wall, and don't put your feet in anything wet.", 6.5]]}]})
 L.fight("first", "The first court", 2, "warrior warrior archer", "Drive the guards out of the first court", after="t_gate")
@@ -144,6 +144,6 @@ d["tasks"][-1]["at"] = [24, -21]
 d["tasks"][-1]["even"] = 1.6  # the top of the dam
 d["camps"] = [{"id": "poolside", "at": [0, 60], "guards": [{"kind": k, "at": p} for k, p in (("warrior", [-7, 60]), ("scout", [4, 65]), ("warrior", [7, 58]), ("warrior", [-3, 65]))]},
               {"id": "yard", "at": [0, 122], "guards": [{"kind": k, "at": p} for k, p in (("brute", [4, 124]), ("warrior", [-6, 124]), ("archer", [9, 118]))]}]
-L.ending("The Drowned Fort", "")
+L.ending("The Drowned Fort", "The villages below the fort are safe. And Angada knows now where his uncle goes at night.")
 if __name__ == "__main__":
     L.write()
