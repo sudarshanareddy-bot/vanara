@@ -5,11 +5,11 @@
 	"name": "Ravana's Court",
 	"kicker": "CHAPTER NINE",
 	"intro": "Before the first arrow flies, Rama asks once more for peace.",
-	"number": 65,
+	"number": 0,
 	"chapter": 9,
 	"source": "Valmiki's Ramayana, Yuddha Kanda 41, and later tradition (the foot)",
 	"goal": "Carry Rama's words to Ravana",
-	"seed": 165,
+	"seed": 100,
 	"realm": "lanka",
 	"start": [0, -64],
 	"trail": [
@@ -26,7 +26,7 @@
 		[40, 150, 45, 235, 26],
 		[70, 235, 100, 232, 24]
 	],
-	"sky": {"time": "night", "weather": "clear", "own": {"light": 2.0, "shade": 1.5}, "changes": []},
+	"sky": {"time": "night", "weather": "clear", "changes": [], "own": {"light": 2.0, "shade": 1.5}},
 	"tasks": [
 		{
 			"type": "scene",
@@ -748,7 +748,7 @@
 			"id": "foot",
 			"title": "The Foot",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Do not strike. Let nobody move you",
+			"goal": "Stand firm. Do not strike back",
 			"area": [80, -47, 4],
 			"entry": [80, -50],
 			"after": "everything",
@@ -757,8 +757,8 @@
 			"facing": 0.0,
 			"still": true,
 			"begin": "Put down your foot",
-			"taunt": "Strike them",
-			"lost": "You struck at them, and your foot slipped. The first man begins again",
+			"firm": "Keep your foot on the floor",
+			"lost": "You struck at them, and your foot slipped. Stand firm and let them pull",
 			"rounds": [
 				{
 					"who": "Indrajit",
@@ -770,7 +770,7 @@
 				},
 				{
 					"who": "Prahasta",
-					"kinds": ["warrior", "brute", "warrior", "warrior"],
+					"kinds": ["warrior", "warrior", "brute", "warrior"],
 					"says": "Four of you. All together!",
 					"heaves": [[1.0, 1.5], [0.7, 0.0], [0.8, 1.6]],
 					"shouts": ["He sold his father for a crown he never got!", "Hit us, coward! Hit us!"],
@@ -778,7 +778,7 @@
 				},
 				{
 					"who": "The hall",
-					"kinds": ["warrior", "brute", "warrior", "brute", "warrior", "warrior"],
+					"kinds": ["warrior", "warrior", "brute", "brute"],
 					"says": "Pull! For the king!",
 					"heaves": [[1.0, 1.7], [0.6, 1.4], [1.0, 2.2]],
 					"shouts": ["Vali was a thief! He stole his brother's wife!", "Why don't you fight?"],
@@ -1328,22 +1328,22 @@
 		["town_house", 114, 250, 4.712, 1.0, {"stone": "lanka", "wide": 9.0, "deep": 8.4, "floors": 3, "seed": 4}]
 	],
 	"palms": [
-		[-6.3, -46.7],
-		[12.1, -23.2],
-		[6.8, -33.6],
-		[-12.1, -16.1],
-		[10.4, -54.9],
-		[8.5, -69.3],
-		[-9.1, -68.8],
-		[-10.4, -28.3],
-		[7.1, -46.4],
-		[13.6, -58.6]
+		[6.1, -69.5],
+		[6.3, -31.6],
+		[12.7, -23.8],
+		[-8.7, -52.0],
+		[-7.1, -33.4],
+		[7.8, -51.0],
+		[0.7, -71.5],
+		[12.9, -59.2],
+		[10.9, -67.9],
+		[11.5, -19.6]
 	],
 	"animals": [
-		{"kind": "peacock", "at": [113.9, -46.3]},
-		{"kind": "macaque", "at": [69.7, 265.6]},
-		{"kind": "peacock", "at": [-32.2, 112.6]},
-		{"kind": "macaque", "at": [72.0, 155.7]},
+		{"kind": "peacock", "at": [100.2, -78.4]},
+		{"kind": "macaque", "at": [26.1, 98.4]},
+		{"kind": "peacock", "at": [58.8, -19.4]},
+		{"kind": "macaque", "at": [-24.7, 36.4]},
 		{"kind": "kite", "at": [0, -20], "up": -1},
 		{"kind": "myna", "at": [0, 40], "up": -1},
 		{"kind": "kite", "at": [0, 28.4], "up": -1},
@@ -1363,10 +1363,10 @@
 		{"at": [4.6, 79], "yaw": 270, "look": "general", "clip": "Idle", "when": ["!done:friend"]},
 		{"at": [84.4, -43.0], "yaw": 215, "look": "ravana", "who": "ravana", "clip": "Idle", "when": ["done:gift", "!entered:everything"]},
 		{"at": [86.0, -41.0], "yaw": 215, "look": "indrajit", "who": "indrajit", "clip": "Idle", "when": ["done:gift", "!entered:everything"]},
-		{"at": [86.0, -41.0], "yaw": 215, "look": "indrajit", "who": "indrajit", "clip": "Idle", "when": ["done:everything", "!entered:bends"]},
+		{"at": [86.0, -41.0], "yaw": 225, "look": "indrajit", "who": "indrajit", "clip": "Idle", "when": ["done:everything", "!entered:bends"]},
 		{"at": [75.4, -42.4], "yaw": 150, "look": "general", "clip": "Idle", "when": ["done:gift", "!entered:everything"]},
-		{"at": [75.4, -42.4], "yaw": 150, "look": "general", "clip": "Idle", "when": ["done:everything", "!entered:bends"]},
-		{"at": [82.6, -41.6], "yaw": 200, "look": "ravana", "who": "ravana", "clip": "Idle", "when": ["done:everything", "!entered:bends"]}
+		{"at": [75.4, -42.4], "yaw": 135, "look": "general", "clip": "Idle", "when": ["done:everything", "!entered:bends"]},
+		{"at": [82.6, -41.6], "yaw": 206, "look": "ravana", "who": "ravana", "clip": "Idle", "when": ["done:everything", "!entered:bends"]}
 	],
 	"places": [{"id": "start", "name": "The start", "what": "Before the first arrow flies, Rama asks once more for peace."}],
 	"land": {"middle": [36, 100], "half": [90, 200]},

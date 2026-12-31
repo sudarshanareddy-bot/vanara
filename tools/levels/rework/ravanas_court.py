@@ -175,10 +175,10 @@ scene("gift", "What Ravana Gives", HALL, {**A, **low, **men, "servant": {"look":
 # he stands with it as long as he likes; Ravana waits beside the steps
 L.d["folk"] += [{"at": [hx + 4.4, hz + 7.0], "yaw": 215, "look": "ravana", "who": "ravana", "clip": "Idle", "when": ["done:gift", "!entered:everything"]},
                 {"at": [hx + 6.0, hz + 9.0], "yaw": 215, "look": "indrajit", "who": "indrajit", "clip": "Idle", "when": ["done:gift", "!entered:everything"]},
-                {"at": [hx + 6.0, hz + 9.0], "yaw": 215, "look": "indrajit", "who": "indrajit", "clip": "Idle", "when": ["done:everything", "!entered:bends"]},
+                {"at": [hx + 6.0, hz + 9.0], "yaw": 225, "look": "indrajit", "who": "indrajit", "clip": "Idle", "when": ["done:everything", "!entered:bends"]},
                 {"at": [hx - 4.6, hz + 7.6], "yaw": 150, "look": "general", "clip": "Idle", "when": ["done:gift", "!entered:everything"]},
-                {"at": [hx - 4.6, hz + 7.6], "yaw": 150, "look": "general", "clip": "Idle", "when": ["done:everything", "!entered:bends"]},
-                {"at": [hx + 2.6, hz + 8.4], "yaw": 200, "look": "ravana", "who": "ravana", "clip": "Idle", "when": ["done:everything", "!entered:bends"]}]
+                {"at": [hx - 4.6, hz + 7.6], "yaw": 135, "look": "general", "clip": "Idle", "when": ["done:everything", "!entered:bends"]},
+                {"at": [hx + 2.6, hz + 8.4], "yaw": 206, "look": "ravana", "who": "ravana", "clip": "Idle", "when": ["done:everything", "!entered:bends"]}]
 L.step("solve", "lay", "The Garland", 0, "It is yours, if you want it. The steps of the throne are before you", area=[hx, hz + 5, 14], entry=[hx, hz + 2], clear=[])
 onstep = {"garland": {"look": "thing:garland_held", "at": [0, 0.29, 9.65]}}
 scene("everything", "Everything", HALL, {"angada": {"at": [0, 7.6], "face": [1.9, 7.6]}, **men, **onstep, "ravana": {"look": "ravana", "at": [1.9, 7.6], "face": "angada"}}, [
@@ -198,11 +198,11 @@ scene("everything", "Everything", HALL, {"angada": {"at": [0, 7.6], "face": [1.9
     sh([0.9, 1.7, 3.2], [0.0, 2.1, 7.4], None, to=[0.7, 1.75, 3.9], fov=38, secs=8.0, do={"ravana": {"face": [0, 30], "eyes": None}}),
     sh([4.0, 1.7, -9.0], [6.5, 1.6, -6.2], None, to=[3.8, 1.7, -8.8], fov=34, secs=2.6),
 ], "Speak to the king", r=16)
-L.step("foot", "foot", "The Foot", 0, "Do not strike. Let nobody move you", area=[hx, hz + 3, 4], entry=[hx, hz], clear=[], facing=0.0, still=True, begin="Put down your foot", taunt="Strike them",
-       lost="You struck at them, and your foot slipped. The first man begins again", rounds=[
+L.step("foot", "foot", "The Foot", 0, "Stand firm. Do not strike back", area=[hx, hz + 3, 4], entry=[hx, hz], clear=[], facing=0.0, still=True, begin="Put down your foot", firm="Keep your foot on the floor",
+       lost="You struck at them, and your foot slipped. Stand firm and let them pull", rounds=[
            {"who": "Indrajit", "kinds": ["warrior"], "says": "Father, let me throw him out. One man will do.", "heaves": [[1.0, 1.2], [0.9, 1.4]], "shouts": ["Your father died behind a tree!"], "fails": "The foot has not moved"},
-           {"who": "Prahasta", "kinds": ["warrior", "brute", "warrior", "warrior"], "says": "Four of you. All together!", "heaves": [[1.0, 1.5], [0.7, 0.0], [0.8, 1.6]], "shouts": ["He sold his father for a crown he never got!", "Hit us, coward! Hit us!"], "fails": "Four men lie on the floor of the hall"},
-           {"who": "The hall", "kinds": ["warrior", "brute", "warrior", "brute", "warrior", "warrior"], "says": "Pull! For the king!", "heaves": [[1.0, 1.7], [0.6, 1.4], [1.0, 2.2]], "shouts": ["Vali was a thief! He stole his brother's wife!", "Why don't you fight?"], "fails": "He isn't even fighting back!"}])
+           {"who": "Prahasta", "kinds": ["warrior", "warrior", "brute", "warrior"], "says": "Four of you. All together!", "heaves": [[1.0, 1.5], [0.7, 0.0], [0.8, 1.6]], "shouts": ["He sold his father for a crown he never got!", "Hit us, coward! Hit us!"], "fails": "Four men lie on the floor of the hall"},
+           {"who": "The hall", "kinds": ["warrior", "warrior", "brute", "brute"], "says": "Pull! For the king!", "heaves": [[1.0, 1.7], [0.6, 1.4], [1.0, 2.2]], "shouts": ["Vali was a thief! He stole his brother's wife!", "Why don't you fight?"], "fails": "He isn't even fighting back!"}])
 watch = {"indrajit": {"look": "indrajit", "at": [6.0, 9.0], "face": [0, 3]}, "prahasta": {"look": "general", "at": [-4.6, 7.6], "face": [0, 3]}}  # where they stood during the foot
 scene("bends", "The King Bends Down", HALL, {"angada": {"at": [0, 3.0], "face": [0, 20]}, **watch, "ravana": {"look": "ravana", "at": [2.6, 8.4], "face": "angada"}}, [
     # one long picture from the side: the king comes, bends down, and the prince takes his foot away; the hall watches

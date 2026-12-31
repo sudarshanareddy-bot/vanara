@@ -195,7 +195,7 @@
 			"id": "east",
 			"title": "The Eastern Bastion",
 			"kicker": "CHAPTER FIVE",
-			"goal": "The sun is in their eyes until a cloud comes. Run when they are blind",
+			"goal": "Break the winch on the eastern tower",
 			"area": [43, 6, 24],
 			"entry": [38.7, -5],
 			"after": "pickets",
@@ -208,7 +208,7 @@
 			"id": "middle",
 			"title": "The Middle Bastion",
 			"kicker": "CHAPTER FIVE",
-			"goal": "The golden gate throws the light down on the field. Turn it back at them",
+			"goal": "Blind the archers with a bronze shield, then break the winch",
 			"area": [13, 6, 24],
 			"entry": [11.700000000000001, -5],
 			"after": "east",
@@ -221,7 +221,7 @@
 			"id": "west",
 			"title": "The Western Bastion",
 			"kicker": "CHAPTER FIVE",
-			"goal": "The sun stands low behind you. Hand its light on from shield to shield",
+			"goal": "Two shields this time: blind the archers and break the last winch",
 			"area": [-38, 6, 24],
 			"entry": [-34.2, -5],
 			"after": "middle",
@@ -1142,8 +1142,26 @@
 			"id": "light",
 			"at": [0, 0],
 			"bastions": [
-				{"id": "b_east", "at": [43, 28], "after": ["done:pickets"], "light": "clouds", "sun": 205, "men": ["archer", "warrior", "scout"]},
-				{"id": "b_mid", "at": [13, 28], "after": ["done:east"], "light": "gate", "sun": 180, "men": ["archer", "warrior", "captain"]},
+				{
+					"id": "b_east",
+					"at": [43, 28],
+					"after": ["done:pickets"],
+					"light": "clouds",
+					"sun": 205,
+					"men": ["archer", "warrior", "scout"],
+					"help": 3,
+					"light_secs": 11.0,
+					"shade_secs": 5.0
+				},
+				{
+					"id": "b_mid",
+					"at": [13, 28],
+					"after": ["done:east"],
+					"light": "gate",
+					"sun": 180,
+					"men": ["archer", "warrior", "captain"],
+					"help": 2
+				},
 				{
 					"id": "b_west",
 					"at": [-38, 28],
@@ -1151,16 +1169,17 @@
 					"light": "low",
 					"sun": 165,
 					"men": ["archer", "warrior", "captain"],
+					"help": 1,
 					"from": "w1"
 				}
 			],
 			"shields": [
-				{"id": "m1", "at": [-13, 0], "of": "b_mid", "aims": [[-22, 16], "b_mid", [4, -14]], "first": 0},
-				{"id": "m2", "at": [21, 3], "of": "b_mid", "aims": [[34, 14], [6, -10], "b_mid"], "first": 0},
+				{"id": "m2", "at": [24, -2], "of": "b_mid", "aims": [[34, 14], [6, -10], "b_mid"], "first": 0},
 				{"id": "w1", "at": [-14, -8], "of": "b_west", "aims": [[-10, 14], "w2", [-30, -20]], "first": 0},
-				{"id": "w2", "at": [-45, 5], "of": "b_west", "aims": [[-60, 16], [-30, 14], "b_west"], "first": 0}
+				{"id": "w2", "at": [-47, -2], "of": "b_west", "aims": [[-60, 16], [-30, 14], "b_west"], "first": 0}
 			],
-			"spots": ["m1", "m2", [4, 2]],
+			"spots": ["m2", "m2", [12, 6]],
+			"each": 5.0,
 			"covers": [[40, 0, 8], [46, 9, -10], [40, 15, 6], [5, 5, -14], [13, 11, 10], [8, 17, -8], [-33, 2, 0], [-41, 6, 8], [-46, 9, 25], [-35, 14, -8]],
 			"falls": ["done:west"],
 			"laghu": [-9.0, 0, -62.0],
@@ -1222,6 +1241,7 @@
 		},
 		{
 			"look": "behind",
+			"climb": true,
 			"at": [0, 12],
 			"half": [74, 45],
 			"lies": 0,

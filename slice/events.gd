@@ -301,4 +301,4 @@ func _people() -> void:
 			if help and n.action == "":
 				n.play_clip(f.d.get("clip", "Idle"), 0.3)
 				n.rotation.y = lerp_angle(n.rotation.y, deg_to_rad(f.d.get("yaw", 0.0)), clampf(get_process_delta_time() * 4.0, 0, 1))
-			n.eyes.at = p + Vector3(0, 1.5, 0) if n.position.distance_to(p) < 7.0 else Vector3.INF
+			n.eyes.at = p + Vector3(0, 1.5, 0) if n.position.distance_to(p) < 9.5 else Vector3.INF

@@ -128,6 +128,12 @@ func struck(h: SliceHero, _c: Dictionary) -> void:
 
 
 func sign_at() -> Vector3:
+	for x in lv.extras: # the way there may be one ledge after the other: the sign goes ahead of him
+		if x.has_method("next_on"):
+			for step in d.get("opens", []):
+				var to: Vector3 = x.next_on(step)
+				if to != Vector3.INF:
+					return to
 	return _peg + Vector3(0, 1.6, 0)
 
 

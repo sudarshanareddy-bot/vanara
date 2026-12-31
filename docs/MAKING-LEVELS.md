@@ -365,7 +365,17 @@ Reddy: "Make sure player can't circumvent the levels using Angada's movement or 
 - `"look": "wall"`: square to a cliff or a tall front and up it with him, no line, climbing allowed.
 - Example: slice/levels/test_parts.json; check: `tools/check.sh parts:test_parts`.
 
-### Nothing floats, nothing sinks in (Reddy, 30 December: "pay attention to detail, everywhere in the game")
+### Telling the player what to do (`lv.guide`, slice/guide.gd)
+
+Say these every frame while they hold; they go away by themselves two frames later. Never explain a control only once.
+- `lv.guide.hold("s_interact", "Keep holding", filled)`: a big button in a ring, for a button that must stay down. Show it from the first moment to the last. `press(button, words)` is the same for one push: only when it is time.
+- `lv.guide.steps(["Hide", "Wait for the light", "Run"], now)`: a short list under the goal, the present step lit. The first time something new comes: every step. The second time: only what is new. The third: nearly nothing (`"help": 3, 2, 1` in the sun bastions).
+- `lv.guide.spot(place, radius, "Stand here")`: a marked ring on the ground; true while he stands in it.
+- A mechanic with many places on the way gives `leads(flag)` or `next_on(step)` (see extras/roofs.gd), and the goal's sign goes ahead of him, one ledge at a time.
+- A camera area with a `"behind"` view switches climbing OFF unless it says `"climb": True`. A level whose goal is up a wall needs it.
+- Try it: `tools/newcomer.sh`, with `MORE="from=<step> patience=130"` for one step. It cannot leap over roofs. `walk` fails if the picture stays black for over 1.5 s.
+
+## Nothing floats, nothing sinks in (Reddy, 30 December: "pay attention to detail, everywhere in the game")
 Nothing hangs above the ground or sinks into it, no pieces pass through each other, people stand on what they stand on and hold what they hold. Look at every place close up from the play camera before handing over: feet, hands, the foot of each wall on a slope, where roof meets pillar. On a slope carry foundations down (`up` negative on a block, or a plinth).
 
 ### Mechanics of one level (`extras`)

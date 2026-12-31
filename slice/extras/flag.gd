@@ -23,6 +23,11 @@ func tick(_dt: float) -> void:
 
 
 func sign_at() -> Vector3:
+	for x in lv.extras: # the mechanic that raises this flag may lead him there bit by bit: leads(id) says where to go now
+		if x != self and x.has_method("leads"):
+			var to: Vector3 = x.leads(id)
+			if to != Vector3.INF:
+				return to
 	return super.sign_at() + Vector3(0, float(d.up), 0)
 
 

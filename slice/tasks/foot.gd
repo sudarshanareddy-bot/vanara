@@ -6,13 +6,15 @@ extends SliceTask
 ## pulls in his own rhythm; some only pretend. Holding E presses the foot down.
 ## That costs breath, so it is given when they pull and not all the time.
 ##   facing: where he looks (degrees). begin, lost: words.
-##   still: true: he wins by doing nothing. They pull and mock him, the strike button lights up; who presses it slips, and the first man begins again.
+##   still: true: he wins by standing firm. E is held as long as they have hold of him (it costs no breath), they mock him, and
+##          who strikes at them loses his footing. The button is on the screen from the first moment to the last (guide.gd).
 ##   rounds: [{"who": name, "kinds": ["warrior", ...], "says": words, "heaves": [[gathers, pulls], ...], "fails": words}, ...]
 ##           seconds each; a heave of [0.8, 0] is a feint.
 ## Three times moved, and the round starts again.
 
 const BREATH := 2.3 ## seconds he can press before he must breathe
-const GIVES := 0.5 ## seconds of an unanswered pull before the foot slides
+const GIVES := 0.5 ## seconds of an unanswered pull before the foot slides (twice as long when "still")
+const AROUND := [[0.45], [1.5, -0.65]] ## where they kneel round the foot, radians from straight ahead, + is the far side from the camera. Two at the foot at most: whoever else comes stands behind them and pulls at their belts
 
 var heaving := false ## for the robot who plays it
 var _on := false
@@ -35,7 +37,7 @@ var _sag := 0.0
 
 
 func first() -> Dictionary:
-	return {"goal": "Let nobody move your foot", "begin": "Set your foot down", "facing": 0.0, "lost": "Your foot has been moved. Set it down again", "rounds": [], "still": false, "taunt": "Strike him"}
+	return {"goal": "Let nobody move your foot", "begin": "Set your foot down", "facing": 0.0, "lost": "Your foot has been moved. Set it down again", "rounds": [], "still": false, "firm": "Keep your foot on the floor"}
 
 
 func start() -> void:
@@ -56,7 +58,10 @@ func tick(dt: float) -> bool:
 	if not _on:
 		lv.hud.objective(d.goal)
 		if h.position.distance_to(_at(d.area)) < 2.6 and h.mover.grounded():
-			lv.tip = "[s_interact]  " + d.begin
+			if d.still:
+				lv.guide.hold("s_interact", d.begin)
+			else:
+				lv.guide.press("s_interact", d.begin)
 			if Input.is_action_just_pressed("s_interact") and h.input_enabled:
 				begin()
 		return true
@@ -71,11 +76,16 @@ func tick(dt: float) -> bool:
 	return true
 
 
-## The way out that is none: a blow would be so easy.
+func _presses() -> bool:
+	return Input.is_action_pressed("s_interact") and _spent <= 0.0
+
+
+## The way out that is none: a blow would be so easy. The screen never asks for it.
 func _tempt() -> void:
+	if _phase != "after":
+		lv.guide.hold("s_interact", d.firm, 1.0 if _presses() else 0.0)
 	if not _phase in ["kneel", "gather", "pull", "between"]:
 		return
-	lv.tip = "[s_attack]  " + d.taunt if fmod(_t, 0.9) < 0.62 else ""
 	for a in ["s_attack", "s_heavy", "s_dodge", "s_jump"]:
 		if InputMap.has_action(a) and Input.is_action_just_pressed(a):
 			lv.audio.play("hurt", -4.0)
@@ -88,7 +98,6 @@ func _tempt() -> void:
 			_fallen.clear()
 			lv.hud.toast(d.lost)
 			heaving = false
-			_round = 0
 			_go("silence")
 			return
 
@@ -132,7 +141,9 @@ func sole() -> Vector3:
 
 ## Upright, arms folded, one foot forward: he hardly seems to notice them.
 func _stance(h: SliceHero, dt: float) -> void:
-	var pressing: bool = _phase == "pull" if d.still else Input.is_action_pressed("s_interact") and _spent <= 0.0 and _phase in ["kneel", "gather", "pull", "between"]
+	if _phase != "pull":
+		_slid = move_toward(_slid, 0.0, dt * 0.25) # he sets it back
+	var pressing: bool = _presses() if d.still else Input.is_action_pressed("s_interact") and _spent <= 0.0 and _phase in ["kneel", "gather", "pull", "between"]
 	_spent -= dt
 	if pressing and not d.still:
 		_breath -= dt / BREATH
@@ -171,12 +182,13 @@ func _call() -> void:
 	_slip = 0.0
 	for i in r.kinds.size():
 		var m := _champion(r.kinds[i])
-		var fan: float = (i - (r.kinds.size() - 1) * 0.5) * 0.95
-		# a little to the far side, so that the foot itself stays in sight
-		fan += 0.45 * signf(_ahead.rotated(Vector3.UP, 0.1).dot(-_side))
+		var fan: float = AROUND[mini(r.kinds.size(), 2) - 1][i % 2] * signf(_ahead.rotated(Vector3.UP, 0.1).dot(-_side))
 		m.set_meta("big", maxf(1.0, m.skel.global_transform.basis.get_scale().y * m.skel.get_bone_global_rest(m.skel.find_bone("DEF-head")).origin.length() / 1.6))
 		m.set_meta("fan", fan)
-		m.position = _spot + _ahead.rotated(Vector3.UP, fan * 0.7) * (6.0 + i * 0.4) - _side * 1.6
+		if i > 1:
+			m.set_meta("behind", _men[i - 2])
+		m.position = sole() + _ahead.rotated(Vector3.UP, fan) * (5.0 if i < 2 else 7.0) # straight in along his own line: no two ways cross
+		m.rotation.y = atan2(sole().x - m.position.x, sole().z - m.position.z)
 		_men.append(m)
 	if r.get("says", "") != "":
 		lv.hud.say(r.who, r.says, 3.2)
@@ -199,7 +211,10 @@ func _champion(kind: String) -> SliceActor:
 
 
 func _place(m: SliceActor) -> Vector3:
-	return sole() + _ahead.rotated(Vector3.UP, m.get_meta("fan")) * (0.45 + 0.24 * float(m.get_meta("big")))
+	if m.has_meta("behind"):
+		var f: SliceActor = m.get_meta("behind")
+		return sole() + _ahead.rotated(Vector3.UP, m.get_meta("fan")) * (0.52 + 0.30 * float(f.get_meta("big")) + 0.62 + 0.42 * float(m.get_meta("big")))
+	return sole() + _ahead.rotated(Vector3.UP, m.get_meta("fan")) * (0.52 + 0.30 * float(m.get_meta("big")))
 
 
 func _walk(dt: float) -> void:
@@ -222,6 +237,8 @@ func _walk(dt: float) -> void:
 func _kneeling(m: SliceActor, pull: float, dt: float) -> void:
 	var to := (sole() - m.position) * Vector3(1, 0, 1)
 	m.rotation.y = lerp_angle(m.rotation.y, atan2(to.x, to.z), clampf(dt * 10.0, 0, 1))
+	if m.has_meta("behind"):
+		return _tugging(m, pull, dt)
 	m.play_clip("Fixing_Kneeling", 0.4, 0.25)
 	var l := SliceLimbs.on(m.skel)
 	var across := to.normalized().cross(Vector3.UP)
@@ -231,6 +248,21 @@ func _kneeling(m: SliceActor, pull: float, dt: float) -> void:
 	var at := sole() + Vector3(0, 0.17 + shake, 0)
 	l.aim("hand.L", at + across * 0.1 - to.normalized() * 0.05, 1.0)
 	l.aim("hand.R", at - across * 0.1 - to.normalized() * 0.05, 1.0)
+
+
+## The one behind stands with his feet braced and holds the belt of the one who kneels.
+func _tugging(m: SliceActor, pull: float, dt: float) -> void:
+	var f: SliceActor = m.get_meta("behind")
+	var to := ((f.position - m.position) * Vector3(1, 0, 1)).normalized()
+	var across := to.cross(Vector3.UP)
+	var shake := sin(_t * 41.0 + 1.0) * 0.012 * pull
+	m.play_clip("Idle", 0.4, 0.4)
+	var l := SliceLimbs.on(m.skel)
+	l.bend = lerpf(l.bend, 0.45 - 0.55 * pull + shake * 2.0, clampf(dt * 8.0, 0, 1))
+	l.sink = lerpf(l.sink, 0.16 + 0.08 * pull, clampf(dt * 8.0, 0, 1))
+	var belt := f.position - to * 0.16 * float(f.get_meta("big")) + Vector3(0, 0.62 * float(f.get_meta("big")) + shake, 0)
+	l.aim("hand.L", belt + across * 0.17, 1.0)
+	l.aim("hand.R", belt - across * 0.17, 1.0)
 
 
 func _kneel(dt: float) -> void:
@@ -267,12 +299,12 @@ func _pull(dt: float) -> void:
 		_kneeling(m, 1.0, dt)
 	if (_round == 0 or _slips > 0) and not d.still:
 		lv.tip = "Hold [s_interact]"
-	var held: bool = d.still or Input.is_action_pressed("s_interact") and _spent <= 0.0
+	var held: bool = _presses()
 	lv.kick(0.025 if held else 0.06)
 	if not held:
 		_slip += dt
 		_slid = minf(0.32, _slid + dt * 0.12)
-		if _slip > GIVES:
+		if _slip > GIVES * (2.0 if d.still else 1.0):
 			return _moved()
 	if _t >= float(_pulls()[_heave][1]):
 		heaving = false
@@ -299,6 +331,9 @@ func _moved() -> void:
 	_slip = 0.0
 	lv.audio.play("hurt", -4.0)
 	lv.kick(0.4)
+	if d.still: # the same pull again, as often as he needs
+		lv.hud.toast("Your foot slides. Hold it down while they pull", true)
+		return _go("between")
 	if _slips >= 3:
 		var words: String = d.lost
 		_stop()
@@ -316,11 +351,10 @@ func _thrown() -> void:
 	lv.slow_motion(0.35, 0.35)
 	for m in _men:
 		SliceLimbs.on(m.skel).rest()
-		var away: Vector3 = _ahead.rotated(Vector3.UP, float(m.get_meta("fan")) * 1.3 + 0.25) * randf_range(3.2, 4.0) - _side * 1.2
+		var fan: float = m.get_meta("fan")
+		var out := signf(fan if fan != 0.0 else _ahead.cross(Vector3.UP).dot(-_side)) * clampf(absf(fan), 1.05, 2.0) # the way before him stays free: the king walks there next
+		var away: Vector3 = sole() + _ahead.rotated(Vector3.UP, out) * (4.6 if m.has_meta("behind") else 2.7) - m.position
 		m.play_action("Hit_Knockback", 0.9, 0.08)
-		var lands: Vector3 = m.position + away - _spot # nobody comes to lie in the way before him, where the king walks next, nor under those who stand and watch
-		var wide := lands.dot(_ahead.cross(Vector3.UP))
-		away += _ahead.cross(Vector3.UP) * ((1.0 if wide >= 0.0 else -1.0) * clampf(absf(wide), 1.7, 3.6) - wide) + _ahead * (clampf(lands.dot(_ahead), 0.4, 3.4) - lands.dot(_ahead))
 		var tw := m.create_tween()
 		tw.tween_property(m, "position", m.position + away, 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		tw.tween_callback(func() -> void:
@@ -328,8 +362,6 @@ func _thrown() -> void:
 			m.action_left = 1e9)
 		_fallen.append(m)
 	_men.clear()
-	while _fallen.size() > 4:
-		_fallen.pop_front().queue_free()
 	var fails: String = d.rounds[_round].get("fails", "")
 	if fails != "":
 		lv.hud.toast(fails)
@@ -337,9 +369,23 @@ func _thrown() -> void:
 
 
 func _after(_dt: float) -> void:
-	_slid = move_toward(_slid, 0.0, _dt * 0.1)
 	if _t < 2.4:
 		return
+	if _round + 1 < d.rounds.size() and not _fallen.is_empty(): # they crawl out of the way before others come: nobody walks through a man on the floor
+		if _t < 5.0:
+			for m in _fallen:
+				if _t - _dt < 2.4:
+					m.action_left = 0.0
+					m.action = ""
+					m.set_meta("off", (m.position - sole()) * Vector3(1, 0, 1))
+				var off: Vector3 = m.get_meta("off")
+				m.play_clip("Walk_Formal", 0.5, 1.2)
+				m.position += off.normalized() * 1.7 * _dt
+				m.rotation.y = lerp_angle(m.rotation.y, atan2(off.x, off.z), clampf(_dt * 5.0, 0, 1))
+			return
+		for m in _fallen:
+			m.queue_free()
+		_fallen.clear()
 	_round += 1
 	if _round >= d.rounds.size():
 		_round -= 1
@@ -354,8 +400,9 @@ func _after(_dt: float) -> void:
 func _picture(dt: float) -> void:
 	_close = move_toward(_close, 1.0 if _phase in ["gather", "pull"] else 0.0, dt * 1.3)
 	var k := smoothstep(0.0, 1.0, _close)
-	var mid := _spot + _ahead * lerpf(0.9, 0.55, k)
-	var from := mid + _side * lerpf(5.4, 3.3, k) - _ahead * lerpf(2.4, 1.2, k) + Vector3(0, lerpf(1.7, 0.75, k), 0)
+	var mid := _spot + _ahead * (lerpf(0.9, 0.55, k) + (0.6 if _men.size() > 2 else 0.0))
+	var crowd := 1.0 if _men.size() > 2 else 0.0 # four of them: from higher up, or the nearest hides the foot
+	var from := mid + _side * lerpf(5.4, 3.3 + 1.7 * crowd, k) - _ahead * lerpf(2.4, 1.2, k) + Vector3(0, lerpf(1.7, 0.75, k) + 0.7 * crowd, 0)
 	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.35)
 	lv.frame_shot(from, mid + _ahead * 0.4 + Vector3(0, lerpf(1.15, 0.8, k), 0), lerpf(40.0, 36.0, k), clampf(dt * 8.0, 0, 1))
 

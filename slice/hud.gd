@@ -642,10 +642,28 @@ func revive() -> void:
 	_death_tw.tween_property(fade, "color:a", 0.0, 0.8)
 
 
+## One curtain, one hand on it: a new wish ends the old one, or two of them pull at once and the slower one wins.
 func fade_to(a: float, t := 0.8) -> Tween:
-	var tw := create_tween()
-	tw.tween_property(fade, "color:a", a, t)
-	return tw
+	if _fade_tw:
+		_fade_tw.kill()
+	_fade_tw = create_tween()
+	_fade_tw.tween_property(fade, "color:a", a, t)
+	return _fade_tw
+
+
+var _fade_tw: Tween
+var _black := 0.0 ## seconds the picture has been closed while he could play
+const TOO_LONG := 2.5
+
+
+## Whoever closed the picture and forgot it (he died, a scene began, a step ended in between): it opens by itself.
+func _never_black(real: float) -> void:
+	var shut: bool = fade.color.a > 0.95 and level.mode == "play" and level.stage in ["roam", "boss"] and not level.hero.dead and level.hero.led == Vector3.ZERO
+	_black = _black + real if shut else 0.0
+	if _black > TOO_LONG:
+		push_warning("the picture was closed for %.1f s and nobody opened it" % _black)
+		_black = 0.0
+		fade_to(0.0, 0.5)
 
 
 func show_fps(on: bool) -> void:
@@ -670,6 +688,7 @@ func _process(dt: float) -> void:
 	_t += real
 	_task_t += real
 	var h := level.hero
+	_never_black(real)
 	hurt_t = maxf(0.0, hurt_t - dt * 2.2)
 	var low := clampf(1.0 - h.hp / (h.max_hp * 0.3), 0, 1) if not h.dead and level.mode == "play" else 0.0
 	var post := get_node("Post") as ColorRect
@@ -1150,19 +1169,73 @@ func _draw_task(s: Vector2) -> void:
 			SliceUi.draw_line(board, Vector2(s.x - 66 - w2, y + 30), rest, font_body, 20, Color(SliceObjectives.colour(o.kind).lerp(SliceUi.IVORY, 0.35), a), 5)
 			y += 30.0
 		y += 48.0
+		if i == 0 and level.guide and level.guide.lists():
+			_draw_steps(s, y, clear)
+			y += level.guide.list.size() * 34.0 + 22.0
 
 
 func _draw_front() -> void:
 	if level == null or level.mode != "play":
 		return
 	var s := front.size
-	if _prompt_k > 0.0 and _prompt_was != "" and level.hero and not level.hero.dead:
+	if level.guide and level.guide.asks() and level.hero and not level.hero.dead:
+		_draw_ask(level.guide.ask)
+	elif _prompt_k > 0.0 and _prompt_was != "" and level.hero and not level.hero.dead:
 		var w := SliceUi.line_width(_prompt_was, font_body, 25)
 		var y := s.y - (146.0 if s.x > 1400.0 else 170.0) + (1.0 - _prompt_k) * 8.0
 		front.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.80 * _prompt_k), 25, Color(SliceUi.GOLD, 0.5 * _prompt_k), 1), Rect2(s.x * 0.5 - w * 0.5 - 28, y - 25, w + 56, 50))
 		SliceUi.draw_line(front, Vector2((s.x - w) * 0.5, y), _prompt_was, font_body, 25, Color(SliceUi.IVORY, _prompt_k))
 	if boss_fill >= 0.0:
 		_draw_boss(s)
+
+
+## The button he needs at this moment (guide.gd): large, in a ring. One that must be held says so, beats while he does not
+## hold it, and its ring fills while he does.
+func _draw_ask(q: Dictionary) -> void:
+	var s := front.size
+	var c := Vector2(s.x * (0.82 if _in_scene else 0.5), s.y - (240.0 if _in_scene else 152.0)) # in a great moment beside the picture's middle and over the spoken words
+	var down: bool = q.down and q.hold
+	var beat := 0.0 if down else 0.5 + 0.5 * sin(_t * 6.0)
+	var r := 40.0 + 3.0 * beat
+	var col: Color = SliceUi.GREEN if down else SliceUi.GOLD
+	front.draw_circle(c, r + 5.0, Color(SliceUi.SHADE, 0.85), true, -1.0, true)
+	if not down:
+		front.draw_arc(c, r + 10.0 + 14.0 * fmod(_t * 1.2, 1.0), 0.0, TAU, 48, Color(col, 0.6 * (1.0 - fmod(_t * 1.2, 1.0))), 3.0, true)
+	front.draw_arc(c, r, 0.0, TAU, 48, Color(col, 0.35 if q.k > 0.0 else 0.95), 5.0, true)
+	if q.k > 0.0:
+		front.draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * float(q.k), 48, col, 8.0, true)
+	var key: String = "[%s]" % q.button
+	SliceUi.draw_line(front, c - Vector2(SliceUi.line_width(key, font_body, 38) * 0.5, 0), key, font_body, 38, SliceUi.IVORY)
+	var said: String = (("Keep holding.  " if down else "HOLD.  ") if q.hold else "") + q.words
+	var w := SliceUi.line_width(said, font_body, 29)
+	var y := c.y + 80.0
+	front.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.85), 25, Color(col, 0.7), 1), Rect2(c.x - w * 0.5 - 28, y - 27, w + 56, 54))
+	SliceUi.draw_line(front, Vector2(c.x - w * 0.5, y), said, font_body, 29, SliceUi.IVORY)
+
+
+## What he has to do, one line after the other (guide.gd): ticked, now, still to come.
+func _draw_steps(s: Vector2, y: float, a: float) -> void:
+	var g: SliceGuide = level.guide
+	if g == null or not g.lists() or a < 0.02:
+		return
+	var wide := 0.0
+	for l: String in g.list:
+		wide = maxf(wide, SliceUi.line_width(l, font_body, 23))
+	SliceUi.veil(board, Rect2(s.x - wide - 190, y - 20, wide + 190, g.list.size() * 34.0 + 12.0), 0.8 * a, true, false)
+	for i in g.list.size():
+		var here := i == g.at_step
+		var col: Color = SliceUi.GOLD.lerp(SliceUi.IVORY, 0.35) if here else Color(SliceUi.IVORY, 0.5)
+		var big := 23 if here else 20
+		var w := SliceUi.line_width(g.list[i], font_body, big)
+		var c := Vector2(s.x - 40, y + i * 34.0)
+		if here:
+			board.draw_rect(Rect2(s.x - 74 - w, c.y - 16, w + 16, 32), Color(SliceUi.GOLD, 0.12 + 0.4 * g.fresh))
+			board.draw_circle(c, 8.0 + 2.0 * sin(_t * 5.0), Color(SliceUi.GOLD, a), true, -1.0, true)
+		elif i < g.at_step:
+			board.draw_polyline(PackedVector2Array([c + Vector2(-7, 0), c + Vector2(-2, 6), c + Vector2(8, -7)]), Color(SliceUi.GREEN, a), 3.5, true)
+		else:
+			board.draw_arc(c, 6.0, 0.0, TAU, 20, Color(SliceUi.IVORY, 0.5 * a), 2.0, true)
+		SliceUi.draw_line(board, Vector2(s.x - 66 - w, c.y), g.list[i], font_body, big, Color(col, col.a * a), 5)
 
 
 func _draw_boss(s: Vector2) -> void:
@@ -1525,6 +1598,10 @@ func _draw_world_ui() -> void:
 	if level == null or level.cam == null or level.mode != "play":
 		return
 	_draw_goals()
+	var g: SliceGuide = level.guide
+	if g and g.marks() and g.words != "" and not g.stands() and board.visible and not level.cam.is_position_behind(g.place):
+		var p := _on_screen(g.place + Vector3(0, 0.1, 0)) + Vector2(-SliceUi.line_width(g.words, font_body, 24) * 0.5, 34)
+		SliceUi.draw_line(draw_layer, p, g.words, font_body, 24, SliceUi.IVORY, 7)
 	_draw_stealth()
 	_draw_voice()
 	for a in level.allies.band: # the one who needs a hand can be found in the crowd

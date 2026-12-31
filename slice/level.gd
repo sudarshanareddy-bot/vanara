@@ -250,6 +250,9 @@ func _ready() -> void:
 	gaze = SliceGaze.new()
 	add_child(gaze)
 	gaze.setup(self)
+	guide = SliceGuide.new()
+	add_child(guide)
+	guide.setup(self)
 	veil = SliceVeil.new()
 	add_child(veil)
 	veil.setup(self)
@@ -2636,6 +2639,7 @@ func _tick_camera(dt: float) -> void:
 
 
 var gaze: SliceGaze
+var guide: SliceGuide ## the held button, the steps and the place to stand (guide.gd)
 var veil: SliceVeil
 var _aim_tilt := INF
 
@@ -2749,8 +2753,7 @@ func _lean_shot(dt: float) -> void:
 			_shot_k = 0.0
 			views.settle()
 			_aim_tilt = INF
-			if not in_scene():
-				hud.fade_to(0.0, SliceViews.DIP * 1.6)
+			hud.fade_to(0.0, SliceViews.DIP * 1.6) # also when a scene has begun meanwhile: nobody else opens the picture, and it stayed black through the whole scene (Ravana's Court)
 	if _shot_k <= 0.0:
 		if was > 0.0:
 			cam.fov = 40.0
