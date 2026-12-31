@@ -108,10 +108,15 @@ func _shafts(st: SurfaceTool) -> void:
 			for i in n:
 				var p := a.lerp(b, float(i) / n)
 				var q := a.lerp(b, float(i + 1) / n)
-				var lo := 6.0
+				var lo := roof_at(p.x, p.y) - 1.0
+				var lo2 := roof_at(q.x, q.y) - 1.0
 				var hi := TOP + 34.0 + 6.0 * _rough.get_noise_2d(p.x * 3.0, p.y * 3.0)
 				var hi2 := TOP + 34.0 + 6.0 * _rough.get_noise_2d(q.x * 3.0, q.y * 3.0)
-				for v in [Vector3(p.x, lo, p.y), Vector3(q.x, lo, q.y), Vector3(q.x, hi2, q.y), Vector3(p.x, lo, p.y), Vector3(q.x, hi2, q.y), Vector3(p.x, hi, p.y)]:
+				var a3 := Vector3(p.x, lo, p.y)
+				var b3 := Vector3(q.x, lo2, q.y)
+				var c3 := Vector3(q.x, hi2, q.y)
+				var d3 := Vector3(p.x, hi, p.y)
+				for v in [a3, b3, c3, a3, c3, d3, a3, c3, b3, a3, d3, c3]: # seen from both sides
 					st.add_vertex(v)
 
 

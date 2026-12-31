@@ -63,7 +63,7 @@ WALL_Z = 48.0  # the golden wall across the garden: five screens, one of them wa
 SCREENS = [{"id": "g%d" % i, "k": "screen", "at": [14.4 + 4.8 * i, WALL_Z], "turn": 180, "size": [4.8, 3.4, 0.5], "carve": c, "real": i != 3, **({"opens": "through"} if i == 3 else {})}
            for i, c in enumerate(("lotus", "sun", "vine", "sun", "lotus"))]
 SCREENS += [{"id": "g_first", "k": "screen", "at": [24, 36], "turn": 180, "size": [4.4, 3.4, 0.5], "carve": "sun", "real": False, "opens": "lesson"}]
-items += [item("pillar", x, 35.2, 180, tall=5.0, thick=0.5) for x in (22.3, 25.7)]  # they throw shadows, the screen between them does not
+items += [item("pillar", x, 35.2, 180, tall=1.5, thick=0.34) for x in (22.3, 25.7)]  # they throw shadows, the screen between them does not
 items += [item("tree", x, z, 0, big=b) for x, z, b in ((14.5, 44, 1.0), (33.5, 44.5, 1.1), (14, 52, 0.9), (20, 62.5, 1.0), (33.5, 63, 1.2), (15, 58.5, 1.3))]
 items += [item("panel", 18, 64.6, 180, size=[5.0, 5.0, 0.6], carve="lotus"), item("panel", 30, 64.6, 180, size=[5.0, 5.0, 0.6], carve="vine"), item("lotus_floor", 24, 56, 0, r=2.6)]
 items += [item("panel", 19, 55.5, 0, size=[1.3, 0.75, 5.0], carve="frieze", gold=0.8)]  # Svayamprabha's long table
@@ -72,7 +72,7 @@ items += [{"k": "paving", "at": [24, 40], "way": [[24, 40], [24, 50], [30, 56], 
 # 3. The tunnel of those who went before, behind the great door: carved people wake one after the other in the small sun
 CX, CZ = 92, 56  # the middle of the open court; its floor x 62..122, z 37..75
 ways += [[[36, CZ, Y, 2.4], [CX - 29, CZ, Y, 2.4]]]
-WALKERS = [(40, "hermit"), (44.5, "soldier")]  # none in the last 20 m: the low camera of the court stands there
+WALKERS = [(38.6, "hermit"), (41.6, "soldier")]  # none in the last 20 m: the low camera of the court stands there
 # 4. The open court under the sky: the cliffs stand round it, and in it the temple cut from one rock
 TX = CX + 12
 rooms += [room(CX, CZ, 30, 19)]
@@ -103,11 +103,11 @@ extras = [
     {"do": "small_sun", "id": "sun", "rows": [], "given": ["start"]},
     {"do": "long_ray", "id": "ray", "hands": hands, "mirrors": mirrors, "wheels": wheels, "walls": [], "pools": [], "gold": 0.5},
     {"do": "waking_carvings", "id": "carvings", "carvings": carvings, "gold": 0.5},
-    {"do": "shadow_truth", "id": "shadows", "things": SCREENS},
+    {"do": "shadow_truth", "id": "shadows", "things": SCREENS, "lamps": [{"at": [24, 39.6], "up": 1.3, "reach": 14, "bright": 4.0}, {"at": [24, 55], "up": 1.4, "reach": 24, "bright": 6.0}]},
     flag("kl"), flag("kr"), flag("keepers", when=["extra:kl", "extra:kr"], opens=["s_front"]), flag("sown", opens=["s_sower"]), flag("gate", opens=["s_gate"]),
     flag("lesson", opens=["s_on"]), flag("through", opens=["s_wall"]), flag("rested", opens=["s_rest"]),
     flag("w0"), flag("w1"), flag("court", near=[CX - 24, CZ, 5], opens=["s_court"]), flag("noon", opens=["s_noon"]),
-    {"do": "rock_temple", "id": "temple", "at": [TX, CZ], "area": [CX + 1, CZ, 30.5, 20]},
+    {"do": "rock_temple", "id": "temple", "at": [TX, CZ], "area": [CX + 1, CZ, 30.5, 20], "tint": [0.80, 0.68, 0.50], "gold": 0.3},
     {"do": "bench", "id": "rest", "at": [16.5, 60.5], "yaw": 135, "tip": "Sit down and rest", "opens": "rested"},
     {"do": "temple_door", "id": "d_front", "at": [8.8, 2], "yaw": 90, "when": ["extra:keepers"], "wide": 3.6, "gold": 0.6},
     {"do": "temple_door", "id": "d_gate", "at": [24, 30.8], "yaw": 0, "when": ["extra:gate"], "wide": 3.6, "gold": 0.7},
@@ -136,7 +136,7 @@ write({
     "lamps": [{"id": "rm_front", "name": "The Sleeping Door", "at": [-19, 4.4], "wake": [-19, 2.6]}, {"id": "rm_sower", "name": "The Hall of the Sower", "at": [19.4, -1.6], "wake": [20.5, 0]},
               {"id": "rm_garden", "name": "The Golden Garden", "at": [28.5, 43], "wake": [27, 43.5]}, {"id": "rm_court", "name": "The Temple under the Sky", "at": [66, CZ - 7], "wake": [66, CZ - 5]}],
     "views": [{"look": "behind", "at": [-15, 2], "half": [4.5, 11], "yaw": 90, "shows": 25, "tilt": 9, "high": 2.2, "line": False, "follow": True, "cut": False},
-              {"look": "behind", "at": [CX - 27, CZ], "half": [9, 8], "yaw": 90, "shows": 30, "tilt": -4, "high": 1.6, "line": False, "follow": True, "cut": False}],
+              {"look": "behind", "at": [CX - 27, CZ], "half": [9, 8], "yaw": 90, "shows": 24, "tilt": -5, "high": 1.6, "line": False, "follow": True, "cut": False}],
     "limits": [{"off": ["climb"], "why": "The stone is polished smooth here"}],
     "boss": {"file": "guardian", "at": [CX - 18, CZ], "ring": 11.0, "burnt": 0, "lamp": "rm_court", "goal": "Defeat the golden guardian", "when": ["done:t_guardian"]},
     "epilogue": {"at": EYES["uv"], "turn": EYES["turn"], "cast": EYES["cast"], "shots": EYES["shots"]},

@@ -4,6 +4,8 @@ extends SliceExtra
 ## long ray goes through it, and it melts like mist when he or the light touches it.
 ##   things: {"id", "k": "screen" or "tree", "at": [x, z], "turn", "size": [wide, high, deep] (screen), "big" (tree),
 ##            "real": true or false, "opens": a flag that goes up when a false one has melted}
+##   lamps:  {"at": [x, z], "up": metres, "reach": metres, "bright"}: a low golden light BEHIND the things, so that their
+##           shadows fall towards him and he can read them on the floor before him
 
 const Flag := preload("res://slice/extras/flag.gd")
 const MELT := 1.4 ## seconds
@@ -11,10 +13,11 @@ var things: Array = [] ## {d, node, real, gone (0 to 1), melting, parts}
 
 
 func first() -> Dictionary:
-	return {"things": [], "gold": 0.9, "tint": [0.74, 0.60, 0.34]}
+	return {"things": [], "lamps": [], "gold": 0.9, "tint": [0.74, 0.60, 0.34]}
 
 
 func begin() -> void:
+	_lamps()
 	var m := Carved.stone(float(d.gold), "courses", SliceRealm.col(d.tint))
 	for q: Dictionary in d.things:
 		var n := Node3D.new()
@@ -47,6 +50,32 @@ func begin() -> void:
 			var g := n.global_position
 			lv.world.add_box(Vector2(g.x, g.z), half, n.rotation.y, g.y - 1.0, g.y + maxf(high, 7.5))
 		things.append({"d": q, "node": n, "real": real, "gone": 0.0, "melting": false, "parts": parts, "half": half})
+
+
+func _lamps() -> void:
+	for q: Dictionary in d.lamps:
+		var l := OmniLight3D.new()
+		add_child(l)
+		l.top_level = true
+		l.global_position = lv.ground(q.at) + Vector3(0, float(q.get("up", 1.5)), 0)
+		l.omni_range = float(q.get("reach", 20.0))
+		l.omni_attenuation = 0.55
+		l.light_energy = float(q.get("bright", 5.0))
+		l.light_color = Color(1.0, 0.86, 0.58)
+		l.shadow_enabled = true
+		l.shadow_bias = 0.06
+		var ball := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.28
+		sm.height = 0.56
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(1.0, 0.9, 0.62)
+		sm.material = mat
+		ball.mesh = sm
+		ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		l.add_child(ball)
+		Carved.pillar(self, to_local(lv.ground(q.at)), float(q.get("up", 1.5)) - 0.1, 0.22, Carved.stone(float(d.gold), "courses", SliceRealm.col(d.tint)))
 
 
 func piece(id_: String) -> Dictionary:
