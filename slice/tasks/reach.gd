@@ -1,7 +1,9 @@
 class_name SliceReach
 extends SliceTask
 ## The task "reach": go there. up: how far above the ground he must stand (a
-## roof, a treetop); high: how far above the ground at the entry (the top of a
+## roof, a treetop), the ground under him or at the entry, whichever is lower: a terrace that is
+## shaped into the land is itself ground, and nobody ever stood 4 m above it (The Drowned Fort,
+## 31 Dec: the level could not be finished); high: how far above the ground at the entry (the top of a
 ## hill or a cliff). 0 asks for nothing.
 
 
@@ -19,7 +21,7 @@ func tick(_dt: float) -> bool:
 		return false
 	var p := lv.hero.position
 	var near := area_dist(p)
-	if near < 0.0 and lv.hero.mover.grounded() and p.y - lv.height_at(p.x, p.z) >= d.up and _high_enough(p.y):
+	if near < 0.0 and lv.hero.mover.grounded() and _up(p) >= d.up and _high_enough(p.y):
 		entered = true
 		_finish()
 		return false
@@ -27,6 +29,10 @@ func tick(_dt: float) -> bool:
 		lv.hud.objective(d.goal)
 		return true
 	return false
+
+
+func _up(p: Vector3) -> float:
+	return p.y - minf(lv.height_at(p.x, p.z), lv.height_at(d.entry[0], d.entry[1]))
 
 
 func _high_enough(y: float) -> bool:

@@ -60,6 +60,11 @@ func _ready() -> void:
 		await _frames(5)
 		load("res://slice/tests/lie_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=reach" in only: # with level=<id>: can every asked height be reached?
+		await main._begin()
+		await _frames(5)
+		load("res://slice/tests/reach_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=veil" in only: # with level=rw_drowned_fort: the window in walls that hide him
 		await main._begin()
 		await _frames(5)

@@ -7,7 +7,7 @@ func _parts() -> Array:
 	h.max_hp = 9999.0
 	h.hp = 9999.0
 	lv.using_pad = true # he strikes where he looks
-	return {"rw_smoke_captain": ["smoke"], "rw_harvest_lamp": ["oil"], "rw_sages_curse": ["well"], "rw_drowned_fort": ["lift"]}.get(lv.plan.id, [])
+	return {"rw_smoke_captain": ["smoke"], "rw_harvest_lamp": ["oil"], "rw_sages_curse": ["well"], "rw_drowned_fort": ["lift", "rest"]}.get(lv.plan.id, [])
 
 
 ## Everything before this step is over.
@@ -147,3 +147,81 @@ func _lift() -> void:
 	await blow(lv.ground([-6.5, 83.6]))
 	t._check(await until(func(): return h.position.y > 6.5, 6.0), "lightning into the drum lifts him (%.1f m)" % h.position.y)
 	t._check(await walk(Vector3(8, 0, 86)) and h.position.y > 6.0, "off onto the terrace (%s)" % h.position.snappedf(0.1))
+
+
+## Through scenes as a player goes: the button now and then, held where it is asked for.
+func through(ok: Callable, secs: float) -> bool:
+	for i in int(secs / 1.3):
+		if ok.call():
+			return true
+		await tap("s_interact", 1.2)
+	return ok.call()
+
+
+func way(points: Array) -> bool:
+	for q in points:
+		var there := await walk(Vector3(q[0], 0, q[1]), 9.0)
+		if not there and lv.in_scene(): # a scene began on the way
+			await through(func(): return not lv.in_scene(), 120.0)
+			there = await walk(Vector3(q[0], 0, q[1]), 9.0)
+		if not there:
+			print("    stuck at %s on the way to %s, %s" % [h.position.snappedf(0.1), q, h.mover.state])
+			return false
+	return true
+
+
+## The power on himself: the mace catches the bolt. Waits until the gift is ready again, as a player must.
+func catch_bolt() -> bool:
+	for i in 30:
+		await blow(h.position)
+		await wait(0.4)
+		if lv.gifts.bolt_held.on():
+			return true
+		await wait(1.0)
+	print("    no bolt in the mace: %s" % lv.gifts.why)
+	return false
+
+
+func glows(water, id: String) -> bool:
+	return water.locks.any(func(l): return l.id == id and l.charge > 0.0)
+
+
+## On from the terrace in one go, nothing set, nobody moved: the watch, the key, the scene, the heart, the three locks, the gate, the end.
+## Only the foes fall by the robot's hand.
+func _rest() -> void:
+	await ends("terrace")
+	await beat("tower_watch")
+	t._check(await way([[10, 89.2]]), "to the key")
+	press("s_interact")
+	await until(func(): return done("tower_key"), 4.0)
+	press("s_interact", false)
+	await ends("tower_key")
+	t._check(not lv.pieces.is_on("gd"), "the key alone does not open the lower gate")
+	await way([[7, 87]])
+	t._check(await through(func(): return done("roof") and not lv.in_scene(), 90.0), "the talk under the bells is over")
+	await wait(3.0)
+	t._check(await catch_bolt(), "the mace catches the bolt")
+	t._check(await way([[6, 81], [-9, 88], [-12, 91], [-14, 93.4]]), "down with it to the heart")
+	t._check(await until(func(): return lv.pieces.is_on("gd"), 4.0), "the heart takes it, the gate opens (%.1f s left)" % lv.gifts.bolt_held.left)
+	await ends("s_gd")
+	await wait(2.0)
+	t._check(await way([[-8, 99], [-8, 106], [-5, 109.5], [-3.5, 116]]), "through the gate to the cart")
+	var fe := extra("fe")
+	await walk(Vector3(14, 0, 116), 12.0)
+	t._check(fe.wheels.q.state == 1, "the cart is pushed to the right")
+	await wait(6.0)
+	t._check(await way([[6, 119]]), "to the ford")
+	await blow(lv.ground([7, 112]))
+	t._check(await until(func(): return glows(fe, "er1"), 8.0), "the right lock glows")
+	t._check(await way([[15.2, 119], [15.4, 116]]), "round behind the cart")
+	await walk(Vector3(-11.8, 0, 116), 16.0)
+	t._check(fe.wheels.q.state == 0, "the cart is pushed to the left")
+	await way([[-7, 118.4]])
+	await wait(1.0)
+	await blow(lv.ground([-6, 112]))
+	t._check(await until(func(): return glows(fe, "el1"), 5.0) and glows(fe, "er1"), "left and right glow together")
+	t._check(await catch_bolt(), "the mace catches it again")
+	t._check(await way([[3, 122], [3, 131], [6, 133.5], [6, 138.0]]), "over the dry ford to the heart")
+	t._check(await until(func(): return fe.on, 4.0), "all three locks glow")
+	await ends("s_lock")
+	t._check(await through(func(): return done("gate_falls") and done("the_dam"), 200.0), "the gate falls, the dam, the level is over (gate_falls %s, the_dam %s, he %s)" % [done("gate_falls"), done("the_dam"), h.position.snappedf(0.1)])
