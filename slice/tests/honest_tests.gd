@@ -191,6 +191,12 @@ func run(from: Node, level: SliceLevel) -> void:
 			m._finish()
 		print("  %s %-14s %-7s %4.0f s  falls %d" % ["ok  " if unproven.size() == open else "OPEN", m.id, m.d.type, lv.elapsed - began, falls - fell])
 		await t._frames(20)
+		if _arg("quit_after", "") != "" and turns >= int(_arg("quit_after", "1")): # closes the window as a player does; go on with: keep
+			await t._frames(60)
+			t.main.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+			print("  QUIT %s after %s at %s, %d hp, %d falls; unproven: %s" % [lv.plan.id, m.id, h.position.snappedf(0.1), int(h.hp), falls, ", ".join(unproven)])
+			OS.kill(OS.get_process_id())
+			return
 	if not lv.plan.boss.is_empty() and not lv.plan.boss.has("when") and not "boss" in lv.camps_broken and lv.stage != "won" and _arg("to", "") == "":
 		_step_id = "boss"
 		await _boss()
