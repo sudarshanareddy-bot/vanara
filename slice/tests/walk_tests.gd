@@ -1225,7 +1225,7 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 			_steer(goal)
 			await t._frames(8)
 			past += 0.3
-			if "Leap to the next tree" in lv.tip:
+			if "Leap to the next tree" in lv.tip or lv.perch_hints <= 0 and h.mover.perch_ahead(lv.views.way(h._stick())): # or he has done it so often that nobody tells him any more
 				await _press("s_jump")
 				_steer(goal)
 				await t._frames(30)
