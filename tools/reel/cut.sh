@@ -30,7 +30,7 @@ grep -v '^#' tools/reel/cuts.txt | grep '|' | while IFS='|' read -r secs shot fi
     "$F" -nostdin -y -loglevel error -framerate $rate -start_number $first -i "shots/moves/$shot/%04d.jpg" -t $secs -vf "$vf" -r 60 -frames:v $n -c:v libx264 -preset medium -crf $Q -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 "$p"
   fi
   [ -s "$p" ] || echo "!! cut $i ($shot) made no film"
-  echo "file 'parts/$(basename $p)'" >> "$out/list.txt"; echo "$secs $shot" >> "$out/times.txt"
+  echo "file 'parts/$(basename "$p")'" >> "$out/list.txt"; echo "$secs $shot" >> "$out/times.txt"
 done
 echo "cuts: $(wc -l < "$out/list.txt"), seconds: $(awk '{s+=$1} END{print s}' "$out/times.txt")"
 "$F" -nostdin -y -loglevel error -f concat -safe 0 -i "$out/list.txt" -i tools/reel/music.m4a -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -t 120 -movflags +faststart "$out/reel.mp4"
