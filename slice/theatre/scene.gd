@@ -1093,6 +1093,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		f.set_meta("lift", lift)
 	if f is SliceActor:
 		var gathers: bool = n.has("go") and _t - float(n.get("since", 0.0)) - float(n.get("wait", 0.0)) < float(n.get("over", d.shots[_i].secs)) * 0.5 ## the first half of a way
+		var afoot: bool = n.has("go") and not n.go[0] is String and n.go[1] == 0 and not n.has("arc") and not n.has("falls") and not d.cast[id].has("rides") and absf(f.global_position.y - _where(n.go).y) < 0.5 ## he goes over the ground
 		var pose: Array = n.get("pose", [])
 		if not pose.is_empty():
 			var a: SliceActor = f
@@ -1108,11 +1109,18 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			var clip: String = n.clip
 			var rate := float(n.get("rate", 1.0))
 			if n.get("steps", false):
+				if float(n.get("speed", 0.0)) > 0.03 and (clip.begins_with("Idle") or clip.begins_with("Talk") or clip.begins_with("Hear")): # nobody glides along standing
+					clip = "Jog_Fwd" if float(n.speed) > 2.3 else "Walk"
 				if float(n.get("speed", 0.0)) > (0.03 if gathers else 0.32): # as fast as the ground goes by under him
 					rate = f.stride_rate(clip, n.speed) if f is SliceVanara else n.speed / 1.4
 				elif n.has("then") and _t > float(n.get("since", 0.0)) + 0.3:
 					clip = n.then
 					rate = 1.0
+			elif afoot and float(n.get("speed", 0.0)) > 0.9 and f is SliceVanara: # written without "steps": his feet keep pace all the same
+				if clip.begins_with("Idle") or clip.begins_with("Talk") or clip.begins_with("Hear"):
+					clip = "Jog_Fwd" if float(n.speed) > 2.3 else "Walk"
+				if clip in ["Walk", "Walk_Formal", "Jog_Fwd"]:
+					rate = f.stride_rate(clip, n.speed)
 			var after := _follows(f, clip, n.has("go"))
 			if after != "": # not once more from the start: he would get up only to kneel down again
 				clip = after
@@ -1123,7 +1131,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		var feet: SliceSteps = SliceSteps.on_feet(f.skel) if f is SliceVanara or f == lv.hero else null
 		if feet: # who stands or kneels lifts his feet to turn
 			var c_: String = n.clip
-			feet.hold = not (n.get("steps", false) and float(n.get("speed", 0.0)) > (0.32 if n.has("then") and not gathers else 0.1)) and not (n.has("go") and not n.get("steps", false)) and not n.has("in_arms") and n.get("kneel", 0) == 0 and float(n.get("fallen", 0.0)) < 0.5 and not n.has("lies") and (n.get("pose", []) as Array).is_empty() \
+			feet.hold = not (n.get("steps", false) and float(n.get("speed", 0.0)) > (0.32 if n.has("then") and not gathers else 0.1)) and not (n.has("go") and not n.get("steps", false) and not (afoot and float(n.get("speed", 0.0)) < 0.9)) and not n.has("in_arms") and n.get("kneel", 0) == 0 and float(n.get("fallen", 0.0)) < 0.5 and not n.has("lies") and (n.get("pose", []) as Array).is_empty() \
 				and not ["Sit", "Bench", "Leap", "Climb", "Carried", "Jog", "Walk", "Charge", "Fall", "Swim", "Wounded", "Dance", "Drum", "Veena"].any(func(w): return c_.begins_with(w) and not (n.get("steps", false) and n.has("then")))
 			if _first and _cut:
 				feet.forget()
@@ -1135,7 +1143,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * (1.4 if n.get("slowly") is bool else 1.0 / maxf(0.3, float(n.get("slowly", 0.7))))) # "slowly": true = 0.7 s, or the seconds it takes
 			_kneels(f, smoothstep(0.0, 1.0, n.down))
 		else:
-			l.sink = move_toward(l.sink, float(n.get("sink", 0.0)), dt * 0.8)
+			l.sink = move_toward(l.sink, float(n.get("sink", 0.0)), 9.0 if _first and _cut and float(n.get("sink", 0.0)) == 0.0 else dt * 0.8) # who knelt before the cut stands after it
 		var folded := _folds(id, n)
 		l.bend = move_toward(l.bend, minf(float(n.get("bend", 0.0)), 0.2 if folded else 9.0), dt * 0.8)
 		l.look_up = move_toward(l.look_up, float(n.get("raise", 0.0)), dt)
