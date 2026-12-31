@@ -61,6 +61,7 @@ func build(lv: SliceLevel) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_roof(st)
 	_stones(st, rng)
+	_shafts(st)
 	st.generate_normals()
 	mesh = st.commit()
 	var sh := Shader.new()
@@ -80,6 +81,38 @@ func roof_at(x: float, z: float) -> float:
 	var y := lerpf(TOP + n * 9.0, 10.0 + n * 8.0, smoothstep(-22.0, 10.0, e))
 	y = maxf(y, _ground(x, z, e) + FREE)
 	return lerpf(y, -4.0, smoothstep(SliceCountry.HILLS + 1.0, PAST - 4.0, e))
+
+
+## Is the sky open over this point? ("open_sky": [[x, z, half x, half z], ...] in the level: a court under the open sky)
+func _open(x: float, z: float, more: float) -> bool:
+	for o: Array in _lv.plan.d.open_sky:
+		if absf(x - float(o[0])) < float(o[2]) + more and absf(z - float(o[1])) < float(o[3]) + more:
+			return true
+	return false
+
+
+## The sides of such an opening: rock that goes up from the roof's edge, seen from inside.
+func _shafts(st: SurfaceTool) -> void:
+	st.set_color(Color.BLACK)
+	st.set_smooth_group(2)
+	for o: Array in _lv.plan.d.open_sky:
+		var x0 := snappedf(float(o[0]) - float(o[2]), STEP) - STEP
+		var x1 := snappedf(float(o[0]) + float(o[2]), STEP) + STEP
+		var z0 := snappedf(float(o[1]) - float(o[3]), STEP) - STEP
+		var z1 := snappedf(float(o[1]) + float(o[3]), STEP) + STEP
+		var ring := [Vector2(x0, z0), Vector2(x1, z0), Vector2(x1, z1), Vector2(x0, z1)]
+		for k in 4:
+			var a: Vector2 = ring[k]
+			var b: Vector2 = ring[(k + 1) % 4]
+			var n := maxi(int(a.distance_to(b) / STEP), 1)
+			for i in n:
+				var p := a.lerp(b, float(i) / n)
+				var q := a.lerp(b, float(i + 1) / n)
+				var lo := 6.0
+				var hi := TOP + 34.0 + 6.0 * _rough.get_noise_2d(p.x * 3.0, p.y * 3.0)
+				var hi2 := TOP + 34.0 + 6.0 * _rough.get_noise_2d(q.x * 3.0, q.y * 3.0)
+				for v in [Vector3(p.x, lo, p.y), Vector3(q.x, lo, q.y), Vector3(q.x, hi2, q.y), Vector3(p.x, lo, p.y), Vector3(q.x, hi2, q.y), Vector3(p.x, hi, p.y)]:
+					st.add_vertex(v)
 
 
 ## The ground round about a point, evened out: else the roof would jump up
@@ -102,6 +135,8 @@ func _roof(st: SurfaceTool) -> void:
 	st.set_smooth_group(0)
 	for j in n.y:
 		for i in n.x:
+			if _open(from.x + (i + 0.5) * STEP, from.y + (j + 0.5) * STEP, 0.0):
+				continue
 			var a: Vector3 = at.call(i, j)
 			var b: Vector3 = at.call(i + 1, j)
 			var c: Vector3 = at.call(i + 1, j + 1)
@@ -117,7 +152,7 @@ func _stones(st: SurfaceTool, rng: RandomNumberGenerator) -> void:
 	var half := _lv.plan.half
 	for k in int(half.x * half.y / 28.0):
 		var mid := _lv.plan.middle + Vector2(rng.randf_range(-half.x, half.x), rng.randf_range(-half.y, half.y))
-		if _lv.world.rim(mid.x, mid.y) > 1.0:
+		if _lv.world.rim(mid.x, mid.y) > 1.0 or _open(mid.x, mid.y, 5.0):
 			continue
 		var tall := rng.randf_range(3.0, 9.0)
 		for m in rng.randi_range(2, 5):

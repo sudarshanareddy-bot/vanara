@@ -6,7 +6,7 @@ var _t := 0.0
 
 
 func first() -> Dictionary:
-	return {"yaw": 0.0, "tip": "Sit down"}
+	return {"yaw": 0.0, "tip": "Sit down", "opens": ""}
 
 
 func begin() -> void:
@@ -48,6 +48,8 @@ func tick(dt: float) -> void:
 func _up() -> void:
 	var h := lv.hero
 	_sits = false
+	if d.opens != "":
+		preload("res://slice/extras/flag.gd").raise(lv, d.opens)
 	h.mounted = false
 	h.input_enabled = true
 	var p := position + Vector3(0, 0, 1).rotated(Vector3.UP, rotation.y) * 0.9

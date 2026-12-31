@@ -1,0 +1,538 @@
+{
+"about": "Chapter 6, 'No hurry': Angada in the grass under the tree at [0, 0]; the great door with its bar at [20.3, -4.5], looking to -x.",
+"at": [
+0,
+0
+],
+"turn": 0,
+"cast": {
+"angada": {
+"look": "runner",
+"at": [
+0.0,
+0.0
+],
+"face": [
+4.0,
+-2.0
+],
+"clip": "Loll"
+},
+"hanuman": {
+"look": "hanuman",
+"at": [
+5.0,
+-3.4
+],
+"face": [
+0.0,
+0.0
+]
+},
+"laghu_lame": {
+"look": "chapala",
+"at": [
+10.0,
+-4.5
+],
+"face": [
+20.0,
+-4.5
+],
+"hidden": true
+}
+},
+"shots": [
+{
+"secs": 4.6,
+"from": [
+-2.6,
+1.3,
+-2.8
+],
+"to": [
+-2.4,
+1.3,
+-2.6
+],
+"at": [
+0.6,
+0.7,
+0.0
+],
+"fov": 44,
+"speaker": "hanuman",
+"says": [
+"Hanuman",
+"We ought to leave soon."
+],
+"do": {
+"hanuman": {
+"go": [
+1.9,
+0.0,
+-1.2
+],
+"over": 3.2,
+"steps": true,
+"soft": [
+0.35,
+0.45
+],
+"clip": "Walk",
+"then": "Idle",
+"face": [
+-13.6,
+9.8
+]
+}
+}
+},
+{
+"secs": 2.6,
+"from": [
+1.375,
+1.19,
+-1.452
+],
+"to": [
+1.279,
+1.19,
+-1.351
+],
+"at": [
+0.0,
+0.61,
+0.0
+],
+"fov": 34,
+"speaker": "angada",
+"says": [
+"Angada",
+"Tomorrow."
+],
+"do": {
+"angada": {
+"clip": "Loll_Talk"
+}
+}
+},
+{
+"secs": 3.2,
+"from": [
+-0.054,
+1.97,
+-0.775
+],
+"to": [
+0.083,
+1.97,
+-0.805
+],
+"at": [
+1.9,
+1.89,
+-1.2
+],
+"fov": 34,
+"speaker": "hanuman",
+"says": [
+"Hanuman",
+"You said that yesterday."
+],
+"do": {
+"hanuman": {
+"face": "angada",
+"clip": "Talk_1"
+},
+"angada": {
+"clip": "Loll"
+}
+}
+},
+{
+"secs": 7.4,
+"from": [
+2.077,
+1.19,
+-0.313
+],
+"to": [
+1.931,
+1.19,
+-0.291
+],
+"at": [
+0.0,
+0.61,
+0.0
+],
+"fov": 34,
+"speaker": "angada",
+"says": [
+"Angada",
+"Did I? They're tired, Hanuman. Look at them. Let them have one more day."
+],
+"do": {
+"angada": {
+"clip": "Loll_Talk"
+},
+"hanuman": {
+"clip": "Idle"
+}
+}
+},
+{
+"secs": 7.0,
+"from": [
+12.0,
+1.5,
+-1.6
+],
+"to": [
+12.6,
+1.5,
+-1.9
+],
+"at": [
+16.0,
+1.0,
+-4.5
+],
+"fov": 42,
+"do": {
+"hanuman": {
+"show": false
+},
+"angada": {
+"clip": "Loll_Sleep"
+},
+"laghu_lame": {
+"go": [
+19.4,
+0.0,
+-4.5
+],
+"over": 12.1,
+"steps": true,
+"soft": [
+0.35,
+0.45
+],
+"clip": "Walk",
+"then": "Haul",
+"face": [
+66.4,
+-4.5
+],
+"show": true
+}
+}
+},
+{
+"secs": 4.4,
+"from": [
+15.6,
+1.5,
+-2.4
+],
+"to": [
+15.6,
+1.5,
+-2.4
+],
+"at": [
+19.4,
+1.0,
+-4.5
+],
+"fov": 40,
+"speaker": "angada",
+"says": [
+"Angada",
+"What are you doing?"
+],
+"do": {
+"angada": {
+"from": [
+17.3,
+0.0,
+-3.6
+],
+"face": "laghu_lame",
+"clip": "Idle"
+}
+}
+},
+{
+"secs": 2.8,
+"from": [
+18.322,
+1.23,
+-3.059
+],
+"to": [
+18.397,
+1.23,
+-3.16
+],
+"at": [
+19.4,
+1.15,
+-4.5
+],
+"fov": 34,
+"speaker": "laghu_lame",
+"says": [
+"Laghu",
+"I'm going on."
+],
+"do": {
+"laghu_lame": {
+"face": "angada",
+"clip": "Idle"
+}
+}
+},
+{
+"secs": 2.6,
+"from": [
+19.299,
+1.97,
+-3.537
+],
+"to": [
+19.159,
+1.97,
+-3.542
+],
+"at": [
+17.3,
+1.89,
+-3.6
+],
+"fov": 34,
+"speaker": "angada",
+"says": [
+"Angada",
+"On your own?"
+],
+"do": {
+"angada": {
+"clip": "Talk_Ask"
+}
+}
+},
+{
+"secs": 8.4,
+"from": [
+18.202,
+1.23,
+-3.294
+],
+"to": [
+18.286,
+1.23,
+-3.378
+],
+"at": [
+19.4,
+1.15,
+-4.5
+],
+"fov": 34,
+"speaker": "laghu_lame",
+"says": [
+"Laghu",
+"She looked at me. When he was carrying her away, she looked right at me, and then she threw her things down."
+],
+"do": {
+"laghu_lame": {
+"clip": "Talk_1"
+},
+"angada": {
+"clip": "Idle"
+}
+}
+},
+{
+"secs": 6.8,
+"from": [
+21.136,
+1.23,
+-3.727
+],
+"to": [
+21.014,
+1.23,
+-3.781
+],
+"at": [
+19.4,
+1.15,
+-4.5
+],
+"fov": 34,
+"speaker": "laghu_lame",
+"says": [
+"Laghu",
+"She thought I'd tell somebody. I can't just sit here and eat."
+],
+"do": {
+"laghu_lame": {
+"face": [
+20.3,
+-4.5
+],
+"clip": "Haul"
+}
+}
+},
+{
+"secs": 4.6,
+"from": [
+18.695,
+1.97,
+-4.738
+],
+"to": [
+18.597,
+1.97,
+-4.658
+],
+"at": [
+17.3,
+1.89,
+-3.6
+],
+"fov": 34,
+"speaker": "angada",
+"says": [
+"Angada",
+"How long have we been here?"
+],
+"do": {
+"angada": {
+"clip": "Bow_Head"
+}
+}
+},
+{
+"secs": 7.0,
+"from": [
+15.808,
+2.01,
+-4.288
+],
+"to": [
+15.879,
+2.01,
+-4.318
+],
+"at": [
+19.383,
+1.13,
+-3.883
+],
+"fov": 34,
+"speaker": "laghu_lame",
+"says": [
+"Laghu",
+"I don't know. There's no night here. I've run out of cord."
+],
+"do": {
+"laghu_lame": {
+"face": "angada",
+"clip": "Idle"
+},
+"angada": {
+"clip": "Idle"
+}
+}
+},
+{
+"secs": 5.0,
+"from": [
+16.2,
+1.7,
+-6.6
+],
+"to": [
+16.2,
+1.7,
+-6.6
+],
+"at": [
+19.6,
+1.1,
+-4.3
+],
+"fov": 42,
+"do": {
+"angada": {
+"go": [
+19.5,
+0.0,
+-3.5
+],
+"over": 2.4,
+"steps": true,
+"soft": [
+0.35,
+0.45
+],
+"clip": "Walk",
+"then": "Haul",
+"face": [
+30.5,
+-3.0
+]
+},
+"laghu_lame": {
+"face": [
+20.3,
+-4.5
+],
+"clip": "Haul"
+}
+}
+},
+{
+"secs": 4.6,
+"from": [
+17.422,
+1.97,
+-4.7
+],
+"to": [
+17.567,
+1.97,
+-4.616
+],
+"at": [
+19.5,
+1.89,
+-3.5
+],
+"fov": 34,
+"speaker": "angada",
+"says": [
+"Angada",
+"Everybody up! We're leaving!"
+],
+"do": {
+"angada": {
+"face": [
+0.0,
+-3.5
+],
+"clip": "Talk_2"
+}
+}
+}
+],
+"uv": [
+16.5,
+60.5
+]
+}
