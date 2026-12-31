@@ -288,7 +288,7 @@
      }
     },
     {
-     "secs": 4.2,
+     "secs": 5.8,
      "from": [
       3.2,
       1.6,
@@ -308,7 +308,7 @@
      "speaker": "woman3",
      "says": [
       "Old woman",
-      "The spring has never been in the dark before."
+      "They like it dark. The spring has never been without its light before."
      ],
      "do": {
       "woman3": {
