@@ -728,6 +728,8 @@ func _turn_stage() -> void:
 
 ## The picture is his for a moment: he rises, he speaks, he falls.
 func _portrait(dt: float, low := 0.32) -> void:
+	if is_instance_valid(level.last_blow): # the film of the last blow has the picture to itself
+		return
 	var t := tall()
 	var way: Vector3 = (level.hero.position - position) * Vector3(1, 0, 1)
 	way = way.normalized() if way.length() > 0.3 else forward()

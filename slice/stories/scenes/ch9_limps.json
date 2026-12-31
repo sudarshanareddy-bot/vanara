@@ -1,0 +1,5 @@
+{"about": "The Stealer of Faces, he gives Laghu his cord back; the other stands behind him.", "at": [0, 0], "turn": 0, "cast": {"laghu2": {"look": "chapala", "at": [-4.0, 3.0], "face": [3.1, 1.9], "who": "laghu"}, "laghu": {"look": "chapala", "at": [4.0, 3.0], "face": [3.1, 1.9]}, "angada": {"look": "runner", "at": [3.1, 1.9], "face": [4.0, 3.0], "clip": "Kneel"}, "cord": {"look": "thing:knot_cord", "hidden": true}, "chapala": {"look": "chapala", "at": [1.4, -1.6], "face": [4.0, 3.0]}},
+"shots": [
+{"secs": 4.6, "from": [1.5, 1.2, 3.9], "to": [1.7, 1.15, 3.8], "at": [3.6, 0.85, 2.4], "fov": 38, "do": {"cord": {"show": true, "in_hands": ["angada", "both"]}, "laghu": {"eyes": "angada"}}, "cues": [[2.6, "cord", {"in_hands": ["laghu", "both"], "within": 0.6}]], "heads": ["laghu"]},
+{"secs": 5.6, "from": [5.0, 1.15, 1.0], "to": [4.8, 1.15, 1.0], "at": [2.2, 0.95, 2.2], "fov": 40, "speaker": "angada", "says": ["Angada", "And he limps with the left. I know that better than you do."], "do": {"cord": {"in_hands": ["laghu", "both"]}, "laghu2": {"eyes": "angada"}}, "heads": ["angada"]}
+]}
