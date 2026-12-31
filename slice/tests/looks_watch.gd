@@ -82,6 +82,8 @@ func _process(_dt: float) -> void:
 							by.append(up.get_script().resource_path.get_file() + ("" if String(up.name).begins_with("@") else " " + up.name))
 						up = up.get_parent()
 					print("  FRESH LOOK at %.1f s, he is at %d,%d: %s, made by %s: %s" % [lv.elapsed, lv.hero.position.x, lv.hero.position.z, q[0].name, " < ".join(by) if not by.is_empty() else "?", k])
+					if "paths" in OS.get_cmdline_user_args():
+						print("    ", q[0].get_path(), " mesh ", q[0].get("mesh"), " ", q[0].get_script())
 
 
 static func _looks(n: GeometryInstance3D) -> Array:

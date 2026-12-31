@@ -1092,22 +1092,28 @@ func _answer(many: int, secs: float) -> void:
 		w.tween_callback(func() -> void:
 			if not on:
 				return
-			var fire := SliceFx.fire(2.4 + far * 0.018, false)
+			var fire := hill_fire(far)
 			add_child(fire)
 			fire.global_position = spots[i] + Vector3(0, 4.5, 0) # among the tops of the trees
-			var halo := MeshInstance3D.new()
-			var q := QuadMesh.new()
-			q.size = Vector2.ONE * (6.0 + far * 0.085)
-			halo.mesh = q
-			var gold := SliceFx.billboard_mat(_soft(), true, Color(2.6, 1.35, 0.42, 0.9))
-			gold.disable_fog = true # a fire is seen through the haze of a night
-			halo.material_override = gold
-			for g in fire.get_children():
-				if g is GPUParticles3D and g.draw_pass_1.material is BaseMaterial3D:
-					g.draw_pass_1.material.disable_fog = true
-			halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			fire.add_child(halo)
 			lv.audio.tone("ignite", -16.0 - far * 0.03, 0.8))
+
+
+## A fire on a far hill with its glow (warm.gd shows one while the level loads).
+static func hill_fire(far: float) -> Node3D:
+	var fire := SliceFx.fire(2.4 + far * 0.018, false)
+	var halo := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * (6.0 + far * 0.085)
+	halo.mesh = q
+	var gold := SliceFx.billboard_mat(_soft(), true, Color(2.6, 1.35, 0.42, 0.9))
+	gold.disable_fog = true # a fire is seen through the haze of a night
+	halo.material_override = gold
+	for g in fire.get_children():
+		if g is GPUParticles3D and g.draw_pass_1.material is BaseMaterial3D:
+			g.draw_pass_1.material.disable_fog = true
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fire.add_child(halo)
+	return fire
 
 
 static func _soft() -> GradientTexture2D:

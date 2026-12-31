@@ -41,6 +41,7 @@ func _make() -> void:
 	_skins()
 	_animals()
 	_rooms()
+	_later()
 	_hidden()
 	lv.audio.fetch()
 	if not lv.plan.boss.is_empty():
@@ -253,6 +254,30 @@ func _rooms() -> void:
 		room.scale = Vector3.ONE / far
 
 
+## What a scene, an event or a part of the level makes only when its moment comes.
+## A part of the level (slice/extras) that makes something late shows it in its own `show_early(on)`.
+func _later() -> void:
+	var said := JSON.stringify(lv.plan.d)
+	if said.contains("\"hills\""):
+		var fire := SliceScene.hill_fire(40.0)
+		fire.scale = Vector3.ONE * 0.1
+		add_child(fire)
+	if said.contains("\"petals\""):
+		var stage := SliceScene.new()
+		stage._rain_of_flowers()
+		var petals: Node3D = stage._petals
+		stage.remove_child(petals)
+		petals.scale = Vector3.ONE * 0.05
+		add_child(petals)
+		stage.free()
+	if said.contains("\"bound\""): # the serpent arrows round a fallen man (events.gd)
+		add_child(SliceSerpent.bonds())
+	add_child(lv.story._petals()) # the motes over a bundle that is laid out later
+	for x in lv.extras:
+		if x.has_method("show_early"):
+			x.show_early(self)
+
+
 func _sets(q: Variant, sets: Dictionary) -> void:
 	if q is Array:
 		for x in q:
@@ -313,6 +338,11 @@ func _people() -> void:
 		for side in [["R", look.right], ["L", look.left]]:
 			if side[1] != "":
 				a.meshes.append(PolyDemon.give(a.skel, side[1], side[0]))
+				var lit_ := PolyDemon.give(a.skel, side[1], side[0]) as MeshInstance3D # and as it flashes before a blow
+				if lit_:
+					var white := ShaderMaterial.new()
+					white.shader = preload("res://slice/flash.gdshader")
+					lit_.material_overlay = white
 		_kept[id] = a.meshes.map(func(m: MeshInstance3D) -> Mesh: return m.mesh)
 		if look.has("route"): # his skin, as a ground to climb on
 			SliceHide.of(a.skel)
@@ -465,6 +495,15 @@ func _things() -> void:
 				var m := ShaderMaterial.new()
 				m.shader = SliceArena._made(code)
 				_show(mesh, m)
+	if JSON.stringify(book).contains("\"ride"): # he comes on his chariot (boss/arts.gd)
+		var teams := {}
+		for m: Variant in book.get("moves", {}).values():
+			if m is Dictionary and m.has("team"):
+				teams[m.team] = true
+		for team: String in teams.keys() if not teams.is_empty() else ["ravana"]:
+			var car := SliceChariot.new(team)
+			car.scale = Vector3.ONE * 0.1
+			add_child(car)
 	var thrown := {}
 	for m: Dictionary in book.get("moves", {}).values():
 		if m.get("what", "stone") != "arrow":
