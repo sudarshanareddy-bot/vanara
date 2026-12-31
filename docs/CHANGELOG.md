@@ -8,6 +8,13 @@ Joined on 0.57.0: The Chained Sea Beasts, The Stolen Shadows, The Honey Grove, R
 - The Serpent Towers: on the ground after the flight the wings tried to bring him back for ever and kept the picture black (`wings.gd`). The Sage's Curse: nobody stands in the doorway of the river stairs any more.
 - The walk robot leaps and climbs with real buttons and prints SKIP for all it does not do by hand.
 
+
+## The Lamps of Ayodhya, whole, 31 December (branch `claude/project-thread-xm7xov`, not joined)
+The last level of the game, chapter 11, in five parts `rw_home_1` to `_5`. Quiet, no fight.
+- The lane in Lanka, the flying chariot over the whole way back (he looks down at every place of the game), the truth to Tara, a street and the river in Ayodhya, the last hill of Kishkindha one year later.
+- Things to do by hand: help in the lane, look down from the rail, bring flowers, carry the dishes, look for the pearls, sit as long as one likes. My choice, marked in the stories as ours: the dinner, the rock with the marks, the girl who lights the lamp.
+- After it the names over black and the home screen (`ui/last_words.gd`). My choice: the words in it.
+- For all levels: hidden weapons and blows where nobody fights (`at_rest`), an extra can keep the forest at the land's end out of a view (`sees_over`).
 ## Every power is given in the new game (31 December)
 - Five powers hung on levels that are no longer in the journey: Boulder hurl now comes with The Palace of Maya, Vali's grip with The Honey Grove, Unmoving stance with Ravana's Court, Garuda's feather with The Serpent Towers, Rally cry with the first part of The Waking Giant. `"once"` in `devotion/path.json` names the old level, so an old save gets the power too.
 - Mighty leap is switched off (`"built": false`): the new levels were made and checked without it, and it could carry him past their puzzles.

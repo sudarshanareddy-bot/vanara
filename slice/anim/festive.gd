@@ -15,7 +15,7 @@ extends RefCounted
 const BEAT := 0.6
 const MUSIC := ["Light_Low", "Light_Sill", "Clap", "Dance", "Flute", "Drum", "Bench_Taste", "Bench_Pass", "Bench_Shell", "Rail"]
 const TABLE := ["Light_Low", "Light_Sill", "Clap", "Bench_Taste", "Bench_Pass", "Rail"]
-const WHO := {"young": MUSIC, "young_2": MUSIC, "elder": MUSIC, "guard": ["Clap", "Light_Sill", "Rail"],
+const WHO := {"angada": ["Clap", "Dance", "Rail", "Bench_Taste", "Bench_Pass"], "rama": ["Rail"], "sita": ["Rail"], "hanuman": ["Rail"], "sugriva": ["Rail", "Bench_Taste"], "vibhishana": ["Rail"], "jambavan": ["Bench_Taste"], "young": MUSIC, "young_2": MUSIC, "elder": MUSIC, "guard": ["Clap", "Light_Sill", "Rail"],
 	"woman": ["Light_Low", "Light_Sill", "Clap", "Dance", "Bench_Taste", "Bench_Pass", "Bench_Shell", "Rail"], "woman_2": ["Light_Low", "Light_Sill", "Clap", "Dance", "Bench_Taste", "Bench_Pass", "Bench_Shell", "Rail"],
 	"child": ["Light_Low", "Clap", "Dance", "Look_Up", "Tug", "Listen", "Bench_Taste", "Borne"],
 	"chapala": TABLE + ["Dance"], "laghu": TABLE + ["Dance", "Borne"], "laghu_lame": TABLE + ["Borne"], "dadhimukha": TABLE, "nila": TABLE, "nala": TABLE + ["Dance"], "mainda": TABLE + ["Dance"], "dvivida": TABLE + ["Dance"], "sushena": TABLE, "gandhamadana": TABLE}
@@ -56,6 +56,8 @@ static func of(who: String, stand: Dictionary, how := {}) -> Dictionary:
 	c["Flute"] = {"loop": BEAT * 8, "prop": "flute", "at": [[0.0, fl], [BEAT * 2, _o(fl, {"cr": [-2, 4, 1], "hip": [rest.hip[0] + 0.02, rest.hip[1] - 0.01, rest.hip[2]], "look": [-8, 13, 8], "op": [0.0, 0.5]})],
 		[BEAT * 4, _o(fl, {"cr": [-9, 0, -1], "look": [-12, 5, 5], "op": [0.0, 0.3]})], [BEAT * 6, _o(fl, {"cr": [-4, 5, 0], "hip": [rest.hip[0] - 0.02, rest.hip[1] - 0.01, rest.hip[2]], "look": [-9, 14, 7], "op": [0.0, 0.5]})]]}
 	c["Drum"] = _drum(SliceShared._whole(rest, SliceShared.of(stand, _o(how, {"neat": 0.0, "staff": false})).Sit.at[0][1], true))
+	if not SliceShared.of(stand, _o(how, {"staff": false})).has("Bench"): # he leans on his staff even then (Jambavan): no bench for him
+		return {}
 	# ---- at the table
 	var bench: Dictionary = SliceShared.of(stand, _o(how, {"staff": false})).Bench.at[0][1]
 	var bowl := {"lh": [0.06, -0.24, 0.32], "la": [-0.6, 0.0, 0.75, 0.1, 1.0, 0.0, 1], "op": [0.35, 0.8], "le": [0.9, -0.3, -0.3]}

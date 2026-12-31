@@ -440,6 +440,13 @@ are a tenth of that; and the fires' one light must not light the air (`light_vol
 - `dark_ones` has `walkers` (a round, a plate his stone body holds down, mirrors he turns away); `shades`: rakshasas who can be struck only where light falls; `bench`; `great_hall`: Laghu at his mirror, called from above.
 - Try: `tools/golden/par.sh rw_c2_26_sun "from=s_court upto=s_aisle"`; pictures `tools/golden/pic.sh rw_c2_26_sun still "at=u,v;u,v" h=<hand number> m=<mirror>:<turn>:<place> flags=...` (4 GB each: two at a time at most).
 
+### A city at peace (`rw_home_4`, Ayodhya; recipe `tools/levels/rework/home_4.py`)
+- `"at_rest": true`: the mace stays on his back and no button draws it. `"town": true` with `courts`: no grass between the slabs, no plants in the river's bed. Hour `lamplight` (`sky`): dark enough for lamps, light enough to see faces.
+- `city_ground`: even ground (`flat`) and a bank dug away under river steps (`river_steps`); give the building `ghat` its `"y"`, or the land is levelled over it.
+- `free_lamps`: lamps to light or leave, far ones that wake, their mirror in the river; seven real lights, all else glows. `more`: `[x, metres up, z]` for buildings without lamps of their own.
+- `street_life`: people with one common beat, strollers, chats heard once, two who walk ahead of him, food, a child, a dance, and `rest` (the night goes by). At most 26 bodies at once.
+- `city_things`: well, oven, flag, throne, sweets.
+- A scene on a floor above the ground takes `"up"`; `"room"`: so many metres round it the people of the street step aside. See it in its place: `--slice-tests part=scene level=rw_home_4 take=<step> each=1 watch`.
 The Sage's Curse (tools/levels/rework/sages_curse.py) brought: `canyon` (a maze of beds between shale walls, from a list of ways; the signs water left), `river_stairs` (locks that rain fills: doors shut, leaves rise and lift him and `riders`, trunks drift), `dry_well`, `cistern`, `toy_boat`, `last_sip`, `dead_giant`, `dead_ring`. `SliceRiverStairs.dry("granite", lv)`: carved stone without moss, for dead land.
 
 The Sleeping Asura (tools/levels/rework/sleeping_asura.py) brought: `ravine` (cliffs along a line; `sheer` in degrees keeps them too steep to climb; `prints` with "man" = a rim somebody can lie in), `sleeper` (a giant as hills that breathe), `giants_bed` (his shape pressed into the ground, fills with water during the fight), `last_walk` (he carries somebody home, lines by distance). Scene steps: `rest` = seconds after he could begin; a scene's `ask` is one button as a word, or a list of choices.
@@ -764,3 +771,10 @@ Example `tools/levels/rework/honey_grove.py`; all keys at the top of `slice/extr
 - `stand` with `"merry": True` for a match among friends; the fourth entry of a `who` is `{"with", "with_id", "feint", "id"}`.
 - A shot's `asks` with four entries has two buttons: the first goes on, the second plays the shot's `stays` and asks again.
 
+## The Lamps of Ayodhya: quiet levels, the chariot, the end of the game
+Five parts, `rw_home_1` to `_5`; recipes `tools/levels/rework/home_*.py`, scenes `tools/stage/ch11.py` (after changing a scene run it AND the level's recipe).
+- **A quiet level:** `"at_rest": true` leaves the mace on his back and hides the blows on the screen. People, small talks, somebody who walks ahead, a place to sit: `extras/street_life.gd`; its rest with `"ends": true` lets him sit as long as he likes and then ends the part.
+- **Flying over the land:** `extras/sky_deck.gd`. The deck is the level's ground, the small world lies 60 m below; each stop opens a "solve" step, sights are heard when he looks down there.
+- **Things of the way home** (table, terrace, small house, standing chariot): `extras/home_things.gd`. The lamp a scene lights: `extras/great_lamp.gd` (`"opens_view"` keeps trees out of the view; `sees_over()` of any extra does that for the forest at the land's end).
+- **The end of the game:** when the last file of the campaign is finished, `ui/last_words.gd` shows the names, then the home screen. Check: `godot --headless --fixed-fps 60 -- --slice-chain chain passage loading from=rw_home_5 count=1 last_words --blocky old-world` (add `skip` for an impatient hand).
+- **Stills:** the robots in `slice/tests/robots/rw_home_*.gd` keep pictures of every shot when run with a screen and `part=walk level=<id> pics only=<step>`: shots/home/.

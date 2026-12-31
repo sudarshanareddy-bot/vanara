@@ -29,6 +29,11 @@
 		"c5_90_final": {"boss": "war"},
 		"c6_95_laststand": {"calm": ""},
 		"c6_99_coronation": {"calm": "rama"},
+		"rw_home_1": {"calm": "grief"},
+		"rw_home_2": {"calm": "rama"},
+		"rw_home_3": {"calm": "angada"},
+		"rw_home_4": {"calm": "rama"},
+		"rw_home_5": {"calm": "angada"},
 		"c6_100_home": {"calm": "angada"}
 	},
 	"layers": {

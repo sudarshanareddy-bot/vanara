@@ -25,6 +25,11 @@ func plant() -> void:
 	pass
 
 
+
+## Not even the thick forest at the land's end stands here: only low bushes, so that one sees far over the country.
+func sees_over(_x: float, _z: float) -> bool:
+	return false
+
 ## No tree of the land's own may grow here; bushes and grass may.
 func no_trees(_x: float, _z: float) -> bool:
 	return false

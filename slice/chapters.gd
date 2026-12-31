@@ -126,7 +126,7 @@ const ALL := [
 			["Valmiki's Ramayana", "Yuddha Kanda 128", "Rama is crowned in Ayodhya. He gives Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams."],
 			["Valmiki's Ramayana", "Uttara Kanda 108", "Years later Sugriva makes Angada king of Kishkindha."]],
 		"levels": [
-			{"name": "The Lamps of Ayodhya", "parts": ["c6_99_coronation", "c6_100_home"], "at": [82.2, 26.8]}]},
+			{"name": "The Lamps of Ayodhya", "parts": ["rw_home_1", "rw_home_2", "rw_home_3", "rw_home_4", "rw_home_5"], "at": [82.2, 26.8]}]},
 ]
 
 static var _of := {}

@@ -79,6 +79,7 @@ class Box:
 	var y1: float
 	var seat: Perch ## the stem of a tree: it is never climbed, one jump brings him up here
 	var pushed := false ## a thing he pushes: walking against it he does not climb it, only a jump takes him over
+	var clear := false ## only a limit, nothing to be seen (over a rail): the camera looks through
 
 	func local(p: Vector3) -> Vector2:
 		return (Vector2(p.x, p.z) - c).rotated(yaw)
@@ -1028,7 +1029,7 @@ func over_head(p: Vector3, tall := 1.7, but: Box = null) -> Box:
 
 func in_stone(p: Vector3) -> bool:
 	for b: Box in near_boxes(p):
-		if p.y < b.y1 and p.y > b.y0:
+		if p.y < b.y1 and p.y > b.y0 and not b.clear:
 			var q := b.local(p).abs()
 			if q.x < b.h.x and q.y < b.h.y:
 				return true

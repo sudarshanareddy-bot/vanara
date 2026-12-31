@@ -70,6 +70,8 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 					continue # nothing creeps in between the slabs
 				if lv.extras.any(func(q): return q.no_grass(here.x, here.y)):
 					continue
+				if lv.plan.d.town and lv.in_court(here.x, here.y):
+					continue # a paved street is swept
 				var d := lv.shape_dist(here)
 				var burn := lv.corruption_at(here.x, here.y)
 				var verge := d < -0.9 and burn < 0.2 # tufts that creep in over the trail

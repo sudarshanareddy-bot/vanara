@@ -144,6 +144,8 @@ func grow() -> void:
 				var m: Dictionary = MIXES[s.mix]
 				if luck > (m.tree if tree_first else m.tall + m.banana + m.low + m.flower + m.rock) or not _may_grow(x, z):
 					continue
+				if (tree_first or luck < m.tall + m.banana) and lv.extras.any(func(q): return q.sees_over(x, z)):
+					continue
 				seed(rng.randi()) # the level draws the shape of each plant from the common luck
 				if tree_first:
 					_tree(m, x, z, rng)

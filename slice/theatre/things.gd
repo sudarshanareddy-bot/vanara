@@ -8,6 +8,7 @@ extends RefCounted
 ##   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
 ##   cloth_red, cloth_white (Laghu's signs)   bonds (the serpents round one who lies)   toy_horse   sky_deck (Pushpaka, its front towards +z)
+##   jackfruit (ripe, 0.48 m; hold it with both hands)   leaf_letter (a palm leaf, written on)   leaf_folded   bean_bowl
 ##   shell (sea water in it)   grass_bed (Rama's, on the shore)   arm_ropes (worn on DEF-spine.003)
 ##   grass_blade   dish (food)   plate (covered)   blankets   cup   pack (on a back)
 ##   splinter (a burning stick of pine, held at its lower end)   sand_map (the bay with its three landing places, drawn in the sand)
@@ -79,7 +80,6 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"lid": SliceArsenal._lathe(n, [[0.20, 0.0], [0.205, 0.02], [0.17, 0.09], [0.08, 0.13], [0.02, 0.14], [0.03, 0.17], [0.0, 0.19]], _mat(GOLD, 0.35, 0.8), 18)
 		"campfire": _campfire(n)
 		"seat_log": _seat_log(n)
-		"splinter": _splinter(n)
 		"sand_map": _sand_map(n)
 		"cushions": _cushions(n)
 		"last_cloud": _last_cloud(n)
@@ -122,6 +122,10 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"load_rock": _rocks(n, [[0.0, -0.06, 0.0, 0.24, 0.27, 0.21]], 5)
 		"basket": n.add_child(_basket())
 		"flat_stone": _rocks(n, [[0.0, -0.05, 0.0, 0.24, 0.255, 0.19]], 7)
+		"jackfruit": _jackfruit(n)
+		"bean_bowl": _bean_bowl(n)
+		"leaf_letter": _leaf(n, true)
+		"leaf_folded": _leaf(n, false)
 	return n
 
 
@@ -989,3 +993,59 @@ static func _sand_map(n: Node3D) -> void:
 			m.position = Vector3((a.x + b.x) * 0.5, 0.012, (a.y + b.y) * 0.5)
 			m.rotation.y = atan2(b.x - a.x, b.y - a.y)
 			n.add_child(m)
+## Knobbly skin: rows of small blunt spikes on a long green and yellow body; its middle is the origin.
+static func _jackfruit(n: Node3D) -> void:
+	var skin := _two(Color(0.62, 0.60, 0.20))
+	var under := _mat(Color(0.47, 0.47, 0.14), 0.95)
+	var rows := []
+	for i in 9:
+		var a := PI * (i + 0.35) / 8.7
+		rows.append([Vector3(0.012 * sin(a * 2.0), -cos(a) * 0.24, 0.0), sin(a) * 0.150 + 0.008, sin(a) * 0.142 + 0.008])
+	_body(n, rows, 12, 0.04, 7, under)
+	var t := PackedVector3Array()
+	for i in 13:
+		var a := PI * (i + 1.0) / 14.0
+		var many := maxi(5, int(19 * sin(a)))
+		for j in many:
+			var b := TAU * (j + 0.5 * (i % 2)) / many
+			var out := Vector3(cos(b) * sin(a), -cos(a) * 0.62, sin(b) * sin(a)).normalized()
+			var p := Vector3(cos(b) * (sin(a) * 0.150 + 0.004), -cos(a) * 0.24, sin(b) * (sin(a) * 0.142 + 0.004))
+			var u := out.cross(Vector3.UP).normalized() * 0.024
+			var v := u.cross(out).normalized() * 0.024
+			var c := [p + u, p + v, p - u, p - v]
+			for k in 4:
+				t.append_array([p + out * 0.020, c[(k + 1) % 4], c[k]])
+	_facets(n, t, skin)
+	_rod(n, Vector3(0.0, 0.225, 0.0), Vector3(0.012, 0.325, 0.0), 0.024, 0.017, _mat(Color(0.30, 0.22, 0.10)), 7)
+
+
+## A strip of palm leaf with four lines scratched into it; folded in three it lies in the hand.
+static func _leaf(n: Node3D, open: bool) -> void:
+	var leaf := _two(Color(0.80, 0.70, 0.42))
+	var w := 0.15 if open else 0.055
+	var t := PackedVector3Array()
+	for layer in 1 if open else 3:
+		var y := 0.004 * layer
+		for i in 6:
+			var x0 := lerpf(-w, w, i / 6.0)
+			var x1 := lerpf(-w, w, (i + 1) / 6.0)
+			var y0 := y + 0.10 * x0 * x0 / w
+			var y1 := y + 0.10 * x1 * x1 / w
+			t.append_array([Vector3(x0, y0, -0.032), Vector3(x1, y1, -0.032), Vector3(x1, y1, 0.032), Vector3(x0, y0, -0.032), Vector3(x1, y1, 0.032), Vector3(x0, y0, 0.032)])
+	_facets(n, t, leaf)
+	if open:
+		var ink := _mat(Color(0.20, 0.13, 0.08))
+		for i in 4:
+			var z := -0.021 + 0.014 * i
+			for j in 11 if i < 3 else 6:
+				var x := -0.125 + 0.0235 * j
+				_rod(n, Vector3(x, 0.10 * x * x / w + 0.002, z), Vector3(x + 0.014, 0.10 * x * x / w + 0.002, z + 0.002 * (j % 3 - 1)), 0.0017, 0.0017, ink, 3)
+	else:
+		_rod(n, Vector3(0, 0.0, -0.034), Vector3(0, 0.0, 0.034), 0.004, 0.004, _mat(Color(0.62, 0.16, 0.10)), 4)
+
+
+static func _bean_bowl(n: Node3D) -> void:
+	_turned_on_a_wheel(n, [[0.0, 0.12], [0.03, 0.15], [0.10, 0.175], [0.105, 0.165], [0.045, 0.13], [0.045, 0.01]], _mat(Color(0.66, 0.36, 0.20)), 14)
+	for i in 26:
+		var r := 0.13 * sqrt(i / 26.0)
+		_gem(n, Vector3(cos(i * 2.4) * r, 0.065 + 0.02 * (1.0 - r * 7.0), sin(i * 2.4) * r), 0.015, Color(0.62, 0.70, 0.36), 0.8)

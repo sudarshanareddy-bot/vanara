@@ -139,6 +139,9 @@ func _pieces(d: Dictionary) -> void:
 	for x in d.extras: # a mechanic of its own can lead to a step too
 		for o in x.get("opens", []):
 			opened[o] = true
+		for q in x.get("stops", []): # each stop of the flying chariot (sky_deck.gd)
+			if q is Dictionary and q.has("opens"):
+				opened[q.opens] = true
 	for s in d.tasks:
 		if s is Dictionary and s.type == "solve" and not opened.has(s.id):
 			_tell(true, "Nothing leads to the step \"%s\", so it can never be done. Choose a piece, press Opens, and click the step" % s.get("title", ""), s.get("entry", s.area))

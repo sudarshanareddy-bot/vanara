@@ -142,10 +142,15 @@ func _process(dt: float) -> void:
 
 
 func _next(h: SliceHero, lv: SliceLevel) -> String:
+	if lv.plan.d.at_rest and learned.has("move"): # nobody fights here, and there is nothing left to learn
+		return ""
 	if lv.plan.peace() and lv.plan.d.ending.get("quiet", false): # no lessons at a funeral
 		return ""
 	var chase := lv.quarry() != null
 	for q in LESSONS:
+		var asks: String = {"jump": "double", "tree": "trees", "climb": "climb"}.get(q[0], "")
+		if asks != "" and lv.limits and not lv.limits.has(asks): # never taught where the place forbids it
+			continue
 		if chase and q[0] != "jump": # breathless: only what helps him follow
 			continue
 		if not learned.has(q[0]) and _rest.get(q[0], 0.0) <= _clock and _useful(q[0], h, lv):
