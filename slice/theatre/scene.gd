@@ -965,6 +965,8 @@ func _effect(f: Array) -> void:
 		_:
 			if f[1].begins_with("god:"): # a god's gift comes, grows or goes home (gift_light.gd): [secs, "god:come", place, 1, "vayu"]
 				_god(f, at)
+			elif f[1].begins_with("memory:"): # somebody remembered, in dots of paint (slice/fx/paint_memory.gd): [secs, "memory:come", who, over secs]
+				SlicePaintMemory.cue(figs, f)
 			elif f[1].begins_with("sound:"):
 				lv.audio.tone(f[1].get_slice(":", 1), f[2] if f.size() > 2 and not f[2] is Array else -4.0, f[3] if f.size() > 3 else 1.0)
 			else:

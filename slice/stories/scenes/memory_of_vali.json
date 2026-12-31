@@ -1,0 +1,20 @@
+{
+	"about": "A trial, in no level: 'A memory of Vali'. No words. Angada sits alone in the evening; dots of paint rise from the grass and gather into his father, the world is painted for a moment, and he drifts apart again. Wants open grass of 5 m round the middle and trees towards -z.",
+	"at": [0, 0], "turn": 0,
+	"cast": {
+		"angada": {"look": "runner", "at": [-0.95, 0], "face": [6, 0], "clip": "Sit"},
+		"vali": {"look": "king", "at": [0.95, 0], "face": "angada", "size": 1.07, "clip": "Idle", "hidden": true}
+	},
+	"shots": [
+		{"secs": 11.5, "from": [2.9, 1.2, 6.9], "to": [2.6, 1.25, 6.5], "at": [0.15, 1.2, 0], "fov": 36, "sky": ["evening", "clear"], "heads": ["angada", "vali"],
+			"do": {"angada": {"clip": "Sit", "eyes": [1.2, 0.1, 1.5]}, "vali": {"eyes": "angada", "mood": 0.2}},
+			"fx": [[1.2, "memory:come", "vali", 8.6], [9.6, "memory:world", "vali", 2.6, 1.0]],
+			"cues": [[5.6, "angada", {"eyes": [0.95, 1.0, 0]}], [8.2, "angada", {"eyes": "vali"}]]},
+		{"secs": 5.5, "from": [-1.5, 1.15, 0.7], "to": [-1.4, 1.17, 0.66], "at": [0.95, 2.12, 0], "fov": 30, "heads": ["vali"],
+			"do": {"vali": {"eyes": "angada", "mood": 0.35}, "angada": {"eyes": "vali"}}},
+		{"secs": 9.5, "from": [2.6, 1.25, 6.5], "to": [2.35, 1.3, 6.2], "at": [0.15, 1.2, 0], "fov": 36, "heads": ["angada", "vali"],
+			"do": {"angada": {"eyes": "vali"}, "vali": {"eyes": "angada"}},
+			"fx": [[0.8, "memory:go", "vali", 6.5], [1.6, "memory:world", "vali", 3.0, 0.0]],
+			"cues": [[5.5, "angada", {"eyes": [3.5, 2.8, -1.5]}]]}
+	]
+}
