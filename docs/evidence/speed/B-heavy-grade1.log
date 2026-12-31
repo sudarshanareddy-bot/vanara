@@ -1,0 +1,23 @@
+# B-heavy-grade1, commit 0b90cce, 2026-12-31 01:12:16
+# card: NVIDIA GeForce RTX 2060, 610.88, 1936 MiB, 9 %
+# open:       1 Godot_v4.8-stable_win64.e       1 Godot_v4.8-stable_win64_c       1 NordVPN.exe       2 blender-mcp.exe       1 blender.exe      30 chrome.exe       1 nordvpn-service.exe       2 parsecd.exe 
+# godot --path . -- --blocky old-world --slice-heavy level=rw_forbidden_hill grade=1 size=3440x1440
+01:12:17 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+01:12:18 Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060
+01:12:18 
+01:12:29 Vanara 0.2.0: 100 levels, 61 characters
+01:12:55 WARNING: The "SurfaceTool.generate_lod()" method is deprecated. Consider using "ImporterMesh.generate_lods()" instead.
+01:12:55    at: generate_lod (scene/resources/surface_tool.cpp:1284)
+01:12:55    GDScript backtrace (most recent call first):
+01:12:55        [0] _planes (res://slice/poly/poly_skin.gd:558)
+01:12:55        [1] mesh_of (res://slice/poly/poly_skin.gd:468)
+01:12:55        [2] dress_one (res://slice/poly/poly_skin.gd:252)
+01:12:55        [3] dress (res://slice/poly/poly_skin.gd:49)
+01:12:55        [4] setup (res://slice/poly/poly_game.gd:46)
+01:12:55        [5] _ready (res://slice/slice_main.gd:92)
+01:13:00 HEAVY rw_forbidden_hill at 16,40: 35 trees within 25 m, graphics 1, (2150.0, 900.0)
+01:13:13   ok   wood alone                 67 a second, worst second 64, slowest picture 40 ms | card 13.5 ms, script 3.7, at most 8 | 828 draw calls, 3.5 M triangles, 1250 MB
+01:13:29   FAIL fight by day               35 a second, worst second 33, slowest picture 48 ms | card 14.2 ms, script 6.8, at most 15 | 1049 draw calls, 4.8 M triangles, 1365 MB
+01:13:43   FAIL fight at night, 5 fires    35 a second, worst second 31, slowest picture 68 ms | card 20.2 ms, script 6.5, at most 20 | 1346 draw calls, 7.8 M triangles, 1362 MB
+01:13:43 HEAVY: FAIL (2 below the floor)
+# ended, exit 1, 01:13:46

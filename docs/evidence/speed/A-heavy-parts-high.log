@@ -1,0 +1,127 @@
+# A-heavy-parts-high, commit 0b90cce, 2026-12-31 01:09:36
+# card: NVIDIA GeForce RTX 2060, 610.88, 1986 MiB, 10 %
+# open:       1 Godot_v4.8-stable_win64.e       1 Godot_v4.8-stable_win64_c       1 NordVPN.exe       2 blender-mcp.exe       1 blender.exe      32 chrome.exe       1 nordvpn-service.exe       2 parsecd.exe 
+# godot --path . -- --blocky old-world --slice-heavy level=rw_forbidden_hill grade=2 size=3440x1440 parts out=C:/Home Projects/Vanara/map-work/speed/docs/evidence/speed
+01:09:36 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+01:09:37 Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 2060
+01:09:38 
+01:09:50 Vanara 0.2.0: 100 levels, 61 characters
+01:10:17 WARNING: The "SurfaceTool.generate_lod()" method is deprecated. Consider using "ImporterMesh.generate_lods()" instead.
+01:10:17    at: generate_lod (scene/resources/surface_tool.cpp:1284)
+01:10:17    GDScript backtrace (most recent call first):
+01:10:17        [0] _planes (res://slice/poly/poly_skin.gd:558)
+01:10:17        [1] mesh_of (res://slice/poly/poly_skin.gd:468)
+01:10:17        [2] dress_one (res://slice/poly/poly_skin.gd:252)
+01:10:17        [3] dress (res://slice/poly/poly_skin.gd:49)
+01:10:17        [4] setup (res://slice/poly/poly_game.gd:46)
+01:10:17        [5] _ready (res://slice/slice_main.gd:92)
+01:10:23 HEAVY rw_forbidden_hill at 16,40: 35 trees within 25 m, graphics 2, (2150.0, 900.0)
+01:10:38   ok   wood alone                 41 a second, worst second 40, slowest picture 63 ms | card 23.2 ms, script 3.9, at most 11 | 1017 draw calls, 4.7 M triangles, 1585 MB
+01:10:54   FAIL fight by day               34 a second, worst second 26, slowest picture 60 ms | card 23.3 ms, script 7.1, at most 19 | 1223 draw calls, 5.8 M triangles, 1668 MB
+01:10:55   PART day, as it is               card 21.53 ms
+01:10:56   PART day, no sun shadows         card 15.36 ms
+01:10:57   PART day, sun shadows 45 m       card 20.93 ms
+01:10:58   PART day, sun shadows 2 splits   card 19.83 ms
+01:10:59   PART day, no mist                card 21.06 ms
+01:11:00   PART day, no glow                card 20.20 ms
+01:11:01   PART day, no contact shade       card 18.13 ms
+01:11:02   PART day, edges 2x               card 20.13 ms
+01:11:03   PART day, edges off              card 18.55 ms
+01:11:04   PART day, no grass               card 20.07 ms
+01:11:05   PART day, no low plants          card 16.13 ms
+01:11:06   PART day, no trees               card 21.54 ms
+01:11:06 SCRIPT ERROR: Invalid call. Nonexistent function 'hide' in base 'previously freed'.
+01:11:06    at: <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:06    GDScript backtrace (most recent call first):
+01:11:06        [0] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:06        [1] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:06        [2] _parts (res://slice/tests/heavy_test.gd:218)
+01:11:06 SCRIPT ERROR: Invalid call. Nonexistent function 'hide' in base 'previously freed'.
+01:11:06    at: <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:06    GDScript backtrace (most recent call first):
+01:11:06        [0] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:06        [1] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:06        [2] _parts (res://slice/tests/heavy_test.gd:218)
+01:11:06 SCRIPT ERROR: Invalid call. Nonexistent function 'hide' in base 'previously freed'.
+01:11:06    at: <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:06    GDScript backtrace (most recent call first):
+01:11:06        [0] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:06        [1] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:06        [2] _parts (res://slice/tests/heavy_test.gd:218)
+01:11:07   PART day, no bodies              card 20.19 ms
+01:11:07 SCRIPT ERROR: Invalid call. Nonexistent function 'show' in base 'previously freed'.
+01:11:07    at: <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:07    GDScript backtrace (most recent call first):
+01:11:07        [0] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:07        [1] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:07        [2] _parts (res://slice/tests/heavy_test.gd:226)
+01:11:07 SCRIPT ERROR: Invalid call. Nonexistent function 'show' in base 'previously freed'.
+01:11:07    at: <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:07    GDScript backtrace (most recent call first):
+01:11:07        [0] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:07        [1] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:07        [2] _parts (res://slice/tests/heavy_test.gd:226)
+01:11:07 SCRIPT ERROR: Invalid call. Nonexistent function 'show' in base 'previously freed'.
+01:11:07    at: <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:07    GDScript backtrace (most recent call first):
+01:11:07        [0] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:07        [1] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:07        [2] _parts (res://slice/tests/heavy_test.gd:226)
+01:11:08   PART day, drawn at 0.8           card 17.88 ms
+01:11:09   PART day, drawn at 0.67          card 15.69 ms
+01:11:11   PART day, as it is, again        card 21.38 ms
+01:11:26   FAIL fight at night, 5 fires    31 a second, worst second 29, slowest picture 45 ms | card 29.9 ms, script 6.9, at most 14 | 1503 draw calls, 9.0 M triangles, 1670 MB
+01:11:27   PART night, as it is               card 28.62 ms
+01:11:28   PART night, no sun shadows         card 22.99 ms
+01:11:30   PART night, sun shadows 45 m       card 27.85 ms
+01:11:31   PART night, sun shadows 2 splits   card 26.76 ms
+01:11:33   PART night, no mist                card 27.79 ms
+01:11:34   PART night, no glow                card 27.12 ms
+01:11:36   PART night, no contact shade       card 25.07 ms
+01:11:37   PART night, edges 2x               card 26.86 ms
+01:11:38   PART night, edges off              card 24.83 ms
+01:11:40   PART night, no grass               card 26.28 ms
+01:11:41   PART night, no low plants          card 21.79 ms
+01:11:42   PART night, no trees               card 28.31 ms
+01:11:42 SCRIPT ERROR: Invalid call. Nonexistent function 'hide' in base 'previously freed'.
+01:11:42    at: <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:42    GDScript backtrace (most recent call first):
+01:11:42        [0] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:42        [1] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:42        [2] _parts (res://slice/tests/heavy_test.gd:218)
+01:11:42 SCRIPT ERROR: Invalid call. Nonexistent function 'hide' in base 'previously freed'.
+01:11:42    at: <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:42    GDScript backtrace (most recent call first):
+01:11:42        [0] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:42        [1] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:42        [2] _parts (res://slice/tests/heavy_test.gd:218)
+01:11:42 SCRIPT ERROR: Invalid call. Nonexistent function 'hide' in base 'previously freed'.
+01:11:42    at: <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:42    GDScript backtrace (most recent call first):
+01:11:42        [0] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:42        [1] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:42        [2] _parts (res://slice/tests/heavy_test.gd:218)
+01:11:44   PART night, no bodies              card 26.43 ms
+01:11:44 SCRIPT ERROR: Invalid call. Nonexistent function 'show' in base 'previously freed'.
+01:11:44    at: <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:44    GDScript backtrace (most recent call first):
+01:11:44        [0] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:44        [1] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:44        [2] _parts (res://slice/tests/heavy_test.gd:226)
+01:11:44 SCRIPT ERROR: Invalid call. Nonexistent function 'show' in base 'previously freed'.
+01:11:44    at: <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:44    GDScript backtrace (most recent call first):
+01:11:44        [0] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:44        [1] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:44        [2] _parts (res://slice/tests/heavy_test.gd:226)
+01:11:44 SCRIPT ERROR: Invalid call. Nonexistent function 'show' in base 'previously freed'.
+01:11:44    at: <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:44    GDScript backtrace (most recent call first):
+01:11:44        [0] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:44        [1] <anonymous lambda> (res://slice/tests/heavy_test.gd:212)
+01:11:44        [2] _parts (res://slice/tests/heavy_test.gd:226)
+01:11:45   PART night, drawn at 0.8           card 23.48 ms
+01:11:46   PART night, drawn at 0.67          card 20.34 ms
+01:11:48   PART night, as it is, again        card 28.42 ms
+01:11:48 HEAVY: FAIL (2 below the floor)
+# ended, exit 1, 01:11:52
