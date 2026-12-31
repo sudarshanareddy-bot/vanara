@@ -12,6 +12,7 @@ static func _o(a: Dictionary, b: Dictionary) -> Dictionary:
 static func of(who: String, stand: Dictionary) -> Dictionary:
 	match who:
 		"angada": return _angada(stand)
+		"vali": return _vali(stand)
 		"laghu": return _laghu(stand)
 		"chapala": return _chapala(stand)
 		"hanuman": return _hanuman(stand)
@@ -47,6 +48,10 @@ static func _angada(stand: Dictionary) -> Dictionary:
 		[0.85, _o(step, {"hip": [0.0, -0.10, 0.06], "cr": [14, 9, 0], "rh": [-0.12, -0.28, 0.50], "ra": [0.1, 0.9, 0.35, 0.1, -0.35, 1.0, 1], "op": [0.9, 0.5], "re": [-0.9, -0.5, -0.3]})], [1.4, _o(step, {"look": [0, 20]})]]}
 	c["Push_Rest"] = {"loop": 5.0, "at": [[0.0, _o(step, {"look": [0, 20]})], [2.5, _o(step, {"look": [2, 19]})]]}
 	# feet, knees; then two fingers to his own eyes
+	# his father pushes him, and he has to take a step: the right foot goes back, and he comes to rest on it
+	var moved := _o(still, {"hip": [-0.02, -0.12, -0.17], "hr": [0, -2, 0], "cr": [-6, -4, 0], "look": [0, 10], "rf": [-0.24, -0.38, -34, 0, 0], "lf": [0.20, 0.02, 12, 0, 0]})
+	c["Moved"] = {"at": [[0.0, still], [0.10, _o(still, {"cr": [-12, -5, 0], "hip": [0.0, -0.19, -0.05]})], [0.28, _o(moved, {"rf": [-0.26, -0.20, -28, 0.12, 0], "hip": [0.0, -0.15, -0.13], "cr": [-14, -8, 0], "rh": [-0.52, -0.34, 0.12], "lh": [0.46, -0.38, 0.16]})],
+		[0.46, _o(moved, {"hip": [-0.02, -0.16, -0.20], "cr": [-10, -3, 0]})], [0.95, moved], [1.8, _o(moved, {"look": [0, 16]})], [2.6, _o(moved, {"look": [0, 6], "cr": [-3, 0, 0]})], [6.0, _o(moved, {"look": [0, 6], "cr": [-3, 0, 0]})]]}
 	c["Teach"] = SliceManners._from(stand, 6.0, [
 		[0.6, {"look": [0, 34], "cr": [0, 10, 0], "rh": [-0.24, -0.34, 0.42], "ra": [0.1, -0.9, 0.5, 0.6, -0.3, 0.2, 1], "op": [0.7, 0.5]}],
 		[1.5, {"look": [0, 34], "cr": [0, 10, 0], "rh": [-0.36, -0.36, 0.40], "ra": [-0.3, -0.9, 0.5, 0.6, -0.3, 0.2, 1], "lh": [0.36, -0.36, 0.40], "la": [0.3, -0.9, 0.5, -0.6, -0.3, 0.2, 1], "op": [0.8, 0.8]}],
@@ -68,6 +73,17 @@ static func _angada(stand: Dictionary) -> Dictionary:
 	var up := _o(cup, {"rh": [-0.045, 0.0, -7.0], "lh": [0.045, 0.0, -7.0], "ra": [0.4, 0.6, 0.5, 0.5, 0.5, -0.7, 1], "la": [-0.4, 0.6, 0.5, -0.5, 0.5, -0.7, 1], "look": [0, -4], "cr": [0, 3, 0], "hr": [0, 4, 0]})
 	c["Drink"] = {"at": [[0.0, stand], [0.8, _o(stand, low)], [1.2, _o(stand, _o(low, {"rh": [-0.05, -0.40, 0.40], "lh": [0.05, -0.40, 0.40]}))], [2.1, _o(stand, up)], [3.4, _o(stand, _o(up, {"look": [0, -14], "cr": [0, -3, 0]}))],
 		[4.2, _o(stand, {"look": [0, -6], "cr": [0, -5, 0], "rh": [-0.24, -0.34, 0.34], "lh": [0.24, -0.34, 0.34], "op": [0.8, 0.8]})], [6.5, _o(stand, {"look": [0, -4], "cr": [0, -3, 0]})]]}
+	return c
+
+
+## Vali, the evening after the grove: one open hand on his son's shoulder, and a push.
+static func _vali(stand: Dictionary) -> Dictionary:
+	var c := {}
+	var flat := {"ra": [0.1, 0.95, 0.3, 0.1, -0.3, 1.0, 1], "op": [0.9, 0.4], "re": [-0.9, -0.6, -0.3]}
+	var ready := _o(stand, _o(flat, {"lf": [0.16, 0.14, 8, 0, 0], "rf": [-0.15, -0.14, -18, 0, 0], "hip": [0.0, -0.07, 0.0], "look": [0, 7], "rh": [-0.24, -0.10, 0.32]}))
+	var far := _o(ready, {"hip": [0.0, -0.10, 0.08], "cr": [22, 8, 0], "look": [-14, 8], "rh": [-0.14, -0.07, 0.56]})
+	c["Push_Son"] = {"at": [[0.0, ready], [0.35, _o(ready, {"cr": [-8, 2, 0], "rh": [-0.25, -0.10, 0.27]})], [0.55, far], [0.75, _o(far, {"rh": [-0.15, -0.09, 0.54]})], [1.4, _o(ready, {"rh": [-0.26, -0.30, 0.36]})],
+		[2.2, _o(stand, {"lf": ready.lf, "rf": ready.rf, "hip": ready.hip, "look": [0, 8]})], [6.0, _o(stand, {"lf": ready.lf, "rf": ready.rf, "hip": ready.hip, "look": [0, 8]})]]}
 	return c
 
 

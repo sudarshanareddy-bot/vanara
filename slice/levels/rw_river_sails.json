@@ -2653,7 +2653,7 @@
    "type": "fight",
    "id": "fight_c",
    "title": "The Old Weir",
-   "goal": "Drive the rakshasas off the old weir",
+   "goal": "Drive the outlaws off the old weir",
    "area": [
     63.65,
     227.21,
@@ -2748,7 +2748,7 @@
    "type": "fight",
    "id": "fight_e",
    "title": "The Lower Weir",
-   "goal": "Drive the rakshasas off the lower weir",
+   "goal": "Drive the outlaws off the lower weir",
    "area": [
     104.5,
     350.74,
@@ -2865,6 +2865,87 @@
    "after": "narrows"
   },
   {
+   "type": "fight",
+   "id": "landing_camp",
+   "title": "The Camp at the Landing",
+   "goal": "Defeat the leader of the camp and his men",
+   "area": [
+    114,
+    444,
+    9
+   ],
+   "entry": [
+    113,
+    443.5
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      111,
+      446
+     ],
+     "looks": [
+      90
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      114,
+      449
+     ],
+     "looks": [
+      100
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      112,
+      441
+     ],
+     "looks": [
+      90
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      109,
+      443
+     ],
+     "looks": [
+      90
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      107,
+      448
+     ],
+     "looks": [
+      90
+     ]
+    }
+   ],
+   "clear": [
+    [
+     114,
+     444,
+     9
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "after": "landing"
+  },
+  {
    "type": "talk",
    "id": "t_end",
    "title": "The Camp",
@@ -2875,15 +2956,15 @@
     12
    ],
    "main": true,
-   "after": "landing",
+   "after": "landing_camp",
    "say": "landed"
   }
  ],
  "ending": {
   "title": "THE RIVER OF SAILS",
-  "text": "",
+  "text": "All the tribes are in the camp now. Then the hill people send for help.",
   "page": "The River of Sails",
-  "says": ""
+  "says": "All the tribes are in the camp now. Then the hill people send for help."
  },
  "format": 1,
  "story": "rw_river_sails"

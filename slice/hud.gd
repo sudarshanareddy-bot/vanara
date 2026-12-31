@@ -693,6 +693,7 @@ func _process(dt: float) -> void:
 	_task_t += real
 	var h := level.hero
 	_never_black(real)
+	front.z_index = 1 if fade.color.a > 0.3 and level.guide and level.guide.asks() else 0 # a button he must press is never under the black
 	hurt_t = maxf(0.0, hurt_t - dt * 2.2)
 	var low := clampf(1.0 - h.hp / (h.max_hp * 0.3), 0, 1) if not h.dead and level.mode == "play" else 0.0
 	var post := get_node("Post") as ColorRect
@@ -761,7 +762,7 @@ func _draw_board() -> void:
 	_draw_bhakti(h, Vector2(88, s.y - 88))
 	_draw_health(h, Vector2(184, s.y - 78))
 	_draw_salves(h, Vector2(172, s.y - 40))
-	if not level.solemn(): # his weapons are laid aside
+	if not level.solemn() and not level.at_rest(): # his weapons are laid aside
 		_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
 	_draw_mark()
 	_draw_task(s)
@@ -997,11 +998,11 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 		if show_buttons and not SliceKeys.pad and level.playground == null and not level.trial: # there the numbers choose powers
 			SliceUi.draw_glyph(board, "s_weapon%d" % (i + 1), c + Vector2(-26, -30) * small, 18 if small == 1.0 else 15)
 		x -= 82.0 * small
-	if show_buttons:
+	if show_buttons and not h.laden:
 		SliceUi.draw_glyph(board, "s_wheel", Vector2(x + (14 if SliceKeys.pad else 4), at.y + 30), 17, 0.8)
 		var heavy: String = {"spear": "Throw", "sling": "Far shot", "bow": "Full draw", "tree": "Crush"}.get(h.weapon, "Heavy")
 		var y := at.y - 92.0
-		for t: String in [] if level.solemn() else ["[s_heavy]  " + heavy, "[s_attack]  " + ("Shoot" if h.weapon in SliceMoves.SHOOTS else "Strike")]:
+		for t: String in [] if level.solemn() or level.at_rest() else ["[s_heavy]  " + heavy, "[s_attack]  " + ("Shoot" if h.weapon in SliceMoves.SHOOTS else "Strike")]:
 			var w := SliceUi.line_width(t, font_body, 21)
 			SliceUi.draw_line(board, Vector2(board.size.x - 32 - w, y), t, font_body, 21, SliceUi.IVORY, 7)
 			y -= 38.0
@@ -1141,6 +1142,7 @@ func _goal_rows(goal: String, big: int, room: float) -> PackedStringArray:
 
 func _draw_task(s: Vector2) -> void:
 	if boss_fill >= 0.0 and not boss_goal: # the bar says it
+		_draw_steps(s, 26.0 + SliceChart.R * 2.0 + 40.0, 1.0) # and how he is beaten, if somebody lists it
 		return
 	var clear := 1.0 - story_box.modulate.a if _title_up() else 1.0 # it waits for a large title
 	if clear < 0.02:
@@ -1191,7 +1193,7 @@ func _draw_front() -> void:
 		var y := s.y - (146.0 if s.x > 1400.0 else 170.0) + (1.0 - _prompt_k) * 8.0
 		front.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.80 * _prompt_k), 25, Color(SliceUi.GOLD, 0.5 * _prompt_k), 1), Rect2(s.x * 0.5 - w * 0.5 - 28, y - 25, w + 56, 50))
 		SliceUi.draw_line(front, Vector2((s.x - w) * 0.5, y), _prompt_was, font_body, 25, Color(SliceUi.IVORY, _prompt_k))
-	if boss_fill >= 0.0:
+	if boss_fill >= 0.0 and front.z_index == 0:
 		_draw_boss(s)
 
 
@@ -1229,7 +1231,7 @@ func _draw_steps(s: Vector2, y: float, a: float) -> void:
 		wide = maxf(wide, SliceUi.line_width(l, font_body, 23))
 	SliceUi.veil(board, Rect2(s.x - wide - 190, y - 20, wide + 190, g.list.size() * 34.0 + 12.0), 0.8 * a, true, false)
 	for i in g.list.size():
-		var here := i == g.at_step
+		var here := i >= g.at_step and i <= g.till_step
 		var col: Color = SliceUi.GOLD.lerp(SliceUi.IVORY, 0.35) if here else Color(SliceUi.IVORY, 0.5)
 		var big := 23 if here else 20
 		var w := SliceUi.line_width(g.list[i], font_body, big)

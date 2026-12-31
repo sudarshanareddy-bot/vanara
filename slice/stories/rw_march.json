@@ -1,4 +1,5 @@
 {
+ "barks": [{"id": "b_gorge_post", "when": ["entered:gorge_post", "!done:gorge_post"], "who": "leader", "says": "So you're the one who opened our cages. Those bears were worth a lot of gold.", "now": true}],
  "about": "The March of the Bears",
  "cast": {
   "chapala": [

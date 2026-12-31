@@ -66,7 +66,7 @@ def folk(when, u, v, look, clip, tint=None, face=180):
 FLAGS = [("f_first", "first", (0, 30)), ("f_orchard", "orchard", (0, 60)), ("f_one", "one_bear", (3.4, 83.3)), ("f_two", "two_bears", (4.6, 107.3))]
 mid = S(0, 108)
 d = {
-    "id": "rw_honey_grove", "name": "The Honey Grove", "kicker": "CHAPTER SEVEN", "chapter": 7, "number": 0,
+    "id": "rw_honey_grove", "name": "The Honey Grove", "kicker": "CHAPTER SEVEN", "chapter": 7, "number": 44,
     "intro": "On the road home they come to the king's own honey grove. Nobody is allowed to touch it.",
     "source": "Valmiki's Ramayana, Sundara Kanda 61 to 66, and a side story", "goal": "Bring the news home to Rama",
     "seed": 70, "realm": "garden", "land_look": {"water": "none"}, "scatter_hills": False,
@@ -94,7 +94,14 @@ d = {
          "lost": "They have pushed you out of the ring. Step in again",
          "who": [["Nila", "chapala", "", {"id": "nila"}], ["Mainda", "runner", "", {"id": "mainda"}], ["Dvivida", "runner", "", {"id": "dvivida", "feint": True}], ["Nila", "chapala", "", {"id": "nila", "feint": True}], ["Mainda and Dvivida", "runner", "", {"id": "mainda", "with": "runner", "with_id": "dvivida"}], ["Mainda and Dvivida", "runner", "", {"id": "mainda", "with": "runner", "with_id": "dvivida", "feint": True}]]},
         staged("ch7_pushed", "pushed", "Pushed Over", "Stay in the ring", [*S(0, 138), 6], S(0, 138), 45, after="ring"),
-        staged("ch7_keeper", "keeper", "The Keeper", "Somebody is shouting at the back fence", [*S(0, 146), 4], S(0, 146), 45, after="pushed"),
+        # Valmiki's Ramayana, Sundara Kanda 62: the old keeper comes with a tree in his hand, and Angada, who doesn't know him in his joy, throws
+        # him to the ground and hurts him badly. Ours: he knows him and takes care that nothing happens to him.
+        {"type": "bout", "id": "bout", "title": "The King's Old Keeper", "call": "Somebody is shouting at the back fence", "goal": "Throw the old keeper three times. He must not be hurt", "area": [*S(0, 145), 5], "entry": S(0, 142),
+         "from": S(0.3, 154), "after": "pushed", "main": True, "says": {
+             "begin": ["Dadhimukha", "Thieves! In the king's own grove! I'll have every one of you!"],
+             "blow": ["Angada", "No. He's my father's old uncle. Nobody strikes him."],
+             "fall": [["Dadhimukha", "Let go of me! I was guarding these trees before you were born!"], ["Angada", "Uncle, stop. Look at me. It's me!"]]}},
+        staged("ch7_keeper", "keeper", "The Keeper", "Help the old man up", [*S(0, 146), 6], S(0, 146), 45, after="bout"),
         {"type": "reach", "id": "road", "title": "The Hill of the Rain Cave", "goal": "Go up the hill to Rama", "area": [*S(0, 210), 4], "entry": S(0, 160), "after": "keeper", "main": True},
         staged("ch7_jewel", "jewel", "The Jewel", "Go to Rama", [*S(0, 215), 7], S(0, 223), YAW, after="road"),
         staged("ch7_home_late", "home", "Home, and Late", "Go to Sugriva", [*S(5, 215), 12], S(7, 217), 135, after="jewel"),
@@ -104,7 +111,7 @@ d = {
         folk(["done:one_bear", "!done:pushed"], -4.5, 141, "chapala", "Clap", "e8703c"), folk(["done:one_bear", "!done:pushed"], 5, 141.5, "runner", "Clap"), folk(["done:one_bear", "!done:pushed"], 6.2, 137, "runner", "Dance", "c0a070", 90), folk(["done:one_bear", "!done:pushed"], -6, 137.5, "runner", "Clap", "b8a0c8", 270),
         *[folk(["done:pushed", "!done:road"], u, v, look, clip, tint, f) for u, v, look, clip, tint, f in ((-6, 134, "runner", "Dance", "f0d890", 200), (6, 135, "chapala", "Dance", "e8703c", 160), (-8, 139, "runner", "Sit_Eat", "b8a0c8", 90), (8, 140, "runner", "Sit_Eat", "c0a070", 270))]],
     "animals": [{"kind": "peacock", "at": S(12, 20)}, {"kind": "macaque", "at": S(-14, 22)}, {"kind": "peacock", "at": S(14, 142)}],
-    "mix": False, "ending": {"after": "home", "title": "THE HONEY GROVE", "text": "", "page": "The Honey Grove", "kicker": "End of Chapter Seven", "says": ""},
+    "mix": False, "ending": {"after": "home", "title": "THE HONEY GROVE", "text": "Rama knows where she is. The whole army sets out for the sea.", "page": "The Honey Grove", "kicker": "End of Chapter Seven", "says": "Rama knows where she is. The whole army sets out for the sea."},
     "plants": [{"mix": "open", "all": True, "thick": 80}],
 }
 story = {

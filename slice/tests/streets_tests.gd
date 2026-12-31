@@ -18,8 +18,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	h.max_hp = 99999.0
 	h.hp = 99999.0
 	lv.using_pad = false
-	if not "ashvins" in lv.gifts.have:
-		lv.gifts.have.append("ashvins")
+	t._check("ashvins" in lv.gifts.have, "the twin is his in this level")
 	_snaps = "snap" in OS.get_cmdline_user_args()
 	t.get_viewport().disable_3d = _snaps
 	if _snaps and "scenes" in OS.get_cmdline_user_args():

@@ -85,7 +85,7 @@
    "lines": [
     [
      "dadhimukha",
-     "Angada! I'm so glad to see you. There were rakshasas in the orchard, and everybody ran. They dropped the whole harvest."
+     "Angada! I'm so glad to see you. The men who burned the grove have been in the orchard. They're taking the harvest, and everybody ran and dropped the baskets."
     ],
     [
      "angada",
@@ -185,6 +185,7 @@
   }
  ],
  "barks": [
+  {"id": "b_foot_post", "when": ["entered:foot_post", "!done:foot_post"], "who": "leader", "says": "Nobody goes up to that lamp tonight. Let them all think the city has fallen.", "now": true},
   {
    "id": "oil",
    "now": true,

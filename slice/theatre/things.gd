@@ -8,9 +8,11 @@ extends RefCounted
 ##   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
 ##   cloth_red, cloth_white (Laghu's signs)   bonds (the serpents round one who lies)   toy_horse   sky_deck (Pushpaka, its front towards +z)
+##   jackfruit (ripe, 0.48 m; hold it with both hands)   leaf_letter (a palm leaf, written on)   leaf_folded   bean_bowl
 ##   shell (sea water in it)   grass_bed (Rama's, on the shore)   arm_ropes (worn on DEF-spine.003)
 ##   grass_blade   dish (food)   plate (covered)   blankets   cup   pack (on a back)
 ##   splinter (a burning stick of pine, held at its lower end)   sand_map (the bay with its three landing places, drawn in the sand)
+##   blanket_over (it lies over one who sleeps, his head at +z)   cord (Laghu's, a knot for every day)   grass_blade   dish (food)   blankets   cup   pack (on a back)
 ## In a scene's cast: {"look": "thing:garland"}.
 
 const GOLD := Color(0.95, 0.66, 0.20)
@@ -22,11 +24,21 @@ static var _mats := {}
 
 static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 	var n := Node3D.new()
+	if SliceFieldThings.make(kind, n):
+		return n
 	match kind:
 		"cup": # a drinking cup of brass
 			var c := Carved._put(n, Carved.turned([[0.001, 0.0], [0.03, 0.0], [0.034, 0.012], [0.046, 0.05], [0.052, 0.085], [0.048, 0.085], [0.04, 0.05], [0.02, 0.02], [0.001, 0.018]], 16), _mat(Color(0.86, 0.6, 0.2), 0.35, 0.7))
 			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		"golden_bundle": _bundle(n)
+		"toy_boat": # of bark, its sail a leaf
+			var b_ := SliceToyBoat.craft()
+			b_.scale = Vector3.ONE * 0.5
+			n.add_child(b_)
+		"great_bow":
+			var w_ := SliceRakshasa.weapon("bow")
+			w_.rotation.z = PI / 2 # it lies on the ground
+			n.add_child(w_)
 		"golden_cloth": _cloth(n)
 		"garland": _garland(n, false)
 		"garland_slim": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02)
@@ -71,12 +83,13 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"lid": SliceArsenal._lathe(n, [[0.20, 0.0], [0.205, 0.02], [0.17, 0.09], [0.08, 0.13], [0.02, 0.14], [0.03, 0.17], [0.0, 0.19]], _mat(GOLD, 0.35, 0.8), 18)
 		"campfire": _campfire(n)
 		"seat_log": _seat_log(n)
-		"splinter": _splinter(n)
 		"sand_map": _sand_map(n)
 		"cushions": _cushions(n)
 		"last_cloud": _last_cloud(n)
 		"mace": n.add_child(_lying_mace())
 		"seat_stone": _body(n, [[Vector3(0, -0.12, 0), 0.62, 0.50], [Vector3(0, 0.12, 0), 0.60, 0.48], [Vector3(0, 0.36, 0), 0.54, 0.42], [Vector3(0, 0.44, 0), 0.44, 0.33], [Vector3(0, 0.45, 0), 0.03, 0.03]], 9, 0.10, 4, _mat(Color(0.44, 0.41, 0.38), 0.95))
+		"blanket_over": _blanket_over(n)
+		"cord": _cord(n)
 		"flowers": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02, MARIGOLD)
 		"flowers_wide": _garland(n, false, [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], 0.185, -0.19, 0.055, MARIGOLD)
 		"flowers_held": _garland(n, true, [], 0.0, 0.0, 0.0, MARIGOLD)
@@ -98,6 +111,7 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"grass_bed": _grass_bed(n)
 		"arm_ropes": _arm_ropes(n)
 		"couch": _couch(n)
+		"bench": _bench(n)
 		"clay_pot": _turned_on_a_wheel(n, [[0.0, 0.05], [0.02, 0.13], [0.12, 0.20], [0.22, 0.19], [0.29, 0.10], [0.33, 0.12], [0.33, 0.10], [0.28, 0.08]], _mat(Color(0.62, 0.32, 0.17)), 14)
 		"veena_covered": _veena_rest(n, true)
 		"veena_bare": _veena_rest(n, false)
@@ -106,7 +120,6 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"food_bundle": _body(n, [[Vector3(0, -0.02, 0), 0.10, 0.09], [Vector3(0, 0.03, 0), 0.155, 0.14], [Vector3(0, 0.10, 0), 0.14, 0.13], [Vector3(0, 0.155, 0), 0.045, 0.045], [Vector3(0, 0.19, 0), 0.085, 0.07], [Vector3(0, 0.23, 0), 0.03, 0.05]], 10, 0.10, 8, _mat(Color(0.86, 0.72, 0.42), 0.95))
 		"seat_rock": _slab(n, 0.46, 1.05, 0.42, 4)
 		"high_rock": _slab(n, 0.90, 1.5, 1.2, 6)
-		"cord": _turned_on_a_wheel(n, [[-0.012, 0.033], [-0.008, 0.040], [0.008, 0.040], [0.012, 0.033], [-0.012, 0.033]], _mat(Color(0.80, 0.22, 0.12), 0.9), 10)
 		"knot_cord": _knot_cord(n)
 		"his_mace": _laid_mace(n)
 		"pack": _pack(n)
@@ -115,6 +128,10 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"load_rock": _rocks(n, [[0.0, -0.06, 0.0, 0.24, 0.27, 0.21]], 5)
 		"basket": n.add_child(_basket())
 		"flat_stone": _rocks(n, [[0.0, -0.05, 0.0, 0.24, 0.255, 0.19]], 7)
+		"jackfruit": _jackfruit(n)
+		"bean_bowl": _bean_bowl(n)
+		"leaf_letter": _leaf(n, true)
+		"leaf_folded": _leaf(n, false)
 	return n
 
 
@@ -839,7 +856,76 @@ static func _pack(n: Node3D) -> void:
 	n.get_child(-1).position = Vector3(0.16, 0, -0.34)
 
 
+## Over somebody small who lies on his back: from his feet (-z) to his chest (+z), in soft folds, its hem on the ground.
+static func _blanket_over(n: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var at := func(i: int, k: int) -> Vector3:
+		var u := (i - 4) / 4.0
+		var v := (k - 5) / 5.0
+		var hem := maxf(absf(u), absf(v))
+		var y := 0.0 if hem > 0.99 else 0.27 * (1.0 - pow(absf(u), 2.6)) * (0.82 + 0.18 * v) + 0.018 * sin(i * 2.3 + k * 1.7)
+		return Vector3(u * (0.44 + 0.03 * sin(k * 1.9)), maxf(y, 0.012), v * 0.52)
+	for i in 8:
+		for k in 10:
+			var a: Vector3 = at.call(i, k)
+			var b: Vector3 = at.call(i + 1, k)
+			var c: Vector3 = at.call(i, k + 1)
+			var e: Vector3 = at.call(i + 1, k + 1)
+			for v in [a, b, c, b, e, c]:
+				st.add_vertex(v)
+	st.generate_normals()
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	var mat := _two(Color(0.42, 0.16, 0.10))
+	m.material_override = mat
+	n.add_child(m)
+
+
+## A short cord of undyed wool with knots in it, as it hangs from a hand.
+static func _cord(n: Node3D) -> void:
+	var m := _two(Color(0.80, 0.66, 0.42))
+	for i in 9:
+		var y := -i * 0.034
+		var x := 0.012 * sin(i * 1.3)
+		var s := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = 0.006
+		c.bottom_radius = 0.006
+		c.height = 0.036
+		c.radial_segments = 6
+		s.mesh = c
+		s.material_override = m
+		s.position = Vector3(x, y, 0)
+		n.add_child(s)
+		var k := MeshInstance3D.new()
+		var b := SphereMesh.new()
+		b.radius = 0.0125
+		b.height = 0.022
+		b.radial_segments = 6
+		b.rings = 3
+		k.mesh = b
+		k.material_override = m
+		k.position = Vector3(x, y - 0.017, 0)
+		n.add_child(k)
 ## Cushions to lie on, 0.2 m high; the bolsters at +x, he who lies there looks to +z.
+static func _bench(n: Node3D) -> void: # a low bench for two in the king's hall: dark wood, gold, a red cushion; 0.45 m high
+	var wood := _mat(Color(0.24, 0.12, 0.07), 0.6)
+	var gold := _mat(GOLD, 0.35, 0.8)
+	for q in [[Vector3(2.1, 0.09, 0.62), Vector3(0, 0.325, 0), wood], [Vector3(2.12, 0.03, 0.64), Vector3(0, 0.285, 0), gold], [Vector3(1.96, 0.09, 0.54), Vector3(0, 0.41, 0), _mat(Color(0.50, 0.11, 0.10), 0.95)]]:
+		var b := MeshInstance3D.new()
+		b.mesh = BoxMesh.new()
+		b.mesh.size = q[0]
+		b.position = q[1]
+		b.material_override = q[2]
+		n.add_child(b)
+	for x in [-0.92, 0.92]:
+		for z in [-0.22, 0.22]:
+			_rod(n, Vector3(x, 0.0, z), Vector3(x, 0.28, z), 0.075, 0.05, wood, 8)
+			_gem(n, Vector3(x, 0.14, z * 1.28), 0.025, GOLD)
+
+
 static func _couch(n: Node3D) -> void:
 	var red := _mat(Color(0.50, 0.11, 0.10), 0.95)
 	_body(n, [[Vector3(0, 0.0, 0), 1.02, 0.52], [Vector3(0, 0.05, 0), 1.08, 0.57], [Vector3(0, 0.15, 0), 1.08, 0.57], [Vector3(0, 0.20, 0), 1.00, 0.50]], 14, 0.02, 3, red)
@@ -1005,3 +1091,59 @@ static func _sand_map(n: Node3D) -> void:
 			m.position = Vector3((a.x + b.x) * 0.5, 0.012, (a.y + b.y) * 0.5)
 			m.rotation.y = atan2(b.x - a.x, b.y - a.y)
 			n.add_child(m)
+## Knobbly skin: rows of small blunt spikes on a long green and yellow body; its middle is the origin.
+static func _jackfruit(n: Node3D) -> void:
+	var skin := _two(Color(0.62, 0.60, 0.20))
+	var under := _mat(Color(0.47, 0.47, 0.14), 0.95)
+	var rows := []
+	for i in 9:
+		var a := PI * (i + 0.35) / 8.7
+		rows.append([Vector3(0.012 * sin(a * 2.0), -cos(a) * 0.24, 0.0), sin(a) * 0.150 + 0.008, sin(a) * 0.142 + 0.008])
+	_body(n, rows, 12, 0.04, 7, under)
+	var t := PackedVector3Array()
+	for i in 13:
+		var a := PI * (i + 1.0) / 14.0
+		var many := maxi(5, int(19 * sin(a)))
+		for j in many:
+			var b := TAU * (j + 0.5 * (i % 2)) / many
+			var out := Vector3(cos(b) * sin(a), -cos(a) * 0.62, sin(b) * sin(a)).normalized()
+			var p := Vector3(cos(b) * (sin(a) * 0.150 + 0.004), -cos(a) * 0.24, sin(b) * (sin(a) * 0.142 + 0.004))
+			var u := out.cross(Vector3.UP).normalized() * 0.024
+			var v := u.cross(out).normalized() * 0.024
+			var c := [p + u, p + v, p - u, p - v]
+			for k in 4:
+				t.append_array([p + out * 0.020, c[(k + 1) % 4], c[k]])
+	_facets(n, t, skin)
+	_rod(n, Vector3(0.0, 0.225, 0.0), Vector3(0.012, 0.325, 0.0), 0.024, 0.017, _mat(Color(0.30, 0.22, 0.10)), 7)
+
+
+## A strip of palm leaf with four lines scratched into it; folded in three it lies in the hand.
+static func _leaf(n: Node3D, open: bool) -> void:
+	var leaf := _two(Color(0.80, 0.70, 0.42))
+	var w := 0.15 if open else 0.055
+	var t := PackedVector3Array()
+	for layer in 1 if open else 3:
+		var y := 0.004 * layer
+		for i in 6:
+			var x0 := lerpf(-w, w, i / 6.0)
+			var x1 := lerpf(-w, w, (i + 1) / 6.0)
+			var y0 := y + 0.10 * x0 * x0 / w
+			var y1 := y + 0.10 * x1 * x1 / w
+			t.append_array([Vector3(x0, y0, -0.032), Vector3(x1, y1, -0.032), Vector3(x1, y1, 0.032), Vector3(x0, y0, -0.032), Vector3(x1, y1, 0.032), Vector3(x0, y0, 0.032)])
+	_facets(n, t, leaf)
+	if open:
+		var ink := _mat(Color(0.20, 0.13, 0.08))
+		for i in 4:
+			var z := -0.021 + 0.014 * i
+			for j in 11 if i < 3 else 6:
+				var x := -0.125 + 0.0235 * j
+				_rod(n, Vector3(x, 0.10 * x * x / w + 0.002, z), Vector3(x + 0.014, 0.10 * x * x / w + 0.002, z + 0.002 * (j % 3 - 1)), 0.0017, 0.0017, ink, 3)
+	else:
+		_rod(n, Vector3(0, 0.0, -0.034), Vector3(0, 0.0, 0.034), 0.004, 0.004, _mat(Color(0.62, 0.16, 0.10)), 4)
+
+
+static func _bean_bowl(n: Node3D) -> void:
+	_turned_on_a_wheel(n, [[0.0, 0.12], [0.03, 0.15], [0.10, 0.175], [0.105, 0.165], [0.045, 0.13], [0.045, 0.01]], _mat(Color(0.66, 0.36, 0.20)), 14)
+	for i in 26:
+		var r := 0.13 * sqrt(i / 26.0)
+		_gem(n, Vector3(cos(i * 2.4) * r, 0.065 + 0.02 * (1.0 - r * 7.0), sin(i * 2.4) * r), 0.015, Color(0.62, 0.70, 0.36), 0.8)

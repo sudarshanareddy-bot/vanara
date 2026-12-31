@@ -2,7 +2,7 @@
 from kishkindha import *
 
 L = Level("brothers", 2, "Brother Against Brother", [(0, 2, 7), (0, 22, 6), (0, 50, 7), (0, 98, 7), (0, 120, 6), (0, 146, 9), (0, 156, 4), (0, 178, 0), FIELD + (10,)], number=8, realm="garden", sky=("evening", "clear"),
-          source="Valmiki's Ramayana, Kishkindha Kanda 14 to 24", intro="Sugriva has come back to the gate, and he is shouting for a fight.", goal="Reach your father", grown={"ashvins": 3})
+          source="Valmiki's Ramayana, Kishkindha Kanda 14 to 24", intro="Sugriva has come back to the gate, and he is shouting for a fight.", goal="Reach your father", gift="ashvins", grown={"ashvins": 3})
 land(L, slick=True)
 L.d["start"] = [0, 0]
 streets(L)
@@ -24,7 +24,7 @@ L.extra("wedged_rock", "rock", (0, 131), wide=13, rolls=13)
 way = [[0, 30], [0, 38], [0, 46], [0, 58], [0, 91], [0, 101], [0, 113.5], [0, 126], [0, 137], [3, 144], [6.2, 147]]
 L.gone("mother", "entered:gatehouse")
 L.step("escort", "gatehouse", "The House of Stone", 1, "Take the mother and her child to the gatehouse", name="Mother", look="chapala", tint="d0a878", at=[0, 22], path=way, pace=2.9, child=True, hp=140.0,
-       asks="Please, help us! I can't run fast enough with him.", answer="The gatehouse is made of stone, you'll be safe there. Stay close to me.", begin="Take them with you", danger="Rakshasas! Behind us!", waits="Wait, please! I can't keep up!",
+       asks="Please, help us! I can't run fast enough with him.", answer="The gatehouse is made of stone, you'll be safe there. Stay close to me.", begin="Take them with you", danger="Looters! Behind us!", waits="Wait, please! I can't keep up!",
        thanks="Thank you. Now go, your father's still out there.",
        stops=[{"at": 2, "by": "beam"}, {"at": 4, "by": "cart"}, {"at": 6, "by": "inner_gate"}, {"at": 8, "by": "rock"}],
        waves=[{"at": 2, "guards": [["scout", -2, 54], ["scout", 3, 56]]}, {"at": 5, "guards": [["warrior", -3, 100], ["archer", 4, 103]]},

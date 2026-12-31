@@ -1,0 +1,394 @@
+extends "res://slice/tests/walk_tests.gd"
+## part=honest level=<id>: can a player finish this level? The robot of walk_tests.gd without its help: he has his own health and really
+## fights, falls and gets up at a lamp, nobody sets him down and no step counts as solved. What he cannot do is printed as UNPROVEN and
+## passed over, so that one run names every place to look at; the check passes only when there is none.
+##   from=<step>: begins there (proves nothing about the way there). to=<step>: ends before it. log: where he is every ten seconds.
+## Puzzles: slice/tests/robots/<level id>.gd, solve(robot, step) with real buttons.
+
+var play: RefCounted ## tests/play_tests.gd: parries, strikes, steps aside
+var unproven := []
+var falls := 0
+var _dead := false
+var _step_id := ""
+var _hard := {} ## foes he gave up: seconds spent on each
+var _told := 0.0
+var hands: Variant ## this level's own robot, slice/tests/robots/<id>.gd; it is asked first for the steps in its STEPS
+
+
+var _now: SliceTask
+
+
+## Somebody or something stands in the middle: what counts is that the step begins.
+func _there(p: Vector3) -> bool:
+	if _now == null or not _now.d.type in ["scene", "reach"] or _now.d.area.size() < 3 or _flat(p, _now._at(_now.d.area)) > 0.5:
+		return false
+	return _now.done or _now.get("_scene") != null or _now.d.type == "scene" and _now.area_dist(h.position) < -0.5 and _flat(p, h.position) < 6.0 and _now.entered
+
+
+## A step. A level's own robot does what it knows, with solve(robot, step); whatever it leaves open is tried in the usual way.
+func _do(m: SliceTask) -> void:
+	_now = m
+	if hands and m.id in hands.STEPS:
+		await hands.solve(self, m)
+		await t._frames(10)
+		if m.done or lv.stage != "roam":
+			return
+		if m.d.type == "solve":
+			for i in 100:
+				if m.done:
+					return
+				await t._frames(3)
+			for x in lv.extras:
+				if m.id in x.d.opens and not x.on:
+					_skip("%s (%s) not solved by its own robot; he is at %s, tip %s" % [x.id, x.d.do, h.position.snappedf(0.1), lv.tip])
+					x.recall({"on": true})
+					x.on = true
+			await t._frames(30)
+			return
+	await super(m)
+
+
+## A god's power on this place: waits until it is ready, the power button, then the strike button for so long. The place is the mouse's.
+func power(p: Vector3, secs := 0.08) -> void:
+	for i in 1200:
+		if lv.gifts.wait.get(lv.gifts.now(), 0.0) <= 0.0 and h.mover.grounded():
+			break
+		await t._frames(3)
+	var pad: bool = lv.using_pad
+	lv.using_pad = false
+	lv.gifts.aim.fixed = p
+	_stop()
+	await _press("s_gift", 3)
+	await t._frames(6)
+	Input.action_press("s_attack")
+	await t._frames(maxi(3, int(secs * 60.0)))
+	Input.action_release("s_attack")
+	await t._frames(3)
+	lv.gifts.aim.fixed = Vector3.INF
+	lv.using_pad = pad
+
+
+## In a straight line, without the map of ways: along a wall, over a plank. False: something stopped him.
+func line(p: Vector3, near := 0.6, secs := 12.0) -> bool:
+	var still := 0
+	var was := h.position
+	for i in int(secs * 30.0):
+		if _flat(p, h.position) < near:
+			_stop()
+			return true
+		_steer(p)
+		await t._frames(2)
+		still = still + 1 if h.position.distance_to(was) < 0.02 else 0
+		was = h.position
+		if still > 30:
+			break
+	_stop()
+	return false
+
+
+## Runs at it and leaps twice at the edge.
+func leap(to: Vector3, wind := false) -> void:
+	for i in 200:
+		var way := ((to - h.position) * Vector3(1, 0, 1)).normalized()
+		_steer(to)
+		if h.mover.grounded() and lv.world.floor_at(h.position + way * 0.7 + Vector3(0, 0.4, 0), 0.0, false).y < h.position.y - 1.2:
+			break
+		await t._frames(1)
+	Input.action_press("s_jump")
+	var second := false
+	var third := false
+	for i in 400:
+		_steer(to)
+		await t._frames(1)
+		if i == 12:
+			Input.action_release("s_jump")
+		if not second and i > 14 and h.mover.vel.y < 1.0:
+			second = true
+			Input.action_press("s_jump")
+		elif second and h.mover.vel.y < 6.0 and Input.is_action_pressed("s_jump") and i > 40:
+			Input.action_release("s_jump")
+		if wind and second and not third and h.mover.vel.y < -1.0:
+			third = true
+			await _press("s_gift", 3)
+		if i > 20 and h.mover.grounded():
+			break
+	Input.action_release("s_jump")
+	_stop()
+	await t._frames(6)
+
+
+func run(from: Node, level: SliceLevel) -> void:
+	t = from
+	lv = level
+	h = lv.hero
+	honest = true
+	patience = 420.0
+	lv.using_pad = true # he strikes where he looks
+	seed(int(_arg("seed", "3")))
+	play = load("res://slice/tests/play_tests.gd").new()
+	play.t = t
+	play.lv = lv
+	play.h = h
+	play.skill = float(_arg("skill", "0.7"))
+	var own := "res://slice/tests/robots/%s.gd" % lv.plan.id
+	if ResourceLoader.exists(own):
+		var q: Variant = load(own).new()
+		if "STEPS" in q:
+			hands = q
+			hands.walker = self
+			hands.t = t
+			hands.lv = lv
+			hands.h = h
+			if hands.has_method("ready"):
+				hands.ready()
+	if _arg("from", "") != "":
+		await _from()
+		unproven.clear()
+	_watch_curtain()
+	_watch_him()
+	var turns := 0
+	while turns < 90 and lv.stage in ["roam", "boss"]:
+		turns += 1
+		if lv.stage == "boss":
+			_step_id = "boss"
+			await _boss()
+			if not "boss" in lv.camps_broken:
+				break
+			continue
+		var m := _next()
+		if m == null and lv.plan.boss.has("when") and not "boss" in lv.camps_broken:
+			_step_id = "boss"
+			await _boss()
+			if not "boss" in lv.camps_broken:
+				break
+			continue
+		if m == null:
+			break
+		if m.id == _arg("to", "-"):
+			break
+		_step_id = m.id
+		var began := lv.elapsed
+		var fell := falls
+		var open := unproven.size()
+		await _do(m)
+		_stop()
+		for a in ["s_interact", "s_attack", "s_gift", "s_jump", "s_crouch"]:
+			if InputMap.has_action(a):
+				Input.action_release(a)
+		for i in 60: # the last blow of a fight is told a moment later
+			if m.done or lv.stage != "roam":
+				break
+			await t._frames(2)
+		if not m.done and lv.stage == "roam":
+			_skip("not done; he is at %s %s, step at %s, talk %s, input %s, tip %s, foes %s" % [h.position.snappedf(0.1), h.mover.state, m.d.area, lv.story.talk.get("id", "-"), h.input_enabled, lv.tip, m.foes().filter(func(q): return is_instance_valid(q) and not q.dead).map(func(q): return [q.kind, q.position.snappedf(0.1), q.state])])
+			m.entered = true
+			m._finish()
+		print("  %s %-14s %-7s %4.0f s  falls %d" % ["ok  " if unproven.size() == open else "OPEN", m.id, m.d.type, lv.elapsed - began, falls - fell])
+		await t._frames(20)
+	if not lv.plan.boss.is_empty() and not lv.plan.boss.has("when") and not "boss" in lv.camps_broken and lv.stage != "won" and _arg("to", "") == "":
+		_step_id = "boss"
+		await _boss()
+	for i in 900:
+		if lv.stage == "won" or _arg("to", "") != "":
+			break
+		if not lv.story.talk.is_empty():
+			await _press("s_interact")
+		await t._frames(2)
+	t._check(_dark_most < 1.5, "the picture is never left black (longest %.1f s%s)" % [_dark_most, ", " + _dark_at if _dark_most > 0.5 else ""])
+	t._check(unproven.is_empty() and (lv.stage == "won" or _arg("to", "") != ""), "HONEST %s: %s in %.0f s, %d falls, stage %s; unproven: %s" % [lv.plan.id, "from start to end" if _arg("from", "") == "" else "in part", lv.elapsed, falls, lv.stage, ", ".join(unproven)])
+
+
+func _arg(name_: String, or_else: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with(name_ + "="):
+			return a.substr(name_.length() + 1)
+	return or_else
+
+
+func _watch_him() -> void:
+	while is_instance_valid(lv) and is_instance_valid(h):
+		if h.dead and not _dead:
+			falls += 1
+			_afresh = true
+		_dead = h.dead
+		if "log" in OS.get_cmdline_user_args() and lv.elapsed > _told + 10.0:
+			_told = lv.elapsed
+			print("      %.0f %s at %s hp %d %s near %s tip %s" % [lv.elapsed, _step_id, h.position.snappedf(0.1), h.hp, h.mover.state, play._foes(20.0).slice(0, 3).map(func(f): return [f.kind, f.position.round(), f.state, int(f.hp)]), lv.tip])
+		await t.get_tree().process_frame
+
+
+func _skip(what: String) -> void:
+	print("    UNPROVEN %s: %s" % [_step_id, what])
+	if not _step_id in unproven:
+		unproven.append(_step_id)
+
+
+## Somebody set down is never proof; he walks there if he can.
+func _put(p: Vector3) -> void:
+	if _flat(p, h.position) > 2.5:
+		_skip("set down at %s, was at %s" % [p.snappedf(0.1), h.position.snappedf(0.1)])
+	await super(p)
+
+
+func _alive() -> void:
+	while h.dead or not h.input_enabled and not lv.in_scene() and lv.stage == "boss":
+		_stop()
+		await t._frames(4)
+		if lv.stage in ["won", "over", "ending"]:
+			return
+
+
+## On the way: whoever has seen him and can be reached is fought, with his own strength.
+func _slay() -> void:
+	await _alive()
+	for i in 900:
+		if lv.in_scene() or not lv.story.talk.is_empty() or lv.stage == "boss":
+			return
+		var near: Array = play._foes(9.0).filter(func(f): return _hard.get(f, 0.0) < 40.0 and not f.state in ["idle", "sleep", "patrol", "sit"])
+		if near.is_empty():
+			return
+		await _blow(near)
+
+
+func _blow(near: Array) -> void:
+	_afresh = true
+	await _alive()
+	var from := lv.elapsed
+	if await play._defends():
+		return
+	near = near.filter(func(f): return is_instance_valid(f) and not f.dead)
+	if near.is_empty():
+		return
+	near.sort_custom(func(a, b): return a.position.distance_to(h.position) < b.position.distance_to(h.position))
+	var f: SliceDemon = near[0]
+	var hp: float = f.hp
+	if f.position.distance_to(h.position) - f.radius < 2.0:
+		_steer(f.position)
+		await t._frames(1)
+		_stop()
+		await _press("s_heavy" if randf() < 0.2 else "s_attack", 2)
+		await t._frames(9)
+	else:
+		await play._walk(f.position)
+	if is_instance_valid(f) and f.hp >= hp:
+		_hard[f] = _hard.get(f, 0.0) + lv.elapsed - from
+	elif is_instance_valid(f):
+		_hard[f] = 0.0
+
+
+## True while somebody of them stands: one move of the fight.
+func _fair(some: Array) -> bool:
+	var left := some.filter(func(f): return is_instance_valid(f) and not f.dead)
+	if left.is_empty():
+		return false
+	var tired := left.filter(func(f): return _hard.get(f, 0.0) > 90.0)
+	if tired.size() == left.size():
+		for f in tired:
+			_skip("cannot get the better of a %s at %s (%s, hp %d), he is at %s" % [f.kind, f.position.snappedf(0.1), f.state, f.hp, h.position.snappedf(0.1)])
+			if "shield_left" in f:
+				f.shield_left = 0
+			f.take_hit(99999.0, h.position)
+			if not f.dead:
+				f.take_hit(99999.0, f.position * 2.0 - h.position)
+		await t._frames(5)
+		return true
+	var fresh := left.filter(func(f): return not f in tired)
+	fresh.sort_custom(func(a, b): return a.position.distance_to(h.position) < b.position.distance_to(h.position))
+	if absf(fresh[0].position.y - h.position.y) > 2.5 and _hard.get(fresh[0], 0.0) > 12.0 and _flat(fresh[0].position, h.position) < 14.0: # he stands higher: up to him
+		var from := lv.elapsed
+		await _leap_over(fresh[0].position, [0.0, 0.5, -0.5][randi() % 3])
+		_hard[fresh[0]] += lv.elapsed - from
+		return true
+	await _blow(fresh)
+	return true
+
+
+func _slay_all(some: Array) -> void:
+	var until := lv.elapsed + 90.0
+	while lv.elapsed < until and lv.stage == "roam" and not lv.in_scene():
+		var near := some.filter(func(f): return is_instance_valid(f) and not f.dead and f.position.distance_to(h.position) < 14.0)
+		if near.is_empty() or not await _fair(near):
+			return
+
+
+func _boss() -> void:
+	if lv.stage != "boss":
+		for l in lv.lamps:
+			if l.id == lv.plan.boss.lamp:
+				await _go(l.position + Vector3(0, 0, 1.4), 2.4)
+		if lv.stage != "boss":
+			await _go(lv.plan.boss_at, 6.0)
+		await t._frames(20)
+	if lv.stage != "boss" or not is_instance_valid(lv.boss):
+		_skip("the boss does not come")
+		return
+	var began := lv.elapsed
+	var fell := falls
+	var limit := lv.elapsed + float(_arg("boss_secs", "1100"))
+	var least := INF
+	while lv.stage in ["boss", "roam"] and not "boss" in lv.camps_broken and lv.elapsed < limit:
+		if lv.stage == "roam": # he fell: back to him
+			await _alive()
+			await _go(lv.plan.boss_at, 6.0)
+			await t._frames(20)
+			continue
+		var b: SliceBoss = lv.boss if is_instance_valid(lv.boss) else null
+		if b == null:
+			await t._frames(4)
+			continue
+		least = minf(least, b.hp)
+		if h.dead or not h.input_enabled and not is_instance_valid(lv.played):
+			_stop()
+			if lv.guide.asks():
+				await _press(lv.guide.ask.button)
+			await t._frames(4)
+			continue
+		if lv.arena.intro_t >= 0.0:
+			await _press("s_attack")
+			continue
+		if is_instance_valid(lv.played):
+			await t._frames(10)
+			await _his_part()
+			continue
+		if not lv.story.talk.is_empty():
+			await _talk_on()
+			continue
+		if lv.guide.asks():
+			await _press(lv.guide.ask.button)
+			await t._frames(6)
+			continue
+		if hands and hands.has_method("boss") and await hands.boss(self, b):
+			continue
+		if b.state == "stunned":
+			await play._walk(b.position)
+			if _flat(b.position, h.position) < 2.6:
+				_stop()
+				await _press("s_interact")
+				await t._frames(20)
+			continue
+		if b is SliceTen and b._stage().get("father", false):
+			if b._part_ == "waits" and b._part_t > 2.0 and h.position.distance_to(b.position) > 6.0:
+				_stop()
+				await _press("s_interact")
+			elif b._part_ == "waits" and h.position.distance_to(b.position) <= 6.0:
+				_steer(h.position * 2.0 - b.position)
+			elif b._part_ == "walks":
+				_steer(b.position)
+			else:
+				_stop()
+			await t._frames(3)
+			continue
+		if b.has_method("has_gone") and b.has_gone() and b.tree:
+			await _go(b.tree.position, 4.0)
+			_steer(b.tree.position)
+			await t._frames(3)
+			_stop()
+			await _press("s_attack")
+			await t._frames(30)
+			continue
+		await play._turn()
+	_stop()
+	var won: bool = lv.stage in ["won", "ending", "over"] or "boss" in lv.camps_broken
+	if not won:
+		_skip("the boss is not beaten: least health %d, stage %d, state %s, he %s" % [least, lv.boss.stage + 1 if is_instance_valid(lv.boss) else 0, lv.boss.state if is_instance_valid(lv.boss) else "-", h.position.snappedf(0.1)])
+	print("  %s boss                   %4.0f s  falls %d" % ["ok  " if won else "OPEN", lv.elapsed - began, falls - fell])

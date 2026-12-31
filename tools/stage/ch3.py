@@ -47,7 +47,7 @@ g = stage("ch3_grass", "Chapter 3, 'The blade of grass': Sita's ashoka grove (se
     "sita": (None, 1.5, -1.9, (0.7, -5.2), {"clip": "Sit_Far"}),
     "ravana": ("ravana", -1.0, -13.5, (0.55, -5.6), {"clip": "Idle"}),
     "trijata": ("lady", 4.5, -2.9, (1.5, -1.9), {"tint": "8d9079", "size": 0.9}),
-    "guard": ("lady", -4.4, -3.6, (0, -8), {"tint": "7c7486", "size": 0.98}),
+    "guard": ("lady", -4.4, -3.6, (0, -8), {"tint": "7c7486", "size": 0.98, "who": "r_mother"}),
     "dish": ("thing:dish", 2.3, -2.75, (0, 0)), "blade": ("thing:grass_blade", 1.18, -2.95, (9, -1), {"hidden": True})}, set="ashoka_grove:day")
 LOW_SIDE = dict(high=0.12)
 g.shot(6.0, raw([2.0, 2.6, -19.0], [0.0, 3.0, 0.0], to=[1.6, 2.3, -16.0]), fov=46)
@@ -86,7 +86,7 @@ b.shot(7.6, over("angada", "sugriva", 1, back=0.9), [(0, "sugriva", "I do. But y
 b.shot(4.6, raw([-2.6, 2.1, -2.0], [4.0, 1.6, 0.9], to=[-2.4, 2.1, -1.9]), None, {"angada": {"face": (12, 4), "clip": "Hear_2"}}, fov=44)
 b.shot(5.0, two("sugriva", "angada", -1, 3.0), [(3.2, "angada", "I'll go now.")], {"angada": {"walk": (0.1, 0.1), "face": "sugriva", "then": "Take_Out"}}, [(1.5, "sugriva", {"clip": "Give_Out"}), (2.7, "bundle", {"in_hands": ["angada", "both"]}), (3.0, "sugriva", {"clip": "Give_Back"})], fov=40)
 b.shot(3.6, over("angada", "sugriva", 1), ("sugriva", "Why do you need that?"), {"angada": {"at": (1.3, -0.4), "face": (9, 1), "holds": "mace", "clip": "Mace_Low"}, "bundle": {"in_hands": None, "show": False}, "sugriva": {"clip": "Talk_1"}}, fov=38)
-b.shot(4.0, on("angada", -30, 1.9), ("angada", "There are rakshasas on the road."), {"sugriva": {"clip": "Idle"}})
+b.shot(4.0, on("angada", -30, 1.9), ("angada", "There are outlaws on the road."), {"sugriva": {"clip": "Idle"}})
 b.shot(6.0, raw([-3.4, 2.1, 2.6], [1.7, 0.9, 0.4], to=[-3.2, 2.0, 2.4]), None, {"angada": {"walk": (6.4, -1.0), "speed": 1.5}, "sugriva": {"face": (6, -1)}}, [(2.0, "sugriva", {"walk": (1.6, 1.3), "speed": 1.0})], fov=46)
 
 # ---------------------------------------------------------------- The light he carries

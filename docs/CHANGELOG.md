@@ -2,7 +2,7 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
-## The Stealer of Faces, 31 December (branch `claude/project-thread-s3lxgb`, from `vuwlur` 04e92f80, not joined)
+## The Stealer of Faces, 31 December (branch `claude/project-thread-s3lxgb`, holds `xbb33k` 2c697985)
 `rw_stealer_of_faces` replaces `c5_71_vajra` (the file stays). Recipe `tools/levels/rework/stealer_of_faces.py`, scenes `tools/stage/ch9_faces.py`, words from the script.
 - Fights lead: the gap in the camp, a trench from both ends, a barricade, an ambush in the smoke, a guarded shelter with trees to drop from, the open field beside the real Nila, two captains before the shrine. Each comes in two to three waves; captains, shields and pairs ask for the parry. One riddle: which of two Laghus. One camera direction throughout.
 - The false Nila fights beside him first, with cold green fires and polite words (`allies/ally.gd`, "nila" and "false_nila", fires `allies/ember.tres`).
@@ -11,6 +11,102 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Off the path: the left wing's fallen standard (side fight), Chapala's charm (two copies fewer in the boss fight), a drum camp with a chest.
 - My choices: who stands in which wave, all sizes and times, the wrong Laghu costs 30 health at most and never blocks the way.
 - `walk:rw_stealer_of_faces` plays all of it in one go with the real buttons and his own health (`tests/faces_tests.gd`; words: side, finds, wrong). A picture tool that draws only every hundredth frame shows false thick mist here: add `drawn`.
+## More fights in between, chapters 7 to 9, 31 December (branch `claude/project-thread-xjy0e5`, not in a build yet)
+Reddy: "I told you more combat in between pls". Each fight has a reason that he can know at that moment. All of them stand in `tools/levels/fights_list.py`.
+- The Honey Grove: a wrestling bout with Dadhimukha, three falls, nobody hurt (new step `bout`). In Valmiki's Ramayana (Sundara Kanda 62) Angada throws the old keeper down and hurts him badly; ours: he knows him and takes care. My choice.
+- Rama and the Ocean: those who came with Shuka are no side goal any more, they stand on the way. The Smallest Builder: they come for Nala. The Chained Sea Beasts: the smiths must be beaten, and the master of the chains stands before the Makara.
+- Ravana's Court: the palace guard on the roof after he has called out his name, and the keepers of the second bell. The Serpent Towers: those who come out because the army shouted for joy (Yuddha Kanda 50, 51).
+- Something to win that opens the way: the key of the cages (The March of the Bears), the oil for the last two bowls (The Waiting Fires, first part). The Smoke Captain's wall cannot be walked round at its ends any more. Open: the gate in Fire in the Sacred Grove can still be passed by swimming.
+## The story as one whole (31 December)
+- New closing scene of Fire in the Sacred Grove: Vali and Angada, the same evening (`tools/stage/seal_evening.py`, then the "epilogue" of the level). New: `thing:bench`, clips Push_Son (Vali), Moved (Angada).
+- Leaves of lore: `slice/stories/cards.json`, "from": [level, facts] says where a leaf is found; "order" is the book in the order of the journey. The check `tale` fails if a leaf of the book can't be found in today's levels.
+- Leaders of the added fights call out why they stand there: `CALLS` in `tools/levels/fights_list.py`.
+- `python3 tools/read_game.py /tmp/st` prints the whole game as one story, a file for each chapter.
+
+## 0.58.0 "Full Game 1", 1 January (claude/project-thread-vuwlur)
+Joined on 0.57.0: The Chained Sea Beasts, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Sleeping Asura, The Far Shore, The Lamps of Ayodhya, The Road of the Wounded, repairs of Ravana's Court and The Gates of Lanka, guidance lists, "Parry timing", "Your way", hunters in chapters 1 to 4, common-sense mends, calmer camera. All entries below that say "not in a build yet" with the date 31 December are in it.
+- Bosses: most took the test player 8 to 15 minutes; their health is less than half now (`FAIR` in `tools/levels/bosses.py`), 3 to 6 minutes, 0 to 2 falls. My choice.
+- The Serpent Towers: on the ground after the flight the wings tried to bring him back for ever and kept the picture black (`wings.gd`). The Sage's Curse: nobody stands in the doorway of the river stairs any more.
+- The walk robot leaps and climbs with real buttons and prints SKIP for all it does not do by hand.
+
+
+## The last pictures of the game, 31 December (branch `claude/project-thread-ygbepv`, not joined)
+Three pictures of The Lamps of Ayodhya made anew.
+- Kishkindha from the air is a carved round city (`extras/small_city.gd`): palace, temple towers, houses with kiosks, wall, river steps. My choice: before it the chariot comes down from 60 to 38 m.
+- The last hill: a valley with a shining river and about 1,700 lamps that answer from hill to hill (`extras/lamps_answer.gd`, `extras/lamp_lights.gd`), a night of its own ("night_of_lamps"). My choice: in this part Rishyamukha stands farther off and lower, and the last shot is 2 s longer, the one before 1.5 s.
+- The dinner: long slabs of stone, a woven mat, lamps on the wall and on stands, a longer table with 1.25 m from seat to seat.
+- Found and left alone: in every level with a river, `country.gd` wet() forgets the river past its bend, so none is seen there. Mended only where a level "opens" a valley, because all other land was made with it.
+- The picture robot (`pics`) no longer skips shots of a scene.
+## The Lamps of Ayodhya, whole, 31 December (branch `claude/project-thread-xm7xov`, not joined)
+The last level of the game, chapter 11, in five parts `rw_home_1` to `_5`. Quiet, no fight.
+- The lane in Lanka, the flying chariot over the whole way back (he looks down at every place of the game), the truth to Tara, a street and the river in Ayodhya, the last hill of Kishkindha one year later.
+- Things to do by hand: help in the lane, look down from the rail, bring flowers, carry the dishes, look for the pearls, sit as long as one likes. My choice, marked in the stories as ours: the dinner, the rock with the marks, the girl who lights the lamp.
+- After it the names over black and the home screen (`ui/last_words.gd`). My choice: the words in it.
+- For all levels: hidden weapons and blows where nobody fights (`at_rest`), an extra can keep the forest at the land's end out of a view (`sees_over`).
+## Every power is given in the new game (31 December)
+- Five powers hung on levels that are no longer in the journey: Boulder hurl now comes with The Palace of Maya, Vali's grip with The Honey Grove, Unmoving stance with Ravana's Court, Garuda's feather with The Serpent Towers, Rally cry with the first part of The Waking Giant. `"once"` in `devotion/path.json` names the old level, so an old save gets the power too.
+- Mighty leap is switched off (`"built": false`): the new levels were made and checked without it, and it could carry him past their puzzles.
+- Steps of the type fight, sneak and defend now count for lessons (`SliceStyles.step_over`); before, only the camps of old levels did. The seven flowers are spread from chapter 1 to 6 (they all came in chapter 1).
+- `tools/check.sh powers`: goes through the whole journey and fails when a power hangs on a level or step that is gone. `part=walk level=<id> earn` prints what a level really gives.
+
+## Ways to play, second round (31 December)
+- Every move has an icon of its own: `tools/style_icons.py` draws them. Before chapter 8 the signs with Rama's name are changed for `stillness` and `silentstone` in one place, `SliceUi.icon()`.
+- Lights of Devotion do 17 harm instead of 14, and the lotus fills by 4 a second instead of 3: with the old numbers the robot lost half of its fights with Vikata.
+- Robots: `tests/styles_player.gd`; a whole level with `part=walk level=<id> way=veera|dhanvin|bhakta many=3`; a boss with `--slice-boss scene=fair level=<id> way=...`. `scene=fair` does not work in The Smoke Captain: the level's smoke hurts him all the time, because the pits are not closed there.
+
+## Ways to play: Veera, Dhanvin, Bhakta, 31 December (claude/project-thread-1f284o, for the build after Full Game 1)
+Reddy: "a build and unlock powers/special moves tree". The names Dhanvin and Bhakta, all moves and all numbers are my choice.
+- **Pause, Your way**: three trees of six moves. Everything about them (names, words, prices, what follows what) is in `slice/styles/tree.json`; `"mix": false` there binds a player to one way.
+- **Lessons** open Veera and Dhanvin: from camps, bosses, finished levels, side goals, lookouts and finds, each once. **Flowers** open Bhakta: only from devotion. Forgetting is free outside a fight. An old save gets lessons for the levels it has finished. Nothing that existed before was taken away.
+- **Veera** (`veera.gd`): Whirlwind, Shockwave, Answering Blow, Elephant's Charge, Warrior's Fire, No Escape. **Dhanvin** (`dhanvin.gd`): Perfect Release, Three at Once, Make Room, Vine Spear, Easy Prey, Rain of Arrows. **Bhakta** (`bhakta.gd`): Lights of Devotion, Gathering Wave, The Shield Answers, Circle of Light, Tree of Light, The Great Wave.
+- With Lights of Devotion the Wave goes out when its button is let go. On a controller whose shield button was taken away, the held Wave button stays the shield.
+- `level.bhakti_wave` is now `level.wave_out` (the blast alone); `hero.bhakti_wave` is still what the button does.
+- Checks: `tools/check.sh styles`, or one part with `EXTRA="--blocky old-world only=dhanvin"`. A robot wins a camp of five with each way (`only=camp_bhakta`); without the moves it loses with the bow and with devotion alone.
+
+## Not in a build yet, 31 December: hunters and outlaws in Kishkindha, no rakshasas (chapters 1 to 4)
+Reddy: "Doesn't make sense to have rakshasas in Kishkinda. They should be hunters or other bad characters ... They should encounter rakshasas when they head south."
+- Nine men with their own bodies and weapons (`slice/characters/o_*`, built by `tools/outlaws/build.py`). `slice/outlaws.gd` puts them in the place of every ordinary enemy in chapters 1 to 4, also of levels made later. They run or give up like men, and leave no smoke.
+- Karkasha, the hunters' leader, is fought twice: in the burning grove (smoke pots; he gets away) and at the palace by night (black with soot, over the wall on a rope). The Tree-Feller is a man of 2.5 m. All three are spared. No magic round them: his men bar the palace stairs, and the Tree-Feller's clearing, with sharpened stakes.
+- My choice, not Valmiki's: Vikata pays them in secret, Shuka spies. Vikata is the only rakshasa before chapter 5.
+- The Sage's Curse: the first band of rakshasas is seen from the cistern before it is fought; Jambavan says how they differ from hunters.
+- Reasons added: Tara hears that Vali did not believe the seal; the men on the ridge look for Rama's cave; from the old gate he looks for a dry way; Vikata hides in the smoke of his pits.
+
+## Not in a build yet, 31 December: common sense, story and "why does he do this"
+Reddy: fix whatever makes no sense while building.
+- The Drowned Fort: bronze in the floor runs from every pillar to its gate (`fort_water` "bands"), torn masts lie about ("torn"). The Stolen Shadows: a ship behind the reef (`landings` "ship") until its boats burn. The Chained Sea Beasts: the keepers hold a real beast at their horn (`chained` "pulls"); it swims away when they are gone.
+- Reasons in words: The Forbidden Hill (weeks have passed), The Hall of Two Doors (two scouts, but the bars are outside), The House of the Sun, The Palace of Maya (he looks for Sita there), The Smallest Builder (four days, 77 leagues), The Serpent Towers, Ravana's Court, Rama and the Ocean.
+- Nothing too early: notes of lore open by chapter (`devotion.gd` TOLD), the map calls a name stone "Old standing stone" before chapter 8, spared rakshasas' words fit the chapter (`path.json` thanks "from", "to"), story leaves on Shuka, the jewels and Dadhimukha.
+
+
+## Not in a build yet, 31 December: The Far Shore (chapter 8), new, playable from start to end
+- The level (`tools/levels/rework/far_shore.py`, scenes `tools/stage/ch8_shore.py`): Lakshmana on Angada's shoulders over the last of the bridge; the last stones under arrows; a fight for the beach in four waves; the toy boat; three ways up the cliff, one to choose; the camp of the watch in three waves; the Warden of the Tide; the Ocean goes home; Rama stands in Lanka; the false news. It takes the place of c4_60_shore.
+- Fights lead, there is no puzzle. Each way up is held differently: shields on the stairs, room and fire pots on the dune, a climb through the crack.
+- New boss, the Warden of the Tide (`boss/tide_warden.gd`), on the open shore, no ring: spear and shield first, from 55% two swords and a rising tide; his wave is to be leapt over, or turned on him with the Ocean's gift.
+- New extras: `lanka_beach`, `on_shoulders`, `last_stones`, `three_ways` (MAKING-LEVELS.md, "By the sea"). New robot `part=play` (`tests/play_tests.gd`): plays any level with real buttons and his own health.
+- One steady camera; only the ride along the bridge looks from behind.
+- My choice, ours and not from the epic: the fights at the landing, the Warden, the waves on the bridge, the three ways, the side fight at the boat sheds, the finds.
+## Not in a build yet, 31 December: Rama and the Ocean (chapter 8), new, playable from start to end
+- The level (`tools/levels/rework/rama_ocean.py`, scenes `tools/stage/ch8.py`): the last dune, Vibhishana comes over the sea, Shuka as a green bird is caught, three evenings beside Rama on the grass, a fight in the dark in three waves, the shared prayer, the bow, the rescue on the beach, the Ocean. It takes the place of c4_50_message and c4_52_anger.
+- New extras: `shore_land`, `bird_posts`, `grass_bed`, `shared_prayer`, `clear_beach` (MAKING-LEVELS.md, "By the sea"). In scenes nobody who holds a pose fidgets any more (`theatre/scene.gd`).
+- Reddy, 31 December: more fighting and parrying. The night fight has three waves (a captain to parry in the second, water from the watch before the third), the later ones come for him instead of waiting far off (`tasks/fight.gd` "more", with a share of health as fourth word). New side fight "The Others Who Came": spies in the palms.
+- Reddy, 31 December: one steady camera; only the rescue on the beach has its own angle. Two more finds off the path (a drum on the western dune, water on the eastern one).
+- My choice, ours and not from the epic: driftwood for the camp fire, the bird hunt in three rounds, both fights, the prayer held for 15 seconds, the three groups of people on the beach.
+- Checked: walk, plan, shut, floating, camera, sight, passage, fight, tasks, and a robot that knows only the screen, start to end. `side` fails one point: its robot cannot carry water (the other robot did it). Not checked: a person, a controller, the PC, how hard the fights are for a person.
+## Not in a build yet, 31 December: "Rama and Ravana", the last battle, whole
+Three parts, `rw_last_1` to `rw_last_3`, stand in the list of levels; the four old files (c5_87, c5_90, c6_94, c6_95) stay in the folder but are not called.
+- Part 1: the fight on the causeway has a second group, the gate comes in three groups with a quarter of his health back between them; then Laghu's fall and the walk home with him.
+- Part 2: a longer field on the way to the two chariots (one fight against the king's own guard in three groups, one side fight against the drummers, two finds), then the Ten-Faced Guard at Rama's back, while Rama himself fights and defeats Ravana. No ring and no pillars, only a knee-high broken edge (`"low": true` in `slice/boss/grounds.json`).
+- The ground takes part: from the second face on stray arrows fall where a ring shows on the ground, and they hurt the guard too. From the fifth face the earth splits and the cracks flare one after the other; if he stands in one he is caught (`slice/extras/torn_field.gd`). At the tenth face all is quiet.
+- Parrying decides it: blows turned aside break a face (`turned_aside` in `slice/boss/ten.gd`; a clean one counts double). His men come once a face, few at a time. A third of Angada's health comes back at each new face.
+- Part 3, after Ravana's fall: nine scenes in the words of `script/new/chapter-10.md` (`tools/stage/ch10_after.py`), wood for the king's fire, the walk back to Laghu, the street in Lanka.
+- My choice, ours and not in the epic: the drummers' side fight, the two finds, the stones for the doorway.
+- The robot of `boss:` that knows the fight at middling skill beat the Ten-Faced Guard in 456 s with 4 falls, Mahaparshva in 119 to 251 s. Easy: 212 s, no fall. Hard: 576 s, 8 falls (one run each).
+- Not mended: when Mahaparshva dies within three seconds of coming up (only a robot does that) the picture swings fast for 0.1 s; `camera:rw_last_1` fails by it.
+## Not in a build yet, 31 December: the first parry is taught in Fire in the Sacred Grove
+- New lesson, first in the list (`ui/coach.gd`, "parry"): "[s_parry]  Parry when his weapon flashes white, then strike". Every level shows it to whoever has never parried.
+- Led by the hand the first time (`ui/parry_lesson.gd`), in any level that says `"teach": ["parry"]` (now only `rw_fire_grove`): one hunter strikes alone, half a second slower, at 40% strength; at the flash time nearly stands still for about a second, whatever "Parry timing" says, and the large button "Parry now" appears. Until the first parry he neither reels nor falls, so that whoever only strikes sees it too. After 5 blows (or 60 seconds) without a parry it lets go with a kind word.
+- My choices: the numbers at the top of `ui/parry_lesson.gd`. With "Teach me the moves" off there is no lesson.
+- Check: `part=own file=parry_lesson_tests level=rw_fire_grove who=kb|pad|never|strikes timing=1..10`.
 
 ## Not in a build yet, 31 December: "Parry timing", 1 to 10
 Reddy: the parry is too easy; tougher, or a slider to find the number with.
@@ -31,6 +127,14 @@ Reddy: the parry is too easy; tougher, or a slider to find the number with.
 - My choices: all sizes and times; the shape of the bed; a loose stone never lies in a footprint somebody will lie in; one camera for the level, other directions only on the two climbs and on the last walk.
 - Checked by robot: start to end in one go; plan, walk, shut, floating, camera, sight. Not checked: a person or controller, speed on Reddy's PC, saving in the middle.
 
+## Fewer camera angles, 31 December (branch `d8dm3y`)
+Reddy: "Camera angle switches at every place not necessary. They need to be peppered in where relevant only." 16 level parts keep a camera area only for a main puzzle or one great moment; every level with what is left and why: `docs/CAMERA-TABLE.md`.
+- No wide view by itself on every hill and roof any more (`lookouts.gd`). My choice.
+- The Smallest Builder shows its three gaps from above again: the picture for the whole level had kept them from showing (`"over"` in `views.gd`).
+- New checks: `hidden:<level>` (does stone hide him in the usual picture? it does not know walls of water), `lie:<level>` (Reddy's rule for walls).
+
+
+
 ## 0.57.0 "End to End", 31 December: the whole journey can be played from the first level to the last page
 Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against Brother and Farewell to Vali (`w79nxz`), The Sage's Curse (`h4kdnh`), The Falling Water (`2v9uch`), The House of the Sun and The Palace of Maya (`td2kyb`, holds `ek2l4k`), Hanuman's Leap (`9t8a84`), The Waiting Fires (`glxd30`), The Smallest Builder (`orceu5`), The Serpent Towers (`qig6h8`), The Waking Giant (`kybp5q`), Indrajit's Last Rite (`hmsxbb`), the frame rate work (`8arnqc`).
 - Still in their old version: The Sleeping Asura, The Stolen Shadows, The Honey Grove, Rama and the Ocean, The Chained Sea Beasts, The Far Shore, The Stealer of Faces, The Road of the Wounded, Rama and Ravana, The Lamps of Ayodhya.
@@ -41,6 +145,7 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - One scene file knows two forms of `ask` and of `waits` now, both kept (`theatre/scene.gd`). `thing:ring` is the small ring, `thing:seal_ring` Rama's with his name.
 - New check `tools/chain.sh`: opens every level in order, calls it done, presses "Next", to the last page.
 
+
 ## Not in a build yet, 31 December: Rama and the Ocean (chapter 8), new, playable from start to end
 - The level (`tools/levels/rework/rama_ocean.py`, scenes `tools/stage/ch8.py`): the last dune, Vibhishana comes over the sea, Shuka as a green bird is caught, three evenings beside Rama on the grass, a fight in the dark in three waves, the shared prayer, the bow, the rescue on the beach, the Ocean. It takes the place of c4_50_message and c4_52_anger.
 - New extras: `shore_land`, `bird_posts`, `grass_bed`, `shared_prayer`, `clear_beach` (MAKING-LEVELS.md, "By the sea"). In scenes nobody who holds a pose fidgets any more (`theatre/scene.gd`).
@@ -49,12 +154,14 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - My choice, ours and not from the epic: driftwood for the camp fire, the bird hunt in three rounds, both fights, the prayer held for 15 seconds, the three groups of people on the beach.
 - Checked: walk, plan, shut, floating, camera, sight, passage, fight, tasks, and a robot that knows only the screen, start to end. `side` fails one point: its robot cannot carry water (the other robot did it). Not checked: a person, a controller, the PC, how hard the fights are for a person.
 
+
 ## Not in a build yet, 31 December: The Chained Sea Beasts (chapter 8), playable from start to end
 - The goal line, the sign and the button at the foot of the screen now follow every step of the four puzzles (`extras/ocean.gd` `lead`, `extras/chained.gd` and `extras/makara.gd` `_lead`). While he aims, the screen says what the water will do, or why it will not.
 - The mouse wheel now changes the ocean's form while he aims; before, only the pad could. At the Makara's last ring pointing at him sends the wave by itself; with a mouse he got the pillar again there. The wheel itself was not tried in a run.
 - Both scenes mended: Angada was missing from most of the first one, the Makara from the last. The first bridge begins on the beach, the last one closes by itself and reaches the third sandbank; nobody runs through the closing scene.
 - My choice: no deer on the sandbanks. Weak still: the great wave and the pillar look like glass or ice.
 - Checked: one robot run from start to end (`EXTRA="--blocky old-world leg=0" tools/check.sh chained:rw_chained_beasts`), walk, shut, floating, plan, passage, ocean, save. Not checked: a person, a controller, the PC.
+
 
 
 
@@ -66,6 +173,8 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - New level `rw_stolen_shadows` in place of three old files: two nights by the signal fire with defences he places himself, the ring of light, the frozen watchmen, five scenes (`tools/stage/ch7.py`).
 - The Shadow Seizer (Reddy: no more circles with four pillars, no more same moves): a chain of rocks in the sea that drown one after another. First she reaches for his shadow, then the shadows she stole stand up and only light sends them home, at last her arms and the great fire. My choice, all numbers too. The old ring fight stays in `slice/boss/seizer.json` for the arena.
 - From The Waiting Fires (glxd30): `fires.gd`, `widow_hut.gd`, `rework/stage.py`, the thing "splinter".
+
+
 
 ## After First Feel 5, 31 December: Ravana's Court and The Gates of Lanka, Reddy's playtest, first part
 - Black screen after the court scene: a leaning shot closed the picture and never opened it when the next scene had already begun (`level.gd` `_lean_shot`). Any level could do it. It always opens now, `hud.gd` opens a picture that stays shut over 2.5 s, and `walk` fails on it.
@@ -81,6 +190,7 @@ Joined on `claude/project-thread-0fca55` from `2nwl5o` 1e3b193: Brother Against 
 - New level `rw_stolen_shadows` in place of three old files: two nights by the signal fire with defences he places himself, the ring of light, the frozen watchmen, five scenes (`tools/stage/ch7.py`).
 - The Shadow Seizer (Reddy: no more circles with four pillars, no more same moves): a chain of rocks in the sea that drown one after another. First she reaches for his shadow, then the shadows she stole stand up and only light sends them home, at last her arms and the great fire. My choice, all numbers too. The old ring fight stays in `slice/boss/seizer.json` for the arena.
 - From The Waiting Fires (glxd30): `fires.gd`, `widow_hut.gd`, `rework/stage.py`, the thing "splinter".
+
 
 
 ## 0.56.1 "First Feel 5", 31 December: faults seen in the exported game

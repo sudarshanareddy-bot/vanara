@@ -6,9 +6,12 @@
  "number": 2,
  "intro": "Kishkindha, the kingdom of the vanaras, at the end of that night.",
  "source": "Side story, after Valmiki's Ramayana, Aranya Kanda 54",
- "goal": "Drive the rakshasas out of the grove",
+ "goal": "Drive the hunters out of the grove",
  "seed": 2031,
  "mix": false,
+ "teach": [
+  "parry"
+ ],
  "realm": "jungle",
  "start": [
   0,
@@ -1250,7 +1253,7 @@
    "type": "fight",
    "id": "road",
    "title": "The Burning Road",
-   "goal": "Drive the rakshasas off the road",
+   "goal": "Drive the hunters off the road",
    "area": [
     0,
     27,
@@ -1300,6 +1303,68 @@
    "after": "road"
   },
   {
+   "type": "fight",
+   "id": "lane_post",
+   "title": "The Lane Guards",
+   "goal": "Defeat the leader and his men on the lane",
+   "area": [
+    -14,
+    107,
+    7
+   ],
+   "entry": [
+    -4,
+    106
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      -15,
+      108
+     ],
+     "looks": [
+      60,
+      100
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -13,
+      111
+     ],
+     "looks": [
+      90
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -13,
+      103
+     ],
+     "looks": [
+      90
+     ]
+    }
+   ],
+   "clear": [
+    [
+     -14,
+     107,
+     7
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "after": "rows"
+  },
+  {
    "type": "talk",
    "id": "t_wall",
    "title": "The Wall",
@@ -1315,7 +1380,7 @@
    ],
    "main": true,
    "say": "wall",
-   "after": "rows"
+   "after": "lane_post"
   },
   {
    "type": "sneak",
@@ -2205,7 +2270,7 @@
    "type": "fight",
    "id": "gate",
    "title": "The Camp before the Gate",
-   "goal": "Clear the way to the gate",
+   "goal": "Defeat the leader who keeps the key of the gate",
    "area": [
     0,
     157,
@@ -2233,7 +2298,7 @@
      ]
     },
     {
-     "kind": "brute",
+     "kind": "captain",
      "at": [
       0,
       162
@@ -2251,23 +2316,58 @@
      ]
     },
     {
-     "kind": "warrior",
+     "kind": "brute",
      "at": [
       -6,
       161
-     ],
-     "beat": [
-      [
-       -7,
-       158
-      ],
-      [
-       -3,
-       164
-      ]
      ]
     }
    ]
+  },
+  {
+   "type": "marks",
+   "id": "gate_key",
+   "title": "The Key of the Gate",
+   "goal": "Take their leader's key",
+   "what": "bronze_key",
+   "marks": [
+    [
+     0,
+     158
+    ]
+   ],
+   "hold": 0.5,
+   "verb": "Take the key",
+   "area": [
+    0,
+    158,
+    4
+   ],
+   "entry": [
+    0,
+    158
+   ],
+   "main": true,
+   "clear": [
+    [
+     0,
+     158,
+     2.5
+    ]
+   ],
+   "done": {
+    "title": "The gate is open",
+    "lore": "The key turns, and the great leaves swing back."
+   },
+   "how": [
+    {
+     "say": "Go to the bronze key their leader dropped"
+    },
+    {
+     "say": "Hold [s_interact]  Take the key"
+    }
+   ],
+   "after": "gate"
   },
   {
    "type": "talk",
@@ -2285,7 +2385,7 @@
    ],
    "main": true,
    "say": "gate",
-   "after": "gate"
+   "after": "gate_key"
   },
   {
    "type": "talk",
@@ -2325,7 +2425,7 @@
      -4.6,
      37
     ],
-    "asks": "Three more rakshasas are carrying fire towards the trees that still stand.",
+    "asks": "Three more hunters are carrying fire towards the trees that still stand.",
     "reward": "all your health back",
     "heals": 1.0,
     "when": [
@@ -2441,7 +2541,7 @@
   }
  ],
  "boss": {
-  "file": "vikata",
+  "file": "karkasha",
   "at": [
    0,
    194
@@ -2450,12 +2550,12 @@
   "ring": 14.6,
   "wake": 12,
   "lamp": "smoke",
-  "goal": "Defeat Vikata",
+  "goal": "Defeat Karkasha",
   "when": [
    "said:gate"
   ],
-  "calls": "Vikata calls his warriors",
-  "calls_none": "Vikata calls, and nobody comes"
+  "calls": "Karkasha whistles for his men",
+  "calls_none": "Karkasha whistles, and nobody comes"
  },
  "views": [
   {
@@ -2477,32 +2577,880 @@
    "follow": true,
    "climb": true,
    "secs": 2.0
-  },
-  {
-   "at": [
-    4,
-    134
-   ],
-   "half": [
-    8,
-    13
-   ],
-   "yaw": 45,
-   "look": "behind",
-   "shows": 24,
-   "tilt": 9,
-   "high": 3.4,
-   "line": false,
-   "cut": false,
-   "follow": true,
-   "climb": true
   }
  ],
+ "epilogue": {
+  "at": [
+   0,
+   0
+  ],
+  "turn": 0,
+  "set": "kings_hall",
+  "cast": {
+   "vali": {
+    "look": "king",
+    "at": [
+     -0.5,
+     6.6
+    ],
+    "face": [
+     -0.5,
+     -20.0
+    ],
+    "clip": "Bench",
+    "size": 1.07
+   },
+   "bench": {
+    "look": "thing:bench",
+    "at": [
+     0.0,
+     6.84
+    ],
+    "face": [
+     0.0,
+     -20.0
+    ]
+   },
+   "angada": {
+    "look": "runner",
+    "at": [
+     0.2,
+     -3.4
+    ],
+    "face": [
+     0.2,
+     10.0
+    ]
+   },
+   "seal": {
+    "look": "thing:seal",
+    "at": [
+     0.0,
+     0.0
+    ],
+    "face": [
+     0.0,
+     50.0
+    ],
+    "hidden": true
+   }
+  },
+  "shots": [
+   {
+    "secs": 6.6,
+    "from": [
+     1.9,
+     1.75,
+     9.0
+    ],
+    "to": [
+     1.7,
+     1.65,
+     8.7
+    ],
+    "at": [
+     -0.15,
+     1.1,
+     3.0
+    ],
+    "fov": 42,
+    "speaker": "vali",
+    "do": {
+     "vali": {
+      "clip": "Bench",
+      "eyes": "angada"
+     },
+     "angada": {
+      "from": [
+       0.1,
+       0.0,
+       -0.6
+      ],
+      "go": [
+       -0.35,
+       0.0,
+       4.75
+      ],
+      "over": 4.65,
+      "steps": true,
+      "soft": [
+       0,
+       0.5
+      ],
+      "clip": "Walk",
+      "then": "Idle",
+      "face": "vali",
+      "blend": 0
+     }
+    },
+    "cues": [
+     [
+      2.6,
+      "says",
+      "Vali",
+      "You drove them out of the grove on your own."
+     ]
+    ]
+   },
+   {
+    "secs": 4.8,
+    "from": [
+     0.212,
+     1.567,
+     5.001
+    ],
+    "to": [
+     0.162,
+     1.567,
+     5.113
+    ],
+    "at": [
+     -0.5,
+     1.367,
+     6.6
+    ],
+    "fov": 34,
+    "speaker": "vali",
+    "says": [
+     "Vali",
+     "I was a good deal older before I did anything like that."
+    ],
+    "do": {
+     "vali": {
+      "clip": "Bench_Talk",
+      "blend": 0,
+      "eyes": "angada"
+     },
+     "angada": {
+      "face": "vali"
+     }
+    }
+   },
+   {
+    "secs": 5.4,
+    "from": [
+     1.2,
+     1.75,
+     4.95
+    ],
+    "to": [
+     1.1,
+     1.7,
+     5.0
+    ],
+    "at": [
+     -0.42,
+     0.98,
+     5.85
+    ],
+    "fov": 34,
+    "speaker": "angada",
+    "says": [
+     "Angada",
+     "Father, look at this. Their leader had it on him."
+    ],
+    "do": {
+     "angada": {
+      "from": [
+       -0.42,
+       0.0,
+       5.2
+      ],
+      "face": "vali",
+      "clip": "Give_Out",
+      "blend": 0
+     },
+     "vali": {
+      "clip": "Bench"
+     },
+     "seal": {
+      "show": true,
+      "size": 1.8,
+      "in_hands": [
+       "angada",
+       "L",
+       0,
+       0.045,
+       0
+      ]
+     }
+    }
+   },
+   {
+    "secs": 5.6,
+    "from": [
+     0.55,
+     1.55,
+     4.4
+    ],
+    "to": [
+     0.5,
+     1.5,
+     4.6
+    ],
+    "at": [
+     -0.5,
+     0.86,
+     6.5
+    ],
+    "fov": 34,
+    "speaker": "vali",
+    "says": [
+     "Vali",
+     "That's Shuka's seal. Somebody must have stolen it."
+    ],
+    "do": {
+     "angada": {
+      "from": [
+       -0.75,
+       0.0,
+       4.7
+      ],
+      "clip": "Idle",
+      "blend": 0
+     },
+     "vali": {
+      "clip": "Bench_Talk",
+      "eyes": "seal",
+      "blend": 0
+     },
+     "seal": {
+      "show": true,
+      "size": 1.8,
+      "in_hands": [
+       "vali",
+       "R",
+       0,
+       0.045,
+       0
+      ]
+     }
+    }
+   },
+   {
+    "secs": 7.4,
+    "from": [
+     -1.775,
+     1.727,
+     7.467
+    ],
+    "to": [
+     -1.76,
+     1.727,
+     7.391
+    ],
+    "at": [
+     0.105,
+     1.87,
+     5.334
+    ],
+    "fov": 34,
+    "speaker": "angada",
+    "says": [
+     "Angada",
+     "Laghu saw Ravana fly over the grove. He had a woman with him, and she was calling for help."
+    ],
+    "do": {
+     "angada": {
+      "from": [
+       -0.2,
+       0.0,
+       5.1
+      ],
+      "clip": "Talk_1",
+      "blend": 0
+     },
+     "vali": {
+      "clip": "Bench"
+     }
+    }
+   },
+   {
+    "secs": 4.8,
+    "from": [
+     0.223,
+     1.567,
+     5.117
+    ],
+    "to": [
+     0.173,
+     1.567,
+     5.221
+    ],
+    "at": [
+     -0.5,
+     1.367,
+     6.6
+    ],
+    "fov": 34,
+    "speaker": "vali",
+    "says": [
+     "Vali",
+     "A small boy in a tree, with smoke all round him."
+    ],
+    "do": {
+     "vali": {
+      "clip": "Bench_Talk",
+      "blend": 0,
+      "eyes": "angada"
+     },
+     "angada": {
+      "clip": "Idle"
+     }
+    }
+   },
+   {
+    "secs": 6.4,
+    "from": [
+     -1.375,
+     1.567,
+     5.084
+    ],
+    "to": [
+     -1.314,
+     1.567,
+     5.191
+    ],
+    "at": [
+     -0.5,
+     1.367,
+     6.6
+    ],
+    "fov": 34,
+    "speaker": "vali",
+    "says": [
+     "Vali",
+     "Ravana is my sworn brother, Angada. He wouldn't burn my forest."
+    ],
+    "do": {
+     "vali": {
+      "clip": "Bench_Talk",
+      "blend": 0
+     }
+    }
+   },
+   {
+    "secs": 3.8,
+    "from": [
+     0.151,
+     1.97,
+     6.661
+    ],
+    "to": [
+     0.127,
+     1.97,
+     6.552
+    ],
+    "at": [
+     -0.2,
+     1.89,
+     5.1
+    ],
+    "fov": 34,
+    "speaker": "angada",
+    "says": [
+     "Angada",
+     "Sugriva is your brother too."
+    ],
+    "do": {
+     "angada": {
+      "clip": "Hall_Wait",
+      "blend": 0
+     },
+     "vali": {
+      "clip": "Bench"
+     }
+    }
+   },
+   {
+    "secs": 5.0,
+    "from": [
+     1.75,
+     1.35,
+     4.5
+    ],
+    "to": [
+     1.6,
+     1.4,
+     4.6
+    ],
+    "at": [
+     -0.45,
+     1.35,
+     6.3
+    ],
+    "till": [
+     -0.45,
+     1.6,
+     6.2
+    ],
+    "fov": 38,
+    "speaker": "vali",
+    "do": {
+     "vali": {
+      "clip": "Bench_Up",
+      "blend": 0,
+      "eyes": "angada"
+     },
+     "seal": {
+      "in_hands": null,
+      "from": [
+       -0.02,
+       0.455,
+       6.74
+      ],
+      "show": true
+     },
+     "angada": {
+      "from": [
+       -0.35,
+       0.0,
+       4.75
+      ],
+      "clip": "Idle",
+      "blend": 0
+     }
+    },
+    "cues": [
+     [
+      1.7,
+      "says",
+      "Vali",
+      "Sugriva was always a traitor."
+     ]
+    ]
+   },
+   {
+    "secs": 5.0,
+    "from": [
+     0.313,
+     2.013,
+     4.773
+    ],
+    "to": [
+     0.257,
+     2.013,
+     4.901
+    ],
+    "at": [
+     -0.5,
+     1.733,
+     6.6
+    ],
+    "fov": 34,
+    "speaker": "vali",
+    "says": [
+     "Vali",
+     "If you want to know who hates us, look up at his hill."
+    ],
+    "do": {
+     "vali": {
+      "clip": "Hall_Stubborn",
+      "blend": 0,
+      "eyes": "angada"
+     }
+    }
+   },
+   {
+    "secs": 6.0,
+    "from": [
+     2.9,
+     1.25,
+     5.3
+    ],
+    "to": [
+     2.6,
+     1.2,
+     5.25
+    ],
+    "at": [
+     -0.4,
+     1.0,
+     5.0
+    ],
+    "fov": 36,
+    "speaker": "vali",
+    "do": {
+     "vali": {
+      "go": [
+       -0.4,
+       0.0,
+       5.45
+      ],
+      "over": 1.57,
+      "steps": true,
+      "soft": [
+       0.35,
+       0.45
+      ],
+      "clip": "Walk",
+      "then": "Idle",
+      "face": "angada"
+     },
+     "angada": {
+      "from": [
+       -0.4,
+       0.0,
+       4.55
+      ],
+      "face": "vali",
+      "clip": "Idle",
+      "blend": 0
+     }
+    },
+    "cues": [
+     [
+      1.5,
+      "says",
+      "Vali",
+      "Now put your feet apart, and bend your knees a bit."
+     ],
+     [
+      3.4,
+      "angada",
+      {
+       "clip": "Still_Set",
+       "blend": 0.2
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 3.4,
+    "from": [
+     -4.1,
+     1.3,
+     4.4
+    ],
+    "to": [
+     -3.9,
+     1.3,
+     4.4
+    ],
+    "at": [
+     -0.4,
+     1.2,
+     4.95
+    ],
+    "fov": 40,
+    "do": {
+     "vali": {
+      "from": [
+       -0.4,
+       0.0,
+       5.45
+      ],
+      "face": "angada",
+      "clip": "Push_Son",
+      "blend": 0
+     },
+     "angada": {
+      "from": [
+       -0.4,
+       0.0,
+       4.55
+      ],
+      "clip": "Still",
+      "blend": 0
+     }
+    },
+    "cues": [
+     [
+      0.5,
+      "angada",
+      {
+       "clip": "Moved",
+       "blend": 0.05
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 4.6,
+    "from": [
+     -1.78,
+     2.01,
+     3.15
+    ],
+    "to": [
+     -1.78,
+     2.01,
+     3.234
+    ],
+    "at": [
+     -0.156,
+     2.113,
+     5.284
+    ],
+    "fov": 34,
+    "speaker": "vali",
+    "says": [
+     "Vali",
+     "If somebody can move you, you've already lost."
+    ],
+    "do": {
+     "vali": {
+      "clip": "Idle",
+      "blend": 0,
+      "eyes": "angada"
+     },
+     "angada": {
+      "from": [
+       -0.4,
+       0.0,
+       4.35
+      ],
+      "clip": "Idle",
+      "blend": 0
+     }
+    }
+   },
+   {
+    "secs": 3.4,
+    "from": [
+     -2.0,
+     2.253,
+     6.55
+    ],
+    "to": [
+     -2.0,
+     2.253,
+     6.473
+    ],
+    "at": [
+     -0.15,
+     1.87,
+     4.555
+    ],
+    "fov": 34,
+    "speaker": "angada",
+    "says": [
+     "Angada",
+     "You never let me win."
+    ],
+    "do": {
+     "angada": {
+      "clip": "Hall_Wait",
+      "blend": 0
+     }
+    }
+   },
+   {
+    "secs": 3.8,
+    "from": [
+     -1.22,
+     2.01,
+     3.35
+    ],
+    "to": [
+     -1.22,
+     2.01,
+     3.42
+    ],
+    "at": [
+     -0.174,
+     2.113,
+     5.347
+    ],
+    "fov": 34,
+    "speaker": "vali",
+    "says": [
+     "Vali",
+     "One day I won't have to."
+    ],
+    "do": {
+     "vali": {
+      "clip": "Idle",
+      "blend": 0,
+      "eyes": "angada"
+     },
+     "angada": {
+      "clip": "Idle",
+      "blend": 0
+     }
+    }
+   },
+   {
+    "secs": 7.0,
+    "from": [
+     2.5,
+     1.3,
+     3.9
+    ],
+    "to": [
+     2.3,
+     1.2,
+     4.0
+    ],
+    "at": [
+     -0.1,
+     1.0,
+     6.0
+    ],
+    "till": [
+     0.0,
+     0.9,
+     6.3
+    ],
+    "fov": 40,
+    "speaker": "vali",
+    "do": {
+     "vali": {
+      "from": [
+       -0.5,
+       0.0,
+       6.2
+      ],
+      "go": [
+       -0.5,
+       0.0,
+       6.6
+      ],
+      "over": 1.15,
+      "steps": true,
+      "soft": [
+       0,
+       0.5
+      ],
+      "clip": "Idle",
+      "then": "Idle",
+      "face": [
+       -0.5,
+       -20.0
+      ],
+      "blend": 0
+     },
+     "angada": {
+      "from": [
+       0.35,
+       0.0,
+       4.3
+      ],
+      "face": "vali",
+      "clip": "Idle",
+      "blend": 0
+     }
+    },
+    "cues": [
+     [
+      1.1,
+      "vali",
+      {
+       "clip": "Bench_Down",
+       "eyes": "angada"
+      }
+     ],
+     [
+      2.9,
+      "says",
+      "Vali",
+      "Come and sit with me for a minute."
+     ],
+     [
+      4.7,
+      "vali",
+      {
+       "eyes": null
+      }
+     ],
+     [
+      4.9,
+      "angada",
+      {
+       "go": [
+        0.5,
+        0.0,
+        5.7
+       ],
+       "over": 1.76,
+       "steps": true,
+       "soft": [
+        0.4,
+        0
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        1.25,
+        12.7
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 8.0,
+    "from": [
+     0.25,
+     1.75,
+     9.4
+    ],
+    "to": [
+     0.2,
+     1.7,
+     9.9
+    ],
+    "at": [
+     0.0,
+     1.15,
+     3.0
+    ],
+    "fov": 40,
+    "do": {
+     "vali": {
+      "from": [
+       -0.5,
+       0.0,
+       6.6
+      ],
+      "face": [
+       -0.5,
+       -20.0
+      ],
+      "clip": "Bench",
+      "blend": 0,
+      "eyes": null
+     },
+     "angada": {
+      "from": [
+       0.5,
+       0.0,
+       6.6
+      ],
+      "face": [
+       0.5,
+       -20.0
+      ],
+      "clip": "Bench_Down",
+      "blend": 0,
+      "eyes": null
+     }
+    },
+    "cues": [
+     [
+      3.4,
+      "vali",
+      {
+       "eyes": "angada"
+      }
+     ],
+     [
+      5.8,
+      "vali",
+      {
+       "eyes": null
+      }
+     ]
+    ]
+   }
+  ],
+  "after": 1.0
+ },
  "ending": {
-  "title": "VIKATA IS DEFEATED",
+  "title": "KARKASHA IS DEFEATED",
   "page": "The Grove Is Free",
   "kicker": "",
-  "says": "Angada goes home to tell his mother."
+  "says": "Vali will not hear a word against Ravana. He looks at his brother's hill."
  },
  "journey": [
   {
@@ -2519,7 +3467,7 @@
   },
   {
    "do": "done:road",
-   "goal": "Drive the rakshasas off the road"
+   "goal": "Drive the hunters off the road"
   },
   {
    "do": "done:rows",
@@ -2559,7 +3507,7 @@
   },
   {
    "do": "camp:boss",
-   "goal": "Defeat Vikata"
+   "goal": "Defeat Karkasha"
   },
   {
    "do": "said:seal",
@@ -2579,5 +3527,102 @@
   ]
  ],
  "format": 1,
- "story": "rw_fire_grove"
+ "story": "rw_fire_grove",
+ "pieces": [
+  {
+   "kind": "gate",
+   "id": "grove_gate",
+   "at": [
+    0,
+    175.5
+   ],
+   "yaw": 180,
+   "stay": -1,
+   "tall": 7,
+   "wide": 4.4,
+   "when": [
+    "done:gate_key"
+   ],
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "grove_wall_a",
+   "at": [
+    6.7,
+    176
+   ],
+   "yaw": 180,
+   "wide": 7.6,
+   "deep": 1.4,
+   "high": 7,
+   "by": "fights"
+  },
+  {
+   "kind": "block",
+   "id": "grove_wall_b",
+   "at": [
+    -6.7,
+    176
+   ],
+   "yaw": 180,
+   "wide": 7.6,
+   "deep": 1.4,
+   "high": 7,
+   "by": "fights"
+  }
+ ],
+ "limits": [
+  {
+   "at": [
+    0,
+    176
+   ],
+   "half": [
+    14,
+    4
+   ],
+   "off": [
+    "climb"
+   ],
+   "why": "The wall is polished smooth",
+   "by": "fights"
+  }
+ ],
+ "mounts": [
+  {
+   "at": [
+    17,
+    176
+   ],
+   "to": [
+    95,
+    180
+   ],
+   "wide": 8,
+   "high": 13,
+   "flat": 2,
+   "step": 0,
+   "rough": 0.8,
+   "slick": true,
+   "by": "fights"
+  },
+  {
+   "at": [
+    -17,
+    176
+   ],
+   "to": [
+    -95,
+    180
+   ],
+   "wide": 8,
+   "high": 13,
+   "flat": 2,
+   "step": 0,
+   "rough": 0.8,
+   "slick": true,
+   "by": "fights"
+  }
+ ]
 }

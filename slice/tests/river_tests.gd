@@ -136,7 +136,7 @@ func _play() -> void:
 func _begin(fresh := true) -> void:
 	t._check(not b.free, "the boat lies at the landing")
 	await hear("grandmother", b._way.at(b.s, 12.0))
-	lv.stand_at(b._way.at(b.s, 11.0))
+	await stand(b._way.at(b.s, 11.0))
 	await wait(0.4)
 	press("s_jump")
 	for i in 60:
@@ -175,7 +175,7 @@ func _isle(fresh := true) -> void:
 	await sail_to(222.0, 20.0, func(_s): return -5.0)
 	await until(func(): return b.berth >= 0, 14.0)
 	t._check(b.berth >= 0, "a wind from the side brings them to the island (s %.1f l %.1f)" % [b.s, b.l])
-	lv.stand_at(extra("oar").position + Vector3(1.3, 0, 0))
+	await stand(extra("oar").position + Vector3(1.3, 0, 0))
 	await wait(0.4)
 	press("s_interact")
 	await wait(1.3)
@@ -279,7 +279,7 @@ func _alone() -> void:
 func _brawl() -> void:
 	for q in [["fight_c", 309.4, 318.0, 8.5], ["fight_e", 457.6, 466.0, 9.0]]:
 		await _start(q[1])
-		lv.stand_at(b._way.at(q[2], q[3] + 2.0))
+		await stand(b._way.at(q[2], q[3] + 2.0))
 		h._shown = h.position
 		await wait(0.5)
 		var m := task(q[0])

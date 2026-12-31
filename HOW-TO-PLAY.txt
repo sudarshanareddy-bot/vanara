@@ -41,27 +41,23 @@ TREES
   him: press E (controller Y) or attack, and he drops on him. Press jump right after to get back up.
   Hard blows and archers can knock him out of the tree.
 
-NEW IN FIRST FEEL 5
-  Thirteen levels are new or reworked. In Levels (the map) these are:
-    Fire in the Sacred Grove, The First Lamp of Harvest, The Forbidden Hill,
-    The Hall of Two Doors, Four Months of Rain, The Drowned Fort,
-    A Stranger in the Palace, The March of the Bears, The River of Sails,
-    The Smoke Captain, The Lightless Cave, Ravana's Court, The Gates of Lanka.
-  Every other level on the map is still the OLD version and will be remade.
-  The second half of The Gates of Lanka is old too.
-  Rough still: The First Lamp of Harvest, The Gates of Lanka, The Smoke
-  Captain and A Stranger in the Palace are first versions.
+NEW IN FULL GAME 1
+  The whole journey can be played, from the first level to the last page.
+  Thirty-three of the 35 levels are new. Still in their OLD version:
+    Chapter 9:  The Stealer of Faces
+    Chapter 10: Rama and Ravana
+  Chapters 1 to 4: the enemies are hunters and outlaws. The rakshasas
+  begin on the way south.
+  YOUR WAY (Pause, Your way): three trees of moves, for the mace, for the
+  bow, for devotion. Camps, bosses and finds give lessons to spend there.
+  PARRY: harder than before. Settings has a slider, "Parry timing", from
+  1 (easy) to 10. Please tell us the number that feels right to you.
+  When something new comes, a short list in the picture says what to do.
+  The picture turns less often. Bosses take three to five minutes.
   Side goals: a waystone offers a small task beside the main one. You may
-  leave it. The Hall of Two Doors and The Forbidden Hill have some.
-  When a god's power grows, a card low in the picture says what the button
-  does now, until you have used it once.
+  leave it.
   The right stick (or the middle mouse button, held) turns the picture a
   little to each side.
-  Levels begin and end the same way everywhere, and nothing can hurt Angada
-  once a level is won.
-  New hands for Angada and Hanuman, new noses, new Rama and Lakshmana.
-  Fewer short stops in play: things are prepared while a level loads, so
-  loading takes a little longer.
 
 THE PLAYGROUND ("Powers playground" in the main menu)
   1 to 9   choose a god's power

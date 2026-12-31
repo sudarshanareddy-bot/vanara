@@ -1,98 +1,91 @@
 {
-	"about": "The leaves of lore, for the whole game. tag: Valmiki (it is in his Ramayana), Later tradition (other tellings and customs) or Side story (made up for this game). where: kanda and sarga. picture: a file in slice/assets/story, with view = the middle (across, down) and the width shown, as shares of the picture.",
+	"about": "The leaves of lore, for the whole game. tag: Valmiki (it is in his Ramayana), Later tradition (other tellings and customs) or Side story (made up for this game). where: kanda and sarga. picture: a file in slice/assets/story, with view = the middle (across, down) and the width shown, as shares of the picture. from: the level and the facts (as in a story's \"when\") that give it; a leaf without it is given by the story of its level (\"earned\"). order: the book, in the order of the journey; a leaf that is not in it belongs to an old level and is not counted.",
 	"order": [
-		"vanaras",
-		"vali",
-		"scouts",
 		"jatayu",
 		"jewels",
-		"eight",
+		"scouts",
 		"grove",
 		"shuka",
-		"angada",
+		"vali",
+		"vanaras",
 		"dadhimukha",
-		"name",
-		"mercy",
-		"trees",
 		"matanga",
-		"suryason",
+		"ashvins",
+		"chyavana",
 		"tarawarns",
 		"fourwords",
 		"ramaanswer",
+		"sandyisle",
 		"pyre",
+		"crownprince",
 		"indravali",
 		"rains",
-		"shukaname",
+		"suryason",
 		"tribes",
-		"vayuson",
 		"smokecaptain",
 		"ring",
 		"kandu",
+		"varuna",
+		"fishstone",
 		"asura",
 		"rikshabila",
-		"ashvins",
-		"maya",
 		"svayamprabha",
+		"maya",
 		"mayadeath",
 		"fasting",
-		"sampati",
-		"howfar",
+		"sampati_wings",
 		"root",
+		"hundred",
+		"vayuson",
 		"mahendra",
-		"waiting",
 		"simshapa",
 		"tokenring",
 		"shestays",
 		"coolassnow",
 		"threefires",
-		"varuna",
 		"simhika",
 		"madhuvana",
-		"envoy",
-		"shukacurse",
-		"ocean",
-		"quarrying",
+		"vibhishana",
+		"shuka_bird",
+		"shuka_curse",
+		"three_nights",
+		"ocean_speaks",
 		"vishvakarma",
+		"nala_bridge",
+		"quarrying",
 		"floating",
 		"squirrel",
-		"makara",
 		"fivedays",
-		"message",
-		"foot",
+		"sagara",
+		"timingila",
+		"makara",
+		"carried_over",
+		"false_head",
 		"peak",
+		"foot",
+		"message",
+		"trees",
 		"firstnight",
-		"nagapasha",
+		"fourgates",
 		"garuda",
+		"nagapasha",
 		"vajra",
 		"rally",
 		"kumbha",
 		"narantaka",
+		"sushena",
 		"falsesita",
 		"indrajit",
 		"mahaparshva",
 		"hymn",
 		"ravanafalls",
+		"mercy",
+		"shukafree",
 		"boon",
 		"pushpaka",
-		"shukafree",
+		"name",
 		"armlets",
-		"kingangada",
-		"sushena",
-		"chyavana",
-		"fourgates",
-		"hundred",
-		"fishstone",
-		"sampati_wings",
-		"sandyisle",
-		"crownprince",
-		"nala_bridge",
-		"timingila",
-		"sagara",
-		"vibhishana",
-		"shuka_bird",
-		"shuka_curse",
-		"three_nights",
-		"ocean_speaks"
+		"kingangada"
 	],
 	"cards": {
 		"vanaras": {
@@ -100,31 +93,59 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Bala Kanda 17",
 			"picture": "council",
-			"view": [0.55, 0.188, 0.95],
-			"text": "When Vishnu was born on earth as Rama, Brahma asked the gods for sons as strong as themselves to help him. So the vanaras came into the world: quick, brave and clever, at home in trees and mountains.\n\nIndra's son was Vali. The Sun's son was Sugriva. The Wind's son was Hanuman. Angada is Vali's son, so the king of the gods is his grandfather."
+			"view": [
+				0.55,
+				0.188,
+				0.95
+			],
+			"text": "When Vishnu was born on earth as Rama, Brahma asked the gods for sons as strong as themselves to help him. So the vanaras came into the world: quick, brave and clever, at home in trees and mountains.\n\nIndra's son was Vali. The Sun's son was Sugriva. The Wind's son was Hanuman. Angada is Vali's son, so the king of the gods is his grandfather.",
+			"from": [
+				"rw_fire_grove",
+				"said:meet"
+			]
 		},
 		"vali": {
 			"title": "Ravana Under His Arm",
 			"tag": "Valmiki's Ramayana",
 			"where": "Uttara Kanda 34",
 			"picture": "ravana",
-			"view": [0.4, 0.33, 0.8],
-			"text": "Ravana once crept up on Vali while the vanara king was saying his evening prayers. Vali heard him, caught him, and held him tight under one arm. Then he finished his prayers, leaping to all four oceans with Ravana still under his arm.\n\nRavana asked for friendship, and the two swore it before a fire. Many scholars think that this last book was added to the Ramayana later."
+			"view": [
+				0.4,
+				0.33,
+				0.8
+			],
+			"text": "Ravana once crept up on Vali while the vanara king was saying his evening prayers. Vali heard him, caught him, and held him tight under one arm. Then he finished his prayers, leaping to all four oceans with Ravana still under his arm.\n\nRavana asked for friendship, and the two swore it before a fire. Many scholars think that this last book was added to the Ramayana later.",
+			"from": [
+				"rw_fire_grove",
+				"said:seal"
+			]
 		},
 		"scouts": {
 			"title": "Angada's Scouts",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 15",
 			"picture": "kishkindha",
-			"view": [0.86, 0.47, 0.34],
-			"text": "Angada's mother Tara was known for her wisdom. One day she told Vali: our son went into the forest, and his scouts told him that Rama and Lakshmana, two princes of Ayodhya, have come to Sugriva. She asked Vali to make peace.\n\nSo Angada and his scouts are in Valmiki's Ramayana. Chapala, Laghu and the fight for the grove are a side story, made up for this game."
+			"view": [
+				0.86,
+				0.47,
+				0.34
+			],
+			"text": "Angada's mother Tara was known for her wisdom. One day she told Vali: our son went into the forest, and his scouts told him that Rama and Lakshmana, two princes of Ayodhya, have come to Sugriva. She asked Vali to make peace.\n\nSo Angada and his scouts are in Valmiki's Ramayana. Chapala, Laghu and the fight for the grove are a side story, made up for this game.",
+			"from": [
+				"rw_fire_grove",
+				"done:watchers"
+			]
 		},
 		"jatayu": {
 			"title": "Jatayu",
 			"tag": "Valmiki's Ramayana",
 			"where": "Aranya Kanda 50 to 51 and 67 to 68",
 			"picture": "jatayu",
-			"view": [0.6, 0.642, 0.8],
+			"view": [
+				0.6,
+				0.642,
+				0.8
+			],
 			"text": "Jatayu, the old king of the vultures, was a friend of Rama's father. When Ravana carried Sita off, Jatayu alone stood in his way. He broke the chariot and the bow, though he was very old. Then Ravana cut off his wings.\n\nHe lived just long enough to tell Rama who had taken her. Rama gave him the last rites, as a son does for his father."
 		},
 		"jewels": {
@@ -132,15 +153,23 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Aranya Kanda 54 and Kishkindha Kanda 6",
 			"picture": "ravana",
-			"view": [0.7, 0.245, 0.6],
-			"text": "Carried through the sky, Sita saw five vanaras on a mountain top. She wrapped her jewels in her golden silk and let them fall among the five, hoping they would tell Rama. Ravana, in his hurry, did not notice.\n\nThe five were Sugriva and his friends. When Rama later showed the jewels to Lakshmana, he knew only the anklets. He had seen them each day, when he bowed at her feet."
+			"view": [
+				0.7,
+				0.245,
+				0.6
+			],
+			"text": "Carried through the sky, Sita saw five vanaras on a mountain top. She wrapped her jewels in her golden silk and let them fall among the five, hoping they would tell Rama. Ravana, in his hurry, did not notice.\n\nThe boy who sees it from his tree is made up for the game."
 		},
 		"eight": {
 			"title": "The Eight Rakshasas",
 			"tag": "Valmiki's Ramayana",
 			"where": "Aranya Kanda 54",
 			"picture": "grove",
-			"view": [0.7, 0.63, 0.7],
+			"view": [
+				0.7,
+				0.63,
+				0.7
+			],
 			"text": "Back in Lanka, Ravana called eight strong rakshasas. He sent them to Janasthana, where Rama had defeated Khara and his army. They were to watch Rama, bring news of him, and kill him if they could.\n\nThat they came to this forest and caught three scouts is a side story, made up for this game."
 		},
 		"grove": {
@@ -148,31 +177,51 @@
 			"tag": "Later tradition",
 			"where": "Karnataka, to this day",
 			"picture": "kishkindha",
-			"view": [0.5, 0.3, 0.42],
-			"text": "All over India people still keep sacred groves: patches of old forest that belong to a god or goddess, where nobody may cut a tree. In Kodagu, in Karnataka, they are called devarakadu, forests of the gods.\n\nMany people hold that Kishkindha was the land of rocks and river round Hampi. The grove of lamps in this level is made up."
+			"view": [
+				0.5,
+				0.3,
+				0.42
+			],
+			"text": "All over India people still keep sacred groves: patches of old forest that belong to a god or goddess, where nobody may cut a tree. In Kodagu, in Karnataka, they are called devarakadu, forests of the gods.\n\nMany people hold that Kishkindha was the land of rocks and river round Hampi. The grove that burns in this level is made up.",
+			"from": [
+				"rw_fire_grove",
+				"lamp:shrine"
+			]
 		},
 		"shuka": {
 			"title": "Shuka the Spy",
 			"tag": "Valmiki's Ramayana",
-			"where": "Yuddha Kanda 20 and 25",
+			"where": "Yuddha Kanda 20",
 			"picture": "shuka",
-			"view": [0.72, 0.52, 0.5],
-			"text": "Shuka means parrot. Ravana sent him flying over the sea to turn Sugriva against Rama. The vanaras caught him, but Rama would not let them kill a messenger. Later Shuka came back in disguise with another spy, Sarana, to count the army. Rama let both of them go again.\n\nThe painting shows that moment. Shuka's part in the burning of this grove is made up for the game."
+			"view": [
+				0.72,
+				0.52,
+				0.5
+			],
+			"text": "Shuka means parrot. In Valmiki's Ramayana he is Ravana's messenger and spy, and he can fly like a bird. We will meet him again.\n\nHis part in the burning of this grove is made up for the game."
 		},
 		"dadhimukha": {
 			"title": "The Keeper of the Honey Grove",
 			"tag": "Valmiki's Ramayana",
 			"where": "Sundara Kanda 61 to 63",
 			"picture": "council",
-			"view": [0.4, 0.2, 0.6],
-			"text": "Dadhimukha is Sugriva's uncle, his mother's brother, and he guards Madhuvana, the king's honey grove. When Hanuman comes back with news of Sita, Angada lets his whole band feast there. Dadhimukha tries to stop them, is thrown out, and flies to Sugriva to complain.\n\nSugriva only smiles. Nobody would dare to drink the king's honey unless they had found Sita. The mango harvest in this level is made up."
+			"view": [
+				0.4,
+				0.2,
+				0.6
+			],
+			"text": "Dadhimukha is Sugriva's uncle, his mother's brother. In Valmiki's Ramayana he is the old guardian of Madhuvana, the king's honey grove, where nobody else may pick a single comb.\n\nThe harvest and the lamp in this level are made up for the game."
 		},
 		"angada": {
 			"title": "Angada in Lanka",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 41",
 			"picture": "angada",
-			"view": [0.55, 0.163, 0.62],
+			"view": [
+				0.55,
+				0.163,
+				0.62
+			],
 			"text": "Before the great battle, Rama sends Angada alone to Ravana's court, with one last offer: give Sita back. Ravana orders him seized. Angada leaps to the palace roof with four rakshasas hanging on his arms, shakes them off, and stamps on the roof until it crumbles.\n\nLater tellings add that nobody at court could move his planted foot, and that he carried off Ravana's crown, as this painting shows."
 		},
 		"name": {
@@ -180,31 +229,59 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Aranya Kanda 74",
 			"picture": "search",
-			"view": [0.5, 0.69, 0.98],
-			"text": "On the western shore of Lake Pampa stood the hermitage of the sage Matanga. When its sages left this world, they told the old ascetic Shabari to stay: Rama will come here, and you shall welcome him. So she waited, and he came.\n\nWriting Rama's name on stones is a later custom. The name stones in this forest are our own idea: who but Shabari's friends would have written his name here before he came?"
+			"view": [
+				0.5,
+				0.69,
+				0.98
+			],
+			"text": "On the western shore of Lake Pampa stood the hermitage of the sage Matanga. When its sages left this world, they told the old ascetic Shabari to stay: Rama will come here, and you shall welcome him. So she waited, and he came.\n\nRama met her on his way to Kishkindha, not long before he met Sugriva.",
+			"from": [
+				"rw_home_2",
+				"done:above_cave"
+			]
 		},
 		"mercy": {
 			"title": "Whom a Warrior Spares",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 18 and 80",
 			"picture": "shuka",
-			"view": [0.66, 0.59, 0.72],
-			"text": "Rama tells Lakshmana, in the middle of the war, whom he must not kill: one who does not fight, one who hides, one who comes with joined palms to ask for refuge, one who flees, and one who is out of his senses.\n\nWhen Vibhishana, Ravana's own brother, comes over to him, some of his friends fear a trick. Rama answers that he protects everyone who asks him for refuge. That is his vow."
+			"view": [
+				0.66,
+				0.59,
+				0.72
+			],
+			"text": "Rama tells Lakshmana, in the middle of the war, whom he must not kill: one who does not fight, one who hides, one who comes with joined palms to ask for refuge, one who flees, and one who is out of his senses.\n\nWhen Vibhishana, Ravana's own brother, comes over to him, some of his friends fear a trick. Rama answers that he protects everyone who asks him for refuge. That is his vow.",
+			"from": [
+				"rw_last_3",
+				"done:button"
+			]
 		},
 		"trees": {
 			"title": "Armed with Trees",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda, the battles before Lanka",
 			"picture": "angada",
-			"view": [0.6, 0.14, 0.66],
-			"text": "The vanaras carry no swords. Again and again Valmiki shows them tearing up trees, breaking off the tops of hills and hurling them at the rakshasas, or fighting with nails, teeth and fists.\n\nAngada fights like this too. In Lanka he throws rocks and whole trees at Ravana's champions."
+			"view": [
+				0.6,
+				0.14,
+				0.66
+			],
+			"text": "The vanaras carry no swords. Again and again Valmiki shows them tearing up trees, breaking off the tops of hills and hurling them at the rakshasas, or fighting with nails, teeth and fists.\n\nAngada fights like this too. In Lanka he throws rocks and whole trees at Ravana's champions.",
+			"from": [
+				"rw_gates_of_lanka",
+				"done:hold"
+			]
 		},
 		"matanga": {
 			"title": "The Hill Vali Could Not Enter",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 11",
 			"picture": "council",
-			"view": [0.5, 0.5, 0.6],
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
 			"text": "Vali fought Dundubhi, a demon in the shape of a buffalo, and flung the body a whole league. Drops of its blood fell on the hermitage of the sage Matanga. The sage cursed whoever had done it: if he came to this wood again, he would die.\n\nSo Rishyamukha became the one safe place on earth for Sugriva."
 		},
 		"suryason": {
@@ -212,15 +289,27 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda and Uttara Kanda",
 			"picture": "hanuman",
-			"view": [0.4, 0.3, 0.6],
-			"text": "Vali is the son of Indra, lord of storms. Sugriva, his brother, is the son of Surya, the sun. That is why the poem so often calls Sugriva the sun's son.\n\nPouring water towards the rising sun is still a morning prayer in India today."
+			"view": [
+				0.4,
+				0.3,
+				0.6
+			],
+			"text": "Vali is the son of Indra, lord of storms. Sugriva, his brother, is the son of Surya, the sun. That is why the poem so often calls Sugriva the sun's son.\n\nPouring water towards the rising sun is still a morning prayer in India today.",
+			"from": [
+				"rw_stranger",
+				"done:asleep"
+			]
 		},
 		"tarawarns": {
 			"title": "Tara Knew",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 15",
 			"picture": "kishkindha",
-			"view": [0.5, 0.4, 0.6],
+			"view": [
+				0.5,
+				0.4,
+				0.6
+			],
 			"text": "In Valmiki's Ramayana it is Tara who sees the danger. Angada's scouts had told him that Sugriva had made friends with two princes of Ayodhya, and he told his mother. She begs Vali to make peace.\n\nVali trusts Rama's good name, and goes. He only wants to break his brother's pride."
 		},
 		"fourwords": {
@@ -228,15 +317,27 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 22",
 			"picture": "kishkindha",
-			"view": [0.45, 0.5, 0.5],
-			"text": "Dying, Vali gives Sugriva the golden garland of Indra and asks him to treat Angada as his own son. Then he turns to Angada. Look to time and place. Bear pleasure and pain. Obey Sugriva and do not side with those who are against him. Be neither too fond nor without affection: keep to the middle.\n\nEverything Angada does afterwards can be read as an answer to those words."
+			"view": [
+				0.45,
+				0.5,
+				0.5
+			],
+			"text": "Dying, Vali gives Sugriva the golden garland of Indra and asks him to treat Angada as his own son. Then he turns to Angada. Look to time and place. Bear pleasure and pain. Obey Sugriva and do not side with those who are against him. Be neither too fond nor without affection: keep to the middle.\n\nIn this game Vali says it in words of his own: he had always let nothing move him, and he was wrong.",
+			"from": [
+				"rw_brothers",
+				"done:words"
+			]
 		},
 		"ramaanswer": {
 			"title": "Was It Just?",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 17 and 18",
 			"picture": "search",
-			"view": [0.5, 0.5, 0.6],
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
 			"text": "Vali asks Rama what wrong he ever did to him, and says that he would have brought Sita home in a day. Rama answers that Vali drove out his brother and took his brother's wife while he was still alive.\n\nVali accepts the answer. Readers have argued about it for two thousand years, and the poem lets both of them speak."
 		},
 		"pyre": {
@@ -244,31 +345,59 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 25",
 			"picture": "kishkindha",
-			"view": [0.5, 0.5, 0.8],
-			"text": "Sugriva, Tara and Angada bring Vali to the river on a litter, and the whole city walks behind. Angada, weeping, lights the fire with Sugriva beside him, and walks round it. Then they all go down to the river and offer water.\n\nThe painting shows this day. It was made in the hills of Kangra about 1780."
+			"view": [
+				0.5,
+				0.5,
+				0.8
+			],
+			"text": "Sugriva, Tara and Angada bring Vali to the river on a litter, and the whole city walks behind. Angada, weeping, lights the fire with Sugriva beside him, and walks round it. Then they all go down to the river and offer water.\n\nThe painting shows this day. It was made in the hills of Kangra about 1780.",
+			"from": [
+				"rw_farewell",
+				"done:four_months"
+			]
 		},
 		"indravali": {
 			"title": "Indra's Grandson",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 11 and 22",
 			"picture": "council",
-			"view": [0.5, 0.35, 0.5],
-			"text": "Vali was the son of Indra, king of the gods, who sends the rain and carries the thunderbolt. The golden garland that Vali wore in battle was Indra's present.\n\nThat makes Angada Indra's grandson. The poem says it in passing; this scene on the roof is ours."
+			"view": [
+				0.5,
+				0.35,
+				0.5
+			],
+			"text": "Vali was the son of Indra, king of the gods, who sends the rain and carries the thunderbolt. The golden garland that Vali wore in battle was Indra's present.\n\nThat makes Angada Indra's grandson. The poem says it in passing; this scene on the roof is ours.",
+			"from": [
+				"rw_four_months",
+				"done:grandfather"
+			]
 		},
 		"rains": {
 			"title": "Rama Waits Out the Rain",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 27 and 28",
 			"picture": "search",
-			"view": [0.4, 0.5, 0.6],
-			"text": "In the four months of the monsoon no army could move. Rama and Lakshmana lived in a cave on Prasravana hill. Valmiki stops the story there and lets Rama describe the rain: clouds like stairs to the sun, frogs like drums, a sky that seems wounded and bandaged with cloud.\n\nIt is among the best loved descriptions of nature in the poem."
+			"view": [
+				0.4,
+				0.5,
+				0.6
+			],
+			"text": "In the four months of the monsoon no army could move. Rama and Lakshmana lived in a cave on Prasravana hill. Valmiki stops the story there and lets Rama describe the rain: clouds like stairs to the sun, frogs like drums, a sky that seems wounded and bandaged with cloud.\n\nIt is among the best loved descriptions of nature in the poem.",
+			"from": [
+				"rw_four_months",
+				"done:the_cave"
+			]
 		},
 		"shukaname": {
 			"title": "Who Was Shuka?",
 			"tag": "Later tradition",
 			"where": "Adhyatma Ramayana, Yuddha Kanda",
 			"picture": "shuka",
-			"view": [0.72, 0.52, 0.5],
+			"view": [
+				0.72,
+				0.52,
+				0.5
+			],
 			"text": "In Valmiki's Ramayana, Shuka is Ravana's messenger and spy. A later book, the Adhyatma Ramayana, tells what he was before: a gentle sage in the forest, a friend of the gods. A rakshasa tricked him, a curse fell on him, and he had to live as a rakshasa himself until he met Rama.\n\nThis game follows him along that road."
 		},
 		"tribes": {
@@ -276,103 +405,203 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 37 and 39",
 			"picture": "council",
-			"view": [0.5, 0.55, 0.7],
-			"text": "Hanuman calls the vanaras from the whole earth: from the Himalaya and the Vindhya, from Mount Kailasa, from the hills where the sun goes down and the shores where it comes up. Valmiki counts them in millions and paints them in colours: gold, white, dark as eye-black, red as the morning.\n\nJambavan comes with his bears, and Tara's father Sushena with his own host."
+			"view": [
+				0.5,
+				0.55,
+				0.7
+			],
+			"text": "Hanuman calls the vanaras from the whole earth: from the Himalaya and the Vindhya, from Mount Kailasa, from the hills where the sun goes down and the shores where it comes up. Valmiki counts them in millions and paints them in colours: gold, white, dark as eye-black, red as the morning.\n\nJambavan comes with his bears, and Tara's father Sushena with his own host.",
+			"from": [
+				"rw_march",
+				"done:t_silent"
+			]
 		},
 		"vayuson": {
 			"title": "Son of the Wind",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 66",
 			"picture": "hanuman",
-			"view": [0.5, 0.5, 0.6],
-			"text": "Hanuman's mother was Anjana. The Wind saw her on a mountain top, and Hanuman was born with his father's speed and strength. As a small child he saw the rising sun, thought that it was a fruit, and jumped for it.\n\nHe has forgotten how strong he is. Jambavan will remind him, soon."
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
+			"text": "Hanuman's mother was Anjana. The Wind saw her on a mountain top, and Hanuman was born with his father's speed and strength. As a small child he saw the rising sun, thought that it was a fruit, and jumped for it.\n\nHe has forgotten how strong he is. Jambavan will remind him, soon.",
+			"from": [
+				"rw_hanumans_leap",
+				"done:off"
+			]
 		},
 		"smokecaptain": {
 			"title": "Smoke and Wind",
 			"tag": "Side story",
 			"where": "An invention of this game",
 			"picture": "ravana",
-			"view": [0.5, 0.4, 0.7],
-			"text": "Vikata is a common name for rakshasas in the Ramayana; it means huge or ugly. The Smoke Captain is ours.\n\nShape-changing is not. Valmiki's rakshasas often fight unseen, take other forms or fill the air with darkness, and someone must see through the deception before they can be fought."
+			"view": [
+				0.5,
+				0.4,
+				0.7
+			],
+			"text": "Vikata is a common name for rakshasas in the Ramayana; it means huge or ugly. The Smoke Captain is ours.\n\nShape-changing is not. Valmiki's rakshasas often fight unseen, take other forms or fill the air with darkness, and someone must see through the deception before they can be fought.",
+			"from": [
+				"rw_smoke_captain",
+				"done:beaten"
+			]
 		},
 		"ring": {
 			"title": "The Ring",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 44",
 			"picture": "hanuman",
-			"view": [0.45, 0.5, 0.5],
-			"text": "Sugriva describes the whole world to his searchers, land by land. Then he speaks to Hanuman alone, because he trusts him most. Rama sees it, and gives Hanuman a ring with his own name on it, as a sign for Sita.\n\nThe leader of that party was Angada. What he thought at that moment the poem does not say."
+			"view": [
+				0.45,
+				0.5,
+				0.5
+			],
+			"text": "Sugriva describes the whole world to his searchers, land by land. Then he speaks to Hanuman alone, because he trusts him most. Rama sees it, and gives Hanuman a ring with his own name on it, as a sign for Sita.\n\nThe leader of that party was Angada. What he thought at that moment the poem does not say.",
+			"from": [
+				"rw_smoke_captain",
+				"done:ring"
+			]
 		},
 		"kandu": {
 			"title": "Kandu's Curse",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 48",
 			"picture": "search",
-			"view": [0.3, 0.5, 0.6],
-			"text": "South of the Vindhya the searchers come to a land without water, where trees have neither leaves nor fruit, and no deer, elephant or bird can live. Valmiki tells why: the great sage Kandu lost his ten year old son in that forest, and in his anger he cursed it.\n\nNobody in the poem lifts the curse. The hearth in this level is ours."
+			"view": [
+				0.3,
+				0.5,
+				0.6
+			],
+			"text": "South of the Vindhya the searchers come to a land without water, where trees have neither leaves nor fruit, and no deer, elephant or bird can live. Valmiki tells why: the great sage Kandu lost his ten year old son in that forest, and in his anger he cursed it.\n\nNobody in the poem lifts the curse. What Angada and his friends do for the boy is ours.",
+			"from": [
+				"rw_sages_curse",
+				"done:old_ones"
+			]
 		},
 		"asura": {
 			"title": "The Wrong Enemy",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 48",
 			"picture": "ravana",
-			"view": [0.4, 0.4, 0.6],
-			"text": "In the dead forest the searchers meet a huge asura, as big as a mountain, who cries \"You are all lost!\" and comes at them with his fist raised. Angada takes him for Ravana and strikes him with the flat of his hand. Blood runs from the asura's mouth, and he falls like a hill.\n\nIt was not Ravana. The poem says that the vanaras searched the forest once more and then sat down under a tree, tired and without hope."
+			"view": [
+				0.4,
+				0.4,
+				0.6
+			],
+			"text": "In the dead forest the searchers meet a huge asura, as big as a mountain, who cries \"You are all lost!\" and comes at them with his fist raised. Angada takes him for Ravana and strikes him with the flat of his hand. Blood runs from the asura's mouth, and he falls like a hill.\n\nIt was not Ravana. The poem says that the vanaras searched the forest once more and then sat down under a tree, tired and without hope.",
+			"from": [
+				"rw_sleeping_asura",
+				"done:night"
+			]
 		},
 		"rikshabila": {
 			"title": "The Bear's Hole",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 50",
 			"picture": "hanuman",
-			"view": [0.5, 0.5, 0.7],
-			"text": "The thirsty searchers see swans, cranes and ducks come out of a cave, dripping wet and red with lotus dust. Hanuman says that there must be water inside. The cave is called Rikshabila, the bear's hole, and it is so dark that they walk holding on to one another for a whole league."
+			"view": [
+				0.5,
+				0.5,
+				0.7
+			],
+			"text": "The thirsty searchers see swans, cranes and ducks come out of a cave, dripping wet and red with lotus dust. Hanuman says that there must be water inside. The cave is called Rikshabila, the bear's hole, and it is so dark that they walk holding on to one another for a whole league.",
+			"from": [
+				"rw_c2_25_cave",
+				"done:hall"
+			]
 		},
 		"ashvins": {
 			"title": "Two Pairs of Twins",
 			"tag": "Valmiki's Ramayana",
 			"where": "Bala Kanda 17",
 			"picture": "council",
-			"view": [0.4, 0.5, 0.6],
-			"text": "When the gods sent sons to help Rama, the Ashvins, twin gods who heal and ride before the dawn, became the fathers of Mainda and Dvivida. In the war these two fight side by side in almost every battle.\n\nThe rockfall, and the second Angada, are inventions of this game."
+			"view": [
+				0.4,
+				0.5,
+				0.6
+			],
+			"text": "When the gods sent sons to help Rama, the Ashvins, twin gods who heal and ride before the dawn, became the fathers of Mainda and Dvivida. In the war these two fight side by side in almost every battle.\n\nThe hall with two doors, and the second Angada, are inventions of this game.",
+			"from": [
+				"rw_two_doors",
+				"done:altar"
+			]
 		},
 		"maya": {
 			"title": "Maya the Builder",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 51",
 			"picture": "kishkindha",
-			"view": [0.5, 0.4, 0.7],
-			"text": "Inside the cave the searchers find golden trees, lotus pools with golden fish, and palaces of gold and silver. They were made by Maya, the great architect of the asuras. When he fell in love with the nymph Hema, Indra struck him down with his thunderbolt, and the gods gave the place to her."
+			"view": [
+				0.5,
+				0.4,
+				0.7
+			],
+			"text": "Inside the cave the searchers find golden trees, lotus pools with golden fish, and palaces of gold and silver. They were made by Maya, the great architect of the asuras. When he fell in love with the nymph Hema, Indra struck him down with his thunderbolt, and the gods gave the place to her.",
+			"from": [
+				"rw_c2_27_maya",
+				"done:s_court"
+			]
 		},
 		"svayamprabha": {
 			"title": "Svayamprabha",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 51 and 52",
 			"picture": "search",
-			"view": [0.6, 0.5, 0.5],
-			"text": "Her name means \"she who shines by herself\". She is an ascetic dressed in deerskin, bright with the power of her long prayers. She feeds the starving vanaras and asks for their story.\n\nNobody who enters this cave can leave it alive by his own strength. She takes them out, with their eyes covered."
+			"view": [
+				0.6,
+				0.5,
+				0.5
+			],
+			"text": "Her name means \"she who shines by herself\". She is an ascetic dressed in deerskin, bright with the power of her long prayers. She feeds the starving vanaras and asks for their story.\n\nNobody who enters this cave can leave it alive by his own strength. She takes them out, with their eyes covered.",
+			"from": [
+				"rw_c2_27_maya",
+				"done:s_rest"
+			]
 		},
 		"mayadeath": {
 			"title": "The Thunderbolt",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 51",
 			"picture": "council",
-			"view": [0.5, 0.3, 0.5],
-			"text": "Svayamprabha tells the vanaras why the golden palace stands empty. Maya loved the nymph Hema, who belonged to the court of Indra. Indra came with his thunderbolt and killed him. Brahma then gave the forest, the palace and all its gold to Hema.\n\nThe statue that waited for Indra's grandson is an invention of this game."
+			"view": [
+				0.5,
+				0.3,
+				0.5
+			],
+			"text": "Svayamprabha tells the vanaras why the golden palace stands empty. Maya loved the nymph Hema, who belonged to the court of Indra. Indra came with his thunderbolt and killed him. Brahma then gave the forest, the palace and all its gold to Hema.\n\nThe statue that waited for Indra's grandson is an invention of this game.",
+			"from": [
+				"rw_c2_27_maya",
+				"done:t_guardian"
+			]
 		},
 		"fasting": {
 			"title": "Angada Sits Down",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 53 to 55",
 			"picture": "angada",
-			"view": [0.5, 0.5, 0.6],
-			"text": "When the month is over, it is Angada who loses hope. He says that Sugriva is cruel and has never forgiven him for being Vali's son. Hanuman argues with him, praises Sugriva and even tries to divide the others from him. Nothing moves him.\n\nThey all sit down on the darbha grass facing east, resolved to fast to death. It is Angada's darkest hour, and Valmiki does not hide it."
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
+			"text": "When the month is over, it is Angada who loses hope. He says that Sugriva is cruel and has never forgiven him for being Vali's son. Hanuman argues with him, praises Sugriva and even tries to divide the others from him. Nothing moves him.\n\nThey all sit down on the darbha grass facing east, resolved to fast to death. It is Angada's darkest hour, and Valmiki does not hide it.",
+			"from": [
+				"rw_hanumans_leap",
+				"done:night"
+			]
 		},
 		"sampati": {
 			"title": "Wings Near the Sun",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 58 to 63",
 			"picture": "jatayu",
-			"view": [0.6, 0.5, 0.7],
+			"view": [
+				0.6,
+				0.5,
+				0.7
+			],
 			"text": "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which burned away. He fell on the Vindhya and lived there for ages without flying.\n\nA sage had promised him that his wings would grow again on the day he told Rama's messengers where Sita was. In the middle of his story, while the vanaras watch, red feathers begin to sprout."
 		},
 		"howfar": {
@@ -380,7 +609,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 65",
 			"picture": "council",
-			"view": [0.5, 0.5, 0.8],
+			"view": [
+				0.5,
+				0.5,
+				0.8
+			],
 			"text": "One after another the heroes name a number. Gaja ten yojanas, Gavaksha twenty, Gandhamadana fifty, Mainda sixty, Dvivida seventy, Sushena eighty. Old Jambavan says ninety.\n\nAngada says a hundred, and then, honestly: \"but whether I have the strength to come back, I do not know.\""
 		},
 		"root": {
@@ -388,23 +621,43 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 65 and 66",
 			"picture": "hanuman",
-			"view": [0.5, 0.5, 0.6],
-			"text": "Jambavan tells Angada that he could leap a thousand yojanas and come back, but that he is their lord, and a lord must be protected. \"You are the root of this work. While the root is sound, the fruit will come.\"\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is. Hanuman begins to grow."
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
+			"text": "Jambavan tells Angada that he could leap a thousand yojanas and come back, but that he is their lord, and a lord must be protected. \"You are the root of this work. While the root is sound, the fruit will come.\"\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is. Hanuman begins to grow.",
+			"from": [
+				"rw_hanumans_leap",
+				"done:leagues"
+			]
 		},
 		"mahendra": {
 			"title": "The Mountain That Groaned",
 			"tag": "Valmiki's Ramayana",
 			"where": "Sundara Kanda 1",
 			"picture": "hanuman",
-			"view": [0.5, 0.5, 0.6],
-			"text": "Before his great leap Hanuman pressed down on Mount Mahendra with his feet. Water burst from the rock, the trees dropped all their flowers, and snakes came spitting fire out of their holes. The hermits and heavenly singers who lived there fled into the sky.\n\nThe rescue in this level is ours. In Valmiki's Ramayana the hermits are quite able to fly."
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
+			"text": "Before his great leap Hanuman pressed down on Mount Mahendra with his feet. Water burst from the rock, the trees dropped all their flowers, and snakes came spitting fire out of their holes. The hermits and heavenly singers who lived there fled into the sky.",
+			"from": [
+				"rw_hanumans_leap",
+				"done:farewell"
+			]
 		},
 		"waiting": {
 			"title": "Vali's Last Advice",
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 22",
 			"picture": "angada",
-			"view": [0.5, 0.45, 0.6],
+			"view": [
+				0.5,
+				0.45,
+				0.6
+			],
 			"text": "Dying, Vali told his son: know the place and the time now, bear what is pleasant and what is not, meet joy and sorrow as they come, and obey Sugriva. Do not love anybody too much, he said, and do not love anybody too little. Both are faults.\n\nWhile Hanuman was in Lanka the others waited on the northern shore. Valmiki says nothing about how they lived there."
 		},
 		"varuna": {
@@ -412,15 +665,27 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Bala Kanda 17",
 			"picture": "council",
-			"view": [0.4, 0.5, 0.5],
-			"text": "The gods sent sons among the vanaras. Varuna, lord of rain, was the father of Sushena, the healer. Sushena's daughter was Tara, Angada's mother.\n\nSo Angada has Indra for a grandfather on one side and Varuna for a great-grandfather on the other."
+			"view": [
+				0.4,
+				0.5,
+				0.5
+			],
+			"text": "The gods sent sons among the vanaras. Varuna, lord of rain, was the father of Sushena, the healer. Sushena's daughter was Tara, Angada's mother.\n\nSo Angada has Indra for a grandfather on one side and Varuna for a great-grandfather on the other.",
+			"from": [
+				"rw_falling_water",
+				"done:top"
+			]
 		},
 		"simshapa": {
 			"title": "In the Ashoka Grove",
 			"tag": "Valmiki's Ramayana",
 			"where": "Sundara Kanda 15 to 34",
 			"picture": "grove",
-			"view": [0.5, 0.5, 0.7],
+			"view": [
+				0.5,
+				0.5,
+				0.7
+			],
 			"text": "Hanuman searches all of Lanka by night and finds Sita under a tree, guarded by rakshasis. One of them, Trijata, has dreamed that Rama will come.\n\nHe does not want to frighten her, so he stays in the tree and quietly tells Rama's story. At first Sita thinks that he is Ravana in another shape."
 		},
 		"tokenring": {
@@ -428,7 +693,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Sundara Kanda 35 and 36",
 			"picture": "hanuman",
-			"view": [0.45, 0.5, 0.5],
+			"view": [
+				0.45,
+				0.5,
+				0.5
+			],
 			"text": "Sita asks Hanuman to describe Rama, and he does, from head to foot. Then he gives her the ring that bears Rama's name.\n\nShe asks how Rama lives without her. Hanuman tells her that he hardly sleeps, and that he thinks of nothing else."
 		},
 		"shestays": {
@@ -436,7 +705,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Sundara Kanda 37 and 38",
 			"picture": "grove",
-			"view": [0.5, 0.5, 0.6],
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
 			"text": "Hanuman offers to carry Sita home over the sea on his back. She says no. In the epic she names the danger of the flight, she will not touch another man of her own will, and it is Rama who should come and defeat Ravana.\n\nShe gives Hanuman her jewel, so that Rama will know he has seen her. That she will not be carried off a second time is our way of saying it."
 		},
 		"coolassnow": {
@@ -444,7 +717,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Sundara Kanda 51 to 54",
 			"picture": "ravana",
-			"view": [0.5, 0.45, 0.7],
+			"view": [
+				0.5,
+				0.45,
+				0.7
+			],
 			"text": "Ravana wants the messenger killed. His brother Vibhishana reminds him that a messenger may not be put to death, so they set fire to Hanuman's tail instead.\n\nSita prays to Agni to be cool to him, and the fire feels like snow. Then Hanuman leaps from roof to roof, and Lanka burns. That he spares the houses where people call for help is our addition."
 		},
 		"threefires": {
@@ -452,7 +729,11 @@
 			"tag": "Side story",
 			"where": "Nila: Bala Kanda 17",
 			"picture": "angada",
-			"view": [0.5, 0.45, 0.6],
+			"view": [
+				0.5,
+				0.45,
+				0.6
+			],
 			"text": "The Ramayana says little about those who waited on the northern shore. The beacons, the lamp in the widow's window and Angada's talk with Agni are ours.\n\nNila comes from Valmiki. He is the son of Agni, the god of fire."
 		},
 		"simhika": {
@@ -460,7 +741,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Sundara Kanda 1",
 			"picture": "hanuman",
-			"view": [0.6, 0.6, 0.5],
+			"view": [
+				0.6,
+				0.6,
+				0.5
+			],
 			"text": "Halfway across the sea Hanuman feels himself held, like a ship in a contrary wind. Simhika, a rakshasi in the water, has seized him by his shadow. He remembers that Sugriva once warned him of such a creature, lets himself fall into her mouth, and breaks out again.\n\nChhayagrahi, \"shadow seizer\", is what such beings are called. The one on this beach is ours."
 		},
 		"madhuvana": {
@@ -468,7 +753,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Sundara Kanda 61 to 63",
 			"picture": "grove",
-			"view": [0.5, 0.5, 0.7],
+			"view": [
+				0.5,
+				0.5,
+				0.7
+			],
 			"text": "On the way home the searchers come to Madhuvana, Sugriva's own honey grove, guarded by his uncle Dadhimukha. They ask Angada, and he gives them leave. They drink, sing, laugh, wrestle, fall asleep and break down the trees, and when Dadhimukha tries to stop them it goes badly for him.\n\nHe hurries to Sugriva to complain. Sugriva is delighted: they would never have dared, he says, if they had not found Sita."
 		},
 		"envoy": {
@@ -476,7 +765,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 20 and 24",
 			"picture": "shuka",
-			"view": [0.5, 0.5, 0.6],
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
 			"text": "Ravana sends Shuka in the shape of a bird to win Sugriva over. The vanaras leap up, pull him from the sky and beat him. He cries out that an envoy may not be killed, and Rama has them stop.\n\nLater it is Angada who says that this is no envoy: he has been counting the army. So he stays tied up until the bridge is finished, and then Rama lets him go."
 		},
 		"shukacurse": {
@@ -484,7 +777,11 @@
 			"tag": "Later tradition",
 			"where": "Adhyatma Ramayana, Yuddha Kanda",
 			"picture": "shuka",
-			"view": [0.3, 0.5, 0.5],
+			"view": [
+				0.3,
+				0.5,
+				0.5
+			],
 			"text": "Shuka, the story goes, was a forest sage. The rakshasa Vajradamshtra hated him. When the sage Agastya came to eat, the rakshasa took on a false shape and had meat put into the food. Agastya cursed his host to become a rakshasa, and then, learning the truth, set an end to it: when he had seen Rama and spoken well of him to Ravana, he would be free."
 		},
 		"ocean": {
@@ -492,7 +789,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 21 and 22",
 			"picture": "council",
-			"view": [0.4, 0.5, 0.6],
+			"view": [
+				0.4,
+				0.5,
+				0.6
+			],
 			"text": "For three nights Rama waits on a bed of grass. Then he strings his bow, and the sea begins to smoke and boil. Saagara, the Ocean himself, rises, dark as a beryl, wearing red garlands and jewels. It is my nature, he says, to be deep and not to be crossed.\n\nHe tells Rama about Nala, son of Vishvakarma, who has his father's gift, and promises to bear what Nala builds. Nala says modestly that it is all true, but that nobody had asked him."
 		},
 		"quarrying": {
@@ -500,31 +801,59 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 22",
 			"picture": "kishkindha",
-			"view": [0.5, 0.5, 0.7],
-			"text": "The vanaras tear up whole trees and hilltops, sal and ashvakarna, bamboo and coconut palms, and carry them to the shore. Some hold measuring cords, some measuring rods. Rocks as big as elephants fall into the water with a great noise.\n\nEven in a poem more than two thousand years old, someone is making sure that the line is straight."
+			"view": [
+				0.5,
+				0.5,
+				0.7
+			],
+			"text": "The vanaras tear up whole trees and hilltops, sal and ashvakarna, bamboo and coconut palms, and carry them to the shore. Some hold measuring cords, some measuring rods. Rocks as big as elephants fall into the water with a great noise.\n\nEven in a poem more than two thousand years old, someone is making sure that the line is straight.",
+			"from": [
+				"rw_smallest_builder",
+				"done:slow"
+			]
 		},
 		"vishvakarma": {
 			"title": "The Builder of the Gods",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 22 and Bala Kanda 17",
 			"picture": "council",
-			"view": [0.6, 0.5, 0.5],
-			"text": "Vishvakarma is the architect of the gods. He built Lanka, long before Ravana took it. Nala is his son, and has his skill by a promise that Vishvakarma gave to Nala's mother.\n\nSo the bridge to Lanka is built by the son of the one who built Lanka."
+			"view": [
+				0.6,
+				0.5,
+				0.5
+			],
+			"text": "Vishvakarma is the architect of the gods. He built Lanka, long before Ravana took it. Nala is his son, and has his skill by a promise that Vishvakarma gave to Nala's mother.\n\nSo the bridge to Lanka is built by the son of the one who built Lanka.",
+			"from": [
+				"rw_smallest_builder",
+				"done:shrine_up"
+			]
 		},
 		"floating": {
 			"title": "Stones That Float",
 			"tag": "Later tradition",
 			"where": "Saagara's promise, and Rama's name",
 			"picture": "search",
-			"view": [0.5, 0.5, 0.7],
-			"text": "In Valmiki's Ramayana the bridge holds because Saagara, the Ocean, promised to bear it, and because Nala is a master of his craft. Later tradition tells it with more tenderness: the stones floated because Rama's name was written on every one of them.\n\nPeople still write the name on bricks and stones today. Both stories are about the same thing. A stone alone sinks."
+			"view": [
+				0.5,
+				0.5,
+				0.7
+			],
+			"text": "In Valmiki's Ramayana the bridge holds because Saagara, the Ocean, promised to bear it, and because Nala is a master of his craft. Later tradition tells it with more tenderness: the stones floated because Rama's name was written on every one of them.\n\nPeople still write the name on bricks and stones today. Both stories are about the same thing. A stone alone sinks.",
+			"from": [
+				"rw_smallest_builder",
+				"done:last_gap"
+			]
 		},
 		"squirrel": {
 			"title": "Three Stripes",
 			"tag": "Later tradition",
 			"where": "Ranganatha Ramayana, and stories told in the south of India",
 			"picture": "council",
-			"view": [0.4, 0.6, 0.6],
+			"view": [
+				0.4,
+				0.6,
+				0.6
+			],
 			"text": "The squirrel is not in Valmiki's Ramayana. The Telugu Ranganatha Ramayana tells of it, and so do grandparents all over the south.\n\nThe palm squirrel of India has three light stripes down its back. People say they are the marks of Rama's fingers. The name of Rama on the floating stones is later tradition too."
 		},
 		"makara": {
@@ -532,23 +861,43 @@
 			"tag": "Side story",
 			"where": "Indian art and temple carving",
 			"picture": "ravana",
-			"view": [0.5, 0.6, 0.5],
-			"text": "The makara is part crocodile, part elephant, part fish. Varuna rides one, and so does the river goddess Ganga. You can find it carved over the doors of temples all over India, with garlands pouring out of its mouth.\n\nThis makara, and its rescue, are ours. In Valmiki's Ramayana the Ocean keeps his promise and sends nobody against the bridge."
+			"view": [
+				0.5,
+				0.6,
+				0.5
+			],
+			"text": "The makara is part crocodile, part elephant, part fish. Varuna rides one, and so does the river goddess Ganga. You can find it carved over the doors of temples all over India, with garlands pouring out of its mouth.\n\nThis makara, and its rescue, are ours. In Valmiki's Ramayana the Ocean keeps his promise and sends nobody against the bridge.",
+			"from": [
+				"rw_chained_beasts",
+				"done:makara"
+			]
 		},
 		"fivedays": {
 			"title": "Five Days",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 22",
 			"picture": "search",
-			"view": [0.5, 0.45, 0.8],
-			"text": "Fourteen yojanas on the first day, twenty on the second, twenty-one on the third, twenty-two on the fourth and twenty-three on the fifth: a hundred yojanas long and ten wide. It shone in the sea, says Valmiki, like the parting in a woman's hair, or like the Milky Way in the sky.\n\nHanuman carried Rama across it, and Angada carried Lakshmana."
+			"view": [
+				0.5,
+				0.45,
+				0.8
+			],
+			"text": "Fourteen yojanas on the first day, twenty on the second, twenty-one on the third, twenty-two on the fourth and twenty-three on the fifth: a hundred yojanas long and ten wide. It shone in the sea, says Valmiki, like the parting in a woman's hair, or like the Milky Way in the sky.\n\nHanuman carried Rama across it, and Angada carried Lakshmana.",
+			"from": [
+				"rw_smallest_builder",
+				"done:road"
+			]
 		},
 		"message": {
 			"title": "The Last Envoy",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 41",
 			"picture": "ravana",
-			"view": [0.45, 0.4, 0.5],
+			"view": [
+				0.45,
+				0.4,
+				0.5
+			],
 			"text": "Rama sends Angada over the wall of Lanka with a final message: give back Sita or fight. Angada stands before Ravana, blazing like a fire, names himself and gives the message word for word. Ravana, furious, tells his men to seize him.\n\nThe words about Vali come from the Ramcharitmanas, where Ravana asks after his old friend, and Angada answers that he may soon ask him in person."
 		},
 		"foot": {
@@ -556,7 +905,11 @@
 			"tag": "Later tradition",
 			"where": "Ramcharitmanas, Lanka Kanda 34 and 35",
 			"picture": "ravana",
-			"view": [0.4, 0.5, 0.4],
+			"view": [
+				0.4,
+				0.5,
+				0.4
+			],
 			"text": "Valmiki does not have this scene. It comes from Tulsidas, who wrote the Ramcharitmanas in the sixteenth century, and it is the best known story about Angada. He sets his foot down in Ravana's court and stakes Sita on it. Indrajit and all the champions try and fail. When Ravana himself rises, Angada tells him to clasp Rama's feet instead, and Ravana turns back, ashamed.\n\nTo this day, people in India say \"Angad's foot\" for something that cannot be moved."
 		},
 		"peak": {
@@ -564,31 +917,59 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 41",
 			"picture": "angada",
-			"view": [0.5, 0.4, 0.5],
-			"text": "Four rakshasas seize Angada, and he lets them. Then he leaps to the top of the palace with all of them hanging on his arms, and the speed of it shakes them off. He stamps on the high peak of the roof, and it breaks and falls while Ravana looks on.\n\nAngada calls out his own name and flies back to Rama. The poem says that Ravana was very angry, and also that he saw his own end in it."
+			"view": [
+				0.5,
+				0.4,
+				0.5
+			],
+			"text": "Four rakshasas seize Angada, and he lets them. Then he leaps to the top of the palace with all of them hanging on his arms, and the speed of it shakes them off. He stamps on the high peak of the roof, and it breaks and falls while Ravana looks on.\n\nAngada calls out his own name and flies back to Rama. The poem says that Ravana was very angry, and also that he saw his own end in it.",
+			"from": [
+				"rw_ravanas_court",
+				"done:peak"
+			]
 		},
 		"firstnight": {
 			"title": "The Night Battle",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 43 and 44",
 			"picture": "angada",
-			"view": [0.5, 0.5, 0.6],
-			"text": "The first day of the war ends in single combats, and Angada's is with Indrajit, Ravana's son. The fighting goes on into the night, when nobody can tell friend from enemy in the dust.\n\nAngada kills Indrajit's horses and driver and smashes his chariot. The gods and sages praise him for it. Indrajit, ashamed and furious, makes himself invisible."
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
+			"text": "The first day of the war ends in single combats, and Angada's is with Indrajit, Ravana's son. The fighting goes on into the night, when nobody can tell friend from enemy in the dust.\n\nAngada kills Indrajit's horses and driver and smashes his chariot. The gods and sages praise him for it. Indrajit, ashamed and furious, makes himself invisible.",
+			"from": [
+				"rw_gates_of_lanka",
+				"done:chariot"
+			]
 		},
 		"nagapasha": {
 			"title": "The Serpent Arrows",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 44 to 46",
 			"picture": "search",
-			"view": [0.5, 0.6, 0.6],
-			"text": "Invisible, Indrajit shoots Rama and Lakshmana with arrows that become serpents and bind them from head to foot. Rama had sent ten leaders of the vanaras up to search the sky for him, Angada among them, but in that darkness they found nobody.\n\nThe brothers lie bound on the field. The whole army weeps, and Indrajit goes home to tell his father that the war is won."
+			"view": [
+				0.5,
+				0.6,
+				0.6
+			],
+			"text": "Invisible, Indrajit shoots Rama and Lakshmana with arrows that become serpents and bind them from head to foot. Rama had sent ten leaders of the vanaras up to search the sky for him, Angada among them, but in that darkness they found nobody.\n\nThe brothers lie bound on the field. The whole army weeps, and Indrajit goes home to tell his father that the war is won.",
+			"from": [
+				"rw_serpent_towers",
+				"done:t2"
+			]
 		},
 		"garuda": {
 			"title": "The Friend from the Sky",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 50",
 			"picture": "jatayu",
-			"view": [0.5, 0.4, 0.7],
+			"view": [
+				0.5,
+				0.4,
+				0.7
+			],
 			"text": "A great wind comes up, the sea shakes and the trees fall. The serpents that bind the brothers see Garuda and flee into the water. He strokes the faces of Rama and Lakshmana, and their wounds close, and they are stronger than before.\n\nRama asks him who he is. I am your friend, he answers, your own breath moving outside you. Do not wonder about it now. You will understand when the war is over."
 		},
 		"vajra": {
@@ -596,127 +977,247 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 53 and 54",
 			"picture": "angada",
-			"view": [0.55, 0.5, 0.5],
-			"text": "Vajradamshtra, \"he with the diamond fangs\", meets Angada in single combat. They fight with rocks and trees, then with their fists, and at last Angada strikes him down with a sword.\n\nThe Adhyatma Ramayana gives the same name to the rakshasa who once ruined the sage Shuka.\n\nThat he takes the faces of friends is our own."
+			"view": [
+				0.55,
+				0.5,
+				0.5
+			],
+			"text": "Vajradamshtra, \"he with the diamond fangs\", comes out by the southern gate and meets Angada there. They fight with trees and rocks, then with swords, then on their knees, exhausted. Angada springs up like a snake that has been struck with a stick, and takes off his head with one stroke.\n\nThe Adhyatma Ramayana gives the same name to the rakshasa who once tricked the sage Shuka.\n\nThat he takes the faces of friends is our own."
 		},
 		"rally": {
 			"title": "\"Have You Forgotten Who You Are?\"",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 66",
 			"picture": "council",
-			"view": [0.5, 0.5, 0.7],
-			"text": "When Kumbhakarna comes out, the vanaras drop everything and run. Some leap into the sea, some climb trees, some hide in caves. It is Angada who stops them. Have you forgotten who you are, he calls, and what families you come from? Where will you run to? Even at home your wives will laugh at you.\n\nThey run again, and he turns them again. In the end they stand."
+			"view": [
+				0.5,
+				0.5,
+				0.7
+			],
+			"text": "When Kumbhakarna comes out, the vanaras drop everything and run. Some leap into the sea, some climb trees, some hide in caves. It is Angada who stops them. Have you forgotten who you are, he calls, and what families you come from? Where will you run to? Even at home your wives will laugh at you.\n\nThey run again, and he turns them again. In the end they stand.",
+			"from": [
+				"rw_waking_1",
+				"done:wall"
+			]
 		},
 		"kumbha": {
 			"title": "The One Who Stayed",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 63 and 67",
 			"picture": "ravana",
-			"view": [0.4, 0.5, 0.6],
-			"text": "Kumbhakarna scolds Ravana before he fights for him: you listened to no one, and now you reap it. But a brother in trouble is a brother. He goes out alone, eats vanaras by the handful, fells Sugriva and shrugs off mountain tops.\n\nRama takes off his arms, then his legs, and at last his head, with arrows. It falls on the gates of Lanka and breaks them."
+			"view": [
+				0.4,
+				0.5,
+				0.6
+			],
+			"text": "Kumbhakarna scolds Ravana before he fights for him: you listened to no one, and now you reap it. But a brother in trouble is a brother. He goes out alone, eats vanaras by the handful, fells Sugriva and shrugs off mountain tops.\n\nRama takes off his arms, then his legs, and at last his head, with arrows. It falls on the gates of Lanka and breaks them.",
+			"from": [
+				"rw_waking_2",
+				"done:mountain"
+			]
 		},
 		"narantaka": {
 			"title": "Throw It at Me",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 69",
 			"picture": "angada",
-			"view": [0.5, 0.45, 0.5],
-			"text": "Narantaka rides through the vanara army with a shining lance, and nobody can even lift a tree in time. Sugriva sends Angada, who walks out without any weapon at all. Why do you kill common soldiers, he says. Throw it at me.\n\nThe lance, sharp as a thunderbolt, breaks on Angada's chest. He kills the horse with the flat of his hand. Narantaka strikes him on the head, he staggers, and comes back. One blow of his fist to the heart ends it. The gods shout in the sky."
+			"view": [
+				0.5,
+				0.45,
+				0.5
+			],
+			"text": "Narantaka rides through the vanara army with a shining lance, and nobody can even lift a tree in time. Sugriva sends Angada, who walks out without any weapon at all. Why do you kill common soldiers, he says. Throw it at me.\n\nThe lance, sharp as a thunderbolt, breaks on Angada's chest. He kills the horse with the flat of his hand. Narantaka strikes him on the head, he staggers, and comes back. One blow of his fist to the heart ends it. The gods shout in the sky.",
+			"from": [
+				"rw_road_2",
+				"done:horseman"
+			]
 		},
 		"falsesita": {
 			"title": "The Death of Maya-Sita",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 81 to 84",
 			"picture": "search",
-			"view": [0.5, 0.5, 0.6],
-			"text": "Indrajit makes a false Sita by magic, sets her in his chariot, and kills her before Hanuman's eyes. Hanuman stops the battle and brings the news. Rama falls like a tree cut at the root.\n\nVibhishana comes in, looks round, and says that it is as impossible as the sea drying up. It was a trick to win time: while the vanaras weep, Indrajit has gone to the grove of Nikumbhila to finish a sacrifice."
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
+			"text": "Indrajit makes a false Sita by magic, sets her in his chariot, and kills her before Hanuman's eyes. Hanuman stops the battle and brings the news. Rama falls like a tree cut at the root.\n\nVibhishana comes in, looks round, and says that it is as impossible as the sea drying up. It was a trick to win time: while the vanaras weep, Indrajit has gone to the grove of Nikumbhila to finish a sacrifice.",
+			"from": [
+				"rw_rite_1",
+				"done:s_alive"
+			]
 		},
 		"indrajit": {
 			"title": "The Conqueror of Indra",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 84 to 90",
 			"picture": "council",
-			"view": [0.5, 0.5, 0.6],
-			"text": "Indrajit means \"he who conquered Indra\". Disturbed before his rite is finished, he fights Lakshmana for three days and three nights. Hanuman carries Lakshmana on his shoulders, and Vibhishana leads the way.\n\nAt last Lakshmana lays an arrow on the string and says: if Rama is truthful and keeps his word, then strike. It takes off Indrajit's head."
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
+			"text": "Indrajit means \"he who conquered Indra\". Disturbed before his rite is finished, he fights Lakshmana for three days and three nights. Hanuman carries Lakshmana on his shoulders, and Vibhishana leads the way.\n\nAt last Lakshmana lays an arrow on the string and says: if Rama is truthful and keeps his word, then strike. It takes off Indrajit's head.",
+			"from": [
+				"rw_rite_2",
+				"done:uncle"
+			]
 		},
 		"mahaparshva": {
 			"title": "The Last Duel at the Gate",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 98",
 			"picture": "angada",
-			"view": [0.5, 0.45, 0.5],
-			"text": "Mahaparshva drives the vanaras back until Angada meets him. Angada throws an iron bar that knocks him senseless off his chariot. He comes to and hits Angada with many arrows, then swings a great axe. Angada steps aside.\n\nThen, filled with anger, and as strong as his father, he strikes him over the heart with his fist. The heart bursts, and Ravana, hearing it, roars."
+			"view": [
+				0.5,
+				0.45,
+				0.5
+			],
+			"text": "Mahaparshva drives the vanaras back until Angada meets him. Angada throws an iron bar that knocks him senseless off his chariot. He comes to and hits Angada with many arrows, then swings a great axe. Angada steps aside.\n\nThen, filled with anger, and as strong as his father, he strikes him over the heart with his fist. The heart bursts, and Ravana, hearing it, roars.",
+			"from": [
+				"rw_last_1",
+				"camp:boss"
+			]
 		},
 		"hymn": {
 			"title": "The Heart of the Sun",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 105",
 			"picture": "council",
-			"view": [0.5, 0.3, 0.6],
-			"text": "Before the last fight Rama is tired. The sage Agastya comes to him and teaches him the Aditya Hridayam, the hymn to the sun. Rama says it three times, looking at the sun, and his weariness leaves him.\n\nThousands of people still recite it every morning."
+			"view": [
+				0.5,
+				0.3,
+				0.6
+			],
+			"text": "Before the last fight Rama is tired. The sage Agastya comes to him and teaches him the Aditya Hridayam, the hymn to the sun. Rama says it three times, looking at the sun, and his weariness leaves him.\n\nThousands of people still recite it every morning.",
+			"from": [
+				"rw_last_2",
+				"done:stand"
+			]
 		},
 		"ravanafalls": {
 			"title": "The Arrow That Came Back",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 107 and 108",
 			"picture": "ravana",
-			"view": [0.45, 0.4, 0.5],
-			"text": "Whenever Rama cuts off one of Ravana's heads, another grows. Matali, his driver, reminds him of the arrow that Brahma made. Wind is in its feathers, fire and sun in its point, and Mount Meru in its weight.\n\nIt goes through Ravana's heart, takes his life, falls into the earth and then, quietly, returns to the quiver. Rama lets Vibhishana mourn. \"Enmity ends with death,\" he says. \"He is my brother now as much as yours.\""
+			"view": [
+				0.45,
+				0.4,
+				0.5
+			],
+			"text": "Whenever Rama cuts off one of Ravana's heads, another grows. Matali, his driver, reminds him of the arrow that Brahma made. Wind is in its feathers, fire and sun in its point, and Mount Meru in its weight.\n\nIt goes through Ravana's heart, takes his life, falls into the earth and then, quietly, returns to the quiver. Rama lets Vibhishana mourn. \"Enmity ends with death,\" he says. \"He is my brother now as much as yours.\"",
+			"from": [
+				"rw_last_2",
+				"done:arrow"
+			]
 		},
 		"boon": {
 			"title": "Indra's Gift",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 120",
 			"picture": "grove",
-			"view": [0.5, 0.45, 0.7],
-			"text": "After the victory Indra offers Rama a wish. Rama asks for the vanaras and bears who died for him: let them stand up again, whole and without wounds, and let there be roots, fruit and clear rivers wherever they live, even out of season.\n\nIndra says that it is a great thing to ask. And then they rise, astonished, like people who have slept."
+			"view": [
+				0.5,
+				0.45,
+				0.7
+			],
+			"text": "After the victory Indra offers Rama a wish. Rama asks for the vanaras and bears who died for him: let them stand up again, whole and without wounds, and let there be roots, fruit and clear rivers wherever they live, even out of season.\n\nIndra says that it is a great thing to ask. And then they rise, astonished, like people who have slept.",
+			"from": [
+				"rw_last_3",
+				"done:sleep"
+			]
 		},
 		"pushpaka": {
 			"title": "The Flying Chariot",
 			"tag": "Valmiki's Ramayana",
 			"where": "Uttara Kanda 15",
 			"picture": "council",
-			"view": [0.5, 0.35, 0.5],
-			"text": "Pushpaka, \"the flowery one\", was made by Vishvakarma and belonged to Kubera, lord of treasures. Kubera was Ravana's elder half-brother and the first king of Lanka. Ravana drove him out and took the city and the chariot from him.\n\nAfter the war Rama flies home in it, and then sends it back to its owner."
+			"view": [
+				0.5,
+				0.35,
+				0.5
+			],
+			"text": "Pushpaka, \"the flowery one\", was made by Vishvakarma and belonged to Kubera, lord of treasures. Kubera was Ravana's elder half-brother and the first king of Lanka. Ravana drove him out and took the city and the chariot from him.\n\nAfter the war Rama flies home in it, and then sends it back to its owner.",
+			"from": [
+				"rw_home_2",
+				"done:fly_1"
+			]
 		},
 		"shukafree": {
 			"title": "Neither Cling nor Scorn",
 			"tag": "Later tradition",
 			"where": "Adhyatma Ramayana, Yuddha Kanda",
 			"picture": "shuka",
-			"view": [0.5, 0.5, 0.5],
-			"text": "In the Adhyatma Ramayana Shuka goes back to Ravana, tells him the truth and praises Rama before him. With that the curse ends. He becomes a sage again and goes back to his forest.\n\nThis game lets it take longer. Vali's last advice to Angada was: do not cling too much, and do not love too little. Both are great faults. Keep to the middle."
+			"view": [
+				0.5,
+				0.5,
+				0.5
+			],
+			"text": "In the Adhyatma Ramayana Shuka goes back to Ravana, tells him the truth and praises Rama before him. With that the curse ends. He becomes a sage again and goes back to his forest.\n\nIn this game it takes longer. Shuka is free when Angada, who has every reason to strike him, lets him live.",
+			"from": [
+				"rw_last_3",
+				"done:button"
+			]
 		},
 		"armlets": {
 			"title": "Angada's Angadas",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 128",
 			"picture": "council",
-			"view": [0.5, 0.5, 0.55],
-			"text": "Rama is crowned with water brought from the four seas and five hundred rivers. Then he gives gifts. Sugriva receives a golden garland, shining like the rays of the sun, and Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams.\n\nThe Sanskrit word for an armlet worn on the upper arm is angada. Sita gives her own pearls to Hanuman."
+			"view": [
+				0.5,
+				0.5,
+				0.55
+			],
+			"text": "Rama is crowned with water brought from the four seas and five hundred rivers. Then he gives gifts. Sugriva receives a golden garland, shining like the rays of the sun, and Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams.\n\nThe Sanskrit word for an armlet worn on the upper arm is angada. Sita gives her own pearls to Hanuman.",
+			"from": [
+				"rw_home_4",
+				"done:his_name"
+			]
 		},
 		"kingangada": {
 			"title": "What Came After",
 			"tag": "Valmiki's Ramayana",
 			"where": "Uttara Kanda 108",
 			"picture": "kishkindha",
-			"view": [0.5, 0.45, 0.8],
-			"text": "Years later, when Rama's time on earth came to its end, Sugriva wished to go with him. Before he left he made Angada king of Kishkindha.\n\nThat is the last that Valmiki tells of him: the boy whose father was shot from behind a tree, who sat down on a beach to die, whose foot nobody could move. He became king, and he was given the kingdom by the uncle he had once feared the most."
+			"view": [
+				0.5,
+				0.45,
+				0.8
+			],
+			"text": "Years later, when Rama's time on earth came to its end, Sugriva wished to go with him. Before he left he made Angada king of Kishkindha.\n\nThat is the last that Valmiki tells of him: the boy whose father was shot from behind a tree, who sat down on a beach to die, whose foot nobody could move. He became king, and he was given the kingdom by the uncle he had once feared the most.",
+			"from": [
+				"rw_home_5",
+				"done:dinner"
+			]
 		},
 		"sushena": {
 			"title": "The Physician of the Vanaras",
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 74 and 101",
 			"picture": "grove",
-			"view": [0.5, 0.5, 0.6],
-			"text": "Sushena, father of Queen Tara, is the healer of the vanara host. When Lakshmana lies as if dead on the field of Lanka, it is Sushena who feels that life has not left him, and who names the herbs that Hanuman must bring from the northern mountain.\n\nNeem, turmeric, honey and the sap of the banyan are still used in Ayurveda, India's old science of life."
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
+			"text": "Sushena, father of Queen Tara, is the healer of the vanara host. When Lakshmana lies as if dead on the field of Lanka, it is Sushena who feels that life has not left him, and who names the herbs that Hanuman must bring from the northern mountain.\n\nNeem, turmeric, honey and the sap of the banyan are still used in Ayurveda, India's old science of life.",
+			"from": [
+				"rw_road_2",
+				"done:top"
+			]
 		},
 		"chyavana": {
 			"title": "The Old Man Made Young",
 			"tag": "Later tradition",
 			"where": "Rigveda 1.116 and Mahabharata, Vana Parva",
 			"picture": "kishkindha",
-			"view": [0.5, 0.5, 0.6],
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
 			"text": "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same."
 		},
 		"fourgates": {
@@ -724,7 +1225,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 44 to 49",
 			"picture": "angada",
-			"view": [0.5, 0.5, 0.6],
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
 			"text": "Angada destroys Indrajit's chariot, and Indrajit makes himself invisible and binds Rama and Lakshmana with arrows that are serpents. Sita is flown over the field in the chariot Pushpaka. Trijata sees that the brothers are alive: the chariot would not carry a widow, and she has never told a lie.\n\nLaghu's cloths, the healer in the cellar and Angada's watch are our own."
 		},
 		"fishstone": {
@@ -732,7 +1237,11 @@
 			"tag": "Side story",
 			"where": "The dead forest",
 			"picture": "grove",
-			"view": [0.5, 0.5, 0.6],
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
 			"text": "A river ran here once. The fish that lived in it were buried in mud, and the mud became stone.\n\nStones like this are real. High in the Himalaya lie the shells of an old sea. The river Gandaki in Nepal washes them out, black and round, and they are called shaligrama. Many families in India keep one at home and honor it as a sign of Vishnu."
 		},
 		"hundred": {
@@ -740,7 +1249,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 65 and 66",
 			"picture": "hanuman",
-			"view": [0.5, 0.5, 0.6],
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
 			"text": "One after another the vanaras say how far they can leap. Angada says that he could reach the far shore, but does not know whether he could come back. Jambavan will not let the leader go.\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is."
 		},
 		"sampati_wings": {
@@ -748,7 +1261,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 56 to 63",
 			"picture": "jatayu",
-			"view": [0.6, 0.5, 0.7],
+			"view": [
+				0.6,
+				0.5,
+				0.7
+			],
 			"text": "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which were burned. A holy man promised him that they would grow again on the day he told Rama's friends where Sita was.\n\nIn the epic it is Angada who speaks of Jatayu. Here it is Laghu."
 		},
 		"sandyisle": {
@@ -756,7 +1273,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 25",
 			"picture": "kishkindha",
-			"view": [0.5, 0.5, 0.6],
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
 			"text": "In Valmiki's Ramayana Vali is carried out of the city on a litter, and the pyre is built on a sandy bank of the mountain river. Angada lights it and walks round his father, against the way of the sun, as one does for the dead. Then they all go down to the water and offer some of it to him.\n\nThe log, the lamps on the river and the memories are ours."
 		},
 		"crownprince": {
@@ -764,7 +1285,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 26",
 			"picture": "kishkindha",
-			"view": [0.5, 0.4, 0.6],
+			"view": [
+				0.5,
+				0.4,
+				0.6
+			],
 			"text": "Sugriva is crowned king, and at Rama's word he makes Angada crown prince. Rama himself doesn't enter the city: he has promised his father to live in the forest for fourteen years. He waits in a cave until the rains have ended.\n\nTara and the covered plate are ours."
 		},
 		"nala_bridge": {
@@ -772,7 +1297,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 22",
 			"picture": "council",
-			"view": [0.5, 0.5, 0.6],
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
 			"text": "Nala is the son of Vishvakarma, the builder of the gods. He builds the bridge in five days: fourteen leagues on the first, then twenty, twenty-one, twenty-two and twenty-three.\n\nHe had kept quiet about what he could do, he says, because nobody had asked him."
 		},
 		"timingila": {
@@ -780,7 +1309,11 @@
 			"tag": "Later tradition",
 			"where": "Mahabharata and Puranas",
 			"picture": "council",
-			"view": [0.5, 0.5, 0.6],
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
 			"text": "The old books know a fish so great that it swallows whales. They call it timingila. The Makara is the beast on which Varuna, lord of the waters, rides.\n\nThe chains, the calf and the freeing of the beasts are told only in this game."
 		},
 		"sagara": {
@@ -788,7 +1321,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Bala Kanda 39 and 40, Sundara Kanda 1",
 			"picture": "council",
-			"view": [0.4, 0.6, 0.6],
+			"view": [
+				0.4,
+				0.6,
+				0.6
+			],
 			"text": "Sagara was a forefather of Rama. His sons dug up the earth in search of a lost horse, and later the river Ganga filled what they had dug.\n\nSo the ocean bears the name of Rama's family, and has not forgotten it."
 		},
 		"vibhishana": {
@@ -796,7 +1333,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 17 to 19",
 			"picture": "council",
-			"view": [0.55, 0.45, 0.5],
+			"view": [
+				0.55,
+				0.45,
+				0.5
+			],
 			"text": "Vibhishana tells his brother Ravana to give Sita back. Ravana insults him, and he leaves Lanka through the air with four companions.\n\nSugriva, Angada and Jambavan are suspicious. Hanuman speaks for him. Rama says that he protects everybody who comes to him and asks for it, even if it were Ravana himself. He has Vibhishana crowned king of Lanka with water from the sea."
 		},
 		"shuka_bird": {
@@ -804,7 +1345,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 20",
 			"picture": "shuka",
-			"view": [0.5, 0.5, 0.6],
+			"view": [
+				0.5,
+				0.5,
+				0.6
+			],
 			"text": "Ravana sends Shuka in the shape of a bird. He is to turn Sugriva against Rama. The vanaras catch him and want to kill him, and he cries out to Rama.\n\nAngada says that he is no messenger but a spy, who has counted the army. He is tied up. Rama does not let him be killed, and later has him set free."
 		},
 		"shuka_curse": {
@@ -812,7 +1357,11 @@
 			"tag": "Later tradition",
 			"where": "Adhyatma Ramayana, Yuddha Kanda",
 			"picture": "shuka",
-			"view": [0.3, 0.5, 0.5],
+			"view": [
+				0.3,
+				0.5,
+				0.5
+			],
 			"text": "Shuka was a pious man in the forest. The rakshasa Vajradamshtra hated him. When the sage Agastya came to eat, the rakshasa took on a false shape and saw to it that forbidden meat was served.\n\nAgastya cursed his host to become a rakshasa. When he learned the truth he set an end to the curse: Shuka would be free when he had seen Rama. Valmiki's Ramayana does not tell this."
 		},
 		"three_nights": {
@@ -820,7 +1369,11 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 21",
 			"picture": "council",
-			"view": [0.4, 0.5, 0.6],
+			"view": [
+				0.4,
+				0.5,
+				0.6
+			],
 			"text": "Rama spreads sacred grass on the shore, lies down with his arm for a pillow, faces the sea and waits. Three nights go by, and the Ocean does not show himself. Then he asks for his bow.\n\nThat Angada and his friends pray with him on the third evening is ours."
 		},
 		"ocean_speaks": {
@@ -828,8 +1381,36 @@
 			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 21 and 22",
 			"picture": "council",
-			"view": [0.4, 0.5, 0.6],
+			"view": [
+				0.4,
+				0.5,
+				0.6
+			],
 			"text": "Rama draws the bow, and the sea begins to boil and smoke. The Ocean rises and stands before him with folded hands. It is his nature, he says, to be deep. But he names Nala, the son of the gods' builder, and promises to bear the bridge that Nala builds.\n\nThe arrow cannot go back. Rama asks where it may fall, and sends it far to the north. The families on the beach are ours."
+		},
+		"carried_over": {
+			"title": "How They Crossed",
+			"tag": "Valmiki's Ramayana",
+			"where": "Yuddha Kanda 22",
+			"picture": "council",
+			"view": [
+				0.45,
+				0.5,
+				0.6
+			],
+			"text": "When the bridge is finished, Sugriva asks Rama to climb onto Hanuman's shoulders and Lakshmana onto Angada's. So they go over the sea at the head of the army.\n\nWhat Lakshmana tells on the way stands in the Aranya Kanda: Rama asks the trees and the animals for Sita (60), Jatayu dies in his arms (68), and Lakshmana leaves her because of her hard words (45). The talk itself is ours."
+		},
+		"false_head": {
+			"title": "The False News",
+			"tag": "Valmiki's Ramayana",
+			"where": "Yuddha Kanda 31 to 33",
+			"picture": "council",
+			"view": [
+				0.35,
+				0.35,
+				0.5
+			],
+			"text": "Ravana has a sorcerer make a false head of Rama and a bow, and tells Sita that the army was killed while it slept. She wants to die beside Rama. Then Ravana is called away, and the false things vanish.\n\nSarama, one of her guards, is kind to her. She has heard everything and tells her the truth, and one hears the drums of the army. We do not show the false head."
 		}
 	}
 }

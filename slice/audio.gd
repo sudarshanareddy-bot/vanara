@@ -55,6 +55,8 @@ func take(n: String) -> AudioStream:
 func stream(n: String, loop := false) -> AudioStream:
 	if _cache.has(n):
 		return _cache[n]
+	if not ResourceLoader.exists(DIR + n + ".wav"): # words for sounds nobody has recorded yet
+		n = {"thunder": "bolt", "whoosh": "swing1", "drum": "wardrum", "splash": "step", "drone": "wind"}.get(n, "click")
 	var s: AudioStream = load(DIR + n + ".wav")
 	if loop and s is AudioStreamWAV:
 		s = s.duplicate()

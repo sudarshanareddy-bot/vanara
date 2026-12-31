@@ -59,7 +59,7 @@ static func bronze(dark := 0.0) -> StandardMaterial3D:
 	return m
 
 
-static func stone(lv: SliceLevel, tint := Color(0.86, 0.80, 0.72), wet := 0.5) -> StandardMaterial3D:
+static func stone(lv: SliceLevel, tint := Color(0.86, 0.80, 0.72), wet := 0.5) -> Material:
 	var key := [tint, wet]
 	if _stones.has(key):
 		return _stones[key]
@@ -74,8 +74,8 @@ static func stone(lv: SliceLevel, tint := Color(0.86, 0.80, 0.72), wet := 0.5) -
 	m.uv1_scale = Vector3.ONE * 0.33
 	m.roughness = lerpf(0.95, 0.45, wet)
 	m.vertex_color_use_as_albedo = true
-	_stones[key] = m
-	return m
+	_stones[key] = SliceVeil.through(m) # what is built of it opens before him, too
+	return _stones[key]
 
 
 ## One dressed block with bevelled edges, added to a SurfaceTool: middle, half size, turn round y, its own shade.

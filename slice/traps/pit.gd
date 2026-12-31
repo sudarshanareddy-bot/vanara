@@ -163,7 +163,7 @@ func tick(dt: float) -> void:
 		o.position += off * minf(1.0, dt * 6.0)
 		if o.position.y < low and not o in speared:
 			speared.append(o)
-			SliceFx.burst(lv, o.position + Vector3(0, 0.5, 0), "ichor", Vector3.UP, 1.3)
+			SliceFx.burst(lv, o.position + Vector3(0, 0.5, 0), SliceOutlaws.struck(o), Vector3.UP, 1.3)
 			lv.audio.play_at("hit2", o.position, 0.0, 0.8)
 			o.take_hit(d.kills, at + Vector3(0.1, 0, 0), 0.5)
 			if not o.dead:

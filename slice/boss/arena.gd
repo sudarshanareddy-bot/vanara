@@ -8,11 +8,15 @@ var level: Node3D
 var plan := {}
 var centre := Vector3.ZERO
 var ring_r := 14.6
+var stakes: SliceStakes ## instead of the wall of smoke, where a man fights
+var hold := 0.0 ## how far he may go when the walls of the place hold the fight; 0: the ring
 var told := {} ## hints already given in this game
 var pillars: Array = [] ## {node, boxes, at, hurt, top, down}
 var falls := 0 ## how often Angada fell in this stage
 var reached := 0 ## the stage he starts from after a fall
+var lane := {} ## he fights on a stretch of road: "lane": {"yaw": degrees, "long", "wide"} in the level's "boss"; no wall of smoke
 var wall: MeshInstance3D
+var low := false ## an open field: only a knee-high line of fire, and one sees far over it
 var look := "embers" ## what the wall is made of: see WALLS
 var layers: Array[MeshInstance3D] = []
 var flood_k := 0.0 ## 0 no smoke on the floor, 1 full height
@@ -32,8 +36,19 @@ func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
 	var place: String = level.plan.boss.get("ground", "")
 	var own := SliceGrounds.of(place if place != "" else level.plan.boss.file)
 	look = own.get("wall", p.get("wall", "embers"))
+	low = own.get("low", false)
 	centre = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
 	ring_r = r
+	hold = float(p.get("hold", 0.0))
+	if level.plan.boss.has("lane"):
+		var l: Dictionary = level.plan.boss.lane
+		var a := deg_to_rad(l.yaw)
+		lane = {"c": Vector2(at.x, at.z), "t": Vector2(sin(a), cos(a)), "long": float(l.long), "wide": float(l.wide)}
+		return
+	if look == "stakes":
+		stakes = SliceStakes.new()
+		add_child(stakes)
+		stakes.build(lv, centre, ring_r, p.get("bars", []))
 	for q in own.get("at", plan.pillars).slice(0, int(level.plan.boss.get("pillars", 99))):
 		_raise_pillar([q[0] + at.x, q[1] + at.z] + q.slice(2), own.get("pillar", "drum")) # the file counts from the middle of his ground
 	SliceGrounds.dress(self, own, level, centre, ring_r)
@@ -153,12 +168,20 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 		entrance = SliceEntrance.new()
 		entrance.begin(self, b, own)
 	level.world.ring_c = Vector2(centre.x, centre.z)
-	level.world.ring_r = ring_r
 	var yard := _yard()
 	level.world.ring_half = yard
+	level.world.ring_r = hold if hold > 0.0 else ring_r
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4(centre.x, centre.y, centre.z, ring_r))
+	level.world.ring_lane = lane
 	if wall:
 		wall.queue_free()
+		wall = null
+	if stakes:
+		stakes.raise()
+		return
+	if not lane.is_empty(): # the road itself holds them: a parapet, the rock, those who lie behind him
+		RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
+		return
 	var m := ShaderMaterial.new()
 	m.shader = _made(WALL)
 	m.set_shader_parameter("smoke", _smoke())
@@ -169,14 +192,15 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 	var c := CylinderMesh.new()
 	c.top_radius = ring_r + 1.0
 	c.bottom_radius = ring_r + 0.2
-	c.height = 5.0
+	c.height = 1.3 if low else 5.0
 	c.cap_top = false
 	c.cap_bottom = false
 	c.radial_segments = 64
 	wall.mesh = c if yard == Vector2.ZERO else _band(yard)
 	wall.material_override = m
 	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	wall.position = centre + Vector3(0, 2.0, 0)
+	wall.position = centre + Vector3(0, 0.35 if low else 2.0, 0)
+	wall.visible = look != "open"
 	add_child(wall)
 	_fade_wall(0.0, 1.0, 0.8)
 
@@ -213,9 +237,12 @@ func _band(half: Vector2) -> ArrayMesh:
 func drop() -> void:
 	level.world.ring_r = 0.0
 	level.world.ring_half = Vector2.ZERO
+	level.world.ring_lane = {}
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
 	intro_t = -1.0
 	flood(false, 0.6)
+	if stakes:
+		stakes.drop()
 	if wall:
 		_fade_wall(1.0, 0.0, 1.0)
 
@@ -285,7 +312,8 @@ static func _smoke() -> Texture2D:
 
 ## What the ring is made of, "wall" in the boss file: dark, pale and the edge on top.
 const WALLS := {
-	"embers": [], # a rakshasa's: smoke and sparks
+	"open": [], # none to be seen: the land itself closes the place
+	"embers": [], # a rakshasa's, or a burning wood: smoke and sparks; "stakes" for a man: boss/stakes.gd
 	"spray": [Vector3(0.05, 0.17, 0.2), Vector3(0.42, 0.6, 0.64), Vector3(0.95, 1.05, 1.08)],
 	"rot": [Vector3(0.018, 0.026, 0.014), Vector3(0.15, 0.18, 0.11), Vector3(0.5, 0.85, 0.16)], # a cursed forest
 	"gold": [Vector3(0.13, 0.075, 0.015), Vector3(0.5, 0.35, 0.12), Vector3(1.5, 1.1, 0.42)],

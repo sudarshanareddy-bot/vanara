@@ -44,7 +44,7 @@ def solve(id_, title, goal, area, after, **k):
 
 CAMP = [6, 60, 46]
 d = {
-    "id": "rw_stolen_shadows", "name": "The Stolen Shadows", "kicker": "CHAPTER SEVEN", "chapter": 7, "number": 0,
+    "id": "rw_stolen_shadows", "name": "The Stolen Shadows", "kicker": "CHAPTER SEVEN", "chapter": 7, "number": 39,
     "intro": "The fires burned all night. In the morning Hanuman is still not there.",
     "source": "A side story, between Sundara Kanda 54 and 57 of Valmiki's Ramayana", "goal": "Hold the bay until Hanuman comes home",
     "seed": 77, "realm": "shore", "land_look": {"water": "sea", "side": "x", "sand": 0.35, "level": -2.7, "bed": -8.0},
@@ -58,7 +58,7 @@ d = {
     "views": [look([-22, 64], [5, 6], shows=34, tilt=16), look([50, 238], [50, 23], shows=26, tilt=27, climb=True)],
     "gift": "agni", "powers": ["agni"], "grown": {"agni": 2},
     "extras": [
-        {"do": "landings", "id": "bay", "at": [0, 0], "fire": FIRE, "hp": 460.0, "stores": {"thorns": [-5, 54], "net": [-7, 60], "oil": [-5, 66]}, "places": PLACES, "spots": spots, "first": "s1", "need": {"walls": 4, "more": 6},
+        {"do": "landings", "id": "bay", "at": [0, 0], "fire": FIRE, "hp": 460.0, "ship": [96, 62, 20], "stores": {"thorns": [-5, 54], "net": [-7, 60], "oil": [-5, 66]}, "places": PLACES, "spots": spots, "first": "s1", "need": {"walls": 4, "more": 6},
          "nights": {"lesson": [boat("sand", 0, "scout", "scout", "warrior")],
                     "night1": [boat("rocks", 0, "warrior", "scout", "scout", "warrior"), boat("rocks2", 26, "warrior", "shield", "scout", "archer", "warrior")],
                     "night2": [boat("river", 0, "warrior", "scout", "scout", "warrior", "archer"), boat("sand", 30, "shield", "warrior", "scout", "scout", "archer", "warrior"), boat("rocks", 34, "captain", "brute", "warrior", "scout")]},
@@ -94,7 +94,7 @@ d = {
         solve("more", "Six Will Hold", "Fetch another defence from the camp", CAMP, "ring", entry=[2, 50]),
         solve("night2", "The Second Night", "Light the signal fire when you are ready", CAMP, "more", entry=[2, 50]),
         solve("free", "The Men at the Oars", "Strike the chains off the fishermen", CAMP, "night2", entry=[2, 50]),
-        solve("burn", "Empty Boats", "Burn the empty boats, so that nobody rows them again", CAMP, "free", entry=[2, 50]),
+        solve("burn", "Empty Boats", "Burn the raiders' boats, so that they can't come back in them", CAMP, "free", entry=[2, 50]),
         staged("ch7_song", "song", "The Song", "Somebody is still sitting on the sand", [18, 72, 6], [19, 73], 90, after="burn"),
         staged("ch7_seizer", "seizer", "The Shadow Seizer", "Laghu is calling, up the beach", [15, 128, 8], [18, 132], 90, after="song"),
         solve("watch1", "Gavaksha", "Light the bowl by the sea, so that his shadow falls away from it", [22, 132, 9], "seizer", entry=[13, 128]),
@@ -109,7 +109,7 @@ d = {
         {"type": "fight", "id": "thieves", "title": "The Net Thieves", "goal": "Drive the net thieves away", "area": [-26, 150, 11], "entry": [-14, 146],
          "side": {"offer": [-6, 138], "asks": "Rakshasas are carrying off the fishermen's nets. Will you stop them?", "reward": "Two pots of balm, and your wounds are washed", "bag": {"balm": 2}, "heals": 1.0, "when": ["done:song"]},
          "guards": [{"kind": "warrior", "at": [-26, 146]}, {"kind": "scout", "at": [-23, 153]}, {"kind": "shield", "at": [-30, 152]}, {"kind": "archer", "at": [-31, 157]}]}],
-    "mix": False, "ending": {"after": "lamp"},
+    "mix": False, "ending": {"after": "lamp", "title": "THE STOLEN SHADOWS", "page": "The Stolen Shadows", "text": "Sita is alive. Now Rama has to hear it.", "says": "Sita is alive. Now Rama has to hear it."},
     "plants": [{"mix": "open", "all": True, "thick": 80}],
     "trees": [["k_palm", -10, 22, 8.5], ["k_palm", -14, 46, 9], ["k_palm", -12, 76, 9.5], ["k_palm", -8, 104, 9], ["k_palm", -10, 120, 8.5], ["k_palm", -6, 170, 9.5], ["k_palm", -9, 196, 8.5], ["k_palm", -4, 224, 9], ["k_palm", -6, 246, 9.5]],
 }
@@ -119,12 +119,12 @@ story = {
              "laghu": [{"when": ["!done:song"], "at": [-9, 57], "yaw": 90}, {"when": ["done:song", "!done:depth"], "at": [11.5, 130], "yaw": 90}]},
     "talks": [],
     "barks": [
-        {"id": "count", "who": "chapala", "when": ["done:lookout"], "says": "Two lamps, and both are making for the rocks. That's where they'll land tonight."},
+        {"id": "count", "who": "chapala", "when": ["done:lookout"], "says": "Their ship's lying behind the reef, and it's put out two boats. Both of them are making for the rocks. That's where they'll land tonight."},
         {"id": "ringed", "who": "agni", "when": ["done:night1"], "says": "Call me round you, all the way round. Then the dark can't get behind you."},
         {"id": "three", "who": "chapala", "when": ["done:more"], "says": "They'll come to all three places this time. Oil only burns when you light it, so wait for them."},
         {"id": "one_fire", "who": "laghu", "when": ["done:watch1"], "says": "Three more of them, and only one fire is burning. It's on the wrong side."},
         {"id": "no_bowl", "who": "laghu", "when": ["done:watch2"], "says": "There's no bowl down there at all, Angada."},
         {"id": "sea_up", "who": "agni", "when": ["done:reef"], "says": "Those are people's shadows. Don't strike them. Let me take them home."}],
-    "earned": [{"card": "simhika", "when": ["done:depth"]}, {"card": "shukaname", "when": ["done:song"]}],
+    "earned": [{"card": "simhika", "when": ["done:depth"]}],
 }
 write(d, story)

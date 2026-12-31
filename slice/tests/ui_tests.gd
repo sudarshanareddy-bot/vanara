@@ -85,7 +85,7 @@ func _title_and_play() -> void:
 	await t._frames(8)
 	t._check(main.menu.page == "journey" and _focus() == SliceCampaign.title(SliceCampaign.all()[0].id), "Levels opens on the level that comes next (%s)" % _focus())
 	var files := SlicePlan.list().filter(func(f): return not f.begins_with("my_") and int(SlicePlan.open(f).d.number) > 0)
-	t._check(files.size() == SliceCampaign.all().size() and files.all(SliceCampaign.has), "every level's file has its place in one chapter (%d of %d)" % [SliceCampaign.all().size(), files.size()])
+	t._check(files.size() == SliceCampaign.all().size() and files.all(SliceCampaign.has), "every level's file has its place in one chapter (%d of %d) %s" % [SliceCampaign.all().size(), files.size(), files.filter(func(x): return not SliceCampaign.has(x))])
 	for c in SliceChapters.ALL: # a level that is still made of several files
 		for q in c.levels:
 			var parts: Array = q.get("parts", [])
@@ -130,10 +130,16 @@ func _pause_pages() -> void:
 	for i in 3: # the menu forgets where one was, and begins at the top
 		await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
+	t._check(main.menu.page == "ways", "Your way opens from pause (%s)" % main.menu.page)
+	await _key(KEY_ESCAPE)
+	await t._frames(4)
+	for i in 4:
+		await _key(KEY_DOWN)
+	await _key(KEY_ENTER)
 	t._check(main.menu.page == "bhakti", "Bhakti opens from pause (%s)" % main.menu.page)
 	await _key(KEY_ESCAPE)
 	await t._frames(4)
-	for i in 5:
+	for i in 6:
 		await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
 	await _key(KEY_ENTER)
@@ -162,7 +168,7 @@ func _pause_pages() -> void:
 func _pad() -> void:
 	await _button(JOY_BUTTON_START)
 	t._check(SliceKeys.pad and lv.using_pad and main.paused, "Start pauses, and the signs turn to the pad")
-	for b in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A]:
+	for b in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A]:
 		await _button(b)
 	t._check(main.menu.page == "settings", "the pad opens Settings")
 	await _button(JOY_BUTTON_RIGHT_SHOULDER)

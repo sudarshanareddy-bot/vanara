@@ -17,7 +17,7 @@ const HOLDS := {"jambavan": "sapling"} ## what he never puts down, not even to t
 const STICKS := {"laghu_lame": ["L", "cane"], "elder": ["R", "cane"], "dadhimukha": ["R", "goad"]} ## who has a stick, in which hand, and which
 const DOWN := ["Sit", "Bench", "Knee", "Feet", "Hug", "Wounded", "Give", "Take", "Heart", "Namaste", "Lift", "Bow_Hands"] ## what they can't do with it in the hand
 ## People of the crowd share a few ways of moving; "_2" is the same with left and right changed, so that neighbours are no doubles.
-const SETS := {"citizen1": "young", "citizen2": "young_2", "citizen3": "young", "scout": "young_2", "messenger": "young", "hillman1": "young", "hillman2": "young_2", "honey": "young_2",
+const SETS := {"rama_king": "rama", "citizen1": "young", "citizen2": "young_2", "citizen3": "young", "scout": "young_2", "messenger": "young", "hillman1": "young", "hillman2": "young_2", "honey": "young_2",
 	"worker1": "young", "worker2": "young_2", "worker3": "young", "woman1": "woman", "woman2": "woman_2", "woman3": "woman", "maid1": "woman_2", "maid2": "woman", "mother": "woman_2",
 	"child_human": "child", "hermit": "elder", "pilgrim": "elder", "soldier": "guard", "vibhishana": "guard"}
 const DIR := "res://slice/assets/anim/manners/"
@@ -342,6 +342,10 @@ static func _hanuman() -> Dictionary:
 	# he stands in the air before her, his hands joined
 	var air := _over(joined, {"hip": [0, 0.0, 0.0], "hr": [0, 4, 0], "look": [0, -8], "free": [1.0], "lf": [0.09, -0.06, 6, 0.04, 50], "rf": [-0.10, -0.12, -6, 0.22, 58], "lk": [0.2, 0, 1], "rk": [-0.25, 0, 1]})
 	c["Soar_Hover"] = {"loop": 4.0, "at": [[0.0, air], [2.0, _over(air, {"hip": [0, 0.03, 0.0], "cr": [0, 3, 0]})]]}
+	# both arms under a mountain: he strains against it, and then bears it over his head
+	var under := {"hip": [0.0, -0.30, -0.04], "cr": [-6, 0, 0], "look": [0, 26], "lh": [0.34, 0.24, 0.40], "rh": [-0.34, 0.24, 0.40], "la": [0.0, 1.0, 0.1, 0.0, 0.0, 1.0, 1], "ra": [0.0, 1.0, 0.1, 0.0, 0.0, 1.0, 1], "le": [0.9, -0.4, 0.0], "re": [-0.9, -0.4, 0.0]}
+	c["Mountain_Strain"] = {"loop": 1.3, "at": [[0.0, _over(press, under)], [0.65, _over(press, _over(under, {"hip": [0.0, -0.26, -0.02], "cr": [-9, 2, 0]}))]]}
+	c["Mountain_Bear"] = {"loop": 3.0, "at": [[0.0, _over(air, _over(under, {"hip": [0, 0.0, 0.0], "lh": [0.30, 0.56, 0.10], "rh": [-0.30, 0.56, 0.10]}))], [1.5, _over(air, _over(under, {"hip": [0, 0.03, 0.0], "cr": [-3, 0, 0], "lh": [0.30, 0.55, 0.12], "rh": [-0.30, 0.55, 0.12]}))]]}
 	return c
 
 

@@ -8,6 +8,7 @@ extends Control
 ## _useful (is now a good moment?) and _done (did he just do it?).
 
 const LESSONS := [ ## the first useful one is shown
+	["parry", "[s_parry]  Parry when his weapon flashes white, then strike"],
 	["dodge", "[s_dodge]  Dodge just before the blow lands"],
 	["heal", "[s_heal]  Use a neem salve to heal"],
 	["light", "[s_attack]  Strike. Keep pressing for a combo"],
@@ -36,7 +37,7 @@ const LESSONS := [ ## the first useful one is shown
 	["wheel", "Hold [s_wheel]  to choose another weapon"],
 	["moves", "[s_moves]  See every move, at any time"],
 ]
-const FIGHT := ["dodge", "heal", "light", "heavy", "wave", "shield", "ally", "revive", "spare", "slam"]
+const FIGHT := ["parry", "dodge", "heal", "light", "heavy", "wave", "shield", "ally", "revive", "spare", "slam"]
 
 static var learned := {}
 static var enabled := true
@@ -56,6 +57,7 @@ var _from := Vector3.INF
 var _walked := 0.0
 var _weapon := ""
 var _leaf_box: Control
+var first_parry := SliceParryLesson.new() ## the first one, led by the hand
 
 
 func _ready() -> void:
@@ -94,6 +96,10 @@ func _process(dt: float) -> void:
 			if shown == q[0]:
 				_good = 0.9
 	_weapon = h.weapon
+	first_parry.tick(real, visible, _shown_t if shown == "parry" else 0.0, h, lv)
+	if first_parry.on and shown != "parry" and shown != "" and _good <= 0.0:
+		shown = ""
+		_idle_t = 1.0
 	if _good > 0.0:
 		_good -= real
 		if _good <= 0.0:
@@ -113,7 +119,7 @@ func _process(dt: float) -> void:
 			shown = ""
 			_idle_t = 0.0
 			return
-		if _idle_t > 2.5 or _shown_t > 10.0 or not enabled or h.dead:
+		if _idle_t > 2.5 or _shown_t > 10.0 and not (shown == "parry" and first_parry.on) or not enabled or h.dead:
 			_rest[shown] = _clock + (90.0 if _shown_t > 10.0 else 6.0)
 			_times[shown] = int(_times.get(shown, 0)) + 1
 			if _times[shown] >= 2 and not shown in FIGHT: # told twice is enough: it does not come back a third time in this level
@@ -142,10 +148,15 @@ func _process(dt: float) -> void:
 
 
 func _next(h: SliceHero, lv: SliceLevel) -> String:
+	if lv.plan.d.at_rest and learned.has("move"): # nobody fights here, and there is nothing left to learn
+		return ""
 	if lv.plan.peace() and lv.plan.d.ending.get("quiet", false): # no lessons at a funeral
 		return ""
 	var chase := lv.quarry() != null
 	for q in LESSONS:
+		var asks: String = {"jump": "double", "tree": "trees", "climb": "climb"}.get(q[0], "")
+		if asks != "" and lv.limits and not lv.limits.has(asks): # never taught where the place forbids it
+			continue
 		if chase and q[0] != "jump": # breathless: only what helps him follow
 			continue
 		if not learned.has(q[0]) and _rest.get(q[0], 0.0) <= _clock and _useful(q[0], h, lv):
@@ -187,6 +198,7 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 	if h.caught != null: # the sign at the foot tells him how to get free, and nothing else matters now
 		return false
 	match id:
+		"parry": return first_parry.on or h.me.fights and lv.demons.any(func(d): return is_instance_valid(d) and not d.dead and d.state == "windup" and d.parries() and d.position.distance_to(h.position) < 5.0)
 		"dodge":
 			for d in lv.demons:
 				if is_instance_valid(d) and not d.dead and d.state == "windup" and d.position.distance_to(h.position) < 5.0:
@@ -202,8 +214,8 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"disarm": return calm and lv.traps.near()
 		"set_trap": return not lv.bag.traps().is_empty()
 		"heal": return h.hp < h.max_hp * 0.5 and h.salves > 0
-		"light": return fight > 0
-		"heavy": return fight > 0 and learned.has("light")
+		"light": return fight > 0 and not (lv.boss is SliceTen and lv.boss._stage().get("father", false)) # there a blow is the wrong thing
+		"heavy": return fight > 0 and not lv.boss is SliceTen and learned.has("light")
 		"wave": return h.bhakti >= SliceHud.WAVE and _near(h, lv, 6.0, true) >= 2 and learned.has("heavy")
 		"shield": return lv.devotion.has("shield") and h.bhakti >= 30.0 and (not lv.bolts.is_empty() or fight > 2)
 		"ally": return fight > 1 and learned.has("light") and lv.allies.band.any(func(a): return a.ready_to_call())
@@ -227,6 +239,7 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 
 func _done(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 	match id:
+		"parry": return h.parry.count > 0
 		"dodge": return h.dodge_t > 0.0
 		"ally": return lv.allies.band.any(func(a): return a.call_cd > 0.0)
 		"revive": return lv.allies.helped_up

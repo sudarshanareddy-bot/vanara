@@ -65,8 +65,10 @@ func begin() -> void:
 		if book().has(g):
 			have.append(g)
 	for m in lv.missions:
-		if m.done and m.d.type == "gift":
+		if m.done and book().has(m.d.get("gives")): # at an altar, or in a scene
 			grant(m.d.gives, false)
+			if int(m.d.get("to", 0)) > 0:
+				grow(m.d.gives, int(m.d.to), false)
 	at = 0
 
 
@@ -596,6 +598,8 @@ func struck(h: SliceHero, c: Dictionary) -> void:
 		var to := best.position - twin.position
 		(twin as SliceVanara).facing = atan2(to.x, to.z)
 		_blow(best, float(c.dmg) * 0.7, twin.position, float(c.power), "", float(c.get("poise", 5.0)))
+		if twin == null or not is_instance_valid(best): # his blow has ended what the twin was lent for
+			return
 		if absf(angle_difference(atan2(h.position.x - best.position.x, h.position.z - best.position.z), atan2(-to.x, -to.z))) > 2.0:
 			_blow(best, float(c.dmg) * 0.5, twin.position, 1.0) # from both sides at once
 

@@ -110,6 +110,7 @@ static func offer(t: SliceTask) -> void:
 static func reward(t: SliceTask) -> void:
 	var s: Dictionary = t.d.side
 	var lv := t.lv
+	lv.styles.feat("find", "side_" + t.id)
 	if not s.get("gives", {}).is_empty():
 		lv.devotion.keep(s.gives)
 	for id in s.get("bag", {}):

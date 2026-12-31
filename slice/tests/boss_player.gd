@@ -3,7 +3,7 @@ extends RefCounted
 ## is fair. They see what a player sees: the marks on the ground, the smoke,
 ## his colour. They differ in how quickly they see it and how greedy they are.
 ## With scene=fair and level=<id> they fight the boss of any other level too.
-##   godot --headless --fixed-fps 24 -- --slice-boss scene=play skill=novice|usual|sharp seeds=1-6 every=9999 quick [bhakti=50] [secs=600] [camps] [log]
+##   godot --headless --fixed-fps 24 -- --slice-boss scene=play skill=novice|usual|sharp seeds=1-6 every=9999 quick [bhakti=50] [secs=600] [camps] [log] [way=dhanvin|bhakta|veera many=3]
 ## The last line, PLAY, says how it went.
 
 ## late: seconds before he reacts to a mark; slips: how often he misreads one;
@@ -24,6 +24,9 @@ var h: SliceHero
 var lv: SliceLevel
 var k: Dictionary
 var skill := "usual"
+var way := ""
+var _back := 0
+var _fills := false
 var _seen := "" ## the warning he has made up his mind about
 var _plan := ""
 var _open_seen := ""
@@ -67,6 +70,15 @@ func run(from) -> void:
 	dv.d.powers.clear()
 	dv.d.deeds.clear()
 	dv._grow(int(_arg("bhakti", "0"))) # his devotion in this fight
+	way = _arg("way", "")
+	if way != "":
+		var line: Array = {"veera": ["v_whirl", "v_shock", "v_answer"], "dhanvin": ["d_release", "d_three", "d_room"], "bhakta": ["b_lights", "b_gather", "b_answer"]}[way]
+		lv.styles.d.known = line.slice(0, int(_arg("many", "3")))
+		if way == "dhanvin":
+			if not lv.bag.made("bow"):
+				lv.bag.d.made.append("bow")
+				lv.bag.arm()
+			h.equip("bow")
 	h.hp = h.max_hp
 	var limit := float(_arg("secs", "600"))
 	var falls := 0
@@ -278,6 +290,13 @@ func _yield_from(b: SliceBoss) -> float:
 
 ## What the other lords do, and Vikata does not. True: this turn is spent.
 func _lord(b: SliceLord, to: Vector3) -> bool:
+	if b.has_method("has_gone") and b.has_gone() and b.tree: # Indrajit in the leaves: a blow on the trunk
+		var way: Vector3 = (b.tree.position - h.position) * Vector3(1, 0, 1)
+		if way.length() > 4.0:
+			await s._frame(_flat(way))
+		else:
+			await s._press("s_attack", 3, _flat(way))
+		return true
 	if b is SliceGiant and await _giant(b as SliceGiant, to):
 		return true
 	if await _parries(b, to):
@@ -318,6 +337,19 @@ func _lord(b: SliceLord, to: Vector3) -> bool:
 					it = (c.position - h.position) * Vector3(1, 0, 1)
 		await _strike(who, it)
 		return true
+	if b is SliceTen and b._part_ != "": # his father: he strikes twice, then he understands
+		if b._part_ == "waits":
+			if b._struck_gold < 2 and to.length() < 3.6:
+				await _strike(b, to)
+			elif b._struck_gold < 2:
+				await s._frame(_flat(to))
+			else:
+				await s._press("s_interact", 3)
+		elif b._part_ == "walks":
+			await s._frame(_flat(to))
+		else:
+			await s._frame(Vector3.ZERO)
+		return true
 	# a guard that has to be broken
 	if not b.guard.is_empty() and b.broken <= 0.0 and b.state in ["chase", "recover", "exposed", "stunned"]:
 		_guard_t += 1.0 / 24.0
@@ -325,7 +357,14 @@ func _lord(b: SliceLord, to: Vector3) -> bool:
 			return false
 		var by: Array = b.guard.by
 		for g in lv.gifts.have:
-			if g in by and lv.gifts.wait.get(g, 0.0) <= 0.0:
+			if g == b.guard.get("wants", "") and "pool" in by: # he leads him into the water first
+				var pools: Array = b._spots.filter(func(q): return q.kind == "pool")
+				if not pools.any(func(q): return b._flat_far(q.at, b.position) < q.r):
+					var q_: Dictionary = pools[0]
+					var past: Vector3 = q_.at + (q_.at - b.position).normalized() * 4.5 - h.position
+					await s._frame(_flat(past if past.length() > 1.0 else to))
+					return true
+			if (g in by or g == b.guard.get("wants", "") and not (g == "ashvins" and is_instance_valid(lv.gifts.twin))) and lv.gifts.wait.get(g, 0.0) <= 0.0:
 				var reach := 12.0 if g in ["ashvins", "garuda"] else 3.2 if g in ["agni", "vishvakarma"] else 7.0
 				if to.length() > reach:
 					await s._frame(_flat(to))
@@ -482,7 +521,49 @@ func _turn(b: SliceBoss) -> void:
 		await _strike(b, to)
 
 
+## One of the ways to play (slice/styles): from a distance with the bow, or with lights of devotion. False: as always, with the mace.
+func _from_afar(d: SliceDemon, to: Vector3) -> bool:
+	var away := (-_flat(to) + _flat(lv.plan.boss_at - h.position) * clampf((h.position - lv.plan.boss_at).length() * 0.1, 0.0, 1.2)).normalized()
+	if way == "bhakta": # the lotus is empty: blows fill it again, until it is worth stepping back
+		_fills = h.bhakti < (50.0 if _fills else 10.0)
+		if _fills:
+			return false
+	if to.length() < 5.5 and d.state != "exposed" and _back < 20:
+		_back += 1
+		await s._frame(away)
+		return true
+	_back = maxi(0, _back - 8)
+	if to.length() > 17.0:
+		await s._frame(_flat(to))
+		return true
+	if way == "bhakta":
+		await _held("s_power", 14, to, d)
+	elif to.length() < 3.2:
+		await s._press("s_attack", 2, _flat(to)) # the kick
+	elif h.arrows <= 0:
+		await s._frame(away)
+	else:
+		await _held("s_heavy", 60, to, d)
+	return true
+
+
+## Holds a button; lets go when it shines, or when a blow is coming.
+func _held(a: String, most: int, to: Vector3, d: SliceDemon) -> void:
+	Input.action_press(a)
+	for i in most:
+		await s._frame(_flat(to) * 0.2 if i < 2 else Vector3.ZERO)
+		if h.dead or a == "s_heavy" and h.charge >= 1.0 and randf() < 1.0 - k.slow:
+			break
+		var b := lv.boss as SliceBoss
+		if is_instance_valid(b) and b.st_t > k.late and not b.marks.is_empty() and _in_mark(b, h.position):
+			break
+	Input.action_release(a)
+	await s._frame(Vector3.ZERO)
+
+
 func _strike(d: SliceDemon, to: Vector3) -> void:
+	if way in ["dhanvin", "bhakta"] and await _from_afar(d, to):
+		return
 	if to.length() > d.radius + 2.4:
 		await s._frame(_flat(to))
 		return

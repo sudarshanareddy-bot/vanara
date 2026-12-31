@@ -78,7 +78,7 @@ static func sky(time_: String, weather_: String) -> Dictionary:
 	var lead: Color = Color(0.86, 0.96, 1.08) * top.get_luminance() * (0.85 - 0.3 * w.storm)
 	lead.a = 1.0
 	return {
-		"dome": maxf(t.dome, minf(w.soft * 1.7, 1.0)), "top": top.lerp(lead, minf(w.soft * 1.2, 1.0)), "cloud": w.soft,
+		"dome": maxf(t.dome, minf(w.soft * 1.7, 1.0)), "top": top.lerp(lead, minf(w.soft * 1.2, 1.0)), "cloud": w.soft - float(t.get("bare", 0.0)), # bare: a sky swept clean
 		"sun": sun.lerp(grey, w.soft), "power": t.power * w.sun, "high": float(t.high), "from": float(t.from),
 		"sky": t.sky * w.sky, "own": lerpf(t.own, maxf(t.own, 0.35), w.soft), "shade": shade.lerp(even, w.soft * 0.6), "back": t.back * lerpf(1.0, 0.8, w.soft),
 		"fog": fog.lerp(dull, w.soft), "fog_thick": t.fog_thick + w.haze, "mist": t.mist + w.mist, "mist_col": _col(t.mist_col).lerp(pale, w.soft),

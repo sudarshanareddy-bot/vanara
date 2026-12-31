@@ -45,7 +45,7 @@ One line for each file that is played, under the name of its level (several file
 | 9 | The Stealer of Faces | The Stealer of Faces | Ditch before the wall | day | #### 4 | Shape-changer boss | Look-alikes, third time, in battle | draft |
 | 10 | The Waking Giant | Kumbhakarna Awakes | Behind the host | morning | #### 4 | Waking of Kumbhakarna | Escort; drums to cut | draft |
 | 10 | The Waking Giant | The Fall of Kumbhakarna | The giant's ground | evening | ##### 5 | Climbing a giant | Ropes, and climbing at its greatest | draft |
-| 10 | The Road of the Wounded | Narantaka's Charge | Ravine | day | #### 4 | Horseman boss | Traps of his own against the horse | draft |
+| 10 | The Road of the Wounded | Narantaka's Charge | Hill road | night to dawn | #### 4 | Horseman boss | Traps of his own against the horse | draft |
 | 10 | Indrajit's Last Rite | The War Falls Silent | Silent field | dusk | # 1 | The false Sita, the Hour of the Sun | Look-alikes, for truth and not for fighting | draft |
 | 10 | Indrajit's Last Rite | Indrajit's Last Rite | Altar grove | evening | ##### 5 | Indrajit's last fight | Hiding: he must not finish the rite | draft |
 | 10 | Rama and Ravana | The Last General | Broken bridge of the ditch | evening | #### 4 | Last general | Battle line | draft |

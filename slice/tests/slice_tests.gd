@@ -1,6 +1,6 @@
 extends Node
 ## Automated checks for the slice. Run all of it, or in five parts side by
-## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight | part=stealth | part=ui | part=save | part=mood | part=sky | part=boss | part=tale | part=craft | part=bhakti | part=traps | part=tasks (with level=mango_groves). Plays the level by calling the
+## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight | part=stealth | part=ui | part=save | part=mood | part=sky | part=boss | part=tale | part=craft | part=bhakti | part=traps | part=city (with level=rw_home_4) | part=tasks (with level=mango_groves). Plays the level by calling the
 ## same functions the controls use, and checks every stage can be finished.
 
 var fails := 0
@@ -20,6 +20,8 @@ func _ready() -> void:
 	var only := OS.get_cmdline_user_args()
 	if "watch" in only: # which parts of the level take too long in script
 		load("res://slice/tests/speed_watch.gd").on(lv)
+	if "howlog" in only: # when do the lines of the lists tick
+		HowLog.on(lv)
 	if "looks" in only: # what is drawn for the first time in the middle of play
 		load("res://slice/tests/looks_watch.gd").on(lv)
 	if "part=still" in only: # needs a real picture
@@ -47,6 +49,26 @@ func _ready() -> void:
 	if "part=trunks" in only:
 		await main._begin()
 		load("res://slice/tests/trunk_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=hidden" in only:
+		await main._begin()
+		await _frames(5)
+		load("res://slice/tests/hidden_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=lie" in only:
+		await main._begin()
+		await _frames(5)
+		load("res://slice/tests/lie_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=reach" in only: # with level=<id>: can every asked height be reached?
+		await main._begin()
+		await _frames(5)
+		load("res://slice/tests/reach_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=veil" in only: # with level=rw_drowned_fort: the window in walls that hide him
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/veil_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=sight" in only:
 		await main._begin()
@@ -81,6 +103,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/devotion_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=styles" in only:
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/styles_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=sky" in only:
 		await main._begin()
 		await _frames(5)
@@ -114,6 +141,9 @@ func _ready() -> void:
 		return _done()
 	if "part=pad" in only:
 		await load("res://slice/tests/pad_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=powers" in only: # does the journey give every power?
+		load("res://slice/tests/powers_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=save" in only:
 		await load("res://slice/tests/save_tests.gd").new().run(self, lv)
@@ -157,6 +187,11 @@ func _ready() -> void:
 	if "part=stones" in only: # the bridge of floating stones, chapter 8
 		await load("res://slice/tests/stones_tests.gd").new().run(self, lv)
 		return
+	if "part=play" in only: # a whole level in one go with real buttons
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/play_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=chained" in only: # The Chained Sea Beasts, chapter 8
 		await load("res://slice/tests/chained_tests.gd").new().run(self, lv)
 		return
@@ -186,9 +221,18 @@ func _ready() -> void:
 		await main._begin()
 		await load("res://slice/tests/rings_live.gd").new().run(self, lv)
 		return _done()
+	if "part=carry" in only:
+		await main._begin()
+		await load("res://slice/tests/carry_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=posts" in only:
 		await main._begin()
 		await load("res://slice/tests/posts_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=road" in only: # with level=rw_road_2: the whole level with the real buttons
+		RenderingServer.render_loop_enabled = false
+		await main._begin()
+		await load("res://slice/tests/road_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
@@ -198,16 +242,16 @@ func _ready() -> void:
 		return
 	if "part=fort" in only: # with level=rw_drowned_fort
 		await load("res://slice/tests/fort_tests.gd").new().run(self, lv)
-		return
-	if "part=dark" in only: # Vikarala, with level=rw_stranger
+		return _done()
+	if "part=dark" in only: # Karkasha in the dark, with level=rw_stranger
 		await load("res://slice/tests/dark_tests.gd").new().run(self, lv)
-		return
+		return _done()
 	if "part=palace" in only: # with level=rw_stranger
 		await load("res://slice/tests/palace_tests.gd").new().run(self, lv)
-		return
+		return _done()
 	if "part=rain" in only: # with level=rw_four_months [order=mill,weaver,shy]
 		await load("res://slice/tests/rain_tests.gd").new().run(self, lv)
-		return
+		return _done()
 	if "part=own" in only: # with file=<name> level=<id>: the checks of one chapter's own mechanics, slice/tests/<name>.gd
 		await main._begin()
 		await _frames(5)
@@ -220,12 +264,14 @@ func _ready() -> void:
 		await _frames(5)
 		await EndTests.run(self, lv)
 		return _done()
-	if "part=parts" in only or "part=shut" in only or "part=well" in only or "part=hill" in only:
+	if "part=parts" in only or "part=shut" in only or "part=well" in only or "part=hill" in only or "part=city" in only:
 		await main._begin()
 		if "part=shut" in only:
 			ShutTests.run(self, lv)
 		elif "part=well" in only:
 			await WellTests.run(self, lv)
+		elif "part=city" in only:
+			await load("res://slice/tests/city_tests.gd").run(self, lv)
 		elif "part=hill" in only:
 			await HillTests.run(self, lv)
 		else:
@@ -349,6 +395,16 @@ func _ready() -> void:
 		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=gifts" in only: # with level=<id>: has he the power each step needs, also after a save is read?
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/gifts_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=honest" in only: # with level=<id>: the same robot without any help, does a player get to the end?
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/honest_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=pace" in only: # with level=<id>: what happens, second by second
 		await main._begin()

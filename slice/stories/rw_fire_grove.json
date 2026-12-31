@@ -92,15 +92,23 @@
     ],
     [
      "chapala",
-     "Rakshasas came over the border this morning. They set fire to the grove, and they killed everybody they met on this road."
+     "Hunters came over the border this morning. They set fire to the grove, and they killed everybody they met on this road."
     ],
     [
      "angada",
-     "Ravana's people? That can't be right. He's my father's friend."
+     "Hunters? Nothing can live in a burnt forest. What are they going to hunt?"
     ],
     [
      "chapala",
-     "Then your father's friend is burning down our forest. And three of my scouts are missing. One of them is Laghu."
+     "Whatever runs out of it. But one of them was bragging that somebody pays them for the fire as well."
+    ],
+    [
+     "angada",
+     "Who would pay for that?"
+    ],
+    [
+     "chapala",
+     "I don't know. And three of my scouts are missing. One of them is Laghu."
     ],
     [
      "angada",
@@ -160,7 +168,7 @@
    "lines": [
     [
      "chapala",
-     "The one who leads them is behind this gate. His name is Vikata. I threw my spear at him, and it went through him as if he were smoke."
+     "The one who leads them is behind this gate. They call him Karkasha. I threw my spear at him, and there was only smoke where he'd been standing."
     ],
     [
      "angada",
@@ -168,7 +176,7 @@
     ],
     [
      "chapala",
-     "Wait until he swings his axe. He has to be solid for that. Hit him then."
+     "He breaks a pot of that smoke, and then he comes up behind you. Wait until he swings his axe, and hit him then."
     ]
    ]
   },
@@ -182,11 +190,15 @@
    "lines": [
     [
      "chapala",
-     "That's the mark of Shuka. He's Ravana's spy."
+     "That's a lot of gold for a hunter. And look at the seal on the purse. It's the mark of Shuka, Ravana's spy."
     ],
     [
      "angada",
-     "So Ravana did send them."
+     "So that's who pays them. But Ravana is my father's friend."
+    ],
+    [
+     "chapala",
+     "Then your father's friend is burning down our forest."
     ],
     [
      "chapala",
@@ -200,12 +212,13 @@
   }
  ],
  "barks": [
+  {"id": "b_lane_post", "when": ["entered:lane_post", "!done:lane_post"], "who": "leader", "says": "There's the boy who put our fire out! Don't let him through!", "now": true},
   {
-   "id": "b_vikata",
+   "id": "b_karkasha",
    "when": [
     "stage:boss"
    ],
-   "who": "vikata",
+   "who": "karkasha",
    "says": "You're Vali's boy. Does your father know you're out here?",
    "now": true
   },
@@ -214,8 +227,8 @@
    "when": [
     "camp:boss"
    ],
-   "who": "vikata",
-   "says": "Go home, boy. Ask your father what kind of friends he has.",
+   "who": "karkasha",
+   "says": "I was paid, boy. Go home and ask your father what kind of friends he has.",
    "now": true
   }
  ],

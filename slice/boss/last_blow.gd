@@ -174,7 +174,8 @@ func _process(dt: float) -> void:
 	if _cut: # from another shot a cut, never a whip round
 		_cut = false
 		lv.cut_shot(from, at)
-	lv.frame_shot(from, at, fov, 1.0 - exp(-real * 7.0), 4.5)
+	var haste := lerpf(0.3, 1.5, smoothstep(0.0, 1.6, _t)) if _way != Vector3.ZERO else 7.0 # the calm eye sets off slowly: it turned 27 degrees in 0.3 s
+	lv.frame_shot(from, at, fov, 1.0 - exp(-real * haste), 4.5)
 
 
 func _end() -> void:

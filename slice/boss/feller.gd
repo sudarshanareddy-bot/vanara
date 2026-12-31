@@ -33,7 +33,7 @@ func _last_tree() -> Dictionary:
 ## What has to go so that only as many stand as this stage allows. The one he sits in stays.
 func _surplus(n: int) -> Array:
 	var many := int(plan.leave[n])
-	var up: Array = _grove.standing()
+	var up: Array = _grove.still_up()
 	if many == 0:
 		return up
 	var out := []

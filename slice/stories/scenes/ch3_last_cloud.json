@@ -9,5 +9,5 @@
 {"secs": 5.6, "from": [-0.75, 0.75, -1.7], "to": [-0.7, 0.8, -1.6], "at": [0.2, 2.1, 1.6], "fov": 46, "speaker": "indra", "says": ["Indra", "It has rained for four months. He would have lost patience with both of us by now."]},
 {"secs": 5.0, "from": [-0.691, 1.444, 1.553], "to": [-0.643, 1.444, 1.444], "at": [0.0, 1.363, 0.0], "fov": 34, "speaker": "angada", "do": {"angada": {"eyes": "mace"}}, "cues": [[1.4, "says", "Angada", "He'd have told us to get up and mend the roof."], [3.2, "angada", {"eyes": [2, 26, 42]}]]},
 {"secs": 3.2, "from": [-0.75, 0.75, -1.7], "to": [-0.75, 0.75, -1.7], "at": [0.2, 2.1, 1.6], "fov": 46, "speaker": "indra", "says": ["Indra", "Then go and mend it."]},
-{"secs": 7.0, "from": [1.2, 1.5, -2.6], "to": [1.2, 1.5, -2.6], "at": [0.1, 1.6, 3.0], "till": [0.1, 2.3, 4.0], "fov": 44, "do": {"angada": {"clip": "Kneel_Up", "eyes": null}}, "cues": [[0.7, "mace", {"show": false}], [0.7, "angada", {"armed": true}], [2.6, "angada", {"eyes": [2, 26, 42]}]], "fx": [[4.4, "sound:thunder", -20.0, 0.7]]}
+{"secs": 7.0, "from": [1.2, 1.5, -2.6], "to": [1.2, 1.5, -2.6], "at": [0.1, 1.6, 3.0], "till": [0.1, 2.3, 4.0], "fov": 44, "do": {"angada": {"clip": "Kneel_Up", "eyes": null}}, "cues": [[0.7, "mace", {"show": false}], [0.7, "angada", {"armed": true}], [2.6, "angada", {"eyes": [2, 26, 42]}]], "fx": [[4.4, "sound:bolt", -20.0, 0.7]]}
 ]}

@@ -79,6 +79,7 @@ class Box:
 	var y1: float
 	var seat: Perch ## the stem of a tree: it is never climbed, one jump brings him up here
 	var pushed := false ## a thing he pushes: walking against it he does not climb it, only a jump takes him over
+	var clear := false ## only a limit, nothing to be seen (over a rail): the camera looks through
 
 	func local(p: Vector3) -> Vector2:
 		return (Vector2(p.x, p.z) - c).rotated(yaw)
@@ -130,6 +131,7 @@ var _perches := {} ## square of PERCH_CELL metres -> its perches
 var ring_c := Vector2.ZERO ## Vikata's ring of smoke, only during his fight
 var ring_r := 0.0
 var ring_half := Vector2.ZERO ## a boss's ground that is not round: half its width along x and z ("yard" in the level's boss)
+var ring_lane := {} ## the ground of a fight that is no ring but a stretch of road: {c, t (its way), long, wide}, both from the middle
 var _noise := FastNoiseLite.new()
 var _roll := FastNoiseLite.new()
 var _edge := FastNoiseLite.new()
@@ -971,6 +973,12 @@ func collide(p: Vector3, radius: float, whole := false) -> Dictionary:
 func in_ring(p: Vector3, r: float) -> Vector3:
 	if ring_r <= 0.0:
 		return p
+	if not ring_lane.is_empty():
+		var t: Vector2 = ring_lane.t
+		var n := Vector2(t.y, -t.x)
+		var q: Vector2 = Vector2(p.x, p.z) - ring_lane.c
+		var to: Vector2 = ring_lane.c + t * clampf(q.dot(t), r - ring_lane.long, ring_lane.long - r) + n * clampf(q.dot(n), r - ring_lane.wide, ring_lane.wide - r)
+		return Vector3(to.x, p.y, to.y)
 	var v := Vector2(p.x, p.z) - ring_c
 	if ring_half != Vector2.ZERO:
 		v = v.clamp(Vector2(r, r) - ring_half, ring_half - Vector2(r, r))
@@ -1010,7 +1018,7 @@ func walk(from: Vector3, to: Vector3, radius: float, inside := false) -> Diction
 ## Whoever stands outside the smoke cannot come in; whoever is caught inside
 ## without being part of the fight may still walk out.
 func out_of_ring(from: Vector3, to: Vector3, r: float) -> Vector3:
-	if ring_r <= 0.0 or Vector2(from.x, from.z).distance_to(ring_c) < ring_r:
+	if ring_r <= 0.0 or not ring_lane.is_empty() or Vector2(from.x, from.z).distance_to(ring_c) < ring_r:
 		return to
 	var v := Vector2(to.x, to.z) - ring_c
 	if ring_half != Vector2.ZERO:
@@ -1041,7 +1049,7 @@ func over_head(p: Vector3, tall := 1.7, but: Box = null) -> Box:
 
 func in_stone(p: Vector3) -> bool:
 	for b: Box in near_boxes(p):
-		if p.y < b.y1 and p.y > b.y0:
+		if p.y < b.y1 and p.y > b.y0 and not b.clear:
 			var q := b.local(p).abs()
 			if q.x < b.h.x and q.y < b.h.y:
 				return true

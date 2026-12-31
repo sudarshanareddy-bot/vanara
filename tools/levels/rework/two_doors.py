@@ -25,12 +25,9 @@ for x, z, r in (A + (13,), B + (13,), C + (13,)):
 L.d["land_look"] = {"paved": 1.0, "grass": 0.75}
 
 # ------------------------------------------------ cameras
-# One direction for the whole valley, the usual one: road and courts differ only in height. The road's strip reaches the courts, so the picture goes straight from one to the other.
-# Beside the galleries the strip is narrower: their own picture begins at the foot of their steps.
-for mid, half in (((2, 23.5), (17, 21.5)), ((-3.5, 67.5), (11.5, 22.5)), ((2, 102), (17, 12))):
-    L.view("behind", mid, half, yaw=45, lies=0, shows=20, tilt=15)
-for m in (A, B, C):
-    L.view("above", m, (21, 14.5), yaw=45, tilt=57, shows=41, cut=False, line=False, secs=1.4)
+# The road has the usual picture; only the three courts are seen whole, from higher up and in the same direction, and the galleries from the side.
+for m, step in ((A, "waiting"), (B, "changing"), (C, "moment")):  # a court that is solved no longer changes the picture
+    L.view("above", m, (21, 14.5), yaw=45, tilt=57, shows=41, cut=False, line=False, secs=1.4, when=["!done:" + step])
 
 L.extra("twin_court", "courtA", A, wall=[-17, 17], sides=[[-1, -6, 12], [1, 0, 12]])
 L.extra("twin_court", "courtB", B, wall=[-17, 17], sides=[[-1, -6, 12]])
@@ -40,17 +37,25 @@ L.extra("twin_court", "courtC", C, wall=[-5, 17], sides=[[1, -8, 12], [-1, -8, 6
 L.lamp("steps", "The Steps of the Twins", 0, 4, 1)
 L.lamp("court", "The Door of Two", 4, -8, -4)
 L.says("closed", "elder", 0, """
-elder: Angada, wait! Your two scouts went into the temple, and the great door shut behind them.
+elder: Angada, wait! Robbers have broken into the temple. Your two scouts went in after them, and the great door shut behind them.
 angada: Then open it.
-elder: I can't. Every door in there needs two people. It was built for the Ashvins, the twin gods. They never went anywhere without each other.
+elder: I can't. The bars are on this side, so they can't lift them from in there. And every bar needs two people.
+elder: It was built for the Ashvins, the twin gods. They never went anywhere without each other.
 angada: Well, there's only me.
 elder: Go in anyway. They've helped people before, if they came for somebody else and not for themselves.
 elder: Is it true, what they're saying? That the king nearly killed his brother this morning?
 angada: Sugriva came to our gate and wanted a fight. He got one.
 elder: They used to play in here when they were boys. Those two could open every door in the place.
 """, goal="Speak with the old keeper", dx=1.5, dz=4)
-L.fight("watch", "Those Who Shut the Door", 1, "warrior scout scout", "Defeat the rakshasas before the altar", late=True)
-L.step("gift", "altar", "The Altar of the Twins", 1, "Pray to the Ashvins", gives="ashvins", area=L.at(1, 0, 3) + [4])
+L.fight("watch", "The Temple Robbers", 1, "warrior scout scout", "Defeat the robbers before the altar", late=True)
+L.step("gift", "altar", "The Altar of the Twins", 1, "Pray to the Ashvins", gives="ashvins", area=L.at(1, 0, 3) + [4], talk=[
+    ["Angada", "There's only me. I'm sorry. I don't know who else to ask."],
+    ["The First", "We heard you at the door."],
+    ["The Second", "You did not ask for yourself."],
+    ["The First", "We have two sons among your people."],
+    ["The First", "In all their lives, neither of them has had to open a door alone."],
+    ["Angada", "Mainda and Dvivida."],
+    ["The Second", "Nor will you."]])
 
 # ------------------------------------------------ the first court: he stands and holds
 def works(kind, id, at, **k): L.extra("twin_works", id, at, kind=kind, yaw=k.pop("yaw", Y225), **k)
@@ -87,7 +92,7 @@ works("plate", "pu1", place(24.5), yaw=-90, up=8.2)
 works("plate", "pl2", place(27), yaw=-90, up=4.2)
 works("wheel", "gw", place(33), yaw=-90, up=8.2, opens=["galleries"])
 L.view("stage", G, (21, 3), yaw=90, ends=7, between=[4.0, 40], shows=26, tall=14, high=2.0, off=["climb"], why="The carved stone is polished smooth")
-L.d["limits"] = [{"at": list(G), "half": [22, 9], "yaw": 90, "off": ["climb", "ledges"], "why": "The carved stone is polished smooth"}]
+L.d["limits"] = [{"at": [G[0], G[1] + 2], "half": [25, 9], "yaw": 90, "off": ["climb", "ledges"], "why": "The carved stone is polished smooth"}]
 L.d["keeps"] = [{"id": "galleries", "at": [r1(q) for q in place(33)]}]
 L.d["trail"] += [[0, 44, FOOT[0] - 1, FOOT[1] - 1.5, 2.6], [FOOT[0] - 1, FOOT[1] - 1.5, FOOT[0] + 4, FOOT[1] - 4.5, 2.6], [G[0], 88.5, 14, 88, 2.2]]  # paving from the road to the steps, and from the way out to the next gate
 L.step("solve", "galleries", "The Galleries of the Twins", 2, "Pass through both galleries and turn the wheel at their end", area=[G[0], G[1], 21], entry=list(FOOT), lead=True, clear=[[G[0] - 3, G[1], 8], [FOOT[0], FOOT[1], 7]],
@@ -142,6 +147,10 @@ angada: I told my mother that there's an archer.
 chapala: And the seven trees?
 angada: I'll tell him tonight.
 """, goal="Speak with Laghu", dx=-1.2, dz=1.2)
+L.bark("ashvin1", "He is over there.", when=["done:waiting"])
+L.bark("ashvin2", "So you can be over there too.", when=["done:waiting", "said:b0"])
+L.bark("laghu", "Is somebody coming?", when=["done:guards", "entered:door", "!done:door"], now=True)
+L.bark("chapala", "Yes. He's always late, but he comes.", when=["said:b2", "!done:door"], now=True)
 L.extra("twin_grows", "grows", steps=[
     {"when": ["done:waiting"], "to": 2, "title": "The twin has learned to change places", "says": "Call him a second time while he stands there. Now he does not come back: you and he change places.",
      "news": {"kicker": "THE ASHVINS' GIFT HAS GROWN", "button": "s_gift", "was": "Call him back", "does": "Change places", "how": "Press it again while the twin stands somewhere. You and he change places.", "first": "change_places"}},
@@ -167,6 +176,6 @@ L.side("fight", "thieves", "The Bell Thieves", (-24, 49), "Drive off the bell th
        guards=[{"kind": "warrior", "at": [-25, 50.5]}, {"kind": "scout", "at": [-22.5, 51]}, {"kind": "scout", "at": [-26, 47.5]}])
 L.d["buildings"] += [["lamp_tower", -27, 52, 0.8, 0.9]]
 L.card("chyavana", "The Old Man Made Young", "Later tradition", "Rigveda 1.116 and Mahabharata, Vana Parva", "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same.", "kishkindha", [0.5, 0.5, 0.6], when=["done:waiting"])
-L.d["buildings"] += [["lamp_tower", -9, 14, 0, 1.0], ["lamp_tower", 9, 14, 0, 1.0], ["lion_seated", -5.5, 32, 3.14, 1.0], ["lion_seated", 5.5, 32, 3.14, 1.0], ["pillar_yali", -7, 100, 0, 1.0], ["pillar_yali", 7, 100, 0, 1.0], ["mandapa", -19, 14, 1.57, 0.9]]
+L.d["buildings"] += [["lamp_tower", -9, 14, 0, 1.0], ["lamp_tower", 9, 14, 0, 1.0], ["lion_seated", -5.5, 32, 3.14, 1.0], ["lion_seated", 5.5, 32, 3.14, 1.0], ["pillar_yali", -7, 100, 0, 1.0], ["pillar_yali", 7, 100, 0, 1.0], ["mandapa", 20, 13, -1.57, 0.9]]  # the mandapa stands on the upper left of the road: on the right its roof hid him beside the hurt pilgrims
 L.ending("The Door Made for Two", "It opens as lightly as a leaf, when two people push.")
 L.done()

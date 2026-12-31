@@ -175,7 +175,7 @@ func _on_chase(dt: float, to: Vector3, dist: float) -> void:
 		if plan.stages[stage].has("calls"):
 			_set_state("call")
 			play_action("Boss_Roar", 1.1, 0.15)
-			level.audio.play_at("roar", position, 0.0, 0.9)
+			_voice("roar", position, 0.0, 0.9)
 			return
 	if cd <= 0.0:
 		var id := _next if _next != "" else _choose(dist)
@@ -400,7 +400,7 @@ func _draw_back(b: Dictionary) -> void:
 		_mark("lane", position, facing, {"far": b.range, "wide": b.wide})
 	else:
 		_mark("fan", position, facing, {"far": b.range, "arc": b.arc})
-	level.audio.play_at("growl%d" % (randi() % 2), position, -6.0, 0.62)
+	_voice("growl%d" % (randi() % 2), position, -6.0, 0.62)
 
 
 func _on_windup(dt: float, to: Vector3, dist: float) -> void:
@@ -439,7 +439,7 @@ func _on_strike(_dt: float, _to: Vector3, _dist: float) -> void:
 	if _parried >= _chain.size():
 		_parried = 0
 		level.hud.toast("Every blow parried! Strike now")
-		level.audio.play_at("roar", position, -4.0, 1.2)
+		_voice("roar", position, -4.0, 1.2)
 		open_up(2.2, "parry")
 		return
 	_after_blow()
@@ -468,7 +468,7 @@ func _go_slam() -> void:
 	_leaps = off.length() > 3.4
 	_attack_clip("Boss_Slam")
 	_mark("ring", target_pos, 0.0, {"far": move.radius})
-	level.audio.play_at("roar", position, -7.0, 1.25)
+	_voice("roar", position, -7.0, 1.25)
 
 
 func _on_raise(dt: float, _to: Vector3, _dist: float) -> void:
@@ -518,7 +518,7 @@ func _throw_off() -> void:
 	_glint = true
 	_set_state("shove")
 	_attack_clip("Boss_Roar")
-	level.audio.play_at("growl1", position, 2.0, 0.6)
+	_voice("growl1", position, 2.0, 0.6)
 	_mark("ring", position, 0.0, {"far": SHOVE.radius})
 
 
@@ -541,7 +541,7 @@ func _go_rush() -> void:
 	_attack_clip("Boss_Paw")
 	action_left = 9.0
 	_mark("lane", position, facing, {"far": 24.0, "wide": move.width})
-	level.audio.play_at("roar", position, -8.0, 0.8)
+	_voice("roar", position, -8.0, 0.8)
 
 
 func _on_paw(dt: float, to: Vector3, _dist: float) -> void:
@@ -695,7 +695,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 		strain += wear
 		if strain >= plan.strain and not state in ["rush", "under", "sink"]:
 			level.hud.toast("%s loses %s footing! Strike now" % [plan.name.get_slice(",", 0), "her" if plan.get("she", false) else "his"])
-			level.audio.play_at("roar", position, -4.0, 1.2)
+			_voice("roar", position, -4.0, 1.2)
 			open_up(2.4, "strain")
 
 
@@ -708,16 +708,21 @@ func _turn_stage() -> void:
 	stop_action()
 	anim.speed_scale = 1.0
 	_set_state("turn")
-	play_action("Boss_Roar", 1.15, 0.15)
-	level.audio.play_at("roar", position, 2.0, 0.85)
+	var hushed: bool = s.get("hush", false) # he comes without a sound
+	if not hushed:
+		play_action("Boss_Roar", 1.15, 0.15)
+		_voice("roar", position, 2.0, 0.85)
+		level.kick(0.6)
 	level.slow_motion(0.5, 0.35)
-	level.kick(0.6)
 	if s.has("says"):
-		level.hud.toast(s.says)
+		if s.says is Array: # a voice: [who, words]
+			level.hud.say(s.says[0], s.says[1], 5.0)
+		else:
+			level.hud.toast(s.says)
 	level.on_boss_stage(stage)
 	# the roar throws him back, but does not hurt
 	var off: Vector3 = (level.hero.position - position) * Vector3(1, 0, 1)
-	if off.length() < 5.0 and level.hero.mover.grounded():
+	if off.length() < 5.0 and level.hero.mover.grounded() and not hushed:
 		_blast = off.normalized() * 11.0
 
 
@@ -757,7 +762,7 @@ func _to_his_knees() -> void:
 	_set_state("stunned")
 	stars = SliceFx.daze(tall())
 	add_child(stars)
-	level.audio.play_at("roar", position, -2.0, 0.7)
+	_voice("roar", position, -2.0, 0.7)
 	level.slow_motion(0.6, 0.4)
 	for d in level.demons.duplicate():
 		if is_instance_valid(d) and d != self and d.group == group and not d.dead:

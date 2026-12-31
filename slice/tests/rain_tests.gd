@@ -18,7 +18,8 @@ func go(x: float, z: float, secs := 12.0, near := 0.6) -> bool:
 				Input.action_press(q[0], q[1])
 			else:
 				Input.action_release(q[0])
-		h.hp = h.max_hp
+		if not walker:
+			h.hp = h.max_hp
 		await t._frames(1)
 		still = still + 1.0 / 60.0 if h.position.distance_to(was) < 0.02 else 0.0
 		was = h.position
@@ -71,7 +72,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	var v = ex("children")
 	print("heights: ", [[14, 10], [26, 26], [40, 34], [62, 58], [80.4, 76.4], [30, 76], [60, 100], [98, 53], [124, 120], [150, 142]].map(func(p): return snappedf(lv.height_at(p[0], p[1]), 0.1)))
 	print("roofs: ", v.kids.map(func(k): return k.roof), " water ", SliceCountry.WATER)
-	lv.stand_at(lv.ground([0, 0]))
+	await stand(lv.ground([0, 0]))
 	await _secs(0.3)
 	t._check(await road([[6, 4], [11.5, 8.5]]), "up the road")
 	await _secs(4.0)
@@ -89,7 +90,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		var k: Dictionary = v.home(id_)
 		var open_: bool = v.open_way(k)
 		print("--- ", id_, " water ", snappedf(SliceCountry.WATER, 0.1), " open ", open_)
-		lv.stand_at(lv.ground([60, 56]))
+		await stand(lv.ground([60, 56]))
 		await _secs(0.3)
 		var way := ways(k)
 		var at_house := false
@@ -138,6 +139,22 @@ func run(from: Node, level: SliceLevel) -> void:
 		await _secs(0.4)
 		await tap("s_interact")
 		await _secs(1.5)
+		for again in 4: # hit once more on the way: he goes back for the child, as a player would
+			if k.safe or not open_:
+				break
+			var c := lv.loose.place_of(k.thing)
+			var on := func(p): return Vector2(p[0], p[1]).distance_to(Vector2(56, 54)) < Vector2(c.x, c.z).distance_to(Vector2(56, 54))
+			var up: Array = way.filter(on)
+			print("    he lost the child again at %s, hp %.0f, foes near %s" % [c, h.hp, lv.demons.filter(func(e): return is_instance_valid(e) and not e.dead and e.position.distance_to(c) < 14.0).map(func(e): return e.kind)])
+			up.reverse()
+			await road(up + [[c.x, c.z]])
+			await tap("s_interact")
+			await _secs(1.0)
+			up.reverse()
+			await road(up, true)
+			await go(58, 56, 9.0, 1.5)
+			await tap("s_interact")
+			await _secs(1.5)
 		if not k.safe:
 			print("    child ", k.thing.state, " ", lv.loose.place_of(k.thing), " he ", h.position, " ", h.mover.state)
 		t._check(k.safe, "the child is safe")
@@ -154,7 +171,7 @@ func trees() -> void:
 	SliceCountry.WATER = 4.4
 	lv.gifts.grant("indra")
 	await _secs(1.0)
-	lv.stand_at(lv.ground([67, 63]))
+	await stand(lv.ground([67, 63]))
 	await _secs(0.4)
 	Input.action_press("s_jump")
 	await go(79, 75, 1.2)
@@ -165,7 +182,7 @@ func trees() -> void:
 	await _secs(5.0)
 	var out := [["t_a", [67.6, 63.6], [80, 76]], ["t_b1", [82.8, 78.4], [96, 91.6]]]
 	for q in out:
-		lv.stand_at(lv.ground(q[1]))
+		await stand(lv.ground(q[1]))
 		await _secs(0.4)
 		strike(ex(q[0]).position.x, ex(q[0]).position.z)
 		await _secs(4.5)
@@ -178,7 +195,7 @@ func trees() -> void:
 	strike(ex("t_c1").position.x, ex("t_c1").position.z)
 	await _secs(3.0)
 	t._check(not ex("t_c2").on, "his own tree leans back")
-	lv.stand_at(lv.ground([99.5, 95.5]))
+	await stand(lv.ground([99.5, 95.5]))
 	await _secs(0.4)
 	print("    to the far tree ", h.position.distance_to(ex("t_c2").position))
 	strike(ex("t_c2").position.x, ex("t_c2").position.z)

@@ -15,6 +15,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		await _secs(2.5)
 		await _scene("unmask")
 		await _over(ex("chase"))
+		await _after(ex("chase"))
 		return
 	for e in lv.demons:
 		e.set_physics_process(false)
@@ -24,7 +25,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	await _secs(0.5)
 	# a clumsy one walks up to him
 	var cook: Dictionary = guests.guests[0]
-	lv.stand_at(lv.ground([12.5, 0.5]))
+	await stand(lv.ground([12.5, 0.5]))
 	await _secs(4.0)
 	t._check(cook.state == "home", "while Angada stands before him the cook stays at his stove (%s)" % cook.state)
 	for one in guests.guests:
@@ -36,7 +37,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	t._check(guests.guests.all(func(q): return q.heard) and not guests.proved(), "all three heard, still the clay is dark")
 	# the lamp
 	var clay: SliceExtra = ex("clay")
-	lv.stand_at(lv.ground([7.0, 38.6]))
+	await stand(lv.ground([7.0, 38.6]))
 	await _secs(0.3)
 	strike(clay.lamp().global_position.x, clay.lamp().global_position.z)
 	await _secs(0.5)
@@ -57,6 +58,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	t._check(lv.pieces.is_on("stairs"), "the way to the roofs is open")
 	await _scene("unmask")
 	await _over(ex("chase"))
+	await _after(ex("chase"))
 
 
 ## The scene is not watched: its step is done.
@@ -81,7 +83,7 @@ func _until(f: Callable, secs: float) -> bool:
 func _talk_to(one: Dictionary, guests: SliceExtra) -> void:
 	var a := deg_to_rad(float(one.d.face))
 	var at: Vector3 = one.way[0] + Vector3(sin(a), 0, cos(a)) * 1.8
-	lv.stand_at(at)
+	await stand(at)
 	await _secs(0.4)
 	await tap("s_interact")
 	t._check(guests.on or not guests._lines.is_empty(), "%s answers (from %s, he %s at %s; %s)" % [one.d.name, h.position, one.state, one.node.global_position, h.mover.state])
@@ -119,7 +121,7 @@ func _over(chase: SliceExtra) -> void:
 	for i in range(0, 15):
 		var q: Array = way[i]
 		if i == 0:
-			lv.stand_at(lv.ground([0, 55]))
+			await stand(lv.ground([0, 55]))
 			await _secs(0.3)
 		if q.size() > 2:
 			await go(h.position.x - (q[0] - h.position.x) * 0.3, h.position.z - (q[1] - h.position.z) * 0.3, 2.0, 0.4) # a few steps back, for the run
@@ -130,6 +132,34 @@ func _over(chase: SliceExtra) -> void:
 	t._check(h.position.y > 6.0, "over the roofs to the terrace (%.1f m high)" % h.position.y)
 	t._check(not chase.on and chase.leg >= 12, "he keeps his lead and waits there (%d)" % chase.leg)
 	t._check(not lv.pieces.is_on("bells"), "the way down is shut until they are beaten")
+
+
+## The men on the terrace fall, the spy runs on, and the step ends by itself when he has no way out.
+func _after(chase: SliceExtra) -> void:
+	var fight: SliceTask = lv._mission("over_the_wall")
+	for e in lv.demons:
+		if is_instance_valid(e):
+			e.set_physics_process(true)
+	for i in 60:
+		if fight.done:
+			break
+		for f in fight.foes():
+			if is_instance_valid(f) and not f.dead:
+				f.take_hit(99999.0, f.position * 2.0 - h.position)
+		await _secs(0.5)
+	t._check(fight.done, "the terrace is won")
+	var way: Array = chase.d.way
+	for i in range(15, way.size() - 1):
+		var q: Array = way[i]
+		if q.size() > 2:
+			await go(h.position.x - (q[0] - h.position.x) * 0.3, h.position.z - (q[1] - h.position.z) * 0.3, 2.0, 0.4)
+			_leap(Vector3(q[0], 0, q[1]))
+		if not await go(q[0], q[1], 14.0, 1.2):
+			print("    stuck at %s on the way to point %d %s" % [h.position, i, q])
+	await go(way[-1][0], way[-1][1], 14.0, 4.0)
+	await _until(func(): return chase.on, 6.0)
+	await _secs(1.0)
+	t._check(chase.on and lv._mission("roofs").done, "he has no way out, and the step ends by itself (leg %d of %d, he %s, spy %s)" % [chase.leg, way.size(), h.position.snappedf(0.1), chase.runner.global_position.snappedf(0.1)])
 
 
 func _leap(to: Vector3) -> void: # off at the edge

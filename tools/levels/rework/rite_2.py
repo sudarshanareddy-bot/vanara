@@ -82,6 +82,7 @@ STEMS = [[7.4, 1.6, 0.34], [5.6, -6.6, 0.26], [10.4, -4.6, 0.30], [-6.8, 3.0, 0.
 guards = lambda *g: [{"kind": k, "at": [x, z], "lookout": bool(up)} for k, x, z, *up in g]
 d = {
     "format": 1, "id": "rw_rite_2", "name": "Indrajit's Last Rite", "kicker": "CHAPTER TEN", "chapter": 10, "number": 86,
+    "ending": {"title": "INDRAJIT'S LAST RITE", "page": "Indrajit's Last Rite", "text": "Indrajit is dead. Now Ravana has nobody left to send.", "says": "Indrajit is dead. Now Ravana has nobody left to send."},
     "intro": "The grove of Nikumbhila. In front of his fire Indrajit speaks the last words of a sacrifice.", "goal": "Reach Indrajit before the rite is done",
     "source": "Valmiki's Ramayana, Yuddha Kanda 84 to 90", "seed": 1086, "mix": False, "realm": "cursed", "land_look": {"water": "none"},
     "gift": "vishvakarma", "grown": {"vishvakarma": 3}, "start": [0, -3], "land": {"middle": [2, 104], "half": [52, 128]},

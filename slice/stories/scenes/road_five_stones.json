@@ -1,0 +1,5 @@
+{"about": "Before a gap: its edge is at z = 2.", "at": [0, 0], "turn": 0, "cast": {"angada": {"look": "runner", "at": [-0.5, 0.2], "face": [0.0, 9.0]}, "chapala": {"look": "chapala", "at": [0.8, -0.7], "face": [-0.5, 0.2]}},
+"shots": [
+{"secs": 4.0, "from": [1.295, 1.7, -1.918], "to": [1.231, 1.7, -1.874], "at": [-0.254, 1.87, 0.386], "fov": 36, "speaker": "angada", "says": ["Angada", "One stone, and out there it's six."], "do": {"angada": {"clip": "Talk_2", "eyes": [0, 0, 6]}}},
+{"secs": 8.6, "from": [0.428, 1.97, 1.858], "to": [0.336, 1.97, 1.692], "at": [-0.5, 1.89, 0.2], "fov": 34, "speaker": "vishvakarma", "says": ["Vishvakarma", "You have five. Take the last one, and put it in front. No road was ever built in any other way."], "do": {"angada": {"clip": "Listen", "eyes": [2, 2.2, 5]}}, "fx": [[0.6, "sound:hit0", -14.0, 0.7], [1.8, "sound:hit0", -14.0, 0.7], [3.0, "sound:hit0", -14.0, 0.7], [4.2, "sound:hit0", -14.0, 0.7], [5.4, "sound:hit0", -14.0, 0.7], [6.6, "sound:hit0", -14.0, 0.7], [5.4, "god:grow", [-0.5, 0.1, 0.9], 1, "vishvakarma"]]}
+]}

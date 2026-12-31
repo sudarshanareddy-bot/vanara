@@ -209,6 +209,9 @@ func _ready() -> void:
 	if "--slice-model" in args:
 		add_child(load("res://slice/tests/model_shots.gd").new())
 		return
+	if "--slice-styles" in args:
+		add_child(load("res://slice/tests/styles_shots.gd").new())
+		return
 	if "--slice-fight" in args:
 		add_child(load("res://slice/tests/fight_shots.gd").new())
 		return
@@ -489,6 +492,12 @@ func _on_finished(stats: Dictionary) -> void:
 	var on := SliceCampaign.goes_on(level.plan.id) if not SliceDesk.trying and (not _testing or "chain" in OS.get_cmdline_user_args()) else ""
 	if on != "": # the same level goes on in another place
 		begin_from("start", on)
+		return
+	if not SliceDesk.trying and SliceCampaign.after(level.plan.id) == "" and SliceCampaign.all().any(func(q): return q.id == level.plan.id) and (not _testing or "last_words" in OS.get_cmdline_user_args()):
+		var words := SliceLastWords.new() # the last level of all: the names, then the home screen
+		add_child(words)
+		await words.over
+		leave()
 		return
 	menu.finished(stats)
 	_pointer()

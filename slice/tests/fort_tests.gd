@@ -2,7 +2,7 @@ extends "res://slice/tests/rain_tests.gd"
 ## The Drowned Fort: part=fort level=rw_drowned_fort. Every court with the real keys, and what a hasty player would try.
 
 func court(x: float, z: float) -> void:
-	lv.stand_at(lv.ground([x, z]))
+	await stand(lv.ground([x, z]))
 	await _secs(0.4)
 
 
@@ -49,7 +49,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	strike(4, 60)
 	await _secs(1.6)
 	t._check(ex("fc").on and lv.pieces.is_on("gc"), "the full pool lights all three %s" % str(lit("fc")))
-	t._check(await road([[14.5, 70], [6, 75], [0, 76], [0, 80], [-9, 81.5]]), "on to the tower court")
+	t._check(await road([[14.5, 70], [6, 75], [0, 76], [0, 80], [-9, 81.5], [-4, 81], [-4, 86]]), "on to the tower court")
 	t._check(await go(-0.1, 86), "onto the lift")
 	strike(-6.5, 83.6)
 	await _secs(3.4)

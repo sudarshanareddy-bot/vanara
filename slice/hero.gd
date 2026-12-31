@@ -60,6 +60,7 @@ var power_cd := 0.0
 var input_enabled := true
 var led := Vector3.ZERO ## the level walks him this way, in or out (passage.gd); the stick comes first
 var bears: SliceExtra = null ## somebody lies in his arms: extras/bearer.gd says how he goes with them
+var laden := false ## both arms are full (extras/carry_home.gd): he walks, and does nothing else
 var flying := false ## wings carry him: tasks/flight.gd reads the buttons
 var mounted := false ## somebody else moves him: standing firm, climbing a giant
 var mace_head: MeshInstance3D
@@ -481,7 +482,7 @@ func tick(dt: float) -> void:
 		dodge_t -= dt
 		want = dodge_dir * (14.0 * maxf(dodge_t, 0.0) / 0.45 + 5.0)
 	elif attacking() and mover.grounded():
-		want = lunge + move * SPEED * (0.3 if mv.get("shape", "") == "shot" else 0.08)
+		want = lunge + move * SPEED * (0.3 if mv.get("shape", "") == "shot" else mv.get("walk", 0.08))
 	elif land_lock > 0.0:
 		want = Vector3.ZERO
 	elif parry.waiting():
@@ -528,6 +529,8 @@ func tick(dt: float) -> void:
 
 
 func _buttons(move: Vector3, dt: float) -> void:
+	if laden:
+		return
 	SliceKeys.low = crouching
 	SliceKeys.idle["s_trap"] = level.bag.traps().is_empty()
 	SliceKeys.aloft = mover.state in ["hang", "limb", "air"] or mover.grounded() and mover.floor_kind in ["limb", "perch"]
@@ -554,7 +557,9 @@ func _buttons(move: Vector3, dt: float) -> void:
 	if SliceKeys.pad and Input.is_action_just_pressed("s_lock"):
 		level.mark.toggle(self)
 	var aims: bool = level.gifts.aiming() # the mouse belongs to a god's power now
-	if Input.is_action_just_pressed("s_parry"):
+	if level.at_rest():
+		aims = true # the mace stays on his back, whatever he presses
+	elif Input.is_action_just_pressed("s_parry"):
 		parry.press()
 	aims = aims or level.solemn() # nobody lifts his mace on the day of a pyre
 	if not aims and (Input.is_action_just_pressed("s_attack") or (Input.is_action_pressed("s_attack") and mover.grounded() and not attacking())):
@@ -611,6 +616,8 @@ func _next_button(dt: float) -> void:
 ## When the shield has no button of its own on a gamepad, a held Wave button raises the shield,
 ## so the Wave itself waits until the button is let go.
 func _wave_button(dt: float) -> void:
+	if level.styles.bhakta.button(dt):
+		return
 	if not level.using_pad or not level.devotion.has("shield") or SliceKeys.bound("s_shield", true) != "":
 		_power_t = -1.0
 		if Input.is_action_just_pressed("s_power"):
@@ -766,7 +773,7 @@ func _show(what: String, v: float) -> void:
 
 func _animate(move: Vector3, dt: float) -> void:
 	var climb := mover.on_climb() or mover.state in ["hoist", "swim", "fly"] or mover.state == "hang" and not (weapon in SliceMoves.SHOOTS and attacking())
-	_hands_free(climb or bears != null or level.loose.busy() or level.traps.setting() or action == "Fixing_Kneeling") # who kneels to work with his hands lays the club aside
+	_hands_free(climb or bears != null or level.loose.busy() or level.traps.setting() or level.at_rest() or action == "Fixing_Kneeling") # who kneels to work with his hands lays the club aside
 	if mover.plunging:
 		# hangs with the gada raised, and brings it down as he lands
 		if action == "Gada_Dive":
@@ -998,7 +1005,8 @@ func start_attack(heavy := false) -> void:
 		aim = dodge_dir
 		dodge_t = 0.0
 		combo_i = 0
-		_begin_move(SliceMoves.KIT[weapon].dash, true)
+		var learned: String = level.styles.veera.out_of_dodge(heavy)
+		_begin_move(learned if learned != "" else SliceMoves.KIT[weapon].dash, true)
 		return
 	combo_i = 0
 	if parry.answer(heavy) != "":
@@ -1034,6 +1042,7 @@ func _pick_target(dir: Vector3, reach: float, cone := 55.0) -> SliceDemon:
 
 
 func _begin_move(id: String, keep_aim := false) -> void:
+	id = level.styles.swap(id)
 	move_id = id
 	mv = SliceMoves.M[id]
 	if weapon == "tree" and great and mv.has("wear"):
@@ -1097,6 +1106,7 @@ func _begin_move(id: String, keep_aim := false) -> void:
 	anim.seek(ct, true)
 	action_left = 99.0
 	level.audio.play_at(mv.sound, global_position, -4.0, 1.0 if weapon != "spear" else 1.25)
+	level.styles.veera.began()
 
 
 ## Ends whatever blow is under way.
@@ -1166,10 +1176,10 @@ func _step_attack(h: float) -> void:
 	elif ct >= mv.hit - 0.1:
 		speed = mv.snap
 	if mv.has("hold") and not hit_done and ct >= mv.hold and ct < mv.hold + 0.1:
-		holding = input_enabled and Input.is_action_pressed("s_heavy") and charge < 1.0
+		holding = input_enabled and Input.is_action_pressed("s_heavy") and (charge < 1.0 or level.styles.dhanvin.holds_on())
 		if holding:
 			charge = minf(1.0, charge + h / 0.8)
-			speed = 0.05
+			speed = 0.05 if charge < 1.0 else 0.0
 			if mv.get("shape", "") == "shot":
 				_aim_on()
 			if charge >= 1.0 and not _charged_fx:
@@ -1179,7 +1189,7 @@ func _step_attack(h: float) -> void:
 				level.audio.play_at("bell", global_position, -10.0, 1.4)
 	else:
 		holding = false
-	ct += h * speed
+	ct += h * speed * level.styles.haste()
 	if ct < mv.hit:
 		turn_towards(aim, h, 22.0)
 	else:
@@ -1194,13 +1204,13 @@ func _step_attack(h: float) -> void:
 		arsenal.whirl = 1.0 if weapon == "sling" and ct < mv.hit and move_id != "f_round" else 0.0
 	if mv.has("spin"):
 		var sp: Array = mv.spin
-		model.rotation.y = TAU * sp[2] * smoothstep(sp[0], sp[1], ct)
+		model.rotation.y = TAU * sp[2] * (clampf(inverse_lerp(sp[0], sp[1], ct), 0.0, 1.0) if mv.has("even") else smoothstep(sp[0], sp[1], ct))
 	if not hit_done and ct >= mv.hit:
 		hit_done = true
 		_land_blow()
 		if not attacking():
 			return
-	if not hit_done:
+	if not hit_done or level.styles.veera.round_again():
 		return
 	if not finishing.is_empty():
 		if ct >= mv.out and finishing.size() > 1:
@@ -1275,6 +1285,7 @@ func _land_blow() -> void:
 	if c.shape in ["slam", "ring"]:
 		c.range += charge * 1.2
 	level.hero_strike(self, c)
+	level.styles.landed(c)
 	if c.shape == "slam" or c.has("crash"):
 		level.noise(global_position, SliceSenses.SLAM)
 		level.ground_impact(global_position + forward() * c.get("crash", 1.3), 1.0 + charge * 0.9)
@@ -1303,7 +1314,8 @@ func _shoot(c: Dictionary) -> void:
 		from = arsenal.archer.from + arsenal.archer.way * 0.45 if arsenal.archer.busy > 0.5 else arsenal.left_fist()
 	elif arsenal and c.shot != "spear":
 		from += forward() * 0.3
-	level.hero_shot(from, _shot_at(), c)
+	if not level.styles.dhanvin.looses(c, from):
+		level.hero_shot(from, _shot_at(), c)
 
 
 ## What a shot of his flies at.
@@ -1549,6 +1561,7 @@ func _land_finish() -> void:
 			invuln = 0.6
 			hp = minf(max_hp, hp + 12.0)
 			bhakti = minf(max_bhakti, bhakti + 12.0)
+			level.styles.veera.finished(target)
 	if last and mv.has("slam"):
 		level.ground_impact(global_position + forward() * 1.3, 1.5)
 
@@ -1932,16 +1945,18 @@ func _wisp(back: Vector3) -> void:
 func bhakti_wave() -> void:
 	if dead or power_cd > 0.0 or mover.plunging or not finishing.is_empty() or not takedown.is_empty():
 		return
+	var takes: float = level.styles.bhakta.wave_cost()
 	if bhakti < 40.0:
 		level.hud.toast("Not enough Bhakti", true)
 		return
-	bhakti -= 40.0
+	bhakti = maxf(0.0, bhakti - takes)
 	power_cd = 1.0
 	SliceKeys.feel("wave")
 	_end_attack()
 	if mover.grounded():
 		play_action("Spell_Simple_Shoot", 1.6, 0.05)
-	level.bhakti_wave(global_position)
+	if not level.styles.bhakta.wave(global_position, takes > 40.0):
+		level.wave_out(global_position)
 
 
 ## How much health he lacks that nothing is mending yet.

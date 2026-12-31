@@ -277,19 +277,6 @@
 	"views": [
 		{
 			"look": "behind",
-			"at": [31, 211],
-			"half": [7, 7],
-			"yaw": -72,
-			"line": false,
-			"cut": false,
-			"tilt": 15,
-			"high": 2.8,
-			"follow": true,
-			"shows": 15,
-			"climb": true
-		},
-		{
-			"look": "behind",
 			"at": [-24, 214],
 			"half": [34, 26],
 			"yaw": -48,
@@ -300,19 +287,6 @@
 			"follow": true,
 			"shows": 17,
 			"when": ["done:sandalwood"]
-		},
-		{
-			"look": "behind",
-			"at": [-17, 224],
-			"half": [8, 8.5],
-			"yaw": -14,
-			"line": false,
-			"cut": false,
-			"tilt": 16,
-			"high": 2.4,
-			"follow": true,
-			"shows": 13,
-			"when": ["done:fire"]
 		}
 	],
 	"extras": [

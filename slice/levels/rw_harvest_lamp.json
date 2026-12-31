@@ -991,6 +991,19 @@
     27,
     160
    ]
+  },
+  {
+   "id": "lane_end",
+   "name": "The end of the street",
+   "at": [
+    -3.5,
+    96
+   ],
+   "wake": [
+    0,
+    96
+   ],
+   "by": "fights"
   }
  ],
  "views": [
@@ -1330,7 +1343,7 @@
    "type": "fight",
    "id": "looters",
    "title": "Thieves in the Orchard",
-   "goal": "Drive the rakshasas out of the orchard",
+   "goal": "Drive the thieves out of the orchard",
    "area": [
     1,
     16,
@@ -1647,6 +1660,78 @@
    "says": ""
   },
   {
+   "type": "fight",
+   "id": "foot_post",
+   "title": "The Men at the Foot of the Hill",
+   "goal": "Defeat the leader and his men who bar the way up",
+   "area": [
+    3,
+    112,
+    9
+   ],
+   "entry": [
+    1,
+    100
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      4,
+      117
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      0,
+      114
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      7,
+      113
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      5,
+      121
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     3,
+     112,
+     9
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "kicker": "A RACE",
+   "after": "thief"
+  },
+  {
    "type": "escort",
    "id": "keeper",
    "title": "The Way Up to the Lamp",
@@ -1660,7 +1745,7 @@
     18,
     132
    ],
-   "after": "thief",
+   "after": "foot_post",
    "main": true,
    "name": "Dadhimukha",
    "look": "runner",

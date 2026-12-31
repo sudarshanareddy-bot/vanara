@@ -10,7 +10,8 @@ def wall(z, deep=8.5, x=0, **k):  # the picture that looks straight at the fall 
 
 level = {
     "format": 1, "id": "rw_falling_water", "name": "The Falling Water", "chapter": -1, "gift": "varuna", "realm": "cursed", "seed": 63,
-    "intro": "", "goal": "Bring the water back", "source": "Side story", "story": "rw_falling_water", "mix": False,
+    "ending": {"title": "THE FALLING WATER", "page": "The Falling Water", "text": "The dead forest has its river back.", "says": "The dead forest has its river back."},
+    "intro": "Angada can call the rain now. But the old river is dry, and his friends cannot go on without water.", "goal": "Bring the water back", "source": "Side story", "story": "rw_falling_water", "mix": False,
     "land": {"middle": [0, 118], "half": [44, 146]}, "start": [0, 6],
     "trail": [[0, 0, 0, 34, 5], [0, 46, 0, 54, 6], [0, 64, 0, 73, 6], [0, 82, 0, 90, 6], [0, 100, 0, 124, 6]],
     "sky": {"time": "morning", "weather": "clear", "changes": [{"after": "top", "weather": "monsoon"}, {"after": "home", "time": "evening", "weather": "clear"}]},
@@ -54,7 +55,7 @@ level = {
                    {"way": "s1", "at": 30, "foes": [["warrior", -6, 170], ["warrior", 14, 154], ["archer", -14, 166]]},
                    {"way": "s2", "at": 24, "foes": [["brute", -2, 134], ["scout", -20, 122], ["scout", 10, 122]]}]}],
     "grown": {"varuna": 1},
-    "views": [wall(32, when=["!extra:river"]), wall(50, when=["!extra:river"]), wall(68, when=["done:fouled", "!extra:river"]), wall(86.5, when=["!extra:river"]),
+    "views": [wall(59.2, 36, when=["!extra:river"]),  # one picture for the whole fall, from its foot to its edge
               {"look": "wall", "at": [0, 172], "half": [42, 74], "yaw": 180, "shows": 19, "tilt": 33, "high": 1.0, "line": False,
                "follow": True, "cut": False, "climb": True, "secs": 2.2, "when": ["extra:river_led", "!extra:river"]}],
     "lamps": [{"id": "foot", "name": "The Dry Fall", "at": [-7, 22], "wake": [-5.5, 21]}, {"id": "ledge", "name": "The Second Ledge", "at": [-10.5, 71], "wake": [-9, 70]},

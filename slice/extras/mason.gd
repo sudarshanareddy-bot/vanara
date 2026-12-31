@@ -8,7 +8,8 @@ const COLOURS := {
 	"stone": Color(0.62, 0.52, 0.41), "deep": Color(0.36, 0.29, 0.23), "pale": Color(0.76, 0.67, 0.54),
 	"bronze": Color(0.72, 0.46, 0.17), "gold": Color(0.95, 0.68, 0.24), "wood": Color(0.33, 0.20, 0.11),
 	"red": Color(0.60, 0.16, 0.08), "shade": Color(0.10, 0.08, 0.07), "indigo": Color(0.10, 0.20, 0.32),
-	"glow": Color(1.0, 0.72, 0.28), "iron": Color(0.16, 0.15, 0.15), "ash": Color(0.24, 0.22, 0.21),
+	"brick": Color(0.50, 0.27, 0.17), "glow": Color(1.0, 0.72, 0.28), "iron": Color(0.16, 0.15, 0.15), "ash": Color(0.24, 0.22, 0.21),
+	"clay": Color(0.52, 0.34, 0.23), "madder": Color(0.31, 0.085, 0.06), "sand": Color(0.62, 0.52, 0.39),
 }
 static var _made := {}
 

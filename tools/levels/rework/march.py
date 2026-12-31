@@ -99,8 +99,7 @@ d = {
          "hints": {"2": J("The woodcutters just left it standing there, right on the edge. One good push, and somebody gets hurt."), "5": J("It came down a little just now. Then the mill stopped."),
                    "8": J("That's a lot of wood on a thin rope.")}},
     ],
-    "views": [{"at": [44, 71], "half": [10, 16], "yaw": 35, "look": "behind", "shows": 17, "climb": True}, {"at": [88, 152], "half": [11, 14], "yaw": 68, "look": "behind", "shows": 18, "climb": True},
-              {"at": [111, 170], "half": [10, 9], "yaw": 25, "look": "behind", "shows": 18, "climb": True}, {"at": [98, 246], "half": [13, 11], "yaw": 20, "look": "behind", "shows": 20, "climb": True, "when": ["done:summit"]}],
+    "views": [{"at": [98, 246], "half": [13, 11], "yaw": 20, "look": "behind", "shows": 20, "climb": True, "when": ["done:summit"]}],
     "lamps": [{"id": "camp", "name": "The Silent Hill", "at": [5, -5], "wake": [3, -5]}, {"id": "ledge", "name": "The Cut Bridge", "at": [66, 88], "wake": [64, 89]},
               {"id": "mill", "name": "The Mill on the Road", "at": [66, 147], "wake": [67, 145]}, {"id": "pass", "name": "The Pass", "at": [106, 184], "wake": [108, 184]}],
     "folk": folk,
@@ -126,7 +125,7 @@ d = {
         staged("ch4_fires", "fires", "Fires on the Hills", "Look out over the land", [98, 248, 14], [98, 248], 0, after="beacon"),
         staged("ch4_forgotten_guard", "guard", "The Guard Who Was Forgotten", "Somebody is standing up there", [131, 183, 4], [131, 183], 225, main=False),
     ],
-    "ending": {"title": "THE MARCH OF THE BEARS", "text": "", "page": "The March of the Bears", "says": ""},
+    "ending": {"title": "THE MARCH OF THE BEARS", "text": "The bears have come. The river people are still on their way.", "page": "The March of the Bears", "says": "The bears have come. The river people are still on their way."},
 }
 story = {
     "about": d["name"],

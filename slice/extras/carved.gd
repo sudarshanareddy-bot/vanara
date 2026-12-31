@@ -9,6 +9,7 @@ extends RefCounted
 const KINDS := ["courses", "frieze", "lotus", "sun", "vine", "beads", "flute"]
 const CODE := """
 shader_type spatial;
+#include "res://slice/veil_window.gdshaderinc"
 uniform sampler2D rock : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform int kind = 0;
@@ -100,6 +101,7 @@ void vertex() {
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 void fragment() {
+	if (veil_open(wp, FRAGCOORD.xy)) discard; // nothing built hides him (veil.gd)
 	vec2 size = COLOR.rg * 25.5;
 	vec2 m = UV * size;
 	vec2 px = fwidth(m);

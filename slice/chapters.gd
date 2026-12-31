@@ -95,7 +95,7 @@ const ALL := [
 			{"name": "Rama and the Ocean", "parts": ["rw_rama_ocean"], "at": [79.22, 9.3]},
 			{"name": "The Smallest Builder", "parts": ["rw_smallest_builder"], "at": [79.42, 9.17]},
 			{"name": "The Chained Sea Beasts", "parts": ["rw_chained_beasts"], "at": [79.58, 9.12]},
-			{"name": "The Far Shore", "parts": ["c4_60_shore"], "at": [79.8, 9.07]}]},
+			{"name": "The Far Shore", "parts": ["rw_far_shore"], "at": [79.8, 9.07]}]},
 	{"name": "The Siege of Lanka", "place": "Sigiriya, the lion rock", "at": [80.76, 7.96], "look": [80.6, 7.95], "wide": 2.6, "god": "garuda", "gift": "Garuda, king of the birds", "shrine": ["Nainativu, the serpent island", 79.77, 9.62],
 		"tale": "Angada carries one last offer of peace to Ravana. Then the gates open.",
 		"sure": "Valmiki names Lanka. That Ravana sat on this rock is a story of our own time.",
@@ -116,9 +116,9 @@ const ALL := [
 			["Valmiki's Ramayana", "Yuddha Kanda 107 and 108", "Rama's arrow goes through Ravana's heart. \"Enmity ends with death,\" he says, and lets Vibhishana mourn his brother."]],
 		"levels": [
 			{"name": "The Waking Giant", "parts": ["rw_waking_1", "rw_waking_2"], "at": [81.2, 7.42]},
-			{"name": "The Road of the Wounded", "parts": ["c5_79_narantaka"], "at": [81.15, 8.3]},
+			{"name": "The Road of the Wounded", "parts": ["rw_road_1", "rw_road_2"], "at": [81.15, 8.3]},
 			{"name": "Indrajit's Last Rite", "parts": ["rw_rite_1", "rw_rite_2"], "at": [80.75, 8.5]},
-			{"name": "Rama and Ravana", "parts": ["c5_87_mahaparshva", "c5_90_final", "c6_94_raiders", "c6_95_laststand"], "at": [80.98, 7.95]}]},
+			{"name": "Rama and Ravana", "parts": ["rw_last_1", "rw_last_2", "rw_last_3"], "at": [80.98, 7.95]}]},
 	{"name": "The Way Home", "place": "Ayodhya, and home to Kishkindha", "at": [82.2, 26.8], "wide": 4.0, "sign": "diya",
 		"tale": "The war is over. Now everyone must be brought home: Rama to Ayodhya, and Angada to Kishkindha.",
 		"sure": "Valmiki tells of the flight home, over the bridge and Kishkindha to Ayodhya.",
@@ -126,7 +126,7 @@ const ALL := [
 			["Valmiki's Ramayana", "Yuddha Kanda 128", "Rama is crowned in Ayodhya. He gives Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams."],
 			["Valmiki's Ramayana", "Uttara Kanda 108", "Years later Sugriva makes Angada king of Kishkindha."]],
 		"levels": [
-			{"name": "The Lamps of Ayodhya", "parts": ["c6_99_coronation", "c6_100_home"], "at": [82.2, 26.8]}]},
+			{"name": "The Lamps of Ayodhya", "parts": ["rw_home_1", "rw_home_2", "rw_home_3", "rw_home_4", "rw_home_5"], "at": [82.2, 26.8]}]},
 ]
 
 static var _of := {}

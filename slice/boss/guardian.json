@@ -2,8 +2,8 @@
  "about": "Hema's Golden Guardian",
  "script": "arts",
  "name": "Hema's Golden Guardian",
- "intro": "The last work of Maya, made on the day of his death. It has waited an age for one of Indra's blood.",
- "hp": 3700,
+ "intro": "Maya left it here, so that nobody who comes in can leave. It has watched Angada since he came, and it fights as he does.",
+ "hp": 1000,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -49,7 +49,7 @@
     "light": 3,
     "still": 4
    },
-   "says": "Three with your own face step out of the gold"
+   "says": ["Surya", "Only one of them stands in my light. Look at the ground."]
   },
   {
    "from": 0.36,
@@ -80,14 +80,14 @@
      "wind": 0.95,
      "arc": 160,
      "range": 4.6,
-     "dmg": 23
+     "dmg": 18
     },
     {
      "clip": "Boss_Back",
      "wind": 0.7,
      "arc": 160,
      "range": 4.6,
-     "dmg": 20
+     "dmg": 16
     }
    ]
   },
@@ -101,21 +101,21 @@
      "wind": 0.9,
      "arc": 160,
      "range": 4.6,
-     "dmg": 20
+     "dmg": 16
     },
     {
      "clip": "Boss_Back",
      "wind": 0.6,
      "arc": 160,
      "range": 4.6,
-     "dmg": 18
+     "dmg": 14
     },
     {
      "clip": "Boss_Hew",
      "wind": 0.95,
      "arc": 360,
      "range": 4.8,
-     "dmg": 24
+     "dmg": 19
     }
    ],
    "tired": 1.4
@@ -125,7 +125,7 @@
    "near": 0,
    "far": 8.0,
    "last": 2.4,
-   "dmg": 22,
+   "dmg": 18,
    "open": 2.29,
    "every": 11
   },
@@ -135,7 +135,7 @@
    "far": 40.0,
    "wind": 1.05,
    "shots": 4,
-   "dmg": 20,
+   "dmg": 16,
    "every": 16,
    "open": 2.99,
    "shadow": true,
@@ -148,7 +148,7 @@
    "wind": 1.25,
    "count": 3,
    "wide": 1.8,
-   "dmg": 20,
+   "dmg": 16,
    "every": 9
   },
   "light5": {
@@ -158,7 +158,7 @@
    "wind": 1.25,
    "count": 5,
    "wide": 1.8,
-   "dmg": 19,
+   "dmg": 15,
    "every": 9,
    "spread": 0.42,
    "open": 2.29
@@ -173,7 +173,7 @@
    "open": 2.99,
    "says": "Only the living one casts a shadow",
    "burst": 2.8,
-   "dmg": 16
+   "dmg": 13
   },
   "mirror4": {
    "kind": "copies",
@@ -185,7 +185,7 @@
    "open": 2.99,
    "says": "Four faces, one shadow!",
    "burst": 2.8,
-   "dmg": 17
+   "dmg": 14
   }
  },
  "arena": {
@@ -233,7 +233,7 @@
   "times": 2,
   "secs": 8,
   "says": "The gold breaks! Strike!",
-  "hint": "Gold does not bleed. Heavy blows break it, and your twin can strike while it is looking at you"
+  "hint": "Gold does not bleed. Heavy blows break it, and so does a blow from above"
  },
- "last": "Son of the thunderbolt... my maker... is avenged no more..."
+ "last": ""
 }

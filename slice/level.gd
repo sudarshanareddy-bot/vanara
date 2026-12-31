@@ -87,6 +87,7 @@ var wheel_open := false ## he is choosing a weapon: time nearly stops
 var shake_enabled := true
 var elapsed := 0.0
 var cam_dist := CAM_DIST
+var styles: SliceStyles ## Veera, Dhanvin, Bhakta: the moves he has learned (styles/)
 var om_view := 0.0 ## 1: he sits in meditation, the camera has come nearer and lower (devotion/meditation.gd)
 var _kick := Vector3.ZERO
 var _cam_pos := Vector3.ZERO
@@ -149,6 +150,9 @@ func _ready() -> void:
 	devotion = SliceDevotion.new()
 	add_child(devotion)
 	devotion.setup(self)
+	styles = SliceStyles.new()
+	add_child(styles)
+	styles.setup(self)
 	grove = SliceGrove.new()
 	add_child(grove)
 	grove.setup(self)
@@ -787,12 +791,15 @@ func _dress() -> void:
 			if realm.thin > 0.0 and SliceRealm.luck(px, pz) < realm.thin or realm.walls > 0.0 and e > -1.0:
 				continue
 			var y := height_at(px, pz)
-			if y < realm.sand - 0.5:
+			if y < realm.sand - 0.5 or plan.d.town and y < SliceWorld.WATER: # the bed of a city's river
 				continue
 			var pos := Vector3(px, y - 0.05, pz)
 			if e > SliceCountry.HILLS - 1.0:
 				# the thorn forest: bamboo and bramble, too thick to go through
-				if r < 0.13:
+				if r < 0.45 and extras.any(func(x_): return x_.sees_over(px, pz)):
+					if r > 0.3:
+						_mm_add("k_bush", pos, 0.6 + size * 0.4, yaw)
+				elif r < 0.13:
 					_mm_add("k_bamboo", pos - Vector3(0, 0.3, 0), 6.5 + size * 4.0, yaw)
 				elif r < 0.16:
 					_mm_add(["k_banyan", "island_tree", "k_peepal"][int(size * 2.99)], pos - Vector3(0, 0.3, 0), 9.0 + size * 4.0, yaw)
@@ -2073,6 +2080,7 @@ func start_play(place := "start") -> void:
 	loose.clear()
 	traps.clear()
 	devotion.clear()
+	styles.clear()
 	allies.clear()
 	cam.fov = 40.0
 	hero.input_enabled = true
@@ -2146,6 +2154,11 @@ func solemn() -> bool:
 	return plan.peace() and plan.d.ending.get("quiet", false) or hero != null and hero.bears != null and hero.bears.has_method("solemn") # the last walk with Laghu
 
 
+## The war is over: his mace hangs on his back and no button draws it ("at_rest": true in the level's file).
+func at_rest() -> bool:
+	return plan.d.at_rest
+
+
 ## Does the use button already mean something else here? Whatever wrote a hint
 ## that is neither his own nor a trap's comes first.
 func busy_hands(p: Vector3) -> bool:
@@ -2199,6 +2212,7 @@ func _process(dt: float) -> void:
 	SlicePace.lap("trees")
 	bag.tick(dt)
 	devotion.tick(dt)
+	styles.tick(dt)
 	_tick_orbs(dt)
 	SlicePace.lap("satchel")
 	story.tick(dt)
@@ -2224,7 +2238,7 @@ func _process(dt: float) -> void:
 	var embers := get_node_or_null("Embers")
 	if embers:
 		embers.global_position = hero.global_position
-	audio.set_combat(_live_demons() > 0 or (boss_started and boss and not boss.dead))
+	audio.set_combat((_live_demons() > 0 or (boss_started and boss and not boss.dead)) and not (stage == "boss" and plan.boss.get("hush", false))) # hush: a fight without the drums
 
 
 ## Do the people of the story play a great moment just now?
@@ -2886,7 +2900,7 @@ func _tick_stage(dt: float) -> void:
 		var more: Dictionary = plan.camps[g].get("more", {})
 		if not more.is_empty() and not g in _reinforced and n <= int(more.when_left):
 			reinforce(g)
-			hud.toast(more.get("says", "More rakshasas come"))
+			hud.toast(more.get("says", "More of them are coming"))
 		elif n == 0 and playground == null:
 			camps_broken.append(g)
 			progress.want()
@@ -2969,7 +2983,7 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDem
 	d.home = d.position
 	var to_hero := hero.global_position - d.position
 	d.facing = atan2(to_hero.x, to_hero.z)
-	d.setup(self, SliceRanks.mixed(self, kind, p, g))
+	d.setup(self, SliceRanks.mixed(self, SliceOutlaws.kind(self, kind) if d.own_look.is_empty() else kind, p, g))
 	if g != "boss":
 		SliceRanks.strengthen(d)
 	if g != "boss" and not plan.d.might.is_empty(): # all of this level's, also those who come in waves
@@ -3165,6 +3179,7 @@ func _respawn() -> void:
 	loose.clear()
 	traps.clear()
 	devotion.clear()
+	styles.clear()
 	gifts.clear()
 	events.clear()
 	trail.clear()
@@ -3280,7 +3295,7 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	if d.state == "turn": # a boss between two stages
 		return
 	var crit: bool = randf() < 0.15 or c.get("sure", false)
-	share *= gifts.share(d, c)
+	share *= gifts.share(d, c) * styles.share_of(d, c)
 	if not c.get("gift", false):
 		share *= SliceMoves.suits(h.weapon, d.kind)
 	share /= SliceDifficulty.of("endure")
@@ -3297,7 +3312,7 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	if fly != Vector3.ZERO: # they go on the way the weapon went
 		SliceBits.of(self).throw("glow", 16 if heavy else 9, at, {"dir": (fly + away.normalized() * 0.5 + Vector3.UP * 0.15).normalized(), "spread": 24.0, "speed": [7.0, 17.0], "fall": 9.0, "drag": 3.5,
 			"life": [0.14, 0.34], "size": [0.03, 0.065], "long": 2.2, "floor": SliceFx.ground_under(self, at), "colours": [Color(3.0, 2.3, 1.1), Color(2.4, 1.2, 0.25)]})
-	SliceFx.burst(self, at, "dust" if d.look.has("friend") else "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 1.4 if heavy else 1.0)
+	SliceFx.burst(self, at, SliceOutlaws.struck(d), (away.normalized() + Vector3.UP * 0.5).normalized(), 1.4 if heavy else 1.0)
 	damage_number(d.global_position + Vector3(0, d.tall() * 0.86, 0), maxf(before - d.hp, 1.0), crit)
 	audio.play_at("hit%d" % (randi() % 3), d.global_position, 1.0 if crit or heavy else -2.0, 0.8 if heavy else 1.0)
 
@@ -3343,7 +3358,7 @@ func finish_blow(h: SliceHero, d: SliceDemon, last: bool) -> void:
 	var at := d.global_position + Vector3(0, 1.25, 0)
 	var push := (d.global_position - h.global_position) * Vector3(1, 0, 1)
 	spark(at, 1.5 if last else 1.0)
-	SliceFx.burst(self, at, "ichor", (push.normalized() + Vector3.UP * 0.5).normalized(), 2.0 if last else 1.0)
+	SliceFx.burst(self, at, SliceOutlaws.struck(d), (push.normalized() + Vector3.UP * 0.5).normalized(), 2.0 if last else 1.0)
 	audio.play_at("hit%d" % (randi() % 3), d.global_position, 3.0, 0.7)
 	hitstop(0.16 if last else 0.09)
 	kick(0.35 if last else 0.15)
@@ -3631,7 +3646,8 @@ func _tick_shots(dt: float) -> void:
 			if struck:
 				if s.c.get("pierce", false) and s.c.charge > 0.8 and s.c.through.size() < 4:
 					s.c.through.append(struck) # a full draw goes on to the next one
-					_hurt(struck, s.c, 1.0, p - s.vel * 0.1, p)
+					var high: bool = s.c.has("perfect") and p.y > struck.global_position.y + struck.tall() * 0.78
+					_hurt(struck, s.c, 1.5 if high else 1.0, p - s.vel * 0.1, p)
 					continue
 				_shot_lands(s, struck, p)
 				break
@@ -3683,9 +3699,11 @@ func _shot_lands(s: Dictionary, d: SliceDemon, p: Vector3) -> void:
 		n.reparent(d)
 		d.spear = n
 	else:
-		if c.shot == "spear":
+		if c.shot == "spear" and not styles.has("d_vine"):
 			lay_spear(d.global_position)
 		s.node.queue_free()
+	if c.shot == "spear":
+		styles.dhanvin.speared(d)
 
 
 ## A spear left on the ground for him to pick up.
@@ -3911,7 +3929,7 @@ func ground_impact(pos: Vector3, power: float) -> void:
 	kick(0.2 * power)
 
 
-func bhakti_wave(pos: Vector3) -> void:
+func wave_out(pos: Vector3) -> void:
 	audio.play("conch", -2.0, 0.0)
 	SliceFx.burst(self, pos + Vector3(0, 0.6, 0), "gold", Vector3.UP, 1.5)
 	SliceGround.spread(self, pos, 7.5, Color(1.5, 1.0, 0.38), 0.5, 0.6, 0.12, true)
@@ -3943,7 +3961,7 @@ func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 	var big := 2.4 if d.kind == "brute" else 1.5 if d.heavy() else 1.0
 	brush.press(d.global_position + push.normalized() * Vector3(0.5, 0, 0.5), 0.55 * big, 1.0, 3.0) # where he falls the plants lie flat
 	if not d.quiet and d.visible: # one who is spared or slips away does not bleed
-		SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), "ichor", (push.normalized() + Vector3.UP).normalized(), 1.4 * big)
+		SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), SliceOutlaws.struck(d), (push.normalized() + Vector3.UP).normalized(), 1.4 * big)
 	if d.visible:
 		audio.play_at("death", d.global_position, -14.0 if d.quiet else 0.0, 0.7 if d.kind == "brute" else randf_range(0.9, 1.2))
 	grove.spoils(d)
@@ -3953,7 +3971,7 @@ func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 
 ## The body burns away to ash where it fell.
 func turn_to_ash(d: SliceDemon) -> void:
-	if not d.visible:
+	if not d.visible or d.outlaw:
 		return
 	var big := 2.2 if d.kind == "brute" else 1.3 if d.heavy() else 0.8
 	var at := d.global_position + Vector3(0, 0.3 * big, 0)
@@ -4286,7 +4304,11 @@ func _separate() -> void:
 					a.nudge(push)
 				elif hero.mover.state == "ground":
 					hero.mover.shove(push)
-	for p in story.standing() + events.standing(): # those who stand about keep their place; the others go round them
+	var stands := story.standing() + events.standing()
+	for x in extras:
+		if x.has_method("standing"):
+			stands += x.standing()
+	for p in stands: # those who stand about keep their place; the others go round them
 		for a: SliceActor in all:
 			var dv: Vector3 = a.position - p.position
 			var near := a.radius + (0.75 if PolyGame.on else 0.32) # broad shoulders and wide skirts

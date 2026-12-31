@@ -1,9 +1,9 @@
 {
- "about": "Side story: captain of the woodcutters on Rishyamuka.",
+ "about": "Ours, not from Valmiki's Ramayana: a man, as tall as men get; captain of the woodcutters on Rishyamuka.",
  "script": "feller",
  "name": "The Tree-Feller",
- "intro": "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground.",
- "hp": 2600,
+ "intro": "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground, and his men have closed the way out with stakes.",
+ "hp": 1000,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -11,14 +11,15 @@
  "open_by": 3,
  "look": {
   "body": "vikata",
-  "right": "parashu",
+  "right": "broadaxe",
   "left": "",
-  "tall": 3.9,
-  "tints": [
-   "8a7a5c"
-  ]
+  "tall": 2.5,
+  "radius": 0.75,
+  "poly": "o_feller",
+  "ways": "r_vikata",
+  "man": true
  },
- "scale": 1.1,
+ "scale": 1.0,
  "stages": [
   {
    "from": 1.0,
@@ -46,7 +47,7 @@
     "trunk": 5,
     "trunks": 3
    },
-   "says": "He sweeps the trees away. Five are left",
+   "says": "He had cut these trees half through before you came. Five are left",
    "calls": true
   },
   {
@@ -82,21 +83,21 @@
   "cut": {
    "kind": "swing",
    "near": 0,
-   "far": 5.0,
+   "far": 4.0,
    "blows": [
     {
      "clip": "Boss_Cleave",
      "wind": 1.0,
-     "arc": 170,
-     "range": 4.4,
-     "dmg": 20
+     "arc": 160,
+     "range": 3.5,
+     "dmg": 16
     },
     {
      "clip": "Boss_Back",
      "wind": 0.75,
-     "arc": 170,
-     "range": 4.4,
-     "dmg": 18
+     "arc": 160,
+     "range": 3.5,
+     "dmg": 14
     }
    ]
   },
@@ -108,23 +109,23 @@
     {
      "clip": "Boss_Cleave",
      "wind": 1.05,
-     "arc": 170,
-     "range": 4.4,
-     "dmg": 19
+     "arc": 160,
+     "range": 3.5,
+     "dmg": 15
     },
     {
      "clip": "Boss_Back",
      "wind": 0.85,
-     "arc": 170,
-     "range": 4.4,
-     "dmg": 17
+     "arc": 160,
+     "range": 3.5,
+     "dmg": 14
     },
     {
      "clip": "Boss_Hew",
      "wind": 1.1,
      "arc": 360,
-     "range": 4.6,
-     "dmg": 22
+     "range": 3.6,
+     "dmg": 18
     }
    ],
    "tired": 1.2
@@ -137,7 +138,7 @@
    "what": "timber",
    "shots": 1,
    "radius": 2.3,
-   "dmg": 19,
+   "dmg": 15,
    "every": 5
   },
   "trunks": {
@@ -148,7 +149,7 @@
    "what": "timber",
    "shots": 2,
    "radius": 2.3,
-   "dmg": 17,
+   "dmg": 14,
    "every": 8,
    "open": 2.11
   },
@@ -174,7 +175,7 @@
   "pillars": [],
   "smoke_height": 1.7
  },
- "wall": "dust",
+ "wall": "stakes",
  "trees": "court_trees",
  "altar": "altar",
  "leave": [
@@ -184,5 +185,6 @@
   0
  ],
  "met": 3,
- "last": "The ground... it should have taken you..."
+ "last": "Enough. It was only work, boy. Somebody paid me for this hill.",
+ "end": "mercy"
 }

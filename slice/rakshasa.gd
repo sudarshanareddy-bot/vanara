@@ -326,12 +326,12 @@ static func give(skel: Skeleton3D, what: String, side: String, size := 1.0) -> M
 		if what == "bow" and PolyArms.royal(String(skel.get_meta("who", ""))) and ResourceLoader.exists(PolyArms.FILES + "bow_royal.glb"):
 			kind = "bow_royal"
 		var p := PolyArms.make(kind)
-		hold(skel, p, side, size, what in ["bow", "shield"])
+		hold(skel, p, side, size, what in ["bow", "shield", "targe"])
 		if what == "bow":
 			PolyString.on(p, skel, skel.get_meta("player") if skel.has_meta("player") else null)
 		return p
 	var o := weapon(what)
-	hold(skel, o, side, size, what in ["bow", "shield"])
+	hold(skel, o, side, size, what in ["bow", "shield", "targe"])
 	return o
 
 

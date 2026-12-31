@@ -1,8 +1,10 @@
 """Writes slice/levels/rw_sages_curse.json (chapter 5, The Sage's Curse) and its story.  python3 tools/levels/rework/sages_curse.py
 The canyon runs up the usual picture (P: metres up and to the right), then the river stair climbs along +z."""
-import json, math, os
+import json, math, os, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../slice")
 H = math.sqrt(0.5)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit import staged
 P = lambda u, r=0.0: [round((u - r) * H, 1), round((u + r) * H, 1)]
 W = lambda *pts: [P(u, r) + [h, half] for u, r, h, half in pts]
 
@@ -40,8 +42,8 @@ hut = P(131, -11)
 well = P(134, 5)
 
 level = {
-    "format": 1, "id": "rw_sages_curse", "name": "The Sage's Curse", "chapter": -1, "realm": "cursed", "seed": 48, "scatter_hills": False,
-    "intro": "", "goal": "Follow the dead river", "source": "Valmiki's Ramayana, Kishkindha Kanda 48, and a side story", "story": "rw_sages_curse", "mix": False,
+    "format": 1, "id": "rw_sages_curse", "name": "The Sage's Curse", "chapter": -1, "number": 48, "realm": "cursed", "seed": 48, "scatter_hills": False,
+    "intro": "They have searched all the way to the south, and nobody has seen Sita. Here every tree is dead, and there is no water.", "goal": "Follow the dead river", "source": "Valmiki's Ramayana, Kishkindha Kanda 48, and a side story", "story": "rw_sages_curse", "mix": False,
     "land": {"middle": [46, 99], "half": [80, 133]}, "start": P(0),
     "trail": path([P(0), P(13), P(30)], 2.6) + path([P(118), P(134)], 3) + [P(105) + P(105) + [8]] + [P(134) + P(134) + [9]] + [[X, 100, X, 112, 4], [X, 190, X, 204, 6]],
     "sky": {"time": "day", "weather": "clouds", "changes": [{"after": "old_ones", "weather": "clear"}]},
@@ -58,11 +60,10 @@ level = {
         {"do": "dry_well", "id": "well", "at": well, "when": ["said:bow"], "talk": "ask", "opens": ["stones"], "title": "The rain",
          "says": "It falls where you lay it, and dry things remember that they were alive."}],
     "views": [
-        {"look": "behind", "at": P(5), "half": [9, 11], "yaw": 45, "tilt": 7, "high": 2, "shows": 15, "line": False, "cut": False, "follow": True},
         {"look": "behind", "at": P(60, -2), "half": [38, 44], "yaw": 45, "tilt": 36, "high": 1.5, "shows": 19, "line": False, "cut": False, "follow": True, "secs": 1.4},
-        {"look": "behind", "at": P(126, 0), "half": [22, 22], "yaw": 45, "tilt": 30, "high": 1.5, "shows": 20, "line": False, "cut": False, "follow": True, "secs": 1.4},
+        {"look": "behind", "at": P(126, 0), "half": [22, 22], "yaw": 45, "tilt": 36, "high": 1.5, "shows": 19, "line": False, "cut": False, "follow": True, "secs": 1.4},
         {"look": "wall", "at": [X, 150], "half": [14, 41], "yaw": 0, "shows": 25, "tilt": 40, "high": 3.0, "line": False, "follow": True, "cut": False, "climb": True, "secs": 1.6},
-        {"look": "wall", "at": [X, 204], "half": [15, 12], "yaw": 0, "shows": 24, "tilt": 24, "high": 4.0, "line": False, "follow": True, "cut": False, "climb": True, "secs": 2.0}],
+        {"look": "wall", "at": [X, 204], "half": [15, 12], "yaw": 0, "shows": 25, "tilt": 40, "high": 4.0, "line": False, "follow": True, "cut": False, "climb": True, "secs": 2.0}],
     "lamps": [{"id": "edge", "name": "The Rim of the Canyon", "at": P(9, -3.4), "wake": P(8, -1.6)}, {"id": "bed", "name": "The Last Cistern", "at": P(93, -5), "wake": P(93, -3)},
               {"id": "hut", "name": "The Boy's Hut", "at": P(124, 6), "wake": P(124, 4)}, {"id": "sill", "name": "The River Stair", "at": [X - 8.5, 153], "wake": [X - 6.8, 153]},
               {"id": "head", "name": "The Head of the Canyon", "at": [X + 9.5, 190], "wake": [X + 7.8, 190]}],
@@ -74,7 +75,8 @@ level = {
     "tasks": [
         {"type": "talk", "id": "knots_step", "title": "Twenty Knots", "goal": "Speak with Laghu", "area": P(4) + [5], "say": "knots", "main": True},
         {"type": "reach", "id": "river", "title": "The Dead River", "goal": "Find where the river once ran", "area": P(95) + [5], "entry": P(30), "after": "knots_step", "main": True},
-        {"type": "fight", "id": "thieves", "title": "The Last Water", "goal": "Drive them from the cistern", "area": P(105) + [11], "after": "river", "main": True, "guards": [
+        staged("ch5_first_rakshasas", "first_sight", "The Last Water", "Look who is at the cistern", P(97) + [6], P(97), 45, after="river"),
+        {"type": "fight", "id": "thieves", "title": "The Last Water", "goal": "Drive them from the cistern", "area": P(105) + [11], "after": "first_sight", "main": True, "guards": [
             {"kind": "warrior", "at": P(108, -3)}, {"kind": "warrior", "at": P(113, 0.5)}, {"kind": "scout", "at": P(106, -7)}]},
         {"type": "fight", "id": "breakers", "title": "The Last Water", "goal": "Drive them from the cistern", "area": P(105) + [11], "after": "thieves", "late": True, "main": True, "guards": [
             {"kind": "brute", "at": P(114, 0)}, {"kind": "archer", "at": P(116, -3)}]},
@@ -85,7 +87,7 @@ level = {
         {"type": "fight", "id": "terraces", "title": "The Head of the Canyon", "goal": "Drive them from the sage's terraces", "area": [X, 203, 12], "after": "old_ones", "late": True, "main": True, "guards": [
             {"kind": "warrior", "at": [X - 5, 206]}, {"kind": "warrior", "at": [X + 5, 206]}, {"kind": "scout", "at": [X - 8, 202]}, {"kind": "shield", "at": [X, 209]}, {"kind": "scout", "at": [X + 8, 202]}]},
     ],
-    "ending": {"title": "THE FIRST RAIN", "text": "Above the canyon stands a dry wall of rock. A river once fell over it.", "page": "The First Rain", "kicker": "The Sage's Curse", "says": "Above the canyon stands a dry wall of rock. A river once fell over it."},
+    "ending": {"title": "RAIN ON THE DEAD FOREST", "text": "Above the canyon stands a dry wall of rock. A river once fell over it.", "page": "Rain on the Dead Forest", "kicker": "The Sage's Curse", "says": "Above the canyon stands a dry wall of rock. A river once fell over it."},
 }
 
 at = lambda p, yaw, when, **k: {"when": when, "at": p, "yaw": yaw, "there": True, **k}

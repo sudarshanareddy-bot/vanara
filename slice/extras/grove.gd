@@ -133,7 +133,7 @@ func his() -> Dictionary:
 	return {}
 
 
-func standing() -> Array:
+func still_up() -> Array:
 	return trees.filter(func(t): return t.down < 0.0)
 
 

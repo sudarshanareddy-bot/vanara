@@ -353,6 +353,35 @@
       -68.59
      ]
     }
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "stalker",
+       37,
+       -64
+      ],
+      [
+       "stalker",
+       28,
+       -64
+      ],
+      [
+       "ghoul",
+       33,
+       -66
+      ],
+      [
+       "ghoul",
+       40,
+       -58
+      ]
+     ],
+     "More of them crawl out of the dark!",
+     0.25
+    ]
    ]
   },
   {
@@ -2021,26 +2050,7 @@
    "stay": 0
   }
  ],
- "views": [
-  {
-   "look": "behind",
-   "at": [
-    15.56,
-    -41.01
-   ],
-   "half": [
-    5,
-    9.5
-   ],
-   "yaw": 135.0,
-   "shows": 15,
-   "tilt": 18,
-   "high": 2.0,
-   "line": false,
-   "follow": true,
-   "cut": false
-  }
- ],
+ "views": [],
  "limits": [
   {
    "off": [

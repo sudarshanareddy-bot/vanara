@@ -72,16 +72,16 @@ boss("asura_giant", "The Asura of the Dead Forest", "The hill opens its eyes and
      look={"body": "brute", "right": "", "left": "", "tall": 14.0, "radius": 2.6, "tints": ["8a8468"]}, scale=1.5, pillars=[], soft=9.0, stuck=5.5, needs=3.0, held=10.0, ring_stays=20.0, last="",
      hint="From the ground no blow can wound him. The rain can hold him",
      about="Kishkindha Kanda 48: a huge asura shouts that they are all dead; Angada takes him for Ravana and kills him with his open hand.")
-boss("guardian", "Hema's Golden Guardian", "The last work of Maya, made on the day of his death. It has waited an age for one of Indra's blood.", 3300,
+boss("guardian", "Hema's Golden Guardian", "Maya left it here, so that nobody who comes in can leave. It has watched Angada since he came, and it fights as he does.", 3300,
      [stage(1.0, {"cut": 4, "still": 4, "light": 3}, "cut"),
-      stage(0.68, {"cut": 3, "mirror": 6, "light": 3, "still": 4}, "mirror", says="Three with your own face step out of the gold"),
+      stage(0.68, {"cut": 3, "mirror": 6, "light": 3, "still": 4}, "mirror", says=["Surya", "Only one of them stands in my light. Look at the ground."]),
       stage(0.36, {"cut3": 4, "mirror4": 4, "light5": 3, "still": 3, "veil": 6}, "veil", quick=1.12, says="The gold goes clear as glass. Only his shadow is left")],
      {"cut": swing((0.95, 160, 4.6, 19), (0.7, 160, 4.6, 17)), "cut3": swing((0.9, 160, 4.6, 17), (0.6, 160, 4.6, 15), (0.95, 360, 4.8, 20), tired=1.4),
       "still": stance(18), "veil": unseen(17, 4, 1.05, shadow=True, says="Gold as clear as glass! Watch for his shadow"), "light": lanes(3, 17), "light5": lanes(5, 16, spread=0.42, open=2.6),
       "mirror": copies(3, "Only the living one casts a shadow", burst=2.8, dmg=13), "mirror4": copies(4, "Four faces, one shadow!", burst=2.8, dmg=14)},
      wall="dust", look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.9, "tints": ["ffffff"]}, scale=1.1, script="arts", adorn=["gold", "crown"],
-     guard={"share": 0.25, "by": ["ashvins", "heavy", "dive", "stone"], "times": 2, "secs": 8, "says": "The gold breaks! Strike!", "hint": "Gold does not bleed. Heavy blows break it, and your twin can strike while it is looking at you"},
-     last="Son of the thunderbolt... my maker... is avenged no more...")
+     guard={"share": 0.25, "by": ["ashvins", "heavy", "dive", "stone"], "times": 2, "secs": 8, "says": "The gold breaks! Strike!", "hint": "Gold does not bleed. Heavy blows break it, and so does a blow from above"},
+     last="")
 # ---------------------------------------------------------------- chapter 3
 boss("seizer", "Chhayagrahi, the Shadow Seizer", "Whoever crosses her sea loses his shadow first, and then his life.", 3000,
      [stage(1.0, {"claw": 4, "seize": 6, "spout": 4}, "seize"),
@@ -176,6 +176,18 @@ boss("narantaka", "Narantaka", "A lance of fire, a horse as swift as thought, an
       "rush": rush(1.1, 21), "spear": volley("arrow", 5, 13, 1.4, open=2.2), "quake": quake(2, 14, open=2.0)},
      look={"body": "warrior", "right": "spear", "left": "", "tall": 3.0, "radius": 0.9, "tints": ["b05a48"]}, scale=1.35, speed=4.4, script="arts", adorn=["horse", "crown"], last="Without... a weapon...",
      about="Yuddha Kanda 69: his lance breaks on Angada's chest, Angada kills the horse and then the rider with his fist.")
+# the hill road (The Road of the Wounded): slice/boss/horseman.gd
+boss("horseman", "Narantaka", "A son of Ravana, on the fastest horse in Lanka. Nothing that stood on a road has ever stopped him.", 3100,
+     [stage(1.0, {"course": 6, "skim": 6, "sweep": 3}, "course", says=""),
+      stage(0.55, {"fists": 7, "feint": 5, "rush": 3, "block": 3}, "fists", quick=1.05, says="The horse will not rise again. He throws his broken lance away, and comes for you with his bare hands", bare=True)],
+     {"course": {"kind": "course", "near": 0, "far": 90.0, "wind": 1.45, "pace": 20.0, "dmg": 24, "passes": 2, "falls": 3, "open": 4.6, "tired": 1.6, "every": 9},
+      "skim": {"kind": "skim", "near": 0, "far": 90.0, "pace": 12.5, "dmg": 17, "every": 4},
+      "sweep": swing((0.9, 180, 4.6, 16), (0.7, 180, 4.6, 14)),
+      "fists": swing((0.7, 150, 3.8, 14), (0.62, 150, 3.8, 12), (0.62, 150, 3.8, 12), (0.85, 170, 4.0, 18), tired=1.4),
+      "feint": swing((1.15, 150, 3.8, 18), (0.6, 150, 3.8, 12), (0.95, 170, 4.0, 18), tired=1.4),
+      "rush": rush(1.1, 20), "block": hurl("stone", 2, 15, 2.0, open=2.4)},
+     look={"body": "warrior", "right": "spear", "left": "", "tall": 3.0, "radius": 0.9, "tints": ["b05a48"]}, scale=1.35, speed=4.4, script="horseman", adorn=["horse", "crown"], last="Without... a weapon...",
+     about="Yuddha Kanda 69: his lance breaks on Angada's chest, Angada kills the horse, is knocked senseless for a moment, and then kills the rider with his fist.")
 boss("indrajit2", "Indrajit, Unseen", "He stands by the black altar, and laughs, and his voice comes from every side. When his rite is done, no one can ever kill him.", 3000,
      [stage(1.0, {"veil": 6, "snakes": 3, "cut": 4}, "veil"), stage(0.7, {"veil": 5, "ghosts": 6, "snakes": 3, "cut": 3}, "ghosts", says="He speaks one word, and there are four of him"),
       stage(0.36, {"veil6": 5, "arrows14": 4, "ghosts5": 4, "hunt": 3, "cut3": 4}, "arrows14", quick=1.18, says="The fire on the altar dies. For the first time in his life he is afraid")],
@@ -196,7 +208,7 @@ boss("indrajit3", "Indrajit, Unseen", "His fire is out, and no spell protects hi
      about="Yuddha Kanda 87 to 90, under the banyan of Nikumbhila. He is not killed here: Lakshmana does that in the scene that follows.")
 boss("mahaparshva", "Mahaparshva", "The last general of Lanka. He has sworn to Ravana that no one on the left shall live, and Laghu holds the left.", 3700,
      [stage(1.0, {"mace": 4, "hew": 6, "rocks": 2}, "hew"), stage(0.66, {"mace": 4, "hew": 6, "rush": 3, "call": 3}, "call", says="He walks over the fallen, and does not look down"),
-      stage(0.33, {"mace3": 5, "hew": 6, "rush": 3, "quake3": 3}, "hew", quick=1.18, says="On the left the shouting has stopped")],
+      stage(0.33, {"mace3": 5, "hew": 6, "rush": 3, "quake3": 3}, "hew", quick=1.18, says="He looks only at the gate now")],
      {"mace": swing((1.0, 180, 4.8, 21), (0.75, 180, 4.8, 19)), "mace3": swing((0.85, 180, 4.8, 18), (0.6, 180, 4.8, 17), (0.95, 360, 5.0, 23), tired=1.4), "hew": hew(28), "rocks": hurl("stone", 2, 17),
       "rush": rush(1.1, 24), "quake3": quake(3, 11, open=2.2), "call": summon("warrior scout archer", "Ravana's guard closes in", 40)},
      look={"body": "brute", "right": "parashu", "left": "", "tall": 3.7, "radius": 1.1, "tints": ["a86a5a"]}, scale=1.4, script="arts", mire=5.0, adorn=["crown"], last="The gate is yours... look now... what it has cost you...",
@@ -215,21 +227,29 @@ boss("vikarala", "Vikarala, the Breaker of Gates", "He came over the wall to fet
      lamps=[[-8.5, 3.0], [8.5, 6.5], [0.5, -9.0]], pool=[4.5, 7.5], high=[-1.5, 15.0, 3.4], wall="storm",
      about="Ours, a side story, not from Valmiki's Ramayana.")
 G = lambda gift, says, hint, share=0.12: {"share": share, "by": [gift] if isinstance(gift, str) else gift, "secs": 9, "says": says, "hint": hint}
-boss("tenfaced", "The Ten-Faced Guard", "Ravana's last guard. It has one body and ten faces, and every face is a power that he stole. Above the field, the gods are watching.", 5200,
-     [stage(1.0, {"smoke": 5, "cut": 4}, "smoke", says="", lends="vayu", guard=G(["vayu"], "The wind has taken his smoke! Strike!", "The first face is smoke. Vayu lends you the wind")),
-      stage(0.9, {"ghosts": 6, "cut": 4, "still": 3}, "ghosts", says="The second face: the liar", lends="surya", guard=G(["surya"], "The Sun has found the true one! Strike!", "The second face is a lie. Surya lends you his light")),
-      stage(0.8, {"trees": 6, "cut": 4}, "trees", says="The third face: the dead forest", lends="agni", guard=G(["agni", "fire"], "He burns! Strike!", "The third face is dead wood. Agni lends you his fire")),
-      stage(0.7, {"rush": 6, "cut": 4}, "rush", says="The fourth face: the charging bull", lends="ashvins", guard=G(["ashvins"], "He cannot face you both! Strike!", "The fourth face sees one enemy only. The Ashvins stand beside you")),
-      stage(0.6, {"lanes": 5, "cut": 4}, "lanes", says="The fifth face: the burning city", lends="varuna", guard=G(["varuna", "wet"], "The fire is dead! Strike!", "The fifth face is fire. Varuna lends you the rain")),
-      stage(0.5, {"hew": 6, "quake": 3, "cut3": 4}, "quake", says="The sixth face: the breaker of the earth", lends="vishvakarma", guard=G(["vishvakarma"], "The earth obeys you! Strike!", "The sixth face breaks the earth. Vishvakarma lends you his hand: raise the stone beneath him")),
-      stage(0.4, {"rocks": 6, "cut3": 3}, "rocks", says="The seventh face: the thrower of mountains", lends="ocean", guard=G(["ocean"], "Saagara holds him fast! Strike!", "The seventh face throws mountains. Let Saagara, the ocean, bear them, as it bore the bridge")),
-      stage(0.3, {"arrows": 4, "veil": 4, "hunt": 3, "cut": 3}, "arrows", says="The eighth face: the lord of serpents", lends="garuda", guard=dict(G(["garuda"], "The serpents flee from you! Strike!", "The eighth face is a nest of serpents. Garuda lends you his wings"), secs=14)),
-      stage(0.2, {"cut3": 5, "grow": 5, "lanes": 3}, "cut3", quick=1.12, says="The ninth face: black iron", lends="indra", guard=G(["indra"], "The thunderbolt has struck him! Strike!", "The ninth face is iron. Call upon Indra, your grandfather")),
-      stage(0.1, {"face": 5}, "", quick=0.9, pause=(1.4, 2.0), says="The tenth face is your father's", bare=True, silent=True, guard=dict(G(["fist"], "Forgive me, Father.", "No god can help you here. Lay down your weapon, and strike with your bare hand", 0.02), secs=999))],
-     {"cut": swing((0.9, 160, 4.4, 18), (0.65, 160, 4.4, 16)), "cut3": swing((0.8, 160, 4.4, 16), (0.6, 160, 4.4, 15), (0.9, 360, 4.6, 19), tired=1.3), 
-      "smoke": step(15, 2, "", 6), "ghosts": copies(4, "Five masks. One shadow", every=12), "trees": uproot(1, 16), "hew": hew(22), "veil": unseen(14, 3), "grow": spikes(17), "still": stance(16), "rush": rush(1.05, 21, every=4), "lanes": lanes(5, 15, 1.4, 1.75, spread=0.44, every=5),
-      "quake": quake(3, 13, every=5), "rocks": hurl("stone", 4, 15, 2.6, every=5), "arrows": volley("arrow", 12, 11, 1.4, each=0.2, every=6, open=2.0), "hunt": step(13, 3, "", 9), "face": swing((1.3, 120, 4.0, 12))},
-     look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.8, "tints": ["9a6058"]}, scale=1.05, script="arts", grove=5, adorn=["masks"], last="The face breaks in two. There was no one behind it.", end="hollow", strain=200)
+HV = ["heavy"]  # the slower way with every face: seven blows of both hands
+
+
+def face(own, says, hint, secs=7.0, by=()): return {"by": [own, *by, *HV], "says": says, "hint": hint, "secs": secs, "share": 0.12, "times": 7, "wants": own if own not in OWN else OWN[own]}
+
+
+OWN = {"behind": "ashvins", "pool": "indra", "stone": "vishvakarma"}
+boss("tenfaced", "The Ten-Faced Guard", "Ravana's last guard. It has one body and ten faces, and every face is a power that he stole.", 4000,
+     [stage(1.0, {"cut": 5, "thrust": 3}, "cut", says="", lends="ashvins", turns=2.6, shield=True, guard=face("behind", "He cannot face you both! Strike!", "The first face turns its shield to whoever strikes. Somebody must stand behind it")),
+      stage(0.9, {"cut3": 5, "thrust": 3, "flurry": 3}, "cut3", says="The second face: bronze", lends="indra", guard=face("pool", "The water carries the lightning into him! Strike!", "The second face is bronze. Lead him into the water, and call the lightning")),
+      stage(0.8, {"smoke": 6, "cut": 3, "scouts": 9}, "scouts", says="The third face: smoke", lends="vayu", flood=True, guard=face("vayu", "The wind has taken his smoke! Strike!", "The third face is smoke. Let the wind have it")),
+      stage(0.7, {"lanes": 5, "cut": 4}, "lanes", says="The fourth face: the burning forest", lends="varuna", burns=True, guard=face("varuna", "The fire is out, and the mud holds him! Strike!", "The fourth face walks in flames. Let it rain on him", by=["wet"])),
+      stage(0.6, {"ghosts": 6, "cut": 4, "thrust": 2}, "ghosts", says="The fifth face: the liar", lends="surya", guard=face("surya", "The Sun has found the true one! Strike!", "The fifth face is a lie. Only one of them throws a shadow in the sunlight")),
+      stage(0.5, {"spikes": 4, "flurry": 4, "cut3": 3}, "spikes", says="The sixth face: thorns", lends="agni", thorns=5, guard=face("agni", "The thorns burn! Strike!", "The sixth face is thorns, and they hurt whoever strikes them. Thorns burn", by=["fire"])),
+      stage(0.4, {"quake": 3, "rocks": 2, "cut3": 4, "guards": 5}, "quake", says="The seventh face: the mountain", lends="ocean", heavy=0.13, guard=face("ocean", "The sea lifts him off his feet! Strike!", "The seventh face is so heavy that nothing moves it. Let the sea carry it, as it carried the bridge")),
+      stage(0.3, {"snakes": 5, "flurry": 4, "thrust": 2}, "snakes", says="The eighth face: the serpents", lends="garuda", guard=face("garuda", "The serpents flee from your wings! Strike!", "Serpents fear one bird only. Call his wings", secs=9.0)),
+      stage(0.2, {"rush": 5, "flurry": 3, "cut3": 3}, "rush", says="The ninth face: the chariot", lends="vishvakarma", guard=face("stone", "He has run into the stone! Strike!", "The ninth face runs like a chariot. Raise a stone in its way")),
+      stage(0.1, {"cut": 1}, "", hush=True, silent=True, father=True, wears={"poly": "vali", "right": "", "left": ""}, guard={})],
+     {"flurry": swing((1.05, 150, 4.4, 9), (0.7, 150, 4.4, 8), (0.7, 150, 4.4, 8), (1.15, 360, 4.6, 14), tired=1.7, every=9), "scouts": summon("scout scout", "Two of his men come out of the smoke", 45, once=True), "guards": summon("shield", "One of his men comes to help him. Parry him, and he stands open", 60, once=True),
+      "cut": swing((0.95, 150, 4.4, 16), (0.7, 150, 4.4, 14), tired=1.0), "cut3": swing((0.85, 150, 4.4, 15), (0.65, 150, 4.4, 14), (0.95, 360, 4.6, 17), tired=1.3), "thrust": thrusts((1.0, 6.5, 16), tired=1.1),
+      "smoke": step(14, 2, "", 6), "ghosts": copies(8, "Nine of him. Only one throws a shadow", last=12, every=14), "spikes": spikes(15, 6, every=6), "rush": rush(1.05, 19, every=3),
+      "lanes": lanes(4, 14, 1.4, 1.6, spread=0.5, every=5), "quake": quake(2, 12, every=6), "rocks": hurl("stone", 2, 14, 2.4, every=6), "snakes": hurl("serpent", 4, 11, 1.7, near=2.5, every=4, open=2.0)},
+     look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.8, "tints": ["9a6058"]}, scale=1.05, script="ten", pools=[[-6.5, 4.5, 3.2], [6.8, -4.0, 3.0]], grove=5, adorn=["masks"], end="hollow", strain=200)
 # ---------------------------------------------------------------- chapter 6
 boss("shuka", "Shuka of the Borrowed Forms", "He has no king now, and no home, and the curse is tearing him apart. He would rather die than remember.", 3000,
      [stage(1.0, {"cut": 4, "smoke": 5, "rain": 2}, "smoke", says=""), stage(0.75, {"seize": 5, "rain": 4, "cut": 3}, "seize", says="He takes the shape of the Shadow Seizer", tint="4f8f94", wears={"poly": "r_seizer", "right": ""}),
@@ -239,12 +259,12 @@ boss("shuka", "Shuka of the Borrowed Forms", "He has no king now, and no home, a
      look={"body": "sorcerer", "right": "staff", "left": "", "tall": 2.3, "radius": 0.6, "tints": ["8fb070"]}, scale=1.15, script="arts", fires=4, lit=2, end="mercy", last="Strike, son of Vali. I beg you. Let me not wake again and remember.",
      about="Fought once and not killed: Angada puts the mace down. The curse is from the Adhyatma Ramayana.")
 
-def tough(b, dmg=1.2, hp=1.12, pause=0.72, opens=0.88):
+def tough(b, dmg=1.2, hp=1.12, pause=0.72, opens=0.88, quick=1.06):
     """After the first playtest: less breath between his moves, harder blows, shorter openings."""
     b["hp"] = int(round(b["hp"] * hp, -2))
     for s in b["stages"]:
         s["pause"] = [round(x * pause, 2) for x in s["pause"]]
-        s["quick"] = round(s["quick"] * 1.06, 2)
+        s["quick"] = round(s["quick"] * quick, 2)
     for m in b["moves"].values():
         if "dmg" in m:
             m["dmg"] = round(m["dmg"] * dmg)
@@ -256,25 +276,66 @@ def tough(b, dmg=1.2, hp=1.12, pause=0.72, opens=0.88):
 
 # whose body each has in flat planes (slice/poly/cast), and who is a woman
 # ---------------------------------------------------------------- chapter 1, The Forbidden Hill
-boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground.", 2300,
+boss("feller", "The Tree-Feller", "Captain of the woodcutters. He has cut down a whole hill to bring one prince to the ground, and his men have closed the way out with stakes.", 2300,
      [stage(1.0, {"cut": 4, "trunk": 2}, "cut"),
-      stage(0.70, {"cut": 3, "trunk": 5, "trunks": 3}, "trunks", says="He sweeps the trees away. Five are left", calls=True),
+      stage(0.70, {"cut": 3, "trunk": 5, "trunks": 3}, "trunks", says="He had cut these trees half through before you came. Five are left", calls=True),
       stage(0.42, {"cut": 3, "trunk": 3}, "cut", says="One more tree, boy. Then you'll have to stand on the ground, and your father's curse will do the rest.", calls=True),
       stage(0.20, {"three": 9}, "three", says="The water runs out over the ground, and the ground holds him")],
-     {"cut": swing((1.0, 170, 4.4, 17), (0.75, 170, 4.4, 15)), "three": swing((1.05, 170, 4.4, 16), (0.85, 170, 4.4, 14), (1.1, 360, 4.6, 18), far=40.0, tired=1.2),
+     {"cut": swing((1.0, 160, 3.5, 17), (0.75, 160, 3.5, 15), far=4.0), "three": swing((1.05, 160, 3.5, 16), (0.85, 160, 3.5, 14), (1.1, 360, 3.6, 18), far=40.0, tired=1.2),
       "trunk": hurl("timber", 1, 16, 2.3), "trunks": hurl("timber", 2, 14, 2.3, every=8, open=2.4),
       "fell": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.0, "stuck": 2.0, "strokes": 2, "every": 2.0},
       "last": {"kind": "fell", "near": 0, "far": 60.0, "wind": 1.2, "stuck": 2.4, "strokes": 3}},
-     look={"body": "vikata", "right": "parashu", "left": "", "tall": 3.9, "tints": ["8a7a5c"]}, scale=1.1, script="feller", wall="dust", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
-     last="The ground... it should have taken you...", about="Side story: captain of the woodcutters on Rishyamuka.")
-POLY = {"asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
+     look={"body": "vikata", "right": "broadaxe", "left": "", "tall": 2.5, "radius": 0.75, "poly": "o_feller", "ways": "r_vikata", "man": True}, script="feller", wall="stakes", pillars=[], trees="court_trees", altar="altar", leave=[9, 5, 1, 0], met=3,
+     last="Enough. It was only work, boy. Somebody paid me for this hill.", end="mercy", about="Ours, not from Valmiki's Ramayana: a man, as tall as men get; captain of the woodcutters on Rishyamuka.")
+# ---------------------------------------------------------------- the hunters' leader: chapter 1, Fire in the Sacred Grove, and chapter 3, A Stranger in the Palace
+KARKASHA = {"body": "vikata", "right": "broadaxe", "left": "", "tall": 2.15, "radius": 0.6, "poly": "o_karkasha", "ways": "r_vikarala", "man": True}
+boss("karkasha", "Karkasha, the Hunters' Leader", "He hunts whatever he is paid to hunt, and he likes to come at it from behind.", 2350,
+     [stage(1.0, {"cut": 5, "step": 6, "pots": 2}, "step"),
+      stage(0.66, {"cut": 3, "step": 5, "rope": 6, "pots": 3}, "rope", says="He takes the rope from his shoulder", calls=True),
+      stage(0.33, {"cut3": 5, "hunt": 5, "rope": 3, "pots": 2}, "hunt", quick=1.1, says="He dips his axe in burning pitch")],
+     {"cut": swing((0.95, 160, 3.3, 17), (0.7, 160, 3.3, 15), far=3.8), "cut3": swing((0.9, 160, 3.3, 16), (0.65, 160, 3.3, 14), (1.0, 360, 3.3, 17), far=3.8, tired=1.4),
+      "step": {"kind": "step", "near": 2.0, "far": 30.0, "gone": 0.7, "times": 1, "every": 4, "blow": {"clip": "Boss_Hew", "wind": 0.95, "arc": 140, "range": 3.4, "dmg": 18}},
+      "hunt": {"kind": "step", "near": 0, "far": 30.0, "gone": 0.6, "times": 2, "every": 8, "blow": {"clip": "Boss_Hew", "wind": 0.9, "arc": 140, "range": 3.4, "dmg": 15}},
+      "rope": {**pull(12, "He has a rope on you! Roll to slip out of it", last=3.2, every=9, open=2.4), "near": 3.0},
+      "pots": {"kind": "coals", "near": 5.0, "far": 30.0, "wind": 0.95, "shots": 3, "dmg": 8, "every": 6}},
+     look=dict(KARKASHA), script="karkasha", escapes=True, last="", about="Ours, not from Valmiki's Ramayana: a man who hunts and burns for pay.")
+boss("karkasha2", "Karkasha", "He came over the wall on a rope to fetch the spy, and his men have barred the stairs. He is black with soot, and the night is dark.", 1900,
+     [stage(1.0, {"cut": 5, "rush": 4}, "cut", sky=7.0),
+      stage(0.66, {"cut": 4, "wall": 9, "rush": 3}, "wall", says="He goes back up his rope, out of the light", sky=12.0),
+      stage(0.33, {"cut3": 5, "drag": 5, "rush": 3}, "fells", quick=1.1, says="He puts out every lamp in the yard")],
+     {"cut": swing((1.0, 160, 3.3, 17), (0.75, 160, 3.3, 15), far=3.8), "cut3": swing((0.9, 160, 3.3, 16), (0.7, 160, 3.3, 14), (1.0, 360, 3.3, 17), far=3.8, tired=1.4),
+      "rush": rush(1.2, 18, open=2.6, every=8), "wall": {**wall_climb(3, 13), "radius": 2.2}, "fells": {"kind": "fells", "near": 0, "far": 60.0, "every": 9999},
+      "drag": {**pull(12, "He has a rope on you and drags you towards the pool. Roll to slip out of it", last=3.0, every=13, open=2.2), "kind": "drag", "near": 0}},
+     look=dict(KARKASHA), script="vikarala", pillars=[], mire=4.6, end="mercy", last="Enough. Nobody pays me to die here.",
+     lamps=[[-8.5, 3.0], [8.5, 6.5], [0.5, -9.0]], pool=[4.5, 7.5], high=[-1.5, 15.0, 3.4], wall="stakes", bars=[[-1.7, -16.0, 0], [1.7, -16.0, 0]], hold=30, about="Ours, not from Valmiki's Ramayana.")
+# ---------------------------------------------------------------- chapter 8, The Far Shore
+def swell(dmg, wind=1.3, pace=9.5, every=12, open=1.8, **k): return {"kind": "swell", "near": 0, "far": 60.0, "wind": wind, "pace": pace, "dmg": dmg, "every": every, "open": open, **k}
+boss("tide_warden", "The Warden of the Shore", "He has held this beach for Ravana for a hundred years. Nobody has ever landed on it.", 4000,
+     [stage(1.0, {"thrust": 5, "thrust2": 4, "rush": 2}, "thrust",
+            guard={"share": 0.22, "by": ["ocean", "heavy"], "times": 4, "parries": 2, "secs": 7.5, "says": "His shield is down! Strike!", "hint": "Your blows glance off his shield. Parry his spear, or send the sea at him"}),
+      stage(0.55, {"cut3": 5, "cut4": 4, "rush": 2, "swell": 5}, "swell", quick=1.06, says="He throws his shield away. Behind you the tide is coming in", tide=1.0, secs=10, wears={"poly": "r_general", "right": "khadga", "left": "khadga"}),
+      stage(0.22, {"cut4": 6, "swell": 5, "cut3": 3}, "cut4", quick=1.14, says="The sea stands to his knees, and he does not give a step", tide=1.45, secs=12)],
+     {"thrust": thrusts((1.0, 6.2, 17), far=7.0), "thrust2": thrusts((0.95, 6.2, 15), (0.7, 6.2, 15), far=7.0), "rush": rush(1.1, 20, open=2.4, every=9),
+      "cut3": swing((0.85, 170, 4.4, 15), (0.55, 170, 4.4, 13), (0.8, 170, 4.6, 17), tired=0.8), "cut4": swing((0.85, 170, 4.4, 13), (0.56, 170, 4.4, 12), (0.56, 170, 4.4, 12), (0.95, 360, 4.6, 18), tired=1.4),
+      "swell": swell(18)},
+     look={"body": "vikata", "right": "spear", "left": "shield", "tall": 3.2, "radius": 0.9, "tints": ["8a94a0"]}, scale=1.1, script="tide_warden", wall="open", pillars=[], shore=108.0,
+     last="The sea... has let you through...", about="Side story: a nameless captain of the watch on the beach. Valmiki's Ramayana tells of no fight at the landing.")
+POLY = {"horseman": "r_narantaka", "tide_warden": "r_general", "asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "face_thief": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
+
+# Measured 31 Dec with the test player who parries on the flash ("usual", scene=fair): with their old health
+# most took 8 to 15 minutes. These bring them to 2 to 5 minutes. (health, his blows against before)
+FAIR = {"tide_warden": (1500, 1.0), "karkasha": (1200, 1.0), "karkasha2": (1600, 1.0), "feller": (1000, 0.8), "guardian": (1000, 0.8), "indrajit3": (1000, 1.0), "vajradamshtra": (1500, 1.0),
+        "narantaka": (1300, 1.0), "mahaparshva": (1400, 0.9), "shuka": (1300, 0.9), "tenfaced": (3000, 0.8),
+        "indrajit": (1500, 1.0), "indrajit2": (1500, 1.0), "seizer": (1500, 1.0), "makara": (1500, 1.0)}
 
 for id, b in B.items():
     if id in POLY:
         b.setdefault("look", {})["poly"] = POLY[id]
     tough(b, **{"asura": {"dmg": 1.12, "hp": 1.05}, "shuka": {"dmg": 1.1, "hp": 1.0}}.get(id, {}))
+    if id in FAIR:
+        tough(b, FAIR[id][1], FAIR[id][0] / b["hp"], 1.0, 1.0, 1.0)
     with open(os.path.join(OUT, id + ".json"), "w") as f:
         json.dump(b, f, indent=1, ensure_ascii=False)
         f.write("\n")

@@ -22,8 +22,11 @@ L.card("garuda", "The Friend from the Sky", "", "", "", "", [0, 0, 0])
 L.cards.clear()  # the leaf is in stories/cards.json already
 
 L.step("gift", "garuda", "The Feather", 0, "Look to the sky", area=[0, -4, 5], gives="garuda",
-       says="The serpents come from up there. Children of my people are held there too. You will need wings.",
+       talk=[["Garuda", "The serpents come from up there."], ["Garuda", "Children of my people are held there too."], ["Garuda", "You will need wings."]],
        done=("Garuda's wings", "One feather, as long as an arm. It becomes light, and lies on his back."))
+
+for who, words, when in [["garuda", "Hold your wings still. The air over the city is warm. It will carry you.", ["entered:t3", "!done:t3"]], ["garuda", "It is watching your wings. Fold them.", ["entered:t4", "!done:t4"]]]:
+    L.bark(who, words, when=when, now=True)
 
 TOPS = [("a", 0, 60, 8.0, 40), ("b", 20, 88, 7.5, 36), ("c", 46, 104, 9.0, 32),
         ("nest", 70, 86, 8.5, 28), ("safe", 60, 56, 8.0, 22), ("k1", 96, 92, 8.0, 22), ("k2", 104, 64, 8.0, 36), ("high", 80, 40, 8.0, 56),
@@ -61,7 +64,7 @@ extra(L, "sky_towers", "sky", start="a", clouds=13.0,
 for id, title, goal, k, d in (
         ("t1", "The First Tower", "Drive the serpents out of the tower", "c", ("The first tower is empty", "They fear his wings. They fear nothing else.")),
         ("t2", "The Nest", "Bring the young eagles down to safety", "nest", ("Two are safe", "They did not even look round for the third.")),
-        ("t3", "The Smallest One", "Ride the warm air up to the highest roof", "high", ("Higher than any of its kin", "It screamed with joy the whole way.")),
+        ("t3", "The Smallest One", "Carry the smallest one up on the warm air, out of the serpents' reach", "high", ("Higher than any of its kin", "It screamed with joy the whole way.")),
         ("t4", "Straight Down", "Strike the great serpent from above", "great", ("The sky is clean", "The tower has stood for a thousand years. It falls in one breath."))):
     L.step("solve", id, title, 0, goal, area=[at[k][1], at[k][2], 9.0], entry=[at[k][1], at[k][2]], clear=[], done=d)
 

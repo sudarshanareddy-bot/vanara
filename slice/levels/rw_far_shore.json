@@ -1,0 +1,1251 @@
+{
+	"about": "Written by tools/levels/rework/far_shore.py; change it there.",
+	"format": 1,
+	"id": "rw_far_shore",
+	"name": "The Far Shore",
+	"kicker": "CHAPTER EIGHT",
+	"intro": "On the last morning the bridge is nearly done. Hanuman carries Rama, and Angada carries Lakshmana.",
+	"number": 28,
+	"chapter": 8,
+	"source": "Valmiki's Ramayana, Yuddha Kanda 22 and 31 to 33, and a side story",
+	"goal": "Carry Lakshmana over the bridge",
+	"seed": 128,
+	"realm": "shore",
+	"start": [0, -74],
+	"trail": [
+		[0, -74, 0, -74, 2.9],
+		[-1.2, -73.8, -0.7, -72.3, 1.5],
+		[1.1, -73.8, 1.4, -75.1, 1.4],
+		[0, -74, 0, -66, 3.0],
+		[0, -66, 0, -66, 2.6],
+		[-0.3, -64.9, 0.9, -64.4, 1.3],
+		[1.3, -66.5, 1.7, -68.0, 1.6],
+		[0, -66, 0, 78, 3.0],
+		[0, 78, 0, 78, 2.5],
+		[2.0, 78.4, 2.2, 76.7, 1.7],
+		[-0.4, 76.0, -2.4, 75.0, 2.2],
+		[0, 78, 0, 126, 3.0],
+		[0, 126, 0, 126, 2.4],
+		[-4.7, 120.6, -6.5, 121.9, 2.1],
+		[-3.8, 128.7, -3.5, 130.9, 2.2],
+		[5.2, 125.2, 6.1, 123.7, 1.7],
+		[0, 126, 0, 141, 3.0],
+		[0, 141, 0, 141, 3.0],
+		[1.8, 144.0, 3.3, 143.5, 1.6],
+		[2.9, 139.1, 1.9, 138.2, 1.4],
+		[-3.3, 140.1, -4.2, 141.1, 1.4],
+		[0, 141, 0, 188, 3.0],
+		[0, 188, 0, 188, 3.0],
+		[-3.1, 191.5, -2.0, 192.7, 1.5],
+		[3.7, 186.1, 2.8, 184.1, 2.2],
+		[-3.7, 184.9, -4.6, 186.4, 1.7]
+	],
+	"sky": {
+		"time": "morning",
+		"weather": "mist",
+		"changes": [
+			{"after": "twenty", "time": "morning", "weather": "clear"},
+			{"after": "watch", "time": "evening", "weather": "clear"},
+			{"after": "in_lanka", "time": "dusk", "weather": "clear"}
+		]
+	},
+	"tasks": [
+		{
+			"type": "solve",
+			"id": "ride",
+			"title": "On His Shoulders",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Carry Lakshmana over the bridge",
+			"area": [0, 0, 76],
+			"entry": [0, -66],
+			"main": true,
+			"done": {"title": "The mist tears open", "lore": "Quite near stands a mountain with a golden city on top of it."},
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "twenty",
+			"title": "Twenty Steps More",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Go to Nala at the end of the bridge",
+			"area": [0, 78, 5],
+			"entry": [0, 78],
+			"after": "ride",
+			"main": true,
+			"at": [0, 78],
+			"turn": 0,
+			"cast": {
+				"nala": {"look": "runner", "at": [0.0, 1.2], "face": [0.0, -3.0]},
+				"angada": {"look": "runner", "at": [0.0, -1.3], "face": [0.0, 1.2]},
+				"lakshmana": {"look": "prince", "at": [1.5, -1.9], "face": [0.0, 60.0], "bow": true},
+				"chapala": {"look": "chapala", "at": [-1.5, -1.8], "face": [0.0, 60.0]},
+				"nila": {"look": "runner", "at": [-2.6, -0.6], "face": [0.0, 60.0]},
+				"jambavan": {"look": "jambavan", "at": [2.7, -3.0], "face": [0.0, 60.0]}
+			},
+			"shots": [
+				{
+					"secs": 4.4,
+					"from": [-3.0, 3.0, -7.4],
+					"to": [-2.6, 2.8, -6.2],
+					"at": [0.4, 1.6, 14.0],
+					"fov": 52,
+					"fx": [[1.0, "sound:bolt", -6.0, 1.0], [2.2, "sound:bolt", -8.0, 1.2]],
+					"heads": []
+				},
+				{
+					"secs": 4.8,
+					"from": [-0.684, 1.81, -0.679],
+					"to": [-0.636, 1.81, -0.548],
+					"at": [0.0, 1.73, 1.2],
+					"fov": 34,
+					"speaker": "nala",
+					"says": ["Nala", "I need twenty steps more, and I need them to stop shooting at me!"],
+					"do": {"nala": {"clip": "Talk_Loud", "eyes": "angada"}}
+				},
+				{
+					"secs": 5.8,
+					"from": [-0.56, 1.85, 2.3],
+					"to": [-0.56, 1.85, 2.223],
+					"at": [0.395, 1.87, -1.216],
+					"fov": 34,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Talk_1", "eyes": "nala"}, "nala": {"clip": "Idle"}},
+					"cues": [
+						[0.2, "says", "Angada", "You lay the stones, and we'll take care of the arrows."],
+						[3.5, "angada", {"clip": "Point", "eyes": "chapala"}],
+						[3.6, "says", "Angada", "Chapala, the left side. Nila, the right."]
+					]
+				},
+				{
+					"secs": 2.2,
+					"from": [-0.3, 1.75, 1.6],
+					"to": [-0.3, 1.75, 1.6],
+					"at": [0.9, 1.65, -1.8],
+					"fov": 42,
+					"speaker": "angada",
+					"says": ["Angada", "Lakshmana?"],
+					"do": {"angada": {"face": "lakshmana", "clip": "Idle", "eyes": "lakshmana"}, "nala": {"from": [-1.2, 0.0, 2.2], "face": [0.0, 60.0]}},
+					"heads": ["angada"]
+				},
+				{
+					"secs": 3.6,
+					"from": [2.231, 1.89, -0.146],
+					"to": [2.179, 1.89, -0.269],
+					"at": [1.5, 1.81, -1.9],
+					"fov": 34,
+					"speaker": "lakshmana",
+					"says": ["Lakshmana", "I'm staying with you."],
+					"do": {"lakshmana": {"clip": "Idle", "eyes": "angada"}}
+				}
+			],
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "landing",
+			"title": "The Landing",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Guard Nala until the bridge is finished",
+			"area": [0, 92, 18],
+			"entry": [0, 76],
+			"after": "twenty",
+			"main": true,
+			"done": {"title": "The bridge is finished", "lore": "From one end of the sea to the other they are shouting."},
+			"clear": [],
+			"intro": "Arrows come from the beach. He lays the stones, and you keep them away from him."
+		},
+		{
+			"type": "fight",
+			"id": "sand",
+			"title": "The First on the Sand",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Drive them off the beach",
+			"area": [0, 126, 15],
+			"entry": [0, 110],
+			"after": "landing",
+			"main": true,
+			"done": {"title": "The beach is taken", "lore": "Behind you the army comes over the bridge."},
+			"guards": [
+				{"kind": "shield", "at": [0, 128]},
+				{"kind": "warrior", "at": [-7, 130]},
+				{"kind": "scout", "at": [7, 127]},
+				{"kind": "scout", "at": [11, 132]}
+			],
+			"late": true,
+			"awake": true,
+			"clear": [[0, 126, 15]],
+			"intro": "Now nobody turns back any more.",
+			"more": [
+				[
+					1,
+					[["captain", -14, 138], ["warrior", -18, 132], ["stalker", 14, 138], ["archer", 18, 141]],
+					"A captain leads them. Parry all three of his blows, and he falls!"
+				],
+				[
+					1,
+					[["warrior", -20, 124], ["warrior", 20, 124], ["shield", 0, 142], ["archer", -9, 144], ["archer", 9, 144]],
+					"They come from both sides at once. The sea is behind you: call it!",
+					0.2
+				],
+				[
+					1,
+					[["brute", 0, 146], ["shield", -8, 143], ["shield", 8, 143], ["scout", -16, 128], ["scout", 16, 128]],
+					"Chapala brings you water. The last of them come down from the cliff!",
+					0.45
+				]
+			]
+		},
+		{
+			"type": "scene",
+			"id": "toy",
+			"title": "Among the Broken Spears",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Something small lies in the sand. Look at it",
+			"area": [3, 119, 4],
+			"entry": [3, 119],
+			"after": "sand",
+			"main": true,
+			"at": [3, 119],
+			"turn": 0,
+			"cast": {
+				"angada": {"look": "runner", "at": [0.0, -2.6], "face": [0.0, 60.0]},
+				"chapala": {"look": "chapala", "at": [2.4, -1.6], "face": [0.0, 0.0]},
+				"boat": {"look": "thing:toy_boat", "at": [0.0, 0.8], "face": [0.0, 50.8]},
+				"stone": {"look": "thing:seat_stone", "at": [1.7, 1.1], "face": [1.7, 51.1]}
+			},
+			"shots": [
+				{
+					"secs": 4.6,
+					"from": [1.3, 0.55, 2.6],
+					"to": [1.1, 0.5, 2.2],
+					"at": [0.0, 0.35, 0.4],
+					"fov": 40,
+					"do": {
+						"angada": {
+							"go": [0.0, 0.0, 0.1],
+							"over": 2.7,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Kneel",
+							"face": [0.0, 13.6],
+							"eyes": [0, 0.1, 0.8]
+						}
+					},
+					"heads": []
+				},
+				{
+					"secs": 3.0,
+					"from": [1.5, 1.45, 3.2],
+					"to": [1.5, 1.45, 3.2],
+					"at": [0.6, 1.05, -0.2],
+					"fov": 44,
+					"speaker": "chapala",
+					"says": ["Chapala", "What have you got there?"],
+					"do": {
+						"angada": {
+							"from": [0.0, 0.0, 0.1],
+							"face": [0.4, 3.0],
+							"clip": "Idle",
+							"blend": 0,
+							"hands": {"R": ["angada", -0.13, 1.1, 0.46], "L": ["angada", 0.13, 1.1, 0.46]}
+						},
+						"boat": {"in_hands": ["angada", "both"]},
+						"chapala": {
+							"go": [1.3, 0.0, -0.5],
+							"over": 1.7,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": "angada",
+							"eyes": "angada"
+						}
+					},
+					"heads": ["chapala"]
+				},
+				{
+					"secs": 4.6,
+					"from": [1.003, 1.97, 1.595],
+					"to": [0.933, 1.97, 1.49],
+					"at": [0.0, 1.89, 0.1],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "A toy. Children live here too."],
+					"do": {"angada": {"eyes": [0, 1.0, 0.7]}, "chapala": {"clip": "Idle"}}
+				},
+				{
+					"secs": 4.4,
+					"from": [4.3, 1.3, 3.5],
+					"to": [4.0, 1.2, 3.2],
+					"at": [1.7, 0.8, 0.7],
+					"fov": 40,
+					"do": {
+						"angada": {"from": [1.7, 0.0, 0.3], "face": [1.7, 5.0], "hands": {}, "clip": "Kneel", "blend": 0, "eyes": [1.7, 0.4, 1.1]},
+						"boat": {"face": [6.0, 2.0], "in_hands": null, "from": [1.7, 0.42, 1.1]},
+						"chapala": {"from": [2.7, 0.0, -0.4], "face": "angada"}
+					},
+					"heads": []
+				}
+			],
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "ways",
+			"title": "Three Ways Up",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Choose a way up the cliff",
+			"area": [0, 158, 40],
+			"entry": [0, 134],
+			"after": "toy",
+			"main": true,
+			"done": {"title": "You are on top", "lore": "From here one can see the whole bridge, and no end of those who are coming."},
+			"clear": [],
+			"intro": "Stairs, a dune, and a crack in the rock. Your friends take the ways that you leave."
+		},
+		{
+			"type": "fight",
+			"id": "watch",
+			"title": "The Watch on the Cliff",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Take the camp of the watch",
+			"area": [0, 188, 13],
+			"entry": [0, 173],
+			"after": "ways",
+			"main": true,
+			"done": {"title": "The camp has fallen", "lore": "Then a horn sounds from below, from the beach."},
+			"guards": [
+				{"kind": "warrior", "at": [-4, 187]},
+				{"kind": "warrior", "at": [5, 188]},
+				{"kind": "archer", "at": [9, 195]},
+				{"kind": "sorcerer", "at": [-2, 197]}
+			],
+			"late": true,
+			"awake": true,
+			"clear": [[0, 188, 14]],
+			"intro": "Their camp lies open before you, and they have seen you.",
+			"more": [
+				[
+					1,
+					[["shield", -6, 200], ["shield", 6, 200], ["captain", 0, 201], ["stalker", 12, 196]],
+					"The guard comes out of the tents. Their captain first!"
+				],
+				[
+					1,
+					[["brute", -5, 201], ["brute", 5, 201], ["sorcerer", 0, 203], ["scout", -13, 190], ["scout", 13, 190]],
+					"Your friends are up as well, and bring you water. These are the last",
+					0.5
+				]
+			]
+		},
+		{
+			"type": "scene",
+			"id": "gift_home",
+			"title": "Where the Sea Ends",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Go to the edge of the water",
+			"area": [-9, 111.5, 5],
+			"entry": [-9, 111.5],
+			"after": "boss",
+			"main": true,
+			"at": [-9, 111.5],
+			"turn": 0,
+			"cast": {"angada": {"look": "runner", "at": [0.0, 1.6], "face": [0.0, -60.0]}},
+			"shots": [
+				{
+					"secs": 5.4,
+					"from": [2.8, 1.7, 5.2],
+					"to": [2.4, 1.6, 4.6],
+					"at": [-0.6, 1.0, -8.0],
+					"fov": 50,
+					"do": {
+						"angada": {
+							"go": [0.0, 0.0, -1.0],
+							"over": 2.95,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [0.0, -14.0]
+						}
+					},
+					"sky": ["evening", "clear"],
+					"heads": []
+				},
+				{
+					"secs": 5.0,
+					"from": [-1.9, 1.3, -3.4],
+					"to": [-1.7, 1.3, -3.1],
+					"at": [0.0, 1.3, -1.0],
+					"fov": 40,
+					"speaker": "ocean",
+					"says": ["The Ocean", "This is where I end. I cannot come up there with you."],
+					"do": {"angada": {"from": [0.0, 0.0, -1.0], "face": [0.0, -60.0], "eyes": [0, 0.2, -5]}},
+					"heads": ["angada"],
+					"fx": [[0.3, "water", [0.6, -0.6, -4.5], 1.4]]
+				},
+				{
+					"secs": 6.0,
+					"from": [2.8, 1.25, -3.8],
+					"to": [2.5, 1.15, -3.5],
+					"at": [0.0, 0.75, -1.2],
+					"fov": 42,
+					"do": {"angada": {"clip": "Kneel_Down", "eyes": [0, 0, -1.8]}},
+					"cues": [[1.6, "angada", {"clip": "Kneel", "hands": {"R": ["angada", -0.12, 0.1, 0.62]}}]],
+					"fx": [[2.6, "gold", [0, 0.1, -1.7]], [3.4, "water", [0, -0.8, -3.4], 1.6]],
+					"heads": []
+				},
+				{
+					"secs": 3.4,
+					"from": [0.745, 1.444, -2.528],
+					"to": [0.693, 1.444, -2.421],
+					"at": [0.0, 1.363, -1.0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "You've carried us far enough."],
+					"do": {"angada": {"clip": "Kneel", "hands": {}, "eyes": [0, 0.2, -5]}},
+					"heads": ["angada"]
+				},
+				{
+					"secs": 5.8,
+					"from": [1.2, 1.2, 1.4],
+					"to": [1.1, 1.2, 1.1],
+					"at": [-0.3, 0.5, -7.0],
+					"fov": 50,
+					"speaker": "ocean",
+					"says": ["The Ocean", "I will hold the road until you come back. However many of you there are."],
+					"fx": [[0.4, "water", [-0.6, -0.8, -5.0], 1.8]],
+					"heads": []
+				},
+				{
+					"secs": 3.6,
+					"from": [0.745, 1.444, -2.528],
+					"to": [0.693, 1.444, -2.421],
+					"at": [0.0, 1.363, -1.0],
+					"fov": 34,
+					"speaker": "angada",
+					"says": ["Angada", "All of us, I hope."],
+					"heads": ["angada"]
+				},
+				{
+					"secs": 5.6,
+					"from": [3.4, 1.2, 1.0],
+					"to": [3.6, 1.4, 1.4],
+					"at": [0.0, 0.5, -1.8],
+					"fov": 48,
+					"do": {"angada": {"clip": "Kneel"}},
+					"fx": [[0.8, "water", [0, -0.9, -2.8], 1.4], [1.0, "sound:wind", -4.0, 0.7]],
+					"heads": []
+				}
+			],
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "in_lanka",
+			"title": "Rama Stands in Lanka",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Go up the stairs to Rama",
+			"area": [0, 176, 6],
+			"entry": [0, 176],
+			"after": "gift_home",
+			"main": true,
+			"at": [0, 176],
+			"turn": 0,
+			"cast": {
+				"rama": {"look": "prince", "at": [0.0, -3.4], "face": [0.0, 60.0], "bow": true},
+				"lakshmana": {"look": "prince", "at": [1.9, -1.8], "face": [0.0, 60.0], "bow": true},
+				"hanuman": {"look": "hanuman", "at": [-1.8, -0.6], "face": [0.0, -3.0]},
+				"vibhishana": {"look": "runner", "at": [4.4, 0.7], "face": [0.0, 60.0]},
+				"angada": {"look": "runner", "at": [-3.2, -1.6], "face": [0.0, -3.0]}
+			},
+			"shots": [
+				{
+					"secs": 5.6,
+					"from": [-2.4, 1.5, 3.0],
+					"to": [-2.2, 1.4, 2.6],
+					"at": [0.2, 1.0, -1.6],
+					"fov": 46,
+					"do": {
+						"rama": {
+							"go": [0.0, 0.0, 0.0],
+							"over": 3.44,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [0.0, 17.0]
+						},
+						"hanuman": {"clip": "Bow_Head"},
+						"angada": {"eyes": "rama"},
+						"lakshmana": {"eyes": "rama"}
+					},
+					"sky": ["dusk", "clear"],
+					"heads": []
+				},
+				{
+					"secs": 5.0,
+					"from": [3.0, 1.2, 3.0],
+					"to": [2.7, 1.15, 2.7],
+					"at": [0.0, 0.8, 0.2],
+					"fov": 40,
+					"do": {"rama": {"from": [0.0, 0.0, 0.0], "clip": "Kneel_Down", "eyes": [0, 0, 0.7]}},
+					"cues": [[1.5, "rama", {"clip": "Kneel", "hands": {"R": ["rama", -0.12, 0.05, 0.6]}}]],
+					"heads": []
+				},
+				{
+					"secs": 5.4,
+					"from": [1.5, 1.9, -4.6],
+					"to": [1.4, 1.9, -4.2],
+					"at": [-0.4, 2.6, 30.0],
+					"fov": 50,
+					"do": {"rama": {"clip": "Idle", "hands": {}, "eyes": [0, 26, 240], "blend": 0}, "hanuman": {"face": [0.0, 60.0], "clip": "Idle"}},
+					"heads": []
+				},
+				{
+					"secs": 3.6,
+					"from": [0.732, 2.0, 1.644],
+					"to": [0.681, 2.0, 1.529],
+					"at": [0.0, 1.92, 0.0],
+					"fov": 34,
+					"speaker": "rama",
+					"says": ["Rama", "Where is she?"],
+					"do": {"rama": {"eyes": [0, 26, 240]}}
+				},
+				{
+					"secs": 6.4,
+					"from": [-0.4, 1.9, -3.6],
+					"to": [-0.5, 1.9, -3.2],
+					"at": [-1.2, 2.6, 20.0],
+					"fov": 46,
+					"speaker": "hanuman",
+					"says": ["Hanuman", "There, my lord. Under the highest of them."],
+					"do": {"hanuman": {"face": [0.0, 60.0], "clip": "Point", "eyes": [0, 26, 240]}, "rama": {"from": [0.5, 0.0, 0.0]}},
+					"heads": []
+				},
+				{
+					"secs": 5.4,
+					"from": [-0.091, 2.0, 1.487],
+					"to": [-0.05, 2.0, 1.383],
+					"at": [0.5, 1.92, 0.0],
+					"fov": 32,
+					"do": {"rama": {"eyes": [0, 26, 240]}, "hanuman": {"clip": "Bow_Head"}},
+					"heads": ["rama"]
+				},
+				{
+					"secs": 6.2,
+					"from": [2.0, 1.7, 3.4],
+					"to": [2.1, 1.7, 3.1],
+					"at": [3.4, 1.6, 0.4],
+					"fov": 44,
+					"speaker": "rama",
+					"says": ["Rama", "You can see your own house from here."],
+					"do": {
+						"rama": {
+							"from": [1.2, 0.0, -0.4],
+							"go": [3.4, 0.0, 0.5],
+							"over": 2.42,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": "vibhishana",
+							"eyes": "vibhishana"
+						},
+						"lakshmana": {"from": [-0.4, 0.0, -1.6]},
+						"vibhishana": {"eyes": [0, 26, 240]}
+					},
+					"heads": ["vibhishana"]
+				},
+				{
+					"secs": 6.6,
+					"from": [5.067, 1.62, 2.372],
+					"to": [5.02, 1.62, 2.255],
+					"at": [4.4, 1.54, 0.7],
+					"fov": 34,
+					"speaker": "vibhishana",
+					"do": {"vibhishana": {"clip": "Talk_1", "eyes": [0, 26, 240]}, "rama": {"from": [3.4, 0.0, 0.2], "eyes": "vibhishana"}},
+					"cues": [
+						[0.3, "says", "Vibhishana", "The third roof on the left. The lamp's burning."],
+						[4.0, "vibhishana", {"clip": "Idle"}],
+						[4.2, "says", "Vibhishana", "My daughter does that."]
+					]
+				},
+				{
+					"secs": 4.0,
+					"from": [2.3, 1.7, -2.6],
+					"to": [2.4, 1.7, -2.3],
+					"at": [3.9, 1.6, 0.8],
+					"fov": 40,
+					"do": {"rama": {"face": "vibhishana", "clip": "Shoulder", "eyes": "vibhishana"}, "vibhishana": {"clip": "Idle"}},
+					"heads": []
+				},
+				{
+					"secs": 6.4,
+					"from": [0.6, 2.4, -7.0],
+					"to": [0.6, 3.2, -9.0],
+					"at": [0.6, 2.6, 30.0],
+					"fov": 50,
+					"do": {
+						"rama": {"from": [3.2, 0.0, 0.3], "face": [0.0, 60.0], "clip": "Idle", "eyes": [0, 26, 240]},
+						"vibhishana": {"face": [0.0, 60.0]},
+						"hanuman": {"face": [0.0, 60.0], "clip": "Idle"},
+						"angada": {"from": [-3.4, 0.0, -0.4], "face": [0.0, 60.0], "eyes": [0, 26, 240]},
+						"lakshmana": {"from": [0.4, 0.0, -0.5], "face": [0.0, 60.0], "eyes": [0, 26, 240]}
+					},
+					"heads": []
+				}
+			],
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "false_news",
+			"title": "The False News",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Look at the city",
+			"area": [0, 184, 9],
+			"entry": [0, 184],
+			"after": "in_lanka",
+			"main": true,
+			"at": [0, 184],
+			"turn": 0,
+			"set": "ashoka_grove:night",
+			"cast": {
+				"sita": {"look": "lady", "at": [1.5, -1.9], "face": [0.7, -5.2], "clip": "Sit"},
+				"ravana": {"look": "ravana", "at": [-0.6, -14.0], "face": [0.4, -5.2]},
+				"sorcerer": {"look": "rakshasa", "at": [-2.0, -15.4], "face": [0.0, -5.0], "who": "r_sorcerer"},
+				"sarama": {"look": "lady", "at": [4.6, -2.6], "face": [1.5, -1.9], "tint": "8d9079", "size": 0.95},
+				"soldier": {"look": "rakshasa", "at": [0.0, -24.0], "face": [0.0, 0.0], "hidden": true},
+				"cloth": {"look": "thing:wrap", "at": [-2.0, -15.0], "face": [-2.0, 35.0]},
+				"his_bow": {"look": "thing:great_bow", "at": [0.0, -40.0], "face": [0.0, 10.0]}
+			},
+			"shots": [
+				{
+					"secs": 5.6,
+					"from": [2.8, 1.5, -0.6],
+					"to": [2.7, 1.5, -0.9],
+					"at": [0.0, 1.3, -9.0],
+					"fov": 46,
+					"do": {
+						"ravana": {
+							"go": [0.35, 0.0, -5.4],
+							"over": 4.68,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [5.1, 37.6]
+						},
+						"sorcerer": {
+							"go": [-1.2, 0.0, -6.4],
+							"over": 4.87,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [2.8, 38.6]
+						},
+						"cloth": {"in_hands": ["sorcerer", "both"]},
+						"his_bow": {"show": false}
+					},
+					"heads": []
+				},
+				{
+					"secs": 9.4,
+					"from": [2.512, 2.24, -3.467],
+					"to": [2.36, 2.24, -3.602],
+					"at": [0.35, 2.66, -5.4],
+					"fov": 34,
+					"speaker": "ravana",
+					"do": {"ravana": {"from": [0.35, 0.0, -5.4], "face": "sita", "clip": "Talk_1", "eyes": "sita"}},
+					"cues": [
+						[0.2, "says", "Ravana", "It's over. They landed tonight, and they lay down to sleep."],
+						[5.0, "ravana", {"clip": "Talk_2"}],
+						[5.2, "says", "Ravana", "My men went through their camp. Your husband didn't even wake up."]
+					]
+				},
+				{
+					"secs": 5.6,
+					"from": [3.0, 1.1, -4.9],
+					"to": [2.9, 1.0, -4.7],
+					"at": [0.6, 0.55, -3.0],
+					"fov": 42,
+					"do": {
+						"ravana": {"from": [-0.2, 0.0, -6.0], "clip": "Idle"},
+						"sorcerer": {
+							"from": [-0.4, 0.0, -4.2],
+							"go": [0.2, 0.0, -3.6],
+							"over": 1.09,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Kneel",
+							"face": "sita"
+						},
+						"cloth": {"in_hands": ["sorcerer", "both"]}
+					},
+					"cues": [
+						[2.2, "cloth", {"in_hands": null, "from": [0.45, 0, -2.9]}],
+						[2.2, "his_bow", {"face": [9.0, -2.0], "show": true, "from": [0.95, 0.05, -3.0]}]
+					],
+					"heads": []
+				},
+				{
+					"secs": 6.0,
+					"from": [0.776, 1.01, -3.657],
+					"to": [0.827, 1.01, -3.534],
+					"at": [1.5, 0.83, -1.9],
+					"fov": 34,
+					"do": {
+						"sita": {"face": [0.45, -2.9], "clip": "Sit_Low", "eyes": [0.45, 0.2, -2.9]},
+						"sorcerer": {"from": [-0.7, 0.0, -3.2], "face": [0.45, -2.9]}
+					},
+					"cues": [[2.6, "sita", {"clip": "Knees_Sunk"}]],
+					"heads": ["sita"]
+				},
+				{
+					"secs": 3.6,
+					"from": [1.748, 2.24, -4.278],
+					"to": [1.612, 2.24, -4.398],
+					"at": [-0.2, 2.66, -6.0],
+					"fov": 34,
+					"speaker": "ravana",
+					"says": ["Ravana", "There's nobody left to wait for."],
+					"do": {"ravana": {"clip": "Idle", "eyes": "sita"}}
+				},
+				{
+					"secs": 5.8,
+					"from": [0.283, 1.044, -3.227],
+					"to": [0.369, 1.044, -3.134],
+					"at": [1.5, 0.864, -1.9],
+					"fov": 34,
+					"speaker": "sita",
+					"says": ["Sita", "Then do one thing for me. Kill me here, beside him."],
+					"do": {"his_bow": {"in_hands": ["sita", "both"]}, "sita": {"face": "ravana", "clip": "Knees_Sunk", "eyes": "ravana"}},
+					"heads": ["sita"]
+				},
+				{
+					"secs": 4.4,
+					"from": [1.9, 1.3, -2.6],
+					"to": [1.9, 1.3, -2.6],
+					"at": [-0.4, 1.9, -7.0],
+					"fov": 48,
+					"speaker": "soldier",
+					"says": ["Soldier", "My king, you're needed at the wall. At once!"],
+					"do": {
+						"soldier": {
+							"from": [-2.4, 0.0, -14.0],
+							"go": [-1.6, 0.0, -8.4],
+							"over": 2.12,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Jog_Fwd",
+							"then": "Idle",
+							"face": "ravana",
+							"show": true
+						},
+						"ravana": {"clip": "Idle"}
+					},
+					"cues": [[1.4, "ravana", {"face": "soldier"}]],
+					"heads": []
+				},
+				{
+					"secs": 4.6,
+					"from": [2.8, 1.5, -0.4],
+					"to": [2.8, 1.5, -0.4],
+					"at": [-0.6, 1.2, -9.0],
+					"fov": 46,
+					"do": {
+						"ravana": {
+							"go": [-1.0, 0.0, -17.0],
+							"over": 4.95,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [-5.0, -72.0]
+						},
+						"soldier": {
+							"go": [-2.2, 0.0, -18.0],
+							"over": 4.36,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Walk",
+							"then": "Idle",
+							"face": [-5.2, -66.0]
+						},
+						"sorcerer": {
+							"go": [-1.6, 0.0, -15.0],
+							"over": 4.29,
+							"steps": true,
+							"soft": [0.35, 0.45],
+							"clip": "Jog_Fwd",
+							"then": "Idle",
+							"face": [-6.1, -74.0]
+						}
+					},
+					"cues": [[2.8, "cloth", {"show": false}], [2.8, "his_bow", {"show": false}]],
+					"fx": [[2.8, "sound:wind", -8.0, 1.4]],
+					"heads": []
+				},
+				{
+					"secs": 4.8,
+					"from": [-0.9, 1.0, -3.6],
+					"to": [-0.8, 1.0, -3.4],
+					"at": [2.4, 0.9, -2.0],
+					"fov": 44,
+					"do": {
+						"ravana": {"show": false},
+						"soldier": {"show": false},
+						"sorcerer": {"show": false},
+						"sarama": {"go": [2.35, 0.0, -2.3], "over": 2.32, "steps": true, "soft": [0.35, 0.45], "clip": "Walk", "then": "Kneel", "face": "sita"},
+						"sita": {"eyes": [1.4, 0.8, -2.4], "clip": "Knees_Sunk"}
+					},
+					"heads": []
+				},
+				{
+					"secs": 9.4,
+					"from": [1.186, 0.984, 0.016],
+					"to": [1.256, 0.984, -0.017],
+					"at": [2.098, 1.03, -2.41],
+					"fov": 34,
+					"speaker": "sarama",
+					"do": {"sarama": {"from": [2.35, 0.0, -2.3], "clip": "Kneel", "eyes": "sita"}, "sita": {"face": "sarama"}},
+					"cues": [
+						[0.2, "says", "Sarama", "It isn't true. Do you hear me? It isn't true!"],
+						[4.0, "says", "Sarama", "That man makes pictures out of air. I was behind the curtain when the king ordered it."]
+					]
+				},
+				{
+					"secs": 3.0,
+					"from": [2.565, 1.044, -3.225],
+					"to": [2.491, 1.044, -3.132],
+					"at": [1.5, 0.864, -1.9],
+					"fov": 34,
+					"do": {"sita": {"eyes": [1.6, 0.5, -2.3]}},
+					"heads": ["sita"]
+				},
+				{
+					"secs": 5.8,
+					"from": [0.65, 1.13, -2.264],
+					"to": [0.769, 1.13, -2.267],
+					"at": [2.35, 1.05, -2.3],
+					"fov": 34,
+					"speaker": "sarama",
+					"do": {"sarama": {"eyes": "sita"}},
+					"cues": [[0.2, "says", "Sarama", "He's alive. He's standing on the cliff with his whole army."], [4.2, "says", "Sarama", "Listen!"]]
+				},
+				{
+					"secs": 4.8,
+					"from": [1.5, 1.2, -6.0],
+					"to": [1.5, 1.4, -6.6],
+					"at": [1.9, 1.2, -1.0],
+					"fov": 46,
+					"do": {"sita": {"eyes": [0, 3, -40]}, "sarama": {"eyes": [0, 3, -40]}},
+					"fx": [
+						[0.3, "sound:wardrum", -12.0, 0.7],
+						[1.6, "sound:wardrum", -10.0, 0.7],
+						[2.9, "sound:wardrum", -8.0, 0.7],
+						[4.0, "sound:conch", -14.0, 0.8]
+					],
+					"heads": []
+				},
+				{
+					"secs": 4.4,
+					"from": [1.239, 1.13, -1.013],
+					"to": [1.317, 1.13, -1.103],
+					"at": [2.35, 1.05, -2.3],
+					"fov": 34,
+					"speaker": "sarama",
+					"says": ["Sarama", "Does that sound to you like an army whose king is dead?"],
+					"do": {"sarama": {"eyes": "sita"}}
+				},
+				{
+					"secs": 5.6,
+					"from": [-0.9, 1.4, -4.4],
+					"to": [-0.8, 1.5, -4.2],
+					"at": [1.4, 1.2, -1.8],
+					"fov": 42,
+					"do": {"sita": {"face": [0.0, -40.0], "clip": "Knees_Up"}},
+					"cues": [[2.4, "sita", {"clip": "Idle", "hands": {"L": ["sita", 0.34, 1.15, 0.22]}}], [4.4, "sita", {"hands": {}}]],
+					"fx": [[1.0, "sound:wardrum", -9.0, 0.7], [3.0, "sound:wardrum", -9.0, 0.7]],
+					"heads": []
+				},
+				{
+					"secs": 5.8,
+					"from": [0.999, 1.7, -3.419],
+					"to": [1.034, 1.7, -3.313],
+					"at": [1.5, 1.62, -1.9],
+					"fov": 34,
+					"speaker": "sita",
+					"says": ["Sita", "He has come."],
+					"do": {"sita": {"clip": "Idle", "eyes": [0, 3, -40]}},
+					"fx": [[0.4, "sound:conch", -12.0, 0.8]],
+					"heads": ["sita"]
+				}
+			],
+			"clear": []
+		},
+		{
+			"type": "fight",
+			"id": "sheds",
+			"title": "The Boat Sheds",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Drive them away from the boats",
+			"area": [-39, 114, 8],
+			"entry": [-39, 114],
+			"side": {
+				"offer": [-22, 121],
+				"asks": "Rakshasas are setting fire to the fishing boats, so that nobody can use them. The boats belong to people who live here.",
+				"reward": "all your health back",
+				"heals": 1.0,
+				"when": ["done:toy", "!done:watch"]
+			},
+			"intro": "They would rather burn everything than leave it to you.",
+			"guards": [
+				{"kind": "captain", "at": [-40, 115]},
+				{"kind": "stalker", "at": [-36, 111]},
+				{"kind": "warrior", "at": [-42, 118]},
+				{"kind": "scout", "at": [-35, 118]}
+			],
+			"clear": [[0, -74, 8.0]]
+		}
+	],
+	"lamps": [
+		{"id": "bridge_lamp", "name": "The Unfinished Bridge", "at": [3.4, -66], "wake": [1.4, -65.8]},
+		{"id": "end_lamp", "name": "The End of the Bridge", "at": [3.6, 74], "wake": [1.6, 74.2]},
+		{"id": "beach_lamp", "name": "The First Lamp in Lanka", "at": [9, 116], "wake": [7.0, 116.2], "great": true},
+		{"id": "cliff_lamp", "name": "Above the Sea", "at": [-8, 176], "wake": [-6.0, 176.2], "great": true}
+	],
+	"palms": [
+		[-8.4, -79.2],
+		[-5.3, 77.0],
+		[-4.1, -61.5],
+		[10.9, -78.8],
+		[-5.1, 67.8],
+		[8.0, 73.2],
+		[-8.3, -68.0],
+		[-10.7, 139.0],
+		[-8.0, 86.3],
+		[11.2, 144.6],
+		[4.3, -53.4],
+		[12.3, -74.0],
+		[-10.5, 148.7],
+		[-8.4, 81.4],
+		[8.8, -62.3],
+		[-11.3, -75.6]
+	],
+	"loose": [
+		["firepot", -36, 143],
+		["firepot", -27, 145],
+		["firepot", -34, 154],
+		["firepot", -28, 160],
+		["stone", -24, 140],
+		["stone", 6, 139],
+		["stone", -6, 140],
+		["boulder", 7, 178]
+	],
+	"animals": [
+		{"kind": "macaque", "at": [17.6, 141.1]},
+		{"kind": "peacock", "at": [-17.9, 182.6]},
+		{"kind": "chital", "at": [4.5, 158.5]},
+		{"kind": "macaque", "at": [-19.4, 185.3]},
+		{"kind": "macaque", "at": [13.8, 203.0]},
+		{"kind": "peacock", "at": [7.0, 152.5]},
+		{"kind": "chital", "at": [-19.3, 129.4]},
+		{"kind": "kite", "at": [0, -66], "up": -1},
+		{"kind": "myna", "at": [0, 126], "up": -1},
+		{"kind": "kite", "at": [0, 188], "up": -1}
+	],
+	"allies": [{"who": "chapala", "when": ["done:toy"]}],
+	"camps": [],
+	"folk": [
+		{"at": [-6, 110], "yaw": 10, "look": "runner", "tint": "b89060", "clip": "Idle", "when": ["done:toy", "!done:watch"]},
+		{"at": [7, 112], "yaw": 350, "look": "runner", "tint": "c8a878", "clip": "Idle_1", "when": ["done:toy", "!done:watch"]},
+		{"at": [12, 118], "yaw": 300, "look": "runner", "tint": "a87850", "clip": "Cheer", "when": ["done:toy", "!done:watch"]},
+		{"at": [-13, 119], "yaw": 60, "look": "runner", "tint": "d0b890", "clip": "Idle", "when": ["done:toy", "!done:watch"]},
+		{"at": [4, 131], "yaw": 180, "look": "runner", "tint": "b89060", "clip": "Cheer", "when": ["done:toy", "!done:watch"]},
+		{"at": [-3, 60], "yaw": 0, "look": "runner", "tint": "b89060", "clip": "Cheer", "when": ["done:landing", "!done:toy"]},
+		{"at": [3, 52], "yaw": 0, "look": "runner", "tint": "c8a878", "clip": "Cheer", "when": ["done:landing", "!done:toy"]},
+		{"at": [-3, 44], "yaw": 0, "look": "runner", "tint": "a87850", "clip": "Cheer", "when": ["done:landing", "!done:toy"]},
+		{"at": [3, 36], "yaw": 0, "look": "runner", "tint": "d0b890", "clip": "Cheer", "when": ["done:landing", "!done:toy"]},
+		{"at": [-3, 28], "yaw": 0, "look": "runner", "tint": "b89060", "clip": "Cheer", "when": ["done:landing", "!done:toy"]},
+		{"at": [3, 20], "yaw": 0, "look": "runner", "tint": "c8a878", "clip": "Cheer", "when": ["done:landing", "!done:toy"]}
+	],
+	"places": [
+		{
+			"id": "start",
+			"name": "The start",
+			"what": "On the last morning the bridge is nearly done. Hanuman carries Rama, and Angada carries Lakshmana."
+		}
+	],
+	"mix": false,
+	"views": [
+		{
+			"look": "behind",
+			"at": [0, -6],
+			"half": [12, 79],
+			"yaw": 0,
+			"line": false,
+			"cut": false,
+			"tilt": 13,
+			"high": 2.6,
+			"follow": true,
+			"shows": 15,
+			"when": ["!done:ride"],
+			"climb": true
+		}
+	],
+	"extras": [
+		{
+			"do": "lanka_beach",
+			"id": "land_x",
+			"at": [0, 0],
+			"bridge": [-84, 83.6, 5.2, 0.3],
+			"cliff": [157, 161, 15.0],
+			"heads": [-50, 50],
+			"line": [[82, -5.5], [98, -5.0], [104, -1.2], [108, 0.0], [122, 1.3], [140, 2.4], [157, 3.0], [230, 3.0]],
+			"stairs": {"x": 0, "half": 3.4, "from": 143, "to": 168},
+			"sand": {"x": -31, "half": 6, "from": 136, "to": 171},
+			"crack": {"x": 32, "half": 2.4, "ledge": 8.6}
+		},
+		{
+			"do": "long_road",
+			"id": "old_road",
+			"at": [0, 0],
+			"x": 0,
+			"from": -84,
+			"to": 84,
+			"half": 5.0,
+			"top": 0.75,
+			"ready": 99,
+			"alone": true,
+			"when": ["done:landing"]
+		},
+		{
+			"do": "on_shoulders",
+			"id": "ride_x",
+			"at": [0, 0],
+			"x": 0,
+			"from": -66,
+			"to": 66,
+			"ahead": 13,
+			"waves": [-40, 4, 48],
+			"slow": [9, 12],
+			"opens": ["ride"],
+			"lines": [
+				["lakshmana", "Am I too heavy for you?"],
+				["angada", "No. Hold on tight. The stones are wet."],
+				["angada", "How did you hold out, all that time, before you met us? You didn't even know where to look."],
+				[
+					"lakshmana",
+					"He asked everybody. When we came back to the hut and it was empty, he went from tree to tree, and asked them if they'd seen her."
+				],
+				["lakshmana", "He asked a deer. I walked behind him, and I didn't know what to say."],
+				[
+					"lakshmana",
+					"Then we found old Jatayu. He'd waited for us. He told us who it was, and he died with his head on my brother's knees."
+				],
+				["lakshmana", "I made the fire. I thought: he's a bird, and he did what I should have done."],
+				["angada", "What do you mean?"],
+				[
+					"lakshmana",
+					"Rama had told me not to leave her alone. Then we heard somebody calling for help, with his voice. I knew it was a trick. She didn't."
+				],
+				["lakshmana", "She was so afraid for him that she said something I won't repeat. I was angry, and I went."],
+				["lakshmana", "I was away for less than an hour."],
+				["angada", "I'd seen how your brother shoots. I had time to tell my father. All I told him was that he's good."],
+				["lakshmana", "Hanuman told me."],
+				["angada", "Does it stop?"],
+				["lakshmana", "No. But I've noticed it gets lighter when I've got something to do for her."]
+			]
+		},
+		{
+			"do": "last_stones",
+			"id": "stones_x",
+			"at": [0, 0],
+			"x": 0,
+			"from": 84,
+			"to": 107,
+			"half": 5.0,
+			"top": 0.75,
+			"when": ["done:twenty"],
+			"opens": ["landing"],
+			"each": 6.0,
+			"archers": [[-9, 116], [8, 118], [0, 121]],
+			"waves": [[2, ["scout", "scout"]], [5, ["warrior", "scout", "scout"]], [8, ["captain", "warrior", "scout"]]]
+		},
+		{
+			"do": "three_ways",
+			"id": "ways_x",
+			"at": [0, 141],
+			"when": ["done:toy"],
+			"opens": ["ways"],
+			"edge": 167,
+			"ways": [
+				{
+					"id": "stairs",
+					"name": "the stairs",
+					"at": [0, 143],
+					"top": [0, 172],
+					"r": 4.5,
+					"who": ["nila", "soldier"],
+					"tells": "The stairs: straight into their shields. Nila and Chapala's people take the other ways",
+					"how": "Up the stairs: parry the shield bearers, or strike them heavily twice",
+					"guards": [
+						["shield", -1.4, 151],
+						["shield", 1.4, 151],
+						["archer", 0, 159],
+						["brute", 0, 164],
+						["captain", 0, 171],
+						["warrior", -4, 172],
+						["warrior", 4, 172],
+						["scout", 0, 155]
+					]
+				},
+				{
+					"id": "dunes",
+					"name": "the great dune",
+					"at": [-31, 138],
+					"top": [-31, 174],
+					"r": 7,
+					"who": ["jambavan", "bear"],
+					"tells": "The dune: much room, much cover, and fire pots lie there. Throw them",
+					"how": "Up the dune: lift a fire pot and throw it among them",
+					"guards": [
+						["scout", -34, 146],
+						["scout", -28, 148],
+						["stalker", -31, 156],
+						["archer", -36, 163],
+						["archer", -26, 164],
+						["warrior", -31, 168],
+						["captain", -31, 173],
+						["warrior", -35, 174],
+						["shield", -28, 170]
+					]
+				},
+				{
+					"id": "crack",
+					"name": "the crack in the rock",
+					"at": [32, 153],
+					"top": [32, 172],
+					"r": 5,
+					"who": ["messenger", "soldier"],
+					"tells": "The crack: nobody watches it. Climb, and fall on their archers from behind",
+					"how": "Climb up through the crack: only here the rock holds",
+					"guards": [
+						["scout", 33, 177],
+						["archer", 26, 170],
+						["archer", 38, 170],
+						["archer", 32, 174],
+						["warrior", 30, 178],
+						["captain", 35, 178],
+						["scout", 28, 175],
+						["warrior", 36, 173]
+					]
+				}
+			]
+		},
+		{"do": "pilgrim_steps", "id": "stair_x", "at": [0, 143], "way": [[0, 143.2], [0, 168.2]], "wide": 6.2, "every": 0.72},
+		{
+			"do": "find",
+			"id": "swing",
+			"at": [-43, 122],
+			"what": "swing",
+			"tip": "Touch the swing",
+			"near": 2.4,
+			"says": "A swing, low enough for somebody very small. The ropes are new.",
+			"tells": "Somebody here made this for a child",
+			"gives": {"petals": 1}
+		},
+		{
+			"do": "find",
+			"id": "offering",
+			"at": [43, 126],
+			"what": "jar",
+			"tip": "Look",
+			"near": 2.4,
+			"says": "Rice and flowers for the sea, so that it brings the fishermen home. We do the same.",
+			"tells": "They ask the same sea",
+			"gives": {"mend": 0.2}
+		},
+		{
+			"do": "find",
+			"id": "ledge",
+			"at": [32, 164.6],
+			"what": "nest",
+			"tip": "Look",
+			"near": 2.2,
+			"says": "A sea eagle's nest. Nobody has ever climbed up here.",
+			"tells": "She looks at you, and stays where she is",
+			"gives": {"petals": 1}
+		}
+	],
+	"land": {"middle": [0, 62], "half": [66, 152]},
+	"land_look": {"water": "sea", "side": "-z", "back": 200, "sand": 1.0, "sand_col": [0.7, 0.46, 0.34]},
+	"country": {
+		"hills": 0.5,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [90, 470],
+				"r": 120,
+				"h": 96,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["lanka_tower", -22, -34, -0.8, 2.2],
+					["lanka_temple", 16, -52, -0.7, 2.0],
+					["palace_tower", -50, -10, -0.9, 2.0],
+					["palace_tower", -4, -20, -0.8, 1.7],
+					["lanka_gate", 36, -28, -0.8, 1.8],
+					["lanka_tower", -44, -44, -0.8, 1.7]
+				],
+				"map": [0.1, -0.5]
+			}
+		]
+	},
+	"boss": {
+		"file": "tide_warden",
+		"at": [0, 125],
+		"ring": 19.0,
+		"burnt": 0,
+		"lamp": "beach_lamp",
+		"wake": 13.0,
+		"goal": "Go back down to the beach: somebody wants to break the bridge",
+		"when": ["done:watch"]
+	},
+	"grown": {"ocean": 3},
+	"gift": "ocean",
+	"passage": {"walk": false},
+	"props": [
+		["boat", -44, 110, 20, 1.0],
+		["boat", -48, 114, 50, 1.0],
+		["wreck", 22, 112, 110, 1.0],
+		["jar", 44.5, 127, 0, 1.0],
+		["campfire", 6, 194, 0, 1.0],
+		["campfire", -8, 192, 0, 1.0],
+		["sack", 9, 199, 20, 1.0],
+		["drum", -11, 198, 0, 1.0]
+	],
+	"litter": [
+		["arrows", 5, 117, 30],
+		["arrows", -6, 121, 100],
+		["black_banner", -12, 134, 40],
+		["black_banner", 12, 134, 200],
+		["black_banner", -7, 176, 0],
+		["black_banner", 7, 176, 0],
+		["arrows", 9, 126, 200]
+	],
+	"ending": {
+		"title": "HE HAS COME",
+		"text": "That night the fires of the army burn from the cliff down to the sea.",
+		"page": "He Has Come",
+		"kicker": "The Far Shore",
+		"says": "That night the fires of the army burn from the cliff down to the sea."
+	},
+	"meadows": [[0, -74, 3.4], [0, -66, 3.4], [0, 78, 3.6], [0, 126, 12], [0, 141, 8], [0, 188, 11]],
+	"story": "rw_far_shore"
+}

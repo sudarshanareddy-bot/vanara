@@ -4,7 +4,7 @@
 	"id": "rw_drowned_fort",
 	"name": "The Drowned Fort",
 	"kicker": "CHAPTER THREE",
-	"intro": "Rakshasas have shut the iron gate of the old river fort. Behind it the river is rising.",
+	"intro": "Outlaws have shut the iron gate of the old river fort. Behind it the river is rising.",
 	"number": 12,
 	"chapter": 3,
 	"source": "Side story",
@@ -86,7 +86,7 @@
 			"entry": [-4, 86],
 			"after": "s_gc",
 			"main": true,
-			"up": 4.0,
+			"high": 4.0,
 			"clear": [[-8, 90, 6]]
 		},
 		{
@@ -102,6 +102,44 @@
 			"clear": [[-8, 90, 6]]
 		},
 		{
+			"type": "fight",
+			"id": "tower_watch",
+			"title": "The Watch on the Bell Tower",
+			"goal": "Defeat the leader and his archers on the tower",
+			"area": [10, 92, 8],
+			"entry": [9, 86],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [11, 95], "looks": [180]},
+				{"kind": "shield", "at": [7, 93], "looks": [180]},
+				{"kind": "archer", "at": [15, 96], "looks": [200]},
+				{"kind": "stalker", "at": [14, 88], "looks": [180]}
+			],
+			"clear": [[10, 92, 8]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
+			"kicker": "CHAPTER THREE",
+			"after": "terrace"
+		},
+		{
+			"type": "marks",
+			"id": "tower_key",
+			"title": "The Key under the Bells",
+			"goal": "Take their leader's key",
+			"what": "bronze_key",
+			"marks": [[10, 91]],
+			"hold": 0.5,
+			"verb": "Take the key",
+			"area": [10, 91, 4],
+			"entry": [10, 91],
+			"main": true,
+			"clear": [[10, 91, 2.5]],
+			"done": {"title": "The lower gate is unlocked", "lore": "Only the bronze heart keeps it shut now. It wants lightning."},
+			"how": [{"say": "Go to the bronze key their leader dropped"}, {"say": "Hold [s_interact]  Take the key"}],
+			"kicker": "CHAPTER THREE",
+			"after": "tower_watch"
+		},
+		{
 			"type": "scene",
 			"id": "roof",
 			"title": "The light he carries",
@@ -109,7 +147,7 @@
 			"goal": "Stand beside the bell tower",
 			"area": [7, 87, 3.0],
 			"entry": [4, 86],
-			"after": "terrace",
+			"after": "tower_key",
 			"main": true,
 			"cast": {"angada": {"look": "runner", "at": [0.0, 0.0, 0.0], "face": [6.0, 5.0], "holds": "mace", "clip": "Mace_Low"}},
 			"shots": [
@@ -605,7 +643,7 @@
 			"guards": [{"kind": "brute", "at": [4, 124]}, {"kind": "warrior", "at": [-6, 124]}, {"kind": "archer", "at": [9, 118]}]
 		}
 	],
-	"places": [{"id": "start", "name": "The start", "what": "Rakshasas have shut the iron gate of the old river fort. Behind it the river is rising."}],
+	"places": [{"id": "start", "name": "The start", "what": "Outlaws have shut the iron gate of the old river fort. Behind it the river is rising."}],
 	"silt": true,
 	"gift": "indra",
 	"grown": {"indra": 1},
@@ -653,7 +691,7 @@
 		{"kind": "gate", "id": "ga", "at": [0, 14], "yaw": 180, "stay": -1, "tall": 7, "keeps": [0, 20]},
 		{"kind": "gate", "id": "gb", "at": [0, 42], "yaw": 180, "stay": -1, "tall": 7, "keeps": [0, 47]},
 		{"kind": "gate", "id": "gc", "at": [0, 78], "yaw": 180, "stay": -1, "tall": 7, "keeps": [-8, 83]},
-		{"kind": "gate", "id": "gd", "at": [-8, 102], "yaw": 180, "stay": -1, "tall": 7, "keeps": [-8, 107]},
+		{"kind": "gate", "id": "gd", "at": [-8, 102], "yaw": 180, "stay": -1, "tall": 7, "keeps": [-8, 107], "when": ["done:tower_key"]},
 		{"kind": "block", "id": "roof_0_9", "at": [0, 9], "wide": 6.6, "deep": 6.6, "high": 0.7, "up": 4.2, "roof": true},
 		{"kind": "block", "id": "roof_-14_95", "at": [-14, 95], "wide": 5.4, "deep": 5.4, "high": 0.7, "up": 4.2, "roof": true}
 	],
@@ -719,6 +757,8 @@
 			"runs": [{"id": "a0", "way": [[-17, 1], [0, 1], [0, 9]], "y": 2.0}],
 			"pillars": [{"id": "pa", "at": [0, 9], "in": "a0"}],
 			"signs": [0, 13.2, 180, 9.6],
+			"bands": {"pa": [[0, 10], [0, 11.8], [3.1, 11.8], [3.1, 13.1]]},
+			"torn": [[11, 4, 65], [-10, 10.5, 110]],
 			"hints": {"slow": ["chapala", "There's bronze under that roof, too."]}
 		},
 		{
@@ -734,6 +774,7 @@
 			"wheels": [{"id": "w", "at": [0, 32]}],
 			"pillars": [{"id": "pl", "at": [9, 35], "in": "bl"}, {"id": "pr", "at": [-9, 35], "in": "br"}],
 			"signs": [0, 41.2, 180, 9.6],
+			"bands": {"pl": [[9, 36.2], [9, 41.1], [3.1, 41.1]], "pr": [[-9, 36.2], [-9, 41.1], [-3.1, 41.1]]},
 			"hints": {"slow": ["laghu", "It takes a while until it's all run off again. I've counted."]}
 		},
 		{
@@ -750,12 +791,17 @@
 			"wheels": [{"id": "dr", "at": [14.5, 60], "says": "Turn the drain"}],
 			"pillars": [{"id": "c1", "at": [-6, 63], "in": "pool"}, {"id": "c2", "at": [6, 63], "in": "pool"}, {"id": "c3", "at": [0, 57], "in": "pool"}],
 			"signs": [0, 77.2, 180, 9.6],
+			"bands": {
+				"c1": [[-6, 69], [-6, 77.1], [-3.1, 77.1]],
+				"c2": [[6, 69], [6, 77.1], [3.1, 77.1]],
+				"c3": [[0, 69], [0, 75.6], [3.6, 75.6], [3.6, 77.1]]
+			},
 			"hints": {
 				"slow": ["laghu", "I can hear it running out somewhere."],
 				"lost": ["laghu", "It's all gone out into the river! Now the fish have got it."]
 			}
 		},
-		{"do": "chain_lift", "id": "lift", "at": [-0.1, 86], "high": 5.0, "drum": [-6.5, 83.6], "wide": 3.8, "deep": 3.8},
+		{"do": "chain_lift", "id": "lift", "at": [-0.1, 86], "high": 5.08, "drum": [-6.5, 83.6], "wide": 5.0, "deep": 3.8},
 		{
 			"do": "fort_water",
 			"id": "fd",
@@ -763,6 +809,7 @@
 			"opens": ["gd", "s_gd"],
 			"hearts": [{"id": "hd", "at": [-14, 95]}],
 			"signs": [-8, 101.2, 180, 9.6],
+			"bands": {"hd": [[-14, 96.2], [-14, 101.1], [-11.1, 101.1]]},
 			"hints": {"slow": ["chapala", "There's no water anywhere near that one."]}
 		},
 		{
@@ -827,7 +874,12 @@
 					"when": ["done:t_gate"],
 					"lines": [
 						["laghu", "Can't we just open the gate?", 3.5],
-						["chapala", "It's made of iron. It took twelve oxen to move it, when we still had the oxen.", 5.5],
+						[
+							"chapala",
+							"Nobody can. In a storm the lightning came down the bronze on the towers, and every gate in here opened by itself.",
+							7.0
+						],
+						["chapala", "Now the outlaws have torn the bronze down. Look, there it lies.", 4.5],
 						["laghu", "Did you see that? It ran along the water!", 3.5],
 						[
 							"angada",
@@ -839,7 +891,7 @@
 			]
 		}
 	],
-	"ending": {"title": "THE DROWNED FORT", "text": "", "page": "The Drowned Fort", "kicker": "The Drowned Fort", "says": ""},
+	"ending": {"title": "THE DROWNED FORT", "text": "The villages below the fort are safe. And Angada knows now where his uncle goes at night.", "page": "The Drowned Fort", "kicker": "The Drowned Fort", "says": "The villages below the fort are safe. And Angada knows now where his uncle goes at night."},
 	"meadows": [[0, -34, 6]],
 	"story": "rw_drowned_fort"
 }

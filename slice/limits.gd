@@ -77,6 +77,8 @@ func tick(dt: float) -> void:
 			why = q.get("why", "")
 	if lv.views.ties() and not "climb" in off:
 		off.append("climb")
+	if "climb" in off and lv.rock_holds(h.position) > 0: # here he can, whatever holds elsewhere
+		off.erase("climb")
 	var m := h.mover
 	m.no_double = "double" in off
 	m.no_climb = "climb" in off # until now this was only shown on the strip: he climbed all the same
@@ -136,6 +138,8 @@ func power() -> bool:
 
 
 func _draw() -> void:
+	if lv.hero.laden: # somebody lies in his arms: no strip under this
+		return
 	if alpha <= 0.0:
 		return
 	var f := SliceUi.body_font()

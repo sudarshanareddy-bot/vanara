@@ -125,6 +125,7 @@ func tick(dt: float) -> void:
 	lv.tip = "[s_interact]  " + str(d.tip)
 	if Input.is_action_just_pressed("s_interact"):
 		finish()
+		lv.styles.feat("find", "find_" + str(d.get("id", d.what)))
 		if d.says != "":
 			lv.hud.say("Angada", d.says, 4.0, h)
 		if d.tells != "":

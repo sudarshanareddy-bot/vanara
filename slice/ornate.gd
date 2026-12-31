@@ -240,7 +240,7 @@ func _pillared_hall(c: SliceCarver, o: Dictionary, g: float) -> void:
 					continue
 				var p := Vector3(i * BAY - hx, y0, j * BAY - hz)
 				pillar(c, p, o.high, 0.42, g)
-				c.solid(p.x, p.z, 0.45, 0.45, y0, y0 + o.high)
+				c.solid(p.x, p.z, 0.45, 0.45, y0, y0 + o.high + 0.38) # with the beam over it, up to the roof
 		var top: float = y0 + o.high
 		for j in int(o.bays[1]) + 1: # beams
 			if not (o.open and j == 0):

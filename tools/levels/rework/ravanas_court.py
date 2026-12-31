@@ -86,13 +86,13 @@ for s in (-1, 1):
 B.append(["palace_front", 0, 110, 0, 1.0, W])
 L.keep += [[0, z, 16] for z in range(0, 110, 10)]
 
-L.step("reach", "over_wall", "Over the Wall", 1, "Climb the wall of Lanka and drop into the street", area=[0, 5, 5.5], entry=[0, 2], done=("Inside", "Nobody has ever come over this wall alone. He has not even drawn a weapon."))
+L.step("reach", "over_wall", "Over the Wall", 1, "Climb the wall of Lanka and drop into the street", area=[0, 5, 5.5], entry=[0, 2], done=("Inside", "Before him only Hanuman has come over this wall alone. He has not even drawn a weapon."))
 folk = lambda look, x, z, face, **k: {"look": look, "at": [x, z], "face": face, **k}
 six = {"g%d" % i: folk("rakshasa", -2.6 if i % 2 else 2.6, 1.5 - 2.4 * (i // 2), [0, 30]) for i in range(6)}
 walkers = {"g%d" % i: {"from": [-2.6 if i % 2 else 2.6, 0, 1.5 - 2.4 * (i // 2)], "go": [-2.6 if i % 2 else 2.6, 0, 7.5 - 2.4 * (i // 2)], "over": 5.0, "steps": True, "clip": "Walk_Formal", "soft": [0.2, 0], "face": [0, 60]} for i in range(6)}
 on = lambda dz: {k: {**v, "from": [v["from"][0], 0, v["from"][2] + dz], "go": [v["go"][0], 0, v["go"][2] + dz]} for k, v in walkers.items()}
 scene("inside", "A Roof Seen from Inside", (0, 8), {**six, "captain": folk("general", 0.0, 4.0, [0, 0]), "angada": {"at": [0, 0], "face": [0, 30]},
-      "baker": folk("rakshasa", -4.9, 9.0, [0, 6]), "mother": folk("r_mother", 4.7, 13.0, [0, 9]), "child": folk("child_human", 4.2, 12.2, [0, 9])}, [
+      "baker": folk("rakshasa", -4.9, 9.0, [0, 6]), "mother": folk("r_mother", 4.7, 13.0, [0, 9], who="r_mother"), "child": folk("lady", 4.2, 12.2, [0, 9], who="woman3", size=0.68)}, [
     sh([-3.6, 2.6, -5.2], [0.2, 1.4, 3.5], "Captain: Where's your army?", fov=50, speaker="captain"),
     sh([1.2, 1.6, 3.4], [-0.1, 1.45, 0], "Angada: Outside. I only came to talk."),
     sh([0.8, 1.5, 11.0], [-0.6, 1.5, 3.0], None, to=[0.8, 1.5, 12.4], secs=4.6, fov=46, do={**walkers, "captain": {"from": [0, 0, 4.0], "face": [0, 40], "go": [0, 0, 10.0], "over": 5.0, "steps": True, "clip": "Walk_Formal", "soft": [0.2, 0]},
@@ -208,9 +208,9 @@ scene("bends", "The King Bends Down", HALL, {"angada": {"at": [0, 3.0], "face": 
     # one long picture from the side: the king comes, bends down, and the prince takes his foot away; the hall watches
     sh([-6.2, 1.25, 4.3], [0, 1.25, 4.3], None, to=[-5.4, 1.15, 3.9], fov=40, secs=10.6,
        do={"ravana": {"from": [2.6, 0, 8.4], "go": [0, 0, 4.35], "over": 4.4, "steps": True, "clip": "Walk_Formal", "then": "Idle", "face": "angada"}, "angada": {"clip": "Idle_FoldArms", "eyes": "ravana"}},
-       cues=[[5.0, "ravana", {"kneel": 1, "bend": 0.75, "hands": {"L": ["angada", 0.12, 0.2, 0.34], "R": ["angada", -0.12, 0.2, 0.34]}}],
+       cues=[[5.0, "ravana", {"kneel": 1, "slowly": 1.5, "bend": 0.75, "hands": {"L": ["angada", 0.12, 0.2, 0.34], "R": ["angada", -0.12, 0.2, 0.34]}}],
              [8.0, "angada", {"from": [0, 0, 3.0], "go": [0, 0, 2.35], "over": 0.7, "steps": True, "clip": "Walk", "then": "Idle"}], [8.3, "ravana", {"hands": {}}]]),
-    sh([2.4, 1.0, 4.4], [0, 1.45, 2.35], "Angada: Not my feet. Go and touch Rama's. He'd lift you up.", to=[2.2, 1.0, 4.3], fov=36, do={"ravana": {"kneel": 1, "bend": 0.5}, "angada": {"from": [0, 0, 2.35], "clip": "Idle", "eyes": "ravana"}}),
+    sh([-1.7, 1.3, 4.6], [0, 1.5, 2.35], "Angada: Not my feet. Go and touch Rama's. He'd lift you up.", to=[-1.55, 1.3, 4.45], fov=32, do={"ravana": {"kneel": 1, "bend": 0.5}, "angada": {"from": [0, 0, 2.35], "clip": "Idle", "eyes": "ravana"}}),
     sh([-3.8, 1.6, -0.6], [0.1, 1.5, 4.4], None, to=[-3.6, 1.6, -0.4], fov=44, secs=4.6, do={"ravana": {"kneel": 0, "bend": 0, "eyes": None}}),
     # his face from below, the gold of his hall over him
     sh([1.0, 1.25, 2.5], [0.05, 2.25, 4.35], "Ravana: Seize him!", fov=36, secs=3.0, do={"ravana": {"eyes": "angada", "clip": "Idle"}}),

@@ -136,13 +136,13 @@
 					}
 				},
 				{
-					"secs": 5.4,
+					"secs": 6.6,
 					"from": [-0.579, 1.92, -2.365],
 					"to": [-0.65, 1.92, -2.494],
 					"at": [-1.6, 1.84, -4.2],
 					"fov": 34,
 					"speaker": "sugriva",
-					"says": ["Sugriva", "Hanuman can jump that. I've got a hundred thousand who can't."],
+					"says": ["Sugriva", "Hanuman can jump that. I've got a hundred thousand who can't, and six fishing boats."],
 					"do": {"sugriva": {"clip": "Talk_2", "eyes": [0, 1, 60]}, "angada": {"eyes": "sugriva"}},
 					"heads": ["sugriva"]
 				},
@@ -974,6 +974,28 @@
 			"clear": []
 		},
 		{
+			"type": "fight",
+			"id": "spies",
+			"title": "The Others Who Came",
+			"goal": "Drive the spies out of the palms",
+			"area": [32, 7, 8],
+			"entry": [24, 6],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [34, 7]},
+				{"kind": "shield", "at": [36, 4]},
+				{"kind": "scout", "at": [32, 11]},
+				{"kind": "scout", "at": [35, 3]},
+				{"kind": "stalker", "at": [37, 9]}
+			],
+			"clear": [[32, 7, 8]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"intro": "Shuka did not come alone. The others have been waiting among the palms for his sign.",
+			"more": [[1, [["sorcerer", 40, 8], ["archer", 41, 4], ["warrior", 38, 11]], "The rest of them break cover!", 0.25]],
+			"kicker": "CHAPTER EIGHT",
+			"after": "shuka"
+		},
+		{
 			"type": "scene",
 			"id": "evening1",
 			"title": "The First Evening",
@@ -981,7 +1003,7 @@
 			"goal": "Go to Rama by the sea",
 			"area": [3.6, 21.4, 5],
 			"entry": [3.6, 21.4],
-			"after": "shuka",
+			"after": "spies",
 			"main": true,
 			"at": [3.6, 21.4],
 			"turn": 0,
@@ -1528,30 +1550,6 @@
 			"what": "water",
 			"name": "a jar of water",
 			"clear": []
-		},
-		{
-			"type": "fight",
-			"id": "spies",
-			"title": "The Others Who Came",
-			"kicker": "CHAPTER EIGHT",
-			"goal": "Drive the spies out of the palms",
-			"area": [32, 7, 7],
-			"entry": [32, 7],
-			"side": {
-				"offer": [17, 5],
-				"asks": "Shuka did not come alone. Something moves among the palms.",
-				"reward": "all your health back",
-				"heals": 1.0,
-				"when": ["done:bird", "!done:second"]
-			},
-			"intro": "Their captain strikes three times. Parry him, and the others lose heart.",
-			"guards": [
-				{"kind": "captain", "at": [34, 7]},
-				{"kind": "scout", "at": [32, 11]},
-				{"kind": "scout", "at": [35, 3]},
-				{"kind": "stalker", "at": [37, 9]}
-			],
-			"clear": [[0, -80, 8.0]]
 		}
 	],
 	"lamps": [

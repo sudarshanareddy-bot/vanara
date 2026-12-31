@@ -1,0 +1,4175 @@
+{
+ "format": 1,
+ "id": "rw_road_2",
+ "name": "The Road of the Wounded",
+ "kicker": "CHAPTER TEN",
+ "chapter": 10,
+ "number": 85,
+ "seed": 1085,
+ "mix": false,
+ "realm": "hills",
+ "intro": "Whoever can still stand must get up to the hill before sunrise, where the wind will bring the scent of the herbs.",
+ "goal": "Bring the wounded up the hill road",
+ "source": "Valmiki's Ramayana, Yuddha Kanda 69 and 74",
+ "land": {
+  "middle": [
+   -35,
+   146
+  ],
+  "half": [
+   75,
+   182
+  ]
+ },
+ "start": [
+  0.0,
+  3.0
+ ],
+ "trail": [
+  [
+   0.0,
+   0.0,
+   0.0,
+   39.0,
+   2.6
+  ],
+  [
+   0.0,
+   39.0,
+   -18.3,
+   80.11,
+   2.6
+  ],
+  [
+   -18.3,
+   80.11,
+   -13.57,
+   113.78,
+   2.6
+  ],
+  [
+   -13.57,
+   113.78,
+   -26.57,
+   149.49,
+   2.6
+  ],
+  [
+   -26.57,
+   149.49,
+   -8.67,
+   221.29,
+   2.6
+  ],
+  [
+   -8.67,
+   221.29,
+   -16.61,
+   296.87,
+   2.6
+  ]
+ ],
+ "grown": {
+  "vishvakarma": 1
+ },
+ "stone_heights": [
+  0.5,
+  1.0,
+  1.5
+ ],
+ "land_look": {
+  "dread": 0.35,
+  "grass": 0.7,
+  "thin": 0.35,
+  "dead": 0.2
+ },
+ "sky": {
+  "time": "last_dark",
+  "weather": "rain",
+  "changes": [
+   {
+    "after": "viaduct",
+    "time": "last_dark",
+    "weather": "clouds"
+   },
+   {
+    "after": "arrows",
+    "time": "before_dawn",
+    "weather": "clouds"
+   }
+  ]
+ },
+ "pieces": [
+  {
+   "kind": "fire",
+   "id": "t3",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    3.1,
+    3.0
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t13",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    3.1,
+    13.0
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t23",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    3.1,
+    23.4
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t45",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    0.39,
+    45.74
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t58",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -5.1,
+    58.08
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t89",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -14.54,
+    84.63
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t98",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -13.2,
+    94.14
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t111",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -11.48,
+    106.42
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t125",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -13.05,
+    121.42
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t148",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -21.19,
+    143.78
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t171",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -19.93,
+    163.29
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t181",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -17.51,
+    172.99
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t206",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -11.46,
+    197.25
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t219",
+   "look": "torch",
+   "lit": true,
+   "at": [
+    -8.32,
+    209.87
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t32",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    9.6,
+    32.0
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t40",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    8.36,
+    43.82
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t67",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -2.25,
+    68.65
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t81",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -7.95,
+    81.44
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t105",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -8.84,
+    99.99
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t153",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -16.32,
+    150.56
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t164",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -14.93,
+    154.83
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t187",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -11.31,
+    177.63
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t236",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -2.13,
+    228.01
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t250",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -3.6,
+    241.93
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t264",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -5.06,
+    255.86
+   ]
+  },
+  {
+   "kind": "fire",
+   "id": "t280",
+   "look": "basket",
+   "lit": true,
+   "at": [
+    -6.73,
+    271.77
+   ]
+  }
+ ],
+ "extras": [
+  {
+   "do": "wounded_road",
+   "id": "road",
+   "way": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     39.0
+    ],
+    [
+     -18.303,
+     80.11
+    ],
+    [
+     -13.571,
+     113.779
+    ],
+    [
+     -26.568,
+     149.487
+    ],
+    [
+     -8.666,
+     221.289
+    ],
+    [
+     -16.61,
+     296.873
+    ]
+   ],
+   "parts": [
+    [
+     -12,
+     14,
+     0
+    ],
+    [
+     14,
+     24,
+     1.0
+    ],
+    [
+     24,
+     46,
+     2.0
+    ],
+    [
+     57.4,
+     90,
+     2.0
+    ],
+    [
+     97.6,
+     126,
+     2.0
+    ],
+    [
+     133.6,
+     136.4,
+     3.0
+    ],
+    [
+     147.8,
+     306,
+     4.0
+    ]
+   ],
+   "base": 10.0,
+   "start": 8.6,
+   "goal": 288,
+   "people": [
+    {
+     "who": "chapala",
+     "name": "Chapala",
+     "look": "chapala"
+    },
+    {
+     "who": "elder",
+     "name": "Old vanara"
+    },
+    {
+     "who": "hillman1",
+     "moves": "laghu_lame"
+    },
+    {
+     "who": "soldier"
+    },
+    {
+     "who": "maid2",
+     "look": "chapala"
+    },
+    {
+     "who": "hillman2",
+     "moves": "laghu_lame"
+    },
+    {
+     "who": "messenger"
+    },
+    {
+     "who": "laghu",
+     "name": "Laghu",
+     "moves": "laghu_lame"
+    }
+   ],
+   "slabs": [
+    {
+     "s": 90,
+     "long": 7.6,
+     "turn": 4.6
+    }
+   ],
+   "chutes": [
+    {
+     "s": 176,
+     "wall": 185,
+     "every": 6.0
+    }
+   ],
+   "fire": [
+    {
+     "from": 194,
+     "to": 216.8,
+     "at": [
+      [
+       5.42,
+       38.0,
+       188.92
+      ],
+      [
+       7.12,
+       38.0,
+       195.71
+      ]
+     ]
+    }
+   ],
+   "gift_when": [
+    "done:one_step"
+   ],
+   "grows": [
+    [
+     "done:five",
+     2
+    ],
+    [
+     "done:wall",
+     3
+    ]
+   ],
+   "yards": [
+    [
+     27,
+     43.5,
+     2.5,
+     9
+    ],
+    [
+     62,
+     87,
+     2.5,
+     10
+    ],
+    [
+     100,
+     123,
+     2,
+     6
+    ],
+    [
+     148.4,
+     169,
+     3,
+     10
+    ],
+    [
+     184,
+     193,
+     1.5,
+     8
+    ],
+    [
+     221,
+     306,
+     5.0,
+     8.5
+    ]
+   ],
+   "raids": {
+    "raid_1": 1,
+    "raid_2": 2,
+    "raid_3": 3,
+    "raid_4": 0
+   },
+   "parapets": [
+    [
+     230,
+     286,
+     -7.4
+    ],
+    [
+     152,
+     167,
+     -5.4
+    ],
+    [
+     64,
+     85,
+     -5.0
+    ]
+   ],
+   "ramparts": [
+    172,
+    230,
+    25
+   ],
+   "halts": [
+    {
+     "s": 8.8,
+     "until": [
+      "done:one_step"
+     ]
+    },
+    {
+     "s": 43.6,
+     "until": [
+      "done:raid_1"
+     ]
+    },
+    {
+     "s": 84,
+     "until": [
+      "done:raid_2"
+     ]
+    },
+    {
+     "s": 158.5,
+     "until": [
+      "done:raid_3"
+     ]
+    },
+    {
+     "s": 191.5,
+     "until": [
+      "done:raid_4"
+     ]
+    },
+    {
+     "s": 226,
+     "until": [
+      "camp:boss"
+     ]
+    }
+   ],
+   "rest": [
+    [
+     14.5,
+     1,
+     "Thank you, my prince. One step at a time."
+    ],
+    [
+     58,
+     7,
+     "I'm across. I didn't look down once."
+    ],
+    [
+     98,
+     7,
+     "All of us are over!"
+    ],
+    [
+     148,
+     5,
+     "I'll tell my children about this bridge."
+    ],
+    [
+     217.5,
+     4,
+     "Not one arrow came through."
+    ]
+   ]
+  },
+  {
+   "do": "road_mark",
+   "id": "m_ledges",
+   "s": 24.3,
+   "who": "back",
+   "opens": [
+    "ledges"
+   ]
+  },
+  {
+   "do": "road_mark",
+   "id": "m_gap",
+   "s": 57.6,
+   "who": "back",
+   "opens": [
+    "gap"
+   ]
+  },
+  {
+   "do": "road_mark",
+   "id": "m_block",
+   "s": 97.8,
+   "who": "back",
+   "opens": [
+    "block"
+   ]
+  },
+  {
+   "do": "road_mark",
+   "id": "m_bridge",
+   "s": 148,
+   "who": "back",
+   "opens": [
+    "viaduct"
+   ]
+  },
+  {
+   "do": "road_mark",
+   "id": "m_chute",
+   "s": 178.5,
+   "who": "back",
+   "opens": [
+    "chute"
+   ]
+  },
+  {
+   "do": "road_mark",
+   "id": "m_arrows",
+   "s": 217.2,
+   "who": "back",
+   "opens": [
+    "arrows"
+   ]
+  },
+  {
+   "do": "road_mark",
+   "id": "m_top",
+   "s": 287.5,
+   "who": "front",
+   "opens": [
+    "top"
+   ]
+  },
+  {
+   "do": "road_mark",
+   "id": "m_barrier",
+   "s": 0,
+   "who": "barrier",
+   "opens": [
+    "barrier"
+   ]
+  }
+ ],
+ "views": [
+  {
+   "look": "stage",
+   "at": [
+    -20.04,
+    131.54
+   ],
+   "half": [
+    13.5,
+    3
+   ],
+   "yaw": 70,
+   "shows": 21,
+   "tall": 8,
+   "ends": 1.0
+  }
+ ],
+ "lamps": [
+  {
+   "id": "foot",
+   "name": "The Foot of the Road",
+   "at": [
+    3.5,
+    6.0
+   ],
+   "wake": [
+    1.0,
+    6.0
+   ]
+  },
+  {
+   "id": "broken",
+   "name": "Before the Broken Road",
+   "at": [
+    5.58,
+    43.67
+   ],
+   "wake": [
+    3.21,
+    42.62
+   ]
+  },
+  {
+   "id": "torrent",
+   "name": "By the Torrent",
+   "at": [
+    -10.38,
+    79.0
+   ],
+   "wake": [
+    -13.15,
+    79.39
+   ]
+  },
+  {
+   "id": "bridge",
+   "name": "Before the Old Bridge",
+   "at": [
+    -8.24,
+    117.85
+   ],
+   "wake": [
+    -10.5,
+    117.03
+   ]
+  },
+  {
+   "id": "hoofs",
+   "name": "Behind the Bridge",
+   "at": [
+    -16.39,
+    157.25
+   ],
+   "wake": [
+    -18.91,
+    157.88
+   ]
+  },
+  {
+   "id": "straight",
+   "name": "The Last Straight",
+   "at": [
+    -2.84,
+    213.65
+   ],
+   "wake": [
+    -5.27,
+    214.26
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "scene",
+   "id": "one_step",
+   "title": "One Step",
+   "goal": "Go to the old vanara at the ledge",
+   "area": [
+    0.0,
+    11.6,
+    3.4
+   ],
+   "main": true,
+   "at": [
+    0.0,
+    12.5
+   ],
+   "turn": 0,
+   "even": 10.0,
+   "cast": {
+    "old_man": {
+     "look": "runner",
+     "at": [
+      0.1,
+      -0.9
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "who": "elder"
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      -1.25,
+      0.5
+     ],
+     "face": [
+      0.1,
+      -0.9
+     ]
+    },
+    "sushena": {
+     "look": "runner",
+     "at": [
+      1.5,
+      -1.6
+     ],
+     "face": [
+      0.1,
+      -0.9
+     ]
+    },
+    "stone": {
+     "look": "thing:dam_stone",
+     "at": [
+      0.0,
+      0.8
+     ],
+     "face": [
+      0.0,
+      50.8
+     ],
+     "size": 0.42
+    }
+   },
+   "shots": [
+    {
+     "secs": 6.4,
+     "from": [
+      -2.428,
+      2.01,
+      0.77
+     ],
+     "to": [
+      -2.367,
+      2.01,
+      0.723
+     ],
+     "at": [
+      1.739,
+      1.59,
+      -1.15
+     ],
+     "fov": 38,
+     "speaker": "sushena",
+     "says": [
+      "Sushena",
+      "They have to get up there, all of them. If Hanuman brings the herbs, the wind will carry the scent over that hill. Down here it won't reach them."
+     ],
+     "do": {
+      "sushena": {
+       "clip": "Point_Up",
+       "eyes": "angada"
+      }
+     }
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      -2.6,
+      1.2,
+      -2.2
+     ],
+     "to": [
+      -2.6,
+      1.2,
+      -2.2
+     ],
+     "at": [
+      0.1,
+      0.9,
+      -0.2
+     ],
+     "fov": 36,
+     "speaker": "old_man",
+     "says": [
+      "Old vanara",
+      "I've climbed trees all my life. Now I can't get up a step."
+     ],
+     "do": {
+      "old_man": {
+       "clip": "Bow_Head",
+       "eyes": [
+        0,
+        0.3,
+        1.5
+       ]
+      }
+     }
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      1.7,
+      0.9,
+      -1.0
+     ],
+     "to": [
+      1.7,
+      0.9,
+      -1.0
+     ],
+     "at": [
+      -0.1,
+      0.4,
+      0.8
+     ],
+     "fov": 36,
+     "do": {
+      "angada": {
+       "face": [
+        0.0,
+        0.75
+       ],
+       "clip": "Low"
+      }
+     },
+     "fx": [
+      [
+       0.9,
+       "sound:slam",
+       -10.0,
+       1.4
+      ],
+      [
+       0.9,
+       "dust",
+       [
+        0,
+        0.1,
+        0.8
+       ],
+       0.6
+      ]
+     ]
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      -0.6,
+      1.5,
+      2.9
+     ],
+     "to": [
+      -0.6,
+      1.5,
+      2.9
+     ],
+     "at": [
+      -1.0,
+      1.4,
+      0.5
+     ],
+     "fov": 36,
+     "speaker": "vishvakarma",
+     "says": [
+      "Vishvakarma",
+      "It will slip. Turn it round."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Low",
+       "eyes": [
+        0,
+        0.3,
+        0.8
+       ]
+      }
+     },
+     "fx": [
+      [
+       0.3,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       1.5,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       2.7,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       3.9,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ]
+     ]
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      1.7,
+      0.9,
+      -1.0
+     ],
+     "to": [
+      1.7,
+      0.9,
+      -1.0
+     ],
+     "at": [
+      -0.1,
+      0.4,
+      0.8
+     ],
+     "fov": 36,
+     "asks": [
+      "s_interact",
+      "Turn the stone round"
+     ]
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      1.6,
+      0.85,
+      -0.9
+     ],
+     "to": [
+      1.6,
+      0.85,
+      -0.9
+     ],
+     "at": [
+      -0.1,
+      0.35,
+      0.8
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "clip": "Shake"
+      },
+      "stone": {
+       "face": [
+        4.0,
+        0.75
+       ],
+       "over": 0.8
+      }
+     },
+     "fx": [
+      [
+       0.7,
+       "sound:slam",
+       -8.0,
+       1.1
+      ],
+      [
+       0.7,
+       "dust",
+       [
+        0,
+        0.1,
+        0.8
+       ],
+       0.8
+      ]
+     ]
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      -0.4,
+      1.5,
+      2.9
+     ],
+     "to": [
+      -0.4,
+      1.5,
+      2.9
+     ],
+     "at": [
+      -1.1,
+      1.5,
+      0.5
+     ],
+     "fov": 34,
+     "speaker": "vishvakarma",
+     "says": [
+      "Vishvakarma",
+      "Better. Who taught you that?"
+     ],
+     "do": {
+      "angada": {
+       "clip": "Idle",
+       "eyes": [
+        3,
+        2.5,
+        6
+       ]
+      }
+     },
+     "cues": [
+      [
+       2.0,
+       "angada",
+       {
+        "eyes": [
+         -4,
+         2,
+         -5
+        ]
+       }
+      ]
+     ],
+     "fx": [
+      [
+       0.6,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       1.8,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       3.0,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ]
+     ]
+    },
+    {
+     "secs": 2.6,
+     "from": [
+      0.247,
+      1.97,
+      1.306
+     ],
+     "to": [
+      0.142,
+      1.97,
+      1.25
+     ],
+     "at": [
+      -1.25,
+      1.89,
+      0.5
+     ],
+     "fov": 32,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Nala."
+     ],
+     "do": {
+      "angada": {
+       "face": [
+        3.0,
+        6.0
+       ],
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      2.8,
+      1.5,
+      -2.6
+     ],
+     "to": [
+      2.5,
+      1.4,
+      -2.3
+     ],
+     "at": [
+      -0.4,
+      1.0,
+      0.9
+     ],
+     "fov": 38,
+     "speaker": "vishvakarma",
+     "says": [
+      "Vishvakarma",
+      "My son. He holds the hammer too short. I have told him so for years."
+     ],
+     "do": {
+      "old_man": {
+       "go": [
+        0.05,
+        0.0,
+        0.5
+       ],
+       "over": 3.15,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        -0.2,
+        7.5
+       ]
+      }
+     },
+     "fx": [
+      [
+       0.4,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       1.6,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       2.8,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       4.0,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       5.2,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ]
+     ]
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      -2.8,
+      1.8,
+      -1.6
+     ],
+     "to": [
+      -2.8,
+      1.8,
+      -1.6
+     ],
+     "at": [
+      0.0,
+      1.4,
+      1.4
+     ],
+     "fov": 38,
+     "do": {
+      "old_man": {
+       "from": [
+        0.05,
+        0.5,
+        0.75
+       ],
+       "go": [
+        0,
+        1.0,
+        2.6
+       ],
+       "over": 4.0,
+       "steps": true,
+       "clip": "Walk",
+       "then": "Idle"
+      },
+      "angada": {
+       "face": "old_man",
+       "clip": "Idle",
+       "eyes": "old_man"
+      }
+     }
+    },
+    {
+     "secs": 7.4,
+     "from": [
+      0.419,
+      1.97,
+      1.174
+     ],
+     "to": [
+      0.252,
+      1.97,
+      1.107
+     ],
+     "at": [
+      -1.25,
+      1.89,
+      0.5
+     ],
+     "fov": 32,
+     "speaker": "vishvakarma",
+     "says": [
+      "Vishvakarma",
+      "I built this city, with all its golden roofs. I built halls for the gods. In all that time nobody has asked me for a step."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Listen",
+       "eyes": [
+        2,
+        2.4,
+        5
+       ]
+      }
+     },
+     "fx": [
+      [
+       0.6,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       1.8,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       3.0,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       4.2,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       5.4,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       6.6,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ]
+     ]
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      0.347,
+      1.97,
+      -0.081
+     ],
+     "to": [
+      0.236,
+      1.97,
+      -0.041
+     ],
+     "at": [
+      -1.25,
+      1.89,
+      0.5
+     ],
+     "fov": 32,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "He couldn't get up."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      1.6,
+      0.8,
+      2.6
+     ],
+     "to": [
+      1.2,
+      0.7,
+      2.2
+     ],
+     "at": [
+      -0.9,
+      0.7,
+      0.6
+     ],
+     "fov": 36,
+     "speaker": "vishvakarma",
+     "says": [
+      "Vishvakarma",
+      "That is the only good reason to build anything. Lay your hand on the ground."
+     ],
+     "cues": [
+      [
+       3.6,
+       "angada",
+       {
+        "face": [
+         0.6,
+         1.0
+        ],
+        "clip": "Kneel_Lay"
+       }
+      ]
+     ],
+     "fx": [
+      [
+       4.6,
+       "god:come",
+       [
+        -0.6,
+        0.1,
+        0.9
+       ],
+       1,
+       "vishvakarma"
+      ]
+     ]
+    }
+   ],
+   "entry": [
+    0.0,
+    9.0
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "ledges",
+   "title": "One Stone",
+   "goal": "Bring all of them up both ledges",
+   "area": [
+    0.0,
+    13.0,
+    12
+   ],
+   "entry": [
+    0.0,
+    10.0
+   ],
+   "after": "one_step",
+   "main": true
+  },
+  {
+   "type": "fight",
+   "id": "raid_1",
+   "title": "They Come for the Wounded",
+   "goal": "Protect the wounded",
+   "area": [
+    3.0,
+    35.0,
+    11
+   ],
+   "entry": [
+    3.0,
+    35.0
+   ],
+   "after": "ledges",
+   "main": true,
+   "late": true,
+   "awake": true,
+   "guards": [
+    {
+     "kind": "scout",
+     "at": [
+      12.5,
+      31.0
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "scout",
+     "at": [
+      11.01,
+      45.0
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      13.0,
+      36.0
+     ],
+     "lookout": false,
+     "strolls": false
+    }
+   ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "warrior",
+       12.5,
+       29.0
+      ],
+      [
+       "scout",
+       10.2,
+       46.82
+      ],
+      [
+       "shield",
+       13.5,
+       35.0
+      ]
+     ],
+     "More of them come down the hill!"
+    ]
+   ]
+  },
+  {
+   "type": "scene",
+   "id": "five",
+   "title": "Five Stones",
+   "goal": "Go to the broken edge",
+   "area": [
+    -2.03,
+    43.57,
+    3.0
+   ],
+   "main": true,
+   "at": [
+    -2.03,
+    43.57
+   ],
+   "turn": -24,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      -0.5,
+      0.2
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "chapala": {
+     "look": "chapala",
+     "at": [
+      0.8,
+      -0.7
+     ],
+     "face": [
+      -0.5,
+      0.2
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.0,
+     "from": [
+      1.295,
+      1.7,
+      -1.918
+     ],
+     "to": [
+      1.231,
+      1.7,
+      -1.874
+     ],
+     "at": [
+      -0.254,
+      1.87,
+      0.386
+     ],
+     "fov": 36,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "One stone, and out there it's six."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_2",
+       "eyes": [
+        0,
+        0,
+        6
+       ]
+      }
+     }
+    },
+    {
+     "secs": 8.6,
+     "from": [
+      0.428,
+      1.97,
+      1.858
+     ],
+     "to": [
+      0.336,
+      1.97,
+      1.692
+     ],
+     "at": [
+      -0.5,
+      1.89,
+      0.2
+     ],
+     "fov": 34,
+     "speaker": "vishvakarma",
+     "says": [
+      "Vishvakarma",
+      "You have five. Take the last one, and put it in front. No road was ever built in any other way."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Listen",
+       "eyes": [
+        2,
+        2.2,
+        5
+       ]
+      }
+     },
+     "fx": [
+      [
+       0.6,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       1.8,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       3.0,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       4.2,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       5.4,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       6.6,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       5.4,
+       "god:grow",
+       [
+        -0.5,
+        0.1,
+        0.9
+       ],
+       1,
+       "vishvakarma"
+      ]
+     ]
+    }
+   ],
+   "after": "raid_1",
+   "entry": [
+    -1.42,
+    42.2
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "gap",
+   "title": "Take the Last, Put It in Front",
+   "goal": "Bring them over the gap",
+   "area": [
+    -3.25,
+    46.31,
+    14
+   ],
+   "entry": [
+    -2.03,
+    43.57
+   ],
+   "after": "five",
+   "main": true
+  },
+  {
+   "type": "fight",
+   "id": "raid_2",
+   "title": "The Captain on the Hill",
+   "goal": "Protect the wounded",
+   "area": [
+    -11.49,
+    72.19,
+    13
+   ],
+   "entry": [
+    -11.49,
+    72.19
+   ],
+   "after": "gap",
+   "main": true,
+   "late": true,
+   "awake": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      -1.9,
+      76.47
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -0.38,
+      70.58
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -5.66,
+      82.45
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -5.92,
+      78.37
+     ],
+     "lookout": false,
+     "strolls": false
+    }
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "stalker",
+       -0.02,
+       68.55
+      ],
+      [
+       "warrior",
+       -3.99,
+       79.92
+      ],
+      [
+       "archer",
+       0.38,
+       77.48
+      ]
+     ],
+     "There are more behind the rocks!"
+    ],
+    [
+     1,
+     [
+      [
+       "shield",
+       -0.73,
+       72.61
+      ],
+      [
+       "shield",
+       -4.39,
+       80.83
+      ],
+      [
+       "scout",
+       0.34,
+       66.52
+      ]
+     ],
+     "The last of them, and they've brought shields!"
+    ]
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "block",
+   "title": "The Loose Block",
+   "goal": "Make the loose block lie level",
+   "area": [
+    -17.61,
+    85.06,
+    14
+   ],
+   "entry": [
+    -17.89,
+    83.08
+   ],
+   "after": "raid_2",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "viaduct",
+   "title": "The Broken Bridge",
+   "goal": "Bring them over the broken bridge",
+   "area": [
+    -16.31,
+    121.3,
+    24
+   ],
+   "entry": [
+    -15.62,
+    119.42
+   ],
+   "after": "block",
+   "main": true
+  },
+  {
+   "type": "fight",
+   "id": "raid_3",
+   "title": "For Laghu",
+   "goal": "Protect the wounded",
+   "area": [
+    -22.93,
+    151.67,
+    12
+   ],
+   "entry": [
+    -22.93,
+    151.67
+   ],
+   "after": "viaduct",
+   "main": true,
+   "late": true,
+   "awake": true,
+   "guards": [
+    {
+     "kind": "scout",
+     "at": [
+      -15.55,
+      151.37
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -14.68,
+      147.55
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -11.78,
+      153.01
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      -12.26,
+      157.26
+     ],
+     "lookout": false,
+     "strolls": false
+    }
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "captain",
+       -13.96,
+       150.47
+      ],
+      [
+       "shield",
+       -15.89,
+       152.31
+      ],
+      [
+       "shield",
+       -13.23,
+       155.44
+      ],
+      [
+       "sorcerer",
+       -12.99,
+       150.22
+      ]
+     ],
+     "They want the ones at the end. They want Laghu!"
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       -13.96,
+       150.47
+      ],
+      [
+       "scout",
+       -15.42,
+       152.48
+      ],
+      [
+       "scout",
+       -12.99,
+       156.41
+      ]
+     ],
+     "The ground is shaking. Something big is coming down"
+    ]
+   ]
+  },
+  {
+   "type": "scene",
+   "id": "wall",
+   "title": "Hoofbeats",
+   "goal": "Go on up the road",
+   "area": [
+    -23.42,
+    162.1,
+    3.0
+   ],
+   "main": true,
+   "at": [
+    -23.42,
+    162.1
+   ],
+   "turn": 14,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      -0.4,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "laghu": {
+     "look": "chapala",
+     "at": [
+      0.9,
+      -0.9
+     ],
+     "face": [
+      -0.4,
+      0.0
+     ],
+     "who": "laghu"
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.6,
+     "from": [
+      1.9,
+      0.9,
+      3.2
+     ],
+     "to": [
+      1.9,
+      0.9,
+      3.2
+     ],
+     "at": [
+      -0.2,
+      1.2,
+      0.0
+     ],
+     "fov": 38,
+     "speaker": "laghu",
+     "do": {
+      "laghu": {
+       "eyes": [
+        3,
+        4,
+        9
+       ]
+      },
+      "angada": {
+       "eyes": [
+        2,
+        3,
+        12
+       ]
+      }
+     },
+     "cues": [
+      [
+       1.4,
+       "says",
+       "Laghu",
+       "Is that a horse?"
+      ]
+     ],
+     "fx": [
+      [
+       0.3,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       0.5800000000000001,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       0.8600000000000001,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       1.1400000000000001,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       1.4200000000000002,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       1.7000000000000002,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       1.9800000000000002,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       2.2600000000000002,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       2.54,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       2.8200000000000003,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       3.1,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       3.38,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       3.66,
+       "sound:step",
+       2.0,
+       0.6
+      ],
+      [
+       3.9400000000000004,
+       "sound:step",
+       2.0,
+       0.6
+      ]
+     ]
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      0.404,
+      1.97,
+      1.61
+     ],
+     "to": [
+      0.324,
+      1.97,
+      1.449
+     ],
+     "at": [
+      -0.4,
+      1.89,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "vishvakarma",
+     "says": [
+      "Vishvakarma",
+      "Now a wall. This one need not be beautiful."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Listen"
+      }
+     },
+     "fx": [
+      [
+       0.5,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       1.7,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       2.9,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       4.1,
+       "sound:hit0",
+       -14.0,
+       0.7
+      ],
+      [
+       2.6,
+       "god:grow",
+       [
+        -0.4,
+        0.1,
+        0.8
+       ],
+       1,
+       "vishvakarma"
+      ]
+     ]
+    }
+   ],
+   "after": "raid_3",
+   "entry": [
+    -23.79,
+    160.65
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "barrier",
+   "title": "Their Own Barricade",
+   "goal": "Break the barricade with one of their boulders",
+   "area": [
+    -21.73,
+    168.89,
+    16
+   ],
+   "entry": [
+    -22.94,
+    164.04
+   ],
+   "after": "wall",
+   "main": true
+  },
+  {
+   "type": "fight",
+   "id": "raid_4",
+   "title": "Behind the Barricade",
+   "goal": "Drive out those who built it",
+   "area": [
+    -15.79,
+    180.3,
+    9
+   ],
+   "entry": [
+    -15.79,
+    180.3
+   ],
+   "after": "barrier",
+   "main": true,
+   "late": true,
+   "awake": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      -17.37,
+      182.24
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -13.85,
+      179.81
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -12.04,
+      182.97
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "archer",
+     "at": [
+      -9.85,
+      183.45
+     ],
+     "lookout": false,
+     "strolls": false
+    }
+   ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "shield",
+       -17.98,
+       183.93
+      ],
+      [
+       "shield",
+       -13.86,
+       183.94
+      ],
+      [
+       "stalker",
+       -11.07,
+       182.72
+      ]
+     ],
+     "Shields! They want to close the road again"
+    ]
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "chute",
+   "title": "Behind a Wall",
+   "goal": "Bring them past the boulders",
+   "area": [
+    -21.73,
+    168.89,
+    18
+   ],
+   "entry": [
+    -22.94,
+    164.04
+   ],
+   "after": "raid_4",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "arrows",
+   "title": "Under the City Wall",
+   "goal": "Bring them past the archers",
+   "area": [
+    -15.92,
+    192.18,
+    18
+   ],
+   "entry": [
+    -17.86,
+    184.42
+   ],
+   "after": "chute",
+   "main": true
+  },
+  {
+   "type": "scene",
+   "id": "horseman",
+   "title": "Narantaka",
+   "goal": "Stand between him and the wounded",
+   "area": [
+    -9.29,
+    227.26,
+    6
+   ],
+   "main": true,
+   "at": [
+    -9.29,
+    227.26
+   ],
+   "turn": -6,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "narantaka": {
+     "look": "general",
+     "at": [
+      0.0,
+      30.0
+     ],
+     "face": [
+      0.0,
+      0.0
+     ],
+     "who": "r_narantaka",
+     "holds": "spear",
+     "clip": "Bench"
+    },
+    "horse": {
+     "look": "horse",
+     "at": [
+      0.0,
+      30.0
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "mace": {
+     "look": "thing:his_mace",
+     "at": [
+      -2.6,
+      0.9
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "hidden": true
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.0,
+     "from": [
+      1.8,
+      0.7,
+      -2.6
+     ],
+     "to": [
+      1.6,
+      0.7,
+      -2.2
+     ],
+     "at": [
+      0.0,
+      1.9,
+      22.0
+     ],
+     "fov": 40,
+     "do": {
+      "horse": {
+       "from": [
+        0,
+        0,
+        38
+       ],
+       "go": [
+        0,
+        0,
+        15
+       ],
+       "over": 5.0,
+       "ease": false
+      },
+      "narantaka": {
+       "from": [
+        0,
+        1.15,
+        38
+       ],
+       "go": [
+        0,
+        1.15,
+        15
+       ],
+       "over": 5.0,
+       "ease": false,
+       "clip": "Bench"
+      }
+     },
+     "fx": [
+      [
+       0.05,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       0.25,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       0.45,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       0.6500000000000001,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       0.8500000000000001,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.05,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.2500000000000002,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.4500000000000002,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.6500000000000001,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.85,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       2.05,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       2.25,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       2.45,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       2.65,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       2.85,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       3.05,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       3.25,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       3.45,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       3.65,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       3.85,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       4.05,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       4.25,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       4.45,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       4.65,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       4.8500000000000005,
+       "sound:step",
+       3.0,
+       0.7
+      ]
+     ]
+    },
+    {
+     "secs": 3.2,
+     "from": [
+      1.5,
+      1.9,
+      9.2
+     ],
+     "to": [
+      1.5,
+      1.9,
+      9.2
+     ],
+     "at": [
+      0.0,
+      2.7,
+      13.0
+     ],
+     "fov": 40,
+     "speaker": "narantaka",
+     "says": [
+      "Narantaka",
+      "Get off the road!"
+     ],
+     "do": {
+      "horse": {
+       "from": [
+        0,
+        0,
+        13
+       ]
+      },
+      "narantaka": {
+       "from": [
+        0,
+        1.15,
+        13
+       ]
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      0.618,
+      1.97,
+      1.902
+     ],
+     "to": [
+      0.575,
+      1.97,
+      1.769
+     ],
+     "at": [
+      0.0,
+      1.89,
+      0.0
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "There are people lying behind me."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_1",
+       "eyes": [
+        0,
+        2.7,
+        13
+       ]
+      }
+     }
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      -1.4,
+      1.7,
+      9.6
+     ],
+     "to": [
+      -1.4,
+      1.7,
+      9.6
+     ],
+     "at": [
+      0.0,
+      2.8,
+      13.0
+     ],
+     "fov": 38,
+     "speaker": "narantaka",
+     "says": [
+      "Narantaka",
+      "I can see that!"
+     ]
+    },
+    {
+     "secs": 4.2,
+     "from": [
+      -1.9,
+      1.3,
+      2.6
+     ],
+     "to": [
+      -1.7,
+      1.3,
+      2.4
+     ],
+     "at": [
+      0.0,
+      1.2,
+      0.0
+     ],
+     "fov": 38,
+     "do": {
+      "angada": {
+       "clip": "Open_Hand"
+      },
+      "mace": {
+       "show": true
+      }
+     },
+     "fx": [
+      [
+       0.5,
+       "sound:slam",
+       -6.0,
+       1.5
+      ]
+     ]
+    },
+    {
+     "secs": 3.4,
+     "from": [
+      0.0,
+      1.4,
+      2.7
+     ],
+     "to": [
+      0.0,
+      1.4,
+      2.7
+     ],
+     "at": [
+      0.0,
+      1.3,
+      0.0
+     ],
+     "fov": 36,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Then hit me."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Stands",
+       "hands": {
+        "L": [
+         0.85,
+         1.25,
+         0.25
+        ],
+        "R": [
+         -0.85,
+         1.25,
+         0.25
+        ]
+       },
+       "eyes": [
+        0,
+        2.7,
+        13
+       ]
+      }
+     }
+    },
+    {
+     "secs": 2.2,
+     "from": [
+      2.4,
+      0.8,
+      2.0
+     ],
+     "to": [
+      2.4,
+      0.8,
+      2.0
+     ],
+     "at": [
+      0.0,
+      1.6,
+      8.0
+     ],
+     "fov": 46,
+     "do": {
+      "horse": {
+       "from": [
+        0,
+        0,
+        16
+       ],
+       "go": [
+        0,
+        0,
+        3.2
+       ],
+       "over": 2.2,
+       "ease": false
+      },
+      "narantaka": {
+       "from": [
+        0,
+        1.15,
+        16
+       ],
+       "go": [
+        0,
+        1.15,
+        3.2
+       ],
+       "over": 2.2,
+       "ease": false,
+       "clip": "Bench"
+      }
+     },
+     "fx": [
+      [
+       0.05,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       0.25,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       0.45,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       0.6500000000000001,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       0.8500000000000001,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.05,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.2500000000000002,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.4500000000000002,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.6500000000000001,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.85,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       2.05,
+       "sound:step",
+       3.0,
+       0.7
+      ]
+     ]
+    },
+    {
+     "secs": 3.0,
+     "from": [
+      2.3,
+      1.4,
+      0.4
+     ],
+     "to": [
+      2.6,
+      1.5,
+      0.2
+     ],
+     "at": [
+      0.0,
+      1.6,
+      0.8
+     ],
+     "fov": 42,
+     "do": {
+      "horse": {
+       "from": [
+        0,
+        0,
+        3.2
+       ],
+       "go": [
+        0,
+        0,
+        1.9
+       ],
+       "over": 0.3,
+       "ease": false
+      },
+      "narantaka": {
+       "from": [
+        0,
+        1.15,
+        3.2
+       ],
+       "go": [
+        0,
+        1.15,
+        1.9
+       ],
+       "over": 0.3,
+       "ease": false,
+       "clip": "Bench",
+       "armed": false
+      }
+     },
+     "slow": 0.4,
+     "fx": [
+      [
+       0.25,
+       "sparks",
+       [
+        0,
+        1.4,
+        0.6
+       ],
+       1.4
+      ],
+      [
+       0.25,
+       "stones",
+       [
+        0,
+        1.4,
+        0.7
+       ],
+       0.8
+      ],
+      [
+       0.25,
+       "sound:slam",
+       3.0,
+       1.2
+      ],
+      [
+       0.25,
+       "quake",
+       [
+        0,
+        0,
+        0
+       ],
+       0.6
+      ]
+     ]
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      -2.2,
+      1.5,
+      -2.4
+     ],
+     "to": [
+      -2.4,
+      1.5,
+      -2.6
+     ],
+     "at": [
+      0.0,
+      2.3,
+      4.0
+     ],
+     "fov": 42,
+     "do": {
+      "horse": {
+       "from": [
+        0,
+        0,
+        2.4
+       ],
+       "go": [
+        0,
+        0,
+        7.0
+       ],
+       "over": 3.2,
+       "ease": false
+      },
+      "narantaka": {
+       "from": [
+        0,
+        1.15,
+        2.4
+       ],
+       "go": [
+        0,
+        1.15,
+        7.0
+       ],
+       "over": 3.2,
+       "ease": false,
+       "clip": "Bench"
+      }
+     },
+     "fx": [
+      [
+       0.05,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       0.25,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       0.45,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       0.6500000000000001,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       0.8500000000000001,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.05,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.2500000000000002,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.4500000000000002,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.6500000000000001,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       1.85,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       2.05,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       2.25,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       2.45,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       2.65,
+       "sound:step",
+       3.0,
+       0.7
+      ],
+      [
+       2.85,
+       "sound:step",
+       3.0,
+       0.7
+      ]
+     ]
+    }
+   ],
+   "after": "arrows",
+   "entry": [
+    -9.14,
+    225.76
+   ]
+  },
+  {
+   "type": "scene",
+   "id": "letter",
+   "title": "A Letter",
+   "goal": "Look at the one who lies by the road",
+   "area": [
+    -5.87,
+    257.78,
+    2.2
+   ],
+   "main": false,
+   "at": [
+    -5.87,
+    257.78
+   ],
+   "turn": -6,
+   "cast": {
+    "angada": {
+     "look": "runner",
+     "at": [
+      -0.75,
+      0.0
+     ],
+     "face": [
+      0.3,
+      0.1
+     ]
+    },
+    "boy": {
+     "look": "rakshasa",
+     "at": [
+      0.3,
+      0.1
+     ],
+     "face": [
+      0.3,
+      9.0
+     ],
+     "fallen": 1,
+     "who": "r_scout",
+     "size": 0.82
+    },
+    "leaf": {
+     "look": "thing:cloth_white",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ],
+     "size": 0.16,
+     "hidden": true
+    }
+   },
+   "shots": [
+    {
+     "secs": 5.0,
+     "from": [
+      1.9,
+      1.5,
+      2.6
+     ],
+     "to": [
+      1.7,
+      1.3,
+      2.4
+     ],
+     "at": [
+      -0.2,
+      0.85,
+      0.2
+     ],
+     "fov": 50,
+     "do": {
+      "angada": {
+       "clip": "Kneel_Down"
+      }
+     }
+    },
+    {
+     "secs": 9.6,
+     "from": [
+      0.8,
+      0.95,
+      1.5
+     ],
+     "to": [
+      0.6,
+      0.95,
+      1.3
+     ],
+     "at": [
+      -0.65,
+      0.95,
+      0.1
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "\"Dear mother. The soup here is terrible. They've sent me to the hill road, where it's quiet.\""
+     ],
+     "do": {
+      "angada": {
+       "clip": "Kneel",
+       "eyes": [
+        -0.4,
+        0.6,
+        0.5
+       ]
+      },
+      "leaf": {
+       "show": true,
+       "in_hands": [
+        "angada",
+        "both",
+        0,
+        0,
+        0,
+        0,
+        40
+       ]
+      }
+     }
+    },
+    {
+     "secs": 9.0,
+     "from": [
+      1.5,
+      0.7,
+      -0.9
+     ],
+     "to": [
+      1.4,
+      0.7,
+      -0.8
+     ],
+     "at": [
+      -0.2,
+      0.6,
+      0.3
+     ],
+     "fov": 36,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "\"Don't tell father that I've lost his knife. I'll be home when the jackfruit is ripe.\""
+     ]
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      1.9,
+      1.2,
+      2.4
+     ],
+     "to": [
+      2.3,
+      1.6,
+      3.0
+     ],
+     "at": [
+      -0.1,
+      0.75,
+      0.3
+     ],
+     "fov": 38,
+     "do": {
+      "leaf": {
+       "show": false
+      },
+      "angada": {
+       "clip": "Heart"
+      }
+     },
+     "cues": [
+      [
+       2.6,
+       "angada",
+       {
+        "clip": "Kneel",
+        "hands": {
+         "R": [
+          "boy",
+          0.0,
+          1.62,
+          0.16
+         ]
+        }
+       }
+      ]
+     ]
+    }
+   ],
+   "after": "boss",
+   "entry": [
+    -5.71,
+    256.29
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "top",
+   "title": "The Top of the Hill",
+   "goal": "Go up to the top of the hill with them",
+   "area": [
+    -14.73,
+    278.97,
+    12
+   ],
+   "entry": [
+    -14.52,
+    276.98
+   ],
+   "after": "boss",
+   "main": true
+  }
+ ],
+ "epilogue": {
+  "at": [
+   -15.04,
+   281.95
+  ],
+  "turn": -6,
+  "cast": {
+   "angada": {
+    "look": "runner",
+    "at": [
+     -1.2,
+     0.0
+    ],
+    "face": [
+     0.0,
+     20.0
+    ]
+   },
+   "laghu": {
+    "look": "chapala",
+    "at": [
+     0.0,
+     0.3
+    ],
+    "face": [
+     0.0,
+     20.0
+    ],
+    "who": "laghu"
+   },
+   "sushena": {
+    "look": "runner",
+    "at": [
+     1.4,
+     -0.2
+    ],
+    "face": [
+     0.0,
+     20.0
+    ]
+   },
+   "chapala": {
+    "look": "chapala",
+    "at": [
+     -2.4,
+     -0.7
+    ],
+    "face": [
+     0.0,
+     20.0
+    ]
+   },
+   "old_man": {
+    "look": "runner",
+    "at": [
+     2.9,
+     -1.0
+    ],
+    "face": [
+     0.0,
+     20.0
+    ],
+    "who": "elder",
+    "clip": "Wounded"
+   },
+   "w1": {
+    "look": "runner",
+    "at": [
+     -3.6,
+     -1.9
+    ],
+    "face": [
+     0.0,
+     20.0
+    ],
+    "who": "soldier",
+    "clip": "Wounded"
+   },
+   "w2": {
+    "look": "runner",
+    "at": [
+     3.9,
+     0.6
+    ],
+    "face": [
+     0.0,
+     20.0
+    ],
+    "who": "hillman1",
+    "clip": "Wounded"
+   },
+   "hanuman": {
+    "look": "hanuman",
+    "at": [
+     0.0,
+     60.0
+    ],
+    "face": [
+     0.0,
+     0.3
+    ],
+    "hidden": true
+   },
+   "peak": {
+    "look": "peak",
+    "at": [
+     0.0,
+     60.0
+    ],
+    "hidden": true
+   },
+   "rama": {
+    "look": "prince",
+    "at": [
+     0.0,
+     16.0
+    ],
+    "face": [
+     0.0,
+     60.0
+    ],
+    "hidden": true
+   },
+   "lakshmana": {
+    "look": "prince",
+    "at": [
+     1.2,
+     16.6
+    ],
+    "face": [
+     0.0,
+     16.0
+    ],
+    "hidden": true
+   }
+  },
+  "shots": [
+   {
+    "secs": 5.0,
+    "from": [
+     -3.0,
+     1.0,
+     -4.2
+    ],
+    "to": [
+     -2.7,
+     1.0,
+     -3.8
+    ],
+    "at": [
+     0.0,
+     2.2,
+     6.0
+    ],
+    "fov": 46,
+    "speaker": "laghu",
+    "says": [
+     "Laghu",
+     "What's that? Is that a cloud?"
+    ],
+    "do": {
+     "laghu": {
+      "clip": "Point_Up"
+     },
+     "hanuman": {
+      "face": [
+       0.0,
+       0.0
+      ],
+      "show": true,
+      "from": [
+       10,
+       34,
+       90
+      ],
+      "go": [
+       7,
+       28,
+       66
+      ],
+      "over": 5.0,
+      "clip": "Soar",
+      "eyes": [
+       0,
+       0,
+       0
+      ]
+     },
+     "peak": {
+      "show": true,
+      "from": [
+       10,
+       36.3,
+       90
+      ],
+      "go": [
+       7,
+       30.3,
+       66
+      ],
+      "over": 5.0
+     }
+    },
+    "sky": [
+     "sunrise",
+     "clear"
+    ]
+   },
+   {
+    "secs": 4.0,
+    "from": [
+     0.341,
+     1.69,
+     1.497
+    ],
+    "to": [
+     0.415,
+     1.69,
+     1.378
+    ],
+    "at": [
+     1.4,
+     1.61,
+     -0.2
+    ],
+    "fov": 36,
+    "speaker": "sushena",
+    "says": [
+     "Sushena",
+     "Clouds don't have trees."
+    ],
+    "do": {
+     "laghu": {
+      "clip": "Idle"
+     },
+     "sushena": {
+      "clip": "Look_Up"
+     }
+    }
+   },
+   {
+    "secs": 6.0,
+    "from": [
+     -4.5,
+     0.9,
+     -3.0
+    ],
+    "to": [
+     -4.5,
+     0.9,
+     -3.0
+    ],
+    "at": [
+     1.0,
+     9.0,
+     24.0
+    ],
+    "till": [
+     0.5,
+     2.5,
+     9.0
+    ],
+    "fov": 54,
+    "do": {
+     "hanuman": {
+      "face": [
+       0.0,
+       0.0
+      ],
+      "show": true,
+      "from": [
+       7,
+       24,
+       60
+      ],
+      "go": [
+       0,
+       0,
+       9.0
+      ],
+      "over": 5.6,
+      "clip": "Soar",
+      "eyes": [
+       0,
+       0,
+       0
+      ]
+     },
+     "peak": {
+      "show": true,
+      "from": [
+       7,
+       26.3,
+       60
+      ],
+      "go": [
+       0,
+       2.3,
+       9.0
+      ],
+      "over": 5.6
+     }
+    },
+    "fx": [
+     [
+      5.5,
+      "dust",
+      [
+       0,
+       0.2,
+       9
+      ],
+      3.0
+     ],
+     [
+      5.5,
+      "quake",
+      [
+       0,
+       0,
+       9
+      ],
+      0.5
+     ]
+    ]
+   },
+   {
+    "secs": 5.0,
+    "from": [
+     4.8,
+     1.3,
+     3.0
+    ],
+    "to": [
+     5.2,
+     1.5,
+     2.4
+    ],
+    "at": [
+     0.0,
+     2.6,
+     9.0
+    ],
+    "fov": 50,
+    "do": {
+     "hanuman": {
+      "face": [
+       0.0,
+       0.0
+      ],
+      "from": [
+       0,
+       0,
+       7.2
+      ],
+      "clip": "Idle"
+     },
+     "peak": {
+      "from": [
+       0,
+       2.3,
+       9.2
+      ],
+      "go": [
+       0,
+       0.0,
+       12.5
+      ],
+      "over": 3.6
+     }
+    },
+    "fx": [
+     [
+      3.6,
+      "dust",
+      [
+       0,
+       0.2,
+       11
+      ],
+      2.5
+     ],
+     [
+      3.7,
+      "sound:wind",
+      0.0,
+      1.0
+     ],
+     [
+      3.8,
+      "petals",
+      [
+       0,
+       3,
+       6
+      ],
+      1.0
+     ]
+    ]
+   },
+   {
+    "secs": 5.4,
+    "from": [
+     0.1,
+     1.35,
+     2.0
+    ],
+    "to": [
+     0.3,
+     1.5,
+     1.8
+    ],
+    "at": [
+     2.9,
+     0.7,
+     -1.0
+    ],
+    "till": [
+     2.9,
+     1.3,
+     -1.0
+    ],
+    "fov": 38,
+    "do": {
+     "old_man": {
+      "clip": "Wounded",
+      "eyes": [
+       2.9,
+       0.2,
+       0.4
+      ]
+     },
+     "w2": {
+      "clip": "Idle"
+     }
+    },
+    "cues": [
+     [
+      2.2,
+      "old_man",
+      {
+       "clip": "Idle"
+      }
+     ]
+    ],
+    "fx": [
+     [
+      0.2,
+      "petals",
+      [
+       2,
+       2.5,
+       0
+      ],
+      1.0
+     ],
+     [
+      0.4,
+      "sound:wind",
+      -4.0,
+      1.1
+     ]
+    ]
+   },
+   {
+    "secs": 3.4,
+    "from": [
+     -1.118,
+     2.01,
+     7.774
+    ],
+    "to": [
+     -1.093,
+     2.01,
+     7.701
+    ],
+    "at": [
+     1.056,
+     1.59,
+     5.27
+    ],
+    "fov": 36,
+    "speaker": "sushena",
+    "says": [
+     "Sushena",
+     "I needed four leaves."
+    ],
+    "do": {
+     "sushena": {
+      "from": [
+       0.7,
+       0.0,
+       5.0
+      ],
+      "face": "hanuman",
+      "clip": "Talk_1"
+     },
+     "hanuman": {
+      "from": [
+       0.0,
+       0.0,
+       7.0
+      ],
+      "face": "sushena",
+      "clip": "Idle"
+     }
+    }
+   },
+   {
+    "secs": 3.8,
+    "from": [
+     0.497,
+     1.73,
+     3.764
+    ],
+    "to": [
+     0.472,
+     1.73,
+     3.836
+    ],
+    "at": [
+     0.359,
+     1.87,
+     7.035
+    ],
+    "fov": 36,
+    "speaker": "hanuman",
+    "says": [
+     "Hanuman",
+     "I did not know which ones."
+    ],
+    "do": {
+     "hanuman": {
+      "clip": "Talk_1"
+     },
+     "sushena": {
+      "clip": "Idle"
+     }
+    }
+   },
+   {
+    "secs": 5.6,
+    "from": [
+     -3.2,
+     1.5,
+     3.4
+    ],
+    "to": [
+     -3.2,
+     1.5,
+     3.4
+    ],
+    "at": [
+     -1.6,
+     1.5,
+     7.6
+    ],
+    "fov": 42,
+    "do": {
+     "rama": {
+      "from": [
+       -6.8,
+       0.0,
+       9.0
+      ],
+      "go": [
+       -1.7,
+       0.0,
+       7.0
+      ],
+      "over": 5.83,
+      "steps": true,
+      "soft": [
+       0.0,
+       0.5
+      ],
+      "clip": "Walk",
+      "then": "Idle",
+      "face": [
+       23.8,
+       -3.0
+      ],
+      "show": true,
+      "blend": 0
+     },
+     "lakshmana": {
+      "from": [
+       -8.0,
+       0.0,
+       9.4
+      ],
+      "go": [
+       -2.9,
+       0.0,
+       7.6
+      ],
+      "over": 5.76,
+      "steps": true,
+      "soft": [
+       0.0,
+       0.5
+      ],
+      "clip": "Walk",
+      "then": "Idle",
+      "face": [
+       22.6,
+       -1.4
+      ],
+      "show": true,
+      "blend": 0
+     },
+     "sushena": {
+      "from": [
+       1.7,
+       0.0,
+       4.4
+      ],
+      "face": "rama",
+      "clip": "Namaste"
+     },
+     "hanuman": {
+      "face": "rama",
+      "clip": "Namaste"
+     }
+    }
+   },
+   {
+    "secs": 6.2,
+    "from": [
+     1.1,
+     2.01,
+     7.96
+    ],
+    "to": [
+     1.023,
+     2.01,
+     7.96
+    ],
+    "at": [
+     -1.545,
+     1.9,
+     6.63
+    ],
+    "fov": 34,
+    "speaker": "rama",
+    "says": [
+     "Rama",
+     "So you have brought them all. Thank you, my friend."
+    ],
+    "do": {
+     "rama": {
+      "face": "hanuman",
+      "clip": "Talk_1",
+      "eyes": "hanuman"
+     },
+     "hanuman": {
+      "clip": "Idle"
+     }
+    }
+   },
+   {
+    "secs": 5.4,
+    "from": [
+     -2.8,
+     2.04,
+     7.68
+    ],
+    "to": [
+     -2.723,
+     2.04,
+     7.68
+    ],
+    "at": [
+     -0.092,
+     1.87,
+     6.696
+    ],
+    "fov": 34,
+    "speaker": "hanuman",
+    "says": [
+     "Hanuman",
+     "I will take it back, my lord. There are birds living on it."
+    ],
+    "do": {
+     "hanuman": {
+      "clip": "Talk_2"
+     },
+     "rama": {
+      "clip": "Idle"
+     }
+    }
+   },
+   {
+    "secs": 6.0,
+    "from": [
+     -7.0,
+     3.4,
+     -5.0
+    ],
+    "to": [
+     -8.4,
+     4.6,
+     -7.4
+    ],
+    "at": [
+     0.0,
+     2.2,
+     8.0
+    ],
+    "till": [
+     0.0,
+     3.0,
+     9.0
+    ],
+    "fov": 52,
+    "do": {
+     "hanuman": {
+      "clip": "Idle"
+     }
+    },
+    "fx": [
+     [
+      0.2,
+      "petals",
+      [
+       0,
+       4,
+       4
+      ],
+      1.4
+     ]
+    ]
+   }
+  ]
+ },
+ "boss": {
+  "file": "horseman",
+  "at": [
+   -11.1,
+   249.19
+  ],
+  "ring": 27.0,
+  "wake": 24,
+  "burnt": 0,
+  "lamp": "straight",
+  "goal": "Keep Narantaka away from the wounded",
+  "when": [
+   "done:horseman"
+  ],
+  "lane": {
+   "yaw": -6,
+   "long": 26.0,
+   "wide": 7.0
+  }
+ },
+ "allies": [],
+ "folk": [],
+ "ending": {
+  "title": "THE WHOLE MOUNTAIN",
+  "text": "They all came up the road. Nobody was left behind.",
+  "page": "The Road of the Wounded",
+  "kicker": "The Road of the Wounded",
+  "says": "They all came up the road. Nobody was left behind."
+ },
+ "story": "rw_road_2"
+}
