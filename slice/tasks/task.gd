@@ -203,6 +203,7 @@ func _finish() -> void:
 	lv.scouts_freed = lv.scouts_freed or d.weakens_boss
 	lv.hero.bhakti = minf(lv.hero.max_bhakti, lv.hero.bhakti + 25.0)
 	lv.audio.tone("bell", -4.0, 1.1)
+	SliceGoldenSign.solved(self)
 	if d.gift != "":
 		lv.progress.gift(d.gift)
 	lv.progress.want()

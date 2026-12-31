@@ -33,6 +33,7 @@ lays twelve pictures on one sheet in /tmp/fx. A name is a function `_do_<name>` 
 
 ## Meditation (`devotion/om_sign.gd`)
 - The golden Om over his head: only while he meditates, of itself (`lv.devotion.calm`). Never place an Om on the ground or behind him. Picture from `tools/make_om.py`.
+- Golden signs that belong with the Om (`slice/devotion/golden_sign.gd`, pictures from `tools/make_signs.py`): `SliceGoldenSign.appear(lv, kind, at, {ground, high})`, kind `lotus` (opens petal by petal, 6 s), `flame` (with a kolam that glows on the ground), `bell` (swings, a soft torn ripple), `conch` (a ring of light over the land). Rare by their own rule: three in a level at most, they wait while a fight is on (and give up after 20 s), and they move aside from Angada, the goal at the right and the words above and below. Of themselves: the flame at the first lamp he lights in a level and at one more (`SliceLamp.kindle`); the lotus when the level's great puzzle is solved, which is the task with `"sign": "lotus"` in the level's file or the one named in `GREAT`. Bell and conch are not placed anywhere yet. Prepared while loading (slice/warm.gd). The kolam and the ring are decals: they are not drawn by the simple renderer (gl_compatibility). To look at them: `look_studio.tscn -- show=signs [begin] [dark]`.
 
 ## A gift comes, grows, goes home (`gifts/gift_light.gd`, `gifts/mace_lines.gd`)
 Each god in his own way, as the script tells it; quiet, no signs in the air, no fanfare.

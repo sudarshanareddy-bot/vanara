@@ -176,6 +176,7 @@ func _effects() -> void:
 	breath.emitting = true
 	add_child(SliceLevel.life_flame())
 	add_child(SliceShadowHand.new())
+	SliceGoldenSign.warm(self)
 	if not lv.plan.boss.is_empty():
 		add_child(SliceVikata.smoke_trail())
 	var flame := SliceFx.fire(1.0) # with its shadows: at night any flame may throw them (flicker_light.gd)

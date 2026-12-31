@@ -90,6 +90,7 @@ func kindle(quiet := false) -> void:
 	lv.audio.play("ignite", -4.0)
 	lv.audio.play("bell", -2.0, 0.0)
 	lv.audio.score.om(position)
+	SliceGoldenSign.lamp(self)
 	h.bhakti = h.max_bhakti if great else minf(h.max_bhakti, h.bhakti + 25.0)
 	lv.devotion.deed("lamp", id)
 	h.hp = h.max_hp # the first light heals at once; then he sits down before it
