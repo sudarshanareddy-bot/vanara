@@ -136,6 +136,8 @@ scene, `mood` in a scene draws his brows. Nothing has to be set up; a model with
 - **By itself, unless the scene says otherwise** (`slice/theatre/heed.gd`): whoever listens looks at the one who speaks, a moment later than he begins; whoever speaks looks at the one he faces or answers, and his hands speak when he only stands ("Idle") and the line is long enough. `"eyes": null` = he looks at nobody (grief, guilt). Who mourns, prays, sleeps, fights or carries is left alone (`BUSY` there).
 - **After a cut** everybody is already at what he does, looks where he shall look, and his hands are where they belong. Within a picture head and hands travel ("gaze" and "reach" change how fast). Two shots with the same camera count as one picture.
 - Who goes over the ground walks, also without `steps`; Angada (the player himself) looks and steps like everybody else.
+- **A thing in his hands** (`in_hands`): who only stands, walks or talks carries it before himself (`_bears` in scene.gd), unless the scene gives `hands`. A thing with a height under -0.1 hangs from the arm.
+- **Somebody who walks off** turns on his feet first and then goes; a step back under 0.9 m is walked backwards. Heads look up at most 17 degrees, the eyes do the rest: more folds the throat. Who has a stick (`STICKS`) uses his own talk instead of "Idle_Talking".
 - **Out of breath**: `SliceBreath.of(skel).spent` 0 to 1 (`slice/anim/breath.gd`). Angada tires in fights by himself (`hero.gd tire`), and it is seen in the scene that follows.
 - `cues` change what somebody does, or who speaks, in the middle of a picture.
 - `hands` with `at: ["vali", "DEF-forearm.L", x, up, z]`, `skin`, `along`, `pole`: a hand on somebody's arm or shoulder.

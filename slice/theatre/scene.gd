@@ -1081,7 +1081,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		var gone := _t - float(n.get("wait", 0.0)) - float(n.get("since", 0.0))
 		var q := clampf(gone / secs, 0.0, 1.0)
 		if n.get("steps", false):
-			q = _strode(gone, secs, n.get("soft", [0.35, 0.45]))
+			var soft: Array = n.get("soft", [0.35, 0.45])
+			q = _strode(gone, secs, [soft[0], maxf(float(soft[1]), 0.45)] if n.has("then") and secs > 1.2 else soft) # who stops, slows down first
 		elif n.get("ease", true):
 			q = smoothstep(0.0, 1.0, q)
 		var to := _where(n.go)
@@ -1101,7 +1102,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		f.global_position = at
 	if f is SliceActor and n.get("steps", false) and n.has("go") and not n.has("back"): # only a step or two away from what he faces is gone backwards
 		var round_ := absf(wrapf(atan2(n.way.x, n.way.z) - f.global_rotation.y, -PI, PI))
-		n.back = (n.way as Vector3).length() < 0.9 and round_ > 1.75
+		n.back = String(n.clip).begins_with("Back") or (n.way as Vector3).length() < 0.9 and round_ > 1.75
 		if round_ > 1.0 and not n.back and float(n.get("over", 0.0)) > 1.6: # he turns first and gathers way meanwhile
 			n.soft = [0.9, float(n.get("soft", [0.35, 0.45])[1])]
 	if f is SliceActor and n.get("steps", false) and float(n.get("speed", 0.0)) > 0.12 and (n.way as Vector3).length() > 0.05 and not n.get("back", false): # nobody walks sideways: he turns to the other one when he is there
@@ -1143,6 +1144,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			if a.anim.current_animation != pose[0]:
 				a.anim.play(pose[0], 0.25, 0.0)
 				a._clip = pose[0]
+			n.blend = maxf(float(n.get("blend", 0.3)), 0.35) # out of the pose he moves, he does not jump
 			a.anim.speed_scale = 1.0
 			a.anim.seek(lerpf(pose[1], pose[2], k), false)
 		else:
@@ -1158,6 +1160,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 				elif n.has("then") and _t > float(n.get("since", 0.0)) + 0.3:
 					clip = n.then
 					rate = 1.0
+					if float(n.get("blend", 0.3)) < 0.3: # meant for the cut at the start, not for his coming to a stand
+						n.blend = 0.3
 			elif afoot and float(n.get("speed", 0.0)) > 0.9 and f is SliceVanara: # written without "steps": his feet keep pace all the same
 				if clip.begins_with("Idle") or clip.begins_with("Talk") or clip.begins_with("Hear"):
 					clip = "Jog_Fwd" if float(n.speed) > 2.3 else "Walk"

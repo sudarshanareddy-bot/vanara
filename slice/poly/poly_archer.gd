@@ -24,6 +24,8 @@ var way := Vector3.BACK ## and where it points, in the world
 var other := false ## somebody else shows the arrow: a scene has its own, that shines
 var from := Vector3.ZERO ## the arrow's nock in the world, at the last picture
 var _dir := Vector3.BACK
+var _out := 0.0 ## in a scene: seconds left in which the arms sink out of the draw
+var _t := 0.0 ## and the moment of the draw at which it ended
 var _mount := Transform3D() ## the bow as his hand holds it
 
 
@@ -72,14 +74,20 @@ func _idle() -> void:
 	arrow.visible = false
 
 
-func _process_modification_with_delta(_dt: float) -> void:
+func _process_modification_with_delta(dt: float) -> void:
 	var sk := get_skeleton()
 	var ap := _anim()
-	if ap == null or ap.current_animation != "Bow_Draw" or not is_instance_valid(bow) or not bow.is_visible_in_tree() or not bow.get_parent() is Node3D:
+	var draws := ap != null and ap.current_animation == "Bow_Draw"
+	_out = 0.5 if draws and other and busy > 0.3 else maxf(_out - dt, 0.0)
+	if ap == null or not (draws or _out > 0.0) or not is_instance_valid(bow) or not bow.is_visible_in_tree() or not bow.get_parent() is Node3D:
 		_idle()
 		return
-	var t := ap.current_animation_position
+	if draws:
+		_t = ap.current_animation_position
+	var t := _t if draws else maxf(_t, LOOSE)
 	busy = smoothstep(0.0, NOCK * 0.8, t) * (1.0 - smoothstep(DOWN - 0.15, 1.9, t))
+	if not draws:
+		busy *= smoothstep(0.0, 0.5, _out)
 	if busy <= 0.001:
 		_idle()
 		return
