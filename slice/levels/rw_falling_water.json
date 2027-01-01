@@ -652,7 +652,8 @@
 				{"kind": "warrior", "at": [2, 71]},
 				{"kind": "warrior", "at": [-3, 71]},
 				{"kind": "archer", "at": [10, 72]}
-			]
+			],
+			"more": [[2, [["captain", 10, 72], ["sorcerer", -7, 68], ["ghoul", 5, 69], ["ghoul", -3, 71]], "Their captain rises out of the mud!", 0.25]]
 		},
 		{
 			"type": "reach",
@@ -688,7 +689,8 @@
 				{"kind": "sorcerer", "at": [6, 121], "looks": [180]}
 			],
 			"clear": [[0, 114, 10]],
-			"after": "top"
+			"after": "top",
+			"more": [[2, [["brute", -7, 121], ["ghoul", 6, 121], ["ghoul", 0, 118]], "The ground moves. More of them!", 0.25]]
 		},
 		{
 			"type": "champion",

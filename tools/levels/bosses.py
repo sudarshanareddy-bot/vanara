@@ -392,12 +392,12 @@ sub("s_andha", "Andha, Eldest of the Crawlers", "It has never seen the sun. It h
     [stage(1.0, {"claw": 4, "leap": 5, "call": 2}, "leap"), stage(0.5, {"claw3": 4, "leap3": 5, "seize": 4}, "leap3", quick=1.12, says="It stops crawling and stands up")],
     {"claw": swing((0.9, 160, 4.0, 17), (0.65, 160, 4.0, 15)), "claw3": swing((0.85, 160, 4.0, 15), (0.6, 160, 4.0, 14), (0.9, 360, 4.2, 18), tired=1.4), "leap": slam(1.05, 4.2, 19, 2.6, far=20.0), "leap3": rush(1.0, 18, 2.8, pace=19.0),
      "seize": seize(15, "Long arms out of the dark! Run from it", open=2.8), "call": summon("ghoul ghoul", "It screams, and something answers", every=30)},
-    orc("r_ghoul", "", tall=3.1, body="brute", radius=0.85), wall="dust", last="")
+    orc("r_ghoul", "", tall=3.1, body="brute", radius=0.85), wall="embers", last="")
 sub("s_chhadma", "Chhadma, the Borrowed Shape", "It wears the shape of a captain, and it can wear it four times over. Only one of them has a shadow.", 1150,
     [stage(1.0, {"cut": 4, "two": 5, "lanes": 3}, "cut"), stage(0.5, {"cut3": 4, "four": 5, "step": 4, "lanes": 3}, "four", quick=1.1, says="Four faces, one shadow")],
     {"cut": swing((0.9, 160, 3.8, 18), (0.65, 160, 3.8, 16)), "cut3": swing((0.85, 160, 3.8, 16), (0.6, 160, 3.8, 15), (0.9, 360, 4.0, 19), tired=1.4), "lanes": lanes(3, 15, open=2.4), "step": step(16),
      "two": copies(3, "Only the living one casts a shadow", burst=2.8, dmg=12), "four": copies(4, "Look for the one with a shadow", burst=2.8, dmg=12)},
-    orc("r_general", "khadga", tall=2.7), wall="dust", last="")
+    orc("r_general", "khadga", tall=2.7), wall="embers", last="")
 POLY = {"horseman": "r_narantaka", "tide_warden": "r_general", "asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "face_thief": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
