@@ -377,7 +377,13 @@ func _ready() -> void:
 		return _done()
 	if "part=scene" in only: # with level=<id>, take=<step>: a great moment by itself
 		RenderingServer.render_loop_enabled = "movie" in OS.get_cmdline_user_args() # warming up is not worth a drawn frame here
+		if "motion" in only:
+			get_tree().root.disable_3d = true
 		await main._begin()
+		if "motion" in only: # nor is the fine light
+			lv.apply_quality(1)
+			get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+			lv.env.volumetric_fog_enabled = false
 		await _frames(5)
 		var takes := [""]
 		for a in only: # takes=night,morning: several, one after the other

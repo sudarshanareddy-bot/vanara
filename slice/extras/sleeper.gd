@@ -544,8 +544,7 @@ func _lay(all: bool) -> void:
 	for j in Z + 1:
 		var k := _cell(0, j)
 		for i in X * 2 + 1:
-			var y := (_lo[n] + (_hi[n] - _lo[n]) * breath) * left
-			hs[k] = maxf(_land[n], y)
+			hs[k] = lerpf(_land[n], maxf(_land[n], _lo[n] + (_hi[n] - _lo[n]) * breath), left) # when he is gone it is the land itself again, also where that lies lower than 0
 			k += 1
 			n += 1
 	lv.world.heights = hs
