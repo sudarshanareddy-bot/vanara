@@ -592,7 +592,7 @@ func _on_rush(dt: float, _to: Vector3, _dist: float) -> void:
 		if c.n != Vector3.ZERO and _dir.dot(c.n) < -0.45:
 			_crash(c)
 			return
-		if level.world.in_ring(next, radius).distance_to(next) > 0.02 or st_t > 2.0:
+		if level.world.in_ring(next, radius).distance_to(next) > 0.02 or st_t > (1.25 if arena.free else 2.0):
 			SliceFx.burst(level, position + _dir, "dust", Vector3.UP, 1.4)
 			play_action("Hit_Chest", 0.7, 0.1)
 			_over(move.tired)
