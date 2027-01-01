@@ -382,6 +382,23 @@ func _c2_25_cave() -> void:
 	await _hall()
 
 
+## A sub boss, beaten by blows as a player gives them.
+func _champion(id: String) -> void:
+	var fighter = load("res://slice/tests/play_tests.gd").new()
+	fighter.t = t
+	fighter.lv = lv
+	fighter.h = h
+	await until(func(): return lv.stage == "boss", 4)
+	for i in 14000:
+		if has("done:" + id):
+			break
+		await fighter._turn()
+		await t._frames(1)
+	fighter._stop()
+	await check(has("done:" + id), "the sub boss is beaten: " + id)
+	await until(func(): return lv.champion == null, 15)
+
+
 func _hall() -> void:
 	var sun = extra("small_sun")
 	var halls = extra("halls")
@@ -408,6 +425,7 @@ func _hall() -> void:
 			print("    left: %s %s dead %s at %s, he at %s, now %s" % [x.kind, x.state, x.dead, x.position, h.position, lv.missions.map(func(m): return [m.id, m.get("state")])])
 	await to(-65, -18)
 	await check(await until(func(): return has("done:hall"), 15), "the long hall is free")
+	await _champion("eldest")
 	await to(-79, -18)
 	await snap("c10_gold")
 	await to(-90, -18)
@@ -683,6 +701,9 @@ func _sun_shadows(first: bool) -> void:
 				break
 		await frames(15)
 	await check(await until(func(): return has("done:shadows"), 10), "the hall is free")
+	var stood := h.position
+	await _champion("borrowed")
+	h.mover.place(stood) # where the next part expects him
 
 
 func _fight_shadows() -> void:
@@ -740,8 +761,15 @@ func _sun_s_spring(first: bool) -> void:
 		extra("long_ray").held = 5
 		extra("long_ray").recall({"on": true, "mirrors": [["m_top", 2, 0.0]]})
 	var hall = extra("great_hall")
-	await until(func(): return hall._may_call(), 6)
-	await press("s_interact")
+	for i in 4: # he may stand by something else that wants the same button
+		if not await until(func(): return hall._may_call() or has("extra:spring"), 6):
+			var ray = extra("long_ray")
+			print("    no call: tip '%s', he %s, want %s, quiet %.1f busy %.1f, mirror %s, pools %s" % [lv.tip, h.position, hall._want, hall._quiet, hall._busy, ray.piece(hall.d.mirror).now, ray.pools.map(func(p): return [p.goes, p.clear])])
+			print("    light ", way_of_light(), " fight ring ", lv.world.ring_r, " stage ", lv.stage, " played ", lv.in_scene())
+		if has("extra:spring"):
+			break
+		await press("s_interact")
+		await frames(120)
 	await check(await until(func(): return has("extra:spring"), 12), "the light runs into the spring")
 	print("    light ", way_of_light())
 	await frames(200)

@@ -280,7 +280,8 @@
 				{"kind": "scout", "at": [-2.5, 15], "strolls": false},
 				{"kind": "warrior", "at": [2.5, 18], "strolls": false},
 				{"kind": "scout", "at": [0.5, 23], "strolls": false}
-			]
+			],
+			"more": [[1, [["shield", 0.5, 23], ["warrior", 2.5, 18], ["scout", -2.5, 15]], "More thieves drop out of the trees!", 0.2]]
 		},
 		{
 			"type": "talk",

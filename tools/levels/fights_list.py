@@ -122,7 +122,7 @@ LEVELS = {
     },
     "rw_c2_26_sun": {
         "steps": [champ("borrowed", "s_chhadma", "The Borrowed Shape", "Defeat Chhadma. Only the living one has a shadow", (0, 0), "s_spring", "The last shadow in the hall belongs to you.", ring=11)],
-        "change": {"shadows": {"entry": [0, 0], "more": [[2, [["brute", -7, 4], ["stalker", 4, -7]], "Two more shadows rise from the floor!", 0.25]]}},
+        "change": {"ray": {"keeps": ["done:s_wheels"]}, "hall": {"fight": "borrowed"}, "shadows": {"entry": [0, 0], "more": [[2, [["brute", -7, 4], ["stalker", 4, -7]], "Two more shadows rise from the floor!", 0.25]]}},
     },
     "rw_c2_27_maya": {
         "steps": [
@@ -209,4 +209,27 @@ LEVELS = {
         ],
         "mix": False,
     },
+}
+
+
+# "Increase the resistance" (Reddy, 1 January): a second wave for fights that had only one. (level, step): (how few are left, kinds, what is told, health given back).
+# They come from where the first ones stood, farthest from the way in.
+WAVES = {
+    ("rw_harvest_lamp", "looters"): (1, "shield warrior scout", "More thieves drop out of the trees!", 0.2),
+    ("rw_forbidden_hill", "ambush"): (1, "warrior scout archer", "More torches between the trees!", 0.2),
+    ("rw_forbidden_hill", "axe_men"): (2, "shield captain", "Their leader comes up the path!", 0.25),
+    ("rw_two_doors", "watch"): (1, "shield scout warrior", "More of them come out from behind the pillars!", 0.2),
+    ("rw_two_doors", "guards"): (2, "shield scout scout", "Three more, from both sides!", 0.25),
+    ("rw_drowned_fort", "first"): (1, "shield scout archer", "The next watch comes running!", 0.25),
+    ("rw_drowned_fort", "tower_watch"): (1, "warrior scout", "Two more come up the stairs!", 0.2),
+    ("rw_march", "gorge_post"): (2, "captain stalker", "Their leader steps out of the hut!", 0.25),
+    ("rw_march", "walls"): (2, "scout scout warrior", "The last of them come down the pass!", 0.25),
+    ("rw_river_sails", "fight_c"): (2, "captain stalker", "Their leader jumps down from the weir!", 0.25),
+    ("rw_river_sails", "landing_camp"): (1, "warrior stalker", "Two more crawl out of the tents!", 0.2),
+    ("rw_smoke_captain", "f_camp"): (1, "shield stalker archer", "The smoke lets three more out!", 0.25),
+    ("rw_sages_curse", "thieves"): (1, "shield stalker ghoul ghoul", "More of them climb out of the cistern!", 0.25),
+    ("rw_falling_water", "fouled"): (2, "captain sorcerer ghoul ghoul", "Their captain rises out of the mud!", 0.25),
+    ("rw_falling_water", "spring_guard"): (2, "brute ghoul ghoul", "The ground moves. More of them!", 0.25),
+    ("rw_sleeping_asura", "feeders"): (2, "brute stalker ghoul ghoul ghoul", "Something bigger smelled the food!", 0.3),
+    ("rw_c2_27_maya", "followers"): (1, "brute ghoul ghoul", "Something heavy comes out of the tunnel behind them!", 0.25),
 }
