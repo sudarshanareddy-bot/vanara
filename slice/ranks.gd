@@ -28,7 +28,7 @@ static func tier(lv: SliceLevel) -> float:
 		t = clampf(float(lv.plan.d.tier), 0.0, 1.0)
 	else:
 		for l in SliceCampaign.all():
-			if l.id == lv.plan.id:
+			if l.id == lv.plan.root():
 				t = clampf((l.chapter - 1) / 9.0, 0.0, 1.0)
 	lv.set_meta("tier", t)
 	return t

@@ -213,7 +213,7 @@ func show_how() -> void:
 	if _hows.is_empty():
 		_hows = JSON.parse_string(FileAccess.get_file_as_string("res://slice/how.json"))
 	if d.how.is_empty() and not _how_read:
-		d.how = _hows.get(lv.plan.d.id, {}).get(id, [])
+		d.how = _hows.get(lv.plan.d.id if lv.plan.d.get("from", "") == "" else lv.plan.root(), {}).get(id, [])
 	_how_read = true
 	if d.how.is_empty() or done:
 		return

@@ -944,10 +944,8 @@ func levels(back: Callable) -> void:
 	_column([["A new level", main.edit.bind("")], ["Back", back]], Vector2(100, 200), 380.0)
 	var box := _sheet(540.0, 150.0, 90.0)
 	var own := []
-	var games := []
-	for id in SlicePlan.list():
-		var p := SlicePlan.open(id)
-		(own if p.mine else games).append(p)
+	for id in SlicePlan.list().filter(func(i): return i.begins_with("my_")):
+		own.append(SlicePlan.open(id))
 	box.add_child(SliceRow.make("head", "Your levels"))
 	if own.is_empty():
 		box.add_child(SliceRow.make("note", "None yet. Begin a new one, or change a copy of one below."))
@@ -974,8 +972,20 @@ func levels(back: Callable) -> void:
 			levels(back)
 		box.add_child(gone)
 	box.add_child(SliceRow.make("head", "The game's levels"))
-	for p: SlicePlan in games:
-		var r := SliceRow.make("go", p.title, null, [], "Edit a copy. The original stays as it is")
-		r.on_press = main.edit.bind(p.id)
-		box.add_child(r)
+	box.add_child(SliceRow.make("note", "You change a copy. The original stays as it is, and can always be brought back."))
+	for n in range(1, SliceChapters.ALL.size() + 1): # those of the journey, in its order
+		box.add_child(SliceRow.make("head", "%s. %s" % [SliceChapters.called(n), SliceChapters.ALL[n - 1].name]))
+		for l: Dictionary in SliceChapters.ALL[n - 1].levels:
+			for id: String in l.parts:
+				var own_ := SliceOwnLevels.has(id)
+				var r := SliceRow.make("go", l.name + ("" if l.parts.size() == 1 else ", part %d" % (l.parts.find(id) + 1)), null, [], "Edit a copy" if not own_ else "Your version is in the game now. Edit a new copy of the original")
+				r.on_press = main.edit.bind(id)
+				box.add_child(r)
+				if own_:
+					var home := SliceRow.make("go", "      Bring the original back into the game")
+					home.on_press = func():
+						if not main.original_back(id):
+							say("This could not be saved. Is the disk full?")
+						levels(back)
+					box.add_child(home)
 	_go()

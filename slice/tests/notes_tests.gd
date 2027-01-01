@@ -169,6 +169,7 @@ func _one() -> void:
 
 
 func _pad() -> void:
+	_draw(true) # from the pause page the game itself switches the land off and on
 	main.toggle_pause()
 	await _wait(20)
 	await _shot("5_pause")
@@ -195,6 +196,14 @@ func _pad() -> void:
 	await _wait(16)
 	t._check(not notes.open and not main.paused and not t.get_tree().paused and main.menu.page == "" and main.hud.board.visible, "Start saves, and the game goes on at once")
 	t._check(SliceNotes.count() == 2, "two notes")
+	if "shots" in OS.get_cmdline_user_args():
+		var img := Image.load_from_file(SliceNotes.folder().path_join(SliceNoteWords.all(SliceNotes.folder())[0].picture))
+		var seen := {}
+		for x in 12: # the middle of the picture, where no signs stand
+			for y in 8:
+				seen[img.get_pixel(int(img.get_width() * (0.3 + x * 0.03)), int(img.get_height() * (0.3 + y * 0.04))).to_html()] = true
+		t._check(seen.size() > 30, "the picture of a note begun on the pause page shows the land (%d colours)" % seen.size())
+	_draw(false)
 
 
 func _list() -> void:

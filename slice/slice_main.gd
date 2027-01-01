@@ -355,6 +355,12 @@ func begin_from(place: String, id := "") -> void:
 	_begin(place)
 
 
+## The game's own level in the place of his version, or the other way round: the land that stands is out of date.
+func original_back(id: String) -> bool:
+	_played = true
+	return SliceOwnLevels.back(id)
+
+
 ## Opens the level editor: "" makes a new level.
 func edit(id: String, only_play := false) -> void:
 	if id == "":
@@ -396,6 +402,7 @@ func _begin(place := "start") -> void:
 	menu.close()
 	level.progress.keeps = not SliceDesk.trying and not level.plan.d.playground
 	level.start_play(place)
+	SliceDesk.whole_way = SliceDesk.trying and SliceDesk.from == Vector3.INF and not SliceDesk.fight
 	if SliceDesk.trying and SliceDesk.from != Vector3.INF:
 		level.stand_at(SliceDesk.from)
 	if SliceDesk.trying and SliceDesk.fight:
@@ -487,6 +494,8 @@ func _read(card: String) -> void:
 
 
 func _on_finished(stats: Dictionary) -> void:
+	if SliceDesk.trying and SliceDesk.whole_way:
+		SliceOwnLevels.finished(SliceDesk.steps[SliceDesk.at]) # it can be finished: own_levels.gd
 	level.hero.input_enabled = false
 	hud.set_play_visible(false)
 	await _show("ending")

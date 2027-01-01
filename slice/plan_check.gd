@@ -113,7 +113,7 @@ func _pieces(d: Dictionary) -> void:
 	for x in d.pieces + d.camps + d.tasks + d.extras:
 		if x is Dictionary:
 			names[x.get("id", "")] = true
-			for to in x.get("opens", []):
+			for to in x.opens if x.get("opens") is Array else []: # a single word is a flag of the level's own mechanic
 				opened[to] = true
 	for to in opened:
 		if not names.has(to):
@@ -137,7 +137,7 @@ func _pieces(d: Dictionary) -> void:
 				if lv.height_at(q[0], q[1]) > SliceCountry.WATER - 0.3:
 					_tell(true, "The boat does not lie in water at one of its ends", q)
 	for x in d.extras: # a mechanic of its own can lead to a step too
-		for o in x.get("opens", []):
+		for o in x.opens if x.get("opens") is Array else [x.get("opens", "")]:
 			opened[o] = true
 		for q in x.get("stops", []): # each stop of the flying chariot (sky_deck.gd)
 			if q is Dictionary and q.has("opens"):

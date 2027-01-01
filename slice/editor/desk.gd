@@ -25,6 +25,7 @@ static var wide := {} ## how wide each brush for the ground was set last
 static var recent: Array = [] ## what was placed last, the newest first
 static var open_groups := {"Land": true} ## what is open in the list on the left
 static var saved_at := "" ## the time of day of the last save
+static var whole_way := false ## the trial goes from the start of the level to its end
 static var fight := false ## the trial begins with the boss
 static var news := "" ## to tell when the window opens
 static var brush := {"wide": 7.0, "thick": 100.0, "sky": false} ## the plant brush, as it was set last, and whether the level's own light is shown while building
@@ -77,7 +78,7 @@ static func fresh() -> void:
 
 ## Opens a level. One of the game's own is copied: the game keeps its own.
 static func open(name_: String) -> void:
-	var p := SlicePlan.open(name_)
+	var p := SlicePlan.open(name_, true)
 	var d := p.d
 	if not p.mine:
 		d.name = "My " + p.title.trim_prefix("The ")

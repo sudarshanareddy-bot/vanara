@@ -352,6 +352,12 @@ func choose(name_: String) -> void:
 	var row := _row(name_)
 	if going:
 		_quiet("Start this level over", func(): menu.anew("start", l.parts[0]))
+	for x in l.parts:
+		if SliceOwnLevels.has(x):
+			_quiet("Your version%s. Bring the original back" % ("" if l.parts.size() == 1 else " of part %d" % (l.parts.find(x) + 1)), func():
+				if not menu.main.original_back(x):
+					menu.say("This could not be saved. Is the disk full?")
+				choose(name_))
 	for q in p.places().slice(1): # a level with more than one way in: only lamps he has lit
 		if q.get("lamp", "") in rec.lamps and rec.done > 0 and not going:
 			_quiet("Start at %s" % q.name, func(): menu.anew(q.id, id))
