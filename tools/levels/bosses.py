@@ -413,10 +413,10 @@ sub("s_nishachara", "Nishachara, the Night Walker", "He goes where no fire burns
     {"cut": swing((0.9, 160, 3.8, 15), (0.65, 160, 3.8, 13)), "cut3": swing((0.85, 160, 3.8, 13), (0.6, 160, 3.8, 12), (0.9, 360, 4.0, 16), tired=1.5), "step": step(14), "step2": step(13, times=3),
      "knives": lanes(3, 13, open=2.4), "call": summon("scout scout", "Two more come out of the dark", every=30)},
     orc("r_general", "khadga", "khadga", tall=2.6), wall="open", last="He... never even looked round...")
-sub("s_bhedaka", "Bhedaka, the Bridge Breaker", "What a hundred hands build in a day, he tears down in one breath. He has come for the rest of it.", 1100,
+sub("s_bhedaka", "Bhedaka, the Bridge Breaker", "What a hundred hands build in a day, he tears down in one breath. He has come for the rest of it.", 950,
     [stage(1.0, {"slam": 4, "rush": 4, "cut": 4}, "slam", guard={**_SEA, "says": "The wave has thrown him off his feet! Strike!", "hint": "He stands like a rock, and blows glance off him. Send a wave at him"}),
      stage(0.5, {"slam": 4, "stones": 5, "rush": 4, "cut": 4}, "stones", quick=1.1, says="He tears stones out of the bank", guard={**_SEA, "says": "The wave has him again! Strike!", "hint": "The next wave, and he falls again"})],
-    {"cut": swing((0.95, 160, 4.2, 16), (0.7, 160, 4.2, 15)), "slam": slam(1.15, 4.4, 20), "rush": rush(1.1, 18, 2.8), "stones": hurl("boulder", 3, 15)},
+    {"cut": swing((1.0, 160, 4.2, 12), (0.75, 160, 4.2, 11)), "slam": slam(1.2, 4.4, 15), "rush": rush(1.15, 14, 3.0), "stones": hurl("boulder", 3, 11)},
     orc("r_guardian", "gada", tall=3.1), wall="open", last="The sea... is on their side...")
 sub("s_nigada", "Nigada, Master of the Chains", "He forged every ring that hangs on the beasts of the sea. The key he threw away.", 900,
     [stage(1.0, {"cut": 4, "drag": 4, "lash": 4}, "lash", guard={**_SEA, "says": "The wave tears his chains from him! Strike!", "hint": "His own chains hang round him like armour. Send a wave at him"}),
