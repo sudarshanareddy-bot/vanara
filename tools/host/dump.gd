@@ -8,10 +8,10 @@ const WHO := {"soldier": ["", "gada"], "hillman1": ["", "sapling"], "scout": [""
 const FPS := 15.0
 ## name: [[clip, seconds or 0 for all of it, from], ...]; one after the other, round and round
 const MOVES := {
-	"stand": [["Idle", 6.0]], "ready": [["Gada_Ready", 0]], "run": [["Jog_Fwd", 0]], "walk": [["Walk", 0]], "cheer": [["Cheer", 0], ["Idle", 1.2]],
+	"stand": [["Idle", 6.0]], "ready": [["Gada_Ready", 0]], "run": [["Jog_Fwd", 0]], "walk": [["Walk", 0]], "cheer": [["Cheer", 0], ["Idle", 1.2]], # a rakshasa has no Cheer: pack.gd leaves it out
 	"blows": [["Gada_Ready", 0.5], ["Gada_1", 0], ["Gada_2", 0], ["Gada_Ready", 0.6], ["Gada_Over", 0], ["Hit_Chest", 0]],
 	"claws": [["Zombie_Scratch", 0], ["Hit_Chest", 0], ["Gada_Ready", 0.4], ["Sword_Regular_A", 0], ["Gada_Kick", 0], ["Sword_Regular_C", 0]],
-	"falls": [["Gada_Ready", 0.8], ["Gada_1", 0], ["Gada_Ready", 0.5], ["Hit_Chest", 0], ["Death01", 0], ["Death01", 4.0, 99.0]],
+	"falls": [["Hit_Chest", 0], ["Death01", 0]], "up": [["Get_Up", 0]], "push": [["Push", 0]], "climb": [["Climb", 0]],
 	"throw": [["OverhandThrow", 0], ["Gada_Ready", 1.7]],
 	"shoot": [["Bow_Draw", 0], ["Gada_Ready", 1.1]],
 	"point": [["Point", 0]],
@@ -60,7 +60,7 @@ func _dump(who: String, n: SliceActor) -> void:
 		var i := sk.find_bone(skin.get_bind_name(b)) if skin.get_bind_name(b) != &"" else skin.get_bind_bone(b)
 		bind.append([i, skin.get_bind_pose(b)])
 	var f := FileAccess.open("/tmp/host/%s.bin" % who, FileAccess.WRITE)
-	var head := {"bones": bind.size(), "parts": [], "moves": {}, "fps": FPS, "at": 0}
+	var head := {"bones": bind.size(), "parts": [], "moves": {}, "fps": FPS, "at": 0, "names": bind.map(func(b): return sk.get_bone_name(b[0]))}
 	var put := func(pos: PackedVector3Array, col: PackedColorArray, bones: PackedFloat32Array, weights: PackedFloat32Array, kind: String) -> void:
 		head.parts.append([kind, pos.size()])
 		f.store_buffer(pos.to_byte_array())

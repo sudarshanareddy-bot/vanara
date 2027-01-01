@@ -25,6 +25,8 @@ func whole() -> void:
 	lv.using_pad = true
 	var x = extra("sleeper")
 	await wait(4.0)
+	beside_(0, 20)
+	await beat("trackers")
 	beside_(0, 36)
 	await until(func(): return lv.demons.any(func(e): return is_instance_valid(e) and e.group == "feeders"), 8.0)
 	await beat("feeders")
@@ -356,7 +358,7 @@ func _print() -> bool:
 
 func _climb() -> void:
 	var g := b as SliceGiant
-	for i in 2400:
+	for i in 9000: # how long he climbs depends on how often the giant shakes himself: 20 to 50 seconds
 		_keep()
 		if g.dead or not is_instance_valid(g):
 			return

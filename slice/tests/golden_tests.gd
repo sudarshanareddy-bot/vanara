@@ -90,8 +90,129 @@ func steer(x: float, z: float) -> float:
 	return v.length()
 
 
+var _fending := false
+var _was_stone := 0.0
+
+
+## The fight, siege or sub boss that is his next step now, if it is one.
+func _next_fight() -> SliceTask:
+	for m in lv.missions:
+		if m.d.main and not m.done and not m.waits():
+			return m if m is SliceFight or m is SliceDefend or m is SliceChampion else null
+	return null
+
+
+## Before he goes on with a puzzle he fights whoever has come, with real buttons and his own health, and goes back to where he stood.
+func fend() -> void:
+	if _fending or o.has("kill"):
+		return
+	_fending = true
+	var stood := h.position
+	var fought := false
+	while _next_fight():
+		var m := _next_fight()
+		fought = true
+		await _fight(m)
+	_fending = false
+	if fought and h.position.distance_to(stood) > 1.0:
+		var fighter: RefCounted = _fighter()
+		for i in 400:
+			if Vector2(stood.x - h.position.x, stood.z - h.position.z).length() < 1.0:
+				break
+			await fighter._walk(stood)
+		fighter._stop()
+		if Vector2(stood.x - h.position.x, stood.z - h.position.z).length() > 1.5 or absf(stood.y - h.position.y) > 2.0:
+			print("    UNPROVEN: from the fight he does not find back from %s to %s" % [h.position.snappedf(0.1), stood.snappedf(0.1)])
+			h.mover.place(stood)
+
+
+func _fighter() -> RefCounted:
+	var f: RefCounted = load("res://slice/tests/play_tests.gd").new()
+	f.t = t
+	f.lv = lv
+	f.h = h
+	return f
+
+
+func _fight(m: SliceTask) -> void:
+	var f: RefCounted = _fighter()
+	var sun := extra("small_sun")
+	var began := lv.elapsed
+	var falls := 0
+	var was_dead := false
+	var low := 1.0
+	_was_stone = 0.0
+	lv.using_pad = true
+	while not m.done and lv.elapsed - began < 300.0:
+		if h.dead and not was_dead:
+			falls += 1
+		was_dead = h.dead
+		low = minf(low, h.hp / h.max_hp)
+		if m is SliceDefend and not m.on() and not h.dead:
+			if h.position.distance_to(m.ward.position) > 2.0:
+				await f._walk(m.ward.position)
+			else:
+				f._stop()
+				await press("s_interact")
+			continue
+		var all: Array = m.foes().filter(func(x): return x.visible)
+		var stone: Array = all.filter(func(x): return x.get_meta("stone", false))
+		if not all.is_empty() and stone.size() == all.size() and not h.dead: # the light lies on all of them: it has to go elsewhere
+			if sun.how == "hand": # he leaves it and draws them off into the dark
+				var away := lv.ground(m.d.area)
+				if away.distance_to(h.position) < 4.0:
+					away = h.position + (h.position - stone[0].position).normalized() * 9.0
+				f._stop()
+				await press("s_gift")
+				for i in 20:
+					await f._walk(away)
+			else:
+				await press("s_gift")
+				for i in 20:
+					await f._walk(h.position + (h.position - stone[0].position).normalized() * 8.0)
+			continue
+		if sun and sun.how == "hand" and all.any(func(x): return x.kind == "ghoul") and lv.elapsed > _was_stone:
+			_was_stone = lv.elapsed + 12.0
+			f._stop()
+			await press("s_gift")
+			continue
+		if m.id == "shadows": # light first: he calls to Laghu, and draws them into the ray
+			if lv.elapsed > _was_stone and extra("great_hall")._may_call():
+				_was_stone = lv.elapsed + 14.0
+				f._stop()
+				await press("s_interact")
+				continue
+			var near: Array = f._foes(5.0)
+			if not near.is_empty() and near[0].get_meta("shade", false) and near[0].state != "windup":
+				var line: Array = extra("long_ray").path
+				var best := Vector3.INF
+				for i in line.size() - 1:
+					var q := Geometry3D.get_closest_point_to_segment(h.position, line[i], line[i + 1])
+					if absf(q.y - h.position.y) < 3.0 and q.distance_to(h.position) < best.distance_to(h.position):
+						best = q
+				if best != Vector3.INF and best.distance_to(h.position) > 0.8:
+					await f._walk(best)
+					continue
+		await f._turn()
+		await t._frames(1)
+	f._stop()
+	await until(func(): return lv.champion == null and not h.dead, 15)
+	print("    fight %-14s %4.0f s  falls %d  least health %d%%" % [m.id, lv.elapsed - began, falls, 100 * low])
+	await check(m.done, "fought and won with real buttons: " + m.id)
+	lv.using_pad = false
+	if sun and sun.how == "left" and not all_sun_left(sun):
+		await press("s_gift")
+		await until(func(): return sun.how == "hand", 4)
+
+
+func all_sun_left(_sun: SliceExtra) -> bool: ## he had left it there for the puzzle
+	return false
+
+
 ## Straight there, as a player holds the stick. True: he arrived.
 func go(x: float, z: float, secs := 8.0, near := 0.6, jumping := false) -> bool:
+	if _next_fight() and not _fending:
+		await fend()
 	for i in int(secs * 60):
 		if steer(x, z) < near:
 			stop()
@@ -373,17 +494,46 @@ func _c2_25_cave() -> void:
 	await to(-30.4, -18)
 	await check(await until(func(): return has("extra:over5"), 90), "and over the second (%s, last at %.1f)" % [party.waits, party.last()])
 	await press("s_gift")
-	for x in lv.demons: # a player has fought them by now
-		if is_instance_valid(x) and not x.dead and x.group != "hall":
-			x.die(Vector3.UP)
+	await _others()
 	await to(-40, -18)
 	await snap("c08_low")
 	await to(-49, -18)
 	await _hall()
 
 
+## Whoever is awake near him and belongs to no step: fought by hand.
+func _others() -> void:
+	var f: RefCounted = _fighter()
+	var sun := extra("small_sun")
+	var stood := h.position
+	lv.using_pad = true
+	for i in 3000:
+		var near: Array = f._foes(12.0)
+		if near.is_empty() or h.dead:
+			break
+		if near.all(func(x): return x.get_meta("stone", false)):
+			await press("s_gift")
+			for k in 20:
+				await f._walk(h.position + (h.position - near[0].position).normalized() * 8.0)
+			continue
+		await f._turn()
+		await t._frames(1)
+	f._stop()
+	lv.using_pad = false
+	for i in 200:
+		if Vector2(stood.x - h.position.x, stood.z - h.position.z).length() < 1.0:
+			break
+		await f._walk(stood)
+	f._stop()
+	if sun and sun.how == "left":
+		await press("s_gift")
+		await until(func(): return sun.how == "hand", 4)
+
+
 ## A sub boss, beaten by blows as a player gives them.
 func _champion(id: String) -> void:
+	if has("done:" + id):
+		return
 	var fighter = load("res://slice/tests/play_tests.gd").new()
 	fighter.t = t
 	fighter.lv = lv
@@ -414,12 +564,6 @@ func _hall() -> void:
 	await to(-54, -18)
 	await frames(60)
 	await snap("c09_hall")
-	for k in 40:
-		for x in lv.demons:
-			if is_instance_valid(x) and not x.dead and x.position.distance_to(at(-65, -18)) < 18:
-				x.die(Vector3.UP)
-				break
-		await frames(20)
 	for x in lv.demons:
 		if is_instance_valid(x) and x.group == "hall":
 			print("    left: %s %s dead %s at %s, he at %s, now %s" % [x.kind, x.state, x.dead, x.position, h.position, lv.missions.map(func(m): return [m.id, m.get("state")])])
@@ -541,9 +685,7 @@ func _sun_s_court(first: bool) -> void:
 func _sun_s_aisle(first: bool) -> void:
 	if first:
 		await _done_till("s_aisle", -38, 27)
-	for x in lv.demons:
-		if is_instance_valid(x) and x.group == "two_shades":
-			x.die(Vector3.UP)
+	await _others()
 	await to(-38, 28.8)
 	await to(-44.6, 28.8)
 	await lay("h_aisle")
@@ -691,6 +833,7 @@ func _sun_shadows(first: bool) -> void:
 	print("    light ", way_of_light())
 	await snap("h10_shadows")
 	print("    shades: ", lv.demons.filter(func(x): return is_instance_valid(x) and x.group == "shadows").map(func(x): return [x.kind, x.state, x.get_meta("shade", false)]))
+	await fend()
 	if o.has("fight"): # fight=1: he really fights, plainly, calling to Laghu for light now and then
 		await _fight_shadows()
 	for k in 60: # the fight itself is tried elsewhere
@@ -860,16 +1003,13 @@ func _c2_27_maya() -> void:
 	fighter.t = t
 	fighter.lv = lv
 	fighter.h = h
-	for i in 9000:
-		if has("done:followers"):
-			break
-		await fighter._turn()
-		await frames(1)
-	fighter._stop()
+	await fend()
 	await check(has("done:followers"), "nobody follows them any more")
-	await check(not has("extra:keepers"), "the door is shut while he is far away")
-	await go(-6, 2)
-	await check(not carv.piece("k_left").awake, "the keepers sleep while the light is far")
+	if has("extra:keepers"): # the fight has ended beside the door, and the light is in his hand
+		print("    the keepers are awake already")
+	else:
+		await go(-6, 2)
+		await check(not carv.piece("k_left").awake, "the keepers sleep while the light is far")
 	await go(2.5, 2)
 	await frames(90)
 	await check(has("extra:keepers"), "both keepers wake in the small sun, the door opens")

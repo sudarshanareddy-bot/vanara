@@ -2,6 +2,30 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## The playground's combat in every level, 1 January (branch `claude/project-thread-m01k3d`, on `m75opb` 2f79afca)
+Reddy: "I love the feel of the game and combat in the playground. This needs to show in the levels"; "not all enemies are dangerous". `docs/ENEMIES.md`, first section.
+- Two kinds of foe, bands filled up by themselves. My choice: gifts ready again in 0.6 of the time; lessons for moves come about twice as fast (`styles/tree.json`, need).
+- The first parry in Fire in the Sacred Grove is taught on the leader in the second fight, for he is the first who warns.
+- Checks changed on purpose: fight and parry run with everybody dangerous (`SliceRanks.two_kinds = false`); ranks has new ones for the many; one shield blow instead of two; whirlwind against a dangerous foe.
+
+## The world answers a victory, 1 January (branch `claude/project-thread-iicvms`, on `m75opb` 2f79afca)
+Reddy loves the returning greenery and said yes to eight such moments. The first is built: THE RAIN RETURNS, in The Falling Water, when the Baked One falls.
+- One line in a level's file: `slice/extras/world_answers.gd`. Stillness, single heavy drops with dark spots, lightning, then rain, and green runs out from his feet. His hands stay free, the camera stays as it is.
+- My choice: the monsoon there begins with the captain's fall, no longer when he reaches the plateau.
+- To look at such a moment: `--slice-look ... done=<steps> then=<step> film=2,4,7` (`slice/tests/look_shots.gd`); use a first spot as a dummy.
+## Goal sign, map and play space agree, 1 January (branch `claude/project-thread-r2r9wd`, on `uj955f` e9bc1a38)
+Reddy: "The tagging of the location where the objective is vs how it's on the map vs how it's shown in the play space" does not match, "its disorienting". Measured in all 48 level files: 183 faults; signs at the middle of the map, left at an earlier place, or several at once; maps turned 45 to 164 degrees away from the screen.
+- One source, `slice/objectives.gd` "marks" (docs/MAKING-LEVELS.md, "Where the goal's sign stands"). Both maps turn with the camera; their trees are drawn anew, upright.
+- My choices: one golden sign for the main goal, a small violet dot for side goals; metres (and a small arrow up or down from 3 m) only at the sign; golden dots for the way on foot, and the arrow at the edge points along it; a goal done gets a green tick for 1.7 seconds, then the sign glides to the next; the main goal stays first while he does something else; later goals no longer stand on the large map.
+- In fights no sign stands about; the nearest foe is shown only when nobody is near.
+- Check: `marks:<level id>`, and `SIGN` / `WRONG` lines of the honest robot.
+## Notes in any level, and a fun score, 1 January (branch `claude/project-thread-c5h0wt`, on `uj955f` e9bc1a38)
+Reddy: "implement the level editor where I could easily give you notes on how to improve the level", "each level should get a fun to play score", and a shorthand, "Build this into the feedback tool".
+- F8, or "Add a note" in the pause menu: the game stops, a free camera, a click sets a pin, the short words are tapped or typed ("cam far spin!"), Enter, and the game goes on. "I want it like this" keeps the camera as it was moved. Keyboard and mouse or controller. How it works: `docs/FEEDBACK.md`.
+- "How much fun was this level?" 1 to 10 at the end of a level, and when he leaves one after 90 seconds of play; can be skipped.
+- Pause, More, My notes: read, change, delete. In the level builder F8 does the same from above, and earlier notes stand there as pins.
+- The level builder could not read 13 of the game's own levels (plants over the whole land without a way, lifts, steps with other rounds). Mended; `godot --headless -s res://slice/tests/open_all.gd` opens all of them.
+- My choices: the words of the page, the 90 seconds, the score asked once per level and version when leaving.
 ## Great buildings never vanish, 31 December (branch `claude/project-thread-1w9n0f`, on `xbb33k` 83592176)
 Reddy: "the great buildings don't render in the distance. Especially Lanka or maybe Ayodhya". Each building was switched off beyond 90 to 170 m.
 - On the way to Full Game 1: a boss beaten in the middle of a level stays beaten after the game was closed (`progress.gd`); the answering fires really burn at the end of The First Lamp of Harvest, with a free view over the valley; the mountain of herbs has real stone and trees; Rama's cave has a floor of earth; lamps on Lanka's towers; no "Hunted" sign in a fight, no story notice in a fight or lesson, gathered things stand below the goals.

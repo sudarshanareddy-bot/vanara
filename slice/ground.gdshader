@@ -11,6 +11,10 @@ uniform sampler2D bn : hint_normal, repeat_enable, filter_linear_mipmap_anisotro
 uniform sampler2D mask : repeat_enable, filter_linear_mipmap;
 uniform sampler2D litter : source_color, repeat_enable, filter_linear_mipmap_anisotropic; // fallen leaves
 #include "res://slice/granite.gdshaderinc"
+uniform sampler2D grit : source_color, repeat_enable, filter_linear_mipmap_anisotropic; // the grain of sand
+uniform float litter_much = 1.0; // fallen leaves: none on a beach
+uniform vec3 soil : source_color = vec3(0.2, 0.15, 0.1); // the open earth of this land, where its grass leaves it bare
+uniform float soil_much = 0.0;
 uniform float bare = 0.0; // 1 under the earth: naked rock
 uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07); // the same greens as grass.gdshader
 uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
@@ -24,6 +28,7 @@ uniform float tide = -9999.0; // how high the sea stands: the sand is wet as far
 uniform float landfall = 9999.0; // south of this the bridge has reached the land: red sand
 uniform vec4 courts[4]; // squares laid with slabs, whatever the rest is: middle x, z, half x, z
 uniform int court_count = 0;
+#include "res://slice/soil.gdshaderinc"
 varying vec3 wp;
 varying vec3 wn;
 varying vec3 pc;
@@ -62,6 +67,9 @@ void fragment() {
 	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum)) * mix(1.0, g_lum * 2.6, bare);
 	float live = alive(wp.xz); // a dead land that has water again
 	green = mix(green, mix(vec3(0.045, 0.105, 0.018), vec3(0.13, 0.20, 0.035), smoothstep(0.3, 0.7, m)) * mix(0.55, 1.1, smoothstep(0.03, 0.3, g_lum)), live);
+	float open_ = open_soil(mask, wp.xz, soil_much) * (1.0 - live);
+	float grain_ = soil_much > 0.0 || sand > -50.0 ? dot(texture(grit, wp.xz * 0.35).rgb, vec3(0.45)) + dot(texture(grit, wp.xz * 1.9).rgb, vec3(0.3)) : 0.5;
+	green = mix(green, soil * mix(0.72, 1.22, smoothstep(0.3, 0.7, texture(mask, wp.xz * 0.09 + 0.5).r)) * mix(0.6, 1.3, grain_), open_);
 	path *= 1.0 - 0.85 * smoothstep(0.25, 0.75, live + (texture(mask, wp.xz * 0.17).r - 0.5) * 0.9);
 	float split_on = 0.0;
 	if (parched > 0.0) {
@@ -121,12 +129,12 @@ void fragment() {
 	float drift = smoothstep(0.05, 0.45, path) * smoothstep(1.15, 0.5, path) * 0.75 + 0.35 * (1.0 - worn);
 	vec3 leaf = texture(litter, wp.xz * 0.42).rgb;
 	float leafy = dot(leaf, vec3(0.45, 0.35, 0.2));
-	float lies_there = smoothstep(0.02, 0.10, leafy - 0.55 + 0.66 * drift * smoothstep(0.42, 0.66, texture(mask, wp.xz * 0.058 + 0.15).r + (near - 0.5) * 0.4)) * (1.0 - bare) * smoothstep(0.02, 0.2, path);
+	float lies_there = smoothstep(0.02, 0.10, leafy - 0.55 + 0.66 * drift * smoothstep(0.42, 0.66, texture(mask, wp.xz * 0.058 + 0.15).r + (near - 0.5) * 0.4)) * (1.0 - bare) * smoothstep(0.02, 0.2, path) * litter_much;
 	a = mix(a * (1.0 - 0.25 * lies_there), leaf * vec3(0.62, 0.42, 0.24), lies_there);
 	// where the grass ends its roots hold a dark lip of soil
 	a *= 1.0 - 0.34 * smoothstep(0.0, 0.35, path) * smoothstep(0.85, 0.35, path) * (1.0 - bare);
 	float beach = smoothstep(sand + 0.7, sand - 0.5, wp.y + (m - 0.5) * 1.6);
-	if (beach > 0.0) a = mix(a, sand_col * mix(0.8, 1.05, texture(mask, wp.xz * 0.3).r) * mix(0.62, 1.0, smoothstep(-2.1, -1.2, wp.y)), beach);
+	if (beach > 0.0) a = mix(a, sand_col * mix(0.72, 1.24, grain_) * mix(0.86, 1.05, texture(mask, wp.xz * 0.3).r) * mix(0.62, 1.0, smoothstep(-2.1, -1.2, wp.y)), beach);
 	vec3 n = mix(texture(gn, uv).rgb, texture(pn, uv * 0.8).rgb, path);
 	n.xy += vec2(bump_x, bump_y) * path * 0.5;
 	if (beach > 0.0) { // the wind has drawn ripples in it, here clear, there trodden away

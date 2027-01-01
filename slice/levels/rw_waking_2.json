@@ -170,6 +170,36 @@
 			"clear": [[3, 28, 8]]
 		},
 		{
+			"type": "fight",
+			"id": "wagon_raid",
+			"title": "They Want the Ropes",
+			"goal": "Keep them away from the ropes",
+			"area": [2, 30, 10],
+			"entry": [1, 26],
+			"main": true,
+			"guards": [
+				{"kind": "warrior", "at": [-3, 36], "looks": [180]},
+				{"kind": "shield", "at": [3, 38], "looks": [180]},
+				{"kind": "scout", "at": [7, 35], "looks": [180]},
+				{"kind": "archer", "at": [0, 43], "looks": [180]}
+			],
+			"clear": [[2, 30, 10]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
+			"awake": true,
+			"intro": "Somebody on the wall has understood what the ropes are for.",
+			"more": [
+				[
+					1,
+					[["captain", 2, 40], ["stalker", -5, 36], ["scout", 8, 38]],
+					"Their captain has a torch in his hand. He wants to burn the ropes!",
+					0.25
+				]
+			],
+			"kicker": "CHAPTER TEN",
+			"after": "s_wagon"
+		},
+		{
 			"type": "talk",
 			"id": "t_ropes",
 			"title": "Nala",
@@ -177,10 +207,32 @@
 			"goal": "Speak with Nala",
 			"area": [0, 52, 7],
 			"entry": [0, 52],
-			"after": "s_wagon",
+			"after": "wagon_raid",
 			"main": true,
 			"say": "ropes",
 			"clear": [[0, 52, 7]]
+		},
+		{
+			"type": "line",
+			"id": "before_him",
+			"title": "Those Who Run Before Him",
+			"goal": "Hold the line until he comes",
+			"area": [0, 62, 12],
+			"entry": [0, 56],
+			"main": true,
+			"clear": [[0, 62, 13]],
+			"from": [0, 52],
+			"to": [0, 76],
+			"wide": 18,
+			"most": 5,
+			"need": 14,
+			"begin": 0.35,
+			"kinds": ["warrior", "shield", "warrior", "archer", "captain", "scout", "brute", "stalker", "warrior", "sorcerer"],
+			"intro": "First come the rakshasas who still dare to fight in front of him.",
+			"cries": ["Stand with Angada!", "Hold them!", "For Rama!"],
+			"done": {"title": "They make room", "lore": "All at once they run to both sides. Nobody wants to stand under his feet."},
+			"kicker": "CHAPTER TEN",
+			"after": "t_ropes"
 		},
 		{
 			"type": "scene",
@@ -190,7 +242,7 @@
 			"goal": "Go out to meet him",
 			"area": [0, 54, 6],
 			"entry": [0, 52],
-			"after": "t_ropes",
+			"after": "before_him",
 			"main": true,
 			"cast": {
 				"kumbhakarna": {"at": [0, 40], "face": [0, 0], "clip": "Walk"},
@@ -288,6 +340,127 @@
 			"stones": [[5.1, 106.1, 80], [14.9, 90.7, 155], [5.1, 77.9, 220], [-10.6, 81.4, 285], [-13.0, 99.5, 360]],
 			"companies": [[-4.2, 68.4], [22.6, 100.2], [-18.4, 107.4]],
 			"towers": [[13.0, 81.1, 310], [-16.8, 89.6, 80]]
+		},
+		{
+			"do": "host",
+			"id": "host",
+			"at": [0, 0],
+			"plain": [],
+			"troops": [
+				{
+					"id": "f0",
+					"at": [-20, 60],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:t_ropes"],
+					"then": [{"when": ["done:before_him"], "gone": true}]
+				},
+				{
+					"id": "f1",
+					"at": [20, 60],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:t_ropes"],
+					"then": [{"when": ["done:before_him"], "gone": true}]
+				},
+				{
+					"id": "f2",
+					"at": [-34, 62],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:t_ropes"],
+					"then": [{"when": ["done:before_him"], "gone": true}]
+				},
+				{
+					"id": "f3",
+					"at": [34, 62],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:t_ropes"],
+					"then": [{"when": ["done:before_him"], "gone": true}]
+				},
+				{
+					"id": "f4",
+					"at": [-20, 78],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:t_ropes"],
+					"then": [{"when": ["done:before_him"], "gone": true}]
+				},
+				{
+					"id": "f5",
+					"at": [20, 78],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:t_ropes"],
+					"then": [{"when": ["done:before_him"], "gone": true}]
+				},
+				{
+					"id": "f6",
+					"at": [-34, 80],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:t_ropes"],
+					"then": [{"when": ["done:before_him"], "gone": true}]
+				},
+				{
+					"id": "f7",
+					"at": [34, 80],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:t_ropes"],
+					"then": [{"when": ["done:before_him"], "gone": true}]
+				}
+			],
+			"by": "fights"
 		}
 	],
 	"land_look": {
@@ -497,5 +670,23 @@
 			}
 		]
 	},
-	"story": "rw_waking_2"
+	"story": "rw_waking_2",
+	"views": [
+		{
+			"look": "behind",
+			"climb": true,
+			"at": [0, 62],
+			"half": [30, 15],
+			"lies": 0,
+			"yaw": 0,
+			"tilt": 13,
+			"high": 2.2,
+			"shows": 18,
+			"line": false,
+			"cut": false,
+			"follow": true,
+			"when": ["done:wagon_raid", "!done:before_him"],
+			"by": "fights"
+		}
+	]
 }

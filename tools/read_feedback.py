@@ -28,7 +28,7 @@ for area in sorted({n.get("area") or "No area" for n in notes}):
         if key in seen:
             continue
         seen.add(key)
-        at = n.get("place") or [0, 0, 0]
+        at = n.get("pin") or n.get("place") or [0, 0, 0]
         print("- **%s** %s, %s at (%.0f, %.0f)%s. %s _(%s, %s, %s fps, %s)_" % (n.get("verdict"), n.get("player") or "no name", n.get("level_name"), at[0], at[2],
-              ", doing: " + n["objective"] if n.get("objective") else "", n.get("words") or "No words.", n.get("version"), n.get("graphics_card"), n.get("frames_per_second"), n.get("picture")))
+              ", doing: " + n["objective"] if n.get("objective") else "", (n.get("says") or n.get("words") or "No words.") + (" [at: %s]" % n["thing"] if n.get("thing") else "") + (" [camera wanted: %s]" % json.dumps(n["camera_wanted"]) if n.get("camera_wanted") else ""), n.get("version"), n.get("graphics_card"), n.get("frames_per_second"), n.get("picture")))
     print()

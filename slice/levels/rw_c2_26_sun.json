@@ -531,6 +531,104 @@
    ]
   },
   {
+   "type": "defend",
+   "id": "sleepers",
+   "title": "Too Weak to Fight",
+   "goal": "Protect your people at the spring",
+   "intro": "They are too thirsty to lift an arm. What lives in the cave has smelled them.",
+   "what": "hut",
+   "name": "Your people",
+   "begin": "Stand before your people",
+   "at": [
+    -2,
+    1
+   ],
+   "area": [
+    -2,
+    1,
+    11
+   ],
+   "entry": [
+    -2,
+    1
+   ],
+   "main": true,
+   "waves": [
+    [
+     [
+      "stalker",
+      -12,
+      5
+     ],
+     [
+      "stalker",
+      -8,
+      -6
+     ],
+     [
+      "warrior",
+      3,
+      9
+     ]
+    ],
+    [
+     [
+      "warrior",
+      -12,
+      5
+     ],
+     [
+      "scout",
+      3,
+      9
+     ],
+     [
+      "scout",
+      8,
+      -3
+     ],
+     [
+      "stalker",
+      -6,
+      10
+     ]
+    ],
+    [
+     [
+      "brute",
+      -12,
+      5
+     ],
+     [
+      "warrior",
+      8,
+      -3
+     ],
+     [
+      "warrior",
+      3,
+      9
+     ],
+     [
+      "stalker",
+      -8,
+      -6
+     ]
+    ]
+   ],
+   "lost": "They broke through. Stand before them again when you are ready",
+   "clear": [
+    [
+     -2,
+     1,
+     11
+    ]
+   ],
+   "hp": 420,
+   "every": 34.0,
+   "after": "t_black"
+  },
+  {
    "type": "solve",
    "id": "s_climb",
    "title": "",
@@ -545,7 +643,115 @@
     -18.38
    ],
    "main": true,
-   "after": "t_black"
+   "after": "sleepers"
+  },
+  {
+   "type": "fight",
+   "id": "court_guard",
+   "title": "The Court of the Sun",
+   "goal": "Drive the watchers out of the court",
+   "area": [
+    33.5,
+    -17,
+    8
+   ],
+   "entry": [
+    32,
+    -18
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      36,
+      -14
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      31,
+      -14
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      37,
+      -19
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      38,
+      -15
+     ]
+    }
+   ],
+   "clear": [
+    [
+     33.5,
+     -17,
+     8
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "late": true,
+   "awake": true,
+   "intro": "Somebody turned all the mirrors to the wall. They are still here to keep it dark.",
+   "more": [
+    [
+     1,
+     [
+      [
+       "warrior",
+       36,
+       -14
+      ],
+      [
+       "sorcerer",
+       38,
+       -16
+      ],
+      [
+       "scout",
+       31,
+       -14
+      ]
+     ],
+     "More of them step out of the dark!",
+     0.2
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       36,
+       -14
+      ],
+      [
+       "scout",
+       38,
+       -18
+      ],
+      [
+       "shield",
+       32,
+       -13
+      ]
+     ],
+     "The biggest of them keeps the door!",
+     0.2
+    ]
+   ],
+   "after": "s_climb"
   },
   {
    "type": "solve",
@@ -562,7 +768,7 @@
     -17.68
    ],
    "main": true,
-   "after": "s_climb"
+   "after": "court_guard"
   },
   {
    "type": "fight",
@@ -633,6 +839,97 @@
    "after": "s_aisle"
   },
   {
+   "type": "fight",
+   "id": "lamp_haters",
+   "title": "The Ones Who Hate the Light",
+   "goal": "Clear the gallery",
+   "area": [
+    36,
+    36,
+    7
+   ],
+   "entry": [
+    38,
+    34
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      33,
+      39
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      32,
+      36
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      36,
+      40
+     ]
+    }
+   ],
+   "clear": [
+    [
+     36,
+     36,
+     7
+    ]
+   ],
+   "late": true,
+   "awake": true,
+   "intro": "You have brought light into their house. They want it out again.",
+   "more": [
+    [
+     1,
+     [
+      [
+       "shield",
+       33,
+       39
+      ],
+      [
+       "warrior",
+       36,
+       40
+      ],
+      [
+       "stalker",
+       32,
+       36
+      ]
+     ],
+     "More of them!",
+     0.2
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       33,
+       39
+      ],
+      [
+       "stalker",
+       36,
+       40
+      ]
+     ],
+     "One more, and he is big!",
+     0.2
+    ]
+   ],
+   "after": "s_shaft"
+  },
+  {
    "type": "solve",
    "id": "s_turning",
    "title": "",
@@ -647,7 +944,7 @@
     50.91
    ],
    "main": true,
-   "after": "s_shaft"
+   "after": "lamp_haters"
   },
   {
    "type": "solve",
@@ -3881,6 +4178,35 @@
    ],
    "worms": 260,
    "roots": 30
+  },
+  {
+   "do": "host",
+   "id": "search_party",
+   "troops": [
+    {
+     "id": "spring",
+     "at": [
+      -3,
+      7
+     ],
+     "yaw": 135,
+     "when": [],
+     "does": "stand",
+     "files": 8,
+     "rows": 2,
+     "gap": 1.3,
+     "loose": 0.8,
+     "then": [
+      {
+       "when": [
+        "done:s_spring"
+       ],
+       "does": "cheer"
+      }
+     ]
+    }
+   ],
+   "by": "fights"
   }
  ],
  "views": [],

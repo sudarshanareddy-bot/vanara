@@ -1520,6 +1520,61 @@
    "main": true
   },
   {
+   "type": "bout",
+   "id": "young_keeper",
+   "title": "The Keeper in the Combs",
+   "call": "One of the keepers has seen you. Go to him",
+   "goal": "Throw the young keeper twice",
+   "falls": 2,
+   "who": "worker1",
+   "name": "The young keeper",
+   "sits": true,
+   "rounds": [
+    [
+     "stick"
+    ],
+    [
+     "arms",
+     "twice"
+    ]
+   ],
+   "area": [
+    55.15,
+    53.74,
+    4
+   ],
+   "entry": [
+    54.45,
+    53.03
+   ],
+   "from": [
+    59.4,
+    65.05
+   ],
+   "main": true,
+   "says": {
+    "begin": [
+     "The young keeper",
+     "Put that honey back! Do you know whose trees these are?"
+    ],
+    "blow": [
+     "Angada",
+     "No mace. He's only doing his work."
+    ],
+    "fall": [
+     [
+      "The young keeper",
+      "That was luck!"
+     ],
+     [
+      "Angada",
+      "Sit down and have some. There's enough for the king, too."
+     ]
+    ]
+   },
+   "after": "orchard"
+  },
+  {
    "type": "solve",
    "id": "one_bear",
    "title": "A Hungry Bear",
@@ -1533,8 +1588,73 @@
     56.57,
     56.57
    ],
-   "after": "orchard",
+   "after": "young_keeper",
    "main": true
+  },
+  {
+   "type": "bout",
+   "id": "strong_keeper",
+   "title": "The Strongest of the Keepers",
+   "call": "The strongest of the keepers is waiting for you",
+   "goal": "Throw the strongest keeper three times",
+   "falls": 3,
+   "who": "hillman1",
+   "name": "The strong keeper",
+   "sits": true,
+   "rounds": [
+    [
+     "arms",
+     "stick"
+    ],
+    [
+     "twice",
+     "arms"
+    ],
+    [
+     "twice",
+     "stick",
+     "arms"
+    ]
+   ],
+   "area": [
+    74.25,
+    67.18,
+    4
+   ],
+   "entry": [
+    72.83,
+    67.18
+   ],
+   "from": [
+    84.15,
+    71.42
+   ],
+   "main": true,
+   "says": {
+    "begin": [
+     "The strong keeper",
+     "You threw my little brother. Now try me."
+    ],
+    "blow": [
+     "Angada",
+     "No mace. Come on, arms only."
+    ],
+    "fall": [
+     [
+      "The strong keeper",
+      "Hah! Again!"
+     ],
+     [
+      "The strong keeper",
+      "Nobody has ever done that twice."
+     ],
+     [
+      "The strong keeper",
+      "All right! I'm sitting down. Give me that comb."
+     ]
+    ]
+   },
+   "after": "one_bear"
   },
   {
    "type": "solve",
@@ -1550,7 +1670,7 @@
     73.54,
     73.54
    ],
-   "after": "one_bear",
+   "after": "strong_keeper",
    "main": true
   },
   {

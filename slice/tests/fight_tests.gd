@@ -12,6 +12,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	lv = level
 	h = lv.hero
 	lv.using_pad = true
+	SliceRanks.two_kinds = false # these checks are about blows, parries and warnings: everybody is a dangerous one
 	await _takedown() # first, while the camps are still asleep
 	for d in lv.demons:
 		if is_instance_valid(d):

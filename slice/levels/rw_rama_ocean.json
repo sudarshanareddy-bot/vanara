@@ -56,6 +56,29 @@
 	},
 	"tasks": [
 		{
+			"type": "fight",
+			"id": "dune_watch",
+			"title": "Eyes on the Last Dune",
+			"goal": "Defeat the scouts who are counting the army",
+			"area": [0, -66, 9],
+			"entry": [0, -76],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [2, -61], "looks": [180, 220]},
+				{"kind": "scout", "at": [-5, -63], "looks": [90, 180]},
+				{"kind": "archer", "at": [6, -60], "looks": [200]},
+				{"kind": "stalker", "at": [-2, -58], "looks": [0, 180]}
+			],
+			"clear": [[0, -66, 9]],
+			"how": [
+				{"say": "They are looking at the army, not at you. Come from the side and take the first one quietly"},
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}
+			],
+			"intro": "Ravana's scouts lie on the last dune and count everybody who comes.",
+			"more": [[1, [["shield", 4, -55], ["warrior", -5, -56], ["scout", 0, -54]], "More of them come up from the other side!", 0.2]],
+			"kicker": "CHAPTER EIGHT"
+		},
+		{
 			"type": "reach",
 			"id": "crest",
 			"title": "The Last Dune",
@@ -65,7 +88,8 @@
 			"entry": [0, -56],
 			"main": true,
 			"done": {"title": "The end of the land", "lore": "Before them lies the sea, and there is no other shore to be seen."},
-			"clear": [[0, -56, 7]]
+			"clear": [[0, -56, 7]],
+			"after": "dune_watch"
 		},
 		{
 			"type": "scene",
@@ -228,12 +252,17 @@
 				"angada": {"look": "runner", "at": [-3.0, -0.4], "face": [0.0, 60.0]},
 				"jambavan": {"look": "jambavan", "at": [3.2, -0.3], "face": [0.0, 60.0]},
 				"hanuman": {"look": "hanuman", "at": [2.7, 1.1], "face": [0.0, 60.0]},
-				"vibhishana": {"look": "prince", "at": [0.8, 7.4, 12.0], "face": [0.0, 0.0]},
+				"vibhishana": {"look": "prince", "at": [0.8, 7.4, 12.0], "face": [0.0, 0.0], "clip": "Idle"},
 				"shell": {"look": "thing:shell", "hidden": true},
-				"f1": {"look": "rakshasa", "at": [-2.6, 9.4, 15.0], "face": [0.0, 0.0]},
-				"f2": {"look": "rakshasa", "at": [4.6, 9.0, 15.6], "face": [0.0, 0.0]},
-				"f3": {"look": "rakshasa", "at": [-0.6, 10.2, 17.4], "face": [0.0, 0.0]},
-				"f4": {"look": "rakshasa", "at": [2.8, 10.6, 18.0], "face": [0.0, 0.0]}
+				"f1": {"look": "rakshasa", "at": [-2.6, 9.4, 15.0], "face": [0.0, 0.0], "clip": "Idle"},
+				"f2": {"look": "rakshasa", "at": [4.6, 9.0, 15.6], "face": [0.0, 0.0], "clip": "Idle"},
+				"f3": {"look": "rakshasa", "at": [-0.6, 10.2, 17.4], "face": [0.0, 0.0], "clip": "Idle"},
+				"f4": {"look": "rakshasa", "at": [2.8, 10.6, 18.0], "face": [0.0, 0.0], "clip": "Idle"},
+				"c0": {"look": "thing:sky_cloud", "at": [0, 9, 14], "size": 1.0},
+				"c1": {"look": "thing:sky_cloud", "at": [0, 9, 14], "size": 1.0},
+				"c2": {"look": "thing:sky_cloud", "at": [0, 9, 14], "size": 1.0},
+				"c3": {"look": "thing:sky_cloud", "at": [0, 9, 14], "size": 1.0},
+				"c4": {"look": "thing:sky_cloud", "at": [0, 9, 14], "size": 1.0}
 			},
 			"shots": [
 				{
@@ -251,7 +280,12 @@
 						"angada": {"eyes": [0.8, 9.2, 12]},
 						"jambavan": {"eyes": [0.8, 9.2, 12]},
 						"hanuman": {"eyes": [0.8, 9.2, 12]},
-						"vibhishana": {"eyes": "rama"}
+						"vibhishana": {"eyes": "rama"},
+						"c0": {"worn": ["vibhishana", "DEF-hips", 0, -0.93, 0]},
+						"c1": {"worn": ["f1", "DEF-hips", 0, -0.93, 0]},
+						"c2": {"worn": ["f2", "DEF-hips", 0, -0.93, 0]},
+						"c3": {"worn": ["f3", "DEF-hips", 0, -0.93, 0]},
+						"c4": {"worn": ["f4", "DEF-hips", 0, -0.93, 0]}
 					},
 					"heads": []
 				},
@@ -339,9 +373,9 @@
 				},
 				{
 					"secs": 8.6,
-					"from": [0.518, 1.97, 1.322],
-					"to": [0.65, 1.97, 1.37],
-					"at": [2.4, 1.89, 2.0],
+					"from": [0.518, 1.85, 1.322],
+					"to": [0.65, 1.85, 1.37],
+					"at": [2.4, 1.66, 2.0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"do": {
@@ -408,7 +442,7 @@
 					"do": {"rama": {"face": "sugriva", "clip": "Talk_1", "eyes": "sugriva"}, "sugriva": {"clip": "Idle"}}
 				},
 				{
-					"secs": 6.4,
+					"secs": 7.4,
 					"from": [-3.2, 1.0, -1.6],
 					"to": [-3.0, 1.1, -1.9],
 					"at": [-0.2, 3.0, 6.0],
@@ -428,7 +462,14 @@
 						"angada": {"from": [-3.6, 0.0, -2.6], "face": [0.0, 9.0]},
 						"vibhishana": {"face": "rama", "clip": "Idle"}
 					},
-					"cues": [[2.8, "sugriva", {"clip": "Give_Out"}], [3.0, "vibhishana", {"go": [0.8, 0, 4.4], "over": 3.2}]],
+					"cues": [
+						[2.8, "sugriva", {"clip": "Give_Out"}],
+						[3.0, "vibhishana", {"go": [0.8, 0.03, 4.6], "over": 3.2}],
+						[3.4, "f1", {"go": [-2.4, 0.03, 7.4], "over": 3.0}],
+						[3.65, "f2", {"go": [3.6, 0.03, 7.6], "over": 3.0}],
+						[3.9, "f3", {"go": [-0.6, 0.03, 8.8], "over": 3.0}],
+						[4.15, "f4", {"go": [1.9, 0.03, 9.0], "over": 3.0}]
+					],
 					"heads": []
 				},
 				{
@@ -443,10 +484,15 @@
 						"rama": {"face": "vibhishana", "eyes": "vibhishana"},
 						"hanuman": {"from": [-0.2, 0.0, 4.2], "face": "rama"},
 						"jambavan": {"from": [-2.9, 0.0, 3.6], "face": "rama"},
-						"f1": {"show": false},
-						"f2": {"show": false},
-						"f3": {"show": false},
-						"f4": {"show": false}
+						"f1": {"show": true, "from": [-2.4, 0, 7.4], "clip": "Idle", "face": "rama"},
+						"f2": {"show": true, "from": [3.6, 0, 7.6], "clip": "Idle", "face": "rama"},
+						"f3": {"show": true, "from": [-0.6, 0, 8.8], "clip": "Idle", "face": "rama"},
+						"f4": {"show": true, "from": [1.9, 0, 9.0], "clip": "Idle", "face": "rama"},
+						"c0": {"show": false},
+						"c1": {"show": false},
+						"c2": {"show": false},
+						"c3": {"show": false},
+						"c4": {"show": false}
 					},
 					"cues": [[3.0, "vibhishana", {"clip": "Feet_Up"}], [3.0, "rama", {"clip": "Lift"}]],
 					"heads": []
@@ -476,7 +522,7 @@
 					"speaker": "rama",
 					"do": {
 						"shell": {"show": false, "in_hands": null},
-						"rama": {"clip": "Talk_1", "hands": {}, "eyes": "vibhishana"},
+						"rama": {"clip": "Talk_1", "hands": {}, "eyes": "vibhishana", "reach": 0.01, "blend": 0},
 						"vibhishana": {"clip": "Idle", "eyes": "rama"}
 					},
 					"cues": [
@@ -510,6 +556,35 @@
 			"clear": []
 		},
 		{
+			"type": "fight",
+			"id": "sky_hunters",
+			"title": "Those Who Came After Him",
+			"goal": "Defeat those who have followed Vibhishana",
+			"area": [0, 36, 10],
+			"entry": [0, 30],
+			"main": true,
+			"guards": [
+				{"kind": "warrior", "at": [-5, 42], "looks": [180]},
+				{"kind": "shield", "at": [4, 43], "looks": [180]},
+				{"kind": "scout", "at": [9, 40], "looks": [200]},
+				{"kind": "archer", "at": [-10, 44], "looks": [160]}
+			],
+			"clear": [[0, 36, 10]],
+			"how": [
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"},
+				{"say": "The sorcerer guards one of the others. Strike the sorcerer first"}
+			],
+			"late": true,
+			"awake": true,
+			"intro": "Ravana has sent them after his own brother. They land on the beach, in the middle of the camp.",
+			"more": [
+				[1, [["captain", 0, 45], ["sorcerer", 6, 46], ["warrior", -7, 45]], "Their captain wants Vibhishana's head!", 0.25],
+				[1, [["brute", 0, 46], ["scout", 10, 44], ["scout", -10, 44]], "The last of them drop out of the sky!", 0.3]
+			],
+			"kicker": "CHAPTER EIGHT",
+			"after": "sky_man"
+		},
+		{
 			"type": "scene",
 			"id": "bird_comes",
 			"title": "The Green Bird",
@@ -517,7 +592,7 @@
 			"goal": "Go to Sugriva in the camp",
 			"area": [1.5, -14, 8],
 			"entry": [1.5, -14],
-			"after": "sky_man",
+			"after": "sky_hunters",
 			"main": true,
 			"at": [1.5, -14],
 			"turn": 0,
@@ -976,22 +1051,28 @@
 		{
 			"type": "fight",
 			"id": "spies",
-			"title": "The Others Who Came",
-			"goal": "Drive the spies out of the palms",
+			"title": "The Camp in the Palms",
+			"goal": "Drive the spies out of their camp",
 			"area": [32, 7, 8],
 			"entry": [24, 6],
 			"main": true,
 			"guards": [
-				{"kind": "captain", "at": [34, 7]},
-				{"kind": "shield", "at": [36, 4]},
-				{"kind": "scout", "at": [32, 11]},
-				{"kind": "scout", "at": [35, 3]},
-				{"kind": "stalker", "at": [37, 9]}
+				{"kind": "captain", "at": [34, 7], "looks": [90, 200]},
+				{"kind": "shield", "at": [36, 4], "looks": [270]},
+				{"kind": "scout", "at": [31, 12], "looks": [300, 60]},
+				{"kind": "scout", "at": [35, 1], "looks": [200]},
+				{"kind": "stalker", "at": [38, 10], "looks": [0]}
 			],
 			"clear": [[32, 7, 8]],
-			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
-			"intro": "Shuka did not come alone. The others have been waiting among the palms for his sign.",
-			"more": [[1, [["sorcerer", 40, 8], ["archer", 41, 4], ["warrior", 38, 11]], "The rest of them break cover!", 0.25]],
+			"how": [
+				{"say": "Nobody has seen you. Come along the beach, over the dune behind them, or through the palms"},
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}
+			],
+			"intro": "Shuka did not come alone. The others have their camp among the palms and wait for his sign.",
+			"more": [
+				[1, [["sorcerer", 40, 8], ["archer", 41, 4], ["warrior", 38, 11]], "The rest of them break cover!", 0.25],
+				[1, [["brute", 41, 7], ["warrior", 39, 3], ["scout", 37, 13]], "Somebody big has been asleep behind the palms!", 0.25]
+			],
 			"kicker": "CHAPTER EIGHT",
 			"after": "shuka"
 		},
@@ -1139,6 +1220,24 @@
 			]
 		},
 		{
+			"type": "champion",
+			"id": "night_walker",
+			"title": "The Night Walker",
+			"goal": "Defeat Nishachara before he reaches Rama",
+			"area": [-34, 12, 8],
+			"entry": [-34, 12],
+			"main": true,
+			"clear": [[-34, 12, 11]],
+			"boss": {"file": "s_nishachara", "at": [-34, 12], "ring": 10, "wake": 10.0, "burnt": 0, "lamp": "watch_lamp"},
+			"done": {"title": "", "lore": "Rama has not turned his head. The sea is as quiet as before."},
+			"how": [
+				{"say": "He vanishes and comes back beside you. Roll when the ground turns red"},
+				{"say": "[s_parry]  Parry his blades, and he stands open"}
+			],
+			"kicker": "CHAPTER EIGHT",
+			"after": "watch"
+		},
+		{
 			"type": "solve",
 			"id": "third",
 			"title": "The Third Evening",
@@ -1146,7 +1245,7 @@
 			"goal": "Sit down with your friends behind Rama",
 			"area": [3.0, 17.0, 6],
 			"entry": [-4, 10],
-			"after": "watch",
+			"after": "night_walker",
 			"main": true,
 			"done": {"title": "They all prayed", "lore": "Not one of them could sleep, and not one of them spoke."},
 			"clear": [],
@@ -1825,6 +1924,147 @@
 			"says": "She has come up out of the sea to lay her eggs. Nobody has disturbed her.",
 			"tells": "The army has walked round her",
 			"gives": {"petals": 1}
+		},
+		{
+			"do": "host",
+			"id": "army",
+			"at": [0, 0],
+			"plain": [-110, -90, 110, 20],
+			"clear": [[0, -66, 14], [-34, 12, 16], [32, 7, 14], [-27, -50, 4], [27, -46, 4]],
+			"flights": [],
+			"troops": [
+				{
+					"id": "w0",
+					"at": [-50, -18],
+					"yaw": 20,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 1.0,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "w1",
+					"at": [-52, -38],
+					"yaw": 20,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 1.0,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "w2",
+					"at": [48, -22],
+					"yaw": -20,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 1.0,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "w3",
+					"at": [50, -42],
+					"yaw": -20,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 1.0,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "w4",
+					"at": [-36, -58],
+					"yaw": 10,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 1.0,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "w5",
+					"at": [36, -62],
+					"yaw": -10,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 1.0,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "w6",
+					"at": [-76, -24],
+					"yaw": 20,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 1.0,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "w7",
+					"at": [76, -28],
+					"yaw": -20,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 1.0,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "w8",
+					"at": [-78, -50],
+					"yaw": 20,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 1.0,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "w9",
+					"at": [78, -54],
+					"yaw": -20,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 1.0,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				}
+			],
+			"by": "fights"
 		}
 	],
 	"land": {"middle": [0, 10], "half": [64, 112]},

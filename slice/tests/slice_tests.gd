@@ -20,6 +20,12 @@ func _ready() -> void:
 	var only := OS.get_cmdline_user_args()
 	if "watch" in only: # which parts of the level take too long in script
 		load("res://slice/tests/speed_watch.gd").on(lv)
+	if "strip" in only: # what the player sees, every ten seconds: tools/strip.sh
+		load("res://slice/tests/strip.gd").on(lv)
+	if "mix" in only: # how much is combat, puzzle, walking: tools/mix.sh
+		load("res://slice/tests/mix.gd").on(lv)
+	if "fallonce" in only: # falls once in every fight, then must win: tools/fall_once.sh
+		load("res://slice/tests/fall_once.gd").on(lv)
 	if "howlog" in only: # when do the lines of the lists tick
 		HowLog.on(lv)
 	if "looks" in only: # what is drawn for the first time in the middle of play
@@ -36,6 +42,11 @@ func _ready() -> void:
 		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/speed_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=notes" in only: # with level=<id>; with "builder": the same from above in the level builder
+		if not "builder" in OS.get_cmdline_user_args():
+			await main._begin()
+		await load("res://slice/tests/notes_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=arms" in only:
 		await main._begin()
@@ -133,6 +144,9 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/playground_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=marks" in only: # with level=<id>: does the sign of every step stand where the step is?
+		await load("res://slice/tests/mark_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=goals" in only:
 		await load("res://slice/tests/goal_tests.gd").new().run(self, main.level)
 		return _done()
@@ -224,6 +238,10 @@ func _ready() -> void:
 	if "part=carry" in only:
 		await main._begin()
 		await load("res://slice/tests/carry_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=crowd" in only: # with level=<id>: the drawn army, every man of it
+		await main._begin()
+		await load("res://slice/tests/crowd_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=posts" in only:
 		await main._begin()

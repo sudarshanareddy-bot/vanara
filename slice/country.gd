@@ -232,4 +232,4 @@ func held(from: Vector3, to: Vector3) -> Vector3:
 
 
 func in_thorns(p: Vector3) -> bool:
-	return wet(p.x, p.z) < 0.0 and (rim(p.x, p.z) > HILLS + 0.5 or way != null and way.past(p.x, p.z) > 0.6)
+	return wet(p.x, p.z) < 0.0 and (rim(p.x, p.z) > HILLS + 0.5 or way != null and way.past(p.x, p.z) > 0.3 and way.barred(p.x, p.z))

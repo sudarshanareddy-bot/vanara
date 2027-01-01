@@ -174,7 +174,7 @@ func guard_near(p: Vector3, far: float) -> bool:
 ## May they strike at this one? Not at those who know nothing yet, nor at one
 ## who lies, sways or is held: that one is Angada's.
 func fair(d: Variant) -> bool:
-	return is_instance_valid(d) and not d.dead and d.visible and d in lv.demons and d.group != "boss" and not d.seized and not d.unaware() and not d.quarry \
+	return is_instance_valid(d) and not d.dead and d.visible and d in lv.demons and (d.group != "boss" or lv.champion != null) and not d.seized and not d.unaware() and not d.quarry \
 		and not d.state in ["dormant", "emerge", "blink", "stunned", "held", "pinned", "launched", "down", "yields", "leap", "lies", "carried"]
 
 
@@ -228,7 +228,7 @@ func pick(a: SliceAlly, reach: float, but: SliceDemon = null) -> SliceDemon:
 
 ## A place where only Angada may go: Vikata's ring of smoke, an errand that must stay quiet.
 func shut_out(_a: SliceAlly) -> bool:
-	if lv.stage == "boss":
+	if lv.stage == "boss" and lv.champion == null:
 		return true
 	for m in lv.missions:
 		if m.d.type == "sneak" and not m.done and m.area_dist(lv.hero.position) < 3.0:

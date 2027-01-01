@@ -85,6 +85,7 @@ static func make(kind: String, lv: SliceLevel = null) -> Node3D:
 		"seat_log": _seat_log(n)
 		"sand_map": _sand_map(n)
 		"cushions": _cushions(n)
+		"sky_cloud": _sky_cloud(n)
 		"last_cloud": _last_cloud(n)
 		"mace": n.add_child(_lying_mace())
 		"seat_stone": _body(n, [[Vector3(0, -0.12, 0), 0.62, 0.50], [Vector3(0, 0.12, 0), 0.60, 0.48], [Vector3(0, 0.36, 0), 0.54, 0.42], [Vector3(0, 0.44, 0), 0.44, 0.33], [Vector3(0, 0.45, 0), 0.03, 0.03]], 9, 0.10, 4, _mat(Color(0.44, 0.41, 0.38), 0.95))
@@ -170,6 +171,24 @@ static func _last_cloud(n: Node3D) -> void:
 		var dark := rng.randf_range(0.20, 0.42)
 		m.material_override = SliceFx.billboard_mat(SliceFx.smoke_tex(), false, Color(dark, dark * 1.05, dark * 1.22, 0.55))
 		m.position = Vector3(rng.randfn(0.0, 3.2), rng.randfn(0.0, 0.8) + 0.6, rng.randfn(0.0, 1.2))
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.add_child(m)
+
+
+## The cloud one stands on who crosses the sky by magic: its top is at 0, it hides his feet.
+static func _sky_cloud(n: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for i in 64:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		var out := rng.randf()
+		q.size = Vector2.ONE * lerpf(1.7, 0.85, out) * rng.randf_range(0.8, 1.15)
+		m.mesh = q
+		var lit := rng.randf_range(0.62, 0.95)
+		m.material_override = SliceFx.billboard_mat(SliceFx.smoke_tex(), false, Color(lit, lit * 0.97, lit * 1.02, 0.92))
+		var a := rng.randf() * TAU
+		m.position = Vector3(cos(a) * out * 1.5, -0.34 - 0.3 * (1.0 - out) + rng.randfn(0.0, 0.07), sin(a) * out * 0.8 - 0.1)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.add_child(m)
 

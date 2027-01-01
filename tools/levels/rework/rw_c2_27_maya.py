@@ -84,8 +84,8 @@ SCREENS += [{"id": "c_north", "k": "screen", "at": [TX - 9, LN], "turn": 90, "si
             {"id": "c_south", "k": "screen", "at": [TX - 9, LS], "turn": 90, "size": [5.0, 3.6, 0.5], "carve": "sun", "real": False}]
 
 carvings = [
-    {"id": "k_left", "at": [7.6, -1.9], "yaw": BACK, "size": [2.5, 4.4], "who": "soldier", "by": "sun", "stays": True, "opens": "kl"},
-    {"id": "k_right", "at": [7.6, 5.9], "yaw": BACK, "size": [2.5, 4.4], "who": "soldier", "by": "sun", "stays": True, "opens": "kr"},
+    {"id": "k_left", "at": [7.6, -1.9], "yaw": BACK, "size": [2.5, 4.4], "who": "soldier", "by": "sun", "stays": True, "opens": "kl", "when": ["done:followers"]},
+    {"id": "k_right", "at": [7.6, 5.9], "yaw": BACK, "size": [2.5, 4.4], "who": "soldier", "by": "sun", "stays": True, "opens": "kr", "when": ["done:followers"]},
     {"id": "sower", "at": [34.6, 3], "yaw": BACK, "size": [3.0, 5.0], "who": "tara", "opens": "sown",
      "rows": [{"from": [22, 9.5], "to": [22, 18.5], "high": Y, "deep": 13, "gap": 2.25}]},
     {"id": "porter", "at": [34.6, 24], "yaw": BACK, "size": [3.0, 5.0], "who": "jambavan", "stays": True, "opens": "gate"},

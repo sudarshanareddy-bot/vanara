@@ -190,6 +190,13 @@ themselves away from paths, camps and missions. Code: `slice/country.gd` (shape)
 `boulders.gd`, `far.gd`, `lookouts.gd`, `ui/painting.gd` (the map).
 Pictures: `--slice-lush look=all`, `at=x,z`, `over=x,z,height`.
 
+### What grows there (`slice/lands.json`)
+
+Every level names its place and season under "levels" (`"as": ["garden", "summer"]`, later ones win, then its own
+words); "lands" says what each kind of land grows: `sow` (what stands instead of each jungle plant, and how much
+of it), `trees`, `edge`, `soil_much` (open earth), `litter`, `far_trees`. It is laid over `realm` and `land_look`.
+A new level needs one line there, or it gets the plain jungle. Trees and hides in the level's own file always stay.
+
 ### The journey (`journey`)
 
 `{"do": "camp:a1", "goal": "Break the first camp"}`: a fact of the story that is
@@ -199,6 +206,16 @@ when that fact holds. The first step after the last one done is shown, so nobody
 sent back to what he walked past. A task that is not `main` stands beside it once
 its `"opens": ["said:shrine"]` hold; without `opens`, from the start. Colours and
 shapes: `KINDS` in `slice/objectives.gd`, the only place that decides what is shown.
+
+### Where the goal's sign stands
+`slice/objectives.gd` works the place out once ("marks"); the sign in the world, the arrow at the edge and both maps only read it. The place is,
+in this order: the ring on the ground (`lv.guide.spot`), the line he is at in `how.json`, the step's own `goals()`. What a level's maker can do:
+- A mechanic of its own says where to go: `sign_at()`, or `leads(flag)` when a `flag` opens the step. One that says nothing and has no `at` has no sign; the step's `entry`, then its `area`, is shown.
+- A line of `how.json` sends him elsewhere than the mechanic it waits for (`its('...')`): `"go": [x, z]` or a sum.
+- A "solve" step: `"sign": [x, z]` settles it. `"search": true`: he must find it himself; inside the area no sign, the maps show a golden round.
+- A level with `journey`: a main step that is not named there is shown with its own goal.
+- CHECK, half a minute a level: `tools/check.sh marks:<level id>` names every step whose sign is missing, under ground, in the air, outside its place or at 0, 0, and a map that is turned. `part=honest` and `part=walk` print `SIGN` for each step (how far from the sign it ended) and `WRONG`.
+- PICTURES of play and map in the middle of a robot's game: `part=honest level=<id> pics=<step>,<step>` with a real picture, into `shots/marks/`.
 
 ### The sky (`sky`)
 
@@ -296,6 +313,7 @@ All of them stand in one list, `tools/levels/fights_list.py`; `python3 tools/lev
 - No archer with his back to a gorge or a river; whoever falls into a `chasm` is out of the fight (tasks/fight.gd).
 
 - `fight(..., top=13.2)`: they stand on a roof so many metres above the plain, in the places given; whoever is thrown off it is out of the fight. Test: `part=play level=<id> from=<step> secs=170`.
+- `siege(...)`: waves against a place or people (task `defend`, `what` hut). `beside="step"`: lies on the way of that step and holds nothing up. `gold=True`: statues come alive. `ledge`: who falls so many metres below his ledge is out. `party(band(...))`: dozens of the search party as a crowd; with `foes=True` they fight.
 - Every fight has a reason that he can know at that moment, said in its `intro` in one or two sentences.
 
 ### A wrestling match with somebody who must not be hurt (step `bout`, slice/tasks/bout.gd)
@@ -382,6 +400,7 @@ Reddy: "Make sure player can't circumvent the levels using Angada's movement or 
 - `slice/wayside.gd` reads the way out of the level's own file: trail, climbs, steps, camps, lamps, finds, extras (words with places: `SPOTS`). A new fight or find is inside by itself if it has an `"at"` (or area, marks, path...). Nobody draws a border.
 - `slice/wayside.json`, one line for each level: `kind` led, both or open (a note only), `wide` = free metres beside the way (led 10, both 12, open 22; 0: no border, closed by its own walls), `open`: [[x, z, radius]] more free land, `also`: [[x, z, r]] a place it did not find, `look`: thorn, garden, rock, shore, dead (else from the realm), `leads`: false = nobody goes ahead, `river`: true = the drawn river is the way.
 - `slice/border.gd` draws it: granite, thorns, driftwood, dead wood; low on the south to east side. `held` stops him softly in it; treetops past it are closed, except trees that the file names within 20 m of the way.
+- He is held only where something one can see stands (`SliceWayside.bars`, filled by `bar()`): in a strip of about three metres stone stands by stone or bush by bush, a reef goes on in the shallows, behind a house the line goes round it. Where nothing can stand he walks through. Never put a stop there without a thing to see.
 - `slice/leader.gd`: on the way to the goal on the screen the first companion goes ahead and waits; where Angada is alone a golden bird does. Not in fights, scenes, hiding, near the goal (15 m).
 - Checks: `tools/check.sh stray:<level id>` (empty land he can reach, and steps outside the border), `shut:<level id>`. The option `--no-border` of the game plays without it, to compare.
 
@@ -829,6 +848,11 @@ and step aside for Angada and whoever fights him). Example: `tools/levels/rework
   enemy before him. `up`: the floor of a wall. `stream`: so many metres run again and again (people who pour past, or out of a gate).
 - From code: `(lv.extras of class SliceHost).send("m1", {"at": [..], "does": "cheer"})`. In scenes they stay and go on moving.
 - Ranks: `loose` 0.1, a crowd: 1. Blocks are 8 by 8 with two kinds each, so 64 men cost 2 drawing calls; use `files` and `rows` of 8, 16, 24.
-- `opens` in `country` lowers the hills beyond the edge, so that the plain goes on. Medium shows 70 %, Low 45 % of those farther than 20 m.
+- `opens` in `country` lowers the hills beyond the edge, so that the plain goes on. Low shows 50 % of them, Medium 85 %, High all.
+- Everybody runs his own straight way with legs as fast as the ground goes by; who falls lies a while and gets up. Nobody appears or vanishes
+  in the picture: give a troop `"comes": [x, z]` / `"leaves": [x, z]` (pairs also `foes_come`, `foes_leave`; `"foes_gone": true` when only the
+  enemies run off). Without these it waits until nobody looks, or until a cut in a scene. A straight way must not lead through a wall or a moat.
+- On a wall: `"up": "top"`, one troop for each length of wall. A `stream` must have both ends out of sight.
+- ALWAYS run `tools/check.sh crowd:<level id>` afterwards (25 s): feet, slides, walls, jumps, who comes or goes in the picture.
 - After a change of a person's body: `tools/host/make.sh`, then `godot --headless --import`.
 - Pictures: `slice/tests/take_shots.gd`, words `eye x,y,z tx,ty,tz fov` and `bare`.

@@ -2,9 +2,10 @@ shader_type spatial;
 render_mode cull_disabled;
 // Heavy cloth hung in folds between two columns, gathered at both sides, with a gold hem.
 uniform vec3 dye : source_color = vec3(0.45, 0.04, 0.05);
+uniform float whole = 0.0; // 1: one whole sheet down to the floor
 
 float drop(float u) { // how far down it hangs: low at the sides, high in the middle
-	return 0.42 + 0.58 * pow(abs(u * 2.0 - 1.0), 1.7);
+	return whole > 0.5 ? 1.0 : 0.42 + 0.58 * pow(abs(u * 2.0 - 1.0), 1.7);
 }
 
 void vertex() {

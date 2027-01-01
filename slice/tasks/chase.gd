@@ -72,7 +72,9 @@ func _feathers() -> void:
 func goals() -> Array:
 	if done or waits():
 		return []
-	return [runner.position] if is_instance_valid(runner) and not runner.dead else [_at(d.at)]
+	if is_instance_valid(runner) and not runner.dead:
+		return [runner.position]
+	return [] if entered or _on else [_at(d.at)] # caught: no sign leaps back to where he first stood
 
 
 func tick(dt: float) -> bool:

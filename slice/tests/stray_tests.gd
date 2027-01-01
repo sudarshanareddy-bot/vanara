@@ -34,6 +34,27 @@ static func run(t, lv: SliceLevel, draw := "") -> void:
 			var at: Variant = q.get("at") if q is Dictionary else q.slice(1) if q.size() > 0 and q[0] is String else q
 			if at is Array and at.size() > 1:
 				worth[Vector2i(floori(at[0] / 6.0), floori(at[1] / 6.0))] = true
+	if lv.world.country.way: # holes in the border, and why: where he steps through
+		var b := lv.world.country.way
+		var why := {}
+		for c: Vector2i in seen:
+			var e := b.past(c.x, c.y)
+			if e > 1.2 and e < 2.3 and not b.barred(c.x, c.y):
+				var k := "water" if not b.closes(lv.world, c.x, c.y) else "stone" if lv.world.stony_at(c.x, c.y) else "court" if lv.in_court(c.x, c.y) or lv._in_ruin(c.x, c.y) else "building" if not lv.world.near_boxes(Vector3(c.x, 0, c.y)).is_empty() else "other"
+				why[k] = why.get(k, []) + [c]
+		for k in why:
+			print("    hole, %s: %d, as at %s" % [k, why[k].size(), why[k].slice(0, 3)])
+		for c: Vector2i in seen:
+			if b.past(c.x, c.y) > 7.0:
+				var says := ""
+				var q := c
+				for i in 12:
+					says += "%d,%d (%.0f m, %.1f)  " % [q.x, q.y, s.tops.get(q, 0.0), b.past(q.x, q.y)]
+					if not s.came.has(q) or b.past(q.x, q.y) < 0.0:
+						break
+					q = s.came[q]
+				print("    hole, he came out by: " + says)
+				break
 	var land := 0
 	var bands := [0, 0, 0, 0] # to 12, 20, 30, further
 	var void_ := {}

@@ -9,32 +9,77 @@ var _owed := false ## the guards are still to come
 
 
 func first() -> Dictionary:
-	return {"goal": "Drive the enemies out", "more": [], "top": 0.0}
+	return {"goal": "Drive the enemies out", "more": [], "top": 0.0, "gold": false, "ledge": 0.0}
 
 
-## "top": metres; they stand on a roof so high above the plain. at: their places, [[x, z], ...] (on the ground below, the house has pushed them aside).
+## "top": metres (0: none; below 0: a bridge over the sea); they stand on a roof so high above the plain. at: their places, [[x, z], ...] (on the ground below, the house has pushed them aside).
 func _raise(some: Array, at: Array) -> void:
-	if float(d.top) > 0.0:
+	if float(d.top) != 0.0:
 		for i in mini(some.size(), at.size()):
 			some[i].position = Vector3(at[i][0], d.top, at[i][1])
 			some[i].home = some[i].position
 
 
 ## "late": true: they come only when their hour has come, and stand in nobody's way before it. "awake": true: they come for him at once ("awake": 4.5: so many seconds after the level began).
+## Ordinary ones fill the band up (ranks.gd, fellows); on a roof there is no room for them.
+func _band() -> void:
+	if float(d.top) > 0.0 or not d.get("fellows", true):
+		return
+	for f in SliceRanks.fellows(lv, d.guards.map(func(g): var at: Array = g.beat[0] if not g.get("beat", []).is_empty() else g.at; return [g.kind, Vector3(at[0], 0, at[1])])):
+		_guard({"kind": f[0], "at": [f[1].x, f[1].z]})
+
+
 func start() -> void:
 	_came = 0
 	_owed = d.get("late", false) and waits()
 	if not _owed:
 		super()
+		_band()
 		_raise(foes(), d.guards.map(func(g): return g.at))
+
+
+## "gold": true: statues that have come alive.
+static var _gilt: StandardMaterial3D
+
+
+func _gild() -> void:
+	if _gilt == null:
+		_gilt = StandardMaterial3D.new()
+		_gilt.albedo_color = Color(0.95, 0.68, 0.24)
+		_gilt.metallic = 0.75
+		_gilt.roughness = 0.34
+		_gilt.rim_enabled = true
+		_gilt.rim = 0.4
+	for f: SliceDemon in foes():
+		if not f.has_meta("gold"):
+			f.set_meta("gold", true)
+			for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
+				m.material_override = _gilt
+
+
+## From afar the middle of their place. In the fight itself no sign stands about: only the nearest is shown when nobody is near him.
+func goals() -> Array:
+	if done or waits():
+		return []
+	if not entered:
+		return [_at(d.area)]
+	var h := lv.hero.position
+	var at: Array = foes().filter(func(f): return f.visible).map(func(f): return f.position)
+	at.sort_custom(func(a, b): return a.distance_squared_to(h) < b.distance_squared_to(h))
+	if at.is_empty():
+		return [_at(d.area)] if area_dist(h) > 0.0 else []
+	return at.slice(0, 1) if at[0].distance_to(h) > 9.0 else []
 
 
 func tick(_dt: float) -> bool:
 	if done:
 		return false
+	if d.gold:
+		_gild()
 	if _owed:
 		_owed = false
 		super.start()
+		_band()
 		_raise(foes(), d.guards.map(func(g): return g.at))
 		if d.get("awake") is bool and d.awake:
 			for f: SliceDemon in foes():
@@ -51,7 +96,11 @@ func tick(_dt: float) -> bool:
 	for f: SliceDemon in foes(): # who steps back into a gorge does not stand down there unreachable, so that the fight never ends
 		if lv.extras.any(func(x): return x.has_method("swallows") and x.swallows(f.position)):
 			f.die(Vector3.ZERO)
-	if float(d.top) > 0.0:
+	if float(d.ledge) > 0.0: # so many metres below the ledge he came from: he has fallen, and is out of the fight
+		for f: SliceDemon in foes():
+			if f.position.y < f.home.y - float(d.ledge):
+				f.die(Vector3.ZERO)
+	if float(d.top) != 0.0:
 		for f: SliceDemon in foes(): # thrown off the roof: he is out of the fight
 			if f.position.y < float(d.top) - 2.0:
 				f.die(Vector3.ZERO)

@@ -707,6 +707,10 @@ func _ground_material() -> ShaderMaterial:
 	mat.set_shader_parameter("parched", 1.0 if r.get("parched", r.dry > 0.0) else 0.0) # a field can be bare without being a dried up lake
 	mat.set_shader_parameter("rock_alive", 0.35 if r.dry > 0.0 else 1.0)
 	mat.set_shader_parameter("sand", r.sand)
+	mat.set_shader_parameter("grit", _tex("coast_sand_01/coast_sand_01_diff_1k.jpg"))
+	mat.set_shader_parameter("litter_much", float(r.litter))
+	mat.set_shader_parameter("soil", SliceRealm.col(r.soil))
+	mat.set_shader_parameter("soil_much", float(r.soil_much))
 	mat.set_shader_parameter("paved", float(plan.d.get("paved", r.paved)))
 	if plan.realm.water in ["sea", "isle"]:
 		mat.set_shader_parameter("tide", float(plan.realm.level))
@@ -771,6 +775,7 @@ func _dress() -> void:
 	for r in plan.d.rocks:
 		_mm_add(r[0], ground([r[1], r[2]]) - Vector3(0, 0.08, 0), r[3], r[4], true)
 	plants = SlicePlants.new(self)
+	_sowing = true
 	plants.grow()
 	var realm := plan.realm
 	var past := Vector2.ONE * (SliceWorld.PAST - 4.0)
@@ -802,7 +807,14 @@ func _dress() -> void:
 			var pos := Vector3(px, y - 0.05, pz)
 			if e > SliceCountry.HILLS - 1.0:
 				# the thorn forest: bamboo and bramble, too thick to go through
-				if r < 0.45 and extras.any(func(x_): return x_.sees_over(px, pz)):
+				if r < 0.16 and not realm.edge.is_empty():
+					var k := SliceRealm.luck(pz, px) # [share, kind, lowest, how much taller]
+					for one: Array in realm.edge:
+						k -= float(one[0])
+						if k <= 0.0:
+							_mm_add(one[1], pos - Vector3(0, 0.2, 0), float(one[2]) + size * float(one[3]), yaw)
+							break
+				elif r < 0.45 and extras.any(func(x_): return x_.sees_over(px, pz)):
 					if r > 0.3:
 						_mm_add("k_bush", pos, 0.6 + size * 0.4, yaw)
 				elif r < 0.13:
@@ -849,7 +861,7 @@ func _dress() -> void:
 			else:
 				var t := _tree_for(pz, s, size, rng) if r < 0.09 else []
 				if not t.is_empty() and d > t[2] * 0.45 and _room_for_tree(px, pz, t[2]):
-					if _covers_the_way(px, pz, t[2] * 0.5): # its room stays taken, so that the rest of the jungle grows as before
+					if SliceRealm.luck(px + 5.0, pz) > realm.trees or _covers_the_way(px, pz, t[2] * 0.5): # its room stays taken, so that the rest of the jungle grows as before
 						_tree_spots.append(Vector3(px, pz, t[2]))
 					else:
 						_grow(t[0], pos, t[1], yaw, t[2])
@@ -865,6 +877,7 @@ func _dress() -> void:
 				elif r <= 0.8:
 					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.3 + size * 0.2, yaw)
 		z += 1.5
+	_sowing = false
 	if not draft: # the editor shows only what stands in the file
 		thickets = SliceThicket.round_all(self) # now that it can grow at the feet of the trees
 	# fires the rakshasas set at the edge of each clearing
@@ -877,7 +890,6 @@ func _dress() -> void:
 		m.plant_boughs()
 	if not draft:
 		SliceBorder.plants(self)
-		SliceBorder.perches(world)
 	pond = SlicePond.new()
 	add_child(pond)
 	pond.build(self)
@@ -1315,15 +1327,27 @@ func _mm_path(name: String) -> String:
 	return ENV + name + "/" + name + ".gltf"
 
 
+var _sowing := false ## the land sows by itself: nobody put this plant there
+
+
 ## Queues one copy of a model (a random variant if the file holds several),
 ## scaled so it stands `height` metres tall, or by `height` when raw is true.
 func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false) -> void:
+	var size := 1.0
+	var hides := name in HIDING
+	if _sowing:
+		var here := SliceSown.instead(plan.realm, name, pos.x, pos.z) # only what belongs to this place
+		if here.is_empty():
+			return
+		name = here[0]
+		size = here[1]
 	_mm_load(name)
 	if not name in TREES and randf() > [0.45, 0.7, 1.0][quality]:
 		return
 	var vs: Array = _mm[name]
 	var e: Dictionary = vs[randi() % vs.size()]
-	var sc: float = height if raw else height / e.h
+	height *= size
+	var sc: float = height if raw or e.has("true_size") else height / e.h
 	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), pos)
 	if plan.realm.dry > 0.0 and name in LUSH:
 		return
@@ -1332,7 +1356,7 @@ func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false
 	if not raw and height > 0.3 and not name in TREES and prays_at(pos.x, pos.z):
 		return
 	e.list.append(xf)
-	if name in HIDING and height > 1.25:
+	if hides and height > 1.25:
 		world.add_cover(pos.x, pos.z, height * 0.42)
 	if grove.wants(name) and not name in TREES:
 		grove.planted(name, pos, pos, sc * e.h, 0.9 * sc if name in LUMPS else 0.35, [])
@@ -1343,6 +1367,11 @@ func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false
 
 
 func _mm_load(name: String) -> void:
+	if not _mm.has(name) and name in SliceSown.OWN:
+		_mm[name] = SliceSown.models(name).map(func(m: ArrayMesh): return {"off": Transform3D(), "parts": [[m, Transform3D()]], "h": maxf(m.get_aabb().end.y, 0.01), "list": []})
+		if name in ["l_drift", "l_torn", "l_nuts"]: # wood lies as long as it is
+			for v: Dictionary in _mm[name]:
+				v.true_size = true
 	if not _mm.has(name):
 		var inst := (load(_mm_path(name)) as PackedScene).instantiate() as Node3D
 		var vars := []
@@ -1378,7 +1407,7 @@ func _rel_xform(root: Node3D, n: Node3D) -> Transform3D:
 
 
 ## Solid things to step on or walk round, measured from the model.
-const LUMPS := ["rock_moss_set_01", "root_cluster_01", "tree_stump_01", "dead_tree_trunk"]
+const LUMPS := ["l_drift", "l_torn", "rock_moss_set_01", "root_cluster_01", "tree_stump_01", "dead_tree_trunk"]
 
 const LITTLE := ["flower_gazania", "shrub_sorrel_01"] ## flowers that keep the colours of their photographs
 const TALL := ["pachira_aquatica_01", "shrub_04", "calathea_orbifolia_01", "k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2"]
@@ -1422,7 +1451,7 @@ func _see_through(mesh: Mesh, name: String, wood: Mesh = null) -> Mesh:
 		sm.set_shader_parameter("dry", float(plan.realm.dry) if leafy else 0.0)
 		sm.set_shader_parameter("cut", 0.0 if not leafy else maxf(m.alpha_scissor_threshold, 0.3) if painted.is_empty() else 0.3)
 		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
-		sm.set_shader_parameter("bows", _reach(out) if leafy and not name in TREES else 0.0)
+		sm.set_shader_parameter("bows", _reach(out) if leafy and not name in TREES or name in ["l_straw", "l_kans", "l_pandan"] else 0.0)
 		sm.set_shader_parameter("stiff", 0.4 if tall else 1.0) # a banana or a tall shrub gives a little, a fern a lot
 		sm.set_shader_parameter("keeps", 0.65 if name == "k_ixora" else 0.0) # its red still says "hide here"
 		out.surface_set_material(i, sm)
@@ -1689,7 +1718,7 @@ func _mm_build() -> void:
 				for part in e.parts + ([e.seat] if e.has("seat") else []):
 					var mm := MultiMesh.new()
 					mm.transform_format = MultiMesh.TRANSFORM_3D
-					mm.mesh = _see_through(part[0], name, _limbs(e.parts)) if tree or name in TALL or name.begins_with("k_") or name in LITTLE else part[0]
+					mm.mesh = _see_through(part[0], name, _limbs(e.parts)) if tree or name in TALL or name.begins_with("k_") or name in LITTLE or name in SliceSown.OWN else part[0]
 					mm.instance_count = list.size()
 					for i in list.size():
 						mm.set_instance_transform(i, list[i] * part[1])
@@ -2979,6 +3008,11 @@ func reinforce(g: String, wake_now := true) -> void:
 ## What a level's file says of one rakshasa: how far he notices, and how many times the usual
 ## his health, his blows and his speed are ("sees", "health", "damage", "speed").
 func fit(d: SliceDemon, q: Dictionary) -> void:
+	if q.get("danger", false) and not d.grave:
+		d.grave = true
+		d.max_hp = float(d.look.hp)
+		d.dmg = float(d.look.dmg)
+		SliceRanks.strengthen(d)
 	if q.has("sees"):
 		d.senses = SliceSenses.seeing(d.kind, q.sees)
 	if q.has("lookout"):
@@ -3004,11 +3038,14 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDem
 	var to_hero := hero.global_position - d.position
 	d.facing = atan2(to_hero.x, to_hero.z)
 	d.setup(self, SliceRanks.mixed(self, SliceOutlaws.kind(self, kind) if d.own_look.is_empty() else kind, p, g))
+	d.group = g
+	d.grave = SliceRanks.is_grave(d)
+	if not d.grave:
+		d.shield_left = mini(d.shield_left, SliceRanks.WEAK_SHIELD)
 	if g != "boss":
 		SliceRanks.strengthen(d)
 	if g != "boss" and not plan.d.might.is_empty(): # all of this level's, also those who come in waves
 		fit(d, plan.d.might)
-	d.group = g
 	if g != "boss":
 		d.set_meta("post", "%s@%.1f,%.1f" % [g, p.x, p.z]) # how a save knows him
 		progress.placed[d.get_meta("post")] = true
@@ -3054,6 +3091,9 @@ func _start_boss() -> void:
 	boss.died.connect(func(_b): _on_boss_dead())
 	var first: bool = not arena.told.has("intro") and arena.reached == 0
 	arena.told["intro"] = true
+	if arena.free: # a sub boss: his name over the running fight, no film
+		hud.story("", v.plan.name.get_slice(",", 0).to_upper(), "", 2.4, true) # no sentence: it would lie over the keys while he fights
+		first = false
 	arena.raise(boss, first)
 	hud.boss_marks = v.marks_on_bar()
 	if first:
@@ -3061,7 +3101,7 @@ func _start_boss() -> void:
 		hero._end_attack()
 		if arena.entrance == null: # else his name comes when he is seen
 			hud.story("", v.plan.name.get_slice(",", 0).to_upper(), v.plan.intro, 2.4, true)
-	else:
+	elif not arena.free:
 		hud.toast({"spray": "The sea closes round you again", "dust": "The ring closes round you again"}.get(arena.look, "The smoke closes round you again" if v.plan.get("smoky", v.plan.get("script", "") == "") else "%s waits for you" % v.plan.name.get_slice(",", 0)))
 	boss.wake()
 	boss.visible = not first
@@ -3195,6 +3235,23 @@ func _on_hero_died(_h) -> void:
 var falls := 0
 
 
+## Vikata settles again until Angada comes back for him: after a fall, or when he ran far from a sub boss.
+func boss_left() -> void:
+	arena.drop()
+	stage = "roam"
+	boss_started = false
+	hud.boss_bar("", -1.0, false)
+	for d in demons:
+		if is_instance_valid(d) and d.group == "boss":
+			if d.telegraph:
+				d.telegraph.queue_free()
+			d.queue_free()
+	demons = demons.filter(func(x): return is_instance_valid(x) and x.group != "boss")
+	boss = null
+	if champion:
+		champion.again()
+
+
 func _respawn() -> void:
 	falls += 1
 	hero.revive(checkpoint)
@@ -3216,20 +3273,7 @@ func _respawn() -> void:
 		x.again()
 	hud.revive()
 	if stage == "boss" and boss and is_instance_valid(boss) and not boss.dead:
-		# Vikata settles again until Angada comes back for him
-		arena.drop()
-		stage = "roam"
-		boss_started = false
-		hud.boss_bar("", -1.0, false)
-		for d in demons:
-			if is_instance_valid(d) and d.group == "boss":
-				if d.telegraph:
-					d.telegraph.queue_free()
-				d.queue_free()
-		demons = demons.filter(func(x): return is_instance_valid(x) and x.group != "boss")
-		boss = null
-		if champion:
-			champion.again()
+		boss_left()
 	snap_camera()
 
 
@@ -3267,7 +3311,7 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		# one he aims at takes it full, those beside only half
 		d.glanced = hard == false and is_instance_valid(h.target) and h.target != d
 		# a dive breaks whoever he lands on and only shakes those further out
-		var near: float = lerpf(1.0, 0.45, smoothstep(0.8, c.range, dist)) if c.has("dive") else (0.55 if d.glanced else 1.0)
+		var near: float = lerpf(1.0, 0.45, smoothstep(0.8, c.range, dist)) if c.has("dive") else ((0.55 if d.grave else 0.85) if d.glanced else 1.0)
 		var from := h.global_position if not slam else center
 		_hurt(d, c, near, from, body + Vector3(0, minf(d.tall() * 0.62, 1.5), 0) - to.normalized() * d.radius * 0.6)
 		any = true

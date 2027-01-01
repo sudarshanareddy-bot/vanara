@@ -11,7 +11,67 @@ extends RefCounted
 ##   brute    his slam cannot be parried, his swing hits his neighbour
 ## A level may set "tier" (0 first chapter, 1 last) and "mix": false (exactly the kinds it names).
 
-const SHIELD_HOLDS := 2 ## heavy blows
+const SHIELD_HOLDS := 2 ## heavy blows, on the arm of a dangerous one
+const WEAK_SHIELD := 1 ## and of any other: the third blow of his combo breaks it
+
+## ORDINARY ONES AND DANGEROUS ONES (Reddy, 1 Jan: "not all enemies are dangerous, so they don't need attack prediction").
+## Dangerous (SliceDemon.grave): heavies, captains, friends in a bout, bosses, and whoever a file calls "danger": true.
+## Only they announce a blow (glowing eyes, white flash, mark on the ground, long windup). All others come in numbers,
+## strike quickly and weakly, fall to one to three blows, and are thrown about. Their health and blows at the first and the last chapter:
+const MANY := {
+	"grunt": {"hp": [40.0, 50.0], "dmg": [4.5, 6.5]}, "scout": {"hp": [30.0, 40.0], "dmg": [3.5, 5.0]},
+	"shield": {"hp": [40.0, 50.0], "dmg": [5.0, 7.0]}, "stalker": {"hp": [30.0, 40.0], "dmg": [4.5, 6.0]},
+	"ghoul": {"hp": [22.0, 32.0], "dmg": [3.0, 4.5]}, "archer": {"hp": [28.0, 38.0], "dmg": [5.0, 7.5]}, "spy": {"hp": [28.0, 38.0], "dmg": [5.0, 7.5]},
+}
+const QUICK := 0.7 ## how long an ordinary one draws back, as a share of his kind's windup
+const BAND := [5.0, 8.0] ## so many stand in a fight, first and last chapter; fellows() fills it up
+static var two_kinds := true ## false: everybody is dangerous (the checks of the parry use it)
+
+
+static func is_grave(d: SliceDemon) -> bool:
+	return not two_kinds or d.group == "boss" or d.heavy() or not d.own_look.is_empty() or d.look.has("friend") or not MANY.has(d.kind)
+
+
+## May he begin his blow now? One great blow at a time, and while it is announced only one of the many strikes beside it.
+static func turn(d: SliceDemon) -> bool:
+	var great := 0
+	var small := 0
+	for o in d.level.demons:
+		if is_instance_valid(o) and o != d and not o.dead and o.melee() and o.state in ["windup", "strike"]:
+			if o.grave:
+				great += 1
+			else:
+				small += 1
+	if not two_kinds:
+		return great < d.level.at_once(d.group)
+	if d.grave:
+		return great == 0
+	return small + great < (2 if great > 0 else d.level.at_once(d.group))
+
+
+## Who else comes, so that a fight has its numbers: [[kind, place], ...] for these [kind, place] of a file.
+## Always the same ones, for a save knows them by their place. A task or a level says "fellows": false when its numbers are meant.
+static func fellows(lv: SliceLevel, some: Array) -> Array:
+	var out := []
+	if not two_kinds or lv.playground or not lv.plan.d.get("fellows", true) or some.size() < 2:
+		return out
+	var many := some.filter(func(q): return MANY.has(SlicePlan.rakshasa(q[0])))
+	var mid := Vector3.ZERO
+	for q in some:
+		mid += q[1] / some.size()
+	var lacks := mini(int(roundf(lerpf(BAND[0], BAND[1], tier(lv)))) - some.size(), many.size() + 1)
+	for i in lacks:
+		if many.is_empty():
+			break
+		var by: Array = many[i % many.size()]
+		var inward: float = atan2(mid.x - by[1].x, mid.z - by[1].z) + (0.5 if i < many.size() else -0.9)
+		for turn_ in [0.0, 1.0, -1.0, 2.0, -2.0]:
+			var p: Vector3 = by[1] + Vector3(sin(inward + turn_), 0, cos(inward + turn_)) * 1.9
+			var high := lv.height_at(by[1].x, by[1].z)
+			if absf(lv.height_at(p.x, p.z) - high) < 0.6 and lv.height_at(p.x, p.z) > SliceWorld.WATER + 0.3 and lv.world.collide(Vector3(p.x, high, p.z), 0.6).n == Vector3.ZERO:
+				out.append(["ghoul" if by[0] == "ghoul" else "warrior" if i % 2 == 0 else "scout", p])
+				break
+	return out
 const WARD := 0.25 ## what gets through a sorcerer's ward
 
 
@@ -36,10 +96,10 @@ static func tier(lv: SliceLevel) -> float:
 
 ## How many may strike at Angada at the same time.
 static func at_once(lv: SliceLevel, g: String) -> int:
-	var n := 2 + int(tier(lv) >= 0.2) + int(tier(lv) >= 0.75)
+	var n := 2 + int(tier(lv) >= 0.5)
 	if led(lv, g):
 		n += 1
-	return clampi(n + [-1, 0, 1][SliceDifficulty.level], 2, 5)
+	return clampi(n + [-1, 0, 1][SliceDifficulty.level], 2, 3)
 
 
 ## Two blows never begin in the same moment: each can be read, and parried, for itself.
@@ -71,9 +131,13 @@ static func strengthen(d: SliceDemon) -> void:
 	if d.look.has("friend"):
 		return
 	var t := tier(d.level)
-	d.max_hp *= lerpf(1.6, 2.0, t)
+	if d.grave:
+		d.max_hp *= lerpf(1.6, 2.0, t)
+		d.dmg *= lerpf(1.1, 1.45, t)
+	else:
+		d.max_hp = lerpf(MANY[d.kind].hp[0], MANY[d.kind].hp[1], t)
+		d.dmg = lerpf(MANY[d.kind].dmg[0], MANY[d.kind].dmg[1], t)
 	d.hp = d.max_hp
-	d.dmg *= lerpf(1.1, 1.45, t)
 
 
 ## How fast he is ready again.
@@ -84,7 +148,7 @@ static func pause(d: SliceDemon) -> float:
 ## Once his weapon is on its way a light blow does not stop him: that wants a parry, a step
 ## aside or a heavy blow. On Easy it does.
 static func steady(d: SliceDemon) -> bool:
-	return SliceDifficulty.level > 0 and d.kind != "ghoul" and (d.state == "strike" or d.st_t > d._windup() * 0.4)
+	return d.grave and SliceDifficulty.level > 0 and (d.state == "strike" or d.st_t > d._windup() * 0.4)
 
 
 # ------------------------------------------------------------------ shield
@@ -105,7 +169,6 @@ static func shielded(d: SliceDemon, from: Vector3, power: float, effect: String,
 	if d.shield_left > 0:
 		if d.anim.has_animation("Shield_Jolt") and not d.state in ["windup", "strike"]:
 			d.play_action("Shield_Jolt", 1.0, 0.03)
-		_say(lv, "shield", "His shield takes it. Parry him, get behind him, or strike hard")
 		return true
 	var w: Node3D = d.arms.get("L")
 	if is_instance_valid(w):
@@ -138,7 +201,7 @@ static func captain_fell(d: SliceDemon) -> void:
 # ------------------------------------------------------------------ stalker
 ## He crouches, a mark lies where he will come down, and he leaps.
 static func may_pounce(d: SliceDemon, dist: float) -> bool:
-	return d.look.has("leaps") and d.cd <= 0.0 and dist > 3.0 and dist < 9.0 and d.leap_cd <= 0.0 and d.level.attackers() < d.level.at_once(d.group)
+	return d.look.has("leaps") and d.cd <= 0.0 and dist > 3.0 and dist < 9.0 and d.leap_cd <= 0.0 and turn(d)
 
 
 static func crouch(d: SliceDemon) -> void:
@@ -148,6 +211,8 @@ static func crouch(d: SliceDemon) -> void:
 	d.target_pos.y = d.level.world.floor_at(d.target_pos + Vector3(0, 0.6, 0), 0.0, false).y
 	d._set_state("windup")
 	d._attack_clip("NinjaJump_Start" if d.anim.has_animation("NinjaJump_Start") else "Leap_Up")
+	if not d.grave:
+		return
 	d.telegraph = SliceMark.new()
 	d.level.add_child(d.telegraph)
 	d.telegraph.lay(d.level, "ring", d.target_pos, 0.0, {"far": 1.7})
@@ -184,7 +249,7 @@ static func ward(d: SliceDemon, dt: float) -> void:
 			return
 		var far := 13.0
 		for o in d.level.demons:
-			if is_instance_valid(o) and o != d and not o.dead and o.visible and o.melee() and o.group == d.group and o.warded_by == null and not o.unaware() and not o.state in ["dormant", "emerge"] and o.position.distance_to(d.position) < far:
+			if is_instance_valid(o) and o != d and not o.dead and o.visible and o.grave and o.melee() and o.group == d.group and o.warded_by == null and not o.unaware() and not o.state in ["dormant", "emerge"] and o.position.distance_to(d.position) < far:
 				far = o.position.distance_to(d.position)
 				one = o
 		if one == null:

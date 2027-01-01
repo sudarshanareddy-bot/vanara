@@ -77,6 +77,8 @@ static var _sheet: Texture2D
 var lv: SliceLevel
 var middle: Vector2
 var reach := 100.0 ## metres from the middle to each side of the picture
+var lean := 0.0 ## the picture its trees and hills stand upright in (chart.gd)
+var _ink: Control
 var _stamps: Array = [] ## [y on the picture, name, at, width in metres, tint]
 
 
@@ -119,6 +121,16 @@ func paint(level: SliceLevel) -> void:
 	draw.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	draw.draw.connect(_draw_stamps.bind(draw))
 	add_child(draw)
+	_ink = draw
+
+
+## The camera looks another way for good: trees, hills and temples are drawn anew, upright in that picture.
+func stand_up(to: float) -> void:
+	lean = to
+	var up := Vector2(0, 1).rotated(-lean)
+	_stamps.sort_custom(func(a, b): return a[2].dot(up) < b[2].dot(up))
+	_ink.queue_redraw()
+	render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 ## Where a spot of the land lies on the picture, 0 to 1 both ways.
@@ -240,5 +252,6 @@ func _draw_stamps(ci: Control) -> void:
 	const S := 192.0
 	for q in _stamps:
 		var w: float = q[3]
-		ci.draw_circle(q[2] + Vector2(w * 0.1, -w * 0.02), w * 0.28, Color(0.25, 0.22, 0.15, 0.16)) # its shadow
-		ci.draw_texture_rect_region(_sheet, Rect2(q[2] - Vector2(w * 0.5, w * 0.9), Vector2(w, w)), Rect2(Vector2(q[1] % 8, q[1] / 8) * S, Vector2(S, S)), q[4])
+		ci.draw_set_transform(q[2], -lean)
+		ci.draw_circle(Vector2(w * 0.1, -w * 0.02), w * 0.28, Color(0.25, 0.22, 0.15, 0.16)) # its shadow
+		ci.draw_texture_rect_region(_sheet, Rect2(-Vector2(w * 0.5, w * 0.9), Vector2(w, w)), Rect2(Vector2(q[1] % 8, q[1] / 8) * S, Vector2(S, S)), q[4])

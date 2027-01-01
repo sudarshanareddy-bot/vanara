@@ -103,6 +103,34 @@
 			"clear": [[0, -6, 8]]
 		},
 		{
+			"type": "fight",
+			"id": "stone_breakers",
+			"title": "The Camp Below the Quarry",
+			"goal": "Clear the camp of those who smash the stones",
+			"area": [-10, 27, 10],
+			"entry": [-1, 16],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [-14, 30], "looks": [90, 200]},
+				{"kind": "warrior", "at": [-8, 31], "looks": [0, 120]},
+				{"kind": "scout", "at": [-6, 23], "looks": [60, 180]},
+				{"kind": "archer", "at": [-16, 24], "looks": [90]},
+				{"kind": "brute", "at": [-11, 34], "looks": [180]}
+			],
+			"clear": [[-10, 27, 10]],
+			"how": [
+				{"say": "Come from above, from the quarry, or along the trees. The one by the path walks alone"},
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}
+			],
+			"intro": "They have come over the sea by night, and they smash every good stone that lies ready for Nala.",
+			"more": [
+				[1, [["shield", -15, 35], ["warrior", -5, 34], ["stalker", -18, 28]], "The others come running with their hammers!", 0.2],
+				[1, [["brute", -12, 36], ["scout", -4, 30], ["scout", -18, 24]], "These are the last of them!", 0.3]
+			],
+			"kicker": "CHAPTER EIGHT",
+			"after": "shrine_up"
+		},
+		{
 			"type": "scene",
 			"id": "first_stone",
 			"title": "The First Stone",
@@ -110,7 +138,7 @@
 			"goal": "Go down to the beach",
 			"area": [0, 54, 8],
 			"entry": [0, 50],
-			"after": "shrine_up",
+			"after": "stone_breakers",
 			"main": true,
 			"at": [3.4, 60],
 			"floor": true,
@@ -327,8 +355,8 @@
 			"floor": true,
 			"clear": [],
 			"cast": {
-				"laghu": {"look": "runner", "at": [0.55, 0.0], "face": [0.55, 9], "clip": "Bench"},
-				"angada": {"look": "runner", "at": [-0.55, 0.0], "face": [-0.55, 9], "clip": "Bench"}
+				"laghu": {"look": "runner", "at": [0.55, -0.33, 0.25], "face": [0.55, 9], "clip": "Bench"},
+				"angada": {"look": "runner", "at": [-0.55, -0.45, 0.25], "face": [-0.55, 9], "clip": "Bench"}
 			},
 			"shots": [
 				{
@@ -344,9 +372,9 @@
 				},
 				{
 					"secs": 6.0,
-					"from": [0.6, 1.5, -3.6],
-					"at": [0, 0.9, 6],
-					"to": [0.5, 1.9, -4.4],
+					"from": [0.9, 1.35, -3.0],
+					"at": [0, 0.6, 6],
+					"to": [0.8, 1.7, -3.8],
 					"fov": 46,
 					"do": {"laghu": {"eyes": [1, 1, 40]}, "angada": {"eyes": [-1, 1, 40]}}
 				}
@@ -370,7 +398,12 @@
 			],
 			"late": true,
 			"clear": [],
-			"intro": "They have come out of the sea to break what was built."
+			"intro": "They have come out of the sea to break what was built.",
+			"more": [[1, [["captain", 12, 93], ["shield", -12, 88], ["scout", 15, 88]], "More of them come out of the water!", 0.2]],
+			"how": [
+				{"say": "[s_gift]  Send a wave along the sand. It sweeps away everybody in its path"},
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}
+			]
 		},
 		{
 			"type": "fight",
@@ -390,7 +423,24 @@
 				{"kind": "archer", "at": [-17, 90]}
 			],
 			"late": true,
-			"clear": []
+			"clear": [],
+			"more": [[1, [["warrior", 13, 90], ["shield", -13, 90], ["scout", 0, 97]], "They go for the stones! Sweep them off the bank!", 0.25]],
+			"how": [{"say": "[s_gift]  Send a wave along the sand. It sweeps away everybody in its path"}]
+		},
+		{
+			"type": "champion",
+			"id": "breaker",
+			"title": "The Bridge Breaker",
+			"goal": "Defeat Bhedaka, who tears the bridge apart",
+			"area": [0, 87, 8],
+			"entry": [0, 87],
+			"main": true,
+			"clear": [[0, 87, 11]],
+			"boss": {"file": "s_bhedaka", "at": [0, 87], "ring": 10, "wake": 10.0, "burnt": 0, "lamp": "shoal"},
+			"done": {"title": "", "lore": "The sea closes over him. Six stones are gone, but the bank still holds."},
+			"how": [{"say": "[s_gift]  Send a wave at him. Nothing else moves him"}, {"say": "Strike while he is down"}],
+			"kicker": "CHAPTER EIGHT",
+			"after": "raid2"
 		},
 		{
 			"type": "solve",
@@ -400,7 +450,7 @@
 			"goal": "Lay the broken stretch again",
 			"area": [0, 106, 22],
 			"entry": [0, 97],
-			"after": "raid2",
+			"after": "breaker",
 			"main": true,
 			"done": {"title": "The bridge is whole again", "lore": "It took them one morning."},
 			"clear": [],
@@ -422,13 +472,17 @@
 			],
 			"clear": [[0, 121, 9]],
 			"how": [
+				{"say": "[s_gift]  Send a wave along the sand. It sweeps away everybody in its path"},
 				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"},
 				{"say": "The sorcerer guards one of the others. Strike the sorcerer first"}
 			],
 			"late": true,
 			"awake": true,
 			"intro": "Stones can be laid again. But nobody else can build this bridge, and now they know it.",
-			"more": [[1, [["captain", 12, 122], ["sorcerer", 15, 119], ["warrior", 10, 118]], "Their captain comes out of the water!", 0.25]],
+			"more": [
+				[1, [["captain", 12, 122], ["sorcerer", 15, 119], ["warrior", 10, 118]], "Their captain comes out of the water!", 0.25],
+				[1, [["brute", -12, 121], ["warrior", 13, 119], ["warrior", -10, 124]], "They come from both sides. Use the sea!", 0.3]
+			],
 			"kicker": "CHAPTER EIGHT",
 			"after": "torn"
 		},
@@ -472,9 +526,9 @@
 					"secs": 4.4,
 					"from": [1.0, 0.32, -7.9],
 					"at": [0.42, 0.1, -7.0],
-					"to": [0.9, 0.32, -7.8],
-					"till": [0.3, 0.1, -5.8],
-					"fov": 34,
+					"to": [0.9, 0.34, -7.2],
+					"till": [0.25, 0.12, -4.2],
+					"fov": 32,
 					"do": {"sq": {"clip": "Shake"}, "angada": {"clip": "Load"}},
 					"cues": [[1.8, "sq", {"go": [0.2, 0, -3.2], "over": 2.4, "face": [0, 0, 9], "ease": false}]]
 				},
@@ -500,11 +554,11 @@
 				},
 				{
 					"secs": 3.6,
-					"from": [1.0, 1.65, 1.6],
+					"from": [0.8, 1.62, 0.8],
 					"at": [2.9, 1.6, -0.7],
-					"to": [1.1, 1.65, 1.4],
+					"to": [0.92, 1.62, 0.66],
 					"says": ["Rama", "Wait."],
-					"fov": 34,
+					"fov": 31,
 					"speaker": "rama",
 					"do": {"rama": {"clip": "Stay", "eyes": "bear"}}
 				},
@@ -623,6 +677,39 @@
 			"clear": []
 		},
 		{
+			"type": "fight",
+			"id": "reef",
+			"title": "They Climb Out of the Sea",
+			"goal": "Clear the third sandbank",
+			"area": [0, 147, 8],
+			"entry": [0, 144],
+			"main": true,
+			"guards": [
+				{"kind": "warrior", "at": [-6, 149], "looks": [180]},
+				{"kind": "scout", "at": [6, 149], "looks": [180]},
+				{"kind": "shield", "at": [0, 150], "looks": [180]}
+			],
+			"clear": [],
+			"how": [
+				{"say": "[s_gift]  Send a wave along the sand. It sweeps away everybody in its path"},
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}
+			],
+			"late": true,
+			"awake": true,
+			"intro": "One more day's work lies ahead, and they want to end it here.",
+			"more": [
+				[1, [["captain", 0, 150], ["warrior", -10, 147], ["archer", 11, 147]], "Their captain climbs out of the water!", 0.25],
+				[
+					1,
+					[["brute", -9, 148], ["warrior", 9, 148], ["scout", 0, 150], ["sorcerer", 12, 146]],
+					"One last time! Sweep them back into the sea!",
+					0.35
+				]
+			],
+			"kicker": "CHAPTER EIGHT",
+			"after": "t_rain"
+		},
+		{
 			"type": "solve",
 			"id": "road",
 			"title": "Four Days",
@@ -630,7 +717,7 @@
 			"goal": "Run south, the bridge grows before you",
 			"area": [0, 226, 86],
 			"entry": [0, 145],
-			"after": "t_rain",
+			"after": "reef",
 			"main": true,
 			"done": {"title": "Seventy-seven leagues in four days", "lore": "One more day, and they will be there."},
 			"clear": []
@@ -728,7 +815,7 @@
 			"shows": 36,
 			"tilt": 56,
 			"secs": 1.4,
-			"when": ["done:raid2", "!done:torn"]
+			"when": ["done:breaker", "!done:torn"]
 		},
 		{
 			"over": true,
@@ -790,7 +877,7 @@
 			"map": ["SSSSSSSSS", ".23B#B.R.", "..1##B11.", ".2.BBB#.#", "SSSSSSSSS"],
 			"built": true,
 			"breaks": ["entered:raid2"],
-			"when": ["done:raid2"],
+			"when": ["done:breaker"],
 			"opens": ["torn"]
 		},
 		{
@@ -896,6 +983,99 @@
 			"says": "Nuts, and one little stone. Somebody has scratched Rama's name on it.",
 			"tells": "He leaves the squirrel its store",
 			"gives": {"petals": 1}
+		},
+		{
+			"do": "host",
+			"id": "army",
+			"at": [0, 0],
+			"plain": [-46, 16, 46, 60],
+			"clear": [[-10, 27, 14], [-14, 47, 5]],
+			"flights": [],
+			"troops": [
+				{
+					"id": "s0",
+					"at": [-30, 47],
+					"yaw": 10,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": [{"when": ["done:first_stone", "!done:first_days"], "at": [-30, 47], "does": "cheer"}]
+				},
+				{
+					"id": "s1",
+					"at": [32, 47],
+					"yaw": -10,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": [{"when": ["done:first_stone", "!done:first_days"], "at": [32, 47], "does": "cheer"}]
+				},
+				{
+					"id": "s2",
+					"at": [-32, 33],
+					"yaw": 10,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": [{"when": ["done:first_stone", "!done:first_days"], "at": [-32, 33], "does": "cheer"}]
+				},
+				{
+					"id": "s3",
+					"at": [34, 33],
+					"yaw": -10,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": [{"when": ["done:first_stone", "!done:first_days"], "at": [34, 33], "does": "cheer"}]
+				},
+				{
+					"id": "run0",
+					"at": [-2.6, 150],
+					"yaw": 0,
+					"files": 2,
+					"rows": 16,
+					"gap": 1.5,
+					"loose": 0.3,
+					"flags": 0,
+					"does": "run",
+					"when": ["done:road"],
+					"then": [],
+					"stream": 128,
+					"up": -1.15
+				},
+				{
+					"id": "run1",
+					"at": [2.6, 150],
+					"yaw": 0,
+					"files": 2,
+					"rows": 16,
+					"gap": 1.5,
+					"loose": 0.3,
+					"flags": 0,
+					"does": "run",
+					"when": ["done:road"],
+					"then": [],
+					"stream": 128,
+					"up": -1.15
+				}
+			],
+			"by": "fights"
 		}
 	],
 	"land": {"middle": [0, 125], "half": [46, 185]},

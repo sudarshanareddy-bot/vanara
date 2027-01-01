@@ -26,6 +26,7 @@ var x0 := 0
 var z0 := 0
 var w := 0
 var h := 0
+var bars := PackedByteArray() ## 1 where something of the border stands that one can see (border.gd): only there is he held
 var far := PackedFloat32Array() ## metres to the nearest place of the way, one for each square metre
 
 
@@ -75,10 +76,27 @@ func closes(w_: SliceWorld, x: float, z: float) -> bool:
 	return w_.country.wet(x, z) < -1.0 and w_.height(x, z) > SliceWorld.WATER - 0.2
 
 
-## The deeper he pushes in, the less way he makes, until he stands still. Coming out is always easy.
+## Something that he sees bars the land here, r metres round.
+func bar(x: float, z: float, r: float) -> void:
+	if bars.is_empty():
+		bars.resize(w * h)
+	for j in range(maxi(0, ceili(z - r) - z0), mini(h - 1, floori(z + r) - z0) + 1):
+		for i in range(maxi(0, ceili(x - r) - x0), mini(w - 1, floori(x + r) - x0) + 1):
+			if Vector2(x0 + i - x, z0 + j - z).length() <= r:
+				bars[j * w + i] = 1
+
+
+func barred(x: float, z: float) -> bool:
+	var i := roundi(x) - x0
+	var j := roundi(z) - z0
+	return not bars.is_empty() and i >= 0 and j >= 0 and i < w and j < h and bars[j * w + i] == 1
+
+
+## The deeper he pushes in, the less way he makes, until he stands still. Coming out is always easy. Where nothing that one
+## can see stands in the way he goes through (Reddy must never be stopped by nothing).
 func held(from: Vector3, to: Vector3) -> Vector3:
 	var e := past(to.x, to.z)
-	if e < 0.0:
+	if e < 0.0 or not barred(to.x, to.z):
 		return to
 	var o := out(to.x, to.z)
 	var step := Vector2(to.x - from.x, to.z - from.z)

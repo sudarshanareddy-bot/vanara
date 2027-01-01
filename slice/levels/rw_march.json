@@ -2039,9 +2039,152 @@
    ]
   },
   {
+   "type": "fight",
+   "id": "road_raid",
+   "title": "They Wait on the Road",
+   "goal": "Drive the hunters off the army's road",
+   "area": [
+    0,
+    10,
+    11
+   ],
+   "entry": [
+    1,
+    3
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      2,
+      15
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -4,
+      13
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      6,
+      13
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -7,
+      16
+     ],
+     "looks": [
+      170
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      0,
+      18
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      8,
+      19
+     ],
+     "looks": [
+      190
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      -8,
+      20
+     ],
+     "looks": [
+      170
+     ]
+    }
+   ],
+   "clear": [
+    [
+     0,
+     10,
+     11
+    ]
+   ],
+   "awake": true,
+   "more": [
+    [
+     3,
+     [
+      [
+       "scout",
+       -12,
+       20
+      ],
+      [
+       "scout",
+       14,
+       20
+      ],
+      [
+       "warrior",
+       0,
+       24
+      ]
+     ],
+     "More of them run out of the wood!",
+     0.25
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       2,
+       24
+      ],
+      [
+       "stalker",
+       -6,
+       22
+      ],
+      [
+       "warrior",
+       8,
+       22
+      ]
+     ],
+     "They send the one who carries the cages!",
+     0.25
+    ]
+   ],
+   "after": "opening"
+  },
+  {
    "type": "talk",
    "id": "t_silent",
-   "after": "opening",
+   "after": "road_raid",
    "title": "The Silent Hill",
    "goal": "Speak with Chapala",
    "area": [
@@ -2156,6 +2299,28 @@
       ]
      ],
      "Their leader comes. The key of the cages hangs at his belt!",
+     0.25
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       30,
+       50
+      ],
+      [
+       "warrior",
+       17,
+       50
+      ],
+      [
+       "stalker",
+       24,
+       54
+      ]
+     ],
+     "The last men run down from the cages!",
      0.25
     ]
    ]
@@ -2622,6 +2787,118 @@
    ]
   },
   {
+   "type": "fight",
+   "id": "bear_raid",
+   "title": "They Come for the Bears",
+   "goal": "Keep the trappers away from the bears",
+   "area": [
+    62,
+    92,
+    9
+   ],
+   "entry": [
+    61,
+    95
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      60,
+      86
+     ],
+     "looks": [
+      20
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      57,
+      85
+     ],
+     "looks": [
+      20
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      63,
+      84
+     ],
+     "looks": [
+      10
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      59,
+      83
+     ],
+     "looks": [
+      10
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      62,
+      87
+     ],
+     "looks": [
+      10
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      60,
+      82
+     ],
+     "looks": [
+      10
+     ]
+    }
+   ],
+   "clear": [
+    [
+     62,
+     92,
+     9
+    ]
+   ],
+   "late": true,
+   "awake": true,
+   "more": [
+    [
+     2,
+     [
+      [
+       "brute",
+       60,
+       83
+      ],
+      [
+       "stalker",
+       63,
+       84
+      ],
+      [
+       "scout",
+       57,
+       84
+      ]
+     ],
+     "They brought the big one with the net!",
+     0.25
+    ]
+   ],
+   "after": "t_bear"
+  },
+  {
    "type": "solve",
    "id": "bridge_a",
    "title": "The Leaning Pine",
@@ -2636,7 +2913,7 @@
     108
    ],
    "main": true,
-   "after": "t_bear"
+   "after": "bear_raid"
   },
   {
    "type": "fight",
@@ -2823,6 +3100,28 @@
      ],
      "The last of them come down the pass!",
      0.25
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       113,
+       184
+      ],
+      [
+       "warrior",
+       109,
+       181
+      ],
+      [
+       "scout",
+       117,
+       182
+      ]
+     ],
+     "One more band, straight for the bears!",
+     0.25
     ]
    ]
   },
@@ -2900,6 +3199,140 @@
    "after": "bridge_c"
   },
   {
+   "type": "fight",
+   "id": "summit_raid",
+   "title": "The Last of the Trappers",
+   "goal": "Defend the place of the beacon",
+   "area": [
+    99,
+    250,
+    9
+   ],
+   "entry": [
+    99,
+    245
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      99,
+      255
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      95,
+      254
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      103,
+      254
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      106,
+      251
+     ],
+     "looks": [
+      200
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      92,
+      252
+     ],
+     "looks": [
+      160
+     ]
+    },
+    {
+     "kind": "brute",
+     "at": [
+      99,
+      258
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     99,
+     250,
+     9
+    ]
+   ],
+   "late": true,
+   "awake": true,
+   "more": [
+    [
+     3,
+     [
+      [
+       "warrior",
+       92,
+       258
+      ],
+      [
+       "warrior",
+       106,
+       258
+      ],
+      [
+       "scout",
+       99,
+       260
+      ]
+     ],
+     "More of them climb over the edge!",
+     0.25
+    ],
+    [
+     1,
+     [
+      [
+       "captain",
+       99,
+       260
+      ],
+      [
+       "shield",
+       95,
+       259
+      ],
+      [
+       "stalker",
+       104,
+       259
+      ]
+     ],
+     "These are the last. After them the hill is quiet!",
+     0.25
+    ]
+   ],
+   "after": "summit"
+  },
+  {
    "type": "marks",
    "id": "beacon",
    "title": "The Beacon",
@@ -2910,7 +3343,7 @@
     12
    ],
    "main": true,
-   "after": "summit",
+   "after": "summit_raid",
    "what": "campfire",
    "hold": 1.4,
    "verb": "Light the beacon",

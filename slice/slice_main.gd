@@ -438,6 +438,7 @@ func last_light() -> void:
 
 
 func leave() -> void:
+	await notes.ask(false)
 	level.progress.save()
 	SlicePassage.of(level).tell("left")
 	SliceDesk.trying = false # tried out from the editor: back to it
@@ -489,6 +490,8 @@ func _on_finished(stats: Dictionary) -> void:
 	level.hero.input_enabled = false
 	hud.set_play_visible(false)
 	await _show("ending")
+	if SliceCampaign.goes_on(level.plan.id) == "":
+		await notes.ask(true)
 	var on := SliceCampaign.goes_on(level.plan.id) if not SliceDesk.trying and (not _testing or "chain" in OS.get_cmdline_user_args()) else ""
 	if on != "": # the same level goes on in another place
 		begin_from("start", on)

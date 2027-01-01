@@ -38,6 +38,7 @@ func well(x: Variant, m: SliceTask) -> void:
 
 
 func rain(l: Dictionary) -> void:
+	await w.clear_near()
 	for i in 200: # until the power is ready again
 		if lv.gifts.wait.get("varuna", 0.0) <= 0.0:
 			break

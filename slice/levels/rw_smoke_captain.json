@@ -1806,6 +1806,30 @@
       229
      ]
     }
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "captain",
+       0,
+       243
+      ],
+      [
+       "shield",
+       -4,
+       243
+      ],
+      [
+       "stalker",
+       4,
+       243
+      ]
+     ],
+     "Their leader comes out from behind the bowmen!",
+     0.25
+    ]
    ]
   },
   {

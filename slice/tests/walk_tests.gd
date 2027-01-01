@@ -29,6 +29,9 @@ var _way := "" ## fights in one of the three ways
 var _player: RefCounted
 
 
+var _signs: RefCounted ## does every step end where its sign stands?
+
+
 func run(from: Node, level: SliceLevel) -> void:
 	t = from
 	lv = level
@@ -72,6 +75,8 @@ func run(from: Node, level: SliceLevel) -> void:
 		lv.devotion.d = SliceDevotion.SHAPE.duplicate(true)
 		lv.styles.d = SliceStyles.SHAPE.duplicate(true)
 	_watch_curtain()
+	_signs = load("res://slice/tests/mark_tests.gd").new()
+	_signs.watch(t, lv)
 	await _from()
 	var turns := 0
 	while turns < 60 and lv.stage in ["roam", "boss"]:
@@ -1214,6 +1219,11 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 		lv.get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 		lv.env.volumetric_fog_enabled = false
 		RenderingServer.directional_shadow_atlas_set_size(1024, true)
+		lv.get_viewport().mesh_lod_threshold = 5.0 # a small picture needs no fine bodies
+		var sun := lv.get_node_or_null("Sun") as DirectionalLight3D
+		if sun:
+			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			sun.directional_shadow_max_distance = 26.0
 	await t._frames(5)
 	if take_ != "": # what he has done until then, and no more
 		var past := true
@@ -1229,6 +1239,19 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 			m._scene.stop()
 	if "bare" in OS.get_cmdline_user_args():
 		_bare()
+	for a in OS.get_cmdline_user_args(): # heights=x0,z0,x1,z1,step: how high the ground lies over the water there, metres (a map in numbers, for placing people)
+		if a.begins_with("heights="):
+			var q := Array(a.substr(8).split(",")).map(func(n): return float(n))
+			print("HEIGHTS over the water, x from ", q[0], " to ", q[2], " every ", q[4])
+			var z: float = q[1]
+			while z <= q[3]:
+				var row := "  z %6.1f:" % z
+				var x: float = q[0]
+				while x <= q[2]:
+					row += " %5.1f" % (lv.world.floor_at(Vector3(x, 40.0, z), 0.0, false).y - SliceCountry.WATER)
+					x += q[4]
+				print(row)
+				z += q[4]
 	if files.is_empty() and not Array(what.get("plays", [])).is_empty(): # as SliceSceneStep plays them, one after the other
 		for f: String in what.plays:
 			var one: Dictionary = what.duplicate()
@@ -1271,15 +1294,18 @@ func _bare() -> void:
 
 
 ## Has anything moved enough since the last picture that it is worth another one? Somebody's hand, foot or head by "stir" metres
-## (0.35), the camera by 12 degrees or 1.5 m; otherwise every "rest" seconds (2). Never sooner than a third of a second.
+## (0.35), the camera by 12 degrees or 1.5 m; otherwise every "rest" seconds (2). Never sooner than "gap" seconds (0.33).
 func _stirred(s: SliceScene, film: Dictionary) -> bool:
 	var stir := 0.35
 	var rest := 2.0
+	var least := 0.33
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("stir="):
 			stir = float(a.substr(5))
 		elif a.begins_with("rest="):
 			rest = float(a.substr(5))
+		elif a.begins_with("gap="):
+			least = float(a.substr(4))
 	var now := {}
 	for id: String in s.figs:
 		var f: Node = s.figs[id]
@@ -1295,7 +1321,7 @@ func _stirred(s: SliceScene, film: Dictionary) -> bool:
 	var gap: float = s._t - float(film.get("t", 0.0))
 	if not due and gap >= rest:
 		due = true
-	if not due and gap >= 0.33:
+	if not due and gap >= least:
 		due = cam.global_position.distance_to(film.cam.origin) > 1.5 or rad_to_deg(cam.global_basis.z.angle_to(film.cam.basis.z)) > 12.0
 		for k in now:
 			if film.now.has(k) and (now[k] as Vector3).distance_to(film.now[k]) > stir:
@@ -1316,6 +1342,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	if lv.has_node("Bare"): # flat, wherever that is
 		lv.get_node("Bare").position = lv.ground(what.at) + Vector3(0, 0.0, 0)
 	for x in lv.extras: # after the fight with the sleeping asura his hill is gone: he got up
+		if x.d.get("do", "") == "breaking_stones": # the rock he stands on is there
+			x.tick(0.05)
 		if x.get("id") == "sleeper" and what.get("id", "") in ["one_blow", "give_him", "night"]:
 			x._gone()
 			x._lay(true)
@@ -1378,7 +1406,7 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 			if s._t >= 0.15 and _stirred(s, film):
 				_small(false)
 				RenderingServer.render_loop_enabled = true
-				for i in 2:
+				for i in 1:
 					await RenderingServer.frame_post_draw
 				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s_%02d_%04d.jpg" % [lv.plan.id, name_.trim_prefix(String(lv.plan.id) + "_"), s._i, int(s._t * 100.0)], 0.88)
 				_small(true)

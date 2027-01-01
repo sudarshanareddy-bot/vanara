@@ -1235,6 +1235,14 @@ func _draw_task(s: Vector2) -> void:
 	if clear < 0.02:
 		return
 	var edge := 40.0 if _goal_left else s.x - 40.0
+	if level.objectives.closing > 0.0: # the one he has just reached: ticked off, then it goes, and only then the next one comes
+		var k := 1.0 - level.objectives.closing / SliceObjectives.CLOSES
+		var a := clear * clampf((1.0 - k) * 4.0, 0.0, 1.0)
+		var rows := rows_of(level.objectives.closed.goal, font_title, 24, GOALS)
+		_goal_veil(s, y - 22, _widest(rows, font_title, 24), 44.0 + (rows.size() - 1) * GOAL_ROW, 0.74 * a)
+		_tick_sign(board, Vector2(edge, y), 12.0 * (1.0 + 0.6 * maxf(0.0, 1.0 - k * 5.0)), a)
+		_goal_rect.end.y = _goal_rows(s, y, rows, font_title, 24, Color(SliceUi.IVORY.lerp(SliceUi.GREEN, 0.45), a), GOAL_ROW)
+		return
 	var mine := "done:" + level.objectives.busy.id if level.objectives.busy else ""
 	var steps_of := 0
 	for i in level.objectives.list.size():
@@ -1242,26 +1250,24 @@ func _draw_task(s: Vector2) -> void:
 			steps_of = i
 	for i in level.objectives.list.size():
 		var o: Dictionary = level.objectives.list[i]
-		var a := clear * (1.0 if o.on else 0.6)
+		var a := clear
 		if i > 0 and o.id != mine: # only what counts now stays
 			a *= clampf(NEWS - _goal_news.get(o.id + o.goal, 0.0), 0.0, 1.0)
 		if a < 0.02:
 			continue
 		var small: bool = o.get("small", false)
-		var goal: String = ("Side goal: " + o.goal) if small else o.goal if o.on or o.get("plain", false) else "Then: " + o.goal
-		var big := 18 if small else 24 if i == 0 else 21
-		var bits: Array = [] if o.state == "" or not o.on else [o.state]
-		if o.on and not o.at.is_empty():
-			bits.append("%d m" % roundi(o.at[0].distance_to(level.hero.position)))
+		var goal: String = ("Side goal: " + o.goal) if small else o.goal
+		var big := 18 if o.look == "side" else 24
+		var bits: Array = [] if o.state == "" else [o.state] # how far it is stands at its sign, and only there
 		var rows := rows_of(goal, font_title, big, GOALS)
 		var under := rows_of("  ·  ".join(bits), font_body, 20, GOALS) if not bits.is_empty() else PackedStringArray()
 		var w := _widest(rows, font_title, big)
 		_goal_veil(s, y - 22, maxf(w, _widest(under, font_body, 20)), 44.0 + (rows.size() - 1) * GOAL_ROW + under.size() * 28.0, 0.74 * a)
 		if i == 0 and level.objectives.fresh > 0.0: # a new one: its colour runs under it
-			board.draw_rect(Rect2(66.0 if _goal_left else s.x - 66.0 - w, y + 17 + (rows.size() - 1) * GOAL_ROW, w, 2.5), Color(SliceObjectives.colour(o.kind), level.objectives.fresh * a))
-		SliceChart.sign_(board, Vector2(edge, y), (11.0 if i == 0 else 9.0) * (1.0 + 0.5 * (level.objectives.fresh if i == 0 else 0.0)), o.kind, a)
+			board.draw_rect(Rect2(66.0 if _goal_left else s.x - 66.0 - w, y + 17 + (rows.size() - 1) * GOAL_ROW, w, 2.5), Color(SliceObjectives.colour(o.look), level.objectives.fresh * a))
+		SliceChart.sign_(board, Vector2(edge, y), (11.0 if i == 0 else 9.0) * (1.0 + 0.5 * (level.objectives.fresh if i == 0 else 0.0)), o.look, a)
 		y = _goal_rows(s, y, rows, font_title, big, Color(SliceUi.IVORY, a), GOAL_ROW)
-		y = _goal_rows(s, y + 2.0, under, font_body, 20, Color(SliceObjectives.colour(o.kind).lerp(SliceUi.IVORY, 0.35), a), 28.0)
+		y = _goal_rows(s, y + 2.0, under, font_body, 20, Color(SliceObjectives.colour(o.look).lerp(SliceUi.IVORY, 0.35), a), 28.0)
 		y += 18.0
 		if i == steps_of:
 			y = _draw_steps(s, y, clear)
@@ -1517,7 +1523,7 @@ func _draw_stealth() -> void:
 		sought = sought or d.state == "search" or hunts
 		if d.unaware():
 			most = maxf(most, d.aware if d.state != "search" or d.noticing else 0.0)
-		var fresh: bool = hunts and d.st_t < 1.2 and d.state == "chase"
+		var fresh: bool = hunts and d.grave and d.st_t < 1.2 and d.state == "chase"
 		if not (d.aware > 0.03 and d.unaware() or fresh):
 			continue
 		var col := Color(1.0, 0.9, 0.6).lerp(Color(1.0, 0.5, 0.05), smoothstep(0.1, 0.45, d.aware))
@@ -1588,81 +1594,111 @@ func _draw_stealth() -> void:
 		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(full, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
 
 
-## Where to go: the sign of each objective in its own colour, floating over the
-## top of what it means. Nothing runs down from it into the ground. Out of sight
-## it waits at the edge of the screen with an arrow.
+## Where to go. All of it is read from objectives.gd ("marks"), as the maps read it: the sign of the main goal, golden and the same
+## everywhere, floating over the top of what it means; of side goals a small violet one. Out of sight it waits at the edge of
+## the screen with an arrow that points the way he can walk. When the goal moves on, its sign glides over to the next.
 func _draw_goals() -> void:
-	if point_at != Vector3.INF:
-		_goal_mark(point_at, point_at, "boss", 13.0, 0.0)
-		return
 	if not board.visible: # a great moment has the picture to itself
 		return
 	if tops == null:
 		tops = SliceTops.new(level)
-	for i in range(level.objectives.list.size() - 1, -1, -1):
-		var o: Dictionary = level.objectives.list[i]
-		if o.on:
-			var near := 0
-			for k in o.at.size():
-				if o.at[k].distance_to(level.hero.position) < o.at[near].distance_to(level.hero.position):
-					near = k
-			for k in o.at.size():
-				var at: Vector3 = o.at[k]
-				_goal_mark(at, tops.over(at, "%s %d" % [o.id, k], get_process_delta_time()), o.kind, 13.0 if i == 0 else 10.5, level.objectives.fresh if i == 0 else 0.0, k == near)
+	var ob: SliceObjectives = level.objectives
+	var real := get_process_delta_time() / maxf(Engine.time_scale, 0.1)
+	if ob.closing > 0.0: # reached: a ring runs out from where its sign was
+		var k := 1.0 - ob.closing / SliceObjectives.CLOSES
+		if _sign_at != Vector2.INF and k < 0.5:
+			draw_layer.draw_arc(_sign_at, 14.0 + 70.0 * k, 0.0, TAU, 48, Color(SliceUi.GREEN, 1.0 - k * 2.0), 4.0, true)
+			_tick_sign(draw_layer, _sign_at, 13.0, 1.0 - k * 2.0)
+	for i in range(ob.list.size() - 1, -1, -1):
+		var o: Dictionary = ob.list[i]
+		var main: bool = o.look == "goal"
+		if main and ob.closing > 0.0:
+			continue
+		for k in o.marks.size():
+			var q: Dictionary = o.marks[k]
+			var top: Vector3 = tops.over(q.at, "%s %d" % [o.id, k], get_process_delta_time()) if point_at == Vector3.INF else q.at
+			_goal_mark(q, top, o.look, (13.0 if main else 8.0) * (1.0 if k == 0 else 0.65), ob.fresh if main else 0.0, k == 0, o.get("quiet", false), real)
 
 
-## at: where it is. top: the highest point of it, over which the sign floats.
-## edge: when it is out of the picture, an arrow at the edge shows the way. Of many
-## alike only the nearest has one, so that arrows do not lie on one another.
-func _goal_mark(at: Vector3, top: Vector3, kind: String, r: float, fresh: float, edge := true) -> void:
-	var col := SliceObjectives.colour(kind)
+var _sign_at := Vector2.INF ## where the main goal's sign was drawn last,
+var _sign_of := Vector3.INF ## for which place,
+var _sign_from := Vector2.INF ## and where from it is gliding
+var _sign_k := 1.0
+
+
+## q: a mark of objectives.gd. top: the highest point of it, over which the sign floats. first: the one of its goal that counts; only
+## that one has an arrow at the edge, its metres and how much higher or lower it is. quiet: shown only while it is out of the picture.
+func _goal_mark(q: Dictionary, top: Vector3, look: String, r: float, fresh: float, first: bool, quiet: bool, real: float) -> void:
+	var at: Vector3 = q.at
+	var col := SliceObjectives.colour(look)
 	r *= 1.0 + 0.35 * fresh * absf(sin(_t * 5.0))
 	var s := _on_screen(top) - Vector2(0, r + 20.0 + 3.0 * sin(_t * 2.6))
 	var foot := _on_screen(at)
-	if level.cam.is_position_behind(at):
-		s = draw_layer.size - s
-		foot = s
+	var behind: bool = level.cam.is_position_behind(at)
 	# clear of the small map and the list on the right
 	var room := Rect2(Vector2(70, 100), draw_layer.size - Vector2(350, 330))
 	var wide := Rect2(Vector2(20, 60), draw_layer.size - Vector2(40, 260))
 	var list := Rect2(draw_layer.size.x - 420, 0, 420, 400)
-	if _goal_left:
-		wide = wide.grow_individual(-GOALS - 90.0, 0, 0, 0)
-		room = room.grow_individual(-GOALS - 40.0, 0, 0, 0)
+	var left := Rect2(0, 0, GOALS + 90.0, 330) if _goal_left else Rect2() # the goals stand there: only that corner is taken, not the whole side
 	var words := Rect2()
 	if say_box and not _in_scene and _say_t > 0.0: # not over somebody's words
 		words = say_box.get_rect().grow_individual(30, 60, 30, r + 34.0)
-		if words.has_point(s):
+		if not behind and words.has_point(s):
 			s.y = words.end.y
-	var far := at.distance_to(level.hero.position)
-	var seen := func(p: Vector2) -> bool: return room.has_point(p) or wide.has_point(p) and not list.has_point(p)
-	var away: bool = not seen.call(s)
-	if away and seen.call(foot) and s.y < foot.y: # so tall that its top is out of the picture
+	var seen := func(p: Vector2) -> bool: return not left.has_point(p) and (room.has_point(p) or wide.has_point(p) and not list.has_point(p))
+	var away: bool = behind or not seen.call(s)
+	if away and not behind and seen.call(foot) and s.y < foot.y: # so tall that its top is out of the picture
 		s = Vector2(clampf(s.x, wide.position.x, list.position.x - 20.0 if foot.x < list.position.x else wide.end.x), wide.position.y + 24.0)
 		away = not seen.call(s)
-	if away and not edge:
+	if away and not first or quiet and not away:
 		return
+	var d := Vector2.ZERO
 	if away:
 		if is_instance_valid(say_box) and say_box.is_visible_in_tree() and say_box.modulate.a > 0.1: # above the words being spoken
 			room.size.y = minf(room.size.y, draw_layer.size.y * 0.6 - room.position.y)
 		var c := room.get_center()
-		var v := s - c
-		v *= minf(room.size.x * 0.5 / maxf(absf(v.x), 0.01), room.size.y * 0.5 / maxf(absf(v.y), 0.01))
-		s = c + v
+		d = chart.to_screen(q.dir.x, q.dir.z).normalized() # the very direction the small map shows
+		if d == Vector2.ZERO:
+			d = Vector2.UP
+		s = c + d * minf(room.size.x * 0.5 / maxf(absf(d.x), 0.01), room.size.y * 0.5 / maxf(absf(d.y), 0.01))
 		if words.has_point(s):
 			s.y = words.end.y + 8.0
-		var d := v.normalized()
-		SliceChart._arrow(draw_layer, s + d * (r + 17.0), d, 10.0, col)
-	else: # a small tip under it says: this one, below me
+		if left.has_point(s):
+			s.y = left.end.y + r
+	if look == "goal" and first:
+		if _sign_of == Vector3.INF or _sign_of.distance_to(at) > 3.0: # another place: it glides there, so that the eye can follow
+			_sign_from = _sign_at if _sign_of != Vector3.INF else Vector2.INF
+			_sign_k = 0.0 if _sign_from != Vector2.INF else 1.0
+		_sign_of = at
+		_sign_k = minf(1.0, _sign_k + real / 0.7)
+		if _sign_k < 1.0:
+			s = _sign_from.lerp(s, smoothstep(0.0, 1.0, _sign_k))
+		_sign_at = s
+	if away:
+		SliceChart._arrow(draw_layer, s + d * (r + 17.0), d, 10.0 if look == "goal" else 7.0, col)
+	elif first: # a small tip under it says: this one, below me
 		var tip := s + Vector2(0, r + 13.0)
-		for q in [[8.5, Color(0.02, 0.06, 0.06, 0.9)], [5.0, col]]:
-			var n: float = q[0]
-			draw_layer.draw_colored_polygon(PackedVector2Array([tip + Vector2(-n * 1.25, -n * 0.6), tip + Vector2(n * 1.25, -n * 0.6), tip + Vector2(0, n * 0.8)]), q[1])
-	SliceChart.sign_(draw_layer, s, r, kind)
-	if far > 6.0:
-		var t := "%d m" % roundi(far)
+		for p in [[8.5, Color(0.02, 0.06, 0.06, 0.9)], [5.0, col]]:
+			var n: float = p[0]
+			draw_layer.draw_colored_polygon(PackedVector2Array([tip + Vector2(-n * 1.25, -n * 0.6), tip + Vector2(n * 1.25, -n * 0.6), tip + Vector2(0, n * 0.8)]), p[1])
+	SliceChart.sign_(draw_layer, s, r, look)
+	if first and q.dist > 6.0:
+		var t := "%d m" % roundi(q.dist)
 		var w := font_body.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-		SliceUi.draw_line(draw_layer, s + Vector2(-w * 0.5, r + 17.0) if away else s + Vector2(-w * 0.5, -r - 17.0), t, font_body, 20, SliceUi.IVORY, 7)
+		var p := s + Vector2(-w * 0.5, r + 17.0 if away and d.y < 0.5 or away and absf(d.x) > 0.7 else -r - 17.0)
+		SliceUi.draw_line(draw_layer, p, t, font_body, 20, SliceUi.IVORY, 7)
+		if absf(q.up) > 3.0: # it is higher up, or lower down, than he stands
+			var c := p + Vector2(w + 13.0, 0)
+			var way := Vector2(0, -1.0 if q.up > 0.0 else 1.0)
+			for n: Array in [[9.0, Color(0.02, 0.06, 0.06, 0.9)], [6.0, SliceUi.IVORY]]:
+				draw_layer.draw_colored_polygon(PackedVector2Array([c + way * n[0], c + Vector2(n[0], 0) - way * n[0] * 0.7, c - Vector2(n[0], 0) - way * n[0] * 0.7]), n[1])
+
+
+## Done: a green tick where the goal's sign stood.
+func _tick_sign(ci: CanvasItem, c: Vector2, r: float, a: float) -> void:
+	var pts := PackedVector2Array([c + Vector2(-0.8, 0.0) * r, c + Vector2(-0.2, 0.65) * r, c + Vector2(0.95, -0.7) * r])
+	ci.draw_polyline(pts, Color(0.02, 0.06, 0.06, 0.9 * a), r * 0.62, true)
+	ci.draw_polyline(pts, Color(SliceUi.GREEN, a), r * 0.34, true)
 
 
 ## A lozenge that fills from below, with ? or ! beside it once he acts.

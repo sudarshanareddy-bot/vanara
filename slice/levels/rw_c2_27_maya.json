@@ -1492,6 +1492,120 @@
    "after": "t_hurry"
   },
   {
+   "type": "fight",
+   "id": "golden_guard",
+   "title": "Maya's Golden Guard",
+   "goal": "Break the golden guards of the court",
+   "area": [
+    80,
+    56,
+    12
+   ],
+   "entry": [
+    74,
+    56
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      88,
+      52
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      88,
+      60
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      90,
+      56
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      94,
+      56
+     ]
+    }
+   ],
+   "clear": [
+    [
+     80,
+     56,
+     12
+    ]
+   ],
+   "late": true,
+   "awake": true,
+   "gold": true,
+   "intro": "Maya left his palace to golden guards. They were told to let nobody reach the temple.",
+   "more": [
+    [
+     1,
+     [
+      [
+       "captain",
+       92,
+       56
+      ],
+      [
+       "shield",
+       88,
+       50
+      ],
+      [
+       "shield",
+       88,
+       62
+      ],
+      [
+       "warrior",
+       90,
+       56
+      ]
+     ],
+     "More golden guards step down from the temple!",
+     0.2
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       90,
+       52
+      ],
+      [
+       "brute",
+       90,
+       60
+      ],
+      [
+       "archer",
+       94,
+       56
+      ],
+      [
+       "scout",
+       86,
+       50
+      ]
+     ],
+     "The great ones wake!",
+     0.25
+    ]
+   ],
+   "after": "s_court"
+  },
+  {
    "type": "solve",
    "id": "s_noon",
    "title": "",
@@ -1506,7 +1620,128 @@
     56
    ],
    "main": true,
-   "after": "s_court"
+   "after": "golden_guard"
+  },
+  {
+   "type": "fight",
+   "id": "last_gold",
+   "title": "The Temple Wakes",
+   "goal": "Break the last of the golden guards",
+   "area": [
+    84,
+    56,
+    12
+   ],
+   "entry": [
+    86,
+    56
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      92,
+      56
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      90,
+      52
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      90,
+      60
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      88,
+      64
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      88,
+      48
+     ]
+    }
+   ],
+   "clear": [
+    [
+     84,
+     56,
+     12
+    ]
+   ],
+   "late": true,
+   "awake": true,
+   "gold": true,
+   "intro": "Sunlight has touched the temple for the first time in a thousand years. Everything made of gold opens its eyes.",
+   "more": [
+    [
+     1,
+     [
+      [
+       "brute",
+       94,
+       56
+      ],
+      [
+       "warrior",
+       90,
+       50
+      ],
+      [
+       "warrior",
+       90,
+       62
+      ],
+      [
+       "archer",
+       96,
+       52
+      ]
+     ],
+     "They come down the temple steps!",
+     0.25
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       92,
+       52
+      ],
+      [
+       "captain",
+       92,
+       60
+      ],
+      [
+       "scout",
+       86,
+       48
+      ],
+      [
+       "scout",
+       86,
+       64
+      ]
+     ],
+     "The last of Maya's guards!",
+     0.25
+    ]
+   ],
+   "after": "s_noon"
   },
   {
    "type": "scene",
@@ -1523,7 +1758,7 @@
     56
    ],
    "main": true,
-   "after": "s_noon",
+   "after": "last_gold",
    "at": [
     74,
     56
@@ -2139,7 +2374,10 @@
      "who": "soldier",
      "by": "sun",
      "stays": true,
-     "opens": "kl"
+     "opens": "kl",
+     "when": [
+      "done:followers"
+     ]
     },
     {
      "id": "k_right",
@@ -2155,7 +2393,10 @@
      "who": "soldier",
      "by": "sun",
      "stays": true,
-     "opens": "kr"
+     "opens": "kr",
+     "when": [
+      "done:followers"
+     ]
     },
     {
      "id": "sower",
@@ -3201,6 +3442,58 @@
    ],
    "worms": 160,
    "roots": 16
+  },
+  {
+   "do": "host",
+   "id": "search_party",
+   "troops": [
+    {
+     "id": "court",
+     "at": [
+      66,
+      62
+     ],
+     "yaw": 90,
+     "when": [
+      "done:t_hurry"
+     ],
+     "does": "stand",
+     "files": 6,
+     "rows": 3,
+     "gap": 1.4,
+     "loose": 0.8,
+     "then": [
+      {
+       "when": [
+        "entered:golden_guard",
+        "!done:golden_guard"
+       ],
+       "does": "ready"
+      },
+      {
+       "when": [
+        "done:golden_guard",
+        "!done:s_noon"
+       ],
+       "does": "stand"
+      },
+      {
+       "when": [
+        "entered:last_gold",
+        "!done:last_gold"
+       ],
+       "does": "ready"
+      },
+      {
+       "when": [
+        "done:last_gold"
+       ],
+       "does": "cheer"
+      }
+     ]
+    }
+   ],
+   "by": "fights"
   }
  ],
  "views": [

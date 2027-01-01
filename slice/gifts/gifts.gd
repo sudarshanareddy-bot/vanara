@@ -109,6 +109,12 @@ func does(id: String) -> String:
 	return str(book()[id].does)
 
 
+const QUICKER := 0.6 ## of the seconds in the book: a power is part of every fight, as in the playground
+
+func again(id: String) -> float:
+	return float(book()[id].again) * QUICKER
+
+
 ## 0 just used, 1 ready.
 ## How far this power has grown, 1 to 3: "grown": {"vayu": 2} in the level's file, or what a step has raised it to (grow).
 func grown(id: String) -> int:
@@ -143,7 +149,7 @@ func go_home(id: String, to := Vector3.INF) -> void:
 
 func ready_share() -> float:
 	var id := now()
-	return 1.0 - clampf(wait.get(id, 0.0) / float(book()[id].again), 0.0, 1.0) if id != "" else 0.0
+	return 1.0 - clampf(wait.get(id, 0.0) / again(id), 0.0, 1.0) if id != "" else 0.0
 
 
 func clear() -> void:
@@ -359,7 +365,7 @@ func use(h: SliceHero) -> bool:
 	if wait.get(id, 0.0) > 0.0 and not (id == "ashvins" and twin):
 		lv.audio.play("click", -16.0)
 		return false
-	wait[id] = float(book()[id].again)
+	wait[id] = again(id)
 	if news != null:
 		news.used(id)
 	h.crouch(false)

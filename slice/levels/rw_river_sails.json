@@ -2586,6 +2586,133 @@
  ],
  "tasks": [
   {
+   "type": "fight",
+   "id": "quay_men",
+   "title": "The Robbers at the Quay",
+   "goal": "Drive the robbers off the quay",
+   "area": [
+    -28,
+    -6,
+    10
+   ],
+   "entry": [
+    -29,
+    -2
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      -26,
+      -10
+     ],
+     "looks": [
+      300
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      -24,
+      -6
+     ],
+     "looks": [
+      270
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -24,
+      -2
+     ],
+     "looks": [
+      270
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -28,
+      -13
+     ],
+     "looks": [
+      340
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      -25,
+      -16
+     ],
+     "looks": [
+      320
+     ]
+    }
+   ],
+   "clear": [
+    [
+     -28,
+     -6,
+     10
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "awake": true,
+   "more": [
+    [
+     2,
+     [
+      [
+       "warrior",
+       -26,
+       -20
+      ],
+      [
+       "stalker",
+       -23,
+       -19
+      ],
+      [
+       "scout",
+       -29,
+       -20
+      ]
+     ],
+     "More of them come down to the water!",
+     0.25
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       -26,
+       -20
+      ],
+      [
+       "warrior",
+       -29,
+       -21
+      ],
+      [
+       "archer",
+       -23,
+       -20
+      ]
+     ],
+     "The one who pulls their chain tight comes himself!",
+     0.25
+    ]
+   ]
+  },
+  {
    "type": "talk",
    "id": "t_boat",
    "title": "The Grandmother's Boat",
@@ -2596,7 +2723,8 @@
     7
    ],
    "main": true,
-   "say": "grandmother"
+   "say": "grandmother",
+   "after": "quay_men"
   },
   {
    "type": "solve",
@@ -2726,6 +2854,28 @@
      ],
      "Their leader jumps down from the weir!",
      0.25
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       53.3,
+       234.2
+      ],
+      [
+       "scout",
+       56.5,
+       235.4
+      ],
+      [
+       "warrior",
+       52.8,
+       237.1
+      ]
+     ],
+     "The men from the huts come too!",
+     0.25
     ]
    ]
   },
@@ -2830,6 +2980,52 @@
       353.79
      ]
     }
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "brute",
+       92,
+       350.4
+      ],
+      [
+       "scout",
+       90,
+       353.1
+      ],
+      [
+       "stalker",
+       93,
+       354
+      ]
+     ],
+     "More of them come along the bank!",
+     0.25
+    ],
+    [
+     1,
+     [
+      [
+       "captain",
+       91.9,
+       350.4
+      ],
+      [
+       "warrior",
+       90,
+       353.1
+      ],
+      [
+       "shield",
+       93,
+       354
+      ]
+     ],
+     "Their leader has had enough. He comes himself!",
+     0.25
+    ]
    ]
   },
   {

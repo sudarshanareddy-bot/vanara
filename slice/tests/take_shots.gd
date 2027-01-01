@@ -2,7 +2,7 @@ extends Node
 ## Short looks at a level from the real play camera: walk or stand somewhere, use the power, save a picture. Between two
 ## pictures nothing is drawn, so it is quick without a graphics card.
 ##   xvfb-run -a godot --rendering-driver vulkan --fixed-fps 30 -- --slice-take level=<id> "do=at 0,17; strike 0,14; shot; turn b w; wait 3; low 45; shot" size=960x540
-## Words: at x,z | up x,z (on the roof there) | boss | walk x,z | wait secs | strike x,z | catch | turn <extra> <wheel> | done <step id> | sky <hour>/<weather>
+## Words: at x,z | border <n> (where the land beside trail piece n closes) | up x,z (on the roof there) | boss | walk x,z | wait secs | swing <n> [yaw] | begin <step> | state | count | strike x,z | catch | turn <extra> <wheel> | done <step id> | sky <hour>/<weather>
 ##        | scene <step> [first shot] [last shot] | plays <step> [every | 2,5,] | recall <extra> <part,part> | asis
 ##        | grow <god> <step> | bag <what> <n> | news <card> | usual | low <yaw> [back up] | eye x,y,z tx,ty,tz [fov] | bare | shot [name] | film <secs>   Saved in shots/take.
 
@@ -60,6 +60,16 @@ func _one(w: PackedStringArray) -> void:
 			lv.stand_at(lv.ground([p.x, p.y]))
 			lv.snap_camera()
 			await _wait(1.2)
+		"border": # border <n>: where the land beside the n-th piece of the trail closes, to the upper left of it
+			if is_instance_valid(lv.played):
+				lv.played.stop()
+			var t: Array = lv.plan.d.trail[int(w[1])]
+			var q := Vector2((t[0] + t[2]) / 2.0, (t[1] + t[3]) / 2.0)
+			while lv.world.country.way.past(q.x, q.y) < -1.0:
+				q.x += 1.0
+			lv.stand_at(lv.ground([q.x, q.y]))
+			lv.snap_camera()
+			await _wait(1.2)
 		"up": # on top of what stands there: a roof, a wall
 			var p := _xz(w[1])
 			h.mover.place(Vector3(p.x, float(lv.world.floor_at(Vector3(p.x, 60.0, p.y), 0.0, false).y) + 0.05, p.y))
@@ -87,6 +97,25 @@ func _one(w: PackedStringArray) -> void:
 				await get_tree().process_frame
 			for q in ["s_right", "s_left", "s_up", "s_down"]:
 				Input.action_release(q)
+		"swing": # swing <n>: so many real blows, and how many of the crowd fell
+			for i in int(w[1]):
+				if w.size() > 2:
+					h.facing = deg_to_rad(float(w[2]))
+				Input.action_press("s_attack")
+				await _wait(0.1)
+				Input.action_release("s_attack")
+				await _wait(0.35)
+			for x in lv.extras:
+				if x is SliceHost:
+					print("TAKE crowd felled %d" % x.felled)
+		"begin": # begin <step>: a "defend" starts
+			lv._mission(w[1]).begin()
+		"count": # how much the card draws in this picture, and how long the army takes to be worked out
+			RenderingServer.force_draw()
+			RenderingServer.force_draw()
+			print("TAKE count: %.2f million triangles, %d drawings" % [Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+		"state": # which steps are done, and whether he can move
+			print("TAKE state: open %s, he can move %s" % [lv.missions.filter(func(m): return not m.done).map(func(m): return m.id), h.input_enabled])
 		"wait":
 			await _wait(float(w[1]))
 		"strike", "catch":

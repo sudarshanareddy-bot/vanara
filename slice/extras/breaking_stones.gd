@@ -1,6 +1,7 @@
 extends SliceExtra
 ## Stones in the surf, one behind the other out to sea. Each cracks and sinks as he leaves it, or when he waits on it too
 ## long. Whoever falls is washed back to the shore, and the stones rise again. On the last one there is no way back: done.
+## The last one stays where it is: the scene that follows is played on it.
 ##   stones: [[x, z, radius, metres above the water], ...]   back: [x, z] on the shore   "when": facts before they stand there
 
 const WAITS := 5.0 ## seconds a stone bears him
@@ -53,7 +54,20 @@ func _on(s: Dictionary) -> bool:
 
 
 func tick(dt: float) -> void:
-	var now: bool = lv.story.holds(d.when) and not on
+	if on or d.has("opens") and lv.story.holds(["done:" + String(d.opens[0])]): # only the last rock is left in the sea
+		if not _shown:
+			_shown = true
+		for s in stones:
+			if s == stones[-1]:
+				_lay(s)
+			else:
+				s.n.visible = false
+				if s.box.y1 != -19.0:
+					s.box.y1 = -19.0
+					s.box.y0 = -24.0
+					lv.world.moved(s.box)
+		return
+	var now: bool = lv.story.holds(d.when)
 	if now != _shown:
 		_shown = now
 		_rise()

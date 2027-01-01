@@ -1,0 +1,176 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Parigha, the Road Breaker",
+ "intro": "He tore down the bridge behind you, and he would like to do the same with the road.",
+ "hp": 2000,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "brute",
+  "right": "club",
+  "left": "",
+  "tall": 3.2,
+  "radius": 0.95,
+  "poly": "r_brute"
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "slam",
+   "moves": {
+    "slam": 4,
+    "rush": 4,
+    "cut": 3
+   },
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "vishvakarma",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 9,
+    "says": "The stone throws him off his feet! Strike!",
+    "hint": "He holds the trunk of a tree before him like a wall. Raise a stone right at his feet"
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "quake",
+   "moves": {
+    "slam": 4,
+    "quake": 4,
+    "rush2": 4,
+    "cut3": 3
+   },
+   "says": "He stamps, and the road shakes",
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "vishvakarma",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 9,
+    "says": "The stone throws him off his feet! Strike!",
+    "hint": "Raise a stone under his feet again"
+   }
+  }
+ ],
+ "moves": {
+  "slam": {
+   "kind": "slam",
+   "near": 0,
+   "far": 8.0,
+   "wind": 1.1,
+   "radius": 4.4,
+   "dmg": 25,
+   "open": 2.29
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.15,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 23,
+   "open": 2.64,
+   "tired": 1.3,
+   "every": 7
+  },
+  "rush2": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.0,
+   "width": 2.6,
+   "pace": 19.0,
+   "dmg": 23,
+   "open": 2.64,
+   "tired": 1.3,
+   "every": 4
+  },
+  "quake": {
+   "kind": "quake",
+   "near": 0,
+   "far": 20.0,
+   "wind": 1.1,
+   "rings": 1,
+   "dmg": 20,
+   "every": 6,
+   "open": 2.11
+  },
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 1.0,
+     "arc": 160,
+     "range": 4.2,
+     "dmg": 22
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.75,
+     "arc": 160,
+     "range": 4.2,
+     "dmg": 21
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 4.2,
+     "dmg": 21
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 4.2,
+     "dmg": 20
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.95,
+     "arc": 360,
+     "range": 4.4,
+     "dmg": 25
+    }
+   ],
+   "tired": 1.4
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "The road... holds...",
+ "wall": "dust"
+}

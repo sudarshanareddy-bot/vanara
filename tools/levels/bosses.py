@@ -361,6 +361,18 @@ sub("s_kota", "Kota, Captain of the Fort", "He found a dead king's bronze in the
      stage(0.5, {"cut3": 4, "arrows": 4, "rush": 4}, "arrows", quick=1.1, says="He calls to his archers on the wall", guard={"share": 0.2, "by": ["indra", "heavy"], "times": 4, "secs": 9, "says": "The lightning runs through the bronze! Strike!", "hint": "Call the lightning down on the bronze again"})],
     {"cut": swing((0.95, 160, 3.4, 17), (0.7, 160, 3.4, 15), far=4.0), "cut3": swing((0.9, 160, 3.4, 15), (0.65, 160, 3.4, 14), (1.0, 360, 3.5, 18), far=4.0, tired=1.4), "rush": rush(1.1, 17, 2.8), "slam": slam(1.1, 4.0, 18, 2.4), "arrows": volley("arrow", 7, 10, 1.4, open=2.4)},
     man("o_leader", "r_general", "broadaxe", tall=2.25, radius=0.65), last="Take it off me! It's burning hot! Take it off!", **MAN)
+# 1 January, second round: the king of the looters (he throws the city's own goods, calls his men, charges), the man who came over the palace wall (he leaps out of sight)
+sub("s_grasa", "Grasa, King of the Looters", "Two kings are fighting outside the gate. He thinks that makes him the king in here.", 720,
+    [stage(1.0, {"goods": 4, "cut": 4, "men": 2}, "goods"), stage(0.5, {"goods3": 4, "rush": 4, "slam": 4}, "rush", quick=1.1, says="He drops the sack and comes with both hands")],
+    {"goods": hurl("timber", 1, 14, 2.2, every=3), "goods3": hurl("timber", 3, 13, 2.2, every=6, open=2.6), "cut": swing((0.95, 160, 3.4, 15), (0.75, 160, 3.4, 14), far=4.0), "rush": rush(1.1, 16, 2.8), "slam": slam(1.1, 4.0, 17, 2.4),
+     "men": summon("scout scout", "He whistles, and two more climb out of a window", every=30)},
+    man("o_brute", "r_brute", "cudgel", tall=2.45, radius=0.72), last="Take it back! Take all of it back! I never wanted the jars anyway.", **MAN)
+sub("s_sandhi", "Sandhi, the Wall Climber", "He has been in every palace in the south, and no guard has ever seen him twice.", 760,
+    [stage(1.0, {"step": 5, "pike": 4}, "step"), stage(0.5, {"hunt": 5, "pike3": 5, "arrows": 3}, "hunt", quick=1.1, says="He jumps from shadow to shadow")],
+    {"step": {"kind": "step", "near": 0.0, "far": 30.0, "gone": 0.65, "times": 1, "every": 3, "blow": {"clip": "Boss_Lunge", "wind": 0.9, "arc": 120, "range": 3.2, "dmg": 15}},
+     "hunt": {"kind": "step", "near": 0, "far": 30.0, "gone": 0.55, "times": 2, "every": 6, "blow": {"clip": "Boss_Lunge", "wind": 0.85, "arc": 120, "range": 3.2, "dmg": 14}},
+     "pike": thrusts((0.9, 5.0, 15), (0.65, 5.0, 14)), "pike3": thrusts((0.85, 5.0, 14), (0.6, 5.0, 13), (0.65, 5.4, 15), tired=1.5), "arrows": volley("arrow", 5, 9, 1.4, open=2.2)},
+    man("o_knife", "r_stalker", "knife", tall=2.0, radius=0.5), speed=4.2, script="karkasha", last="He paid me for one night. One night! Nobody said anything about you.", **MAN)
 # chapter 4: nets and beasts' whips; a man behind a shield on a windy landing; the knife in the smoke
 sub("s_mriga", "Mriga, the Beast Catcher", "He has sold bears and elephants in chains. He would like to sell a prince.", 900,
     [stage(1.0, {"rope": 5, "pike": 4, "men": 2}, "rope"), stage(0.5, {"rope": 4, "pike3": 5, "rush": 4}, "pike3", quick=1.12, says="He has stopped thinking about the price")],
@@ -406,9 +418,101 @@ sub("s_nagapala", "Nagapala, Keeper of the Serpents", "He fed Indrajit's serpent
     {"cut": swing((0.9, 160, 4.0, 16), (0.65, 160, 4.0, 14)), "cut3": swing((0.85, 160, 4.0, 14), (0.6, 160, 4.0, 13), (0.9, 360, 4.2, 17), tired=1.4), "lash": lanes(3, 14, open=2.4), "lash2": lanes(5, 14, open=2.6),
      "step": step(14), "rush": rush(1.05, 16, 2.8), "call": summon("scout warrior", "Two of his men run to help him", every=30)},
     orc("r_general", "khadga", tall=2.9), wall="dust", last="They're... gone. All of them.")
+# chapter 7: the shore. The sea obeys one of them, one throws fire; two hate every light, and only fire gets through to them; one comes by night
+_DARK = {"share": 0.2, "by": ["agni", "heavy"], "times": 4, "secs": 9, "says": "The fire has him! Strike!"}
+sub("s_velaka", "Velaka, Warden of the Coast", "Nobody has crossed this shore since Ravana flew over it. He strikes the sand, and the sea comes.", 880,
+    [stage(1.0, {"surf": 5, "pike": 4, "rush": 2}, "surf"), stage(0.5, {"surf3": 5, "pike3": 4, "rush": 4}, "surf3", quick=1.1, says="He strikes the sand again and again")],
+    {"surf": quake(1, 14, every=4, open=2.4), "surf3": quake(3, 13, every=6, open=2.8), "pike": thrusts((0.9, 5.4, 16), (0.65, 5.4, 14)), "pike3": thrusts((0.85, 5.4, 15), (0.6, 5.4, 13), (0.65, 5.8, 17), tired=1.5), "rush": rush(1.05, 18, 2.8)},
+    orc("r_general", "pike", tall=2.8), wall="dust", last="He will hear of this... over there...")
+sub("s_ulka", "Ulka, Keeper of the Signal", "If his fire burns, all Lanka knows that somebody is coming.", 900,
+    [stage(1.0, {"coals": 5, "cut": 4}, "coals"), stage(0.5, {"coals6": 5, "cut3": 4, "slam": 4}, "coals6", quick=1.12, says="He tears the signal fire apart and throws it")],
+    {"coals": {"kind": "coals", "near": 2.5, "far": 30.0, "wind": 0.95, "shots": 3, "dmg": 9, "every": 4, "open": 2.0}, "coals6": {"kind": "coals", "near": 2.5, "far": 30.0, "wind": 0.9, "shots": 6, "dmg": 9, "every": 6, "open": 2.6},
+     "cut": swing((0.9, 160, 4.0, 17), (0.65, 160, 4.0, 15)), "cut3": swing((0.85, 160, 4.0, 15), (0.6, 160, 4.0, 14), (0.9, 360, 4.2, 18), tired=1.4), "slam": slam(1.1, 4.4, 19, 2.6)},
+    orc("r_brute", "club", tall=3.0, body="brute", radius=0.9), wall="embers", last="No signal... nobody knows...")
+sub("s_tamasa", "Tamasa, Who Puts Out Lamps", "He has soaked his hide in the sea, and he carries the dark with him from one lamp to the next.", 1050,
+    [stage(1.0, {"cut": 4, "step": 4, "rush": 3}, "step", guard={**_DARK, "hint": "The wet dark round him swallows every blow. Throw Agni's fire at him"}),
+     stage(0.5, {"cut3": 4, "hunt": 5, "rush": 3}, "hunt", quick=1.1, says="He draws the dark round himself again", guard={**_DARK, "hint": "Throw the fire at him again"})],
+    {"cut": swing((0.9, 160, 4.0, 17), (0.65, 160, 4.0, 15)), "cut3": swing((0.85, 160, 4.0, 15), (0.6, 160, 4.0, 14), (0.9, 360, 4.2, 18), tired=1.4), "step": step(16, every=4), "hunt": step(14, times=3, every=6), "rush": rush(1.05, 18, 2.8)},
+    orc("r_general", "khadga", tall=2.9), wall="dust", last="So bright... so many lights...")
+sub("s_bhanga", "Bhanga, Breaker of Ships", "He lit the false fires. Every wreck on this reef is his work.", 1000,
+    [stage(1.0, {"slam": 4, "wreck": 4, "cut": 3}, "wreck", guard={**_DARK, "hint": "He has hung wet planks from his wrecks all over himself. Throw Agni's fire at them"}),
+     stage(0.5, {"wreck3": 5, "rush": 4, "slam": 4, "call": 2}, "wreck3", quick=1.1, says="He pulls the next planks out of the sand", guard={**_DARK, "hint": "Burn the planks off him again"})],
+    {"slam": slam(1.1, 4.6, 19, 2.6), "wreck": hurl("timber", 1, 16, 2.3, every=3), "wreck3": hurl("timber", 3, 14, 2.3, every=6, open=2.6), "cut": swing((0.95, 160, 4.1, 17), (0.7, 160, 4.1, 15)), "rush": rush(1.05, 19, 3.0), "call": summon("scout warrior", "Two of his wreckers run to help him", every=30)},
+    orc("r_brute", "club", tall=3.2, body="brute", radius=0.95), wall="embers", last="Put them out... somebody put them out...")
+sub("s_ratrika", "Ratrika, Captain of the Night Boats", "She chained the fishermen to her oars. She has never lost a boat before tonight.", 1200,
+    [stage(1.0, {"arrows": 4, "cut": 4, "rush": 3}, "arrows", guard={**_DARK, "hint": "Her shield turns everything aside, but it is made of tarred wood. Call Agni's fire"}),
+     stage(0.5, {"arrows10": 4, "cut3": 4, "slam": 4, "call": 2}, "arrows10", quick=1.12, says="She signals to her last archers out on the water", guard={**_DARK, "hint": "Set the fire on her shield again"})],
+    {"arrows": volley("arrow", 6, 11, 1.4, open=2.2), "arrows10": volley("arrow", 10, 11, 1.4, each=0.2, open=2.6), "cut": swing((0.9, 160, 3.8, 17), (0.65, 160, 3.8, 15)), "cut3": swing((0.85, 160, 3.8, 15), (0.6, 160, 3.8, 14), (0.9, 360, 4.0, 18), tired=1.4),
+     "rush": rush(1.0, 18, 2.8), "slam": slam(1.1, 4.2, 18, 2.6), "call": summon("scout scout", "Two more jump out of the last boat", every=30)},
+    orc("r_shield", "axe", "targe", tall=2.7, radius=0.75), wall="dust", last="My boats... all my boats...")
+# chapters 9 and 10: a captain with torches, one who counts the dead, a drummer, a breaker of roads, a keeper of trees, a bearer of night, and the last man at a gate
+sub("s_prahari", "Prahari, Captain of the Night Watch", "He has guarded this city for a hundred nights, and nobody has ever rung a bell without his leave.", 1150,
+    [stage(1.0, {"cut": 4, "pots": 4, "rush": 3}, "pots"), stage(0.5, {"cut3": 4, "pots5": 4, "stance": 3, "call": 2}, "call", quick=1.1, says="He blows his horn for the watch")],
+    {"cut": swing((0.9, 160, 4.0, 15), (0.65, 160, 4.0, 14)), "cut3": swing((0.85, 160, 4.0, 14), (0.6, 160, 4.0, 13), (0.9, 360, 4.2, 17), tired=1.4), "rush": rush(1.1, 16, 2.8),
+     "pots": {"kind": "coals", "near": 3.0, "far": 30.0, "wind": 0.95, "shots": 3, "dmg": 10, "every": 4, "open": 2.0}, "pots5": {"kind": "coals", "near": 3.0, "far": 30.0, "wind": 0.9, "shots": 5, "dmg": 10, "every": 5, "open": 2.6},
+     "stance": stance(16), "call": summon("scout warrior", "Two men of the watch answer his horn", every=30)},
+    orc("r_general", "spear", tall=2.8), wall="embers", last="The bell... who is going to ring the bell...")
+sub("s_yantri", "Yantri, Master of the War Machines", "Every machine on these walls is his work. Without them he throws the stones himself.", 1200,
+    [stage(1.0, {"stones": 5, "slam": 4, "cut": 3}, "stones", guard={"share": 0.2, "by": ["garuda", "vayu", "heavy"], "times": 4, "secs": 9, "says": "The storm tears the shields off him! Strike!", "hint": "He has hung himself with shields. Garuda's storm would tear them off"}),
+     stage(0.5, {"stones3": 5, "slam": 4, "rush": 4, "quake": 3}, "stones3", quick=1.1, says="He picks up what is left of his machines", guard={"share": 0.2, "by": ["garuda", "vayu", "heavy"], "times": 4, "secs": 9, "says": "The storm tears the shields off him! Strike!", "hint": "Open the wings close to him again"})],
+    {"stones": hurl("stone", 1, 16, 2.3, every=3), "stones3": hurl("stone", 3, 14, 2.3, every=6, open=2.6), "slam": slam(1.1, 4.6, 18, 2.6), "cut": swing((1.0, 160, 4.2, 16), (0.75, 160, 4.2, 15)), "rush": rush(1.1, 17, 2.8), "quake": quake(1, 14, every=8, open=2.4)},
+    orc("r_brute", "mace", tall=3.2, body="brute", radius=0.95), wall="dust", last="My machines... they were beautiful...")
+sub("s_shavaka", "Shavaka, Who Counts the Dead", "Ravana has sent him to find Rama among the fallen and bring back his bow.", 1250,
+    [stage(1.0, {"cut": 4, "crawl": 3, "slam": 4}, "crawl"), stage(0.5, {"cut3": 4, "two": 4, "rush": 4, "quake": 3}, "two", quick=1.1, says="One of them alone carries the lamp of the dead")],
+    {"cut": swing((0.95, 160, 4.0, 16), (0.7, 160, 4.0, 14)), "cut3": swing((0.9, 160, 4.0, 14), (0.65, 160, 4.0, 13), (0.95, 360, 4.2, 17), tired=1.4), "slam": slam(1.1, 4.4, 18, 2.6), "rush": rush(1.1, 17, 2.8), "quake": quake(1, 14, every=8, open=2.4),
+     "two": copies(3, "Three of him, and only one has a shadow", burst=2.8, dmg=12), "crawl": summon("ghoul ghoul", "He whistles, and something crawls over the field", every=24)},
+    orc("r_sorcerer", "khadga", tall=2.8), wall="embers", last="Two of you... still standing... I have to tell him...")
+sub("s_bheri", "Bheri, the War Drummer", "A thousand drums could not wake the giant. This one did it alone.", 1150,
+    [stage(1.0, {"quake": 5, "slam": 4, "cut": 3}, "quake"), stage(0.5, {"quake3": 5, "slam": 4, "rush": 4, "call": 2}, "quake3", quick=1.1, says="He beats the ground faster")],
+    {"quake": quake(1, 13, every=3, open=2.4), "quake3": quake(3, 13, every=5, open=2.8), "slam": slam(1.1, 4.6, 18, 2.6), "cut": swing((1.0, 160, 4.2, 16), (0.75, 160, 4.2, 15)), "rush": rush(1.1, 17, 2.8), "call": summon("scout scout", "His drum calls two more", every=30)},
+    orc("r_brute", "gada", tall=3.1, body="brute", radius=0.9), wall="dust", last="It's all the same... he's awake...")
+_ROAD = {"share": 0.2, "by": ["vishvakarma", "heavy"], "times": 4, "secs": 9, "says": "The stone throws him off his feet! Strike!", "hint": "He holds the trunk of a tree before him like a wall. Raise a stone right at his feet"}
+sub("s_parigha", "Parigha, the Road Breaker", "He tore down the bridge behind you, and he would like to do the same with the road.", 1200,
+    [stage(1.0, {"slam": 4, "rush": 4, "cut": 3}, "slam", guard=_ROAD), stage(0.5, {"slam": 4, "quake": 4, "rush2": 4, "cut3": 3}, "quake", quick=1.1, says="He stamps, and the road shakes", guard={**_ROAD, "hint": "Raise a stone under his feet again"})],
+    {"slam": slam(1.1, 4.4, 18, 2.6), "rush": rush(1.15, 17, 3.0), "rush2": rush(1.0, 17, 3.0, pace=19.0, every=4), "quake": quake(1, 14, every=6, open=2.4), "cut": swing((1.0, 160, 4.2, 16), (0.75, 160, 4.2, 15)), "cut3": swing((0.9, 160, 4.2, 15), (0.65, 160, 4.2, 14), (0.95, 360, 4.4, 18), tired=1.4)},
+    orc("r_brute", "club", tall=3.2, body="brute", radius=0.95), wall="dust", last="The road... holds...")
+_BARK = {"share": 0.2, "by": ["vishvakarma", "agni", "fire", "heavy"], "times": 4, "secs": 9, "says": "The roots let go of him! Strike!", "hint": "The roots of the grove hold him up and cover him. Raise a stone beneath him, and they tear"}
+sub("s_vanapala", "Vanapala, Keeper of the Grove", "Indrajit told him to let no living thing in among the trees before the rite is done.", 1050,
+    [stage(1.0, {"trunk": 4, "roots": 4, "cut": 3}, "trunk", guard=_BARK), stage(0.5, {"trunk3": 4, "roots": 4, "seize": 4, "cut3": 3}, "seize", quick=1.1, says="The whole edge of the wood begins to move", guard={**_BARK, "hint": "Raise a stone beneath him again"})],
+    {"trunk": hurl("timber", 1, 14, 2.3, every=3), "trunk3": hurl("timber", 2, 12, 2.3, every=6, open=2.6), "roots": spikes(12, open=2.2), "seize": seize(11, "The roots reach for you! Run from him", open=2.8), "cut": swing((0.95, 160, 4.0, 16), (0.7, 160, 4.0, 15)), "cut3": swing((0.9, 160, 4.0, 15), (0.65, 160, 4.0, 14), (0.95, 360, 4.2, 18), tired=1.4)},
+    orc("r_guardian", "parashu", tall=2.9), wall="dust", last="Let him finish... let him finish his prayer...")
+sub("s_dhvaja", "Dhvaja, Bearer of the Black Standard", "Where he stands, Ravana's army does not give way. So he has to fall.", 1000,
+    [stage(1.0, {"cut": 4, "lanes": 4, "rush": 3}, "lanes", guard={"share": 0.35, "by": ["agni", "surya", "indra", "fire", "heavy"], "times": 3, "secs": 9, "says": "The light burns his darkness away! Strike!", "hint": "He has wrapped the night round himself. Fire, sunlight or lightning would burn it away"}),
+     stage(0.5, {"cut3": 4, "lanes5": 4, "two": 4, "rush": 3}, "two", quick=1.12, says="Now he hides in the dust of the battle", guard={"share": 0.35, "by": ["vayu", "garuda", "varuna", "ocean", "heavy"], "times": 3, "secs": 9, "says": "The dust is swept away! Strike!", "hint": "Now it is only dust. Wind, wings or water would sweep it away"})],
+    {"cut": swing((0.95, 160, 4.0, 14), (0.7, 160, 4.0, 13)), "cut3": swing((0.9, 160, 4.0, 13), (0.65, 160, 4.0, 12), (0.95, 360, 4.2, 15), tired=1.4), "lanes": lanes(3, 15, open=2.4), "lanes5": lanes(4, 13, open=2.6), "rush": rush(1.1, 14, 2.8),
+     "two": copies(3, "Only the living one casts a shadow", burst=2.8, dmg=10)},
+    orc("r_general", "spear", tall=2.9), wall="embers", last="The standard... hold up the... standard...")
+sub("s_argala", "Argala, the Last Gatekeeper", "Nobody has told him that the war is over. Or somebody has, and he didn't want to hear it.", 1150,
+    [stage(1.0, {"cut": 4, "stance": 3, "rush": 4}, "stance"), stage(0.5, {"cut3": 5, "slam": 4, "rush": 4, "stance": 3}, "cut3", quick=1.08, says="He is tired, and he doesn't stop")],
+    {"cut": swing((0.95, 160, 4.0, 16), (0.7, 160, 4.0, 14)), "cut3": swing((0.9, 160, 4.0, 14), (0.65, 160, 4.0, 13), (0.95, 360, 4.2, 17), tired=1.6), "stance": stance(15), "rush": rush(1.1, 16, 3.0), "slam": slam(1.1, 4.2, 17, 2.6)},
+    orc("r_guardian", "spear", tall=2.7), wall="embers", end="mercy", last="Then it's true. He's dead. Go through. There's nobody left to keep out.")
+# chapter 8: no closed ring round them ("open": his men and the sea stand round, Reddy 1 Jan); only the sea breaks their guard at once
+_SEA = {"share": 0.22, "by": ["ocean", "heavy"], "times": 4, "secs": 8}
+sub("s_nishachara", "Nishachara, the Night Walker", "He goes where no fire burns. Ravana has sent him to end the prayer on the beach.", 980,
+    [stage(1.0, {"cut": 4, "step": 5, "knives": 3}, "step"), stage(0.5, {"cut3": 4, "step2": 5, "knives": 3, "call": 2}, "step2", quick=1.1, says="He puts out the watch fire and laughs")],
+    {"cut": swing((0.9, 160, 3.8, 15), (0.65, 160, 3.8, 13)), "cut3": swing((0.85, 160, 3.8, 13), (0.6, 160, 3.8, 12), (0.9, 360, 4.0, 16), tired=1.5), "step": step(14), "step2": step(13, times=3),
+     "knives": lanes(3, 13, open=2.4), "call": summon("scout scout", "Two more come out of the dark", every=30)},
+    orc("r_general", "khadga", "khadga", tall=2.6), wall="open", last="He... never even looked round...")
+sub("s_bhedaka", "Bhedaka, the Bridge Breaker", "What a hundred hands build in a day, he tears down in one breath. He has come for the rest of it.", 950,
+    [stage(1.0, {"slam": 4, "rush": 4, "cut": 4}, "slam", guard={**_SEA, "says": "The wave has thrown him off his feet! Strike!", "hint": "He stands like a rock, and blows glance off him. Send a wave at him"}),
+     stage(0.5, {"slam": 4, "stones": 5, "rush": 4, "cut": 4}, "stones", quick=1.1, says="He tears stones out of the bank", guard={**_SEA, "says": "The wave has him again! Strike!", "hint": "The next wave, and he falls again"})],
+    {"cut": swing((1.0, 160, 4.2, 12), (0.75, 160, 4.2, 11)), "slam": slam(1.2, 4.4, 15), "rush": rush(1.15, 14, 3.0), "stones": hurl("boulder", 3, 11)},
+    orc("r_guardian", "gada", tall=3.1), wall="open", last="The sea... is on their side...")
+sub("s_nigada", "Nigada, Master of the Chains", "He forged every ring that hangs on the beasts of the sea. The key he threw away.", 900,
+    [stage(1.0, {"cut": 4, "drag": 4, "lash": 4}, "lash", guard={**_SEA, "says": "The wave tears his chains from him! Strike!", "hint": "His own chains hang round him like armour. Send a wave at him"}),
+     stage(0.5, {"cut3": 4, "drag": 4, "lash2": 5, "call": 2}, "lash2", quick=1.05, says="He swings all his chains at once", guard={**_SEA, "says": "The chains lie in the sand! Strike!", "hint": "The sea takes his chains, every time"})],
+    {"cut": swing((0.95, 160, 4.0, 11), (0.75, 160, 4.0, 10)), "cut3": swing((0.9, 160, 4.0, 10), (0.7, 160, 4.0, 9), (0.95, 360, 4.2, 13), tired=1.4), "lash": lanes(3, 10, open=2.4), "lash2": lanes(4, 10, open=2.6),
+     "drag": pull(8, "He throws a chain and drags you in. Run against it!"), "call": summon("warrior scout", "Two of his smiths run to help him", every=45)},
+    orc("r_general", "gada", tall=2.9), wall="open", last="Then take them... and the sea with them...")
+sub("s_shanku", "Shanku, Who Set the Stakes", "He has planted this whole beach with stakes, and he means to see the army hang on them.", 950,
+    [stage(1.0, {"thrust": 4, "stakes": 5, "rush": 3}, "stakes", guard={**_SEA, "says": "The sea has torn his stakes out! Strike!", "hint": "He stands behind a wall of stakes. Call the sea, and let it tear them out"}),
+     stage(0.5, {"thrust2": 4, "stakes2": 5, "rush": 4, "call": 2}, "stakes2", quick=1.1, says="Stakes come up out of the sand everywhere", guard={**_SEA, "says": "No stakes are left round him! Strike!", "hint": "The sea reaches him here as well"})],
+    {"thrust": thrusts((1.0, 6.0, 13)), "thrust2": thrusts((0.95, 6.0, 12), (0.75, 6.0, 11)), "stakes": spikes(10, 5), "stakes2": spikes(10, 7), "rush": rush(1.15, 14, 3.0), "call": summon("warrior scout", "Two of his men break through the line", every=40)},
+    orc("r_warrior", "spear", tall=2.9), wall="open", last="So many... they never end...")
 POLY = {"horseman": "r_narantaka", "tide_warden": "r_general", "asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "face_thief": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
+B["s_ratrika"]["she"] = True
 
 # Measured 31 Dec with the test player who parries on the flash ("usual", scene=fair): with their old health
 # most took 8 to 15 minutes. These bring them to 2 to 5 minutes. (health, his blows against before)

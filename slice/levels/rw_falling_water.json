@@ -24,7 +24,7 @@
 	"sky": {
 		"time": "morning",
 		"weather": "clear",
-		"changes": [{"after": "top", "weather": "monsoon"}, {"after": "home", "time": "evening", "weather": "clear"}]
+		"changes": [{"after": "baked_one", "weather": "monsoon"}, {"after": "home", "time": "evening", "weather": "clear"}]
 	},
 	"extras": [
 		{
@@ -82,6 +82,7 @@
 			"block": {"at": [-12.7, 150.1], "yaw": 45, "to": [-9.6, 147.6]}
 		},
 		{"do": "goes_up", "id": "laghu_up", "who": "laghu", "lip": "la", "when": ["extra:la", "done:skin"], "to": [5.4, 50.2]},
+		{"do": "world_answers", "id": "rain_back", "kind": "rain_returns", "when": ["done:baked_one"], "at": [0, 114], "r": 24},
 		{
 			"do": "grows",
 			"id": "gift",
@@ -110,6 +111,75 @@
 				{"way": "s1", "at": 30, "foes": [["warrior", -6, 170], ["warrior", 14, 154], ["archer", -14, 166]]},
 				{"way": "s2", "at": 24, "foes": [["brute", -2, 134], ["scout", -20, 122], ["scout", 10, 122]]}
 			]
+		},
+		{
+			"do": "host",
+			"id": "search_party",
+			"troops": [
+				{
+					"id": "camp",
+					"at": [-9, 32],
+					"yaw": 150,
+					"when": ["!entered:pool_hunters"],
+					"does": "stand",
+					"files": 5,
+					"rows": 4,
+					"gap": 1.4,
+					"loose": 0.8,
+					"then": []
+				},
+				{
+					"id": "camp2",
+					"at": [9, 32],
+					"yaw": 210,
+					"when": [],
+					"does": "stand",
+					"files": 5,
+					"rows": 4,
+					"gap": 1.4,
+					"loose": 0.8,
+					"then": [{"when": ["entered:pool_hunters", "!done:pool_hunters"], "does": "ready"}, {"when": ["extra:river"], "does": "cheer"}]
+				},
+				{
+					"id": "left",
+					"at": [-11, 17],
+					"yaw": 180,
+					"when": ["entered:pool_hunters", "!done:pool_hunters"],
+					"does": "fight",
+					"files": 3,
+					"rows": 5,
+					"gap": 2.3,
+					"loose": 0.8,
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"then": []
+				},
+				{
+					"id": "right",
+					"at": [11, 17],
+					"yaw": 180,
+					"when": ["entered:pool_hunters", "!done:pool_hunters"],
+					"does": "fight",
+					"files": 3,
+					"rows": 5,
+					"gap": 2.3,
+					"loose": 0.8,
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"then": []
+				},
+				{
+					"id": "after",
+					"at": [-9, 32],
+					"yaw": 150,
+					"when": ["done:pool_hunters"],
+					"does": "cheer",
+					"files": 5,
+					"rows": 4,
+					"gap": 1.4,
+					"loose": 0.8,
+					"then": [{"when": ["done:up1", "!extra:river"], "does": "stand"}]
+				}
+			],
+			"by": "fights"
 		}
 	],
 	"grown": {"varuna": 1},
@@ -332,13 +402,39 @@
 			]
 		},
 		{
+			"type": "fight",
+			"id": "pool_hunters",
+			"title": "The Dry Pool",
+			"goal": "Defeat the hunters who want your camp",
+			"area": [0, 17, 10],
+			"entry": [0, 20],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [0, 8]},
+				{"kind": "warrior", "at": [-5, 9]},
+				{"kind": "warrior", "at": [5, 9]},
+				{"kind": "scout", "at": [-8, 12]},
+				{"kind": "scout", "at": [8, 12]}
+			],
+			"clear": [[0, 17, 10]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
+			"awake": true,
+			"intro": "The hunters have caught up. Your people are too thirsty to run, so you stand here.",
+			"more": [
+				[2, [["shield", -4, 7], ["shield", 4, 7], ["archer", 0, 5]], "A second band!", 0.15],
+				[1, [["brute", 0, 6], ["stalker", -7, 9], ["stalker", 7, 9]], "And the last of them!", 0.25]
+			],
+			"after": "skin"
+		},
+		{
 			"type": "reach",
 			"id": "up1",
 			"title": "The First Basin",
 			"goal": "Let it rain into the lowest basin, and climb",
 			"area": [0, 50, 6],
 			"entry": [0, 30],
-			"after": "skin",
+			"after": "pool_hunters",
 			"main": true
 		},
 		{
@@ -653,7 +749,8 @@
 				{"kind": "warrior", "at": [-3, 71]},
 				{"kind": "archer", "at": [10, 72]}
 			],
-			"more": [[2, [["captain", 10, 72], ["sorcerer", -7, 68], ["ghoul", 5, 69], ["ghoul", -3, 71]], "Their captain rises out of the mud!", 0.25]]
+			"more": [[2, [["captain", 10, 72], ["sorcerer", -7, 68], ["ghoul", 5, 69], ["ghoul", -3, 71]], "Their captain rises out of the mud!", 0.25]],
+			"ledge": 4.0
 		},
 		{
 			"type": "reach",

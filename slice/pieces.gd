@@ -163,7 +163,7 @@ func missing(id: String) -> Array:
 	for x in lv.extras: # and mechanics of this level alone
 		if x.id in _from.get(id, []) and not x.on:
 			out.append(x.sign_at())
-	return out
+	return out.filter(func(p): return p.is_finite())
 
 
 ## Does something open this? Then nobody else can.

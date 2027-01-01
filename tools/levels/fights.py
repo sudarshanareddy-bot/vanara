@@ -23,7 +23,7 @@ def g(kind, x, z, *looks, **k):
 
 def fight(id, title, goal, at, before, guards, r=9, how=None, **k):
     return {"type": "fight", "id": id, "title": title, "goal": goal, "area": [*at, r], "entry": k.pop("entry", list(at)), "main": True, "before": before, "guards": guards,
-            "clear": [[*at, r]], **({"how": [{"say": h} for h in how]} if how else {}), **k}
+            "clear": [[*at, r]], **({"how": [h if isinstance(h, dict) else {"say": h} for h in how]} if how else {}), **k}
 
 
 def key(id, title, goal, at, before, opens, says, r=4):
@@ -37,6 +37,15 @@ def champ(id, file, title, goal, at, before, lore, ring=10.5, wake=9.0, **k):
     """A sub boss: a named foe with moves of his own (tools/levels/bosses.py, "sub bosses"; slice/tasks/champion.gd)."""
     return {"type": "champion", "id": id, "title": title, "goal": goal, "area": [*at, 8], "entry": k.pop("entry", list(at)), "main": True, "before": before, "clear": [[*at, ring + 1]],
             "boss": {"file": file, "at": list(at), "ring": ring, "wake": wake, "burnt": 0, "lamp": k.pop("lamp", ""), **k.pop("boss", {})}, "done": {"title": k.pop("won", ""), "lore": lore}, **k}
+
+
+def camp(id, title, goal, at, r, before, guards, captives, drum, reinforce, hides=(), entry=None, done="", lore="", **k):
+    """A real camp (step "sneak", slice/mission.gd): lookouts, several ways in, somebody to free. Unseen from the trees and bushes, or the drum
+    first, or the open fight, while the drum calls a wave every 16 s until its skin is cut. captives: (x, z, yaw, says[, who, answer]).
+    guards: dicts with "name", "kind", "at" and "looks" or "beat", "lookout"."""
+    return {"type": "sneak", "id": id, "title": title, "goal": goal, "area": [*at, r], "entry": list(entry or at), "main": True, "before": before, "guards": guards, "hides": [list(h) for h in hides],
+            "drum": list(drum), "reinforce": reinforce, "wave_every": 16, "patrol_after": 7, "shout": 9, "cry": 1.7, "at_once": 3, "fury": 2.0, "fury_from": 5, "fury_over": 14, "weakens_boss": False, "clear": [[*at, 7]],
+            "captives": [{"at": [c[0], c[1]], "yaw": c[2], "says": c[3], **({"who": c[4], "answer": c[5]} if len(c) > 5 else {})} for c in captives], "done": {"title": done, "lore": lore}, **k}
 
 
 PARRY = "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
@@ -79,7 +88,12 @@ def put(level, add):
         o["after"] = t["id"]
         d["tasks"].insert(d["tasks"].index(o), t)
         by[t["id"]] = t
-    for what in ("lamps", "pieces", "limits", "mounts"):
+    for old, new_ in add.get("facts", {}).items():  # whatever waited for the one waits for the other now: extras, views, people
+        for what in ("extras", "views", "folk", "allies"):
+            for q in d.get(what, []):
+                if isinstance(q, dict) and "when" in q:
+                    q["when"] = [new_ if f == old else f for f in q["when"]]
+    for what in ("lamps", "pieces", "limits", "mounts", "climbs", "extras", "views"):
         if what in add:
             ids_ = {q["id"] for q in add[what] if "id" in q}
             d[what] = [q for q in d.get(what, []) if q.get("by") != "fights" and q.get("id") not in ids_] + [{**q, "by": "fights"} for q in add[what]]
@@ -93,11 +107,29 @@ def put(level, add):
                 e = q.get("entry") or q["area"]
                 spots = sorted((v.get("at") or v["beat"][0] for v in q["guards"]), key=lambda a: -((a[0] - e[0]) ** 2 + (a[1] - e[1]) ** 2))
                 q["more"] = [[few, [[kind, *spots[i % len(spots)]] if i < len(spots) else [kind, spots[i % len(spots)][0] + 1.3, spots[i % len(spots)][1] + 1.0] for i, kind in enumerate(kinds.split())], says, heal]]
+    for id, lines in add.get("waves", {}).items():  # more waves of a step that is there already: [[how few left, [[kind, x, z]...], says, share of health given back], ...]
+        for q in d["tasks"]:
+            if isinstance(q, dict) and q["id"] == id:
+                q["more"] = [w for w in q.get("more", []) if w not in lines] + lines
     if end:
         open(path, "w").write(json.dumps(d, ensure_ascii=False, indent=1) + end[0])
     else:
         kit.dump(path, d)
     print(level, "+", ", ".join(ids) or "-", "| lamps", len(d.get("lamps", [])))
+
+
+def people(level, cast):
+    """Who stands where, for those named here: {"who": [{"when", "at", "yaw", ...}]} takes the place of their lines in the story."""
+    path = os.path.join(kit.ROOT, "stories", level + ".json")
+    was = open(path).read()
+    d = json.loads(was)
+    if all(d.get("cast", {}).get(who) == lines for who, lines in cast.items()):
+        return
+    d.setdefault("cast", {}).update(cast)
+    if json.dumps(json.loads(was), ensure_ascii=False, indent=1) == was.rstrip("\n"):
+        open(path, "w").write(json.dumps(d, ensure_ascii=False, indent=1) + ("\n" if was.endswith("\n") else ""))
+    else:
+        kit.dump(path, d)
 
 
 def call(step, level, who, words):
@@ -128,6 +160,8 @@ if __name__ == "__main__":
     for l, a in LEVELS.items():
         if len(sys.argv) < 2 or l in sys.argv[1:]:
             put(l, a)
+            if "cast" in a:
+                people(l, a["cast"])
     for step, (l, who, words) in CALLS.items():
         if len(sys.argv) < 2 or l in sys.argv[1:]:
             call(step, l, who, words)

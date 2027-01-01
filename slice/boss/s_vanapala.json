@@ -1,0 +1,182 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Vanapala, Keeper of the Grove",
+ "intro": "Indrajit told him to let no living thing in among the trees before the rite is done.",
+ "hp": 1800,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "parashu",
+  "left": "",
+  "tall": 2.9,
+  "radius": 0.8,
+  "poly": "r_guardian"
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "trunk",
+   "moves": {
+    "trunk": 4,
+    "roots": 4,
+    "cut": 3
+   },
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "vishvakarma",
+     "agni",
+     "fire",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 9,
+    "says": "The roots let go of him! Strike!",
+    "hint": "The roots of the grove hold him up and cover him. Raise a stone beneath him, and they tear"
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "seize",
+   "moves": {
+    "trunk3": 4,
+    "roots": 4,
+    "seize": 4,
+    "cut3": 3
+   },
+   "says": "The whole edge of the wood begins to move",
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "vishvakarma",
+     "agni",
+     "fire",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 9,
+    "says": "The roots let go of him! Strike!",
+    "hint": "Raise a stone beneath him again"
+   }
+  }
+ ],
+ "moves": {
+  "trunk": {
+   "kind": "hurl",
+   "near": 4.0,
+   "far": 40.0,
+   "wind": 0.95,
+   "what": "timber",
+   "shots": 1,
+   "radius": 2.3,
+   "dmg": 20,
+   "every": 3
+  },
+  "trunk3": {
+   "kind": "hurl",
+   "near": 4.0,
+   "far": 40.0,
+   "wind": 0.95,
+   "what": "timber",
+   "shots": 2,
+   "radius": 2.3,
+   "dmg": 16,
+   "every": 6,
+   "open": 2.29
+  },
+  "roots": {
+   "kind": "spikes",
+   "near": 2.0,
+   "far": 20.0,
+   "wind": 0.9,
+   "count": 6,
+   "dmg": 16,
+   "every": 7,
+   "open": 1.94
+  },
+  "seize": {
+   "kind": "seize",
+   "near": 2.5,
+   "far": 40.0,
+   "wind": 1.1,
+   "last": 3.6,
+   "force": 4.2,
+   "dmg": 15,
+   "every": 10,
+   "open": 2.46,
+   "says": "The roots reach for you! Run from him"
+  },
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.95,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 22
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.7,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 21
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 21
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 20
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.95,
+     "arc": 360,
+     "range": 4.2,
+     "dmg": 25
+    }
+   ],
+   "tired": 1.4
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "Let him finish... let him finish his prayer...",
+ "wall": "dust"
+}

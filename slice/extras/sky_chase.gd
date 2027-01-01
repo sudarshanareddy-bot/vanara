@@ -414,9 +414,9 @@ func _place(dt: float) -> void:
 			_car.rotate_object_local(Vector3.BACK, 0.16 + 0.05 * sin(k * 9.0))
 	if act in [FALLS, LAST]: # he flies on, she fights him the whole time
 		_king.global_transform = _king.global_transform.interpolate_with(Transform3D(f.basis, f.origin + f.basis * Vector3(_sway.x, _sway.y + 0.6, 0)), clampf(dt * 3.0, 0, 1))
-		_king.play_clip("Leap_Fly", 0.3)
+		_king.play_clip("Fly_Bear", 0.3)
 		var hips := _king.skel.global_transform * _king.skel.get_bone_global_pose(_king.skel.find_bone("DEF-hips"))
-		_sita.global_transform = Transform3D(_king.global_basis.orthonormalized() * Basis.from_euler(Vector3(0, deg_to_rad(72), 0)), hips.origin + _king.global_basis.orthonormalized() * Vector3(0.42, -0.15, -0.72))
+		_sita.global_transform = Transform3D(_king.global_basis.orthonormalized() * Basis.from_euler(Vector3(0, deg_to_rad(25), 0)), hips.origin + _king.global_basis.orthonormalized() * Vector3(0.5, -0.4, 0.3))
 		_sita.play_clip("Carried", 0.2)
 	# he himself
 	var hf := frame(s - gap)

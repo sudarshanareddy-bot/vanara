@@ -91,6 +91,8 @@ func piece(id_: String) -> Dictionary:
 
 
 func _lit(c: Dictionary) -> bool:
+	if c.d.has("when") and not lv.story.holds(c.d.when): # a fight that strays towards them does not solve them
+		return false
 	if c.d.get("by", "ray") == "sun":
 		var sun := other("small_sun")
 		return sun != null and sun.shines() and sun.at.distance_to(c.at + Vector3(0, 1.9, 0)) < NEAR

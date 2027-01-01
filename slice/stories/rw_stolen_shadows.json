@@ -50,6 +50,8 @@
  },
  "talks": [],
  "barks": [
+  {"id": "b_tide_guard", "when": ["entered:tide_guard", "!done:tide_guard"], "who": "r_captain", "says": "She's feeding. Nobody goes near the water.", "now": true},
+  {"id": "b_palm_camp", "when": ["entered:palm_camp", "!done:palm_camp"], "who": "r_captain", "says": "We'll wait here until it's dark, and then we open the beach from behind.", "now": true},
   {"id": "b_beach_watch", "when": ["entered:beach_watch", "!done:beach_watch"], "who": "r_captain", "says": "You burned our boats! How are we supposed to get home now?", "now": true},
   {
    "id": "count",

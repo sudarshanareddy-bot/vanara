@@ -20,7 +20,7 @@ float fbm(vec2 p) { return noise(p) * 0.55 + noise(p * 2.03 + 7.1) * 0.3 + noise
 """
 const FLAME := """shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
-uniform float lit = 0.0; uniform float seed = 0.0;
+uniform float lit = 0.0; uniform float seed = 0.0; uniform float strength = 1.0;
 %s
 void fragment() { // many small fires in one mesh, along the ridge: COLOR.r tells them apart, COLOR.g is how late each catches
 	float sd = seed + COLOR.r * 40.0;
@@ -29,7 +29,7 @@ void fragment() { // many small fires in one mesh, along the ridge: COLOR.r tell
 	float tall = (0.3 + 0.7 * noise(vec2(UV.x * 5.0 + sd, TIME * 0.12 + sd))) * l * (0.25 + 0.75 * edge);
 	float lick = fbm(vec2(UV.x * 8.0 + sd * 3.0, UV.y * 3.0 - TIME * 0.22));
 	float f = smoothstep(tall, tall * 0.15, UV.y + (lick - 0.5) * 0.34) * edge;
-	ALBEDO = mix(vec3(1.0, 0.16, 0.01), vec3(1.7, 1.0, 0.36), f * f) * 1.5;
+	ALBEDO = mix(vec3(1.0, 0.16, 0.01), vec3(1.7, 1.0, 0.36), f * f) * 1.5 * strength;
 	ALPHA = smoothstep(0.0, 0.45, f) * clamp(l, 0.0, 1.0);
 }""" % NOISE
 const GLOW := """shader_type spatial;
@@ -109,7 +109,7 @@ var _all := "far_fires=lit" in OS.get_cmdline_user_args() ## for pictures: all o
 
 
 func first() -> Dictionary:
-	return {"gap": 1.6, "fires": [], "embers": 46, "light": 0.5, "dawn": 0.4, "wind": [1.0, 0.45], "at": [0, 0]}
+	return {"gap": 1.6, "fires": [], "embers": 46, "light": 0.5, "dawn": 0.4, "wind": [1.0, 0.45], "bright": 1.0, "at": [0, 0]}
 
 
 func begin() -> void:
@@ -270,6 +270,7 @@ func _show(mesh: Mesh, code: String, f: Dictionary, seed_: float, order: int) ->
 	var m := ShaderMaterial.new()
 	m.shader = _shader(code)
 	m.set_shader_parameter("seed", seed_)
+	m.set_shader_parameter("strength", d.bright)
 	m.render_priority = order
 	n.material_override = m
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

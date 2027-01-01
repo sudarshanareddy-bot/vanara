@@ -170,6 +170,9 @@ func _gift_at(what: String, at: Vector3, _dir: Vector3, r: float) -> void:
 	if dead:
 		return
 	match what:
+		"vishvakarma": # a stone rises right at his feet
+			if "vishvakarma" in guard.get("by", []) and _flat_far(at, position) < r + radius + 2.0:
+				break_guard()
 		"varuna":
 			for q in _spots:
 				if q.kind == "pit" and _flat_far(q.at, at) < r + q.r:

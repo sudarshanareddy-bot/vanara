@@ -1,4 +1,6 @@
 {
+ "barks": [
+  {"id": "b_raft_men", "when": ["entered:raft_men", "!done:raft_men"], "who": "leader", "says": "We've got the only dry ground on this side. Go and swim somewhere else!", "now": true},{"id": "b_gate_hill", "when": ["entered:gate_hill", "!done:gate_hill"], "who": "leader", "says": "There they are, and all their rice with them. Up the hill, before the water takes it!", "now": true}],
 	"about": "Four Months of Rain",
 	"names": {"elder": "Old man"},
 	"cast": {

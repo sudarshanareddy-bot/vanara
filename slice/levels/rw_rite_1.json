@@ -2571,7 +2571,150 @@
       87
      ]
     }
+   ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "stalker",
+       -22,
+       80
+      ],
+      [
+       "scout",
+       -10,
+       86
+      ],
+      [
+       "warrior",
+       -16,
+       89
+      ]
+     ],
+     "More of them turn back to fight!",
+     0.2
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       -15,
+       89
+      ],
+      [
+       "shield",
+       -20,
+       86
+      ],
+      [
+       "archer",
+       -9,
+       88
+      ]
+     ],
+     "The last of the rear guard!",
+     0.25
+    ]
    ]
+  },
+  {
+   "type": "fight",
+   "id": "smoke_line",
+   "title": "Nobody Is to See the Smoke",
+   "goal": "Defeat the guards on the way to the grove",
+   "area": [
+    -8,
+    101,
+    9
+   ],
+   "entry": [
+    -11,
+    93
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      -8,
+      107
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      -12,
+      104
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      -3,
+      104
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      -9,
+      111
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     -8,
+     101,
+     9
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "late": true,
+   "intro": "Black smoke rises over the trees. Somebody has been burning something there since noon.",
+   "more": [
+    [
+     1,
+     [
+      [
+       "sorcerer",
+       -7,
+       110
+      ],
+      [
+       "warrior",
+       -12,
+       107
+      ],
+      [
+       "warrior",
+       -3,
+       108
+      ]
+     ],
+     "A sorcerer guards them. Strike him first!",
+     0.25
+    ]
+   ],
+   "after": "riders"
   },
   {
    "type": "fight",
@@ -2587,7 +2730,7 @@
     2,
     111
    ],
-   "after": "riders",
+   "after": "smoke_line",
    "main": true,
    "guards": [
     {
@@ -2622,7 +2765,78 @@
      ],
      "lookout": false
     }
+   ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "stalker",
+       3,
+       133
+      ],
+      [
+       "stalker",
+       14,
+       126
+      ],
+      [
+       "shield",
+       8,
+       137
+      ]
+     ],
+     "Something moves between the trunks!",
+     0.25
+    ]
    ]
+  },
+  {
+   "type": "champion",
+   "id": "keeper",
+   "title": "The Keeper of the Grove",
+   "goal": "Defeat Vanapala, who keeps everybody out of the wood",
+   "area": [
+    8,
+    128,
+    8
+   ],
+   "entry": [
+    8,
+    128
+   ],
+   "main": true,
+   "clear": [
+    [
+     8,
+     128,
+     11.5
+    ]
+   ],
+   "boss": {
+    "file": "s_vanapala",
+    "at": [
+     8,
+     128
+    ],
+    "ring": 10.5,
+    "wake": 9.0,
+    "burnt": 0,
+    "lamp": "way"
+   },
+   "done": {
+    "title": "",
+    "lore": "The roots lie still. The way into the dark wood is open."
+   },
+   "how": [
+    {
+     "say": "[s_gift]  Raise a stone beneath him. The roots tear"
+    },
+    {
+     "say": "Strike while nothing covers him"
+    }
+   ],
+   "after": "grovers"
   },
   {
    "type": "reach",
@@ -2638,7 +2852,7 @@
     6,
     154
    ],
-   "after": "grovers",
+   "after": "keeper",
    "main": true
   }
  ],

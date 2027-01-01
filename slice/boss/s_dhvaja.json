@@ -1,0 +1,185 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Dhvaja, Bearer of the Black Standard",
+ "intro": "Where he stands, Ravana's army does not give way. So he has to fall.",
+ "hp": 1700,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "spear",
+  "left": "",
+  "tall": 2.9,
+  "radius": 0.8,
+  "poly": "r_general"
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "lanes",
+   "moves": {
+    "cut": 4,
+    "lanes": 4,
+    "rush": 3
+   },
+   "guard": {
+    "share": 0.35,
+    "by": [
+     "agni",
+     "surya",
+     "indra",
+     "fire",
+     "heavy"
+    ],
+    "times": 3,
+    "secs": 9,
+    "says": "The light burns his darkness away! Strike!",
+    "hint": "He has wrapped the night round himself. Fire, sunlight or lightning would burn it away"
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.19,
+   "opener": "two",
+   "moves": {
+    "cut3": 4,
+    "lanes5": 4,
+    "two": 4,
+    "rush": 3
+   },
+   "says": "Now he hides in the dust of the battle",
+   "guard": {
+    "share": 0.35,
+    "by": [
+     "vayu",
+     "garuda",
+     "varuna",
+     "ocean",
+     "heavy"
+    ],
+    "times": 3,
+    "secs": 9,
+    "says": "The dust is swept away! Strike!",
+    "hint": "Now it is only dust. Wind, wings or water would sweep it away"
+   }
+  }
+ ],
+ "moves": {
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.95,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 20
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.7,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 18
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 18
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 16
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.95,
+     "arc": 360,
+     "range": 4.2,
+     "dmg": 21
+    }
+   ],
+   "tired": 1.4
+  },
+  "lanes": {
+   "kind": "lanes",
+   "near": 2.0,
+   "far": 40.0,
+   "wind": 1.25,
+   "count": 3,
+   "wide": 1.8,
+   "dmg": 21,
+   "every": 9,
+   "open": 2.11
+  },
+  "lanes5": {
+   "kind": "lanes",
+   "near": 2.0,
+   "far": 40.0,
+   "wind": 1.25,
+   "count": 4,
+   "wide": 1.8,
+   "dmg": 18,
+   "every": 9,
+   "open": 2.29
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.1,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 20,
+   "open": 2.46,
+   "tired": 1.3,
+   "every": 7
+  },
+  "two": {
+   "kind": "copies",
+   "near": 0,
+   "far": 40.0,
+   "count": 3,
+   "last": 10,
+   "every": 22,
+   "open": 2.99,
+   "says": "Only the living one casts a shadow",
+   "burst": 2.8,
+   "dmg": 14
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "The standard... hold up the... standard...",
+ "wall": "embers"
+}

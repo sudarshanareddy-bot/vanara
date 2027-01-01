@@ -274,6 +274,44 @@
 			"clear": [[5, 4, 8]]
 		},
 		{
+			"type": "fight",
+			"id": "last_guards",
+			"title": "It Is Over",
+			"goal": "Stop the men who still fight for Ravana",
+			"area": [5, 19, 9],
+			"entry": [5, 12],
+			"main": true,
+			"guards": [
+				{"kind": "warrior", "at": [2, 24], "looks": [180]},
+				{"kind": "shield", "at": [8, 24], "looks": [180]},
+				{"kind": "scout", "at": [11, 21], "looks": [180]},
+				{"kind": "archer", "at": [6, 29], "looks": [180]}
+			],
+			"clear": [[5, 19, 9]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
+			"awake": true,
+			"intro": "The fire burns low. Behind the palace somebody is still blowing a war horn.",
+			"more": [[1, [["captain", 6, 28], ["shield", 1, 26], ["warrior", 11, 26]], "They don't want to hear that he is dead!", 0.25]],
+			"kicker": "CHAPTER TEN",
+			"after": "kings_fire"
+		},
+		{
+			"type": "champion",
+			"id": "gatekeeper",
+			"title": "The Last Gatekeeper",
+			"goal": "Make Argala understand that the war is over",
+			"area": [6, 22, 8],
+			"entry": [6, 22],
+			"main": true,
+			"clear": [[6, 22, 11]],
+			"boss": {"file": "s_argala", "at": [6, 22], "ring": 10, "wake": 9.0, "burnt": 0, "lamp": "field"},
+			"done": {"title": "", "lore": "He lays his spear down beside the gate, very carefully, as if he might need it again."},
+			"how": [{"say": "He waits behind his spear. Let him wait, and strike when he lowers it"}],
+			"kicker": "CHAPTER TEN",
+			"after": "last_guards"
+		},
+		{
 			"type": "reach",
 			"id": "to_garden",
 			"title": "The Burnt Garden",
@@ -281,7 +319,7 @@
 			"goal": "Something moves in the smoke behind the palace",
 			"area": [9, 33, 3.5],
 			"entry": [9, 33],
-			"after": "kings_fire",
+			"after": "gatekeeper",
 			"main": true,
 			"clear": []
 		},
@@ -1427,6 +1465,29 @@
 			"clear": []
 		},
 		{
+			"type": "fight",
+			"id": "robbers",
+			"title": "Ravana's Own Men",
+			"goal": "Protect the people of Lanka from the robbers",
+			"area": [2, 170, 9],
+			"entry": [2, 164],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [2, 176], "looks": [180]},
+				{"kind": "warrior", "at": [-3, 174], "looks": [180]},
+				{"kind": "warrior", "at": [7, 174], "looks": [180]},
+				{"kind": "archer", "at": [2, 180], "looks": [180]}
+			],
+			"clear": [[2, 170, 9]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
+			"awake": true,
+			"intro": "They fought for this city until yesterday. Today they break open its doors. Angada has come to help, and there is only one side to stand on.",
+			"more": [[1, [["brute", 2, 178], ["scout", -4, 176], ["stalker", 8, 176]], "They won't let go of what they have taken!", 0.25]],
+			"kicker": "CHAPTER TEN",
+			"after": "to_street"
+		},
+		{
 			"type": "carry",
 			"id": "stones",
 			"title": "Clear the Street",
@@ -1434,7 +1495,7 @@
 			"goal": "Help them carry the fallen stones out of the street",
 			"area": [2, 172, 11],
 			"entry": [2, 172],
-			"after": "to_street",
+			"after": "robbers",
 			"main": true,
 			"items": [[-2, 169], [6.5, 171], [-1, 176]],
 			"to": [[9.5, 166, 0]],
