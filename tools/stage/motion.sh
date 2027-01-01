@@ -17,7 +17,7 @@ if [ -n "$FILE" ]; then how="take=${TAKE} file=$FILE ${AT:+at=$AT}"; names=$FILE
 [ "$names" = "-" ] && { echo "no scenes of its own"; exit 1; }
 for n in ${names//,/ }; do rm -f shots/scene/${L}_${n}_[0-9]*; done
 s=$(date +%s); log=/tmp/motion/$O.$$.log
-timeout ${MAX:-2400} xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver vulkan --fixed-fps 24 --resolution ${SIZE:-640x360} -- --blocky old-world --slice-tests part=scene level=$L $how motion watch ${Q-quick} $EXTRA > $log 2>&1 &
+timeout ${MAX:-2400} xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver vulkan --fixed-fps 24 --resolution ${SIZE:-480x270} -- --blocky old-world --slice-tests part=scene level=$L $how motion watch ${Q-quick} $EXTRA > $log 2>&1 &
 run=$!
 while kill -0 $run 2>/dev/null && ! grep -q '^SLICE TESTS' $log; do sleep 1; done; sleep 1; kill $run 2>/dev/null; pkill -P $run 2>/dev/null
 for n in ${names//,/ }; do python3 tools/stage/strip.py "shots/scene/${L}_${n}_" "/tmp/motion/${O}_$n" ${W:-320}; done

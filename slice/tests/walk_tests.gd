@@ -1229,6 +1229,19 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 			m._scene.stop()
 	if "bare" in OS.get_cmdline_user_args():
 		_bare()
+	for a in OS.get_cmdline_user_args(): # heights=x0,z0,x1,z1,step: how high the ground lies over the water there, metres (a map in numbers, for placing people)
+		if a.begins_with("heights="):
+			var q := Array(a.substr(8).split(",")).map(func(n): return float(n))
+			print("HEIGHTS over the water, x from ", q[0], " to ", q[2], " every ", q[4])
+			var z: float = q[1]
+			while z <= q[3]:
+				var row := "  z %6.1f:" % z
+				var x: float = q[0]
+				while x <= q[2]:
+					row += " %5.1f" % (lv.world.floor_at(Vector3(x, 40.0, z), 0.0, false).y - SliceCountry.WATER)
+					x += q[4]
+				print(row)
+				z += q[4]
 	if files.is_empty() and not Array(what.get("plays", [])).is_empty(): # as SliceSceneStep plays them, one after the other
 		for f: String in what.plays:
 			var one: Dictionary = what.duplicate()
@@ -1316,6 +1329,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	if lv.has_node("Bare"): # flat, wherever that is
 		lv.get_node("Bare").position = lv.ground(what.at) + Vector3(0, 0.0, 0)
 	for x in lv.extras: # after the fight with the sleeping asura his hill is gone: he got up
+		if x.d.get("do", "") == "breaking_stones": # the rock he stands on is there
+			x.tick(0.05)
 		if x.get("id") == "sleeper" and what.get("id", "") in ["one_blow", "give_him", "night"]:
 			x._gone()
 			x._lay(true)
@@ -1378,7 +1393,7 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 			if s._t >= 0.15 and _stirred(s, film):
 				_small(false)
 				RenderingServer.render_loop_enabled = true
-				for i in 2:
+				for i in 1:
 					await RenderingServer.frame_post_draw
 				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s_%02d_%04d.jpg" % [lv.plan.id, name_.trim_prefix(String(lv.plan.id) + "_"), s._i, int(s._t * 100.0)], 0.88)
 				_small(true)

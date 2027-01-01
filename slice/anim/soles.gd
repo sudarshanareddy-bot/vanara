@@ -81,6 +81,11 @@ func _process_modification_with_delta(dt: float) -> void:
 		_off[i] = lerpf(_off[i], y, 1.0 - exp(-dt * 16.0))
 		_tip[i] = lerpf(_tip[i], tip, 1.0 - exp(-dt * 14.0))
 	var hips: float = maxf(minf(_off[0], _off[1]), maxf(_off[0], _off[1]) - MOST * size)
+	var clip := String(who._clip).trim_prefix("Arms_")
+	if clip.begins_with("Bench") or clip.begins_with("Sit"): # the seat carries him, not his feet: at an edge they hang, and he does not sink after them
+		hips = 0.0 if clip.begins_with("Bench") else clampf(drawn.top(o.x, o.z, o.y) - o.y if drawn.top(o.x, o.z, o.y) != INF else 0.0, -0.3, 0.3)
+		for i in 2:
+			_off[i] = clampf(_off[i], hips - 0.12, hips + 0.3)
 	if absf(_off[0]) + absf(_off[1]) + absf(_tip[0]) + absf(_tip[1]) < 0.02:
 		return
 	var b := sk.find_bone("DEF-hips")
@@ -88,7 +93,7 @@ func _process_modification_with_delta(dt: float) -> void:
 	g.origin = into * (out * g.origin + Vector3.UP * hips * _w)
 	sk.set_bone_global_pose(b, g)
 	for i in 2:
-		var lift := maxf(_off[i], hips) * _w
+		var lift := (_off[i] if clip.begins_with("Bench") or clip.begins_with("Sit") else maxf(_off[i], hips)) * _w
 		_reach(sk, CHAINS["foot." + sides[i]], into * (was[i] + Vector3.UP * lift), 1.0, Vector3.ZERO, true, up)
 		if absf(_tip[i]) > 0.01:
 			var f := sk.find_bone("DEF-foot." + sides[i])
