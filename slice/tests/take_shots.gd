@@ -2,7 +2,7 @@ extends Node
 ## Short looks at a level from the real play camera: walk or stand somewhere, use the power, save a picture. Between two
 ## pictures nothing is drawn, so it is quick without a graphics card.
 ##   xvfb-run -a godot --rendering-driver vulkan --fixed-fps 30 -- --slice-take level=<id> "do=at 0,17; strike 0,14; shot; turn b w; wait 3; low 45; shot" size=960x540
-## Words: at x,z | up x,z (on the roof there) | boss | walk x,z | wait secs | swing <n> [yaw] | begin <step> | strike x,z | catch | turn <extra> <wheel> | done <step id> | sky <hour>/<weather>
+## Words: at x,z | up x,z (on the roof there) | boss | walk x,z | wait secs | swing <n> [yaw] | begin <step> | state | strike x,z | catch | turn <extra> <wheel> | done <step id> | sky <hour>/<weather>
 ##        | scene <step> [first shot] [last shot] | plays <step> [every | 2,5,] | recall <extra> <part,part> | asis
 ##        | grow <god> <step> | bag <what> <n> | news <card> | usual | low <yaw> [back up] | eye x,y,z tx,ty,tz [fov] | bare | shot [name] | film <secs>   Saved in shots/take.
 
@@ -100,6 +100,8 @@ func _one(w: PackedStringArray) -> void:
 					print("TAKE crowd felled %d" % x.felled)
 		"begin": # begin <step>: a "defend" starts
 			lv._mission(w[1]).begin()
+		"state": # which steps are done, and whether he can move
+			print("TAKE state: open %s, he can move %s" % [lv.missions.filter(func(m): return not m.done).map(func(m): return m.id), h.input_enabled])
 		"wait":
 			await _wait(float(w[1]))
 		"strike", "catch":
