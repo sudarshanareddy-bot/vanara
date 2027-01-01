@@ -751,7 +751,7 @@
 					"when": ["done:last_try"],
 					"then": [],
 					"stream": 46,
-					"up": 0.75
+					"up": -1.15
 				},
 				{
 					"id": "run1",
@@ -766,7 +766,7 @@
 					"when": ["done:last_try"],
 					"then": [],
 					"stream": 46,
-					"up": 0.75
+					"up": -1.15
 				}
 			],
 			"by": "fights"

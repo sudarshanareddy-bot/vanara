@@ -206,16 +206,16 @@ LEVELS = {
                   intro="Stones can be laid again. But nobody else can build this bridge, and now they know it.",
                   more=[[1, [["captain", 12, 122], ["sorcerer", 15, 119], ["warrior", 10, 118]], "Their captain comes out of the water!", 0.25], [1, [["brute", -12, 121], ["warrior", 13, 119], ["warrior", -10, 124]], "They come from both sides. Use the sea!", 0.3]],
                   how=[WAVE, PARRY, "The sorcerer guards one of the others. Strike the sorcerer first"]),
-            fight("reef", "They Climb Out of the Sea", "Hold the end of the bridge", (0, 284), "",
-                  [g("warrior", -2, 290, 180), g("scout", 2, 289, 180), g("shield", 0, 293, 180)], r=9, entry=[0, 280], late=True, awake=True, clear=[],
-                  intro="Nobody stands between them and the whole bridge now, only Angada.",
-                  more=[[1, [["captain", 0, 294], ["warrior", -3, 292], ["scout", 3, 292]], "Their captain climbs up over the edge!", 0.25], [1, [["brute", 0, 295], ["warrior", 3, 293], ["warrior", -3, 293], ["scout", 0, 290]], "One last time! Behind you the whole army is coming!", 0.35]], how=[WAVE, PARRY]),
+            fight("reef", "They Climb Out of the Sea", "Clear the third sandbank", (0, 147), "road",
+                  [g("warrior", -6, 149, 180), g("scout", 6, 149, 180), g("shield", 0, 150, 180)], r=8, entry=[0, 144], late=True, awake=True, clear=[],
+                  intro="One more day's work lies ahead, and they want to end it here.",
+                  more=[[1, [["captain", 0, 150], ["warrior", -10, 147], ["archer", 11, 147]], "Their captain climbs out of the water!", 0.25], [1, [["brute", -9, 148], ["warrior", 9, 148], ["scout", 0, 150], ["sorcerer", 12, 146]], "One last time! Sweep them back into the sea!", 0.35]], how=[WAVE, PARRY]),
         ],
         "facts": {"done:raid2": "done:breaker", "!done:raid2": "!done:breaker"},
         "change": {"raid": {"more": [[1, [["captain", 12, 93], ["shield", -12, 88], ["scout", 15, 88]], "More of them come out of the water!", 0.2]], "how": [{"say": WAVE}, {"say": PARRY}]},
                    "raid2": {"more": [[1, [["warrior", 13, 90], ["shield", -13, 90], ["scout", 0, 97]], "They go for the stones! Sweep them off the bank!", 0.25]], "how": [{"say": WAVE}]}},
         "extras": [host([block("s%d" % n, x, z, yaw, then=[{"when": ["done:first_stone", "!done:first_days"], "at": [x, z], "does": "cheer"}]) for n, (x, z, yaw) in enumerate([(-30, 47, 10), (32, 47, -10), (-32, 33, 10), (34, 33, -10)])]
-                        + [block("run%d" % n, x, 150, 0, "run", files=2, rows=16, loose=0.3, stream=128, up=0.75, flags=0, when=["done:road"]) for n, x in enumerate((-2.6, 2.6))],
+                        + [block("run%d" % n, x, 150, 0, "run", files=2, rows=16, loose=0.3, stream=128, up=-1.15, flags=0, when=["done:road"]) for n, x in enumerate((-2.6, 2.6))],
                         [-46, 16, 46, 60], [[-10, 27, 14], [-14, 47, 5]])],
     },
     "rw_chained_beasts": {
@@ -240,7 +240,7 @@ LEVELS = {
                               "more": [[1, [["warrior", 31, 80], ["stalker", 28, 73], ["scout", 22, 76]], "More come out from behind the forge!", 0.25], [1, [["captain", 30, 81], ["warrior", 32, 76], ["shield", 26, 82]], "The chief smith puts down his hammer and takes his sword!", 0.3]]},
                    "horn": {"after": "smiths"}},
         "extras": [host([block("b%d" % n, x, z, yaw) for n, (x, z, yaw) in enumerate([(-52, 22, 0), (0, 24, 0), (24, 22, 0), (-52, 8, 0), (6, 8, 0)])]
-                        + [block("run%d" % n, x, 10, 0, "run", files=2, rows=16, loose=0.3, stream=46, up=0.75, flags=0, when=["done:last_try"]) for n, x in enumerate((-28.6, -23.4))],
+                        + [block("run%d" % n, x, 10, 0, "run", files=2, rows=16, loose=0.3, stream=46, up=-1.15, flags=0, when=["done:last_try"]) for n, x in enumerate((-28.6, -23.4))],
                         [-76, 0, 60, 34], [[-26, -8, 16], [-26, 40, 6]])],
     },
     "rw_far_shore": {
@@ -252,7 +252,7 @@ LEVELS = {
             champ("stake_setter", "s_shanku", "The Man Who Set the Stakes", "Defeat Shanku, who holds their line together", (0, 130), "toy", "Their line breaks. They run for the stairs in the cliff.", ring=11, wake=11.0, lamp="beach_lamp",
                   how=[{"say": "[s_gift]  Call the sea. It tears his stakes out"}, {"say": "Strike while nothing covers him"}]),
         ],
-        "extras": [host([block("bridge%d" % n, x, 20, 0, "run", files=2, rows=40, gap=1.7, loose=0.4, stream=66, up=0.75, flags=0, when=["done:sand"], then=[{"when": ["done:false_news"], "at": [x, 20], "does": "stand"}]) for n, x in enumerate((-3.2, 3.2))]
+        "extras": [host([block("bridge%d" % n, x, 20, 0, "run", files=2, rows=40, gap=1.7, loose=0.4, stream=66, up=-1.15, flags=0, when=["done:sand"], then=[{"when": ["done:false_news"], "at": [x, 20], "does": "stand"}]) for n, x in enumerate((-3.2, 3.2))]
                         + [block("f%d" % n, x, z, 0, "fight", files=16, rows=8, gap=1.7, foes=FOES, when=["done:landing"], then=[{"when": ["done:stake_setter"], "at": [x, z], "does": "cheer"}]) for n, (x, z) in enumerate([(-34, 124), (34, 124), (-36, 110), (36, 110), (58, 120), (-58, 120)])]
                         + [block("top%d" % n, x, z, 0, "cheer", when=["done:watch"]) for n, (x, z) in enumerate([(-34, 190), (34, 190), (-36, 206), (36, 206)])],
                         [-66, 100, 66, 214], [[-43, 122, 4], [43, 126, 4], [-39, 114, 9], [0, 125, 20], [0, 188, 16]])],

@@ -1240,7 +1240,7 @@
 					"when": ["done:sand"],
 					"then": [{"when": ["done:false_news"], "at": [-3.2, 20], "does": "stand"}],
 					"stream": 66,
-					"up": 0.75
+					"up": -1.15
 				},
 				{
 					"id": "bridge1",
@@ -1255,7 +1255,7 @@
 					"when": ["done:sand"],
 					"then": [{"when": ["done:false_news"], "at": [3.2, 20], "does": "stand"}],
 					"stream": 66,
-					"up": 0.75
+					"up": -1.15
 				},
 				{
 					"id": "f0",

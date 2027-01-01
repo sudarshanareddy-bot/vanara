@@ -677,30 +677,17 @@
 			"clear": []
 		},
 		{
-			"type": "solve",
-			"id": "road",
-			"title": "Four Days",
-			"kicker": "CHAPTER EIGHT",
-			"goal": "Run south, the bridge grows before you",
-			"area": [0, 226, 86],
-			"entry": [0, 145],
-			"after": "t_rain",
-			"main": true,
-			"done": {"title": "Seventy-seven leagues in four days", "lore": "One more day, and they will be there."},
-			"clear": []
-		},
-		{
 			"type": "fight",
 			"id": "reef",
 			"title": "They Climb Out of the Sea",
-			"goal": "Hold the end of the bridge",
-			"area": [0, 284, 9],
-			"entry": [0, 280],
+			"goal": "Clear the third sandbank",
+			"area": [0, 147, 8],
+			"entry": [0, 144],
 			"main": true,
 			"guards": [
-				{"kind": "warrior", "at": [-2, 290], "looks": [180]},
-				{"kind": "scout", "at": [2, 289], "looks": [180]},
-				{"kind": "shield", "at": [0, 293], "looks": [180]}
+				{"kind": "warrior", "at": [-6, 149], "looks": [180]},
+				{"kind": "scout", "at": [6, 149], "looks": [180]},
+				{"kind": "shield", "at": [0, 150], "looks": [180]}
 			],
 			"clear": [],
 			"how": [
@@ -709,18 +696,31 @@
 			],
 			"late": true,
 			"awake": true,
-			"intro": "Nobody stands between them and the whole bridge now, only Angada.",
+			"intro": "One more day's work lies ahead, and they want to end it here.",
 			"more": [
-				[1, [["captain", 0, 294], ["warrior", -3, 292], ["scout", 3, 292]], "Their captain climbs up over the edge!", 0.25],
+				[1, [["captain", 0, 150], ["warrior", -10, 147], ["archer", 11, 147]], "Their captain climbs out of the water!", 0.25],
 				[
 					1,
-					[["brute", 0, 295], ["warrior", 3, 293], ["warrior", -3, 293], ["scout", 0, 290]],
-					"One last time! Behind you the whole army is coming!",
+					[["brute", -9, 148], ["warrior", 9, 148], ["scout", 0, 150], ["sorcerer", 12, 146]],
+					"One last time! Sweep them back into the sea!",
 					0.35
 				]
 			],
 			"kicker": "CHAPTER EIGHT",
-			"after": "road"
+			"after": "t_rain"
+		},
+		{
+			"type": "solve",
+			"id": "road",
+			"title": "Four Days",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Run south, the bridge grows before you",
+			"area": [0, 226, 86],
+			"entry": [0, 145],
+			"after": "reef",
+			"main": true,
+			"done": {"title": "Seventy-seven leagues in four days", "lore": "One more day, and they will be there."},
+			"clear": []
 		}
 	],
 	"lamps": [
@@ -1057,7 +1057,7 @@
 					"when": ["done:road"],
 					"then": [],
 					"stream": 128,
-					"up": 0.75
+					"up": -1.15
 				},
 				{
 					"id": "run1",
@@ -1072,7 +1072,7 @@
 					"when": ["done:road"],
 					"then": [],
 					"stream": 128,
-					"up": 0.75
+					"up": -1.15
 				}
 			],
 			"by": "fights"
