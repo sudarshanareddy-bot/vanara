@@ -2143,6 +2143,16 @@
        "scout",
        31,
        45
+      ],
+      [
+       "shield",
+       18,
+       48
+      ],
+      [
+       "archer",
+       33,
+       52
       ]
      ],
      "Their leader comes. The key of the cages hangs at his belt!",
@@ -2774,6 +2784,45 @@
    ]
   },
   {
+   "type": "champion",
+   "id": "beast_catcher",
+   "title": "The Beast Catcher",
+   "goal": "Defeat Mriga, who wants his bears back",
+   "area": [
+    112,
+    168,
+    8
+   ],
+   "entry": [
+    112,
+    168
+   ],
+   "main": true,
+   "clear": [
+    [
+     112,
+     168,
+     11
+    ]
+   ],
+   "boss": {
+    "file": "s_mriga",
+    "at": [
+     112,
+     168
+    ],
+    "ring": 10,
+    "wake": 9.0,
+    "burnt": 0,
+    "lamp": ""
+   },
+   "done": {
+    "title": "",
+    "lore": "The bears walk past him, one after another. Not one of them looks at him."
+   },
+   "after": "walls"
+  },
+  {
    "type": "solve",
    "id": "bridge_c",
    "title": "The Hanging Trunk",
@@ -2788,7 +2837,7 @@
     188
    ],
    "main": true,
-   "after": "walls"
+   "after": "beast_catcher"
   },
   {
    "type": "solve",

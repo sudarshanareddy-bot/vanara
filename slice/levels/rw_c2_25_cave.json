@@ -385,6 +385,45 @@
    ]
   },
   {
+   "type": "champion",
+   "id": "eldest",
+   "title": "The Eldest of the Crawlers",
+   "goal": "Defeat Andha in the long hall",
+   "area": [
+    33.2,
+    -58.7,
+    8
+   ],
+   "entry": [
+    33.2,
+    -58.7
+   ],
+   "main": true,
+   "clear": [
+    [
+     33.2,
+     -58.7,
+     11
+    ]
+   ],
+   "boss": {
+    "file": "s_andha",
+    "at": [
+     33.2,
+     -58.7
+    ],
+    "ring": 10,
+    "wake": 9.0,
+    "burnt": 0,
+    "lamp": ""
+   },
+   "done": {
+    "title": "",
+    "lore": "Nothing crawls in the hall any more."
+   },
+   "after": "hall"
+  },
+  {
    "type": "reach",
    "id": "gold",
    "title": "",
@@ -399,7 +438,7 @@
     -68.59
    ],
    "main": true,
-   "after": "hall"
+   "after": "eldest"
   }
  ],
  "id": "rw_c2_25_cave",

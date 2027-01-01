@@ -1,0 +1,144 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Kanka, Chief of the Oil Thieves",
+ "intro": "The whole valley's oil was going to make him rich. Now it burns on this hill for everyone to see.",
+ "hp": 1500,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "broadaxe",
+  "left": "",
+  "tall": 2.1,
+  "radius": 0.6,
+  "poly": "o_leader",
+  "ways": "r_general",
+  "man": true
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "pots",
+   "moves": {
+    "pots": 5,
+    "cut": 4
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "pots5",
+   "moves": {
+    "pots5": 5,
+    "cut3": 4,
+    "rush": 3
+   },
+   "says": "He throws everything he has left"
+  }
+ ],
+ "moves": {
+  "pots": {
+   "kind": "coals",
+   "near": 3.0,
+   "far": 30.0,
+   "wind": 0.95,
+   "shots": 3,
+   "dmg": 13,
+   "every": 4,
+   "open": 1.76
+  },
+  "pots5": {
+   "kind": "coals",
+   "near": 3.0,
+   "far": 30.0,
+   "wind": 0.9,
+   "shots": 5,
+   "dmg": 13,
+   "every": 5,
+   "open": 2.29
+  },
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 3.8,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.95,
+     "arc": 160,
+     "range": 3.3,
+     "dmg": 21
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.7,
+     "arc": 160,
+     "range": 3.3,
+     "dmg": 18
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 3.8,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 3.3,
+     "dmg": 20
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 3.3,
+     "dmg": 18
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 1.0,
+     "arc": 360,
+     "range": 3.4,
+     "dmg": 22
+    }
+   ],
+   "tired": 1.4
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.15,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 21,
+   "open": 2.46,
+   "tired": 1.3,
+   "every": 7
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "Keep your lamp. There isn't a drop left for me anyway.",
+ "wall": "stakes",
+ "end": "mercy"
+}

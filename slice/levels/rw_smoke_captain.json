@@ -1664,6 +1664,45 @@
    ]
   },
   {
+   "type": "champion",
+   "id": "smoke_knife",
+   "title": "The Knife in the Smoke",
+   "goal": "Defeat Churika, who hides in the smoke",
+   "area": [
+    1,
+    150,
+    8
+   ],
+   "entry": [
+    1,
+    150
+   ],
+   "main": true,
+   "clear": [
+    [
+     1,
+     150,
+     11.5
+    ]
+   ],
+   "boss": {
+    "file": "s_churika",
+    "at": [
+     1,
+     150
+    ],
+    "ring": 10.5,
+    "wake": 9.0,
+    "burnt": 0,
+    "lamp": ""
+   },
+   "done": {
+    "title": "",
+    "lore": "The smoke is only smoke again."
+   },
+   "after": "f_haze"
+  },
+  {
    "type": "solve",
    "id": "two_pits",
    "title": "Two Pits",
@@ -1678,7 +1717,7 @@
     172
    ],
    "main": true,
-   "after": "f_haze",
+   "after": "smoke_knife",
    "takes": 70
   },
   {

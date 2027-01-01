@@ -32,6 +32,9 @@ func _there(p: Vector3) -> bool:
 ## A step. A level's own robot does what it knows, with solve(robot, step); whatever it leaves open is tried in the usual way.
 func _do(m: SliceTask) -> void:
 	_now = m
+	if m is SliceChampion:
+		await _boss(m)
+		return
 	if hands and m.id in hands.STEPS:
 		await hands.solve(self, m)
 		await t._frames(10)
@@ -153,7 +156,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	var turns := 0
 	while turns < 90 and lv.stage in ["roam", "boss"]:
 		turns += 1
-		if lv.stage == "boss":
+		if lv.stage == "boss" and lv.champion == null:
 			_step_id = "boss"
 			await _boss()
 			if not "boss" in lv.camps_broken:
@@ -187,6 +190,10 @@ func run(from: Node, level: SliceLevel) -> void:
 				Input.action_release(a)
 		for i in 60: # the last blow of a fight is told a moment later
 			if m.done or lv.stage != "roam":
+				break
+			await t._frames(2)
+		for i in 600: # the field is his until the last blow has been shown
+			if lv.champion == null or not m.done:
 				break
 			await t._frames(2)
 		if not m.done and lv.stage == "roam":
@@ -343,16 +350,33 @@ func _slay_all(some: Array) -> void:
 			return
 
 
-func _boss() -> void:
+## Is he beaten: the level's own boss, or the sub boss of this step.
+func _fallen(m: SliceTask) -> bool:
+	return m.done if m else "boss" in lv.camps_broken
+
+
+func _boss(m: SliceTask = null) -> void:
+	var book: Dictionary = (m as SliceChampion).plan_ if m else lv.plan.boss
+	var where: Vector3 = lv.ground(book.at)
 	_doing = null # the last step is over: else _go and _there take him nowhere after a fall
 	_now = null
 	if lv.stage != "boss":
 		for l in lv.lamps:
-			if l.id == lv.plan.boss.lamp:
+			if l.id == book.lamp:
 				await _go(l.position + Vector3(0, 0, 1.4), 2.4)
 		if lv.stage != "boss":
-			await _go(lv.plan.boss_at, 6.0)
+			await _go(where, 6.0)
 		await t._frames(20)
+	for i in 400: # a scene or a talk may still be under way
+		if lv.stage == "boss":
+			break
+		while lv.in_scene(): # with from= the level's first scene is still on
+			await _his_part()
+			await _press("s_interact")
+			await t._frames(4)
+		if not lv.story.talk.is_empty():
+			await _talk_on()
+		await t._frames(2)
 	if lv.stage != "boss" or not is_instance_valid(lv.boss):
 		_skip("the boss does not come")
 		return
@@ -360,10 +384,10 @@ func _boss() -> void:
 	var fell := falls
 	var limit := lv.elapsed + float(_arg("boss_secs", "1100"))
 	var least := INF
-	while lv.stage in ["boss", "roam"] and not "boss" in lv.camps_broken and lv.elapsed < limit:
+	while lv.stage in ["boss", "roam"] and not _fallen(m) and lv.elapsed < limit:
 		if lv.stage == "roam": # he fell: back to him
 			await _alive()
-			await _go(lv.plan.boss_at, 6.0)
+			await _go(where, 6.0)
 			await t._frames(20)
 			continue
 		var b: SliceBoss = lv.boss if is_instance_valid(lv.boss) else null
@@ -422,7 +446,7 @@ func _boss() -> void:
 			continue
 		await play._turn()
 	_stop()
-	var won: bool = lv.stage in ["won", "ending", "over"] or "boss" in lv.camps_broken
+	var won: bool = lv.stage in ["won", "ending", "over"] or _fallen(m)
 	if not won:
 		_skip("the boss is not beaten: least health %d, stage %d, state %s, he %s" % [least, lv.boss.stage + 1 if is_instance_valid(lv.boss) else 0, lv.boss.state if is_instance_valid(lv.boss) else "-", h.position.snappedf(0.1)])
 	print("  %s boss                   %4.0f s  falls %d" % ["ok  " if won else "OPEN", lv.elapsed - began, falls - fell])

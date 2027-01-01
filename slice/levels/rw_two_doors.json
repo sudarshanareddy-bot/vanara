@@ -85,7 +85,16 @@
 			"entry": [0, 24.6],
 			"after": "watch",
 			"main": true,
-			"gives": "ashvins", "talk": [["Angada", "There's only me. I'm sorry. I don't know who else to ask."], ["The First", "We heard you at the door."], ["The Second", "You did not ask for yourself."], ["The First", "We have two sons among your people."], ["The First", "In all their lives, neither of them has had to open a door alone."], ["Angada", "Mainda and Dvivida."], ["The Second", "Nor will you."]],
+			"gives": "ashvins",
+			"talk": [
+				["Angada", "There's only me. I'm sorry. I don't know who else to ask."],
+				["The First", "We heard you at the door."],
+				["The Second", "You did not ask for yourself."],
+				["The First", "We have two sons among your people."],
+				["The First", "In all their lives, neither of them has had to open a door alone."],
+				["Angada", "Mainda and Dvivida."],
+				["The Second", "Nor will you."]
+			],
 			"clear": [[0, 24, 7]]
 		},
 		{
@@ -134,6 +143,7 @@
 			"clear": [[-9, 70, 8]],
 			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
 			"late": true,
+			"more": [[1, [["warrior", -12, 76], ["scout", -7, 76]], "Two more come running from the camp!", 0.2]],
 			"kicker": "CHAPTER TWO",
 			"after": "galleries"
 		},
@@ -205,6 +215,20 @@
 			"clear": [[0, 112, 12]]
 		},
 		{
+			"type": "champion",
+			"id": "robber",
+			"title": "The Temple Robber",
+			"goal": "Defeat Dhala, the leader of the robbers",
+			"area": [0, 112, 8],
+			"entry": [0, 112],
+			"main": true,
+			"clear": [[0, 112, 12]],
+			"boss": {"file": "s_dhala", "at": [0, 112], "ring": 11, "wake": 9.0, "burnt": 0, "lamp": ""},
+			"done": {"title": "", "lore": "The robbers run down the temple road and don't look back."},
+			"kicker": "CHAPTER TWO",
+			"after": "guards"
+		},
+		{
 			"type": "solve",
 			"id": "door",
 			"title": "The Great Door",
@@ -212,7 +236,7 @@
 			"goal": "Open the great door together",
 			"area": [0, 125, 7],
 			"entry": [0, 118],
-			"after": "guards",
+			"after": "robber",
 			"main": true,
 			"intro": "Two halves. One for each of you.",
 			"clear": [[0, 112, 11]]

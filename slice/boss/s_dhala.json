@@ -1,0 +1,158 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Dhala, the Temple Robber",
+ "intro": "He carried this shield out of a king's grave. He never lets anyone stand behind him.",
+ "hp": 1100,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "axe",
+  "left": "targe",
+  "tall": 2.2,
+  "radius": 0.65,
+  "poly": "o_shield",
+  "ways": "r_shield",
+  "man": true
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "cut",
+   "moves": {
+    "cut": 4,
+    "rush": 4,
+    "slam": 3
+   },
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "ashvins",
+     "heavy",
+     "dive"
+    ],
+    "times": 3,
+    "secs": 8,
+    "says": "Struck from behind! Strike!",
+    "hint": "His shield stops everything from the front. Let your golden twin stand behind him"
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "cut3",
+   "moves": {
+    "cut3": 4,
+    "rush": 4,
+    "slam": 3
+   },
+   "says": "He holds the shield closer",
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "ashvins",
+     "heavy",
+     "dive"
+    ],
+    "times": 3,
+    "secs": 8,
+    "says": "Struck from behind! Strike!",
+    "hint": "Let your golden twin stand behind him"
+   }
+  }
+ ],
+ "moves": {
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 4.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.95,
+     "arc": 160,
+     "range": 3.4,
+     "dmg": 22
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.7,
+     "arc": 160,
+     "range": 3.4,
+     "dmg": 20
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 4.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 3.4,
+     "dmg": 21
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 3.4,
+     "dmg": 18
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 1.0,
+     "arc": 360,
+     "range": 3.5,
+     "dmg": 23
+    }
+   ],
+   "tired": 1.4
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.1,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 22,
+   "open": 2.46,
+   "tired": 1.3,
+   "every": 7
+  },
+  "slam": {
+   "kind": "slam",
+   "near": 0,
+   "far": 8.0,
+   "wind": 1.1,
+   "radius": 3.8,
+   "dmg": 23,
+   "open": 2.11
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "Two of you. That isn't fair. Take the gold, I don't want it.",
+ "wall": "stakes",
+ "end": "mercy"
+}

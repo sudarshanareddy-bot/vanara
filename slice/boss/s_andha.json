@@ -1,0 +1,154 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Andha, Eldest of the Crawlers",
+ "intro": "It has never seen the sun. It hears every step in the cave, and it is very old and very hungry.",
+ "hp": 2200,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "brute",
+  "right": "",
+  "left": "",
+  "tall": 3.1,
+  "radius": 0.85,
+  "poly": "r_ghoul"
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "leap",
+   "moves": {
+    "claw": 4,
+    "leap": 5,
+    "call": 2
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.19,
+   "opener": "leap3",
+   "moves": {
+    "claw3": 4,
+    "leap3": 5,
+    "seize": 4
+   },
+   "says": "It stops crawling and stands up"
+  }
+ ],
+ "moves": {
+  "claw": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 23
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 21
+    }
+   ]
+  },
+  "claw3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.85,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 21
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.6,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 20
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.9,
+     "arc": 360,
+     "range": 4.2,
+     "dmg": 25
+    }
+   ],
+   "tired": 1.4
+  },
+  "leap": {
+   "kind": "slam",
+   "near": 0,
+   "far": 20.0,
+   "wind": 1.05,
+   "radius": 4.2,
+   "dmg": 26,
+   "open": 2.29
+  },
+  "leap3": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.0,
+   "width": 2.6,
+   "pace": 19.0,
+   "dmg": 25,
+   "open": 2.46,
+   "tired": 1.3,
+   "every": 7
+  },
+  "seize": {
+   "kind": "seize",
+   "near": 2.5,
+   "far": 40.0,
+   "wind": 1.1,
+   "last": 3.6,
+   "force": 4.2,
+   "dmg": 21,
+   "every": 10,
+   "open": 2.46,
+   "says": "Long arms out of the dark! Run from it"
+  },
+  "call": {
+   "kind": "summon",
+   "near": 0,
+   "far": 40.0,
+   "who": [
+    "ghoul",
+    "ghoul"
+   ],
+   "says": "It screams, and something answers",
+   "every": 30
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "",
+ "wall": "dust"
+}

@@ -1,0 +1,151 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Shosha, Drinker of Wells",
+ "intro": "He drank the sage's last well, and then he lay down on top of it to sleep.",
+ "hp": 2200,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "brute",
+  "right": "club",
+  "left": "",
+  "tall": 3.3,
+  "radius": 0.95,
+  "poly": "r_brute"
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "quake",
+   "moves": {
+    "slam": 4,
+    "quake": 4,
+    "cut": 3
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "rush",
+   "moves": {
+    "quake2": 5,
+    "rush": 5,
+    "cut3": 4
+   },
+   "says": "He is thirsty again"
+  }
+ ],
+ "moves": {
+  "slam": {
+   "kind": "slam",
+   "near": 0,
+   "far": 8.0,
+   "wind": 1.1,
+   "radius": 4.6,
+   "dmg": 28,
+   "open": 2.29
+  },
+  "quake": {
+   "kind": "quake",
+   "near": 0,
+   "far": 20.0,
+   "wind": 1.1,
+   "rings": 1,
+   "dmg": 20,
+   "every": 6,
+   "open": 2.11
+  },
+  "quake2": {
+   "kind": "quake",
+   "near": 0,
+   "far": 20.0,
+   "wind": 1.1,
+   "rings": 2,
+   "dmg": 20,
+   "every": 8,
+   "open": 2.11
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.1,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 28,
+   "open": 2.64,
+   "tired": 1.3,
+   "every": 7
+  },
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.95,
+     "arc": 160,
+     "range": 4.2,
+     "dmg": 25
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.7,
+     "arc": 160,
+     "range": 4.2,
+     "dmg": 22
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 4.2,
+     "dmg": 22
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 4.2,
+     "dmg": 21
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.95,
+     "arc": 360,
+     "range": 4.4,
+     "dmg": 26
+    }
+   ],
+   "tired": 1.4
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "So... dry...",
+ "wall": "dust"
+}

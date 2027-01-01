@@ -79,6 +79,7 @@ var arena: SliceArena ## Vikata's ground: the wall of smoke, pillars, the flood
 var cam_pitch := CAM_PITCH
 var boss: SliceDemon
 var boss_started := false
+var champion: SliceChampion ## a sub boss has the field (tasks/champion.gd)
 var boss_met := false ## he has fought him before, and fell
 var thickets := 0 ## patches of tall fern the rule for camps has grown
 var using_pad := false
@@ -2910,11 +2911,15 @@ func _tick_stage(dt: float) -> void:
 			camps_broken.append(g)
 			progress.want()
 			hud.toast(plan.camps[g].beaten)
+	if champion and champion.fell:
+		champion.leave(dt)
 	match stage:
 		"roam":
 			if not busy:
 				hud.objective(_goal())
-			if not plan.boss.is_empty() and not (own_trial and own_trial.beaten) and not "boss" in camps_broken:
+			if champion:
+				pass
+			elif not plan.boss.is_empty() and not (own_trial and own_trial.beaten) and not "boss" in camps_broken:
 				if Vector2(hp.x - plan.boss_at.x, hp.z - plan.boss_at.z).length() < plan.boss.wake and hero.mover.state != "swim" and (trial or (story.holds(plan.boss.when) if plan.boss.has("when") else _main_done())):
 					_start_boss()
 			elif _main_done() and missions.any(func(m): return m.d.main) and story.talk.is_empty():
@@ -3092,8 +3097,9 @@ func _on_boss_dead() -> void:
 		return playground.boss_fell()
 	if own_trial and not _main_done(): # the way goes on behind him
 		return own_trial.boss_fell()
-	if plan.boss.has("when") and not _main_done(): # a boss in the middle of a level: "camp:boss" is true from now on
-		camps_broken.append("boss")
+	if champion or plan.boss.has("when") and not _main_done(): # a boss in the middle of a level: "camp:boss" is true from now on
+		if champion == null:
+			camps_broken.append("boss")
 		stage = "roam"
 		arena.drop()
 		hud.boss_bar("", -1.0, false)
@@ -3101,6 +3107,8 @@ func _on_boss_dead() -> void:
 		for d in demons:
 			if is_instance_valid(d) and not d.dead and d != boss and d.group == "boss":
 				d.die(Vector3.UP)
+		if champion:
+			champion.beaten()
 		progress.want()
 		return
 	progress.won()
@@ -3210,6 +3218,8 @@ func _respawn() -> void:
 				d.queue_free()
 		demons = demons.filter(func(x): return is_instance_valid(x) and x.group != "boss")
 		boss = null
+		if champion:
+			champion.again()
 	snap_camera()
 
 

@@ -1,0 +1,168 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Kota, Captain of the Fort",
+ "intro": "He found a dead king's bronze in the flooded armoury, and he has worn it ever since. No blade goes through it.",
+ "hp": 1500,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "broadaxe",
+  "left": "",
+  "tall": 2.25,
+  "radius": 0.65,
+  "poly": "o_leader",
+  "ways": "r_general",
+  "man": true
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "cut",
+   "moves": {
+    "cut": 4,
+    "rush": 4,
+    "slam": 3
+   },
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "indra",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 9,
+    "says": "The lightning runs through the bronze! Strike!",
+    "hint": "Blades slide off the bronze. Lightning loves bronze"
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "arrows",
+   "moves": {
+    "cut3": 4,
+    "arrows": 4,
+    "rush": 4
+   },
+   "says": "He calls to his archers on the wall",
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "indra",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 9,
+    "says": "The lightning runs through the bronze! Strike!",
+    "hint": "Call the lightning down on the bronze again"
+   }
+  }
+ ],
+ "moves": {
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 4.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.95,
+     "arc": 160,
+     "range": 3.4,
+     "dmg": 23
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.7,
+     "arc": 160,
+     "range": 3.4,
+     "dmg": 21
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 4.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 3.4,
+     "dmg": 21
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 3.4,
+     "dmg": 20
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 1.0,
+     "arc": 360,
+     "range": 3.5,
+     "dmg": 25
+    }
+   ],
+   "tired": 1.4
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.1,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 23,
+   "open": 2.46,
+   "tired": 1.3,
+   "every": 7
+  },
+  "slam": {
+   "kind": "slam",
+   "near": 0,
+   "far": 8.0,
+   "wind": 1.1,
+   "radius": 4.0,
+   "dmg": 25,
+   "open": 2.11
+  },
+  "arrows": {
+   "kind": "volley",
+   "near": 3.0,
+   "far": 40.0,
+   "wind": 0.9,
+   "what": "arrow",
+   "shots": 7,
+   "radius": 1.4,
+   "dmg": 14,
+   "every": 8,
+   "open": 2.11
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "Take it off me! It's burning hot! Take it off!",
+ "wall": "stakes",
+ "end": "mercy"
+}

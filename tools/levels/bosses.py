@@ -320,6 +320,84 @@ boss("tide_warden", "The Warden of the Shore", "He has held this beach for Ravan
       "swell": swell(18)},
      look={"body": "vikata", "right": "spear", "left": "shield", "tall": 3.2, "radius": 0.9, "tints": ["8a94a0"]}, scale=1.1, script="tide_warden", wall="open", pillars=[], shore=108.0,
      last="The sea... has let you through...", about="Side story: a nameless captain of the watch on the beach. Valmiki's Ramayana tells of no fight at the landing.")
+# ---------------------------------------------------------------- sub bosses (step "champion", slice/tasks/champion.gd): short fights halfway, each with one question
+def man(poly, ways, right, left="", tall=2.05, radius=0.6): return {"body": "vikata", "right": right, "left": left, "tall": tall, "radius": radius, "poly": poly, "ways": ways, "man": True}
+def orc(poly, right, left="", tall=2.9, body="vikata", radius=0.8): return {"body": body, "right": right, "left": left, "tall": tall, "radius": radius, "poly": poly}
+SUB = {}
+LONGER = {"s_bhara": 1.9, "s_kanka": 2.3, "s_jalaka": 2.2, "s_shosha": 2.1, "s_andha": 2.0, "s_dhala": 1.3, "s_nauka": 1.5}  # measured 1 Jan: with their first health the test player needed only 22 to 56 s
+def sub(id, name, intro, hp, stages, moves, look, **k):
+    SUB[id] = hp
+    boss(id, name, intro, hp, stages, moves, look=look, pillars=[], script=k.pop("script", "arts"), last=k.pop("last", ""), about="Ours, not from Valmiki's Ramayana.", **k)
+
+
+MAN = {"wall": "stakes", "end": "mercy"}
+# chapter 1: a bull of a man (step aside), a thrower of burning oil (keep moving), a man with a rope (roll out of it)
+sub("s_bhara", "Bhara, the Gate Guard", "He broke this gate open with his shoulder, and he means to keep it shut with the same shoulder.", 620,
+    [stage(1.0, {"slam": 4, "rush": 5, "cut": 3}, "rush"), stage(0.5, {"slam": 4, "rush2": 6, "cut": 3}, "rush2", quick=1.08, says="He lowers his head like a bull")],
+    {"slam": slam(1.15, 4.2, 18, 2.6), "rush": rush(1.15, 18, 3.0), "rush2": rush(1.0, 18, 3.0, pace=19.0, every=4), "cut": swing((1.0, 160, 3.4, 15), (0.8, 160, 3.4, 14), far=4.0)},
+    man("o_brute", "r_brute", "cudgel", tall=2.45, radius=0.75), last="All right! Go through. My shoulder hurts.", **MAN)
+sub("s_kanka", "Kanka, Chief of the Oil Thieves", "The whole valley's oil was going to make him rich. Now it burns on this hill for everyone to see.", 650,
+    [stage(1.0, {"pots": 5, "cut": 4}, "pots"), stage(0.5, {"pots5": 5, "cut3": 4, "rush": 3}, "pots5", quick=1.1, says="He throws everything he has left")],
+    {"pots": {"kind": "coals", "near": 3.0, "far": 30.0, "wind": 0.95, "shots": 3, "dmg": 9, "every": 4, "open": 2.0}, "pots5": {"kind": "coals", "near": 3.0, "far": 30.0, "wind": 0.9, "shots": 5, "dmg": 9, "every": 5, "open": 2.6},
+     "cut": swing((0.95, 160, 3.3, 15), (0.7, 160, 3.3, 13), far=3.8), "cut3": swing((0.9, 160, 3.3, 14), (0.65, 160, 3.3, 13), (1.0, 360, 3.4, 16), far=3.8, tired=1.4), "rush": rush(1.15, 15, 2.8)},
+    man("o_leader", "r_general", "broadaxe", tall=2.1), last="Keep your lamp. There isn't a drop left for me anyway.", **MAN)
+sub("s_jalaka", "Jalaka, the Snare Setter", "Every snare on this hill is his work. He never comes close to anything that is not tied up.", 650,
+    [stage(1.0, {"rope": 5, "pike": 4}, "rope"), stage(0.5, {"rope": 5, "pike3": 4, "rush": 4}, "pike3", quick=1.08, says="He grips the pike with both hands")],
+    {"rope": {**pull(13, "He has a rope on you! Roll to slip out of it", last=3.0, every=7, open=2.8), "near": 2.5}, "pike": thrusts((0.95, 5.0, 15), (0.7, 5.0, 13)), "pike3": thrusts((0.9, 5.0, 14), (0.65, 5.0, 12), (0.65, 5.4, 15), tired=1.5), "rush": rush(1.15, 15, 2.8)},
+    man("o_trapper", "r_scout", "pike", tall=2.0), last="Enough! Cut the rope, cut it. I'm going home.", **MAN)
+# chapter 2: nobody gets past his shield from the front: the twin stands behind him
+sub("s_dhala", "Dhala, the Temple Robber", "He carried this shield out of a king's grave. He never lets anyone stand behind him.", 850,
+    [stage(1.0, {"cut": 4, "rush": 4, "slam": 3}, "cut", guard={"share": 0.2, "by": ["ashvins", "heavy", "dive"], "times": 3, "secs": 8, "says": "Struck from behind! Strike!", "hint": "His shield stops everything from the front. Let your golden twin stand behind him"}),
+     stage(0.5, {"cut3": 4, "rush": 4, "slam": 3}, "cut3", quick=1.1, says="He holds the shield closer", guard={"share": 0.2, "by": ["ashvins", "heavy", "dive"], "times": 3, "secs": 8, "says": "Struck from behind! Strike!", "hint": "Let your golden twin stand behind him"})],
+    {"cut": swing((0.95, 160, 3.4, 16), (0.7, 160, 3.4, 14), far=4.0), "cut3": swing((0.9, 160, 3.4, 15), (0.65, 160, 3.4, 13), (1.0, 360, 3.5, 17), far=4.0, tired=1.4), "rush": rush(1.1, 16, 2.8), "slam": slam(1.1, 3.8, 17, 2.4)},
+    man("o_shield", "r_shield", "axe", "targe", tall=2.2, radius=0.65), last="Two of you. That isn't fair. Take the gold, I don't want it.", **MAN)
+# chapter 3: logs on a wet ridge; bronze that calls the lightning
+sub("s_kharaka", "Kharaka, the Log Man", "The flood brought him a whole forest of loose logs, and he is strong enough to throw them.", 800,
+    [stage(1.0, {"logs": 5, "slam": 4, "cut": 2}, "logs"), stage(0.5, {"logs3": 5, "slam": 4, "rush": 4}, "logs3", quick=1.08, says="He takes three at once")],
+    {"logs": hurl("timber", 1, 16, 2.3, every=3), "logs3": hurl("timber", 3, 14, 2.3, every=6, open=2.6), "slam": slam(1.1, 4.2, 18, 2.6), "cut": swing((1.0, 160, 3.5, 16), (0.8, 160, 3.5, 14), far=4.0), "rush": rush(1.1, 17, 2.8)},
+    man("o_brute", "r_brute", "cudgel", tall=2.5, radius=0.75), last="Stop, stop! No more lightning!", **MAN)
+sub("s_kota", "Kota, Captain of the Fort", "He found a dead king's bronze in the flooded armoury, and he has worn it ever since. No blade goes through it.", 900,
+    [stage(1.0, {"cut": 4, "rush": 4, "slam": 3}, "cut", guard={"share": 0.2, "by": ["indra", "heavy"], "times": 4, "secs": 9, "says": "The lightning runs through the bronze! Strike!", "hint": "Blades slide off the bronze. Lightning loves bronze"}),
+     stage(0.5, {"cut3": 4, "arrows": 4, "rush": 4}, "arrows", quick=1.1, says="He calls to his archers on the wall", guard={"share": 0.2, "by": ["indra", "heavy"], "times": 4, "secs": 9, "says": "The lightning runs through the bronze! Strike!", "hint": "Call the lightning down on the bronze again"})],
+    {"cut": swing((0.95, 160, 3.4, 17), (0.7, 160, 3.4, 15), far=4.0), "cut3": swing((0.9, 160, 3.4, 15), (0.65, 160, 3.4, 14), (1.0, 360, 3.5, 18), far=4.0, tired=1.4), "rush": rush(1.1, 17, 2.8), "slam": slam(1.1, 4.0, 18, 2.4), "arrows": volley("arrow", 7, 10, 1.4, open=2.4)},
+    man("o_leader", "r_general", "broadaxe", tall=2.25, radius=0.65), last="Take it off me! It's burning hot! Take it off!", **MAN)
+# chapter 4: nets and beasts' whips; a man behind a shield on a windy landing; the knife in the smoke
+sub("s_mriga", "Mriga, the Beast Catcher", "He has sold bears and elephants in chains. He would like to sell a prince.", 900,
+    [stage(1.0, {"rope": 5, "pike": 4, "men": 2}, "rope"), stage(0.5, {"rope": 4, "pike3": 5, "rush": 4}, "pike3", quick=1.12, says="He has stopped thinking about the price")],
+    {"rope": {**pull(14, "He has a rope on you! Roll to slip out of it", last=3.0, every=6, open=2.8), "near": 2.5}, "pike": thrusts((0.9, 5.2, 16), (0.65, 5.2, 14)), "pike3": thrusts((0.85, 5.2, 15), (0.6, 5.2, 13), (0.6, 5.6, 16), tired=1.5), "rush": rush(1.05, 17, 2.8), "men": summon("scout scout", "He whistles for his trappers", every=30)},
+    man("o_trapper", "r_scout", "pike", tall=2.15), last="Take the bears! Take them! I'll catch fish from now on.", **MAN)
+sub("s_nauka", "Nauka, the River Robbers' Captain", "Every boat on this river has paid him. He stands behind his shield and lets others come to him.", 950,
+    [stage(1.0, {"cut": 4, "arrows": 4, "rush": 3}, "arrows", guard={"share": 0.2, "by": ["vayu", "heavy"], "times": 4, "secs": 9, "says": "The wind tears his shield aside! Strike!", "hint": "He hides behind that great shield. A strong wind would take it out of his hand"}),
+     stage(0.5, {"cut3": 4, "arrows10": 4, "slam": 4}, "arrows10", quick=1.1, says="All his archers at once!", guard={"share": 0.2, "by": ["vayu", "heavy"], "times": 4, "secs": 9, "says": "The wind tears his shield aside! Strike!", "hint": "Send the wind against his shield again"})],
+    {"cut": swing((0.9, 160, 3.4, 17), (0.65, 160, 3.4, 15), far=4.0), "cut3": swing((0.85, 160, 3.4, 15), (0.6, 160, 3.4, 14), (0.95, 360, 3.5, 18), far=4.0, tired=1.4), "arrows": volley("arrow", 6, 11, 1.4, open=2.2), "arrows10": volley("arrow", 10, 11, 1.4, each=0.2, open=2.6), "rush": rush(1.05, 17, 2.8), "slam": slam(1.1, 4.0, 18, 2.6)},
+    man("o_shield", "r_shield", "axe", "targe", tall=2.25, radius=0.65), last="The river is yours. Nobody pays today.", **MAN)
+sub("s_churika", "Churika, the Knife in the Smoke", "Nobody in the smoke has ever seen his face. They only ever felt the knife.", 800,
+    [stage(1.0, {"step": 6, "cut": 3}, "step"), stage(0.5, {"hunt": 6, "cut3": 4, "pots": 2}, "hunt", quick=1.12, says="Now he comes from every side")],
+    {"step": {"kind": "step", "near": 0.0, "far": 30.0, "gone": 0.65, "times": 1, "every": 3, "blow": {"clip": "Boss_Lunge", "wind": 0.85, "arc": 120, "range": 3.2, "dmg": 16}},
+     "hunt": {"kind": "step", "near": 0, "far": 30.0, "gone": 0.55, "times": 3, "every": 6, "blow": {"clip": "Boss_Lunge", "wind": 0.8, "arc": 120, "range": 3.2, "dmg": 14}},
+     "cut": swing((0.8, 150, 3.0, 14), (0.6, 150, 3.0, 13), far=3.6), "cut3": swing((0.75, 150, 3.0, 13), (0.6, 150, 3.0, 12), (0.85, 360, 3.2, 16), far=3.6, tired=1.5), "pots": {"kind": "coals", "near": 5.0, "far": 30.0, "wind": 0.9, "shots": 3, "dmg": 9, "every": 6, "open": 2.0}},
+    man("o_knife", "r_stalker", "knife", tall=1.95, radius=0.5), speed=4.4, script="karkasha", last="You see me. Nobody sees me...", **MAN)
+# chapter 5, rakshasas: one who pounds the dry ground, one baked hard who must be rained on
+sub("s_shosha", "Shosha, Drinker of Wells", "He drank the sage's last well, and then he lay down on top of it to sleep.", 1050,
+    [stage(1.0, {"slam": 4, "quake": 4, "cut": 3}, "quake"), stage(0.5, {"quake2": 5, "rush": 5, "cut3": 4}, "rush", quick=1.1, says="He is thirsty again")],
+    {"slam": slam(1.1, 4.6, 20, 2.6), "quake": quake(1, 14, every=6, open=2.4), "quake2": quake(2, 14, every=8, open=2.4), "rush": rush(1.1, 20, 3.0), "cut": swing((0.95, 160, 4.2, 18), (0.7, 160, 4.2, 16)), "cut3": swing((0.9, 160, 4.2, 16), (0.65, 160, 4.2, 15), (0.95, 360, 4.4, 19), tired=1.4)},
+    orc("r_brute", "club", tall=3.3, body="brute", radius=0.95), wall="dust", last="So... dry...")
+sub("s_kathora", "Kathora, the Baked One", "He lay so long on the burning plateau that his hide has turned to clay. Blades only scratch it.", 1100,
+    [stage(1.0, {"cut": 4, "shards": 4, "rush": 4}, "shards", guard={"share": 0.2, "by": ["varuna", "wet", "mud", "heavy"], "times": 4, "secs": 9, "says": "The clay goes soft! Strike!", "hint": "His hide is baked as hard as a pot. Clay goes soft in the rain"}),
+     stage(0.5, {"cut3": 4, "grow": 4, "shards9": 4, "rush": 3}, "grow", quick=1.1, says="The sun has baked him hard again", guard={"share": 0.2, "by": ["varuna", "wet", "mud", "heavy"], "times": 4, "secs": 9, "says": "The clay goes soft! Strike!", "hint": "Let it rain on him again"})],
+    {"cut": swing((0.95, 160, 4.0, 18), (0.7, 160, 4.0, 16)), "cut3": swing((0.9, 160, 4.0, 16), (0.65, 160, 4.0, 15), (0.95, 360, 4.2, 19), tired=1.4), "shards": volley("stone", 5, 12, 1.5, open=2.2), "shards9": volley("stone", 8, 12, 1.5, each=0.2, open=2.6), "rush": rush(1.1, 19, 2.8), "grow": spikes(17, open=2.0)},
+    orc("r_general", "khadga", tall=2.9), wall="dust", last="Rain... I had forgotten... rain...")
+# chapter 6: the eldest of those who crawl, and a captain whom only his shadow gives away
+sub("s_andha", "Andha, Eldest of the Crawlers", "It has never seen the sun. It hears every step in the cave, and it is very old and very hungry.", 1100,
+    [stage(1.0, {"claw": 4, "leap": 5, "call": 2}, "leap"), stage(0.5, {"claw3": 4, "leap3": 5, "seize": 4}, "leap3", quick=1.12, says="It stops crawling and stands up")],
+    {"claw": swing((0.9, 160, 4.0, 17), (0.65, 160, 4.0, 15)), "claw3": swing((0.85, 160, 4.0, 15), (0.6, 160, 4.0, 14), (0.9, 360, 4.2, 18), tired=1.4), "leap": slam(1.05, 4.2, 19, 2.6, far=20.0), "leap3": rush(1.0, 18, 2.8, pace=19.0),
+     "seize": seize(15, "Long arms out of the dark! Run from it", open=2.8), "call": summon("ghoul ghoul", "It screams, and something answers", every=30)},
+    orc("r_ghoul", "", tall=3.1, body="brute", radius=0.85), wall="dust", last="")
+sub("s_chhadma", "Chhadma, the Borrowed Shape", "It wears the shape of a captain, and it can wear it four times over. Only one of them has a shadow.", 1150,
+    [stage(1.0, {"cut": 4, "two": 5, "lanes": 3}, "cut"), stage(0.5, {"cut3": 4, "four": 5, "step": 4, "lanes": 3}, "four", quick=1.1, says="Four faces, one shadow")],
+    {"cut": swing((0.9, 160, 3.8, 18), (0.65, 160, 3.8, 16)), "cut3": swing((0.85, 160, 3.8, 16), (0.6, 160, 3.8, 15), (0.9, 360, 4.0, 19), tired=1.4), "lanes": lanes(3, 15, open=2.4), "step": step(16),
+     "two": copies(3, "Only the living one casts a shadow", burst=2.8, dmg=12), "four": copies(4, "Look for the one with a shadow", burst=2.8, dmg=12)},
+    orc("r_general", "khadga", tall=2.7), wall="dust", last="")
 POLY = {"horseman": "r_narantaka", "tide_warden": "r_general", "asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "face_thief": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True
@@ -330,6 +408,7 @@ FAIR = {"tide_warden": (1500, 1.0), "karkasha": (1200, 1.0), "karkasha2": (1600,
         "narantaka": (1300, 1.0), "mahaparshva": (1400, 0.9), "shuka": (1300, 0.9), "tenfaced": (3000, 0.8),
         "indrajit": (1500, 1.0), "indrajit2": (1500, 1.0), "seizer": (1500, 1.0), "makara": (1500, 1.0)}
 
+FAIR.update({k: (round(v * LONGER.get(k, 1.7)), 1.15) for k, v in SUB.items()})
 for id, b in B.items():
     if id in POLY:
         b.setdefault("look", {})["poly"] = POLY[id]

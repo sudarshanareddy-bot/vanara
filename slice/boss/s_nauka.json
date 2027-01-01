@@ -1,0 +1,181 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Nauka, the River Robbers' Captain",
+ "intro": "Every boat on this river has paid him. He stands behind his shield and lets others come to him.",
+ "hp": 1400,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "axe",
+  "left": "targe",
+  "tall": 2.25,
+  "radius": 0.65,
+  "poly": "o_shield",
+  "ways": "r_shield",
+  "man": true
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "arrows",
+   "moves": {
+    "cut": 4,
+    "arrows": 4,
+    "rush": 3
+   },
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "vayu",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 9,
+    "says": "The wind tears his shield aside! Strike!",
+    "hint": "He hides behind that great shield. A strong wind would take it out of his hand"
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "arrows10",
+   "moves": {
+    "cut3": 4,
+    "arrows10": 4,
+    "slam": 4
+   },
+   "says": "All his archers at once!",
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "vayu",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 9,
+    "says": "The wind tears his shield aside! Strike!",
+    "hint": "Send the wind against his shield again"
+   }
+  }
+ ],
+ "moves": {
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 4.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 3.4,
+     "dmg": 23
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 3.4,
+     "dmg": 21
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 4.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.85,
+     "arc": 160,
+     "range": 3.4,
+     "dmg": 21
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.6,
+     "arc": 160,
+     "range": 3.4,
+     "dmg": 20
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.95,
+     "arc": 360,
+     "range": 3.5,
+     "dmg": 25
+    }
+   ],
+   "tired": 1.4
+  },
+  "arrows": {
+   "kind": "volley",
+   "near": 3.0,
+   "far": 40.0,
+   "wind": 0.9,
+   "what": "arrow",
+   "shots": 6,
+   "radius": 1.4,
+   "dmg": 15,
+   "every": 8,
+   "open": 1.94
+  },
+  "arrows10": {
+   "kind": "volley",
+   "near": 3.0,
+   "far": 40.0,
+   "wind": 0.9,
+   "what": "arrow",
+   "shots": 10,
+   "radius": 1.4,
+   "dmg": 15,
+   "every": 8,
+   "each": 0.2,
+   "open": 2.29
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.05,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 23,
+   "open": 2.46,
+   "tired": 1.3,
+   "every": 7
+  },
+  "slam": {
+   "kind": "slam",
+   "near": 0,
+   "far": 8.0,
+   "wind": 1.1,
+   "radius": 4.0,
+   "dmg": 25,
+   "open": 2.29
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "The river is yours. Nobody pays today.",
+ "wall": "stakes",
+ "end": "mercy"
+}

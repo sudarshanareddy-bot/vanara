@@ -782,6 +782,45 @@
    ]
   },
   {
+   "type": "champion",
+   "id": "borrowed",
+   "title": "The Borrowed Shape",
+   "goal": "Defeat Chhadma. Only the living one has a shadow",
+   "area": [
+    0,
+    0,
+    8
+   ],
+   "entry": [
+    0,
+    0
+   ],
+   "main": true,
+   "clear": [
+    [
+     0,
+     0,
+     12
+    ]
+   ],
+   "boss": {
+    "file": "s_chhadma",
+    "at": [
+     0,
+     0
+    ],
+    "ring": 11,
+    "wake": 9.0,
+    "burnt": 0,
+    "lamp": ""
+   },
+   "done": {
+    "title": "",
+    "lore": "The last shadow in the hall belongs to you."
+   },
+   "after": "shadows"
+  },
+  {
    "type": "solve",
    "id": "s_spring",
    "title": "",
@@ -796,7 +835,7 @@
     0.0
    ],
    "main": true,
-   "after": "shadows"
+   "after": "borrowed"
   },
   {
    "type": "scene",

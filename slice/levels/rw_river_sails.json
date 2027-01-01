@@ -2946,6 +2946,45 @@
    "after": "landing"
   },
   {
+   "type": "champion",
+   "id": "river_captain",
+   "title": "The River Robbers' Captain",
+   "goal": "Defeat Nauka. Use the wind against his shield",
+   "area": [
+    113,
+    445,
+    8
+   ],
+   "entry": [
+    113,
+    445
+   ],
+   "main": true,
+   "clear": [
+    [
+     113,
+     445,
+     11
+    ]
+   ],
+   "boss": {
+    "file": "s_nauka",
+    "at": [
+     113,
+     445
+    ],
+    "ring": 10,
+    "wake": 9.0,
+    "burnt": 0,
+    "lamp": ""
+   },
+   "done": {
+    "title": "",
+    "lore": "Upriver they are already taking the chains down."
+   },
+   "after": "landing_camp"
+  },
+  {
    "type": "talk",
    "id": "t_end",
    "title": "The Camp",
@@ -2956,7 +2995,7 @@
     12
    ],
    "main": true,
-   "after": "landing_camp",
+   "after": "river_captain",
    "say": "landed"
   }
  ],
