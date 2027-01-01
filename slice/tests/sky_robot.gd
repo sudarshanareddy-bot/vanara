@@ -92,7 +92,7 @@ func play(walker, towers: SliceSkyTowers, m: SliceTask) -> bool:
 				await w.t._frames(1)
 			await w.t._frames(60)
 			w.t._check(lv.gifts.grown("garuda") == 3, "the wings have grown: the dive")
-			await fly("g1", true)
+			await fly("g1")
 			await _ride("v3", 88.0)
 			await _dive(1)
 			await fly("g2", true)
@@ -174,7 +174,7 @@ func fly(to: String, dive := false) -> void:
 		var off := wrapf(atan2(v.x, v.z) - x.wings.heading, -PI, PI)
 		var spare := -v.y - far / 5.5
 		var s := Vector2(-clampf(off * 2.0, -1, 1), 1.0 if spare > 3.0 and absf(off) < 0.6 else 0.0)
-		if far < 5.0 and x.wings.spread and h.mover.air_t > 0.5:
+		if far < (5.0 if dive or -v.y < 8.0 else 9.0) and x.wings.spread and h.mover.air_t > 0.5: # from high up the closed wings still carry him 10 m on
 			_stick(Vector2.ZERO)
 			if dive and far < 3.0 and -v.y > 8.0:
 				await w._press("s_dodge")
