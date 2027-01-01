@@ -3,6 +3,7 @@ shader_type spatial;
 // UV.x: along his way, 0 to 1; UV.y: from the bed up the face, over the crest, down to the sea behind; UV2.x: which side.
 render_mode cull_disabled;
 #include "res://slice/sea.gdshaderinc"
+#include "res://slice/veil_window.gdshaderinc"
 uniform sampler2D water_f : repeat_enable, filter_linear_mipmap;
 uniform vec3 deep_col = vec3(0.01, 0.055, 0.085);
 uniform vec3 shallow_col = vec3(0.05, 0.2, 0.2);
@@ -62,6 +63,7 @@ float fishes(vec2 p, float side) {
 }
 
 void fragment() {
+	if (veil_at.y < water - 0.9 && veil_open(wp, FRAGCOORD.xy)) discard; // he walks on the bed: the bank between him and the eye opens, no other view is needed
 	float m = on_lane(wp.xz).x;
 	float run = texture(water_f, vec2(m * 0.22, wp.y * 0.10 - t * 0.10)).r; // it climbs the face without end
 	float fine = texture(water_f, vec2(m * 0.9, wp.y * 0.28 - t * 0.33)).r;

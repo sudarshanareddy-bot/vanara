@@ -1,17 +1,16 @@
-class_name SightsWatch
 extends Node
-## Counts, while any robot plays (add the word "sights"), how often the picture goes over to another view: turned more than 20 degrees
-## from the level's own view, or tilted more than 22 by something that is no hill. One line "SIGHT" for each; tools/sights.py reads them.
+## Writes down, while any robot plays (add the word "sights"), each time the picture goes over to another view: turned by more than 20
+## degrees, or tilted by more than 22 by something that is no hill. One line "SIGHT" for each; tools/sights.py reads and counts them.
 
 const TURN := 20.0
 const TILT := 22.0
-const REST := 1.0 ## seconds back in the level's view before the next one counts anew
+const SURE := 1.0 ## seconds another picture that never rests must stay to count
 
 var lv: SliceLevel
-var _home := INF ## the level's own direction: of its first second of play
-var _home_t := 0.0
-var _out := 0.0 ## seconds left until he counts as back
-var _here := Vector2.ZERO ## the settled picture of this view: yaw, tilt
+var _here := Vector2.INF ## the view he plays in now: yaw, tilt
+var _off := 0.0 ## seconds the picture has been away from it
+var _stays := {} ## yaw, to 15 degrees -> seconds
+var _told := 0.0
 var _was := Vector2.INF
 var _still := 0.0
 var _scene := false
@@ -20,7 +19,7 @@ var _talk := ""
 
 
 static func on(level: SliceLevel) -> void:
-	var w := SightsWatch.new()
+	var w = load("res://slice/tests/sights_watch.gd").new()
 	w.lv = level
 	w.process_priority = 1000
 	level.get_parent().add_child.call_deferred(w)
@@ -32,9 +31,7 @@ func _process(dt: float) -> void:
 		if not is_instance_valid(lv):
 			return
 		print("SIGHT part ", lv.plan.id)
-		_home = INF
-		_home_t = 0.0
-		_out = 0.0
+		_here = Vector2.INF
 	if lv.cam == null or lv.hero == null or lv.hero.dead:
 		return
 	dt /= maxf(Engine.time_scale, 0.1)
@@ -43,7 +40,6 @@ func _process(dt: float) -> void:
 		if not _scene:
 			print("SIGHT scene %.0f" % _time)
 		_scene = true
-		_out = 0.0
 		_was = Vector2.INF
 		return
 	_scene = false
@@ -59,29 +55,35 @@ func _process(dt: float) -> void:
 	if Vector2(way.x, way.z).length() < 0.25: # straight down: no direction
 		now.x = _was.x if _was != Vector2.INF else 45.0
 	var why := _why(cam)
-	if _home == INF:
-		_home_t += dt
-		if _home_t < 1.0 or why.contains("shot") or why.contains("talk"):
-			return
-		_home = now.x
-		print("SIGHT home %.0f" % _home)
-	var off := _apart(now.x, _home) > TURN or why != "" and absf(now.y - 49.0) > TILT and not lv.views.list.any(func(v): return v.half[0] * v.half[1] > 2500.0)
+	var bin := roundi(now.x / 15.0) * 15
+	_stays[bin] = _stays.get(bin, 0.0) + dt
+	_told -= dt
+	if _told <= 0.0:
+		_told = 5.0
+		print("SIGHT stays ", ",".join(_stays.keys().map(func(k): return "%d:%.0f" % [k, _stays[k]])))
 	var moved := INF if _was == Vector2.INF else maxf(_apart(now.x, _was.x), absf(now.y - _was.y))
 	_was = now
 	_still = _still + dt if moved < 0.3 else 0.0
-	if not off:
-		_out -= dt
+	if _here == Vector2.INF:
+		if _still > 0.3:
+			_here = now
+			_tell("start", now, why)
 		return
-	var fresh := _out <= 0.0
-	_out = REST
-	if fresh:
+	if _apart(now.x, _here.x) < TURN and (why == "" and _low_by == "" or absf(now.y - _here.y) < TILT):
+		_off = 0.0
+		if _still > 0.3:
+			_here = now
+			_low_by = why
+		return
+	_off += dt
+	if _still > 0.3 or _off > SURE or moved > 15.0 and moved != INF:
+		_tell("cut" if moved > 15.0 and moved != INF else "view", now, why)
 		_here = now
-		_still = -0.5
-		_tell("view", now, why)
-	elif _still > 0.4 or moved > 15.0 and moved != INF:
-		if maxf(_apart(now.x, _here.x), absf(now.y - _here.y)) > TURN + 5.0 and _still >= -0.1:
-			_tell("turn" if moved < 15.0 else "cut", now, why)
-		_here = now
+		_low_by = why
+		_off = 0.0
+
+
+var _low_by := "" ## what made the picture of _here
 
 
 func _apart(a: float, b: float) -> float:

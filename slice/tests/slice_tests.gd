@@ -21,7 +21,7 @@ func _ready() -> void:
 	if "watch" in only: # which parts of the level take too long in script
 		load("res://slice/tests/speed_watch.gd").on(lv)
 	if "sights" in only: # how often the picture goes over to another view: counts while any part plays
-		SightsWatch.on(lv)
+		load("res://slice/tests/sights_watch.gd").on(lv)
 	if "howlog" in only: # when do the lines of the lists tick
 		HowLog.on(lv)
 	if "looks" in only: # what is drawn for the first time in the middle of play

@@ -1296,7 +1296,7 @@
   ]
  ],
  "views": [
-  {
+		{
    "look": "behind",
    "at": [
     0,
@@ -1312,7 +1312,7 @@
    "high": 2.2,
    "climb": true
   },
-  {
+		{
    "look": "behind",
    "at": [
     0,
@@ -1328,7 +1328,7 @@
    "high": 1.7,
    "climb": true
   },
-  {
+		{
    "look": "behind",
    "at": [
     0,
@@ -1344,39 +1344,33 @@
    "high": 2.2,
    "climb": true
   },
-  {
+		{
    "look": "behind",
    "at": [
     -24.5,
     50
    ],
-   "half": [
-    13.5,
-    13
-   ],
-   "yaw": 270,
+   "half": [13, 13.5],
+   "yaw": 0,
    "shows": 12,
-   "tilt": 4,
-   "high": 1.9,
+   "tilt": 7,
+   "high": 2.2,
    "climb": true
   },
-  {
+		{
    "look": "behind",
    "at": [
     20.5,
     50
    ],
-   "half": [
-    10,
-    12
-   ],
-   "yaw": 90,
+   "half": [12, 10],
+   "yaw": 0,
    "shows": 13,
    "tilt": 7,
    "high": 2.2,
    "climb": true
   },
-  {
+		{
    "look": "behind",
    "at": [
     -28.5,
@@ -1392,7 +1386,7 @@
    "high": 2.0,
    "climb": true
   },
-  {
+		{
    "look": "behind",
    "at": [
     -28.5,
@@ -1408,7 +1402,7 @@
    "high": 2.0,
    "climb": true
   }
- ],
+	],
  "extras": [
   {
    "do": "street_life",

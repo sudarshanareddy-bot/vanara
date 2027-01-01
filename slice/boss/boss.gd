@@ -726,27 +726,7 @@ func _turn_stage() -> void:
 		_blast = off.normalized() * 11.0
 
 
-## The picture is his for a moment: he rises, he speaks, he falls.
-func _portrait(dt: float, low := 0.32) -> void:
-	if is_instance_valid(level.last_blow): # the film of the last blow has the picture to itself
-		return
-	var t := tall()
-	var way: Vector3 = (level.hero.position - position) * Vector3(1, 0, 1)
-	way = way.normalized() if way.length() > 0.3 else forward()
-	way = way.rotated(Vector3.UP, 0.42)
-	if way.angle_to((level.hero.position - position) * Vector3(1, 0, 1)) < 0.5 and level.hero.position.distance_to(position) > t: # not through Angada's ear
-		way = way.rotated(Vector3.UP, 0.35)
-	if level.duel: # behind him, over the field, Rama and Ravana
-		way = -(level.duel.middle() - position) * Vector3(1, 0, 1)
-		way = way.normalized().rotated(Vector3.UP, 0.28)
-	var from := position + way * (t * 1.35 + 1.6) + Vector3(0, t * low, 0)
-	from.y = maxf(from.y, level.height_at(from.x, from.z) + 0.6)
-	level.frame_shot(from, position + Vector3(0, t * 0.62 + model.position.y, 0), 46.0, clampf(dt * 4.0, 0, 1), 3.2)
-
-
 func _on_turn(dt: float, _to: Vector3, _dist: float) -> void:
-	if st_t < 1.25:
-		_portrait(dt)
 	if st_t > 1.7:
 		stop_action()
 		cd = 0.0
@@ -771,8 +751,6 @@ func _to_his_knees() -> void:
 
 func _on_stunned(dt: float, _to: Vector3, _dist: float) -> void:
 	_kneel(0.0)
-	if st_t < 1.5:
-		_portrait(dt, 0.24)
 	if stars:
 		stars.rotation.y += dt * 5.0
 

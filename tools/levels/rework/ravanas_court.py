@@ -133,7 +133,6 @@ for n, (g, z, who, name, lines, scolds) in enumerate(GATES):
     gates.append({"id": g, "talk": "at_" + g, "who": who, "right": right[g], "at": [0, z - 2.2], "aside": [3.4, z - 1.6], "scolds": scolds})
 extra(L, "gatekeepers", "keepers", gates=gates, escort=6, **{"from": ["done:inside"], "until": ["done:friend"]})
 L.d["limits"] = [{"at": [0, 48], "half": [6.5, 50], "yaw": 0, "off": ["double", "dash", "climb", "trees"], "why": "You came as an envoy, between their guards. Walk", "when": ["done:over_wall"], "until": ["done:friend"]}]
-L.d["views"].append({"look": "behind", "at": [0, 52], "half": [6.5, 52], "yaw": 0, "tilt": 5, "high": 3.0, "shows": 17, "line": False, "cut": False, "follow": True})
 for i, (x, z) in enumerate([(-4.6, 21), (4.6, 23), (-4.7, 38), (4.5, 41), (-4.5, 47), (4.6, 51), (-4.6, 67), (4.5, 69), (-4.6, 76), (4.6, 79)]):
     L.d["folk"].append({"at": [x, z], "yaw": 90 if x < 0 else 270, "look": "rakshasa" if i % 3 else "general", "clip": "Idle", "when": ["!done:friend"]})
 
@@ -143,7 +142,6 @@ moves = [{"when": ["done:way3", "!done:friend"], "from": "city", "at": [0, 103],
          {"when": ["done:seize"], "from": "hall", "to": [0, 120, 13.2], "face": 0},
          {"when": ["done:court", "extra:bell_c"], "from": "city", "at": [104, 232], "to": [2, -66], "face": 0}]
 extra(L, "throne_hall", "garland", at=list(HALL), garland="done:gift", opens=["lay"], moves=moves)
-L.d["views"].append({"look": "behind", "at": [hx, hz], "half": [13, 23], "yaw": 0, "tilt": 2.5, "high": 4.0, "shows": 23, "line": False, "cut": False, "follow": True})
 L.keep.append([hx, hz, 30])
 STEPS_UP = lambda n: [0, 0.25 * n, 9.4 + 0.55 * n - 0.2]
 throne = {"ravana": {"look": "ravana", "at": [0, 2.71, 17.0], "face": [0, 0], "clip": "Sitting_Idle"}}
@@ -252,9 +250,7 @@ scene("cry", "Remember That", (0, 122), {"angada": {"at": [0, 0], "face": [0, -2
 bell = lambda id, n, title, goal, at, **k: (extra(L, "alarm_bell", id, at=list(at), opens=["ring_" + id[-1]], **k), n and L.step("solve", "ring_" + id[-1], title, 0, goal, area=[at[0], at[1], 8], entry=list(at), clear=[]))
 bell("bell_a", 1, "The First Bell", "Three bells call the garrison out on your people. Silence the first", (43.4, 164.6), foot=15.05, lands=15.05, high=4.6, span=2.6, yaw=0, peg=[39.0, 160.4], when=["done:cry"])
 bell("bell_b", 1, "The Second Bell", "Along the palace wall to the second bell", (44.4, 230.4), foot=20.45, lands=20.45, high=4.6, span=2.6, yaw=0, peg=[50.6, 225.6], when=["done:cry"])
-L.d["views"] += [{"look": "behind", "at": [22, 143], "half": [24, 34], "yaw": 40, "tilt": 14, "high": 2.8, "shows": 20, "line": False, "cut": False, "follow": True, "when": ["done:seize"]},
-                 {"look": "stage", "at": [48.3, 196], "half": [24, 3], "yaw": 90, "shows": 21, "tall": 40, "why": "The wall is polished marble"},
-                 {"look": "behind", "at": [54, 232], "half": [16, 13], "yaw": 60, "tilt": 14, "high": 2.8, "shows": 20, "line": False, "cut": False, "follow": True}]
+L.d["views"] += [{"look": "stage", "at": [48.3, 196], "half": [24, 3], "yaw": 90, "shows": 21, "tall": 40, "why": "The wall is polished marble"}]
 L.step("solve", "tower", "The Last Tower", 0, "Up to the last tower", area=[62.4, 240, 4], entry=[62.4, 240], clear=[])
 flag(L, "on_tower", ["tower"], at=(62.4, 240), up=26.5)
 L.d["extras"][-1]["near"] = [62.4, 25.0, 240, 4.0]

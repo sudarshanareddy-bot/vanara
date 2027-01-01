@@ -100,7 +100,7 @@ var _reinforced: Array = [] ## camps whose second wave has come
 var _respawn_t := -1.0
 var shrine_flame: Node3D
 var _duck := 0.0 ## 1 when the camera has ducked under the crown
-var _duck_view := Vector3(16, 0, 7) ## see _clear_view
+var _duck_view := Vector3(31, 0, 7) ## see _clear_view
 var _duck_for := Vector3.INF ## the bough it was chosen for
 var _duck_turn := 0.0
 var _duck_pitch := 16.0
@@ -2423,14 +2423,14 @@ func _clear_view(bough: Vector3) -> Vector3:
 	var ground := height_at(bough.x, bough.z)
 	var tall := bough.y - ground
 	var need := maxf(6.2, (tall + 1.0) / 0.70)
-	var best := Vector3(16.0, 0.0, need)
+	var best := Vector3(31.0, 0.0, need)
 	var least := INF
 	for far in [need, need * 1.25, need * 0.9]:
-		for turn in [0.0, 0.3, -0.3, 0.6, -0.6, 1.0, -1.0, 1.5, -1.5, 2.1, -2.1, 2.7, -2.7]:
-			for a in [10.0, 18.0, 28.0]:
+		for turn in [0.0, 0.3, -0.3]: # lower and nearer, but the same view (Reddy, 1 Jan: no other views but the greatest moments)
+			for a in [31.0, 36.0]:
 				var p := deg_to_rad(a)
 				var eye: Vector3 = Vector3(bough.x, ground + tall * 0.5, bough.z) + (Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, turn) + Vector3(0, sin(p), 0)) * far
-				var cost: float = absf(need - far) * 0.5 + absf(turn) * 0.8 + (a - 10.0) * 0.03
+				var cost: float = absf(need - far) * 0.5 + absf(turn) * 0.8 + (a - 31.0) * 0.03
 				if cost >= least:
 					continue
 				if height_at(eye.x, eye.z) > eye.y - 0.5 or world.in_stone(eye) or world.in_stone(eye.lerp(bough - Vector3(0, 1.5, 0), 0.4)):
@@ -2481,7 +2481,7 @@ func _look_under(focus: Vector3, foe: Vector3) -> void:
 					limbs[l] = true
 	var best := Vector2.ZERO
 	var least := INF
-	for o: Vector2 in [Vector2.ZERO, Vector2(40, 11.5), Vector2(33, 10.0), Vector2(26, 9.0), Vector2(20, 8.5)]:
+	for o: Vector2 in [Vector2.ZERO, Vector2(40, 11.5), Vector2(33, 10.0)]:
 		var a := deg_to_rad(o.x if o.x > 0.0 else _lowest())
 		var far := minf(o.y, usual_dist()) if o.y > 0.0 else usual_dist()
 		var eye := focus + Vector3(-0.7071 * cos(a), sin(a), -0.7071 * cos(a)) * far
@@ -2631,7 +2631,7 @@ func _tick_camera(dt: float) -> void:
 		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, _duck_turn * low) * far + Vector3(0, far * sin(p), 0)
 	_kick = _kick.lerp(Vector3.ZERO, clampf(dt * 14.0, 0, 1))
 	if mouth_view > 0.0:
-		var mp := deg_to_rad(lerpf(cam_pitch, 20.0, mouth_view))
+		var mp := deg_to_rad(lerpf(cam_pitch, 38.0, mouth_view))
 		var mf := cam_dist + 2.0 * mouth_view
 		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(mp), 0, -0.7071 * cos(mp)) * mf + Vector3(0, mf * sin(mp), 0)
 	if mouth_view <= 0.0: # never inside a hill: there he sees torn slivers of rock and holes between them

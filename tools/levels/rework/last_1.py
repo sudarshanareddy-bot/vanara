@@ -72,9 +72,7 @@ for i in range(12):
 L.extra("carry_home", "home", GATE, when=["done:arm"], to=[TENT[0], TENT[1] + 8.5, 3.5], pace=1.3, by=BY, opens=["walk"])
 L.step("solve", "walk", "The Long Way Back", 0, "Carry him home", area=[TENT[0], TENT[1] + 8.5, 4], entry=[TENT[0], TENT[1] + 8.5], after="arm")
 L.d["limits"] = [{"off": ["jump", "double", "dash", "climb", "trees", "power"], "why": "Laghu is in your arms", "when": ["done:arm"], "until": ["done:walk"]}]
-for a, b in zip([(0, 82)] + way, way):  # low behind him, all the way
-    n = math.dist(a, b)
-    L.view("behind", ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), [9.0, n / 2 + 2.5], yaw=round(math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])), 1), when=["done:arm", "!done:walk"], tilt=9, shows=11)
+L.view("behind", (1.5, 47), [14, 42], yaw=180, when=["done:arm", "!done:walk"], tilt=9, shows=11)  # low behind him, one direction all the way
 
 d = json.load(open(os.path.join(SCENES, "ch10_what_he_tells.json")))
 L.d["epilogue"] = {"at": [TENT[0], TENT[1]], "turn": 0, "cast": d["cast"], "shots": d["shots"]}

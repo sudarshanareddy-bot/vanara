@@ -531,8 +531,6 @@ func _on_held(dt: float, to: Vector3, dist: float) -> void:
 	elif plan.get("end", "") == "mercy":
 		_kneel(1.2)
 		turn_towards(to, dt, 5.0)
-		if plan.get("route") != "beast":
-			_portrait(dt, 0.2)
 	else:
 		super(dt, to, dist)
 

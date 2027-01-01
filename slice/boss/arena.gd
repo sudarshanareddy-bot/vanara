@@ -604,6 +604,8 @@ func film(cam: Camera3D, real: float) -> void:
 	if not intro_on() or not is_instance_valid(_intro_for):
 		return
 	intro_t += real
+	if level.champion != null: # a sub boss shows himself in the usual picture; a view of his own belongs to the boss of the level (Reddy, 1 Jan)
+		return
 	if entrance:
 		return entrance.film(cam, intro_t)
 	var b := _intro_for.position

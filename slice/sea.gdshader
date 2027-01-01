@@ -4,6 +4,7 @@ render_mode cull_disabled;
 #include "res://slice/mood.gdshaderinc"
 #include "res://slice/water.gdshaderinc"
 #include "res://slice/sea.gdshaderinc"
+#include "res://slice/veil_window.gdshaderinc"
 uniform float walled = 0.0; // 1: the shore is a wall of blocks; no wave runs up over it
 varying vec3 wp;
 varying float up; // how far the wave lifts the water here
@@ -37,6 +38,7 @@ void fragment() {
 		vec2 q = on_lane(wp.xz);
 		float g = gap(q.x);
 		if (g > 0.05 && abs(q.y) < g + 0.35) discard;
+		if (veil_at.y < wp.y - 0.9 && veil_open(wp, FRAGCOORD.xy)) discard; // he walks on the bed between the banks: the sea opens over him too
 	}
 	float off = max(ground_at(wp.xz).g, 0.0);
 	float th = phase(wp.xz, off);
