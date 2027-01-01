@@ -1,0 +1,134 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Bheri, the War Drummer",
+ "intro": "A thousand drums could not wake the giant. This one did it alone.",
+ "hp": 2000,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "brute",
+  "right": "gada",
+  "left": "",
+  "tall": 3.1,
+  "radius": 0.9,
+  "poly": "r_brute"
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "quake",
+   "moves": {
+    "quake": 5,
+    "slam": 4,
+    "cut": 3
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "quake3",
+   "moves": {
+    "quake3": 5,
+    "slam": 4,
+    "rush": 4,
+    "call": 2
+   },
+   "says": "He beats the ground faster"
+  }
+ ],
+ "moves": {
+  "quake": {
+   "kind": "quake",
+   "near": 0,
+   "far": 20.0,
+   "wind": 1.1,
+   "rings": 1,
+   "dmg": 18,
+   "every": 3,
+   "open": 2.11
+  },
+  "quake3": {
+   "kind": "quake",
+   "near": 0,
+   "far": 20.0,
+   "wind": 1.1,
+   "rings": 3,
+   "dmg": 18,
+   "every": 5,
+   "open": 2.46
+  },
+  "slam": {
+   "kind": "slam",
+   "near": 0,
+   "far": 8.0,
+   "wind": 1.1,
+   "radius": 4.6,
+   "dmg": 25,
+   "open": 2.29
+  },
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 1.0,
+     "arc": 160,
+     "range": 4.2,
+     "dmg": 22
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.75,
+     "arc": 160,
+     "range": 4.2,
+     "dmg": 21
+    }
+   ]
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.1,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 23,
+   "open": 2.46,
+   "tired": 1.3,
+   "every": 7
+  },
+  "call": {
+   "kind": "summon",
+   "near": 0,
+   "far": 40.0,
+   "who": [
+    "scout",
+    "scout"
+   ],
+   "says": "His drum calls two more",
+   "every": 30
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "It's all the same... he's awake...",
+ "wall": "dust"
+}

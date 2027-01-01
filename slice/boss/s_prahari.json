@@ -1,0 +1,163 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Prahari, Captain of the Night Watch",
+ "intro": "He has guarded this city for a hundred nights, and nobody has ever rung a bell without his leave.",
+ "hp": 2000,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "spear",
+  "left": "",
+  "tall": 2.8,
+  "radius": 0.8,
+  "poly": "r_general"
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "pots",
+   "moves": {
+    "cut": 4,
+    "pots": 4,
+    "rush": 3
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "call",
+   "moves": {
+    "cut3": 4,
+    "pots5": 4,
+    "stance": 3,
+    "call": 2
+   },
+   "says": "He blows his horn for the watch"
+  }
+ ],
+ "moves": {
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 21
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 20
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.85,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 20
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.6,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 18
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.9,
+     "arc": 360,
+     "range": 4.2,
+     "dmg": 23
+    }
+   ],
+   "tired": 1.4
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.1,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 22,
+   "open": 2.46,
+   "tired": 1.3,
+   "every": 7
+  },
+  "pots": {
+   "kind": "coals",
+   "near": 3.0,
+   "far": 30.0,
+   "wind": 0.95,
+   "shots": 3,
+   "dmg": 14,
+   "every": 4,
+   "open": 1.76
+  },
+  "pots5": {
+   "kind": "coals",
+   "near": 3.0,
+   "far": 30.0,
+   "wind": 0.9,
+   "shots": 5,
+   "dmg": 14,
+   "every": 5,
+   "open": 2.29
+  },
+  "stance": {
+   "kind": "stance",
+   "near": 0,
+   "far": 8.0,
+   "last": 2.4,
+   "dmg": 22,
+   "open": 2.29,
+   "every": 11
+  },
+  "call": {
+   "kind": "summon",
+   "near": 0,
+   "far": 40.0,
+   "who": [
+    "scout",
+    "warrior"
+   ],
+   "says": "Two men of the watch answer his horn",
+   "every": 30
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "The bell... who is going to ring the bell...",
+ "wall": "embers"
+}

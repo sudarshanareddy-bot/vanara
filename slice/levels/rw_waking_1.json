@@ -413,6 +413,33 @@
 			"clear": [[0, 34, 5.0]]
 		},
 		{
+			"type": "fight",
+			"id": "hounds",
+			"title": "Who Runs Behind Them",
+			"goal": "Defeat those who chase the army",
+			"area": [0, 58, 9],
+			"entry": [0, 50],
+			"main": true,
+			"guards": [
+				{"kind": "scout", "at": [-4, 64], "looks": [180]},
+				{"kind": "scout", "at": [4, 64], "looks": [180]},
+				{"kind": "warrior", "at": [0, 66], "looks": [180]},
+				{"kind": "archer", "at": [3, 69], "looks": [180]}
+			],
+			"clear": [[0, 58, 9]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
+			"awake": true,
+			"mix": false,
+			"intro": "It isn't only the giant that frightens them. Somebody is chasing them, and laughing.",
+			"more": [
+				[1, [["captain", 0, 68], ["shield", -4, 67], ["warrior", 4, 67]], "Their captain comes through the gap!", 0.2],
+				[1, [["stalker", -5, 66], ["stalker", 5, 66], ["brute", 0, 69]], "The last of the hunters!", 0.25]
+			],
+			"kicker": "CHAPTER TEN",
+			"after": "s_notch"
+		},
+		{
 			"type": "solve",
 			"id": "s_gap",
 			"title": "From the Rock Outwards",
@@ -420,7 +447,7 @@
 			"goal": "Close the line from rock to rock",
 			"area": [0, 85, 13],
 			"entry": [0, 74],
-			"after": "s_notch",
+			"after": "hounds",
 			"main": true,
 			"done": {"title": "Four stand, and then forty", "lore": "Each one who turns round shames another into turning."},
 			"clear": [[0, 84, 5.0]]
@@ -446,7 +473,31 @@
 			],
 			"late": true,
 			"mix": false,
-			"clear": [[0, 114, 12]]
+			"clear": [[0, 114, 12]],
+			"more": [
+				[2, [["captain", 0, 123], ["shield", -4, 122], ["scout", 4, 122]], "Their captain wants the ones who cannot run!", 0.2],
+				[
+					1,
+					[["brute", 0, 123], ["warrior", -5, 121], ["warrior", 5, 121], ["archer", 0, 125]],
+					"They come down from both sides of the ridge!",
+					0.25
+				]
+			]
+		},
+		{
+			"type": "champion",
+			"id": "drummer",
+			"title": "The One Who Woke Him",
+			"goal": "Defeat Bheri, the war drummer",
+			"area": [0, 114, 8],
+			"entry": [0, 114],
+			"main": true,
+			"clear": [[0, 114, 12]],
+			"boss": {"file": "s_bheri", "at": [0, 114], "ring": 11, "wake": 9.0, "burnt": 0, "lamp": "hill"},
+			"done": {"title": "", "lore": "The drum is quiet. Only the steps behind the wall go on."},
+			"how": [{"say": "[s_jump]  Jump over the ring that runs along the ground"}, {"say": "Strike when he has to catch his breath"}],
+			"kicker": "CHAPTER TEN",
+			"after": "hunted"
 		},
 		{
 			"type": "scene",
@@ -456,7 +507,7 @@
 			"goal": "Climb up to Laghu",
 			"area": [0, 150, 7],
 			"entry": [0, 152],
-			"after": "hunted",
+			"after": "drummer",
 			"main": true,
 			"cast": {
 				"laghu": {"look": "runner", "at": [0, 0], "face": [0, 20]},
@@ -560,9 +611,9 @@
 			"from": [0, 166],
 			"to": [0, 200],
 			"wide": 16,
-			"kinds": ["warrior", "warrior", "archer", "scout", "brute"],
-			"most": 5,
-			"need": 12,
+			"kinds": ["warrior", "shield", "warrior", "archer", "captain", "scout", "brute", "warrior", "stalker", "sorcerer"],
+			"most": 6,
+			"need": 20,
 			"begin": 0.35,
 			"cries": ["For Sita!", "Stand! Stand with Angada!", "Victory to Rama!"],
 			"clear": [
@@ -701,7 +752,7 @@
 			"id": "gap",
 			"at": [0, 85],
 			"wide": 24.0,
-			"when": ["done:s_notch"],
+			"when": ["done:hounds"],
 			"opens": ["s_gap"],
 			"pace": 4.6,
 			"n": 15,
@@ -720,7 +771,7 @@
 			"id": "hill",
 			"at": [0, 153],
 			"wide": 40.0,
-			"when": ["done:hunted"],
+			"when": ["done:drummer"],
 			"opens": ["s_hill"],
 			"pace": 6.0,
 			"run": 10.0,
@@ -749,6 +800,115 @@
 			"tip": "Look",
 			"says": "Wine. Somebody emptied that before breakfast, and it wasn't the only one.",
 			"tells": "A jar as tall as a man"
+		},
+		{
+			"do": "host",
+			"id": "host",
+			"at": [0, 0],
+			"plain": [],
+			"troops": [
+				{
+					"id": "b0",
+					"at": [-24, 158],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.3,
+					"flags": 1,
+					"does": "ready",
+					"when": ["done:s_hill"],
+					"then": [{"when": ["entered:wall"], "at": [-28.799999999999997, 174], "does": "cheer"}]
+				},
+				{
+					"id": "b1",
+					"at": [-12, 158],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.3,
+					"flags": 1,
+					"does": "ready",
+					"when": ["done:s_hill"],
+					"then": [{"when": ["entered:wall"], "at": [-14.399999999999999, 174], "does": "cheer"}]
+				},
+				{
+					"id": "b2",
+					"at": [12, 158],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.3,
+					"flags": 1,
+					"does": "ready",
+					"when": ["done:s_hill"],
+					"then": [{"when": ["entered:wall"], "at": [14.399999999999999, 174], "does": "cheer"}]
+				},
+				{
+					"id": "b3",
+					"at": [24, 158],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.3,
+					"flags": 1,
+					"does": "ready",
+					"when": ["done:s_hill"],
+					"then": [{"when": ["entered:wall"], "at": [28.799999999999997, 174], "does": "cheer"}]
+				},
+				{
+					"id": "f0",
+					"at": [-19, 188],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:s_hill"]
+				},
+				{
+					"id": "f1",
+					"at": [19, 188],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:s_hill"]
+				},
+				{
+					"id": "f2",
+					"at": [-20, 203],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:s_hill"]
+				},
+				{
+					"id": "f3",
+					"at": [20, 203],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:s_hill"]
+				}
+			],
+			"by": "fights"
 		}
 	],
 	"land_look": {

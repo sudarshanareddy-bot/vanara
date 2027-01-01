@@ -597,6 +597,106 @@
    ]
   },
   {
+   "type": "fight",
+   "id": "wood_1",
+   "title": "Eyes Among the Trunks",
+   "goal": "Defeat those who wait in the dark",
+   "area": [
+    3,
+    50,
+    8
+   ],
+   "entry": [
+    0,
+    43
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "stalker",
+     "at": [
+      -1,
+      54
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      7,
+      53
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      4,
+      57
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      1,
+      57
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     3,
+     50,
+     8
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_gift]  A raised stone stops an arrow, and whoever runs into it falls"
+    },
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "late": true,
+   "awake": true,
+   "more": [
+    [
+     1,
+     [
+      [
+       "captain",
+       4,
+       58
+      ],
+      [
+       "scout",
+       -2,
+       56
+      ],
+      [
+       "archer",
+       7,
+       59
+      ]
+     ],
+     "Their captain steps out from behind a tree!",
+     0.2
+    ]
+   ],
+   "after": "r_chain"
+  },
+  {
    "type": "solve",
    "id": "r_circle",
    "title": "The Second Ring",
@@ -610,7 +710,7 @@
     4,
     54
    ],
-   "after": "r_chain",
+   "after": "wood_1",
    "main": true,
    "guards": [
     {
@@ -640,6 +740,98 @@
    ]
   },
   {
+   "type": "fight",
+   "id": "wood_2",
+   "title": "They Bring More Wood",
+   "goal": "Stop those who feed the fires",
+   "area": [
+    2,
+    89,
+    8
+   ],
+   "entry": [
+    3,
+    82
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "brute",
+     "at": [
+      3,
+      95
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -2,
+      94
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      7,
+      93
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      2,
+      98
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     2,
+     89,
+     8
+    ]
+   ],
+   "late": true,
+   "awake": true,
+   "more": [
+    [
+     1,
+     [
+      [
+       "shield",
+       -2,
+       96
+      ],
+      [
+       "shield",
+       6,
+       96
+      ],
+      [
+       "sorcerer",
+       2,
+       99
+      ]
+     ],
+     "Two shields and a sorcerer behind them!",
+     0.25
+    ]
+   ],
+   "after": "r_circle"
+  },
+  {
    "type": "solve",
    "id": "r_wheel",
    "title": "The Fire Wagon",
@@ -653,7 +845,7 @@
     2,
     92
    ],
-   "after": "r_circle",
+   "after": "wood_2",
    "main": true,
    "guards": [
     {
@@ -675,6 +867,113 @@
    ]
   },
   {
+   "type": "fight",
+   "id": "wood_3",
+   "title": "The Watch Before the Altar",
+   "goal": "Defeat the watch before the last ring",
+   "area": [
+    -2,
+    124,
+    8
+   ],
+   "entry": [
+    0,
+    117
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      -2,
+      130
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      -7,
+      127
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      3,
+      127
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      -4,
+      131
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      1,
+      131
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     -2,
+     124,
+     8
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "late": true,
+   "awake": true,
+   "more": [
+    [
+     1,
+     [
+      [
+       "brute",
+       -2,
+       131
+      ],
+      [
+       "warrior",
+       -7,
+       129
+      ],
+      [
+       "scout",
+       3,
+       129
+      ]
+     ],
+     "The ground shakes between the roots!",
+     0.25
+    ]
+   ],
+   "after": "r_wheel"
+  },
+  {
    "type": "solve",
    "id": "r_altar",
    "title": "The Last Ring",
@@ -688,7 +987,7 @@
     -1,
     128
    ],
-   "after": "r_wheel",
+   "after": "wood_3",
    "main": true,
    "guards": [
     {
@@ -726,6 +1025,104 @@
    ]
   },
   {
+   "type": "fight",
+   "id": "wood_4",
+   "title": "Only a Few More Words",
+   "goal": "Break through to the altar",
+   "area": [
+    1,
+    171,
+    9
+   ],
+   "entry": [
+    1,
+    163
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      -2,
+      176
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "captain",
+     "at": [
+      4,
+      176
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      1,
+      178
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      1,
+      181
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     1,
+     171,
+     9
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "late": true,
+   "awake": true,
+   "intro": "One can hear him already. He is speaking faster now.",
+   "more": [
+    [
+     1,
+     [
+      [
+       "sorcerer",
+       1,
+       180
+      ],
+      [
+       "stalker",
+       -5,
+       176
+      ],
+      [
+       "warrior",
+       6,
+       176
+      ]
+     ],
+     "The last who still stand between Lakshmana and the altar!",
+     0.25
+    ]
+   ],
+   "after": "r_altar"
+  },
+  {
    "type": "scene",
    "id": "uncle",
    "title": "Uncle and Nephew",
@@ -739,7 +1136,7 @@
     1,
     178
    ],
-   "after": "r_altar",
+   "after": "wood_4",
    "main": true,
    "at": [
     2,

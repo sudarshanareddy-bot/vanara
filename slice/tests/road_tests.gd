@@ -70,6 +70,9 @@ func run(tests: Node, level: SliceLevel) -> void:
 				line = ", %d parries, %d of the row knocked down, health %d to %d" % [parried, row.struck, hp, h.hp]
 			"scene": if not m.done: await _scene(m)
 			"solve": await _solve(m)
+			"champion":
+				await _champion(m)
+				line = ", %d parries, health %d to %d" % [parried, hp, h.hp]
 		t._check(m.done, "%s: %.0f s%s, %d falls%s" % [m.id, lv.elapsed - at, line, falls, "" if m.done else "; row %.1f to %.1f (%s), he at %s %s" % [row.back(), row.front(), row.why, road.where(h.position), h.mover.state]])
 		if not m.done or m.id == last:
 			break
@@ -381,6 +384,30 @@ func _lift(man: Dictionary) -> void:
 
 ## One moment of a fight: he parries half of what can be parried, steps aside from some of the rest, and strikes in between.
 var _slow := 0
+
+## A sub boss: he walks up to him, fights, and comes back after a fall. A wall of stone at his feet when his cover holds.
+func _champion(m: SliceTask) -> void:
+	var p: Vector2 = road.where(Vector3(m.d.area[0], 0, m.d.area[1]))
+	var till := lv.elapsed + 420.0
+	var cast := 0.0
+	while not m.done and lv.elapsed < till:
+		_watch_falls()
+		var b: Variant = lv.boss
+		if h.dead or lv.stage != "boss" or not is_instance_valid(b):
+			_steer(Vector3.ZERO)
+			await t._frames(6)
+			if lv.stage != "boss" and not h.dead:
+				await _to(p.x, p.y, 2.0, 8.0)
+			continue
+		if not b.guard.is_empty() and b.broken <= 0.0 and lv.elapsed > cast and b.position.distance_to(h.position) < 6.0 and b.state != "windup":
+			cast = lv.elapsed + 5.0
+			var w: Vector2 = road.where(b.position)
+			await _raise(w.x, 0, w.y)
+			print("    a stone at his feet: %s" % ("he is open" if b.broken > 0.0 else "nothing"))
+			continue
+		await _fight([b])
+	_steer(Vector3.ZERO)
+
 
 func _fight(foes: Array) -> void:
 	_watch_falls()
