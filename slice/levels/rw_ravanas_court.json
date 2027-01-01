@@ -1236,9 +1236,9 @@
 					"secs": 6.0
 				},
 				{
-					"from": [-1.6, 1.5, 2.4],
-					"at": [-3.6, 1.4, 4.0],
-					"fov": 38,
+					"from": [-1.4, 1.35, 2.1],
+					"at": [-3.6, 1.15, 4.0],
+					"fov": 46,
 					"do": {"jambavan": {"eyes": "laghu"}, "laghu": {"eyes": "angada"}},
 					"cues": [[1.9, "says", "Laghu", "I'm not looking."], [1.9, "laghu", {"eyes": [0, 3, 14], "face": [-3, 12]}]],
 					"says": ["Jambavan", "Don't look."],

@@ -43,5 +43,8 @@
  {"level": "rw_ravanas_court", "step": "offer", "shot": 5, "of": "angada", "set": {"from": [-0.75, 1.6, 2.35], "at": [0.95, 1.42, 2.2], "fov": 38}},
  {"level": "rw_ravanas_court", "step": "offer", "shot": 6, "of": "rama", "set": {"from": [-1.5, 1.68, 1.5], "at": [0.72, 1.5, 2.75], "fov": 34}},
  {"level": "rw_ravanas_court", "step": "offer", "shot": 7, "of": "angada", "set": {"from": [-0.75, 1.45, 2.5], "at": [0.95, 1.38, 2.2], "fov": 38}},
- {"level": "rw_ravanas_court", "step": "offer", "shot": 8, "of": "rama", "set": {"from": [-1.05, 1.7, 1.7], "at": [0.3, 1.5, 3.8], "fov": 36}}
+ {"level": "rw_ravanas_court", "step": "offer", "shot": 8, "of": "rama", "set": {"from": [-1.05, 1.7, 1.7], "at": [0.3, 1.5, 3.8], "fov": 36}},
+ {"level": "rw_home_4", "step": "his_name", "shot": 1, "of": null, "set": {"from": [-0.95, 1.75, 1.5], "to": [-0.85, 1.72, 1.8], "at": [0.1, 1.52, 4.4], "fov": 38}},
+ {"level": "rw_ravanas_court", "step": "plate", "shot": 7, "of": "jambavan", "set": {"from": [-1.4, 1.35, 2.1], "at": [-3.6, 1.15, 4.0], "fov": 46}},
+ {"level": "rw_last_1", "step": "arm", "shot": 5, "of": null, "set": {"from": [1.2, 0.72, 1.1], "to": [1.1, 0.68, 1.02], "at": [0.15, 0.5, 0.1], "fov": 44}}
 ]

@@ -4,7 +4,7 @@ extends Node
 ##   xvfb-run -a godot --rendering-driver vulkan --fixed-fps 30 -- --slice-take level=<id> "do=at 0,17; strike 0,14; shot; turn b w; wait 3; low 45; shot" size=960x540
 ## Words: at x,z | up x,z (on the roof there) | boss | walk x,z | wait secs | strike x,z | catch | turn <extra> <wheel> | done <step id> | sky <hour>/<weather>
 ##        | scene <step> [first shot] [last shot] | plays <step> [every | 2,5,] | recall <extra> <part,part> | asis
-##        | grow <god> <step> | usual | low <yaw> [back up] | shot [name] | film <secs>   Saved in shots/take.
+##        | grow <god> <step> | bag <what> <n> | news <card> | usual | low <yaw> [back up] | shot [name] | film <secs>   Saved in shots/take.
 
 var lv: SliceLevel
 var h: SliceHero
@@ -112,6 +112,10 @@ func _one(w: PackedStringArray) -> void:
 						m.reset()
 					m._finish()
 			await _wait(0.3)
+		"bag": # bag <what> <how many>: as if he had just picked it up
+			lv.bag.take(w[1], int(w[2]))
+		"news": # a new story to read waits
+			lv.story._news.append(w[1])
 		"grow":
 			g.grow(w[1], int(w[2]))
 		"sky":
