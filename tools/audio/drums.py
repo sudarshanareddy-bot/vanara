@@ -5,7 +5,7 @@ from scipy.io import wavfile
 from instruments import SR, high, low, room_ir
 from notation import read
 from tabla import perform, TUNE
-OUT = sys.argv[1]
+OUT = sys.argv[1] if len(sys.argv) > 1 else '.'
 def part(speed, lines, size=1.0, loud=1.0, wet=.12, bass=1.0, beats=None, tail=3.0, loop=True, dark=0):
     r = read(f'instrument: tabla\nspeed: {speed}\n' + lines); n = r['seconds']; x = perform(r['events'], n + tail, TUNE * size, bass)
     if dark: x = np.stack([low(c, dark, 1) for c in x])
@@ -32,4 +32,4 @@ def foot():
     save({'foot_0': a, 'foot_1': b, 'foot_2': c, 'foot_3': d}, 'foot')
     e = '\n'.join(['Dha!TeTeDha! TeTeGeNa Dha!--- Dha!TeTeDha! TeTeGeNa Dha!--- Dha!TeTeDha! TeTeGeNa', 'Dha!']); x = part(120, e, 1, .9, .2, loop=False) + part(120, e.replace('TeTe', 'Ge-').replace('Na', '-'), .5, .9, .35, 1.3, loop=False); save({'foot_end': x})
 def near(): save({'near': part(66, '\n'.join(['Ge--- ---- ---- --Ke- Ge--- ---- --Te- ---- Ge--- ---- ---- Ge-Ke- Ge--- ---- Te-Te- ---- '] * 2), .5, 1, .4, 1.2, dark=1800)})
-battle(); foot(); near()
+if __name__ == '__main__': battle(); foot(); near()

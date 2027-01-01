@@ -46,8 +46,8 @@
     {
       "path": "slice/assets/music/*",
       "use": "music",
-      "source": "made for Vanara by tools/audio; tabla strokes recorded by dio_333 (freesound.org), CC0, via Sonic Pi; bansuri notes recorded by sankalp (freesound.org 179693 to 179698), CC BY 4.0, cut, tuned and joined",
-      "licence": "original, owned by the project; the tabla strokes CC0, the bansuri notes CC BY 4.0",
+      "source": "made for Vanara by tools/audio; tabla strokes recorded by dio_333 (freesound.org), CC0, via Sonic Pi; bansuri notes recorded by sankalp (freesound.org 179693 to 179698), CC BY 4.0, cut, tuned and joined; sitar strokes recorded by chinpen (freesound.org 42268), CC BY, cut and tuned; tanpura by sankalp (153262), djembe by trubalesk (651232), conch by RoofDog (78974), temple bell by ganiket (466652), all CC0",
+      "licence": "original, owned by the project; the tabla strokes CC0, the bansuri notes CC BY 4.0, the sitar strokes CC BY, the rest CC0",
       "commercial_ok": true
     },
     {

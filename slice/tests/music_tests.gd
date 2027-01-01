@@ -43,7 +43,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 
 func _files() -> void:
 	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://slice/music.json"))
-	var names := ["om", "rest", "near", "tabla", "foot", "foot_end", "battle", "war"]
+	var names := ["om", "rest", "near", "tabla", "foot", "foot_end", "battle", "wild", "wild_near", "war"]
 	for part in ["realms", "levels"]:
 		for place in book[part]:
 			if part == "levels":
@@ -91,7 +91,7 @@ func _road() -> void:
 	g.state = "guard"
 	g.set_physics_process(false)
 	g.set_process(false)
-	await _is("near", "a guard who has not seen him")
+	await _is(s._rule("near"), "a guard who has not seen him")
 	g.state = "chase"
 	await _is(s._rule("fight"), "seen", 3.0)
 	t._check(s.on[-1].layers.is_empty() or s.on[-1].layers[1] < 0.05, "no second layer without a boss")
@@ -99,7 +99,7 @@ func _road() -> void:
 	lv.boss = g
 	lv.boss_started = true
 	await _wait(3.0)
-	t._check(s.piece in ["battle", "war"] and s.on[-1].layers.size() < 2 or s.on[-1].layers[1] > 0.95, "a boss brings in the second layer")
+	t._check(s.piece in SliceScore.DRUMS and s.on[-1].layers.size() == 2 and s.on[-1].layers[1] > 0.95, "a boss brings in the second layer")
 	lv.boss = boss
 	lv.boss_started = false
 	g.dead = true
@@ -135,13 +135,13 @@ func _road() -> void:
 	await _wait(0.2)
 	s._wait = 0.0
 	await _wait(4.0)
-	if not s.on.is_empty():
+	if not s.on.is_empty() and not s.on[-1].name in SliceScore.LOOPS: # drums go on
 		var pl: AudioStreamPlayer = s.on[-1].player
 		pl.seek(pl.stream.get_length() - 0.3)
 		var end := Time.get_ticks_msec() + 3000
 		while Time.get_ticks_msec() < end and not s.on.is_empty():
 			await t.get_tree().process_frame
-		t._check(s.on.is_empty() and s._wait > 30.0, "a calm piece ends and leaves room")
+		t._check(s.on.is_empty() and s._wait > 30.0, "a calm piece ends and leaves room (%s, %s, wait %.0f)" % [s.piece, s.on.map(func(e: Dictionary) -> String: return e.name), s._wait])
 	t.main.leave()
 	await _is(s._rule("title"), "back at the title", 9.0)
 

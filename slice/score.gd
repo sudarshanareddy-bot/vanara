@@ -6,7 +6,8 @@ extends Node
 ##   om: a lamp is lit, he rests at one, or a level is done: the Om sounds once.
 
 const DIR := "res://slice/assets/music/"
-const LOOPS := ["battle", "war", "near", "foot", "tabla"] ## these go on until something changes; the others end and wait
+const DRUMS := ["battle", "wild", "war"] ## two layers each: the fight, and what a boss adds
+const LOOPS := ["battle", "wild", "war", "near", "wild_near", "foot", "tabla"] ## these go on until something changes; the others end and wait
 const ONCE := ["om", "foot_end"]
 const NEAR := 32.0 ## metres: guards who have not seen him yet
 const LINGERS := 5.0 ## seconds the drums go on after the last foe
@@ -33,7 +34,7 @@ func _ready() -> void:
 
 ## All pieces a level may need, before it begins.
 func fetch() -> void:
-	for n: String in ["om", "rest", "near", _rule("calm"), _rule("fight"), _rule("boss")].map(_real):
+	for n: String in ["om", "rest", _rule("near"), _rule("calm"), _rule("fight"), _rule("boss")].map(_real):
 		if n != "":
 			_stream(n)
 
@@ -114,7 +115,7 @@ func _place() -> String:
 	if _task("SliceChase"):
 		return "tabla"
 	if _guards_near():
-		return "near"
+		return _rule("near")
 	if _lamp != Vector3.INF:
 		if lv.hero.position.distance_to(_lamp) < 9.0:
 			return "rest"
@@ -171,7 +172,7 @@ func _stream(n: String) -> AudioStream:
 
 ## How loud each layer of a piece should be, 0 to 1.
 func _layers(n: String) -> Array:
-	if n == "battle":
+	if n in DRUMS:
 		return [1.0, 1.0 if _boss() else 0.0]
 	if n == "foot":
 		var f := _task("SliceFoot")
@@ -207,7 +208,7 @@ func _process(dt: float) -> void:
 		_foot_end = maxf(0.0, _foot_end - dt)
 		var w := wish()
 		if w != piece:
-			if piece in ["battle", "war", "foot_end", "tabla"]:
+			if piece in DRUMS or piece in ["foot_end", "tabla"]:
 				_wait = 8.0 # a breath after the drums
 			piece = w
 			if w in LOOPS or w in ONCE or w in ["rest", "rama", "ravana"] or lv.mode == "title":
@@ -220,7 +221,7 @@ func _process(dt: float) -> void:
 	for e in on.duplicate():
 		var p: AudioStreamPlayer = e.player
 		var wanted: bool = e.name == piece and e == on[-1]
-		var quick: bool = e.name in ["battle", "war", "foot", "tabla", "foot_end", "om"]
+		var quick: bool = e.name in DRUMS or e.name in ["foot", "tabla", "foot_end", "om"]
 		e.k = move_toward(e.k, 1.0 if wanted else 0.0, dt * ((4.0 if quick else 0.4) if wanted else (0.8 if piece in LOOPS or piece in ONCE else 0.35)))
 		p.volume_db = linear_to_db(maxf(e.k * e.k * _duck, 0.001))
 		if wanted:
