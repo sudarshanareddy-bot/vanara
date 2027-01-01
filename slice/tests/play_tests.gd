@@ -179,7 +179,7 @@ func _turn() -> void:
 				_stop()
 				await _press("s_jump", 3)
 				return
-		if not boss.guard.is_empty() and boss.broken <= 0.0 and boss.position.distance_to(h.position) > 5.0 and lv.gifts.wait.get("ocean", 0.0) <= 0.0 and randf() < 0.05:
+		if "guard" in boss and not boss.guard.is_empty() and boss.broken <= 0.0 and boss.position.distance_to(h.position) > 5.0 and lv.gifts.wait.get("ocean", 0.0) <= 0.0 and randf() < 0.05:
 			_steer(boss.position)
 			await t._frames(6)
 			await _press("s_gift", 2)

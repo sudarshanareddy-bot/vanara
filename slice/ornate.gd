@@ -305,12 +305,12 @@ static func figures(on: Node3D, c: SliceCarver, m: Material) -> Array[Node3D]:
 		if not _meshes.has(key):
 			var k := SliceCarver.new()
 			SliceOrnateFronts.canopied(k, Vector3.ZERO, p[1], 2.2)
-			_meshes[key] = k.mesh()
+			_meshes[key] = k.great_mesh()
 		var n := MeshInstance3D.new()
 		n.mesh = _meshes[key]
 		n.material_override = m
 		n.position = p[0] - Vector3(0, 2.2, 0)
-		n.visibility_range_end = 90.0
+		SliceGreat.stand(n, 1.0, 90.0)
 		if p[2]: # it leans, and has lost some of itself
 			n.rotation = Vector3(0.05, 0.2, 0.09)
 		n.set_meta("top", p[0])
@@ -326,12 +326,12 @@ static func raise(on: Node3D, lv: SliceLevel, p: Array) -> void:
 	var c := cut(p[0], more)
 	var y: float = more.get("y", lv.height_at(p[1], p[2])) + more.get("up", 0.0)
 	var n := MeshInstance3D.new()
-	n.mesh = c.mesh()
+	n.mesh = c.great_mesh()
 	n.material_override = stone(more.get("stone", KINDS[p[0]].stone), lv)
 	n.position = Vector3(p[1], y, p[2])
 	n.rotation.y = p[3]
 	n.scale = Vector3.ONE * float(p[4])
-	n.visibility_range_end = 140.0
+	SliceGreat.stand(n, p[4], 140.0)
 	on.add_child(n)
 	figures(n, c, n.material_override)
 	for q: Array in c.perches:

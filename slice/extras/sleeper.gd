@@ -485,6 +485,13 @@ func tick(dt: float) -> void:
 		lv.tip = _what_now()
 
 
+## He stands on the leaf that floats in the hollow (slice/how.json).
+func on_leaf() -> bool:
+	var h := lv.hero.position
+	var q := _here(h.x, h.z)
+	return water > 0.5 and absf(q.x - NICHE.x) < WIDE and absf(q.y - NICHE.y) < 2.4 and h.y > skin(NICHE.x, NICHE.y) + 0.3
+
+
 ## What he can do where he stands, with the button for it.
 func _what_now() -> String:
 	var h := lv.hero
@@ -492,7 +499,7 @@ func _what_now() -> String:
 	if not done_.get("hollow", false) and q.distance_to(NICHE) < 10.0 and q.y < 6.5:
 		if water < 0.5:
 			return "[s_gift], then [s_attack]  Rain into the hollow" if breath < 0.45 else "Wait until he breathes out"
-		if absf(q.x - NICHE.x) < WIDE and absf(q.y - NICHE.y) < 2.4 and h.position.y > skin(NICHE.x, NICHE.y) + 0.3:
+		if on_leaf():
 			return "Stay on the leaf until he breathes in" if breath < 0.9 else "Now run up onto his shoulder"
 		return "[s_jump]  Jump onto the leaf in the hollow" if breath < 0.3 else "Wait until he breathes out"
 	if done_.get("hollow", false) and not done_.get("roots", false) and q.y > 6.0 and q.y < 14.5 and absf(q.x - VINES) < 9.0 and not h.mover.on_climb():

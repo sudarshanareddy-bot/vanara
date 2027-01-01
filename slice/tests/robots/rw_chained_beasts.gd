@@ -2,6 +2,8 @@ extends RefCounted
 ## The robot's way through The Chained Sea Beasts with the real buttons: he walks on his own feet over the sea floor, points and presses.
 ## What he does where is taken from chained_tests.gd, which sets him down.
 
+const STEPS := ["first", "horn", "calf", "mother", "bank3", "makara", "cross", "bears"]
+var walker: Variant
 var w: Variant
 var t: Node
 var lv: SliceLevel
@@ -10,8 +12,8 @@ var oc: SliceOcean
 var part := {}
 
 
-func solve(walker: Variant, m: SliceTask) -> Variant:
-	w = walker
+func solve(who: Variant, m: SliceTask) -> Variant:
+	w = who
 	t = w.t
 	lv = w.lv
 	h = lv.hero
@@ -26,8 +28,10 @@ func solve(walker: Variant, m: SliceTask) -> Variant:
 		"horn": await horn(m)
 		"calf": await calf()
 		"mother": await mother()
+		"bank3": await bank3(m)
 		"makara": await makara()
-		"cross":
+		"cross", "bears":
+			await go(-31.0, 121.0, 1.0)
 			for z in range(118, 74, -4):
 				await go(-26, z)
 	for i in 100:
@@ -246,10 +250,22 @@ func mother() -> void:
 	await secs(8.0)
 	await carried()
 	print("    mother and calf are free: %s, he is at %s" % [q.on, h.position.snappedf(0.1)])
-	if h.position.x > -12.0: # the same road leads on to the third sandbank
-		await open("temple")
-		for x in [2, -6, -12, -20, -28, -36]:
-			await go(x, 126.6)
+
+
+## The same road leads on to the third sandbank.
+func bank3(m: SliceTask) -> void:
+	for turn in 4:
+		if m.done:
+			return
+		if h.position.x > -20.0 or h.position.y < SliceCountry.WATER - 1.5:
+			if oc.road.is_empty() or not oc._in_road(h.position):
+				await close_road()
+				await go(12.0, 126.6, 1.0)
+				await open("temple")
+			for x in [2, -6, -12, -20, -28]:
+				if h.position.x > x:
+					await go(x, 126.6)
+		await go(-36.5, 125.5, 1.0)
 
 
 func makara() -> void:

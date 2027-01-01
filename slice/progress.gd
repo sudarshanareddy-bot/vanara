@@ -141,7 +141,7 @@ func go_on() -> void:
 ## The land may have changed since: never wake him in a wall or the river.
 func _safe(a: Array) -> Vector3:
 	var p := Vector3.INF
-	if a.all(func(v): return v is float or v is int):
+	if a.size() == 3 and a.all(func(v): return v is float or v is int):
 		p = Vector3(a[0], lv.height_at(a[0], a[2]), a[2])
 		if lv.world.rim(p.x, p.z) > -2.0:
 			p = Vector3.INF

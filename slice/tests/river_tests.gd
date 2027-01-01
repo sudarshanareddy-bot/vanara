@@ -240,6 +240,17 @@ func _narrows(fresh := true) -> void:
 	t._check(b.rowing, "he calls them to the oars")
 	t._check(await hold(mill("wheel_f"), func(): return b.gates[3].on, 30.0), "they row and he holds the wheel (s %.1f, k %.2f)" % [b.s, b.gates[3].k[0]])
 	t._check(await until(func(): return done("landing"), 60.0), "the boat lands (s %.1f)" % b.s)
+	var fighter = load("res://slice/tests/play_tests.gd").new() # the camp at the landing, by his own blows
+	fighter.t = t
+	fighter.lv = lv
+	fighter.h = h
+	for i in 9000:
+		if done("landing_camp"):
+			break
+		await fighter._turn()
+		await t._frames(1)
+	fighter._stop()
+	t._check(done("landing_camp"), "won: landing_camp")
 	await wait(1.0)
 	for i in 60:
 		if "landed" in lv.story.said:

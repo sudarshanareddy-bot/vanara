@@ -95,7 +95,11 @@ func tick(dt: float) -> void:
 		else:
 			_left = 0.0
 	var talks: bool = not lv.story.talk.is_empty() # the box of words stands there, and nobody learns moves while he listens
-	if not talks:
+	var hud := lv.hud
+	var taught: bool = hud != null and (hud.coach.shown in SliceCoach.FIGHT or hud._eye > 0.05 or hud._prompt_k > 0.0 or lv.guide.asks()) # the foot of the screen holds one thing at a time
+	if hud != null and hud.coach.shown != "" and alpha <= 0.0 or lv.gifts and lv.gifts.news and lv.gifts.news.up():
+		taught = true
+	if not talks and not taught:
 		_t += dt
 		_left -= dt
 	if _t > SECS[0] and _left > 0.6 and h.position.distance_to(_in) > _long * SHARE:
@@ -104,7 +108,7 @@ func tick(dt: float) -> void:
 		tried(m.refused)
 		m.refused = ""
 	_shake = maxf(0.0, _shake - dt)
-	alpha = move_toward(alpha, 1.0 if _left > 0.0 and not talks and not h.mounted and not lv.guide.asks() and not lv.in_scene() and lv.stage != "won" else 0.0, dt * 3.0)
+	alpha = move_toward(alpha, 1.0 if _left > 0.0 and not talks and not h.mounted and not taught and not lv.in_scene() and lv.stage != "won" else 0.0, dt * 3.0)
 	if alpha > 0.0 or visible:
 		visible = alpha > 0.0
 		queue_redraw()

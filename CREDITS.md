@@ -100,7 +100,14 @@ Chapala and the vanara scouts were modelled for this game with tools/rakshasa/va
 
 ## Music
 
-All music is our own, made from code in `tools/audio/`. The only recordings in it are single tabla strokes (`tools/audio/samples/tabla`) by dio_333 on freesound.org, CC0, taken from the free program Sonic Pi (package sonic-pi-samples 3.2.2). The first of these tracks, and earlier the second, was a model for speed, shape and strokes. They are tracks which Reddy sent as models on 30 December 2026 and says are free to use. No sound of either is in the game or in this repository.
+All music is our own, put together by code in `tools/audio/` from recorded instruments; only the Om is made by the computer alone.
+
+| Recording | By | Licence |
+|---|---|---|
+| Tabla strokes (`tools/audio/samples/tabla`) | dio_333, freesound.org, from the free program Sonic Pi | CC0 |
+| Bansuri notes (`tools/audio/samples/bansuri`), cut from sounds [179693](https://freesound.org/people/sankalp/sounds/179693/) to 179698 | sankalp, freesound.org | CC BY 4.0; changed: cut, tuned, joined |
+
+Reddy sent two tracks as models on 30 December 2026 and says they are free to use. No sound of either is in the game or in this repository.
 
 | Our piece | Model | Source |
 |---|---|---|

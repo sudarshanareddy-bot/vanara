@@ -47,7 +47,7 @@ s.shot(4.0, raw([-0.75, 1.75, -1.4], [0.1, 1.65, 1.6]), ("old_guard", "Halt. Who
 s.shot(4.4, over("old_guard", "angada", 1, apart=30), ("angada", "Angada, from Kishkindha. What are you guarding?"), {"angada": {"clip": "Talk_1"}})
 s.shot(5.4, over("angada", "old_guard", 1), ("old_guard", "The pass. King's order. Nobody gets through until the war is over."), {"old_guard": {"clip": "Talk_1"}, "angada": {"clip": "Idle"}})
 s.shot(3.0, over("old_guard", "angada", 1, apart=30), ("angada", "Which war?"), {"angada": {"clip": "Talk_Ask"}, "old_guard": {"clip": "Idle"}})
-s.shot(5.0, two("old_guard", "angada", 1, 2.9), ("old_guard", "The war against Dundubhi. The one with the horns."), {"old_guard": {"clip": "Talk_2"}, "angada": {"clip": "Idle"}})
+s.shot(5.0, two("old_guard", "angada", 1, 2.9), ("old_guard", "The great war. I was young when it began."), {"old_guard": {"clip": "Talk_2"}, "angada": {"clip": "Idle"}})
 s.shot(5.6, over("old_guard", "angada", 1, apart=30), ("angada", "That was a long time ago. We won. Did nobody come and tell you?"), {"angada": {"clip": "Talk_2"}, "old_guard": {"clip": "Idle"}})
 s.shot(4.4, over("angada", "old_guard", 1), ("old_guard", "No. I thought they'd send somebody."), {"old_guard": {"clip": "Talk_3"}, "angada": {"clip": "Idle"}})
 s.shot(5.6, over("old_guard", "angada", 1, apart=30), ("angada", "They have. I'm sorry it took so long. You can go home now."), {"angada": {"clip": "Talk_1"}, "old_guard": {"clip": "Idle"}})

@@ -179,6 +179,18 @@ func solid(x: float, z: float, hx: float, hz: float, low: float, high: float) ->
 	solids.append([x, z, hx, hz, low, high])
 
 
+var _great: ArrayMesh
+var _great_of := -1 ## how many corners it had when _great was made
+
+
+## The same, with simpler forms for far away: for whole buildings (great.gd). Made once, shared by all that stand alike.
+func great_mesh() -> ArrayMesh:
+	if _great_of != pos.size():
+		_great_of = pos.size()
+		_great = SliceGreat.lighter(mesh())
+	return _great
+
+
 func mesh() -> ArrayMesh:
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)

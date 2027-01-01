@@ -12,6 +12,8 @@ var _dead := false
 var _step_id := ""
 var _hard := {} ## foes he gave up: seconds spent on each
 var _told := 0.0
+var _asleep := {} ## foes placed but not woken: for how long
+var _tick_at := 0.0
 var hands: Variant ## this level's own robot, slice/tests/robots/<id>.gd; it is asked first for the steps in its STEPS
 
 
@@ -20,6 +22,8 @@ var _now: SliceTask
 
 ## Somebody or something stands in the middle: what counts is that the step begins.
 func _there(p: Vector3) -> bool:
+	if _now != null and _now.done and _now.d.area.size() > 2 and _flat(p, _now._at(_now.d.area)) < 0.5: # over already: his foes came to him
+		return true
 	if _now == null or not _now.d.type in ["scene", "reach"] or _now.d.area.size() < 3 or _flat(p, _now._at(_now.d.area)) > 0.5:
 		return false
 	return _now.done or _now.get("_scene") != null or _now.d.type == "scene" and _now.area_dist(h.position) < -0.5 and _flat(p, h.position) < 6.0 and _now.entered
@@ -191,7 +195,7 @@ func run(from: Node, level: SliceLevel) -> void:
 			m._finish()
 		print("  %s %-14s %-7s %4.0f s  falls %d" % ["ok  " if unproven.size() == open else "OPEN", m.id, m.d.type, lv.elapsed - began, falls - fell])
 		await t._frames(20)
-		if _arg("quit_after", "") != "" and turns >= int(_arg("quit_after", "1")): # closes the window as a player does; go on with: keep
+		if _arg("quit_after", "") != "" and turns >= int(_arg("quit_after", "1")) and lv.stage == "roam" and _next() != null: # closes the window as a player does; go on with: keep
 			await t._frames(60)
 			t.main.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
 			print("  QUIT %s after %s at %s, %d hp, %d falls; unproven: %s" % [lv.plan.id, m.id, h.position.snappedf(0.1), int(h.hp), falls, ", ".join(unproven)])
@@ -228,6 +232,13 @@ func _watch_him() -> void:
 		if h.max_hp > life * 1.5:
 			print("    JUMP in %s: life made %d" % [_step_id, h.max_hp])
 		life = h.max_hp
+		for x in lv.demons: # placed and never woken: he cannot be seen nor struck
+			if is_instance_valid(x) and not x.dead and x.state == "dormant" and x.group != "boss" and lv.mode == "play":
+				_asleep[x] = _asleep.get(x, 0.0) + (lv.elapsed - _tick_at)
+				if _asleep[x] > 10.0 and _asleep[x] < 9000.0:
+					_asleep[x] = 9999.0
+					_skip("a %s of \"%s\" at %s was placed but never wakes" % [x.kind, x.group, x.position.snappedf(0.1)])
+		_tick_at = lv.elapsed
 		if h.dead and not _dead:
 			falls += 1
 			_afresh = true

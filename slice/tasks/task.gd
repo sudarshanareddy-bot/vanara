@@ -244,6 +244,8 @@ func show_how() -> void:
 			till = lit
 			break
 	lv.guide.steps(shown.map(func(q): return _on_pad(q.say)), lit, true, till)
+	if lv.guide._own < Engine.get_process_frames() - SliceGuide.STAYS:
+		lv.guide.of = id
 	if l.has("spot") and not lv.guide.marks():
 		var p: Variant = asked(l.spot[0]) if l.spot[0] is String else _at(l.spot[0])
 		if p is Vector3:

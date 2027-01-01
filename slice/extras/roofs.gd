@@ -160,9 +160,9 @@ func robot(w: Object, m: SliceTask) -> bool:
 
 func _put(c: SliceCarver, on_: Node3D, what := "") -> MeshInstance3D:
 	var m := MeshInstance3D.new()
-	m.mesh = c.mesh()
+	m.mesh = c.great_mesh()
 	m.material_override = SliceOrnate.stone(what if what != "" else d.stone, lv)
-	m.visibility_range_end = 170.0
+	SliceGreat.stand(m, 1.0, 170.0)
 	on_.add_child(m)
 	return m
 

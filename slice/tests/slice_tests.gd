@@ -401,6 +401,9 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/gifts_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=chain" in only: # with level=<id> take=a,b: scenes one right after the other, is any of them black?
+		await load("res://slice/tests/chain_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=honest" in only: # with level=<id>: the same robot without any help, does a player get to the end?
 		await main._begin("continue" if "keep" in only else "start") # keep: from the save that quit_after= left behind
 		await _frames(5)

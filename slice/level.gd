@@ -2877,10 +2877,15 @@ func _tick_stage(dt: float) -> void:
 	var busy := false
 	objectives.busy = null
 	_who_plays()
+	var said := [hud._task, hud._task_t, ""] # as it was, and what the one he is about says: whoever comes after it in the row and is not at work must not write over it
 	for m in missions:
 		if not m.waits() and m.tick(dt):
 			busy = true
 			objectives.busy = m
+			said[2] = hud._task
+	if busy:
+		hud._task = said[2]
+		hud._task_t = said[1] if said[2] == said[0] else 0.0
 	if stage == "roam" and not in_scene() and story.talk.is_empty():
 		for m in missions:
 			if m == objectives.busy or (objectives.busy == null or not objectives.busy.d.main) and m.d.main and not m.done and not m.waits():

@@ -59,6 +59,7 @@ var _given: Array = [] ## the leaves that something done here earns: {"card", "w
 func setup(level: SliceLevel, file: String) -> void:
 	lv = level
 	d = read(file) if file != "" else {}
+	names = d.get("names", {})
 	for part in PARTS: # a level may have only some of them, or no story
 		if not d.has(part):
 			d[part] = PARTS[part].duplicate()
@@ -194,9 +195,16 @@ func _guarded() -> bool:
 	return lv.demons.any(func(g): return is_instance_valid(g) and not g.dead and g.position.distance_to(lv.hero.position) < 9.0)
 
 
+static var names := {} ## "names" of this story: the same body under another name, {"elder": "Old man"}
+
+
+static func name_of(who: String) -> String:
+	return names.get(who, read("people")[who].name)
+
+
 ## His name inside a sentence: "Chapala", "the elder of the hills".
 static func whom(who: String) -> String:
-	var n: String = read("people")[who].name.get_slice(",", 0)
+	var n := name_of(who).get_slice(",", 0)
 	if n.get_slice(" ", 0) in ["Vanara", "Old", "Elder", "Little", "Bear", "Keeper", "The"]:
 		n = "the " + n.trim_prefix("The ") if n.begins_with("The ") else "the " + n[0].to_lower() + n.substr(1)
 	return n
@@ -215,7 +223,7 @@ func _talk_here() -> Dictionary:
 ## Words shouted as he comes by, one at a time and never over a fight, unless
 ## they are marked "now": those belong to the fight, or to the chase.
 func _calls() -> void:
-	if not _news.is_empty() and lv.hud.top_free():
+	if not _news.is_empty() and lv.hud.calm():
 		lv.hud.toast("New story to read: %s" % card(_news.pop_front()).title)
 		_quiet = 5.0
 		return
@@ -241,7 +249,7 @@ func _barks(fighting: bool) -> void:
 
 
 func _say(who: String, what: String, secs: float) -> void:
-	lv.hud.say(read("people")[who].name, what, secs)
+	lv.hud.say(name_of(who), what, secs)
 	_quiet = secs + 2.0
 
 
@@ -276,7 +284,7 @@ func place_of(who: String) -> Vector3:
 ## Who in this story's cast has that name, "" if nobody has.
 func known_as(called: String) -> String:
 	for who in d.get("cast", {}):
-		if read("people")[who].name == called:
+		if name_of(who) == called:
 			return who
 	return ""
 
@@ -551,7 +559,7 @@ func _next() -> void:
 		box.choose(l[1].map(func(o): return o[0]), 0, lv.hero.me.name)
 		return
 	_line_t = 0.0
-	box.show_line(read("people")[l[0]].name, l[1], at_line == talk.lines.size() - 1)
+	box.show_line(name_of(l[0]), l[1], at_line == talk.lines.size() - 1)
 	for who in _cast:
 		var f := fig_of(who) as SliceVanara
 		if f:
