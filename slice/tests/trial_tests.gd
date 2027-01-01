@@ -1,14 +1,17 @@
 extends "res://slice/tests/ranks_tests.gd"
 ## Measures how hard ordinary fights are: a robot of middling skill meets three camps, on every
-## difficulty. part=trial [seeds=4]. Prints: won, seconds, share of his health lost.
+## difficulty. part=trial [seeds=4] [camp=early|middle|late] [way=mash]. Prints: won, seconds, share of his health lost.
+## way=mash is the careless player: he only hammers the light blow and never parries or steps aside. On Normal he should be in real trouble.
+## The camps have the numbers a level fills them up to (SliceRanks.BAND).
 
 const CAMPS := [
-	["early", 0.0, ["grunt", "grunt", "scout", "grunt"]],
-	["middle", 0.45, ["captain", "shield", "scout", "archer", "grunt"]],
-	["late", 1.0, ["captain", "shield", "stalker", "spy", "grunt", "bruiser"]],
+	["early", 0.0, ["grunt", "grunt", "scout", "grunt", "scout", "grunt", "scout"]],
+	["middle", 0.45, ["captain", "shield", "scout", "archer", "grunt", "grunt", "scout"]],
+	["late", 1.0, ["captain", "shield", "stalker", "spy", "grunt", "bruiser", "grunt", "scout"]],
 ]
 const TURNS_ASIDE := 0.5 ## of the blows he sees coming
 const STEPS_ASIDE := 0.25
+var mash := false
 
 
 func run(tests: Node, level: SliceLevel) -> void:
@@ -20,10 +23,16 @@ func run(tests: Node, level: SliceLevel) -> void:
 	lv.plan.d.mix = false
 	SliceDemon.doubles = 0.35
 	var seeds := 4
+	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):
 			seeds = int(a.substr(6))
+		if a.begins_with("camp="):
+			only = a.substr(5)
+		mash = mash or a == "way=mash"
 	for camp in CAMPS:
+		if only != "" and camp[0] != only:
+			continue
 		for hard in 3:
 			SliceDifficulty.level = hard
 			var won := 0
@@ -35,7 +44,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 				won += int(r[0])
 				secs += r[1] / seeds
 				lost += r[2] / seeds
-			print("TRIAL %s %s: won %d of %d, %.0f s, lost %.0f%% of his health" % [camp[0], SliceDifficulty.KINDS[hard].name, won, seeds, secs, lost * 100.0])
+			print("TRIAL %s %s%s: won %d of %d, %.0f s, lost %.0f%% of his health" % [camp[0], SliceDifficulty.KINDS[hard].name, " careless" if mash else "", won, seeds, secs, lost * 100.0])
 	SliceDifficulty.level = 1
 
 
@@ -64,7 +73,7 @@ func _meet(camp: Array) -> Array:
 			var by: float = d.position.distance_to(h.position)
 			if near == null or by - (3.0 if d.kind == "captain" else 0.0) < near.position.distance_to(h.position):
 				near = d
-			if d.state == "windup" and by < (9.0 if d.move_name == "pounce" else 4.0):
+			if not mash and d.state == "windup" and by < (9.0 if d.move_name == "pounce" else 4.0):
 				if not plans.has(d):
 					var dice := randf()
 					plans[d] = "parry" if dice < TURNS_ASIDE and d.parries() else "dodge" if dice < TURNS_ASIDE + STEPS_ASIDE or not d.parries() and dice < 0.7 else "none"
@@ -93,7 +102,7 @@ func _meet(camp: Array) -> Array:
 			await t.get_tree().process_frame
 		elif busy <= 0:
 			_steer(to)
-			await _press("s_heavy" if randf() < 0.25 else "s_attack")
+			await _press("s_heavy" if not mash and randf() < 0.25 else "s_attack")
 			_steer(Vector3.ZERO)
 			busy = 13
 		else:

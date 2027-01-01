@@ -833,7 +833,7 @@ func tick(dt: float) -> void:
 				elif cd <= 0.0 and dist < reach + 0.2:
 					# never more than two (three where the alarm is up), so that a crowd can be read
 					if melee() and (not SliceRanks.turn(self) or level.just_began(self)):
-						cd = randf_range(0.2, 0.5)
+						cd = randf_range(0.2, 0.5) * SliceDifficulty.KINDS[SliceDifficulty.level].rest
 					elif melee() and _in_vain(hero):
 						pass # the moment Angada is done, he strikes
 					else:
@@ -1236,11 +1236,12 @@ func _nock(hero: SliceHero) -> void:
 
 func _strike(to_hero: Vector3, dist: float) -> void:
 	_set_state("strike")
+	var might := dmg * SliceRanks.more(self, "many_hurts")
 	var above := absf(whom().y - global_position.y)
 	if move_name == "throw":
 		move_name = "claw"
 		cd = randf_range(2.2, 3.6)
-		level.throw_stone(global_position + Vector3(0, 1.7, 0) + forward() * 0.4, whom() + Vector3(0, 0.9, 0), dmg * 0.7)
+		level.throw_stone(global_position + Vector3(0, 1.7, 0) + forward() * 0.4, whom() + Vector3(0, 0.9, 0), might * 0.7)
 		level.bolts.back().grave = grave
 		level.audio.play_at("swing1", global_position, -6.0, 0.9)
 		return
@@ -1253,7 +1254,7 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		move_name = "cast"
 		cd = randf_range(0.6, 1.0)
 		if dist < 2.4 and above < 1.6:
-			hero_hit(dmg * 0.6)
+			hero_hit(might * 0.6)
 		return
 	if kind == "archer":
 		arrow.visible = false
@@ -1261,13 +1262,13 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		var archer := PolyArcher.of(skel)
 		if archer and archer.busy > 0.5: # from the string, along the line he aimed
 			out = archer.from + archer.way * 0.3
-		level.loose_arrow(out, target_pos, dmg)
+		level.loose_arrow(out, target_pos, might)
 		level.bolts.back().grave = grave
 		level.audio.play_at("swing1", global_position, -4.0, 1.7)
 		cd = randf_range(1.5, 2.4)
 		return
 	if kind == "spy":
-		level.spawn_bolt(global_position + Vector3(0, 1.4, 0) + forward() * 0.5, whom() + Vector3(0, 1.0, 0), dmg)
+		level.spawn_bolt(global_position + Vector3(0, 1.4, 0) + forward() * 0.5, whom() + Vector3(0, 1.0, 0), might)
 		level.audio.play_at("bolt", global_position, -4.0)
 		cd = randf_range(1.8, 2.6)
 		return
@@ -1296,12 +1297,12 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 	var ang := rad_to_deg(forward().angle_to(to_hero.normalized())) if dist > 0.01 else 0.0
 	if dist < reach + 0.4 and ang < 80.0 and above < (3.2 if kind == "brute" else 2.3 if heavy() else 1.8):
 		if is_instance_valid(lured):
-			level.gifts.lure_hit(dmg)
+			level.gifts.lure_hit(might)
 			return
 		if parries() and hero.parry.meets(self):
 			return
 		var had := hero.hp
-		if hero.take_hit(dmg * (1.25 if enraged else 1.0) * level.fury_of(group), global_position) and parries():
+		if hero.take_hit(might * (1.25 if enraged else 1.0) * level.fury_of(group), global_position) and parries():
 			hero.parry.struck_by(self, had - hero.hp)
 
 
@@ -1841,8 +1842,10 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 			_set_state("recover")
 			play_action("Hit_Chest", 1.0, 0.06)
 		return
-	if state in ["windup", "strike"] and grave and (glanced or effect == "" and power < 1.5 and (level.braced(group) or SliceRanks.steady(self))):
+	if state in ["windup", "strike"] and (grave and glanced or effect == "" and power < 1.5 and (grave and level.braced(group) or SliceRanks.steady(self))):
 		return # his own blow is on its way, a graze does not stop it
+	if grave and mercy > 0.0 and state in ["windup", "strike"] and SliceDifficulty.level > 0 and not look.has("friend"):
+		return # thrown a moment ago, he stands firm now: this blow wants a parry or a step aside
 	_leave_ground_marks()
 	if arrow:
 		arrow.visible = false
@@ -1850,7 +1853,7 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 	if not grave and effect == "" and power >= 1.8: # the round blow of a combo throws an ordinary one off his feet
 		effect = "down"
 	if effect in ["launch", "down"] and mercy <= 0.0:
-		mercy = 1.0
+		mercy = SliceRanks.footing(self)
 		_set_state("launched")
 		fly = away * (1.2 if effect == "launch" else 2.6 + power * 1.3) + Vector3.UP * (9.5 if effect == "launch" else 4.2)
 		play_action("Hit_Knockback", 1.3, 0.05)
@@ -1909,7 +1912,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 	if group != "boss" and SliceRanks.shielded(self, from, power, effect, wear):
 		_vexed = 4.0
 		return
-	amount *= SliceRanks.through(self)
+	amount *= SliceRanks.through(self) / SliceRanks.more(self, "many_endure")
 	if ward_on:
 		SliceRanks.drop_ward(self)
 	if slower > 0.0: # he teaches the parry: he does not fall before he has struck
@@ -1923,7 +1926,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 	var push := global_position - from
 	push.y = 0
 	var kb := 0.68 * power if not heavy() else (0.08 if kind == "brute" else 0.18) * power
-	if push.length() > 0.01 and state != "launched":
+	if push.length() > 0.01 and state != "launched" and not (state in ["windup", "strike"] and SliceRanks.steady(self)): # whoever strikes on is not pushed out of reach
 		_slide = push.normalized() * minf(kb, 1.6) * 9.0
 	if hp > 0.0 and slower <= 0.0:
 		_react(effect, push, power)
