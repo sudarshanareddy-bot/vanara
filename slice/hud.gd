@@ -1639,15 +1639,13 @@ func _goal_mark(q: Dictionary, top: Vector3, look: String, r: float, fresh: floa
 	var room := Rect2(Vector2(70, 100), draw_layer.size - Vector2(350, 330))
 	var wide := Rect2(Vector2(20, 60), draw_layer.size - Vector2(40, 260))
 	var list := Rect2(draw_layer.size.x - 420, 0, 420, 400)
-	if _goal_left:
-		wide = wide.grow_individual(-GOALS - 90.0, 0, 0, 0)
-		room = room.grow_individual(-GOALS - 40.0, 0, 0, 0)
+	var left := Rect2(0, 0, GOALS + 90.0, 330) if _goal_left else Rect2() # the goals stand there: only that corner is taken, not the whole side
 	var words := Rect2()
 	if say_box and not _in_scene and _say_t > 0.0: # not over somebody's words
 		words = say_box.get_rect().grow_individual(30, 60, 30, r + 34.0)
 		if not behind and words.has_point(s):
 			s.y = words.end.y
-	var seen := func(p: Vector2) -> bool: return room.has_point(p) or wide.has_point(p) and not list.has_point(p)
+	var seen := func(p: Vector2) -> bool: return not left.has_point(p) and (room.has_point(p) or wide.has_point(p) and not list.has_point(p))
 	var away: bool = behind or not seen.call(s)
 	if away and not behind and seen.call(foot) and s.y < foot.y: # so tall that its top is out of the picture
 		s = Vector2(clampf(s.x, wide.position.x, list.position.x - 20.0 if foot.x < list.position.x else wide.end.x), wide.position.y + 24.0)
@@ -1665,6 +1663,8 @@ func _goal_mark(q: Dictionary, top: Vector3, look: String, r: float, fresh: floa
 		s = c + d * minf(room.size.x * 0.5 / maxf(absf(d.x), 0.01), room.size.y * 0.5 / maxf(absf(d.y), 0.01))
 		if words.has_point(s):
 			s.y = words.end.y + 8.0
+		if left.has_point(s):
+			s.y = left.end.y + r
 	if look == "goal" and first:
 		if _sign_of == Vector3.INF or _sign_of.distance_to(at) > 3.0: # another place: it glides there, so that the eye can follow
 			_sign_from = _sign_at if _sign_of != Vector3.INF else Vector2.INF

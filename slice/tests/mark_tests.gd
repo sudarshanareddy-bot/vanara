@@ -91,11 +91,12 @@ func _pics(name_: String, map := true) -> void:
 	var shot := func(what: String) -> void:
 		RenderingServer.render_loop_enabled = true
 		t.get_viewport().disable_3d = false
-		for i in 3:
+		for i in (50 if what == "play" else 3): # the sign glides to its place only while pictures are drawn
 			await RenderingServer.frame_post_draw
 		t.get_viewport().get_texture().get_image().save_jpg("res://shots/marks/%s-%s-%s.jpg" % [lv.plan.id, name_, what], 0.9)
 	await shot.call("play")
 	if map:
+		RenderingServer.render_loop_enabled = false
 		t.main.menu.chart(t.main.menu.pause)
 		await t.get_tree().create_timer(1.0).timeout # the page comes in softly
 		await shot.call("map")
