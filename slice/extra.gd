@@ -184,9 +184,10 @@ func solved() -> void:
 	pass
 
 
-## Where the sign over the goal hovers while something still waits for this.
+## Where the sign over the goal hovers while something still waits for this. INF: it has no place of its own ("at" left
+## out or 0, 0), and the step's own place is shown instead.
 func sign_at() -> Vector3:
-	return global_position
+	return global_position if Vector2(global_position.x, global_position.z).length() > 0.05 else Vector3.INF
 
 
 ## For the check of the ways round (part=shut): from now on everything this holds shut lets him through.

@@ -2,6 +2,12 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Goal sign, map and play space agree, 1 January (branch `claude/project-thread-r2r9wd`, on `uj955f` e9bc1a38)
+Reddy: "The tagging of the location where the objective is vs how it's on the map vs how it's shown in the play space" does not match, "its disorienting". Measured in all 48 level files: 183 faults; signs at the middle of the map, left at an earlier place, or several at once; maps turned 45 to 164 degrees away from the screen.
+- One source, `slice/objectives.gd` "marks" (docs/MAKING-LEVELS.md, "Where the goal's sign stands"). Both maps turn with the camera; their trees are drawn anew, upright.
+- My choices: one golden sign for the main goal, a small violet dot for side goals; metres (and a small arrow up or down from 3 m) only at the sign; golden dots for the way on foot, and the arrow at the edge points along it; a goal done gets a green tick for 1.7 seconds, then the sign glides to the next; the main goal stays first while he does something else; later goals no longer stand on the large map.
+- In fights no sign stands about; the nearest foe is shown only when nobody is near.
+- Check: `marks:<level id>`, and `SIGN` / `WRONG` lines of the honest robot.
 ## Great buildings never vanish, 31 December (branch `claude/project-thread-1w9n0f`, on `xbb33k` 83592176)
 Reddy: "the great buildings don't render in the distance. Especially Lanka or maybe Ayodhya". Each building was switched off beyond 90 to 170 m.
 - On the way to Full Game 1: a boss beaten in the middle of a level stays beaten after the game was closed (`progress.gd`); the answering fires really burn at the end of The First Lamp of Harvest, with a free view over the valley; the mountain of herbs has real stone and trees; Rama's cave has a floor of earth; lamps on Lanka's towers; no "Hunted" sign in a fight, no story notice in a fight or lesson, gathered things stand below the goals.

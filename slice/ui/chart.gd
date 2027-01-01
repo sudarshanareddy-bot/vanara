@@ -15,11 +15,13 @@ uniform sampler2D land : filter_linear, repeat_disable;
 uniform vec2 at; // where he is on the painting, 0 to 1
 uniform float share; // how much of the painting is seen
 uniform float wide;
+uniform float lean; // how far the picture is turned from the one the painting was made for
 uniform sampler2D veil : filter_linear, repeat_disable; // white where he has been
 void fragment() {
 	vec2 p = (UV - 0.5) * wide;
-	vec3 c = texture(land, at + (UV - 0.5) * share).rgb;
-	float s = texture(veil, clamp(at + (UV - 0.5) * share, 0.0, 1.0)).r;
+	vec2 q = mat2(vec2(cos(lean), -sin(lean)), vec2(sin(lean), cos(lean))) * (UV - 0.5) * share;
+	vec3 c = texture(land, at + q).rgb;
+	float s = texture(veil, clamp(at + q, 0.0, 1.0)).r;
 	c = mix(vec3(0.69, 0.57, 0.33), c, 0.25 + 0.75 * smoothstep(0.12, 0.75, s));
 	float r = length(p) / (wide * 0.5);
 	c *= 1.0 - 0.35 * smoothstep(0.7, 1.0, r);
@@ -32,6 +34,8 @@ var land: Texture2D
 var painting: SlicePainting
 var disc: ColorRect
 var rim: Control
+var lean := 0.0 ## radians the camera is turned from the usual picture; both maps turn with it
+var _still := 0.0 ## seconds it has not turned
 
 
 func setup(level: SliceLevel, board: Control) -> void:
@@ -59,12 +63,34 @@ func setup(level: SliceLevel, board: Control) -> void:
 
 
 func tick() -> void:
+	_turn_with(lv.cam)
+	(disc.material as ShaderMaterial).set_shader_parameter("lean", lean)
 	(disc.material as ShaderMaterial).set_shader_parameter("veil", lv.finds.veil)
 	(disc.material as ShaderMaterial).set_shader_parameter("at", painting.spot(lv.hero.position.x, lv.hero.position.z))
 	rim.queue_redraw()
 
 
-## From metres on the land to a direction on the screen.
+## The maps take their turn from the camera itself, so that up on them is up on the screen in every level, camera area and
+## look to the side. A scene's pictures do not count: they look where they like.
+func _turn_with(cam: Camera3D) -> void:
+	if cam == null or lv.in_scene():
+		return
+	var right := Vector2(cam.global_basis.x.x, cam.global_basis.x.z)
+	if right.length() < 0.5:
+		return
+	var now := -turn(right.x, right.y).angle()
+	_still = _still + 1.0 if absf(angle_difference(now, lean)) < 0.01 else 0.0
+	lean = now
+	if _still == 20.0 and absf(angle_difference(painting.lean, lean)) > 0.5: # its trees and hills stand upright again
+		painting.stand_up(lean)
+
+
+## From metres on the land to dots on the screen, as the camera looks just now. Everything on both maps goes through here.
+func to_screen(x: float, z: float) -> Vector2:
+	return turn(x, z).rotated(lean)
+
+
+## From metres on the land to a direction on the painting (and on the screen, where the usual camera looks).
 static func turn(x: float, z: float) -> Vector2:
 	return Vector2(z - x, -x - z) * K
 
@@ -76,6 +102,8 @@ static func sign_(ci: CanvasItem, at: Vector2, r: float, kind: String, a := 1.0)
 		var s: float = q[0]
 		var pts := PackedVector2Array()
 		match kind:
+			"goal": # the one sign of the main goal, wherever it is shown
+				pts = [Vector2(0, -1.3), Vector2(1.05, 0), Vector2(0, 1.3), Vector2(-1.05, 0)]
 			"camp":
 				pts = [Vector2(-1.0, -0.8), Vector2(1.0, -0.8), Vector2(0, 1.0)]
 			"quiet": # an eye
@@ -98,6 +126,8 @@ static func sign_(ci: CanvasItem, at: Vector2, r: float, kind: String, a := 1.0)
 		for i in pts.size():
 			pts[i] = at + pts[i] * s
 		ci.draw_colored_polygon(pts, q[1])
+	if kind == "goal":
+		ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -0.55 * r), at + Vector2(0.45 * r, 0), at + Vector2(0, 0.55 * r), at + Vector2(-0.45 * r, 0)]), Color(0.02, 0.06, 0.06, 0.85 * a))
 	if kind == "quiet":
 		ci.draw_circle(at, r * 0.4, Color(0.02, 0.06, 0.06, a), true, -1.0, true)
 
@@ -109,7 +139,25 @@ static func _arrow(ci: CanvasItem, at: Vector2, d: Vector2, s: float, col: Color
 
 
 func _me(ci: CanvasItem, at: Vector2, s: float) -> void:
-	_arrow(ci, at, turn(sin(lv.hero.facing), cos(lv.hero.facing)).normalized(), s, SliceUi.IVORY)
+	_arrow(ci, at, to_screen(sin(lv.hero.facing), cos(lv.hero.facing)).normalized(), s, SliceUi.IVORY)
+
+
+## The way on foot to the main goal, as golden dots.
+func _dots(ci: CanvasItem, put: Callable, r: float, shown: Callable) -> void:
+	if lv.objectives.closing > 0.0:
+		return
+	for i in range(0, lv.objectives.trail.size(), 2):
+		var p: Vector2 = put.call(lv.objectives.trail[i])
+		if shown.call(p):
+			ci.draw_circle(p, r + 1.2, Color(0.02, 0.06, 0.06, 0.55), true, -1.0, true)
+			ci.draw_circle(p, r, SliceObjectives.colour("goal"), true, -1.0, true)
+
+
+## Where he has to look for something himself: a soft golden round, never the place.
+static func zone_(ci: CanvasItem, at: Vector2, r: float) -> void:
+	var col := SliceObjectives.colour("goal")
+	ci.draw_circle(at, r, Color(col, 0.20), true, -1.0, true)
+	ci.draw_arc(at, r, 0.0, TAU, 64, Color(col, 0.85), 2.0, true)
 
 
 func _draw_rim() -> void:
@@ -118,27 +166,38 @@ func _draw_rim() -> void:
 	rim.draw_arc(c, R, 0, TAU, 96, Color(SliceUi.LEAF, 0.9), 2.0, true)
 	var hp := lv.hero.position
 	for l in lv.lamps:
-		var p := turn(l.at.x - hp.x, l.at.z - hp.z) * NEAR
+		var p := to_screen(l.at.x - hp.x, l.at.z - hp.z) * NEAR
 		if p.length() < R - 8.0 and lv.finds.found.has("lamp:" + l.id):
 			rim.draw_circle(c + p, 4.0, SliceUi.LEAF_LIT if l.lit else Color(SliceUi.SHADE, 0.9), true, -1.0, true)
 	for a in lv.allies.band:
-		var p := turn(a.position.x - hp.x, a.position.z - hp.z) * NEAR
+		var p := to_screen(a.position.x - hp.x, a.position.z - hp.z) * NEAR
 		if p.length() < R - 6.0:
 			rim.draw_circle(c + p, 4.0, SliceUi.GREEN, true, -1.0, true)
+	for o in lv.objectives.list:
+		if o.has("zone"):
+			var p := to_screen(o.zone[0] - hp.x, o.zone[1] - hp.z) * NEAR
+			var r: float = o.zone[2] * NEAR
+			if p.length() + r < R - 4.0:
+				zone_(rim, c + p, r)
+			elif p.length() > r: # it lies partly outside: where it is, as an arrow
+				_arrow(rim, c + p.normalized() * (R + 9.0), p.normalized(), 11.0, SliceObjectives.colour("goal"))
+	_dots(rim, func(p: Vector3) -> Vector2: return c + to_screen(p.x - hp.x, p.z - hp.z) * NEAR, 2.3, func(p: Vector2) -> bool: return p.distance_to(c) < R - 7.0 and p.distance_to(c) > 11.0)
 	_me(rim, c, 9.0)
 	# the last of the list first, so that what matters most lies on top
 	for i in range(lv.objectives.list.size() - 1, -1, -1):
 		var o: Dictionary = lv.objectives.list[i]
-		if not o.on:
+		if lv.objectives.closing > 0.0 and o.look == "goal": # the last one is just being ticked off
 			continue
-		for at: Vector3 in o.at:
-			var p := turn(at.x - hp.x, at.z - hp.z) * NEAR
+		for k in o.marks.size():
+			var q: Dictionary = o.marks[k]
+			var p := to_screen(q.at.x - hp.x, q.at.z - hp.z) * NEAR
+			var r := (9.0 if o.look == "goal" else 5.5) * (1.0 if k == 0 else 0.6)
 			if p.length() < R - 12.0:
-				sign_(rim, c + p, 8.0, o.kind)
-			else:
-				var d := p.normalized()
-				_arrow(rim, c + d * (R + 9.0), d, 11.0, SliceObjectives.colour(o.kind))
-				sign_(rim, c + d * (R - 9.0), 7.0, o.kind)
+				sign_(rim, c + p, r, o.look)
+			elif k == 0: # out of the map: the way to go, as the arrow at the edge of the screen shows it
+				var d := to_screen(q.dir.x, q.dir.z).normalized()
+				_arrow(rim, c + d * (R + 9.0), d, 11.0 if o.look == "goal" else 7.0, SliceObjectives.colour(o.look))
+				sign_(rim, c + d * (R - 9.0), r, o.look)
 	if not SliceKeys.pad:
 		var t := "[s_map]  Map"
 		SliceUi.draw_line(rim, Vector2(-SliceUi.line_width(t, SliceUi.body_font(), 18) - 14.0, 12.0), t, SliceUi.body_font(), 18, SliceUi.IVORY, 5)
@@ -163,19 +222,19 @@ func _frame(ci: CanvasItem, r: Rect2) -> void:
 	ci.draw_rect(r.grow(-13.0), PAPER)
 
 
-## Lanka and the south lie ahead, so north points down over his shoulder.
+## North, as the map lies just now.
 func _compass(ci: CanvasItem, c: Vector2) -> void:
 	ci.draw_circle(c, 40.0, Color(PAPER, 0.88), true, -1.0, true)
 	ci.draw_arc(c, 40.0, 0, TAU, 64, INK, 2.0, true)
 	ci.draw_arc(c, 35.0, 0, TAU, 64, Color("8f2f1e"), 1.5, true)
 	for i in 8:
-		var d := turn(0, -1).rotated(TAU * i / 8.0)
+		var d := to_screen(0, -1).rotated(TAU * i / 8.0)
 		var long := 31.0 if i % 2 == 0 else 17.0
 		var tip := c + d * long
 		var n := d.orthogonal() * 6.0
 		ci.draw_colored_polygon(PackedVector2Array([c, c + d * 9.0 + n, tip]), Color("8f2f1e") if i == 0 else INK)
 		ci.draw_colored_polygon(PackedVector2Array([c, c + d * 9.0 - n, tip]), Color("d9a441"))
 	var f := SliceUi.title_font()
-	var at := c + turn(0, -1) * 53.0
+	var at := c + to_screen(0, -1) * 53.0
 	ci.draw_string_outline(f, at + Vector2(-7, 8), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 7, Color(PAPER, 0.95))
 	ci.draw_string(f, at + Vector2(-7, 8), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, INK)

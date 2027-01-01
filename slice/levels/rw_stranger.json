@@ -136,7 +136,7 @@
 		},
 		{
 			"type": "solve",
-			"id": "riddle",
+			"id": "riddle", "search": true,
 			"title": "Three guests",
 			"kicker": "CHAPTER THREE",
 			"goal": "Follow the three guests unseen, from the trees",

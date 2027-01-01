@@ -262,6 +262,34 @@ static func _on_pad(say: String) -> String:
 	return say if not SliceKeys.pad else say.replace("[s_gift], then hold [s_attack]", "Hold [s_gift], then hold [s_attack] too").replace("[s_gift], then [s_attack]", "Hold [s_gift], aim, let go")
 
 
+## Where the line he is at sends him: its "go" ([x, z] or a sum), its "spot" or "at", or the mechanic it waits for. INF: the
+## step's own goals() say it. Only once he is there: from afar the sign leads to the step.
+func line_at() -> Vector3:
+	if done or waits() or how_now < 0 or how_now >= d.how.size() or (not entered and area_dist(lv.hero.position) > 4.0):
+		return Vector3.INF
+	var l: Dictionary = d.how[how_now]
+	if not _place_of.has(how_now):
+		var q: Variant = l.get("go", l.spot[0] if l.has("spot") else l.get("at"))
+		if q == null and l.get("is", "") is String:
+			if _names == null:
+				_names = RegEx.create_from_string("its\\('(\\w+)'\\)")
+			var hit := _names.search(l.get("is", ""))
+			if hit:
+				q = its(hit.get_string(1))
+		_place_of[how_now] = q
+	var of: Variant = _place_of[how_now]
+	var p: Variant = asked(of) if of is String else _at(of) if of is Array else null
+	if of is SliceExtra and is_instance_valid(of) and not of.on:
+		p = of.sign_at()
+		if p.is_finite() and area_dist(p) > 12.0: # it works from elsewhere: that is no place to go to
+			p = null
+	return p if p is Vector3 and p.is_finite() else Vector3.INF
+
+
+static var _names: RegEx
+var _place_of := {} ## line -> its place, as written
+
+
 func _line_done(l: Dictionary, now: bool) -> bool:
 	if l.has("if"):
 		return false

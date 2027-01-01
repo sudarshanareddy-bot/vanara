@@ -848,6 +848,16 @@ func gift_spots(what: String) -> Array:
 	return [her.position + Vector3(0, 4.0, 0)] if what == "agni" and state == "last" else []
 
 
+## For the goal's sign (flag.gd): the rock he has to reach, and once she is there, she herself.
+func leads(flag_: String) -> Vector3:
+	var i: int = d.steps.find(flag_.trim_prefix("f_"))
+	if i < 0:
+		return Vector3.INF
+	if part == d.steps[i] and is_instance_valid(her) and her.visible and state != "away":
+		return Vector3(her.global_position.x, maxf(her.global_position.y, SliceWorld.WATER) + 2.0, her.global_position.z)
+	return _mid(clampi(maxi(rock, [0, 3, 4][mini(i, 2)]), 0, d.rocks.size() - 1)) + Vector3(0, 1.0, 0)
+
+
 func sign_at() -> Vector3:
 	return global_position
 

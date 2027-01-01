@@ -15,6 +15,11 @@ func first() -> Dictionary:
 	return {"cast": {}, "shots": [], "at": null, "turn": 0.0, "gives": "", "to": 0, "back": [], "even": null, "plays": [], "rest": 0.0} ## rest: so many seconds after he could begin
 
 
+## It begins in its area: an entry that lies outside is not where the sign belongs.
+func goals() -> Array:
+	return [] if done or waits() else [_at(d.entry if area_dist(_at(d.entry)) <= 0.0 else d.area)]
+
+
 func tick(dt: float) -> bool:
 	if done or waits():
 		return false

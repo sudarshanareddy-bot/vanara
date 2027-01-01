@@ -1234,6 +1234,21 @@ func way(a: Vector3, b: Vector3) -> PackedVector3Array:
 	return out
 
 
+## The way on foot from a to b as points two metres apart, or as near to b as one comes on foot (then one climbs).
+func trail(a: Vector3, b: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if _ways == null:
+		return out
+	var from := _way_sq(a)
+	var to := Vector2i(floori(b.x) - x0, floori(b.z) - z0).clamp(Vector2i.ZERO, Vector2i(wide - 1, deep - 1))
+	if from.x < 0:
+		return out
+	var ids := _ways.get_id_path(from, to, true)
+	for i in range(0, ids.size(), 2):
+		out.append(Vector3(x0 + ids[i].x + 0.5, height(x0 + ids[i].x + 0.5, z0 + ids[i].y + 0.5), z0 + ids[i].y + 0.5))
+	return out
+
+
 ## Can an eye at a see the point b?
 func sees(a: Vector3, b: Vector3) -> bool:
 	var v := b - a

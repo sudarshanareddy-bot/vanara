@@ -29,6 +29,9 @@ var _way := "" ## fights in one of the three ways
 var _player: RefCounted
 
 
+var _signs: RefCounted ## does every step end where its sign stands?
+
+
 func run(from: Node, level: SliceLevel) -> void:
 	t = from
 	lv = level
@@ -72,6 +75,8 @@ func run(from: Node, level: SliceLevel) -> void:
 		lv.devotion.d = SliceDevotion.SHAPE.duplicate(true)
 		lv.styles.d = SliceStyles.SHAPE.duplicate(true)
 	_watch_curtain()
+	_signs = load("res://slice/tests/mark_tests.gd").new()
+	_signs.watch(t, lv)
 	await _from()
 	var turns := 0
 	while turns < 60 and lv.stage in ["roam", "boss"]:

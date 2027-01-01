@@ -133,6 +133,9 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/playground_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=marks" in only: # with level=<id>: does the sign of every step stand where the step is?
+		await load("res://slice/tests/mark_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=goals" in only:
 		await load("res://slice/tests/goal_tests.gd").new().run(self, main.level)
 		return _done()
