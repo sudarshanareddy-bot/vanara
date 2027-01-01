@@ -151,6 +151,9 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 		lv.events.settle()
 	if not d.cast.keys().any(func(id): return not d.cast[id].get("double", false) and d.cast[id].get("look", id) in ["player", lv.hero.me.who]): # his double plays him, or he is not there at all
 		_hide(lv.hero)
+	for x in lv.extras:
+		if x.has_method("aside"):
+			x.aside(true)
 	for id in d.cast:
 		_enter(id, d.cast[id])
 	lv.hud.scene(true)
@@ -1545,6 +1548,9 @@ func _close() -> void:
 ## Everything as it was, and he on his own feet.
 func _clear() -> void:
 	Engine.time_scale = 1.0
+	for x in lv.extras:
+		if x.has_method("aside"):
+			x.aside(false)
 	if room:
 		lv.cam.environment = null
 		lv.cam.far = _far
