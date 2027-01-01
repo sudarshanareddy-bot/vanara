@@ -153,6 +153,7 @@ func _veera() -> void:
 		await _wait(1.0)
 	await _stand()
 	var near := _foe(Vector3(0, 0, 4.8), 2000.0)
+	near.grave = true # an ordinary one is thrown out of the whirl
 	await _tap("s_attack")
 	await _wait(0.12)
 	_hold("s_heavy", true)

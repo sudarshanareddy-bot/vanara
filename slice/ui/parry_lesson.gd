@@ -1,7 +1,7 @@
 class_name SliceParryLesson
 extends RefCounted
 ## The first parry, led by the hand: a level that says "teach": ["parry"] has it in its first fights, until a parry has worked.
-## One of them strikes alone, slowly and with single blows, the others wait round him. When his weapon flashes the world nearly
+## A dangerous one (SliceDemon.grave) strikes alone, slowly and with single blows, the others wait round him. When his weapon flashes the world nearly
 ## stands still and the button is shown large. Until then he neither reels nor falls, so that whoever only strikes sees it too.
 ## After TRIES blows without a parry (or LONGEST seconds) it lets go, and the fight is like any other.
 ## Called every frame by coach.gd; its line on the leaf is the lesson "parry" there.
@@ -58,7 +58,7 @@ func tick(real: float, seen: bool, read: float, h: SliceHero, lv: SliceLevel) ->
 func _choose(h: SliceHero, lv: SliceLevel) -> void:
 	var near := 12.0
 	for d in lv.demons:
-		if is_instance_valid(d) and not d.dead and d.visible and d.melee() and not d.heavy() and d.group != "boss" and not d.look.has("friend") and not d.unaware() and d.state != "dormant" and d.position.distance_to(h.position) < near:
+		if is_instance_valid(d) and not d.dead and d.visible and d.grave and d.melee() and not d.heavy() and d.group != "boss" and not d.look.has("friend") and not d.unaware() and d.state != "dormant" and d.position.distance_to(h.position) < near:
 			near = d.position.distance_to(h.position)
 			teacher = d
 	if teacher:

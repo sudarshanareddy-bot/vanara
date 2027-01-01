@@ -402,7 +402,8 @@ func _send_away(some: Array) -> void:
 ## A wave of [kind, x, z], hunting `prey` (him, when there is none).
 func _send_wave(line: Array, prey: SliceWard = null) -> Array:
 	var out := []
-	for p in line:
+	var more: Array = SliceRanks.fellows(lv, line.map(func(p): return [p[0], Vector3(p[1], 0, p[2])])).map(func(f): return [f[0], f[1].x, f[1].z]) if d.get("fellows", true) else []
+	for p in line + more:
 		var one := lv._spawn(SlicePlan.rakshasa(p[0]), Vector3(p[1], 0, p[2]), id)
 		one.known = lv.hero.position
 		one.prey = prey

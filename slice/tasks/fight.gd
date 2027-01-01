@@ -21,11 +21,20 @@ func _raise(some: Array, at: Array) -> void:
 
 
 ## "late": true: they come only when their hour has come, and stand in nobody's way before it. "awake": true: they come for him at once ("awake": 4.5: so many seconds after the level began).
+## Ordinary ones fill the band up (ranks.gd, fellows); on a roof there is no room for them.
+func _band() -> void:
+	if float(d.top) > 0.0 or not d.get("fellows", true):
+		return
+	for f in SliceRanks.fellows(lv, d.guards.map(func(g): var at: Array = g.beat[0] if not g.get("beat", []).is_empty() else g.at; return [g.kind, Vector3(at[0], 0, at[1])])):
+		_guard({"kind": f[0], "at": [f[1].x, f[1].z]})
+
+
 func start() -> void:
 	_came = 0
 	_owed = d.get("late", false) and waits()
 	if not _owed:
 		super()
+		_band()
 		_raise(foes(), d.guards.map(func(g): return g.at))
 
 
@@ -56,6 +65,7 @@ func tick(_dt: float) -> bool:
 	if _owed:
 		_owed = false
 		super.start()
+		_band()
 		_raise(foes(), d.guards.map(func(g): return g.at))
 		if d.get("awake") is bool and d.awake:
 			for f: SliceDemon in foes():

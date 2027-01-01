@@ -204,7 +204,7 @@ func run(from: Node, level: SliceLevel) -> void:
 			_skip("not done; he is at %s %s, step at %s, talk %s, input %s, tip %s, foes %s" % [h.position.snappedf(0.1), h.mover.state, m.d.area, lv.story.talk.get("id", "-"), h.input_enabled, lv.tip, m.foes().filter(func(q): return is_instance_valid(q) and not q.dead).map(func(q): return [q.kind, q.position.snappedf(0.1), q.state])])
 			m.entered = true
 			m._finish()
-		print("  %s %-14s %-7s %4.0f s  falls %d" % ["ok  " if unproven.size() == open else "OPEN", m.id, m.d.type, lv.elapsed - began, falls - fell])
+		print("  %s %-14s %-7s %4.0f s  falls %d  health %.0f%%" % ["ok  " if unproven.size() == open else "OPEN", m.id, m.d.type, lv.elapsed - began, falls - fell, 100.0 * h.hp / h.max_hp])
 		await t._frames(20)
 		if _arg("quit_after", "") != "" and turns >= int(_arg("quit_after", "1")) and lv.stage == "roam" and _next() != null: # closes the window as a player does; go on with: keep
 			await t._frames(60)
