@@ -6,7 +6,7 @@
 "  moves    after = one of these must be known; many = so many of this way must be known; cost = lessons or flowers;",
 "           with = the weapons it works with (none: any); wants = a power he must have; lotus = what it takes of the lotus"],
 "mix": true,
-"need": [6, 12, 4],
+"need": [2, 6, 3],
 "feats": {"level": 6, "camp": 2, "big_camp": 4, "boss": 10, "find": 3},
 "flowers": [10, 250, 600, 1000, 1550, 2150, 3000],
 "ways": [

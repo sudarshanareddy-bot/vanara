@@ -17,9 +17,49 @@ func run(tests: Node, level: SliceLevel) -> void:
 	SliceDifficulty.level = 1
 	await _growth()
 	await _shield()
+	SliceRanks.two_kinds = false
 	await _captain()
 	await _stalker()
 	await _ward()
+	SliceRanks.two_kinds = true
+	await _many()
+
+
+## The two kinds: the many give no warning, hit weakly and fall quickly; the dangerous ones announce their blows.
+func _many() -> void:
+	for tier in [0.0, 1.0]:
+		for k in ["grunt", "scout", "archer", "stalker", "ghoul"]:
+			await _stand()
+			lv.set_meta("tier", tier)
+			var d := lv._spawn(k, Vector3(0, 0, 4.7), "test", false)
+			d.visible = true
+			var blows := 0
+			d.state = "chase"
+			while not d.dead and blows < 9:
+				blows += 1
+				d.take_hit([17.0, 19.0, 18.0, 34.0][mini(blows - 1, 3)], h.position, 1.0)
+			t._check(not d.grave and blows <= 3, "%s, chapter tier %.0f: falls to %d light blows" % [k, tier, blows])
+	for k in ["grunt", "captain", "bruiser"]:
+		await _stand()
+		var d := lv._spawn(k, Vector3(0, 0, 4.7), "test", false)
+		d.visible = true
+		d.state = "chase"
+		d.cd = 0.0
+		var warned := false
+		var lost := 0.0
+		for i in 60 * 6:
+			h.hp = h.max_hp
+			await t.get_tree().process_frame
+			warned = warned or d._glinted or is_instance_valid(d.telegraph)
+			lost = maxf(lost, h.max_hp - h.hp)
+			if lost > 0.0 and (warned or k == "grunt"):
+				break
+		t._check(warned == (k != "grunt") and lost > 0.0 and (k != "grunt" or lost < 9.0), "%s: %s, and a blow costs %.0f" % [k, "warns" if warned else "does not warn", lost])
+	await _stand()
+	lv.set_meta("tier", 0.5)
+	var some := [["warrior", Vector3(0, 0, 20)], ["captain", Vector3(4, 0, 20)], ["archer", Vector3(-4, 0, 22)]]
+	var more := SliceRanks.fellows(lv, some)
+	t._check(more.size() >= 2 and str(more) == str(SliceRanks.fellows(lv, some)), "a band of three is filled up, always with the same ones (%s)" % [more])
 
 
 func _stand(at := Vector3(0, 0, 3), weapon := "gada") -> void:
@@ -95,8 +135,7 @@ func _shield() -> void:
 	d = _one("shield", Vector3(0, 0, 4))
 	await _wait(0.1)
 	front = d.position + d.forward() * 2.0
-	_hit(d, front, 2.0)
-	t._check(_hit(d, front, 2.0) == 0.0 and d.state == "opened" and _hit(d, front) > 0.0, "the second heavy blow breaks the shield and opens him (%s)" % d.state)
+	t._check(_hit(d, front, 2.0) == 0.0 and d.state == "opened" and _hit(d, front) > 0.0, "one heavy blow breaks an ordinary one's shield and opens him (%s)" % d.state)
 	await _stand()
 	d = _one("shield", Vector3(0, 0, 4))
 	d._set_state("opened")

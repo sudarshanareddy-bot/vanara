@@ -6,6 +6,7 @@ extends RefCounted
 signal met(foe: SliceDemon, clean: bool) ## he has turned a blow aside
 
 const EARLY := 0.08 ## the weapon flashes this long after a press would first count: a press a little before the flash is good too
+const EASE := 0.12 ## so much earlier a press still turns aside the blow of an ordinary one, who gives no warning
 const REACH := 1.3 ## metres from him at which an arrow or a stone is struck back
 const BEAT := 0.12 ## he throws the weapon aside before his answer begins
 const COUNTER := 1.5 ## seconds in which his answer bites
@@ -41,7 +42,7 @@ func tick(dt: float) -> void:
 		return
 	if t < 0.0:
 		return
-	var room := SliceDifficulty.of("parry")
+	var room := SliceDifficulty.of("parry") + EASE * int(SliceRanks.two_kinds)
 	if t <= room and t + dt > room:
 		_empty = SliceDifficulty.of("empty")
 	t += dt
@@ -106,13 +107,13 @@ func drop() -> void:
 
 
 ## This press still turns aside what lands now.
-func turns() -> bool:
-	return t >= 0.0 and t <= SliceDifficulty.of("parry") and not _dull
+func turns(d: SliceDemon = null) -> bool:
+	return t >= 0.0 and t <= SliceDifficulty.of("parry") + (EASE if d and not d.grave else 0.0) and not _dull
 
 
 ## A rakshasa's blow lands now. True: it is turned aside, and he is open.
 func meets(d: SliceDemon) -> bool:
-	if not turns():
+	if not turns(d):
 		return false
 	_empty = 0.0
 	_hit = {}
@@ -189,7 +190,7 @@ func returns(bolt: Dictionary) -> bool:
 
 ## An arrow or a stone on its way to him flashes, like a weapon, as long before it arrives.
 func warns(bolt: Dictionary) -> void:
-	if bolt.fx != "dust" or bolt.has("back") or bolt.has("flashed") or h.dead:
+	if bolt.fx != "dust" or bolt.has("back") or bolt.has("flashed") or not bolt.get("grave", true) or h.dead:
 		return
 	var at: Vector3 = bolt.node.global_position
 	var to := h.global_position + Vector3(0, 1.0, 0) - at
@@ -278,6 +279,11 @@ func _clash(d: SliceDemon) -> void:
 		b.throw("glow", int((34 if clean else 18) * big), at, {"dir": (side * s + Vector3.UP * 0.55).normalized(), "spread": 34.0, "speed": [3.5 * big, (13.0 if clean else 9.0) * big], "fall": 15.0, "drag": 2.2,
 			"life": [0.25, 0.65], "size": [0.05 * big, 0.1 * big], "long": 1.5, "colours": [Color(3.0, 1.7, 0.45), Color(2.6, 0.95, 0.15), Color(3.2, 2.6, 1.4)]})
 	SliceFx.burst(lv, h.global_position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.7)
+	if not d.grave: # one of the many: struck aside in passing, the world does not stop for him
+		lv.hitstop(0.07)
+		lv.audio.play_at("hit0", at, 0.0, 1.9)
+		_feel()
+		return
 	lv.hitstop(0.15 if clean else 0.09)
 	lv.slow_motion(0.42 if clean else 0.2, 0.35 if clean else 0.55)
 	if lv.shake_enabled and not SliceViews.calm: # no lv.kick(): that shakes the pad as well, and the parry has a feel of its own

@@ -1517,7 +1517,7 @@ func _draw_stealth() -> void:
 		sought = sought or d.state == "search" or hunts
 		if d.unaware():
 			most = maxf(most, d.aware if d.state != "search" or d.noticing else 0.0)
-		var fresh: bool = hunts and d.st_t < 1.2 and d.state == "chase"
+		var fresh: bool = hunts and d.grave and d.st_t < 1.2 and d.state == "chase"
 		if not (d.aware > 0.03 and d.unaware() or fresh):
 			continue
 		var col := Color(1.0, 0.9, 0.6).lerp(Color(1.0, 0.5, 0.05), smoothstep(0.1, 0.45, d.aware))

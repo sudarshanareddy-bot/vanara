@@ -2969,6 +2969,11 @@ func reinforce(g: String, wake_now := true) -> void:
 ## What a level's file says of one rakshasa: how far he notices, and how many times the usual
 ## his health, his blows and his speed are ("sees", "health", "damage", "speed").
 func fit(d: SliceDemon, q: Dictionary) -> void:
+	if q.get("danger", false) and not d.grave:
+		d.grave = true
+		d.max_hp = float(d.look.hp)
+		d.dmg = float(d.look.dmg)
+		SliceRanks.strengthen(d)
 	if q.has("sees"):
 		d.senses = SliceSenses.seeing(d.kind, q.sees)
 	if q.has("lookout"):
@@ -2994,11 +2999,14 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDem
 	var to_hero := hero.global_position - d.position
 	d.facing = atan2(to_hero.x, to_hero.z)
 	d.setup(self, SliceRanks.mixed(self, SliceOutlaws.kind(self, kind) if d.own_look.is_empty() else kind, p, g))
+	d.group = g
+	d.grave = SliceRanks.is_grave(d)
+	if not d.grave:
+		d.shield_left = mini(d.shield_left, SliceRanks.WEAK_SHIELD)
 	if g != "boss":
 		SliceRanks.strengthen(d)
 	if g != "boss" and not plan.d.might.is_empty(): # all of this level's, also those who come in waves
 		fit(d, plan.d.might)
-	d.group = g
 	if g != "boss":
 		d.set_meta("post", "%s@%.1f,%.1f" % [g, p.x, p.z]) # how a save knows him
 		progress.placed[d.get_meta("post")] = true
@@ -3264,7 +3272,7 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		# one he aims at takes it full, those beside only half
 		d.glanced = hard == false and is_instance_valid(h.target) and h.target != d
 		# a dive breaks whoever he lands on and only shakes those further out
-		var near: float = lerpf(1.0, 0.45, smoothstep(0.8, c.range, dist)) if c.has("dive") else (0.55 if d.glanced else 1.0)
+		var near: float = lerpf(1.0, 0.45, smoothstep(0.8, c.range, dist)) if c.has("dive") else ((0.55 if d.grave else 0.85) if d.glanced else 1.0)
 		var from := h.global_position if not slam else center
 		_hurt(d, c, near, from, body + Vector3(0, minf(d.tall() * 0.62, 1.5), 0) - to.normalized() * d.radius * 0.6)
 		any = true

@@ -42,7 +42,7 @@ var beat: Array = [] ## two places a guard walks between
 var stars: Node3D ## round his head while he is dazed
 var glanced := false ## the last blow only caught him on its way to another
 var seized := false ## held by Angada: he moves the body now
-static var doubles := 0.3 ## how often a warrior strikes twice in a row
+static var doubles := 0.3 ## how often a dangerous warrior strikes twice in a row
 var _again := false ## another blow of his is still to come
 var _more := 0 ## and how many after it
 var shield_left := 0 ## what the special kinds need: ranks.gd
@@ -99,6 +99,7 @@ var _been_at := Vector3.INF ## where he stood a while ago, to see that he is stu
 var _been_t := 0.0
 
 
+var grave := true ## dangerous: he announces his blows, and they hurt. The others: ranks.gd, MANY
 var own_look := {} ## what differs from KINDS: a boss, or somebody who only looks like him
 var look := {} ## his line in SliceRakshasa.KINDS
 var outlaw := false ## a man, no rakshasa (outlaws.gd)
@@ -807,7 +808,7 @@ func tick(dt: float) -> void:
 			else:
 				turn_towards(to_hero, dt, 8.0)
 				# grunts who must wait their turn prowl round him, spread out
-				var waits: bool = melee() and (cd > 0.35 or level.attackers() >= level.at_once(group) or _in_vain(hero))
+				var waits: bool = melee() and (cd > 0.35 or not SliceRanks.turn(self) or _in_vain(hero))
 				var want := 3.1 if waits else reach * 0.85
 				var by := _towards(hero.position) if dist > 2.5 else to_hero.normalized()
 				if by.dot(to_hero.normalized()) < 0.9:
@@ -831,7 +832,7 @@ func tick(dt: float) -> void:
 					SliceRanks.crouch(self)
 				elif cd <= 0.0 and dist < reach + 0.2:
 					# never more than two (three where the alarm is up), so that a crowd can be read
-					if melee() and (level.attackers() >= level.at_once(group) or level.just_began(self)):
+					if melee() and (not SliceRanks.turn(self) or level.just_began(self)):
 						cd = randf_range(0.2, 0.5)
 					elif melee() and _in_vain(hero):
 						pass # the moment Angada is done, he strikes
@@ -845,8 +846,9 @@ func tick(dt: float) -> void:
 			if kind != "archer" or st_t < _windup() - 0.22: # he lets go where he last aimed
 				turn_towards(to_hero, dt, 4.0 if heavy() else 9.0)
 			play_clip("idle", 0.15)
-			_flare(clampf(st_t / _windup(), 0, 1))
-			if not _glinted and st_t >= _windup() - SliceParry.lead() and parries():
+			if grave:
+				_flare(clampf(st_t / _windup(), 0, 1))
+			if grave and not _glinted and st_t >= _windup() - SliceParry.lead() and parries():
 				_glinted = true
 				SliceParry.glint(self)
 			if arrow:
@@ -1164,7 +1166,7 @@ func _windup() -> float:
 	if move_name == "kick":
 		return 0.45
 	if not look.is_empty():
-		return 1.15 if move_name == "slam" else look.windup + slower if move_name != "throw" else 0.62
+		return 1.15 if move_name == "slam" else look.windup * (SliceRanks.QUICK if melee() and not grave else 1.0) + slower if move_name != "throw" else 0.62
 	match kind:
 		"brute":
 			return 1.15 if move_name == "slam" else 0.7
@@ -1185,7 +1187,7 @@ func _choose_attack(dist: float) -> void:
 		return
 	_more = int(look.get("combo", 1)) - 2
 	move_name = "sweep_r" if heavy() else "claw"
-	_again = kind == "grunt" and not look.is_empty() and randf() < doubles or _more >= 0
+	_again = kind == "grunt" and grave and not look.is_empty() and randf() < doubles or _more >= 0
 	_set_state("windup")
 	if not look.is_empty():
 		_attack_clip(_another_blow())
@@ -1239,6 +1241,7 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		move_name = "claw"
 		cd = randf_range(2.2, 3.6)
 		level.throw_stone(global_position + Vector3(0, 1.7, 0) + forward() * 0.4, whom() + Vector3(0, 0.9, 0), dmg * 0.7)
+		level.bolts.back().grave = grave
 		level.audio.play_at("swing1", global_position, -6.0, 0.9)
 		return
 	cd = randf_range(0.9, 1.6) * (0.75 if enraged else 1.0) * SliceRanks.pause(self) / level.fury_of(group)
@@ -1259,6 +1262,7 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		if archer and archer.busy > 0.5: # from the string, along the line he aimed
 			out = archer.from + archer.way * 0.3
 		level.loose_arrow(out, target_pos, dmg)
+		level.bolts.back().grave = grave
 		level.audio.play_at("swing1", global_position, -4.0, 1.7)
 		cd = randf_range(1.5, 2.4)
 		return
@@ -1837,12 +1841,14 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 			_set_state("recover")
 			play_action("Hit_Chest", 1.0, 0.06)
 		return
-	if state in ["windup", "strike"] and (glanced or effect == "" and power < 1.5 and (level.braced(group) or SliceRanks.steady(self))):
+	if state in ["windup", "strike"] and grave and (glanced or effect == "" and power < 1.5 and (level.braced(group) or SliceRanks.steady(self))):
 		return # his own blow is on its way, a graze does not stop it
 	_leave_ground_marks()
 	if arrow:
 		arrow.visible = false
 	facing = atan2(-away.x, -away.z)
+	if not grave and effect == "" and power >= 1.8: # the round blow of a combo throws an ordinary one off his feet
+		effect = "down"
 	if effect in ["launch", "down"] and mercy <= 0.0:
 		mercy = 1.0
 		_set_state("launched")
@@ -1940,7 +1946,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 	if hp <= 0.0 and look.has("friend"):
 		return _yields()
 	if hp <= 0.0 and not level.devotion.begs(self):
-		die(push, "hurl" if power >= 1.8 and not heavy() else "")
+		die(push, "hurl" if power >= (1.8 if grave else 1.4) and not heavy() else "")
 
 
 ## A friend in a bout of practice: he drops on one knee, laughs, gets up, and is off into the trees.
@@ -2033,7 +2039,7 @@ func die(push: Vector3, how := "") -> void:
 			play_action("Own_Fall_%d" % (1 + randi() % 2), 1.0, 0.05)
 		else:
 			play_action(["Death01", "Death_B", "Death01"][randi() % 3], 1.5, 0.05) # Death_C rolls over with the legs in the air
-		fly = away * 3.0 + Vector3.UP * 2.0
+		fly = away * 3.0 + Vector3.UP * 2.0 if grave else away * 5.0 + Vector3.UP * 3.0
 	action_left = 9.0
 	quiet = how in ["limp", "back"]
 	if eye_light:

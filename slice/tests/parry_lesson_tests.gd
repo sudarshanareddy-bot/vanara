@@ -30,7 +30,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	h.max_hp = 99999.0
 	h.hp = 99999.0
 	for m in lv.missions: # the boy in the tree and Chapala, as a player goes through them
-		if m.id == "road":
+		if m.id == "lane_post":
 			break
 		if stills:
 			m._finish()
@@ -40,7 +40,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		if stills and lv.in_scene():
 			lv.played.stop()
 		print("      ", m.id, " ", m.done)
-	var m: SliceTask = lv.missions.filter(func(q): return q.id == "road")[0]
+	var m: SliceTask = lv.missions.filter(func(q): return q.id == "lane_post")[0]
 	t._check(not SliceCoach.learned.has("parry"), "nobody has parried before the first fight")
 	h.max_hp = full
 	h.hp = full
