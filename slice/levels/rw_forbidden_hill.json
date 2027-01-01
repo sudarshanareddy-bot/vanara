@@ -1309,21 +1309,21 @@
    {
     "secs": 5.8,
     "from": [
-     -2.9,
-     1.75,
-     1.0
+     1.3,
+     1.6,
+     -1.1
     ],
     "to": [
-     -2.75,
-     1.75,
-     0.8
+     1.1,
+     1.6,
+     -1.0
     ],
     "at": [
-     -0.9,
-     1.6,
-     -0.6
+     -1.2,
+     1.5,
+     -0.4
     ],
-    "fov": 36,
+    "fov": 34,
     "speaker": "sugriva",
     "do": {
      "sugriva": {
@@ -1615,9 +1615,9 @@
      },
      "hanuman": {
       "from": [
-       -2.3,
+       -1.9,
        0,
-       1.7
+       1.9
       ],
       "clip": "Idle",
       "blend": 0,
@@ -1764,79 +1764,7 @@
     ]
    },
    {
-    "secs": 3.4,
-    "from": [
-     1.3,
-     1.15,
-     -3.9
-    ],
-    "to": [
-     1.35,
-     1.15,
-     -3.8
-    ],
-    "at": [
-     -1.3,
-     1.65,
-     1.0
-    ],
-    "fov": 36,
-    "do": {
-     "bones": {
-      "show": false
-     },
-     "sugriva": {
-      "from": [
-       -1.4,
-       0,
-       0.6
-      ],
-      "face": [
-       -8,
-       0,
-       -6
-      ],
-      "clip": "Idle",
-      "eyes": [
-       -40,
-       22,
-       -30
-      ]
-     },
-     "hide": {
-      "show": false
-     },
-     "angada": {
-      "show": false
-     },
-     "hanuman": {
-      "from": [
-       -2.9,
-       0,
-       0.2
-      ],
-      "face": [
-       -9,
-       0,
-       -5
-      ],
-      "eyes": [
-       -40,
-       22,
-       -30
-      ]
-     },
-     "rama": {
-      "from": [
-       2.6,
-       0,
-       -2.6
-      ]
-     }
-    }
-   },
-   {
-    "secs": 6.0,
+    "secs": 7.4,
     "from": [
      1.3,
      1.6,
@@ -1854,10 +1782,6 @@
     ],
     "fov": 34,
     "speaker": "sugriva",
-    "says": [
-     "Sugriva",
-     "It's only dry bones now. It was a lot heavier when he threw it."
-    ],
     "do": {
      "rama": {
       "from": [
@@ -1877,10 +1801,47 @@
        0.5
       ],
       "face": "rama",
-      "clip": "Talk_1",
-      "eyes": null
+      "clip": "Idle",
+      "eyes": [
+       -40,
+       22,
+       -30
+      ]
+     },
+     "bones": {
+      "show": false
+     },
+     "hide": {
+      "show": false
+     },
+     "angada": {
+      "show": false
+     },
+     "hanuman": {
+      "from": [
+       -3.2,
+       0,
+       1.9
+      ],
+      "face": "rama"
      }
-    }
+    },
+    "cues": [
+     [
+      1.6,
+      "says",
+      "Sugriva",
+      "It's only dry bones now. It was a lot heavier when he threw it."
+     ],
+     [
+      1.5,
+      "sugriva",
+      {
+       "clip": "Talk_1",
+       "eyes": null
+      }
+     ]
+    ]
    },
    {
     "secs": 7.2,
@@ -2006,6 +1967,18 @@
        2.7,
        0,
        1.2
+      ],
+      "face": [
+       4.4,
+       0,
+       -9
+      ]
+     },
+     "hanuman": {
+      "from": [
+       -2.9,
+       0,
+       -0.3
       ],
       "face": [
        4.4,
@@ -2566,9 +2539,9 @@
         30
        ],
        "go": [
-        2.4,
+        1.9,
         0,
-        18
+        12
        ],
        "over": 2.4,
        "steps": true,
