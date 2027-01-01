@@ -8,7 +8,7 @@
 		"jungle": {"near": "wild_near", "fight": "wild", "boss": "wild"}, "hills": {"near": "wild_near", "fight": "wild", "boss": "wild"},
 		"garden": {"calm": "garden"},
 		"cave": {"calm": "cave"}, "golden": {"calm": "cave"}, "cursed": {"calm": "cave"},
-		"lanka": {"calm": "ravana", "fight": "battle"},
+		"lanka": {"calm": "ravana", "fight": "war", "boss": "war"},
 		"field": {"calm": "", "fight": "war", "boss": "war"}
 	},
 	"levels": {
