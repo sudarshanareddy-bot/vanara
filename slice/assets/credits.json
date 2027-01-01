@@ -46,8 +46,8 @@
     {
       "path": "slice/assets/music/*",
       "use": "music",
-      "source": "made for Vanara by tools/audio; tabla strokes recorded by dio_333 (freesound.org), CC0, via Sonic Pi",
-      "licence": "original, owned by the project; the strokes CC0",
+      "source": "made for Vanara by tools/audio; tabla strokes recorded by dio_333 (freesound.org), CC0, via Sonic Pi; bansuri notes recorded by sankalp (freesound.org 179693 to 179698), CC BY 4.0, cut, tuned and joined",
+      "licence": "original, owned by the project; the tabla strokes CC0, the bansuri notes CC BY 4.0",
       "commercial_ok": true
     },
     {
