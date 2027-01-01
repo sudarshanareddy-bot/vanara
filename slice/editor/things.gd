@@ -299,8 +299,8 @@ static func things(d: Dictionary) -> Array:
 		if s.mix != "clear":
 			props.append(num("How thick", s, "thick", 20.0, 200.0, 5.0, " %"))
 			props.append(more("Grow it differently", "again"))
-		var t := _make(out, "plants/%d" % k, name_ + (", the whole land" if all else ""), "plant", s.way[s.way.size() / 2], 0, d.plants, s, props)
-		t.along = _places(s.way).filter(func(q): return not is_same(q[0], t.arr))
+		var t := _make(out, "plants/%d" % k, name_ + (", the whole land" if all else ""), "plant", s.way[s.way.size() / 2] if s.has("way") else [d.land.middle[0], d.land.middle[1]], 0, d.plants, s, props) # "all" may stand without a way
+		t.along = _places(s.get("way", [])).filter(func(q): return not is_same(q[0], t.arr))
 		t.tip = "Keeps off water, cliffs, paths and whatever you placed"
 	for k in d.jots.size():
 		var j: Dictionary = d.jots[k]
@@ -565,6 +565,7 @@ static func _new_piece(d: Dictionary, kind: String, look: String, at: Vector2) -
 
 
 const PIECE_TIPS := {
+	"lift": "A stone that rises with whoever stands on it, and sinks again when he is gone",
 	"plate": "Angada, or his twin, stands on it. Use Opens to choose what it opens", "lever": "He pulls it with E. Use Opens to choose what it opens", "mirror": "Turn it with the ring: the arrow is where the light leaves it. He turns it with E",
 	"bay": "Saagara empties it, and brings the sea back as a wave. Place it at the middle of the shore, the arrow pointing from the sea to the land", "beast": "Place it on the sea floor inside a bay. Its rings are broken while the sea is away, and the wave sets it free",
 	"sunstone": "Surya's light wakes it, straight or over mirrors", "basin": "Varuna's rain fills it. Full, it runs over and fills or opens what it leads to", "bed": "Dry until it rains there, or until a basin leads to it. Then it is a stream to its other end", "root": "Dry until it rains there. Then it grows to its other end, and he can walk up it", "pillar": "Indra's lightning charges it. Through water one stroke reaches every pillar that stands in the same water", "mill": "Vayu's wind turns it",
@@ -671,8 +672,8 @@ static func places_of(s: Dictionary) -> Array:
 		out.append_array(_places(s.get(k, [])))
 	if s.type == "carry":
 		out.append_array(_places(s.to))
-	for r in s.get("rounds", []):
-		out.append_array(_places(r.at))
+	for r in s.get("rounds", []).filter(func(q): return q is Dictionary): # some steps of their own count rounds differently
+		out.append_array(_places(r.get("at", [])))
 		out.append_array(_places(r.get("foes", []), 1))
 	for k in ["trees", "rocks", "boughs", "plants"]:
 		out.append_array(_places(s.get(k, []), 1))
@@ -796,8 +797,8 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 				if name_ == "rings" or name_ == "to":
 					more_.append(num("How high up", p, 2, 0.0 if name_ == "to" else 2.0, 30.0, 0.5, " m"))
 				part.call("%s/%d" % [name_, i], "%s %d" % [STEP_POINTS[name_][0], i + 1], p, STEP_POINTS[name_][1], s[name_] if name_ != "plants" else null, STEP_POINTS[name_][2], more_).builds = true
-	for r in s.get("rounds", []).size():
-		for i in s.rounds[r].at.size():
+	for r in s.get("rounds", []).size() if s.get("rounds", []).all(func(q): return q is Dictionary) else 0:
+		for i in s.rounds[r].get("at", []).size():
 			part.call("rounds/%d/%d" % [r, i], "Round %d" % (r + 1), s.rounds[r].at[i], 0, s.rounds[r].at if s.rounds[r].at.size() > 2 else null)
 	if s.type == "line":
 		part.call("from", "Where his side stands", s.from, 0, null)

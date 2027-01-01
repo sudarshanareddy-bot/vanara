@@ -37,6 +37,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/speed_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=notes" in only: # with level=<id>; with "builder": the same from above in the level builder
+		if not "builder" in OS.get_cmdline_user_args():
+			await main._begin()
+		await load("res://slice/tests/notes_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=arms" in only:
 		await main._begin()
 		await _frames(5)
