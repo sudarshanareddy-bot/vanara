@@ -105,7 +105,42 @@
 			"opens": ["beacons"],
 			"grows": {"to": 2, "when": ["done:bow"]}
 		},
-		{"do": "undertow", "id": "sea", "at": [0, 0]}
+		{"do": "undertow", "id": "sea", "at": [0, 0]},
+		{
+			"do": "host",
+			"id": "party",
+			"at": [0, 0],
+			"troops": [
+				{
+					"id": "up",
+					"at": [5, 84],
+					"yaw": 20,
+					"files": 6,
+					"rows": 3,
+					"gap": 2.0,
+					"loose": 1,
+					"who": ["soldier", "scout", "hillman1", "hillman2", "bear"],
+					"when": ["done:reef", "!done:landing"],
+					"does": "fight",
+					"then": [],
+					"foes": ["r_warrior", "r_shield", "r_pike"]
+				},
+				{
+					"id": "cliff",
+					"at": [2, 146],
+					"yaw": 90,
+					"files": 8,
+					"rows": 3,
+					"gap": 2.0,
+					"loose": 1,
+					"who": ["soldier", "scout", "hillman1", "hillman2", "bear"],
+					"when": ["done:landing"],
+					"does": "cheer",
+					"then": [{"when": ["done:dune_guard"], "does": "stand"}, {"when": ["done:beacons"], "does": "cheer"}]
+				}
+			],
+			"by": "fights"
+		}
 	],
 	"lamps": [
 		{"id": "cliff", "name": "The Cliff", "at": [6, 54], "wake": [8, 55]},
@@ -177,7 +212,8 @@
 				{"kind": "warrior", "at": [17, 104]},
 				{"kind": "scout", "at": [12, 101]},
 				{"kind": "archer", "at": [21, 101]}
-			]
+			],
+			"more": [[1, [["captain", 17, 104], ["scout", 21, 101], ["shield", 12, 101], ["warrior", 16, 96]], "More torches come along the beach!", 0.25]]
 		},
 		{
 			"type": "scene",
@@ -307,7 +343,8 @@
 			"entry": [24, 100],
 			"after": "bow",
 			"main": true,
-			"guards": [{"kind": "shield", "at": [33, 99]}, {"kind": "captain", "at": [38, 92]}, {"kind": "archer", "at": [40, 107]}]
+			"guards": [{"kind": "shield", "at": [33, 99]}, {"kind": "captain", "at": [38, 92]}, {"kind": "archer", "at": [40, 107]}],
+			"more": [[1, [["warrior", 40, 107], ["stalker", 38, 92], ["scout", 33, 99]], "They climb onto the rocks behind you!", 0.25]]
 		},
 		{
 			"type": "solve",
@@ -318,6 +355,25 @@
 			"entry": [28, 100],
 			"after": "reef",
 			"main": true
+		},
+		{
+			"type": "line",
+			"id": "landing",
+			"title": "Everybody to the Beach",
+			"goal": "Push them back along the beach",
+			"area": [14, 101, 12],
+			"entry": [15, 96],
+			"main": true,
+			"from": [12, 92],
+			"to": [15, 112],
+			"wide": 11,
+			"kinds": ["warrior", "scout", "shield", "warrior", "archer", "captain", "scout", "brute"],
+			"most": 4,
+			"need": 14,
+			"intro": "The false fires are out. Their ships have nothing left to steer by, and now all of them come ashore.",
+			"cries": ["For Hanuman! Hold the beach!", "He can't land while they're here!", "Push them back!"],
+			"done": {"title": "The beach is free", "lore": "Now up to the ropes, before the moon goes down."},
+			"after": "dark"
 		},
 		{
 			"type": "fight",
@@ -335,7 +391,8 @@
 				{"kind": "archer", "at": [7, 135], "looks": [180]}
 			],
 			"clear": [[11, 128, 9]],
-			"after": "dark"
+			"after": "landing",
+			"more": [[2, [["brute", 12, 137], ["warrior", 7, 135], ["scout", 11, 132]], "The rest of the watch comes!", 0.25]]
 		},
 		{
 			"type": "solve",
@@ -346,6 +403,20 @@
 			"entry": [11, 146],
 			"after": "dune_guard",
 			"main": true
+		},
+		{
+			"type": "champion",
+			"id": "ship_breaker",
+			"title": "The Breaker of Ships",
+			"goal": "Defeat Bhanga before he puts out the fires",
+			"area": [1, 180, 8],
+			"entry": [8, 176],
+			"main": true,
+			"clear": [[1, 180, 11]],
+			"boss": {"file": "s_bhanga", "at": [1, 180], "ring": 10, "wake": 13.0, "burnt": 0, "lamp": ""},
+			"done": {"title": "", "lore": "All three are burning, and they go on burning."},
+			"how": [{"say": "[s_gift]  Burn the wet planks off him"}, {"say": "Strike while nothing covers him"}],
+			"after": "beacons"
 		},
 		{
 			"type": "scene",
@@ -366,11 +437,17 @@
 				{"from": [178, 24, -6], "at": [50, 8, -6], "fov": 34, "to": [150, 19, -6], "secs": 8.0}
 			],
 			"main": true,
-			"after": "beacons"
+			"after": "ship_breaker"
 		}
 	],
 	"mix": false,
-	"ending": {"after": "seen", "title": "THE WAITING FIRES", "page": "The Waiting Fires", "text": "Three fires burn on the cliffs, so that Hanuman can find his way home.", "says": "Three fires burn on the cliffs, so that Hanuman can find his way home."},
+	"ending": {
+		"after": "seen",
+		"title": "THE WAITING FIRES",
+		"page": "The Waiting Fires",
+		"text": "Three fires burn on the cliffs, so that Hanuman can find his way home.",
+		"says": "Three fires burn on the cliffs, so that Hanuman can find his way home."
+	},
 	"plants": [{"mix": "open", "all": true, "thick": 80}],
 	"trees": [
 		["k_palm", 0, 48, 8.5],

@@ -885,6 +885,27 @@
 			"clear": [[12, 0, 9]]
 		},
 		{
+			"type": "line",
+			"id": "shore_watch",
+			"title": "They Get Up",
+			"goal": "Drive the rakshasas back into the sea",
+			"area": [19, 4, 10],
+			"entry": [15, 4],
+			"main": true,
+			"from": [13, 3],
+			"to": [27, 6],
+			"wide": 12,
+			"kinds": ["scout", "warrior", "scout", "shield", "warrior", "archer", "captain"],
+			"most": 4,
+			"need": 12,
+			"intro": "Ravana's watch on this coast sees a hundred vanaras sitting on the sand, and thinks that they have given up.",
+			"cries": ["Get up! All of you, get up!", "Angada is standing! Stand with him!", "Back into the sea with them!"],
+			"lost": "They push you back to the camp. Rally, and push again!",
+			"done": {"title": "Nobody is sitting any more", "lore": "An hour ago they wanted to die here."},
+			"kicker": "CHAPTER SEVEN",
+			"after": "morning"
+		},
+		{
 			"type": "scene",
 			"id": "voice",
 			"title": "The Voice from the Cliff",
@@ -892,7 +913,7 @@
 			"goal": "Go to the foot of the cliff",
 			"area": [4, 30, 5.0],
 			"entry": [4, 30],
-			"after": "morning",
+			"after": "shore_watch",
 			"main": true,
 			"cast": {
 				"angada": {"at": [0, 0], "face": [-3, 14]},
@@ -949,6 +970,45 @@
 			"clear": [[4, 30, 4]]
 		},
 		{
+			"type": "fight",
+			"id": "cliff_low",
+			"title": "The Way to the Old Bird",
+			"goal": "Defeat the captain and his men on the lower ledge",
+			"area": [-27, 53, 7],
+			"entry": [-22, 46],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [-28, 57], "looks": [180]},
+				{"kind": "shield", "at": [-28, 53], "looks": [150]},
+				{"kind": "scout", "at": [-24, 48], "looks": [120]},
+				{"kind": "archer", "at": [-21, 60], "looks": [200]}
+			],
+			"clear": [[-27, 53, 7]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"more": [[1, [["warrior", -24, 59], ["scout", -20, 60]], "Two more come down the cliff!", 0.2]],
+			"kicker": "CHAPTER SEVEN",
+			"after": "voice"
+		},
+		{
+			"type": "fight",
+			"id": "cliff_high",
+			"title": "Under the Old Bird's Ledge",
+			"goal": "Clear the upper ledge",
+			"area": [14, 73, 8],
+			"entry": [6, 66],
+			"main": true,
+			"guards": [
+				{"kind": "warrior", "at": [10, 67], "looks": [250]},
+				{"kind": "shield", "at": [15, 70], "looks": [220]},
+				{"kind": "stalker", "at": [16, 75], "looks": [200]},
+				{"kind": "archer", "at": [12, 79], "looks": [190]}
+			],
+			"clear": [[14, 73, 8]],
+			"more": [[1, [["brute", 12, 79], ["scout", 9, 80]], "Something heavy comes down from above!", 0.25]],
+			"kicker": "CHAPTER SEVEN",
+			"after": "cliff_low"
+		},
+		{
 			"type": "scene",
 			"id": "brother",
 			"title": "Sampati",
@@ -956,7 +1016,7 @@
 			"goal": "Climb to the voice on the ledge",
 			"area": [-14, 95, 5],
 			"entry": [-14, 95],
-			"after": "voice",
+			"after": "cliff_high",
 			"main": true,
 			"cast": {
 				"angada": {"at": [0.4, -3.0], "face": [0, 0]},
@@ -1070,7 +1130,10 @@
 			"intro": "They saw the old bird on the beach, and nobody but one vanara with him.",
 			"clear": [[25, 20, 8.0]],
 			"mix": false,
-			"more": [[1, [["captain", 31, 24], ["shield", 28, 26]], "Their captain wades ashore!", 0.3]]
+			"more": [
+				[1, [["captain", 31, 24], ["shield", 28, 26]], "Their captain wades ashore!", 0.3],
+				[1, [["brute", 30, 18], ["stalker", 29, 24], ["scout", 31, 21]], "The sea throws out more of them!", 0.25]
+			]
 		},
 		{
 			"type": "scene",
@@ -1228,6 +1291,21 @@
 			"clear": [[25, 20, 6]]
 		},
 		{
+			"type": "champion",
+			"id": "coast_warden",
+			"title": "The Warden of the Coast",
+			"goal": "Defeat Velaka. Jump when the sand rises",
+			"area": [21, 20, 8],
+			"entry": [21, 20],
+			"main": true,
+			"clear": [[21, 20, 11]],
+			"boss": {"file": "s_velaka", "at": [21, 20], "ring": 10, "wake": 11.0, "burnt": 0, "lamp": ""},
+			"done": {"title": "", "lore": "The sea lies still, and nobody guards this shore any more."},
+			"how": [{"say": "[s_jump]  Jump over the waves he sends through the sand"}, {"say": "Strike while he pulls his pike out again"}],
+			"kicker": "CHAPTER SEVEN",
+			"after": "sees"
+		},
+		{
 			"type": "scene",
 			"id": "leagues",
 			"title": "A Hundred Leagues",
@@ -1235,7 +1313,7 @@
 			"goal": "Go to the others at the surf",
 			"area": [28, 6, 6],
 			"entry": [28, 6],
-			"after": "sees",
+			"after": "coast_warden",
 			"main": true,
 			"cast": {
 				"jambavan": {"look": "jambavan", "at": [0, 0], "face": [0, -5]},
@@ -1700,6 +1778,48 @@
 			"clear": [[-14, 95, 6]]
 		},
 		{
+			"type": "fight",
+			"id": "signal_camp",
+			"title": "The Signal on the Mountain",
+			"goal": "Stop them before they light the signal",
+			"area": [2, 144, 9],
+			"entry": [11, 142.5],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [0, 147], "looks": [130]},
+				{"kind": "warrior", "at": [5, 146], "looks": [120]},
+				{"kind": "shield", "at": [4, 141], "looks": [100]},
+				{"kind": "sorcerer", "at": [-4, 146], "looks": [110]},
+				{"kind": "archer", "at": [-3, 140], "looks": [100]}
+			],
+			"clear": [[2, 144, 9]],
+			"how": [
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"},
+				{"say": "The sorcerer guards one of the others. Strike the sorcerer first"}
+			],
+			"intro": "They have built a great pile of wood up there. If it burns, Lanka knows that Hanuman is coming.",
+			"more": [
+				[2, [["brute", -4, 143], ["stalker", 2, 149], ["warrior", -2, 149]], "More of them come round the mountain!", 0.25],
+				[1, [["captain", -3, 146], ["scout", 3, 149], ["scout", -5, 141]], "They won't give up that fire!", 0.25]
+			],
+			"kicker": "CHAPTER SEVEN",
+			"after": "off"
+		},
+		{
+			"type": "champion",
+			"id": "signal_keeper",
+			"title": "The Keeper of the Signal",
+			"goal": "Defeat Ulka before he lights the signal",
+			"area": [1.5, 144, 8],
+			"entry": [1.5, 144],
+			"main": true,
+			"clear": [[1.5, 144, 9]],
+			"boss": {"file": "s_ulka", "at": [1.5, 144], "ring": 8, "wake": 12.0, "burnt": 0, "lamp": ""},
+			"done": {"title": "", "lore": "The wood stays cold. Nobody in Lanka will know before he is there."},
+			"kicker": "CHAPTER SEVEN",
+			"after": "signal_camp"
+		},
+		{
 			"type": "scene",
 			"id": "farewell",
 			"title": "The Summit",
@@ -1707,7 +1827,7 @@
 			"goal": "Climb to Hanuman on the summit",
 			"area": [14, 167, 6.5],
 			"entry": [14, 167],
-			"after": "off",
+			"after": "signal_keeper",
 			"main": true,
 			"cast": {"angada": {"at": [-0.6, -5.2], "face": [0, 2]}, "hanuman": {"look": "hanuman", "at": [0, 2.0], "face": "angada", "size": 5.0}},
 			"shots": [
@@ -1908,7 +2028,8 @@
 			],
 			"bank": 1.8
 		},
-		{"way": [[10.0, 107.0, 23.5, 4.5], [7.0, 113.0, 23.8, 5]], "bank": 2.5}
+		{"way": [[10.0, 107.0, 23.5, 4.5], [7.0, 113.0, 23.8, 5]], "bank": 2.5},
+		{"id": "signal", "way": [[12, 143, 42, 3.2], [2, 143.5, 42, 9], [1, 144.5, 42, 9]], "bank": 2.2, "by": "fights"}
 	],
 	"extras": [
 		{
@@ -2088,6 +2209,63 @@
 				"through": [["Hanuman", "I have been in your mouth, Mother. May I go now?", 5.0], ["Surasa", "Go, go! And bring her home to him!", 5.0]],
 				"evening": []
 			}
+		},
+		{
+			"do": "host",
+			"id": "party",
+			"at": [0, 0],
+			"troops": [
+				{
+					"id": "north",
+					"at": [11, -12],
+					"yaw": 90,
+					"files": 6,
+					"rows": 5,
+					"gap": 2.0,
+					"loose": 1,
+					"who": ["soldier", "scout", "hillman1", "hillman2", "bear"],
+					"when": [],
+					"does": "stand",
+					"then": [
+						{"when": ["done:road_end"], "gone": true},
+						{"when": ["done:morning"], "does": "ready"},
+						{"when": ["done:shore_watch"], "does": "cheer"},
+						{"when": ["done:voice"], "does": "stand"},
+						{"when": ["done:raiders"], "does": "cheer"},
+						{"when": ["done:leagues"], "does": "stand"},
+						{"when": ["done:remembers"], "does": "cheer"}
+					]
+				},
+				{
+					"id": "north_line",
+					"at": [19, -8],
+					"yaw": 90,
+					"files": 6,
+					"rows": 2,
+					"gap": 2.0,
+					"loose": 1,
+					"who": ["soldier", "scout", "hillman1", "hillman2", "bear"],
+					"when": ["done:morning", "!done:shore_watch"],
+					"does": "fight",
+					"then": [],
+					"foes": ["r_warrior", "r_shield", "r_pike"]
+				},
+				{
+					"id": "south_line",
+					"at": [20, 16],
+					"yaw": 90,
+					"files": 5,
+					"rows": 2,
+					"gap": 2.0,
+					"loose": 1,
+					"who": ["soldier", "scout", "hillman1", "hillman2", "bear"],
+					"when": ["done:morning", "!done:shore_watch"],
+					"does": "fight",
+					"then": [],
+					"foes": ["r_warrior", "r_shield", "r_pike"]
+				}
+			],
+			"by": "fights"
 		}
 	],
 	"land": {"middle": [-6, 70], "half": [40, 118]},

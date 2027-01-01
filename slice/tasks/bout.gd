@@ -8,7 +8,7 @@ extends SliceTask
 ## Open: go to him, [s_interact] takes hold, hold it, and he goes over. "falls" times. Whoever fails is thrown himself and loses
 ## nothing but the moment; the bout cannot be lost.
 ## call: the goal before it begins. who: whose body and way of moving. name: as the screen calls him. from: [x, z] where he comes from. rounds: [[ways in turn], ...]
-## for each fall. says: {"begin", "blow" (Angada, when he wants to strike), "fall": [after each fall]}, each [who, words].
+## for each fall. sits: when it is over he sits down and eats with them. says: {"begin", "blow" (Angada, when he wants to strike), "fall": [after each fall]}, each [who, words].
 
 const REACH := 2.1 ## how near his stick reaches
 const GRIP := 2.6 ## how near Angada must be to take hold
@@ -31,10 +31,11 @@ var _run := Vector3.ZERO
 var _push := 0.0
 var _round := 1.0
 var _told := false
+var _sitting: SliceVanara ## "sits": where he stays when it is over
 
 
 func first() -> Dictionary:
-	return {"goal": "Throw him three times without hurting him", "call": "Go to him", "falls": 3, "who": "dadhimukha", "name": "Dadhimukha", "from": [], "says": {},
+	return {"goal": "Throw him three times without hurting him", "call": "Go to him", "falls": 3, "who": "dadhimukha", "name": "Dadhimukha", "from": [], "sits": false, "says": {},
 		"rounds": [["stick"], ["arms", "stick"], ["twice", "arms"]]}
 
 
@@ -325,7 +326,11 @@ func _on_down(dt: float, _dir: Vector3, _far: float) -> void:
 		return
 	if wins >= int(d.falls):
 		lv.hero.bare_hands(false)
-		him.queue_free() # the scene that follows has him on his feet
+		if d.sits: # he has had enough: he sits down in the grass and eats with them
+			him.play_clip("Sit_Eat", 0.3)
+			_sitting = him
+		else:
+			him.queue_free() # the scene that follows has him on his feet
 		him = null
 		return _finish()
 	him.play_action("Get_Up", 1.2, 0.15)

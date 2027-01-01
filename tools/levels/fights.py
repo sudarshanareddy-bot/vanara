@@ -79,7 +79,7 @@ def put(level, add):
         o["after"] = t["id"]
         d["tasks"].insert(d["tasks"].index(o), t)
         by[t["id"]] = t
-    for what in ("lamps", "pieces", "limits", "mounts"):
+    for what in ("lamps", "pieces", "limits", "mounts", "climbs", "extras"):
         if what in add:
             ids_ = {q["id"] for q in add[what] if "id" in q}
             d[what] = [q for q in d.get(what, []) if q.get("by") != "fights" and q.get("id") not in ids_] + [{**q, "by": "fights"} for q in add[what]]
@@ -98,6 +98,20 @@ def put(level, add):
     else:
         kit.dump(path, d)
     print(level, "+", ", ".join(ids) or "-", "| lamps", len(d.get("lamps", [])))
+
+
+def people(level, cast):
+    """Who stands where, for those named here: {"who": [{"when", "at", "yaw", ...}]} takes the place of their lines in the story."""
+    path = os.path.join(kit.ROOT, "stories", level + ".json")
+    was = open(path).read()
+    d = json.loads(was)
+    if all(d.get("cast", {}).get(who) == lines for who, lines in cast.items()):
+        return
+    d.setdefault("cast", {}).update(cast)
+    if json.dumps(json.loads(was), ensure_ascii=False, indent=1) == was.rstrip("\n"):
+        open(path, "w").write(json.dumps(d, ensure_ascii=False, indent=1) + ("\n" if was.endswith("\n") else ""))
+    else:
+        kit.dump(path, d)
 
 
 def call(step, level, who, words):
@@ -128,6 +142,8 @@ if __name__ == "__main__":
     for l, a in LEVELS.items():
         if len(sys.argv) < 2 or l in sys.argv[1:]:
             put(l, a)
+            if "cast" in a:
+                people(l, a["cast"])
     for step, (l, who, words) in CALLS.items():
         if len(sys.argv) < 2 or l in sys.argv[1:]:
             call(step, l, who, words)
