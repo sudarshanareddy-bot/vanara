@@ -373,7 +373,7 @@
 			"title": "They Come for the Bridge",
 			"goal": "Defend the bridge with Nila",
 			"area": [-26, 66, 9],
-			"entry": [-26, 76],
+			"entry": [-26, 116],
 			"main": true,
 			"guards": [
 				{"kind": "warrior", "at": [-19, 70], "looks": [230]},

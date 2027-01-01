@@ -3,7 +3,7 @@
  "script": "arts",
  "name": "Nigada, Master of the Chains",
  "intro": "He forged every ring that hangs on the beasts of the sea. The key he threw away.",
- "hp": 2000,
+ "hp": 1500,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -50,7 +50,7 @@
     0.58,
     0.94
    ],
-   "quick": 1.17,
+   "quick": 1.11,
    "opener": "lash2",
    "moves": {
     "cut3": 4,
@@ -80,17 +80,17 @@
    "blows": [
     {
      "clip": "Boss_Cleave",
-     "wind": 0.9,
+     "wind": 0.95,
      "arc": 160,
      "range": 4.0,
-     "dmg": 21
+     "dmg": 15
     },
     {
      "clip": "Boss_Back",
-     "wind": 0.65,
+     "wind": 0.75,
      "arc": 160,
      "range": 4.0,
-     "dmg": 20
+     "dmg": 14
     }
    ]
   },
@@ -101,24 +101,24 @@
    "blows": [
     {
      "clip": "Boss_Cleave",
-     "wind": 0.85,
+     "wind": 0.9,
      "arc": 160,
      "range": 4.0,
-     "dmg": 20
+     "dmg": 14
     },
     {
      "clip": "Boss_Back",
-     "wind": 0.6,
+     "wind": 0.7,
      "arc": 160,
      "range": 4.0,
-     "dmg": 18
+     "dmg": 13
     },
     {
      "clip": "Boss_Hew",
-     "wind": 0.9,
+     "wind": 0.95,
      "arc": 360,
      "range": 4.2,
-     "dmg": 23
+     "dmg": 18
     }
    ],
    "tired": 1.4
@@ -130,7 +130,7 @@
    "wind": 1.25,
    "count": 3,
    "wide": 1.8,
-   "dmg": 20,
+   "dmg": 14,
    "every": 9,
    "open": 2.11
   },
@@ -139,9 +139,9 @@
    "near": 2.0,
    "far": 40.0,
    "wind": 1.25,
-   "count": 5,
+   "count": 4,
    "wide": 1.8,
-   "dmg": 20,
+   "dmg": 14,
    "every": 9,
    "open": 2.29
   },
@@ -152,7 +152,7 @@
    "wind": 0.9,
    "last": 3.6,
    "force": 4.2,
-   "dmg": 16,
+   "dmg": 12,
    "every": 13,
    "open": 2.29,
    "says": "He throws a chain and drags you in. Run against it!"
@@ -166,7 +166,7 @@
     "scout"
    ],
    "says": "Two of his smiths run to help him",
-   "every": 30
+   "every": 45
   }
  },
  "arena": {

@@ -231,7 +231,7 @@ LEVELS = {
             champ("chain_master", "s_nigada", "The Master of the Chains", "Defeat Nigada, who forged the chains", (-39, 128), "makara", "Nobody is left who could forge them again.", ring=9.5, wake=10.0, lamp="third", late=True,
                   how=[{"say": "[s_gift]  Send a wave at him. It tears the chains from him"}, {"say": "Strike while he stands without them"}]),
             fight("last_try", "They Come for the Bridge", "Defend the bridge with Nila", (-26, 66), "bears",
-                  [g("warrior", -19, 70, 230), g("shield", -33, 69, 130), g("scout", -17, 65, 270), g("archer", -35, 64, 90)], r=9, entry=[-26, 76], late=True, awake=True, clear=[],
+                  [g("warrior", -19, 70, 230), g("shield", -33, 69, 130), g("scout", -17, 65, 270), g("archer", -35, 64, 90)], r=9, entry=[-26, 116], late=True, awake=True, clear=[],
                   intro="Without their beasts they have to do it with their own hands.",
                   more=[[1, [["captain", -26, 58], ["warrior", -16, 68], ["sorcerer", -35, 67]], "Their captain comes up behind you!", 0.25], [1, [["brute", -18, 62], ["brute", -34, 62], ["scout", -26, 57]], "Two big ones climb out of the water. Send the sea at them!", 0.35]], how=[WAVE, PARRY]),
         ],
