@@ -4,7 +4,7 @@ extends Node
 ##   xvfb-run -a godot --rendering-driver vulkan --fixed-fps 30 -- --slice-take level=<id> "do=at 0,17; strike 0,14; shot; turn b w; wait 3; low 45; shot" size=960x540
 ## Words: at x,z | up x,z (on the roof there) | boss | walk x,z | wait secs | strike x,z | catch | turn <extra> <wheel> | done <step id> | sky <hour>/<weather>
 ##        | scene <step> [first shot] [last shot] | plays <step> [every | 2,5,] | recall <extra> <part,part> | asis
-##        | grow <god> <step> | bag <what> <n> | news <card> | usual | low <yaw> [back up] | shot [name] | film <secs>   Saved in shots/take.
+##        | grow <god> <step> | bag <what> <n> | news <card> | usual | low <yaw> [back up] | eye x,y,z tx,ty,tz [fov] | shot [name] | film <secs>   Saved in shots/take.
 
 var lv: SliceLevel
 var h: SliceHero
@@ -140,6 +140,12 @@ func _one(w: PackedStringArray) -> void:
 			var back := float(w[2]) if w.size() > 2 else 7.0
 			var up := float(w[3]) if w.size() > 3 else 3.2
 			own.look_at_from_position(h.position - to * back + Vector3(0, up, 0), h.position + to * 8.0 + Vector3(0, 2.0, 0))
+		"eye": # eye x,y,z tx,ty,tz [fov]: from there to there, heights over the land
+			cam = "low"
+			var a := w[1].split_floats(",")
+			var b := w[2].split_floats(",")
+			own.fov = float(w[3]) if w.size() > 3 else 50.0
+			own.look_at_from_position(Vector3(a[0], lv.height_at(a[0], a[2]) + a[1], a[2]), Vector3(b[0], lv.height_at(b[0], b[2]) + b[1], b[2]))
 		"plays": # plays <step> [every | 2,5,7,]: pictures of the scene of a step (all its scene files), or of the epilogue; what comes after it is not done yet
 			var base: Dictionary = lv.plan.d.epilogue.duplicate(true) if w[1] == "epilogue" else lv._mission(w[1]).d.duplicate(true)
 			for m in lv.missions: # stop a scene that began with the level, before anything counts as done

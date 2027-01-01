@@ -15,7 +15,7 @@ L = Level("rw_gates_of_lanka", 67, 5, "The Gates of Lanka", [(0, -66, 8), (0, -4
           source="Valmiki's Ramayana, Yuddha Kanda 37 and 42 to 49. Laghu's cloths, the healer and Angada's watch are ours", intro="Four gates, and an army in front of each. The south gate is Angada's.", goal="Break open the south gate")
 L.d["land"] = {"middle": [0, 6], "half": [74, 92]}
 L.d["scatter_hills"] = False
-L.d["country"] = {"hills": 0.4, "places": [{"name": "Lanka", "kind": "city", "at": [-110, 330], "r": 120, "h": 96, "note": "Ravana's city on the three-peaked hill", "builds": [["lanka_tower", -22, -34, -0.8, 2.2], ["lanka_temple", 16, -52, -0.7, 2.0], ["palace_tower", -50, -10, -0.9, 2.0], ["palace_tower", -4, -20, -0.8, 1.7], ["lanka_gate", 36, -28, -0.8, 1.8], ["lanka_tower", -44, -44, -0.8, 1.7]], "map": [-0.4, -0.5]}]}  # his city stands over its wall, seen from everywhere (great.gd)
+L.d["country"] = {"hills": 0.4, "opens": {"at": [0, -25], "yaw": -78, "wide": 58, "far": 330}, "places": [{"name": "Lanka", "kind": "city", "at": [-110, 330], "r": 120, "h": 96, "note": "Ravana's city on the three-peaked hill", "builds": [["lanka_tower", -22, -34, -0.8, 2.2], ["lanka_temple", 16, -52, -0.7, 2.0], ["palace_tower", -50, -10, -0.9, 2.0], ["palace_tower", -4, -20, -0.8, 1.7], ["lanka_gate", 36, -28, -0.8, 1.8], ["lanka_tower", -44, -44, -0.8, 1.7]], "map": [-0.4, -0.5]}]}  # his city stands over its wall, seen from everywhere (great.gd)
 L.d["town"] = True
 L.d["mix"] = False
 L.d["land_look"] = {"paved": 0.0, "grass": 0.8, "low_a": [0.10, 0.17, 0.05], "low_b": [0.20, 0.30, 0.09], "earth": [0.86, 0.88, 0.66], "slab": [0.66, 0.61, 0.52]}  # the green plain before the city
@@ -44,6 +44,22 @@ for s in (-1, 1):
         B.append(["town_house", s * x, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": i + 1 + (s > 0) * 3}])
 B.append(["palace_front", 0, 84, 0, 1.5, W])
 L.keep += [[x, 28, 14] for x in (-38, 13, 43)] + [[0, z, 14] for z in range(-34, 40, 10)]
+
+for i in range(6, 22):  # and it goes on to the west as far as one can see
+    B.append(["carved_wall", -13.5 - 11.6 * i, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5, "solid": False}])
+
+# ------------------------------------------------------------------ the host of Rama: thousands, drawn by the card alone (slice/extras/host.gd)
+HOST = {"troops": [], "flights": [], "clear": []}
+
+
+def troop(id, at, does="stand", yaw=0, then=None, **k):
+    HOST["troops"].append({"id": id, "at": list(at), "does": does, "yaw": yaw, "then": then or [], **k})
+
+
+for c in range(8):  # the muster: seven lines of companies west of the road, in ranks, looking at Lanka
+    for r in range(3):
+        troop("m%d%d" % (c, r), (-24 - 31 * c, -14 - 19 * r), files=16, rows=8, gap=1.65, loose=0.16)
+extra(L, "host", "host", at=[0, 0], **HOST)
 
 # ------------------------------------------------------------------ before it begins
 staged_step("ch9_before", "before", "Before It Begins", (0, -66), "Go to Rama")
