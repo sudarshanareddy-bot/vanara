@@ -22,6 +22,10 @@ func _ready() -> void:
 		load("res://slice/tests/speed_watch.gd").on(lv)
 	if "strip" in only: # what the player sees, every ten seconds: tools/strip.sh
 		load("res://slice/tests/strip.gd").on(lv)
+	if "mix" in only: # how much is combat, puzzle, walking: tools/mix.sh
+		load("res://slice/tests/mix.gd").on(lv)
+	if "fallonce" in only: # falls once in every fight, then must win: tools/fall_once.sh
+		load("res://slice/tests/fall_once.gd").on(lv)
 	if "howlog" in only: # when do the lines of the lists tick
 		HowLog.on(lv)
 	if "looks" in only: # what is drawn for the first time in the middle of play
