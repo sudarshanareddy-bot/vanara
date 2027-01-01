@@ -3,7 +3,7 @@
  "script": "arts",
  "name": "Bhanga, Breaker of Ships",
  "intro": "He lit the false fires. Every wreck on this reef is his work.",
- "hp": 2000,
+ "hp": 1700,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,

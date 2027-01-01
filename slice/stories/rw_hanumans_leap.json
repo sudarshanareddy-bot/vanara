@@ -1,4 +1,6 @@
 {
+ "barks": [
+  {"id": "b_signal_camp", "when": ["entered:signal_camp", "!done:signal_camp"], "who": "r_captain", "says": "Look how big he is! Light the signal! They have to know in Lanka!", "now": true},{"id": "b_cliff_low", "when": ["entered:cliff_low", "!done:cliff_low"], "who": "r_captain", "says": "The king wants that old bird dead. It sees too much from up there.", "now": true}],
 	"about": "Hanuman's Leap",
 	"cast": {
 		"chapala": [

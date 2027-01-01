@@ -3,7 +3,7 @@
  "script": "arts",
  "name": "Ulka, Keeper of the Signal",
  "intro": "If his fire burns, all Lanka knows that somebody is coming.",
- "hp": 1900,
+ "hp": 1500,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -55,7 +55,7 @@
    "far": 30.0,
    "wind": 0.95,
    "shots": 3,
-   "dmg": 15,
+   "dmg": 13,
    "every": 4,
    "open": 1.76
   },
@@ -65,7 +65,7 @@
    "far": 30.0,
    "wind": 0.9,
    "shots": 6,
-   "dmg": 15,
+   "dmg": 13,
    "every": 6,
    "open": 2.29
   },

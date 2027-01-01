@@ -408,13 +408,13 @@ sub("s_nagapala", "Nagapala, Keeper of the Serpents", "He fed Indrajit's serpent
     orc("r_general", "khadga", tall=2.9), wall="dust", last="They're... gone. All of them.")
 # chapter 7: the shore. The sea obeys one of them, one throws fire; two hate every light, and only fire gets through to them; one comes by night
 _DARK = {"share": 0.2, "by": ["agni", "heavy"], "times": 4, "secs": 9, "says": "The fire has him! Strike!"}
-sub("s_velaka", "Velaka, Warden of the Coast", "Nobody has crossed this shore since Ravana flew over it. He strikes the sand, and the sea comes.", 1000,
+sub("s_velaka", "Velaka, Warden of the Coast", "Nobody has crossed this shore since Ravana flew over it. He strikes the sand, and the sea comes.", 880,
     [stage(1.0, {"surf": 5, "pike": 4, "rush": 2}, "surf"), stage(0.5, {"surf3": 5, "pike3": 4, "rush": 4}, "surf3", quick=1.1, says="He strikes the sand again and again")],
     {"surf": quake(1, 14, every=4, open=2.4), "surf3": quake(3, 13, every=6, open=2.8), "pike": thrusts((0.9, 5.4, 16), (0.65, 5.4, 14)), "pike3": thrusts((0.85, 5.4, 15), (0.6, 5.4, 13), (0.65, 5.8, 17), tired=1.5), "rush": rush(1.05, 18, 2.8)},
     orc("r_general", "pike", tall=2.8), wall="dust", last="He will hear of this... over there...")
-sub("s_ulka", "Ulka, Keeper of the Signal", "If his fire burns, all Lanka knows that somebody is coming.", 1100,
+sub("s_ulka", "Ulka, Keeper of the Signal", "If his fire burns, all Lanka knows that somebody is coming.", 900,
     [stage(1.0, {"coals": 5, "cut": 4}, "coals"), stage(0.5, {"coals6": 5, "cut3": 4, "slam": 4}, "coals6", quick=1.12, says="He tears the signal fire apart and throws it")],
-    {"coals": {"kind": "coals", "near": 2.5, "far": 30.0, "wind": 0.95, "shots": 3, "dmg": 11, "every": 4, "open": 2.0}, "coals6": {"kind": "coals", "near": 2.5, "far": 30.0, "wind": 0.9, "shots": 6, "dmg": 11, "every": 6, "open": 2.6},
+    {"coals": {"kind": "coals", "near": 2.5, "far": 30.0, "wind": 0.95, "shots": 3, "dmg": 9, "every": 4, "open": 2.0}, "coals6": {"kind": "coals", "near": 2.5, "far": 30.0, "wind": 0.9, "shots": 6, "dmg": 9, "every": 6, "open": 2.6},
      "cut": swing((0.9, 160, 4.0, 17), (0.65, 160, 4.0, 15)), "cut3": swing((0.85, 160, 4.0, 15), (0.6, 160, 4.0, 14), (0.9, 360, 4.2, 18), tired=1.4), "slam": slam(1.1, 4.4, 19, 2.6)},
     orc("r_brute", "club", tall=3.0, body="brute", radius=0.9), wall="embers", last="No signal... nobody knows...")
 sub("s_tamasa", "Tamasa, Who Puts Out Lamps", "He has soaked his hide in the sea, and he carries the dark with him from one lamp to the next.", 1050,
@@ -422,7 +422,7 @@ sub("s_tamasa", "Tamasa, Who Puts Out Lamps", "He has soaked his hide in the sea
      stage(0.5, {"cut3": 4, "hunt": 5, "rush": 3}, "hunt", quick=1.1, says="He draws the dark round himself again", guard={**_DARK, "hint": "Throw the fire at him again"})],
     {"cut": swing((0.9, 160, 4.0, 17), (0.65, 160, 4.0, 15)), "cut3": swing((0.85, 160, 4.0, 15), (0.6, 160, 4.0, 14), (0.9, 360, 4.2, 18), tired=1.4), "step": step(16, every=4), "hunt": step(14, times=3, every=6), "rush": rush(1.05, 18, 2.8)},
     orc("r_general", "khadga", tall=2.9), wall="dust", last="So bright... so many lights...")
-sub("s_bhanga", "Bhanga, Breaker of Ships", "He lit the false fires. Every wreck on this reef is his work.", 1200,
+sub("s_bhanga", "Bhanga, Breaker of Ships", "He lit the false fires. Every wreck on this reef is his work.", 1000,
     [stage(1.0, {"slam": 4, "wreck": 4, "cut": 3}, "wreck", guard={**_DARK, "hint": "He has hung wet planks from his wrecks all over himself. Throw Agni's fire at them"}),
      stage(0.5, {"wreck3": 5, "rush": 4, "slam": 4, "call": 2}, "wreck3", quick=1.1, says="He pulls the next planks out of the sand", guard={**_DARK, "hint": "Burn the planks off him again"})],
     {"slam": slam(1.1, 4.6, 19, 2.6), "wreck": hurl("timber", 1, 16, 2.3, every=3), "wreck3": hurl("timber", 3, 14, 2.3, every=6, open=2.6), "cut": swing((0.95, 160, 4.1, 17), (0.7, 160, 4.1, 15)), "rush": rush(1.05, 19, 3.0), "call": summon("scout warrior", "Two of his wreckers run to help him", every=30)},

@@ -175,11 +175,12 @@ LEVELS = {
             fight("signal_camp", "The Signal on the Mountain", "Stop them before they light the signal", (2, 144), "farewell",
                   [g("captain", 0, 147, 130), g("warrior", 5, 146, 120), g("shield", 4, 141, 100), g("sorcerer", -4, 146, 110), g("archer", -3, 140, 100)], r=9, entry=[11, 142.5], how=[PARRY, "The sorcerer guards one of the others. Strike the sorcerer first"],
                   intro="They have built a great pile of wood up there. If it burns, Lanka knows that Hanuman is coming.",
-                  more=[[2, [["brute", -4, 143], ["stalker", 2, 149], ["warrior", -2, 149]], "More of them come round the mountain!", 0.25], [1, [["captain", -3, 146], ["scout", 3, 149], ["scout", -5, 141]], "They won't give up that fire!", 0.25]]),
+                  more=[[2, [["brute", -4, 143], ["stalker", 2, 149], ["warrior", -2, 149]], "More of them come round the mountain!", 0.25], [1, [["warrior", -3, 146], ["scout", 3, 149], ["scout", -5, 141]], "They won't give up that fire!", 0.35]]),
             champ("signal_keeper", "s_ulka", "The Keeper of the Signal", "Defeat Ulka before he lights the signal", (1.5, 144), "farewell", "The wood stays cold. Nobody in Lanka will know before he is there.", ring=8, wake=12.0),
         ],
         "climbs": [{"id": "signal", "way": [[12, 143, 42, 3.2], [2, 143.5, 42, 9], [1, 144.5, 42, 9]], "bank": 2.2}],
-        "extras": [{"do": "host", "id": "party", "at": [0, 0], "troops": [
+        "extras": [{"do": "fires", "id": "signal_wood", "at": [0, 0], "bowls": [{"id": "signal", "at": [-5, 148.5], "look": "pyre", "secs": 0}]},
+                   {"do": "host", "id": "party", "at": [0, 0], "troops": [
             troop("north", 11, -12, 90, 6, 5, [], then=[{"when": ["done:road_end"], "gone": True}, {"when": ["done:morning"], "does": "ready"}, {"when": ["done:shore_watch"], "does": "cheer"}, {"when": ["done:voice"], "does": "stand"}, {"when": ["done:raiders"], "does": "cheer"}, {"when": ["done:leagues"], "does": "stand"}, {"when": ["done:remembers"], "does": "cheer"}]),
             troop("north_line", 19, -8, 90, 6, 2, ["done:morning", "!done:shore_watch"], "fight", foes=["r_warrior", "r_shield", "r_pike"]),
             troop("south_line", 20, 16, 90, 5, 2, ["done:morning", "!done:shore_watch"], "fight", foes=["r_warrior", "r_shield", "r_pike"])]}],
@@ -232,6 +233,9 @@ LEVELS = {
                   more=[[2, [["brute", -26, 122], ["stalker", -21, 126], ["warrior", -27, 118]], "The rest of them were asleep in the palms!", 0.25]]),
             champ("night_captain", "s_ratrika", "The Captain of the Night Boats", "Defeat Ratrika. Her shield is made of tarred wood", (16, 62), "free", "Her boats lie on the sand, and the men at the oars are still chained.", ring=10, wake=12.0, entry=[8, 60],
                   how=[{"say": "[s_gift]  Set Agni's fire on her shield"}, {"say": "Strike while nothing covers her"}]),
+            fight("boat_guard", "They Want Their Boats Back", "Keep them away from the boats", (16, 84), "burn",
+                  [g("captain", 20, 88, 200), g("shield", 16, 90, 180), g("warrior", 12, 88, 170), g("scout", 22, 84, 220), g("archer", 18, 94, 180)], r=9, entry=[10, 76], late=True, awake=True,
+                  more=[[2, [["brute", 20, 92], ["stalker", 12, 92], ["warrior", 16, 94]], "More of them come along the beach!", 0.25], [1, [["captain", 18, 93], ["scout", 14, 94], ["scout", 22, 91]], "The last of them run for the boats!", 0.25]]),
             fight("beach_watch", "The Watch on the Long Beach", "Defeat the captain and his watch", (7, 100), "seizer",
                   [g("captain", 8, 105, 180), g("shield", 4, 103, 180), g("stalker", 10, 101, 180), g("archer", 3, 109, 180), g("warrior", 8, 99, 180)], r=9, entry=[4, 88]),
             # those who crawl after her and live on what she leaves (ours)

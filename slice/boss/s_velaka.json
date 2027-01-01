@@ -3,7 +3,7 @@
  "script": "arts",
  "name": "Velaka, Warden of the Coast",
  "intro": "Nobody has crossed this shore since Ravana flew over it. He strikes the sand, and the sea comes.",
- "hp": 1700,
+ "hp": 1500,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,

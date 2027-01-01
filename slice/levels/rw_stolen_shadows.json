@@ -1893,6 +1893,130 @@
    "main": true
   },
   {
+   "type": "fight",
+   "id": "boat_guard",
+   "title": "They Want Their Boats Back",
+   "goal": "Keep them away from the boats",
+   "area": [
+    16,
+    84,
+    9
+   ],
+   "entry": [
+    10,
+    76
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      20,
+      88
+     ],
+     "looks": [
+      200
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      16,
+      90
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      12,
+      88
+     ],
+     "looks": [
+      170
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      22,
+      84
+     ],
+     "looks": [
+      220
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      18,
+      94
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     16,
+     84,
+     9
+    ]
+   ],
+   "late": true,
+   "awake": true,
+   "more": [
+    [
+     2,
+     [
+      [
+       "brute",
+       20,
+       92
+      ],
+      [
+       "stalker",
+       12,
+       92
+      ],
+      [
+       "warrior",
+       16,
+       94
+      ]
+     ],
+     "More of them come along the beach!",
+     0.25
+    ],
+    [
+     1,
+     [
+      [
+       "captain",
+       18,
+       93
+      ],
+      [
+       "scout",
+       14,
+       94
+      ],
+      [
+       "scout",
+       22,
+       91
+      ]
+     ],
+     "The last of them run for the boats!",
+     0.25
+    ]
+   ],
+   "after": "free"
+  },
+  {
    "type": "solve",
    "id": "burn",
    "title": "Empty Boats",
@@ -1906,7 +2030,7 @@
     2,
     50
    ],
-   "after": "free",
+   "after": "boat_guard",
    "main": true
   },
   {

@@ -1800,7 +1800,7 @@
 			"intro": "They have built a great pile of wood up there. If it burns, Lanka knows that Hanuman is coming.",
 			"more": [
 				[2, [["brute", -4, 143], ["stalker", 2, 149], ["warrior", -2, 149]], "More of them come round the mountain!", 0.25],
-				[1, [["captain", -3, 146], ["scout", 3, 149], ["scout", -5, 141]], "They won't give up that fire!", 0.25]
+				[1, [["warrior", -3, 146], ["scout", 3, 149], ["scout", -5, 141]], "They won't give up that fire!", 0.35]
 			],
 			"kicker": "CHAPTER SEVEN",
 			"after": "off"
@@ -2210,6 +2210,7 @@
 				"evening": []
 			}
 		},
+		{"do": "fires", "id": "signal_wood", "at": [0, 0], "bowls": [{"id": "signal", "at": [-5, 148.5], "look": "pyre", "secs": 0}], "by": "fights"},
 		{
 			"do": "host",
 			"id": "party",
