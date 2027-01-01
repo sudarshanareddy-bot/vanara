@@ -555,7 +555,7 @@
    "raids": {
     "raid_1": 1,
     "raid_2": 2,
-    "torrent": 2,
+    "raid_torrent": 2,
     "raid_3": 3,
     "raid_4": 0
    },
@@ -603,7 +603,7 @@
     {
      "s": 118,
      "until": [
-      "done:torrent"
+      "done:raid_torrent"
      ]
     },
     {
@@ -1892,7 +1892,7 @@
   },
   {
    "type": "fight",
-   "id": "torrent",
+   "id": "raid_torrent",
    "title": "Between Two Gaps",
    "goal": "Protect the wounded",
    "area": [
@@ -2005,7 +2005,7 @@
     -15.62,
     119.42
    ],
-   "after": "torrent",
+   "after": "raid_torrent",
    "main": true
   },
   {
