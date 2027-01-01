@@ -9,6 +9,8 @@ extends "res://slice/tests/walk_tests.gd"
 var play: RefCounted ## tests/play_tests.gd: parries, strikes, steps aside
 var unproven := []
 var falls := 0
+var _stumbled := {} ## with the word stumble: he falls once in every step with a fight, five seconds into it, and must win it afterwards
+var _falls_in := 0.0
 var _dead := false
 var _step_id := ""
 var _hard := {} ## foes he gave up: seconds spent on each
@@ -187,6 +189,10 @@ func run(from: Node, level: SliceLevel) -> void:
 		var fell := falls
 		var open := unproven.size()
 		await _do(m)
+		if falls > fell and not m.done and m.d.type == "solve" and lv.stage == "roam": # its own robot stops when he falls: once more
+			await _alive()
+			await t._frames(60)
+			await _do(m)
 		_doing = null
 		_stop()
 		for a in ["s_interact", "s_attack", "s_gift", "s_jump", "s_crouch"]:
@@ -289,6 +295,16 @@ func _watch_him() -> void:
 			q[0] += lv.elapsed - _tick_at
 			if _fighting():
 				q[1] += lv.elapsed - _tick_at
+		if "stumble" in OS.get_cmdline_user_args() and not _stumbled.has(_step_id) and not h.dead and h.input_enabled and not lv.in_scene():
+			var fights: bool = lv.stage == "boss" and is_instance_valid(lv.boss) and lv.arena.intro_t < 0.0 if _step_id == "boss" else _doing != null and (_doing.on() and _doing._wave >= 1 if _doing is SliceDefend else not play._foes(9.0).filter(func(f): return not f.state in ["idle", "sleep", "patrol", "sit", "dormant"]).is_empty())
+			_falls_in += lv.elapsed - _tick_at if fights else 0.0
+			if _falls_in > 5.0:
+				_falls_in = 0.0
+				_stumbled[_step_id] = true
+				print("    STUMBLE in %s at %s" % [_step_id, h.position.snappedf(0.1)])
+				h.hp = 0.5
+				h.invuln = 0.0
+				h.take_hit(50.0, h.position + Vector3(0, 0, 1))
 		_tick_at = lv.elapsed
 		if h.dead and not _dead:
 			falls += 1

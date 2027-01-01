@@ -830,6 +830,11 @@ and step aside for Angada and whoever fights him). Example: `tools/levels/rework
   enemy before him. `up`: the floor of a wall. `stream`: so many metres run again and again (people who pour past, or out of a gate).
 - From code: `(lv.extras of class SliceHost).send("m1", {"at": [..], "does": "cheer"})`. In scenes they stay and go on moving.
 - Ranks: `loose` 0.1, a crowd: 1. Blocks are 8 by 8 with two kinds each, so 64 men cost 2 drawing calls; use `files` and `rows` of 8, 16, 24.
-- `opens` in `country` lowers the hills beyond the edge, so that the plain goes on. Medium shows 70 %, Low 45 % of those farther than 20 m.
+- `opens` in `country` lowers the hills beyond the edge, so that the plain goes on. Low shows 50 % of them, Medium 85 %, High all.
+- Everybody runs his own straight way with legs as fast as the ground goes by; who falls lies a while and gets up. Nobody appears or vanishes
+  in the picture: give a troop `"comes": [x, z]` / `"leaves": [x, z]` (pairs also `foes_come`, `foes_leave`; `"foes_gone": true` when only the
+  enemies run off). Without these it waits until nobody looks, or until a cut in a scene. A straight way must not lead through a wall or a moat.
+- On a wall: `"up": "top"`, one troop for each length of wall. A `stream` must have both ends out of sight.
+- ALWAYS run `tools/check.sh crowd:<level id>` afterwards (25 s): feet, slides, walls, jumps, who comes or goes in the picture.
 - After a change of a person's body: `tools/host/make.sh`, then `godot --headless --import`.
 - Pictures: `slice/tests/take_shots.gd`, words `eye x,y,z tx,ty,tz fov` and `bare`.
