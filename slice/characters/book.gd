@@ -64,10 +64,20 @@ static func has_model(name: String) -> bool:
 
 ## Dresses the game's bones in the artist's model.
 static func put(skel: Skeleton3D, name: String, hands := []) -> MeshInstance3D:
-	for s in ["L", "R"] if card(name).get("twist", false) else []: # a joint more in the forearm, which takes part of the hand's turning
-		if skel.find_bone("DEF-forearm_twist." + s) < 0:
-			var b := skel.add_bone("DEF-forearm_twist." + s)
-			skel.set_bone_parent(b, skel.find_bone("DEF-forearm." + s))
+	for n: String in card(name).get("extra", []): # joints that only this model has (trial): forearm twist, pads, hair
+		if skel.find_bone(n) < 0:
+			var side := n.right(2)
+			var up := "DEF-head"
+			if n.begins_with("DEF-forearm_twist"):
+				up = "DEF-forearm" + side
+			elif n.begins_with("pad"):
+				up = "DEF-shoulder" + side
+			elif n.begins_with("hpad"):
+				up = "DEF-hips"
+			elif not n.ends_with(".01"):
+				up = n.left(-2) + "%02d" % (int(side) - 1)
+			var b := skel.add_bone(n)
+			skel.set_bone_parent(b, skel.find_bone(up))
 			skel.reset_bone_pose(b)
 	if not _made.has(name):
 		_made[name] = _fit(skel, name)
@@ -120,7 +130,7 @@ static func known(their: Skeleton3D) -> Dictionary:
 				return
 	for i in their.get_bone_count(): # ours by their own names, and what only we have: tail, cloth, pads
 		var n := String(their.get_bone_name(i)).replace("_L", ".L") if String(their.get_bone_name(i)).begins_with("DEF") else String(their.get_bone_name(i))
-		if n.begins_with("DEF-") or n.begins_with("tail") or n.begins_with("cloth_") or n.begins_with("pad"):
+		if n.begins_with("DEF-") or n.begins_with("tail") or n.begins_with("cloth_") or n.begins_with("pad") or n.begins_with("hpad") or n.begins_with("swing_"):
 			for sign_ in ["_L", "_R"]:
 				if n.ends_with(sign_):
 					n = n.trim_suffix(sign_) + "." + sign_[1]

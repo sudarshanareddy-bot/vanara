@@ -37,6 +37,7 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 		PolySecondHand.give(hero)
 		if hero.skel.has_meta("trial"):
 			SliceTrialAngada.dress(hero.skel, hero.anim, hero.skel.get_meta("trial"))
+			SliceTrialFeet.give(hero)
 			hero.stride.gait = hero.anim.get_animation("Jog_Fwd")
 	if PolyGame.on: # his own warm light from above; it falls on nobody else and not on the ground
 		out.layers |= HIS_OWN

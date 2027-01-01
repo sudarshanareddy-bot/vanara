@@ -64,15 +64,19 @@ func sit(h: SliceHero, at: SliceLamp = null) -> void:
 	_done = 0.0
 	h._end_attack()
 	h.gather = {"om": true, "ct": 0.0}
-	h.play_action("Land_Hero", 1.0, 0.25)
-	h.anim.seek(0.42, true)
+	h.play_action("Meditate_Sit", 1.0, 0.25) # the trial's own sitting
 	h.action_left = 99.0
 
 
 func rise(h: SliceHero) -> void:
+	var face := SliceFace.of(h.skel)
+	if face:
+		face.shut = false
+		face.mood = 0.0
 	lamp = null
 	if sitting():
 		lv.grove.stop(h)
+		h.play_action("Meditate_Rise", 1.0, 0.1)
 
 
 ## A blow ends it.
@@ -85,10 +89,13 @@ func broken() -> void:
 func seated(h: SliceHero, dt: float) -> void:
 	var g := h.gather
 	g.ct += dt
-	PolyStance.sit(h.skel) # legs crossed, back straight, eyes lowered, hands open on his knees
-	if h.anim.current_animation_position > 0.55:
-		h.anim.seek(0.55, true)
-		h.anim.speed_scale = 0.0
+	if h.action == "Meditate_Sit" and h.anim.current_animation_position > 2.05:
+		h.play_action("Meditate_Breathe", 1.0, 0.1)
+		h.action_left = 99.0
+	var face := SliceFace.of(h.skel)
+	if face:
+		face.shut = g.ct > 1.6
+		face.mood = 0.6 if g.ct > 1.6 else 0.0
 	if g.ct > 0.5 and (h._stick().length() > 0.5 or SliceKeys.just("s_heal") or Input.is_action_just_pressed("s_attack") or Input.is_action_just_pressed("s_dodge") or Input.is_action_just_pressed("s_jump")):
 		return rise(h)
 	if g.ct < 0.6: # first he has to be down

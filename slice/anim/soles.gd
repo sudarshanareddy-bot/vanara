@@ -41,6 +41,9 @@ func _process_modification_with_delta(dt: float) -> void:
 	if _n % 3 == 1:
 		var f := lv.world.floor_at(o, 0.1)
 		_on = not who.dead and f.limb == null and absf(f.y - o.y) < 0.08 and o.distance_to(lv.hero.global_position) < SliceDrawn.FAR
+	if SliceTrialAngada.clean and who is SliceHero and SliceTrialAngada.LIES.any(func(x: String) -> bool: return String(who._clip).begins_with(x)):
+		_on = false # he rolls, sits, hangs: his soles are not what carries him
+		_n = 0
 	_w = move_toward(_w, 1.0 if _on else 0.0, dt * 7.0)
 	if _w <= 0.0:
 		_off = [0.0, 0.0]

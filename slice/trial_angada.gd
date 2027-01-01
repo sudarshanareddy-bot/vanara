@@ -3,9 +3,11 @@ extends SkeletonModifier3D
 ## TEST COPY ONLY: the new Angada's own clips, laid on the game's bones, and a probe that tells which of our
 ## modifiers changes his pose and by how much. Needs slice/characters/angada.glb to be the trial model.
 
-const MINE := {"Idle": "Idle", "Walk": "Walk", "Run": "Jog_Fwd", "Blows_1_2": "Blows_1_2", "Slam": "Slam", "Sweep": "Sweep",
-	"Lever": "Lever", "Rope": "Rope", "Pot_Lift": "Pot_Lift", "Pot_Carry": "Pot_Carry", "Block_Push": "Block_Push"}
-const LOOPS := ["Idle", "Walk", "Run", "Rope", "Pot_Carry", "Block_Push"]
+const MINE := {"Idle": "Idle", "Walk": "Walk", "Run": "Jog_Fwd", "Climb": "Climb_Wall", "Leap_Air": "Leap_Fly"} ## his clip: the game's name for it; the rest keep theirs
+const ALSO := {"Gada_Ready": "Idle", "Air_Leap": "Leap_Up", "Freefall": "Leap_Fall", "Perch_Land": "Perch"} ## the game's clip: which of his plays instead
+const LOOPS := ["Idle", "Walk", "Run", "Rope", "Pot_Carry", "Block_Push", "Leap_Air", "Leap_Fall", "Climb", "Perch", "Meditate_Breathe"]
+const LIES := ["Roll", "Meditate", "Climb", "Perch", "Leap_Up", "Leap_Fly", "Leap_Fall"]
+const SHIFT := {"Perch": Vector3(0, -1.655, 0)} ## the top of his bough stands so high in the clip
 const FILE := "res://slice/characters/angada.glb"
 
 
@@ -20,7 +22,8 @@ static func dress(skel: Skeleton3D, anim: AnimationPlayer, fit: Dictionary) -> v
 	var their: Skeleton3D = SliceActor._find(scene, "Skeleton3D")
 	var player: AnimationPlayer = SliceActor._find(scene, "AnimationPlayer")
 	var worst := 0.0
-	for n: String in MINE:
+	for n: String in player.get_animation_list():
+		var as_: String = MINE.get(n, n)
 		var from := player.get_animation(n)
 		if from == null:
 			push_error("no clip " + n)
@@ -31,10 +34,15 @@ static func dress(skel: Skeleton3D, anim: AnimationPlayer, fit: Dictionary) -> v
 		var track := {}
 		for i in skel.get_bone_count():
 			var b := String(skel.get_bone_name(i))
-			if fit.have.has(b) and b.begins_with("DEF-"):
+			if fit.have.has(b) and not b.begins_with("swing_"):
 				track[i] = a.add_track(Animation.TYPE_ROTATION_3D)
 				a.track_set_path(track[i], NodePath(path + ":" + b))
 		var hips := skel.find_bone("DEF-hips")
+		var slides := {} # the pads slide as the arm rises
+		for i in track:
+			if "pad" in String(skel.get_bone_name(i)):
+				slides[i] = a.add_track(Animation.TYPE_POSITION_3D)
+				a.track_set_path(slides[i], NodePath(path + ":" + String(skel.get_bone_name(i))))
 		var at := a.add_track(Animation.TYPE_POSITION_3D)
 		a.track_set_path(at, NodePath(path + ":DEF-hips"))
 		for k in roundi(from.length * 24.0) + 1:
@@ -56,21 +64,30 @@ static func dress(skel: Skeleton3D, anim: AnimationPlayer, fit: Dictionary) -> v
 				var carry := Transform3D(fit.turn[b], fit.place[b] - fit.turn[b] * (fit.was[b] as Vector3))
 				var w: Transform3D = fit.whole
 				var want := w * theirs[q] * their.get_bone_global_rest(q).affine_inverse() * w.affine_inverse() * carry.affine_inverse() * skel.get_bone_global_rest(i)
+				if i == hips:
+					want.origin += SHIFT.get(n, Vector3.ZERO)
 				var local := above.affine_inverse() * want
-				if i != hips:
+				if i != hips and not slides.has(i):
 					local.origin = skel.get_bone_rest(i).origin
 				local.basis = local.basis.orthonormalized()
 				now[i] = above * local
-				worst = maxf(worst, (now[i] as Transform3D).origin.distance_to(want.origin))
+				if b.begins_with("DEF-") and not SHIFT.has(n):
+					worst = maxf(worst, (now[i] as Transform3D).origin.distance_to(want.origin))
 				a.rotation_track_insert_key(track[i], t, local.basis.get_rotation_quaternion())
+				if slides.has(i):
+					a.position_track_insert_key(slides[i], t, local.origin / skel.motion_scale)
 				if i == hips: # the game multiplies places by the size of the stride
 					a.position_track_insert_key(at, t, local.origin / skel.motion_scale)
-		if lib.has_animation(MINE[n]):
-			lib.remove_animation(MINE[n])
-		lib.add_animation(MINE[n], a)
-	for n in ["Gada_Ready"]: # he waits with a foe near in his own stand, too
-		lib.remove_animation(n)
-		lib.add_animation(n, lib.get_animation("Idle"))
+		if lib.has_animation(as_):
+			lib.remove_animation(as_)
+		lib.add_animation(as_, a)
+		ours[as_] = n
+	for n in ALSO:
+		if lib.has_animation(n):
+			lib.remove_animation(n)
+		lib.add_animation(n, lib.get_animation(MINE.get(ALSO[n], ALSO[n])))
+		ours[n] = ALSO[n]
+	SliceTrialSwing.give(skel)
 	scene.free()
 	anim.remove_animation_library("")
 	anim.add_animation_library("", lib)
@@ -89,12 +106,13 @@ static func _pose(their: Skeleton3D, a: Animation, t: float) -> void:
 			Animation.TYPE_POSITION_3D: their.set_bone_pose_position(b, a.position_track_interpolate(i, t))
 
 
+static var ours := {} ## the game's clip: his
 static var clean := "clean" in OS.get_cmdline_user_args() ## our corrections for the old body stay away from his clips
 
 
 static func his_clip(sk: Skeleton3D) -> bool:
 	var p: AnimationPlayer = sk.get_meta("his_player") if sk.has_meta("his_player") else null
-	return p != null and p.current_animation in MINE.values()
+	return p != null and ours.has(p.current_animation)
 
 
 # ---- his limits (angada_joint_limits.json) ----
