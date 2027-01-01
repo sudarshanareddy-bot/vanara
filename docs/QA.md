@@ -8,7 +8,7 @@ point elsewhere than the map) passed every robot. This page is the second questi
 ## The three gates, in order
 | Gate | Who | Passes when |
 |---|---|---|
-| 1 It works | the building thread | `part=honest` wins it with nothing unproven; plan, shut, floating pass |
+| 1 It works | the building thread | `part=honest` wins it with nothing unproven; plan, shut, floating pass; `tools/fall_once.sh` (he falls once in every fight, then wins it) |
 | 2 It is good | a reviewer who did NOT build it | scorecard below: no 0, story, goal and action at least 2, average 2.0, fun to play 8 or more |
 | 3 Reddy | Reddy | only Reddy gives the AAA badge |
 
