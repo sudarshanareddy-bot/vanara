@@ -2708,6 +2708,25 @@
       237.07
      ]
     }
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "captain",
+       75.03,
+       222.63
+      ],
+      [
+       "stalker",
+       52.45,
+       240.02
+      ]
+     ],
+     "Their leader jumps down from the weir!",
+     0.25
+    ]
    ]
   },
   {
@@ -2943,7 +2962,26 @@
      "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
     }
    ],
-   "after": "landing"
+   "after": "landing",
+   "more": [
+    [
+     1,
+     [
+      [
+       "warrior",
+       107,
+       448
+      ],
+      [
+       "stalker",
+       114,
+       449
+      ]
+     ],
+     "Two more crawl out of the tents!",
+     0.2
+    ]
+   ]
   },
   {
    "type": "champion",

@@ -2148,7 +2148,10 @@
      "r": 2.9
     }
    ],
-   "gold": 0.45
+   "gold": 0.45,
+   "keeps": [
+    "done:s_wheels"
+   ]
   },
   {
    "do": "flag",
@@ -2420,7 +2423,8 @@
      5
     ],
     "spring": 6
-   }
+   },
+   "fight": "borrowed"
   },
   {
    "do": "ray_given",
