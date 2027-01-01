@@ -114,6 +114,7 @@ class Box:
 var plan: SlicePlan
 var country: SliceCountry
 var land := PackedFloat32Array() ## the bare ground as it is drawn, under the boulders
+var before: Array = [] ## heights and stones as they were without the border's own (border.gd): the jungle is scattered by them, so that it grows as ever
 var stony := PackedByteArray() ## 1 where a boulder lies: nothing grows there
 var stones: Array[Dictionary] = [] ## the boulders: {kind, xf, r}
 var sea: SliceSea ## salt water; he can walk where it has opened
@@ -451,6 +452,23 @@ func grad(x: float, z: float) -> Vector2:
 	return Vector2(height(x + D, z) - height(x - D, z), height(x, z + D) - height(x, z - D)) / (2.0 * D)
 
 
+## As grad() and stony_at(), before the border's stones were laid.
+func was_steep(x: float, z: float) -> float:
+	if before.is_empty():
+		return grad(x, z).length()
+	var now := heights
+	heights = before[0]
+	var g := grad(x, z).length()
+	heights = now
+	return g
+
+
+func was_stony(x: float, z: float) -> bool:
+	if before.is_empty():
+		return stony_at(x, z)
+	return before[1][clampi(roundi(z) - z0, 0, deep) * (wide + 1) + clampi(roundi(x) - x0, 0, wide)] == 1
+
+
 ## Does a boulder lie here?
 func stony_at(x: float, z: float) -> bool:
 	var k := clampi(roundi(z) - z0, 0, deep) * (wide + 1) + clampi(roundi(x) - x0, 0, wide)
@@ -603,6 +621,8 @@ func add_tree(pts: Array, xf: Transform3D, scale_v: float, wood := {}, crown := 
 
 
 func add_perch(p: Perch) -> void:
+	if country.way and maxf(country.way.past(p.foot.x, p.foot.z), country.way.past(p.top.x, p.top.z)) > 0.5: # trees past the border are closed to him
+		p.closed = true
 	perches.append(p)
 	var k := Vector2i(floori(p.top.x / PERCH_CELL), floori(p.top.z / PERCH_CELL))
 	if not _perches.has(k):

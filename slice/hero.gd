@@ -1410,7 +1410,7 @@ func _near_things() -> void:
 	elif level.allies.fallen_by(position):
 		level.tip = "[s_interact]  Help %s up" % level.allies.fallen_by(position).title
 	elif level.world.country.in_thorns(position):
-		level.tip = "Thorns as thick as a wall. The forest lets nobody through here"
+		level.tip = "Nothing but rock and thorn this way"
 	elif not _silent_prey().is_empty():
 		var keys := "[s_interact]" if not in_crown() or weapon in SliceMoves.SHOOTS else "[s_interact] or [s_attack]"
 		level.tip = keys + ("  Drop on him" if mover.perch and _big(_silent_prey().d) else "  Silent takedown") + ("" if level.witnesses(_silent_prey().d).is_empty() else "   (another guard is looking!)")

@@ -63,6 +63,7 @@ var progress: SliceProgress
 var lamps: Array[SliceLamp] = []
 var shrine_lit := false
 var world: SliceWorld
+var leader: SliceLeader ## who goes ahead on the way; null where nobody does
 var objectives := SliceObjectives.new() ## what the screen and the maps point to
 var camps_broken: Array = []
 var buildings: SliceBuildings
@@ -281,6 +282,10 @@ func _ready() -> void:
 			x.gifted(what, from, dir, reach))
 	objectives.setup(self)
 	finds.setup(self)
+	if not draft and SliceWayside.leads_in(plan):
+		leader = SliceLeader.new()
+		add_child(leader)
+		leader.setup(self)
 	if plan.d.playground:
 		playground = SlicePlayground.new()
 		add_child(playground)
@@ -792,7 +797,7 @@ func _dress() -> void:
 			var s := world.country.wet(px, pz)
 			if s > 4.5 and s < 13.0 and r < 0.1 and not plan.realm.water in ["sea", "isle"]: # no lotus grows in salt water
 				_mm_add("k_lotus", Vector3(px, SliceWorld.WATER + 0.03, pz), 0.9 + size * 0.7, yaw, true)
-			if s > -1.5 or world.stony_at(px, pz) or in_court(px, pz):
+			if s > -1.5 or world.was_stony(px, pz) or in_court(px, pz):
 				continue
 			if realm.thin > 0.0 and SliceRealm.luck(px, pz) < realm.thin or realm.walls > 0.0 and e > -1.0:
 				continue
@@ -823,7 +828,7 @@ func _dress() -> void:
 				continue # nothing tall stands in the view
 			if e > 2.0 and r > 0.12 and size > 0.6: # the hills are barer than the grove
 				continue
-			var steep := world.grad(px, pz).length()
+			var steep := world.was_steep(px, pz)
 			if steep > 0.9 or _in_ruin(px, pz):
 				continue
 			if r < 0.2 and _hides_somebody(px, pz):
@@ -883,6 +888,8 @@ func _dress() -> void:
 		_grow_over(q[0], Vector3(q[1], 0, q[2]), Vector3(q[3], 0, q[4]))
 	for m in missions:
 		m.plant_boughs()
+	if not draft:
+		SliceBorder.plants(self)
 	pond = SlicePond.new()
 	add_child(pond)
 	pond.build(self)
@@ -2961,6 +2968,8 @@ func _tick_stage(dt: float) -> void:
 					hud.prompt("[s_interact]  Finish %s" % ("her" if boss is SliceBoss and boss.plan.get("she", false) else "him"))
 				hud.boss_bar(boss.title, boss.hp / boss.max_hp, boss.enraged)
 	objectives.tick(dt)
+	if leader:
+		leader.tick(dt)
 	finds.tick(dt)
 
 

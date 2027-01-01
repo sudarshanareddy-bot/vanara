@@ -127,7 +127,7 @@ func _read(gates: Array, shut: bool) -> void:
 	for z in w.deep:
 		for x in w.wide:
 			var far := w.country.rim(w.x0 + x, w.z0 + z) # the thorns behind the hills and the open sea let nobody through
-			if far > SliceCountry.HILLS + 7.0:
+			if far > SliceCountry.HILLS + 7.0 or w.country.way and w.country.way.past(w.x0 + x, w.z0 + z) > 1.0 and w.country.way.barred(w.x0 + x, w.z0 + z):
 				continue
 			if w.country.wet(w.x0 + x, w.z0 + z) > 26.0 and w.height(w.x0 + x, w.z0 + z) < SliceWorld.WATER: # the open sea; only islands and what floats
 				sea[Vector2i(w.x0 + x, w.z0 + z)] = true
@@ -195,7 +195,7 @@ func _flood() -> Dictionary:
 		if not lv.plan.d.limits.is_empty() and "trees" in lv.limits.off_at(Vector3(c.x, tops[c], c.y)):
 			continue
 		for p: SliceWorld.Perch in w.near_perches(Vector3(c.x, tops[c], c.y), SliceMover.LEAP_AT):
-			if Vector2(p.foot.x - c.x, p.foot.z - c.y).length() > SliceMover.LEAP_AT or absf(p.foot.y - tops[c]) > UP:
+			if Vector2(p.foot.x - c.x, p.foot.z - c.y).length() > SliceMover.LEAP_AT or absf(p.foot.y - tops[c]) > UP or p.closed:
 				continue
 			_mark(Vector2i(roundi(p.top.x), roundi(p.top.z)), c)
 			_perch(p, ways, seen, sat, todo)
@@ -211,7 +211,7 @@ func _perch(first: SliceWorld.Perch, ways: Array[Vector2], seen: Dictionary, sat
 		sat[p] = true
 		_from(p.top, ways, seen, todo)
 		for q: SliceWorld.Perch in w.near_perches(p.top, SliceMover.LEAP_ON):
-			if not sat.has(q) and q.top.distance_to(p.top) < SliceMover.LEAP_ON:
+			if not sat.has(q) and not q.closed and q.top.distance_to(p.top) < SliceMover.LEAP_ON:
 				next.append(q)
 				_mark(Vector2i(roundi(q.top.x), roundi(q.top.z)), Vector2i(roundi(p.top.x), roundi(p.top.z)))
 
