@@ -34,13 +34,14 @@ func _initialize() -> void:
 		var img := Image.create_from_data(wide, rows, false, Image.FORMAT_RGBAF, f.get_buffer(wide * rows * 16))
 		img.convert(Image.FORMAT_RGBAH)
 		var m := made[0]
-		m.set_meta("lods", [made[1], made[2]])
+		m.set_meta("lods", made.slice(1))
+		m.set_meta("gait", h.gait)
 		m.set_meta("bones", ImageTexture.create_from_image(img))
 		var moves := {}
 		for k in h.moves:
-			if h.moves[k][1] > 0:
+			if h.moves[k][1] > 0 and not (k == "cheer" and who.begins_with("r_")):
 				moves[k] = Vector2(h.moves[k][0], h.moves[k][1])
 		m.set_meta("moves", moves)
 		ResourceSaver.save(m, "res://slice/assets/host/%s.res" % who, ResourceSaver.FLAG_COMPRESS)
-		print(who, " ", m.surface_get_array_len(0), " ", made[1].surface_get_array_len(0), " ", made[2].surface_get_array_len(0))
+		print(who, " ", m.surface_get_array_len(0), " ", made[1].surface_get_array_len(0), " ", made[2].surface_get_array_len(0), " ", made[3].surface_get_array_len(0))
 	quit()

@@ -48,6 +48,11 @@ func shape(w: SliceWorld) -> void:
 			var i := (z - w.z0) * (w.wide + 1) + x - w.x0
 			if i >= 0 and i < w.heights.size():
 				w.heights[i] = -5.0 if z > d.moat[0] and z < d.moat[1] else minf(w.heights[i], 0.0)
+	for z in range(int(d.moat[1]), int(d.moat[1]) + 12): # the gate stands as low as the bridge lies
+		for x in range(-20, 21):
+			var i := (z - w.z0) * (w.wide + 1) + x - w.x0
+			if i >= 0 and i < w.heights.size():
+				w.heights[i] = lerpf(minf(w.heights[i], 0.0), w.heights[i], smoothstep(13.0, 20.0, absf(x)))
 
 
 func keeps_clear(x: float, z: float) -> bool:

@@ -3,7 +3,7 @@ extends SliceExtra
 ## The ram before the great gate of Lanka: a whole tree with a head of stone, carried over the fallen bridge by the soldiers of a
 ## troop of the host (host.gd, "men"). It works while the step "of" (a "defend") is under way: every blow is heard and felt, and
 ## when that step is won the two leaves of the gate break and fall inwards. Only to be seen; nobody is stopped by it.
-##   "of": step, "shut": facts from which on the leaves are closed, "men": id of the troop, "from": z where it waits, "to": z where it works, "gate": z of the leaves, "wide", "high"
+##   "of": step, "shut": facts from which on the leaves are closed, "men": id of the troop, "rest": z from where they bring it once the gate is shut, "from": z where it waits, "to": z where it works, "gate": z of the leaves, "wide", "high"
 
 const EVERY := 4.2
 
@@ -18,7 +18,7 @@ var _wood: Material
 
 
 func first() -> Dictionary:
-	return {"of": "ram", "shut": [], "men": "ram", "from": 20.0, "to": 48.0, "gate": 55.6, "wide": 5.4, "high": 7.0}
+	return {"of": "ram", "shut": [], "men": "ram", "rest": -30.0, "from": 20.0, "to": 48.0, "gate": 55.6, "wide": 5.4, "high": 7.0}
 
 
 func begin() -> void:
@@ -49,7 +49,7 @@ func begin() -> void:
 		for y: float in [0.16, 0.5, 0.84]:
 			_plank(hinge, Vector3(-s * half * 0.5, d.high * y, -0.17), Vector3(half, 0.34, 0.10), iron)
 		_leaves.append(hinge)
-	_z = d.from
+	_z = d.rest
 	_put()
 
 
@@ -70,7 +70,7 @@ func _step() -> SliceTask:
 	return null
 
 
-func _put(push := 0.0) -> void:
+func _put(push := 0.0, dt := 0.0) -> void:
 	var z := _z + push
 	var floor_ := maxf(lv.height_at(0.0, z), 0.05)
 	_ram.position = Vector3(0, floor_ + 1.55, z)
@@ -79,9 +79,7 @@ func _put(push := 0.0) -> void:
 		if x is SliceHost:
 			host = x
 	if host and host.troops.has(d.men):
-		var t: Dictionary = host.troops[d.men]
-		t.state.at = [0.0, z + 3.4]
-		t.node.position = Vector3(0, 0, z + 3.4)
+		host.lead(d.men, Vector2(0.0, z + 3.4), 0.05 if z > 30.0 else -1000.0, dt)
 
 
 func tick(dt: float) -> void:
@@ -104,15 +102,17 @@ func tick(dt: float) -> void:
 		return
 	if not m is SliceDefend or not m.on():
 		_t = 0.0
-		_put()
+		if lv.story.holds(d.shut):
+			_z = minf(_z + dt * 2.6, d.from) if _z < d.from else d.from
+		_put(0.0, dt)
 		return
 	if _z < d.to:
-		_z = minf(_z + dt * 3.4, d.to)
-		_put()
+		_z = minf(_z + dt * 2.0, d.to)
+		_put(0.0, dt)
 		return
 	_t += dt
 	var u := fmod(_t, EVERY) / EVERY
-	_put(-2.6 * smoothstep(0.0, 0.55, u) * (1.0 - smoothstep(0.66, 0.76, u)))
+	_put(-2.6 * smoothstep(0.0, 0.55, u) * (1.0 - smoothstep(0.66, 0.80, u)), dt)
 	if u < 0.5:
 		_hit = false
 	elif u > 0.75 and not _hit:

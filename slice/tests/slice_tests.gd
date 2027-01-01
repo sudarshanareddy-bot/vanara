@@ -225,6 +225,10 @@ func _ready() -> void:
 		await main._begin()
 		await load("res://slice/tests/carry_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=crowd" in only: # with level=<id>: the drawn army, every man of it
+		await main._begin()
+		await load("res://slice/tests/crowd_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=posts" in only:
 		await main._begin()
 		await load("res://slice/tests/posts_tests.gd").new().run(self, lv)
