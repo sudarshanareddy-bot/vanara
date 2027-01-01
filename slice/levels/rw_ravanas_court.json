@@ -60,8 +60,8 @@
 					"secs": 6.9
 				},
 				{
-					"from": [2.1, 1.7, 0.4],
-					"at": [-0.1, 1.55, 4.2],
+					"from": [-1.25, 1.72, 1.9],
+					"at": [0.15, 1.5, 4.1],
 					"fov": 38,
 					"do": {"rama": {"face": "angada", "eyes": "angada"}, "angada": {"from": [1.0, 0, 2.2], "face": "rama"}},
 					"says": ["Rama", "I will ask him once more to give her back. Would you go to him, Angada?"],
@@ -69,8 +69,8 @@
 					"secs": 6.4
 				},
 				{
-					"from": [-1.2, 1.7, 4.4],
-					"at": [1.0, 1.45, 2.2],
+					"from": [-0.9, 1.62, 3.1],
+					"at": [0.95, 1.42, 2.2],
 					"fov": 38,
 					"do": {"angada": {"eyes": "rama"}},
 					"says": ["Angada", "Me? Hanuman knows the way."],
@@ -78,9 +78,9 @@
 					"secs": 3.6
 				},
 				{
-					"from": [2.0, 1.7, 1.0],
-					"at": [0.0, 1.55, 4.0],
-					"fov": 38,
+					"from": [-1.25, 1.72, 1.9],
+					"at": [0.15, 1.5, 4.1],
+					"fov": 34,
 					"says": ["Rama", "Hanuman has frightened them. They would not listen to him."],
 					"speaker": "rama",
 					"secs": 5.6
@@ -98,10 +98,17 @@
 					"speaker": "rama",
 					"secs": 8.1
 				},
-				{"from": [-0.9, 1.6, 4.3], "at": [1.0, 1.4, 2.2], "fov": 38, "says": ["Angada", "Then why me?"], "speaker": "angada", "secs": 2.7},
 				{
-					"from": [2.3, 1.65, 1.4],
-					"at": [0.35, 1.55, 3.4],
+					"from": [-0.75, 1.6, 2.35],
+					"at": [0.95, 1.42, 2.2],
+					"fov": 38,
+					"says": ["Angada", "Then why me?"],
+					"speaker": "angada",
+					"secs": 2.7
+				},
+				{
+					"from": [-1.5, 1.68, 1.5],
+					"at": [0.72, 1.5, 2.75],
 					"fov": 34,
 					"do": {"rama": {"hands": "shoulder:angada", "from": [0.62, 0, 3.0]}},
 					"says": ["Rama", "Because you know what it costs when a king is not told everything."],
@@ -109,8 +116,8 @@
 					"secs": 6.1
 				},
 				{
-					"from": [-0.7, 1.45, 4.2],
-					"at": [1.0, 1.4, 2.2],
+					"from": [-0.75, 1.45, 2.5],
+					"at": [0.95, 1.38, 2.2],
 					"fov": 38,
 					"do": {"rama": {"hands": {}, "from": [0.2, 0, 3.8]}, "angada": {"clip": "Bow_Head_Stay"}},
 					"cues": [[1.3, "angada", {"clip": "Idle"}]],
@@ -119,9 +126,9 @@
 					"secs": 4.4
 				},
 				{
-					"from": [2.4, 1.7, 0.6],
-					"at": [0.1, 1.55, 3.8],
-					"fov": 38,
+					"from": [-1.05, 1.7, 1.7],
+					"at": [0.3, 1.5, 3.8],
+					"fov": 36,
 					"says": ["Rama", "That is all I ask. Whether he listens is not in your hands."],
 					"speaker": "rama",
 					"secs": 5.7

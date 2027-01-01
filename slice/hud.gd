@@ -516,9 +516,9 @@ func top_free() -> bool:
 	return _toast_next == "" and _say_t <= 0.0 and _say_next.is_empty() and story_box.modulate.a < 0.02 and not (_story_tw != null and _story_tw.is_running()) and _toast.modulate.a < 0.02 and not (_toast_tw != null and _toast_tw.is_running())
 
 
-## Nothing at the foot teaches him either: neither the strip of his moves nor a leaf with a hint.
+## Nothing at the foot teaches him either: neither the strip of his moves nor a leaf with a hint. And nobody is at his heels.
 func calm() -> bool:
-	return top_free() and coach.shown == "" and (level.limits == null or level.limits.alpha <= 0.0)
+	return top_free() and not _chased() and not _taught() and (level.limits == null or level.limits.alpha <= 0.0)
 
 
 var _note_now: Array = [] ## the small card that is up
@@ -545,6 +545,11 @@ func _clear_note() -> void:
 ## Somebody who knows where he is, is after him.
 func _chased() -> bool:
 	return level != null and level.demons.any(func(d): return is_instance_valid(d) and not d.dead and not d.seized and d.visible and d.state != "dormant" and not d.look.has("friend") and not d.unaware() and d.lost < 1.4 and d.position.distance_to(level.hero.position) < 34.0)
+
+
+## A lesson is on the screen: a button that is asked for, a leaf with a hint.
+func _taught() -> bool:
+	return coach.shown != "" or level.guide != null and level.guide.asks()
 
 
 ## The large title of a level or its boss is on the screen.
@@ -961,6 +966,8 @@ func _badge(ci: CanvasItem, c: Vector2, n: int, a := 1.0, r := 13.0) -> void:
 ## What he has just gathered, one line each, at the right edge.
 func _draw_feed(s: Vector2) -> void:
 	var y := s.y * 0.5 - 40.0
+	if not _goal_left: # below the goals, never over them
+		y = maxf(y, _goal_rect.end.y + 30.0)
 	for f in level.bag.feed:
 		var a := minf(clampf((3.2 - f[2]) * 2.0, 0.0, 1.0), clampf(f[2] * 8.0, 0.0, 1.0))
 		var id: String = f[0]
@@ -1535,6 +1542,9 @@ func _draw_stealth() -> void:
 			SliceChart._arrow(draw_layer, me + way * wide_, way, 11.0 + 5.0 * d.aware, col)
 	var show: bool = h.takedown.is_empty() and h.crouching or most > 0.05 or sought
 	show = show and level.quarry() == null # he hunts now, he does not hide
+	if hunted: # the fight says it itself, and a lesson about it stands there alone
+		show = false
+		_eye = 0.0
 	_eye = move_toward(_eye, 1.0 if show else 0.0, 0.08)
 	if _eye > 0.0:
 		var word := "In the open"
@@ -1551,11 +1561,7 @@ func _draw_stealth() -> void:
 		elif h.crouching:
 			word = "Low"
 			open = 0.45
-		if hunted:
-			word = "Hunted"
-			col = Color(1.0, 0.42, 0.3)
-			open = 1.0
-		elif most > 0.05 and not h.hidden():
+		if most > 0.05 and not h.hidden():
 			col = Color(1.0, 0.6, 0.1)
 			open = maxf(open, 0.6 + most * 0.4)
 			word = "Noticed" if most >= SliceSenses.SUSPECT else word

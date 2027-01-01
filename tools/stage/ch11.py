@@ -69,7 +69,7 @@ s.shot(3.6, over("bharata", "sugriva", -1), None, {"sugriva": {"clip": "Idle"}, 
 s.save()
 
 s = Stage("ch11_needed_at_home", "Chapter 11, 'You are needed at home'. The road before the gate, early; the gate is at +z 8. Angada goes to -z.", {
-    "rama": (None, 0, 0.75, "angada"), "angada": (None, 0, 0, "rama"), "his": ("thing:flowers", 0, 0), "loop": "thing:flowers_held", "worn": "thing:flowers",
+    "rama": (None, 0, 0.75, "angada", {"who": "rama_king"}), "angada": (None, 0, 0, "rama"), "his": ("thing:flowers", 0, 0), "loop": "thing:flowers_held", "worn": "thing:flowers",
     "sugriva": (None, -3.0, -5.6, (-3.0, -4.6)), "p1": ("thing:pack", -2.5, -4.75), "p2": ("thing:blankets", -3.4, -4.7), "p3": ("thing:pack", -3.9, -5.3), "hanuman": (None, 2.4, -9.5, "rama"), "chapala": (None, 1.6, -10.4, "rama"), "jambavan": (None, -1.2, -11.0, "rama"), "laghu_lame": (None, 0.6, -10.2, "rama")})
 s.shot(4.0, raw([3.4, 1.7, -4.6], [0, 1.5, 0.6], to=[3.0, 1.7, -4.0]), None, {"his": {"worn": ["rama", CHEST, 0, 0.21, 0]}, "sugriva": {"clip": "Strap"}}, fov=40)
 s.shot(5.4, over("rama", "angada", -1), ("angada", "Let me stay here. I don't need a room. I can guard the door."), {"angada": {"clip": "Talk_1"}})

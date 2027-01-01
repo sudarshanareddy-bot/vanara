@@ -1,6 +1,7 @@
 extends SliceExtra
 ## The lamps of a city far away at night: small warm lights on its hill, thicker towards the middle, in one draw.
 ##   at: [x, z] its middle; r: metres round it; count; when: facts before they are lit
+## Half of them burn on the walls and ledges of its towers, where the country's place "at" has buildings (far.gd).
 
 var _n: MultiMeshInstance3D
 var _k := 0.0
@@ -42,7 +43,12 @@ func begin() -> void:
 	mm.use_colors = true
 	mm.mesh = quad
 	mm.instance_count = int(d.count)
+	var walls := _walls()
 	for i in mm.instance_count:
+		if not walls.is_empty() and i % 2 == 0:
+			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * dice.randf_range(1.2, 2.6)), walls[dice.randi() % walls.size()]))
+			mm.set_instance_color(i, Color(1.0, dice.randf_range(0.50, 0.72), dice.randf_range(0.18, 0.34)))
+			continue
 		var a := dice.randf() * TAU
 		var far := float(d.r) * pow(dice.randf(), 0.75)
 		var x: float = d.at[0] + cos(a) * far
@@ -57,7 +63,32 @@ func begin() -> void:
 	add_child(_n)
 
 
-func tick(dt: float) -> void:
+## Places on the city's buildings, a little before the stone on the side that looks to the level.
+func _walls() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var mid := Vector3(d.at[0], 0, d.at[1])
+	var here := lv.plan.start
+	for far in lv.get_children().filter(func(n): return n is SliceFar):
+		for b in far.get_children():
+			if b is MeshInstance3D or not b is Node3D or Vector2(b.position.x - mid.x, b.position.z - mid.z).length() > float(d.r) * 1.3:
+				continue
+			for m: MeshInstance3D in SliceActor._all(b, "MeshInstance3D", []):
+				if m.mesh == null:
+					continue
+				var pts := m.mesh.get_faces()
+				for k in range(0, pts.size(), maxi(pts.size() / 150, 1)):
+					var p: Vector3 = m.global_transform * pts[k]
+					var to := here - p
+					to.y = 0.0
+					if (p - b.position).dot(to) > 0.0: # not at its back
+						out.append(p + to.normalized() * 1.2)
+	return out
+
+
+## Not tick(): that rests while a scene plays, and a scene is what they are for.
+func _process(dt: float) -> void:
+	if _n == null or lv.story == null or lv.mode != "play":
+		return
 	_k = move_toward(_k, 1.0 if lv.story.holds(d.when) else 0.0, dt / 5.0)
 	_n.visible = _k > 0.0
 	_mat.albedo_color = Color(1, 1, 1, _k)
