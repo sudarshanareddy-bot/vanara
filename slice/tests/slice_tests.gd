@@ -264,10 +264,15 @@ func _ready() -> void:
 		await _frames(5)
 		await EndTests.run(self, lv)
 		return _done()
-	if "part=parts" in only or "part=shut" in only or "part=well" in only or "part=hill" in only or "part=city" in only:
+	if "part=parts" in only or "part=shut" in only or "part=stray" in only or "part=well" in only or "part=hill" in only or "part=city" in only:
 		await main._begin()
 		if "part=shut" in only:
 			ShutTests.run(self, lv)
+		elif "part=stray" in only: # [draw=<file>]
+			var to := ""
+			for a in only:
+				to = a.substr(5) if a.begins_with("draw=") else to
+			StrayTests.run(self, lv, to)
 		elif "part=well" in only:
 			await WellTests.run(self, lv)
 		elif "part=city" in only:

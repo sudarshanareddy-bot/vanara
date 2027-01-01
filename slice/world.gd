@@ -114,6 +114,7 @@ class Box:
 var plan: SlicePlan
 var country: SliceCountry
 var land := PackedFloat32Array() ## the bare ground as it is drawn, under the boulders
+var before: Array = [] ## heights and stones as they were without the border's own (border.gd): the jungle is scattered by them, so that it grows as ever
 var stony := PackedByteArray() ## 1 where a boulder lies: nothing grows there
 var stones: Array[Dictionary] = [] ## the boulders: {kind, xf, r}
 var sea: SliceSea ## salt water; he can walk where it has opened
@@ -449,6 +450,23 @@ func height(x: float, z: float) -> float:
 func grad(x: float, z: float) -> Vector2:
 	const D := 0.45
 	return Vector2(height(x + D, z) - height(x - D, z), height(x, z + D) - height(x, z - D)) / (2.0 * D)
+
+
+## As grad() and stony_at(), before the border's stones were laid.
+func was_steep(x: float, z: float) -> float:
+	if before.is_empty():
+		return grad(x, z).length()
+	var now := heights
+	heights = before[0]
+	var g := grad(x, z).length()
+	heights = now
+	return g
+
+
+func was_stony(x: float, z: float) -> bool:
+	if before.is_empty():
+		return stony_at(x, z)
+	return before[1][clampi(roundi(z) - z0, 0, deep) * (wide + 1) + clampi(roundi(x) - x0, 0, wide)] == 1
 
 
 ## Does a boulder lie here?

@@ -26,6 +26,7 @@ var steep_hills := 1.0 ## 0 flat country, 1 as at Hampi
 var road: Array = [] ## a road of stones across the sea, instead of a land
 var opens := {} ## a wide view from one place, see rise()
 var gap: Array = [] ## [[z, z], ...]: here the road is still broken off ("gap" of the land; carry.gd closes it)
+var way: SliceWayside ## the way of the level and where the land closes beside it; null: nowhere
 var _bend := 0.0 ## up to here the river runs straight
 var _x := 0.0
 var _edge := FastNoiseLite.new()
@@ -36,6 +37,9 @@ var _crag := FastNoiseLite.new()
 
 func _init(of: SlicePlan) -> void:
 	plan = of
+	var beside := SliceWayside.new(plan)
+	if beside.wide > 0.0:
+		way = beside
 	water = plan.realm.water
 	walls = plan.realm.walls
 	WATER = plan.realm.level
@@ -211,6 +215,8 @@ func beyond(x: float, z: float) -> bool:
 func held(from: Vector3, to: Vector3) -> Vector3:
 	if not road.is_empty() and to.z < from.z and to.z < road[1][1]: # the way back over the bridge is not the way
 		return Vector3(to.x, to.y, from.z + (to.z - from.z) * clampf((to.z - road[1][1]) / 3.0 + 1.0, 0.0, 1.0))
+	if way:
+		to = way.held(from, to)
 	if (Vector2(to.x, to.z) - plan.middle).abs().max(plan.half + Vector2(20, 20)) == plan.half + Vector2(20, 20):
 		return to
 	var e := rim(to.x, to.z)
@@ -226,4 +232,4 @@ func held(from: Vector3, to: Vector3) -> Vector3:
 
 
 func in_thorns(p: Vector3) -> bool:
-	return rim(p.x, p.z) > HILLS + 0.5 and wet(p.x, p.z) < 0.0
+	return wet(p.x, p.z) < 0.0 and (rim(p.x, p.z) > HILLS + 0.5 or way != null and way.past(p.x, p.z) > 0.6)

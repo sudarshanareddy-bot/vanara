@@ -63,6 +63,7 @@ static func lay(w: SliceWorld) -> void:
 				_pile(w, rng, p.x, p.y, 0.8 + size * 1.0, keep)
 			x += 7.0
 		z += 7.0
+	SliceBorder.stones(w)
 
 
 ## Every spot the file has given to something: x, z and the room it wants.

@@ -213,6 +213,11 @@ func _choose(dt: float, h: SliceHero) -> void:
 
 
 # ------------------------------------------------------------------ walking with him
+## Is he the one who shows the way just now?
+func leads() -> bool:
+	return lv.leader != null and lv.leader.ahead != Vector3.INF and state == "with" and not band.band.is_empty() and band.band[0] == self
+
+
 func _follow(dt: float, h: SliceHero) -> void:
 	var there := h.position
 	there.y = lv.world.floor_at(there + Vector3(0, 0.3, 0), 0.0, false).y
@@ -241,6 +246,17 @@ func _follow(dt: float, h: SliceHero) -> void:
 			play_clip(k.idle, 0.3)
 			_face(gap, dt, 4.0)
 		return
+	# the first of the band goes ahead on the way to the next goal, waits there and looks back (leader.gd)
+	if leads() and not low and far < 16.0:
+		var on := lv.leader.ahead
+		if h.vel.length() < 1.0 and far > 6.0 or far > 9.5 and (on - position).dot(gap) < 0.0:
+			_moved = Vector3.INF
+			play_clip(k.idle, 0.3)
+			_face(gap, dt, 5.0)
+			return
+		if ((on - position) * Vector3(1, 0, 1)).length() > 2.5:
+			_walk(on, clampf(h.vel.length() * 1.2, k.speed, 11.0), dt)
+			return
 	# each keeps to his own side of him, a step behind
 	var side := gap.normalized().cross(Vector3.UP) * _side
 	var go := there + side * 1.6
