@@ -13,7 +13,6 @@ var _leaf: Node3D
 
 func build() -> void:
 	var c := SliceCarver.new()
-	c.box(Vector3(0, -0.3, 0), Vector3(7.8, 0.3, 8.8), "", false, false, true)
 	for s in [-1.0, 1.0]:
 		c.box(Vector3(s * 3.75, 0, 0), Vector3(0.5, 1.9, 8.6), "", false, false)
 		c.box(Vector3(s * 3.72, 1.9, 0), Vector3(0.6, 0.35, 8.6), "vine", false, false)
@@ -30,6 +29,9 @@ func build() -> void:
 		c.box(Vector3(0, 0.22 * i, -4.6 - 0.35 * i), Vector3(1.9, 0.22, 0.4), "", false, true)
 	var stone := SliceOrnate.stone("pale", null)
 	_put(c, stone)
+	var ground := SliceCarver.new() # of plain stone: nothing grows indoors
+	ground.box(Vector3(0, -0.3, 0), Vector3(7.8, 0.3, 8.8))
+	_put(ground, SliceOrnate.stone("cave", null))
 	var beds := SliceCarver.new()
 	for x in [-1.9, 0.0, 1.9]:
 		beds.box(Vector3(x, 0, 1.9), Vector3(1.0, 0.16, 2.1), "", false, true)

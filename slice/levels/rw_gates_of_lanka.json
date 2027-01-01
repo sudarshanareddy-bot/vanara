@@ -532,9 +532,9 @@
 				},
 				{
 					"secs": 5.6,
-					"from": [1.356, 1.23, -23.758],
-					"to": [1.296, 1.23, -23.915],
-					"at": [0.5, 1.15, -26.0],
+					"from": ["laghu", 1.15, 1.15, 2.7],
+					"to": ["laghu", 1.0, 1.15, 2.5],
+					"at": ["laghu", 0.0, 1.0, 0.0],
 					"fov": 34,
 					"do": {"laghu": {"clip": "Hold"}, "red": {"show": true, "in_hands": ["laghu", "R"]}},
 					"cues": [[2.6, "laghu", {"clip": "Bow_Head_Stay"}], [3.0, "red", {"in_hands": null}]]
@@ -727,9 +727,9 @@
 				},
 				{
 					"secs": 3.6,
-					"from": [1.8, 27.6, 3.7],
-					"to": [1.8, 27.6, 3.7],
-					"at": [-0.5, 27.5, 1.7],
+					"from": [0.9, 27.6, 4.6],
+					"to": [0.9, 27.6, 4.6],
+					"at": [-0.6, 27.4, 1.7],
 					"fov": 40,
 					"speaker": "trijata",
 					"says": ["Trijata", "Come here. Look properly."],
@@ -1112,7 +1112,28 @@
 	],
 	"places": [{"id": "start", "name": "The start", "what": "Four gates, and an army in front of each. The south gate is Angada's."}],
 	"land": {"middle": [0, 6], "half": [74, 92]},
-	"country": {"hills": 0.1, "places": [{"name": "Lanka", "kind": "city", "at": [-110, 330], "r": 120, "h": 96, "note": "Ravana's city on the three-peaked hill", "builds": [["lanka_tower", -22, -34, -0.8, 2.2], ["lanka_temple", 16, -52, -0.7, 2.0], ["palace_tower", -50, -10, -0.9, 2.0], ["palace_tower", -4, -20, -0.8, 1.7], ["lanka_gate", 36, -28, -0.8, 1.8], ["lanka_tower", -44, -44, -0.8, 1.7]], "map": [-0.4, -0.5]}]},
+	"country": {
+		"hills": 0.1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [-110, 330],
+				"r": 120,
+				"h": 96,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["lanka_tower", -22, -34, -0.8, 2.2],
+					["lanka_temple", 16, -52, -0.7, 2.0],
+					["palace_tower", -50, -10, -0.9, 2.0],
+					["palace_tower", -4, -20, -0.8, 1.7],
+					["lanka_gate", 36, -28, -0.8, 1.8],
+					["lanka_tower", -44, -44, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
 	"town": true,
 	"mix": false,
 	"land_look": {"paved": 0.0, "grass": 0.8, "low_a": [0.1, 0.17, 0.05], "low_b": [0.2, 0.3, 0.09], "earth": [0.86, 0.88, 0.66], "slab": [0.66, 0.61, 0.52]},

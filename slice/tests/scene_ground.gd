@@ -19,6 +19,7 @@ var _many := {} ## MultiMeshInstance3D -> its places
 var _found := {} ## "picture|who" -> {air, in, when, of, clip, looks, kind}
 var _looks := {}
 var _ready_ := false
+var _of := -1
 var _close := {} ## who -> [where, what is drawn near him]: looked up again when he has gone a metre
 var _others: Array = []
 
@@ -143,7 +144,8 @@ func _note(who: String, air: float, clip: String, kind: String, at: Vector3) -> 
 
 func see() -> void:
 	_n += 1
-	if _n == 2 or s._t < 0.1 and _n % 2 == 0: # things change from picture to picture
+	if s._i != _of and s._t > 0.12: # things change from picture to picture
+		_of = s._i
 		_gather()
 	if _n % EVERY or s._t < 0.3 or _all.is_empty():
 		return

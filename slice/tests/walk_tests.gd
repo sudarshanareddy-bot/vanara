@@ -1364,6 +1364,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 				due["bones%d" % s._i] = true
 				for b in ["DEF-hand.R", "DEF-f_middle.01.R", "DEF-hand.L", "DEF-shin.L", "DEF-shin.R", "DEF-head"]:
 					print("  %d %s %s" % [s._i, b, s._turn.inverse() * (s._bone(a.substr(6), b) - s._mid)])
+		if "motion" in OS.get_cmdline_user_args() and not ended[0] and is_instance_valid(s) and s._ending < 0.0 and s._i < first_ and s._t > 0.3 and s._t < float(what.shots[s._i].secs) - 0.1: # quickly to the first one wanted
+			s._t = float(what.shots[s._i].secs) - 0.1
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs
