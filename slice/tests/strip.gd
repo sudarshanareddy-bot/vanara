@@ -75,12 +75,21 @@ func _take(what: String) -> void:
 			goal = "%d m" % roundi(o.at[0].distance_to(lv.hero.position))
 			off = "in view" if cam.is_position_in_frustum(o.at[0]) else "off screen"
 			break
+	# does the sign on the screen lie the same way from him as on the small map?
+	var turned := "-"
+	for o in lv.objectives.list:
+		if o.on and not o.at.is_empty() and o.at[0].distance_to(lv.hero.position) > 6.0:
+			var way: Vector3 = (o.at[0] - lv.hero.position) * Vector3(1, 0, 1)
+			var b := cam.global_basis
+			var seen := Vector2(way.dot(b.x), way.dot((b.z * Vector3(1, 0, 1)).normalized()))
+			turned = "%d deg" % roundi(rad_to_deg(absf(seen.angle_to(SliceChart.turn(way.x, way.z)))))
+			break
 	var step := "-"
 	for m in lv.missions:
 		if not m.done:
 			step = m.id
 			break
-	print("STRIP %02d | %4.0f s | %s | step %s | task: %s | tip: %s | mark %s %s | foes near %d, seen %d of %d | friends seen %d of %d" % [_n, _t, what, step, lv.hud._task, lv.tip, goal, off, near.size(), foes.filter(inside).size(), foes.size(), friends.filter(inside).size(), friends.size()])
+	print("STRIP %02d | %4.0f s | %s | step %s | task: %s | tip: %s | mark %s %s, map turned %s | foes near %d, seen %d of %d | friends seen %d of %d" % [_n, _t, what, step, lv.hud._task, lv.tip, goal, off, turned, near.size(), foes.filter(inside).size(), foes.size(), friends.filter(inside).size(), friends.size()])
 	if draws:
 		get_viewport().scaling_3d_scale = 0.5 # the land at half size, the signs sharp: three times as quick without a graphics card
 		get_viewport().disable_3d = false
