@@ -207,6 +207,16 @@ sent back to what he walked past. A task that is not `main` stands beside it onc
 its `"opens": ["said:shrine"]` hold; without `opens`, from the start. Colours and
 shapes: `KINDS` in `slice/objectives.gd`, the only place that decides what is shown.
 
+### Where the goal's sign stands
+`slice/objectives.gd` works the place out once ("marks"); the sign in the world, the arrow at the edge and both maps only read it. The place is,
+in this order: the ring on the ground (`lv.guide.spot`), the line he is at in `how.json`, the step's own `goals()`. What a level's maker can do:
+- A mechanic of its own says where to go: `sign_at()`, or `leads(flag)` when a `flag` opens the step. One that says nothing and has no `at` has no sign; the step's `entry`, then its `area`, is shown.
+- A line of `how.json` sends him elsewhere than the mechanic it waits for (`its('...')`): `"go": [x, z]` or a sum.
+- A "solve" step: `"sign": [x, z]` settles it. `"search": true`: he must find it himself; inside the area no sign, the maps show a golden round.
+- A level with `journey`: a main step that is not named there is shown with its own goal.
+- CHECK, half a minute a level: `tools/check.sh marks:<level id>` names every step whose sign is missing, under ground, in the air, outside its place or at 0, 0, and a map that is turned. `part=honest` and `part=walk` print `SIGN` for each step (how far from the sign it ended) and `WRONG`.
+- PICTURES of play and map in the middle of a robot's game: `part=honest level=<id> pics=<step>,<step>` with a real picture, into `shots/marks/`.
+
 ### The sky (`sky`)
 
 ```

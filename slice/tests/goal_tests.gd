@@ -54,7 +54,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	t._check(_ids()[0] == "done:watchers" and _marks() == 1, "inside it, only its own marks %s %d" % [_ids(), _marks()])
 	t._check("Unseen" in o.list[0].state or "Seen" in o.list[0].state, "and it says how it goes (%s)" % o.list[0].state)
 	await _stand(2, 77)
-	t._check(_ids()[0] == "camp:a2" and _marks() == 1, "in the second camp, only the camp %s" % [_ids()])
+	t._check(_ids() == ["done:watchers", "camp:a2"] and o.list[0].look == "goal" and o.list[1].look == "side", "in the second camp the main goal keeps its place, the camp stands small under it %s" % [_ids()])
 	await _clear("a2")
 	await _stand(2, 96)
 	t._check("lamp:smoke" in _ids(), "then the lamp at the gate %s" % [_ids()])

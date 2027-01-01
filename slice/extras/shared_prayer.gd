@@ -57,7 +57,7 @@ func tick(dt: float) -> void:
 	var h := lv.hero
 	var g := lv.ground(d.at)
 	var still: bool = h.input_enabled and h.mover.grounded() and h._stick().length() < 0.3
-	if not lv.guide.spot(g, 1.5, "Sit down here"):
+	if not lv.guide.spot(g, 1.5, "Sit down here", true):
 		_rise(h)
 		return
 	lv.guide.hold("s_interact", "Fold your hands and pray", _k)

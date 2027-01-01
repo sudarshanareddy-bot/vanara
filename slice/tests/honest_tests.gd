@@ -158,6 +158,8 @@ func run(from: Node, level: SliceLevel) -> void:
 	if _arg("snap", "") != "":
 		_snap()
 	_watch_curtain()
+	_signs = load("res://slice/tests/mark_tests.gd").new()
+	_signs.watch(t, lv)
 	_watch_him()
 	var turns := 0
 	while turns < 90 and lv.stage in ["roam", "boss"]:

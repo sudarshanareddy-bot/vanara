@@ -10,9 +10,11 @@ const FOG := """
 shader_type canvas_item;
 uniform sampler2D veil : filter_linear, repeat_disable;
 uniform vec3 paper : source_color = vec3(0.86, 0.78, 0.6);
-uniform vec4 part; // which piece of the painting is shown
+uniform vec2 mid; // the spot of the painting in the middle of the sheet,
+uniform vec2 share; // how much of it is seen,
+uniform float lean; // and how far it is turned
 void fragment() {
-	vec2 p = part.xy + UV * part.zw;
+	vec2 p = mid + mat2(vec2(cos(lean), -sin(lean)), vec2(sin(lean), cos(lean))) * ((UV - 0.5) * share);
 	vec2 e = min(p, 1.0 - p);
 	float s = texture(veil, clamp(p, 0.0, 1.0)).r;
 	float grain = fract(sin(dot(floor(p * 900.0), vec2(12.9, 78.2))) * 43758.5);
@@ -64,29 +66,33 @@ func _side() -> float:
 
 
 func _settle() -> void:
-	var half := size * 0.5 / _side()
+	var c := absf(cos(chart.lean))
+	var s := absf(sin(chart.lean))
+	var half := (Vector2(c * size.x + s * size.y, s * size.x + c * size.y) * 0.5 / _side()).min(Vector2(0.5, 0.5))
 	mid = mid.clamp(half, Vector2.ONE - half)
 	_fog.position = Vector2(14, 14)
 	_fog.size = size - Vector2(28, 28)
-	(_fog.material as ShaderMaterial).set_shader_parameter("part", Vector4(_part().position.x, _part().position.y, _part().size.x, _part().size.y))
+	var m: ShaderMaterial = _fog.material
+	m.set_shader_parameter("mid", mid)
+	m.set_shader_parameter("share", (size - Vector2(28, 28)) / _side())
+	m.set_shader_parameter("lean", chart.lean)
 	queue_redraw()
 	_signs.queue_redraw()
 
 
-## The piece of the painting that is shown, 0 to 1.
-func _part() -> Rect2:
-	var s := (size - Vector2(28, 28)) / _side()
-	return Rect2(mid - s * 0.5, s)
+## The spot of the painting under a point of the sheet: the sheet lies as the camera looks (chart.lean).
+func spot_at(p: Vector2) -> Vector2:
+	return mid + ((p - size * 0.5) / _side()).rotated(-chart.lean)
 
 
 func put(x: float, z: float) -> Vector2:
-	return size * 0.5 + (chart.painting.spot(x, z) - mid) * _side()
+	return size * 0.5 + ((chart.painting.spot(x, z) - mid) * _side()).rotated(chart.lean)
 
 
 func zoom_at(k: float, at: Vector2) -> void:
-	var before := mid + (at - size * 0.5) / _side()
+	var before := spot_at(at)
 	zoom = clampf(zoom * k, LOW, HIGH)
-	mid = before - (at - size * 0.5) / _side()
+	mid = before - ((at - size * 0.5) / _side()).rotated(-chart.lean)
 	_settle()
 
 
@@ -106,14 +112,14 @@ func _gui_input(ev: InputEvent) -> void:
 	elif ev is InputEventMouseMotion:
 		if _drag:
 			_moved += ev.relative.length()
-			mid -= ev.relative / _side()
+			mid -= (ev.relative / _side()).rotated(-chart.lean)
 			_settle()
 		else:
 			_over(_nearest(ev.position))
 	elif ev is InputEventMagnifyGesture:
 		zoom_at(ev.factor, ev.position)
 	elif ev is InputEventPanGesture:
-		mid += ev.delta * 12.0 / _side()
+		mid += (ev.delta * 12.0 / _side()).rotated(-chart.lean)
 		_settle()
 
 
@@ -124,7 +130,7 @@ func _process(dt: float) -> void:
 	if pad.length() > 0.25:
 		v += pad
 	if v.length() > 0.2:
-		mid += v * dt * 620.0 / _side()
+		mid += (v * dt * 620.0 / _side()).rotated(-chart.lean)
 		_settle()
 	var z := Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) - Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
 	z += float(Input.is_physical_key_pressed(KEY_EQUAL) or Input.is_physical_key_pressed(KEY_KP_ADD)) - float(Input.is_physical_key_pressed(KEY_MINUS) or Input.is_physical_key_pressed(KEY_KP_SUBTRACT))
@@ -172,9 +178,8 @@ func all() -> Array:
 
 func _draw() -> void:
 	chart._frame(self, Rect2(Vector2.ZERO, size))
-	var px := chart.land.get_size()
-	var r := _part()
-	draw_texture_rect_region(chart.land, Rect2(Vector2(14, 14), size - Vector2(28, 28)), Rect2(r.position * px, r.size * px))
+	var at := PackedVector2Array([Vector2(14, 14), Vector2(size.x - 14, 14), size - Vector2(14, 14), Vector2(14, size.y - 14)])
+	draw_polygon(at, PackedColorArray([Color.WHITE]), PackedVector2Array(Array(at).map(spot_at)), chart.land)
 
 
 func _inside(p: Vector2, by := 20.0) -> bool:
@@ -210,24 +215,26 @@ func _draw_signs() -> void:
 				ci.draw_circle(p, 8.0, Color(SliceUi.SHADE, 0.95), true, -1.0, true)
 				ci.draw_circle(p, 5.2, SliceUi.LEAF_LIT if o.done else Color("6b7a72"), true, -1.0, true)
 			_:
-				if not o.id in asked:
-					SliceChart.sign_(ci, p, 10.0, o.kind, 0.45 if o.done else 0.9)
+				if o.get("main", false) and not o.done: # what comes later is no goal yet
+					continue
+				if not o.id in asked: # a place he knows, never with the look of a goal
+					ci.draw_circle(p, 6.0, Color(SliceUi.SHADE, 0.9), true, -1.0, true)
+					ci.draw_circle(p, 3.8, SliceUi.GREEN if o.done else SliceObjectives.colour("side"), true, -1.0, true)
 		if zoom > 2.1 and o.kind != "far" and not o.id in asked:
 			SliceUi.draw_line(ci, p + Vector2(18, 0), o.name, body, 18, Color(SliceUi.IVORY, 0.92), 6)
 	for a in lv.allies.band:
 		var p := put(a.position.x, a.position.z)
 		ci.draw_circle(p, 7.0, Color(SliceUi.SHADE, 0.95), true, -1.0, true)
 		ci.draw_circle(p, 5.0, SliceUi.GREEN, true, -1.0, true)
+	for o in lv.objectives.list:
+		if o.has("zone"):
+			SliceChart.zone_(ci, put(o.zone[0], o.zone[1]), o.zone[2] / (chart.painting.reach * 2.0) * _side())
+	chart._dots(ci, func(p: Vector3) -> Vector2: return put(p.x, p.z), 3.0, _inside)
 	for i in range(lv.objectives.list.size() - 1, -1, -1):
 		var o: Dictionary = lv.objectives.list[i]
-		var spots: Array = o.at
-		if spots.is_empty() and o.id.begins_with("camp:"):
-			spots = [lv.ground(lv.plan.camps[o.id.trim_prefix("camp:")].at)]
+		var spots: Array = o.marks.map(func(q): return q.at)
 		for j in spots.size():
 			var p := put(spots[j].x, spots[j].z)
-			SliceChart.sign_(ci, p, 13.0, o.kind)
-			if j == 0:
-				var w := body.get_string_size(o.goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-				SliceUi.draw_line(ci, Vector2(p.x + 24.0 if p.x + w + 34.0 < size.x else p.x - w - 24.0, p.y), o.goal, body, 22, SliceUi.IVORY, 8)
+			SliceChart.sign_(ci, p, (14.0 if o.look == "goal" else 9.0) * (1.0 if j == 0 else 0.6), o.look)
 	chart._me(ci, put(lv.hero.position.x, lv.hero.position.z), 14.0)
 	chart._compass(ci, Vector2(size.x - 74.0, size.y - 78.0))

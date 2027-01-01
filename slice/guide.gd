@@ -7,7 +7,8 @@ extends Node3D
 ##   lv.guide.hold("s_interact", "Keep your foot on the floor", filled)   the button to HOLD; filled 0 to 1 while he holds it
 ##   lv.guide.press("s_interact", "Stamp on the golden peak")             the button to press now
 ##   lv.guide.steps(["Hide behind the wall", "Run", ...], 1)              the list; the number is the one he is at (0 is the first)
-##   lv.guide.spot(place, 1.2, "Stand here")                              the place; the ring turns green when he stands in it
+##   lv.guide.spot(place, 1.2, "Stand here")                              the place; the ring turns green when he stands in it, and the
+##                                                                        goal's sign stands over it (objectives.gd); beside = true: not
 ## The rule for a new mechanic: all of it the first time, one new line the second time, nothing but the button after that.
 
 const STAYS := 2 ## frames a word lives without being said again
@@ -21,6 +22,7 @@ var fresh := 0.0 ## a step has just been done: the next one glows
 var place := Vector3.INF
 var reach := 1.0
 var words := "" ## over the place
+var aside := false ## the ring is an offer beside the goal: the goal's sign stays where it is
 var of := "" ## the step (its id) whose own file gave the list; "": an extra or a boss
 var kept := false ## there was a list when the game was paused: the pause page shows all of it
 var _turn := 0 ## of several lines that are his business at once, the one on the screen
@@ -107,7 +109,8 @@ func steps(lines: Array, now: int, soft := false, till := -1) -> void:
 
 
 ## p: on the ground or on a roof. Says whether he stands in it.
-func spot(p: Vector3, r := 1.2, what := "") -> bool:
+func spot(p: Vector3, r := 1.2, what := "", beside := false) -> bool:
+	aside = beside
 	_placed = Engine.get_process_frames()
 	if place != p:
 		_shows = 0.0

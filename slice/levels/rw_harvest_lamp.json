@@ -314,6 +314,7 @@
 		{
 			"type": "solve",
 			"id": "trail",
+			"search": true,
 			"title": "The Oil Thief",
 			"goal": "Follow the spilled oil to the thief",
 			"area": [16, 60, 22],

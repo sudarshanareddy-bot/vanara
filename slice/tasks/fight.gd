@@ -57,6 +57,20 @@ func _gild() -> void:
 				m.material_override = _gilt
 
 
+## From afar the middle of their place. In the fight itself no sign stands about: only the nearest is shown when nobody is near him.
+func goals() -> Array:
+	if done or waits():
+		return []
+	if not entered:
+		return [_at(d.area)]
+	var h := lv.hero.position
+	var at: Array = foes().filter(func(f): return f.visible).map(func(f): return f.position)
+	at.sort_custom(func(a, b): return a.distance_squared_to(h) < b.distance_squared_to(h))
+	if at.is_empty():
+		return [_at(d.area)] if area_dist(h) > 0.0 else []
+	return at.slice(0, 1) if at[0].distance_to(h) > 9.0 else []
+
+
 func tick(_dt: float) -> bool:
 	if done:
 		return false

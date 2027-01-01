@@ -469,8 +469,11 @@ func chart(back: Callable) -> void:
 	side.draw.connect(func():
 		var y := 14.0
 		for o in main.level.objectives.list:
-			SliceChart.sign_(side, Vector2(14, y), 11.0, o.kind)
-			SliceUi.draw_line(side, Vector2(42, y), o.goal, SliceUi.title_font(), 25, SliceUi.IVORY)
+			SliceChart.sign_(side, Vector2(14, y), 11.0 if o.look == "goal" else 8.0, o.look)
+			for row in SliceHud.rows_of(o.goal, SliceUi.title_font(), 25, 385.0):
+				SliceUi.draw_line(side, Vector2(42, y), row, SliceUi.title_font(), 25, SliceUi.IVORY)
+				y += 32.0
+			y -= 32.0
 			if o.state != "":
 				SliceUi.draw_line(side, Vector2(42, y + 29), o.state, font, 20, SliceUi.GOLD)
 				y += 26.0
@@ -826,7 +829,7 @@ func _to_do() -> void:
 			var o: Dictionary = goals[i]
 			var rows := SliceHud.rows_of(("Side goal: " if o.get("small", false) else "") + o.goal, SliceUi.title_font(), 26, WIDE)
 			for k in rows.size():
-				all.append([rows[k], 26, SliceUi.IVORY, 32.0, o.kind if k == 0 else ""])
+				all.append([rows[k], 26, SliceUi.IVORY, 32.0, o.look if k == 0 else ""])
 			if o.state != "":
 				all.append([o.state, 20, SliceUi.GOLD, 28.0, ""])
 			if i == under:
