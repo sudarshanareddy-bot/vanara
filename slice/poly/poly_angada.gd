@@ -35,6 +35,9 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 	_mace(hero)
 	if made:
 		PolySecondHand.give(hero)
+		if hero.skel.has_meta("trial"):
+			SliceTrialAngada.dress(hero.skel, hero.anim, hero.skel.get_meta("trial"))
+			hero.stride.gait = hero.anim.get_animation("Jog_Fwd")
 	if PolyGame.on: # his own warm light from above; it falls on nobody else and not on the ground
 		out.layers |= HIS_OWN
 		var lamp := OmniLight3D.new()
@@ -212,6 +215,10 @@ static func _mace(hero: SliceHero) -> void:
 		var d := {"held": hero.skel.get_meta("held")}
 		var wrist := hero.skel.get_bone_global_rest(hero.skel.find_bone("DEF-hand.R"))
 		a.grip.origin = wrist.affine_inverse() * (wrist.origin + Vector3(d.held.R[0], d.held.R[1], d.held.R[2]))
+		if hero.skel.has_meta("shaft"): # his fist closes round a shaft that lies like this
+			var to: Vector3 = (wrist.basis.inverse() * (hero.skel.get_meta("shaft") as Vector3)).normalized()
+			print("TRIAL shaft %.0f degrees from ours" % rad_to_deg(to.angle_to(a.grip.basis.y.normalized())))
+			a.grip.basis = Basis(Quaternion(a.grip.basis.y.normalized(), to)) * a.grip.basis
 		wrist = hero.skel.get_bone_global_rest(hero.skel.find_bone("DEF-hand.L"))
 		a.left.position = wrist.affine_inverse() * (wrist.origin + Vector3(d.held.L[0], d.held.L[1], d.held.L[2]))
 		a.draw(a.held)

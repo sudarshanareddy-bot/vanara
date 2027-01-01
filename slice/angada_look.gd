@@ -150,6 +150,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 		return
 	for s in [".L", ".R"]:
 		var sg := 1.0 if s == ".L" else -1.0
+		if SliceTrialAngada.clean: # this was room for the first body's thick arms
+			break
 		# open the limb outwards; the foot turns back so the sole stays flat
 		_bend(sk, "DEF-upper_arm" + s, Vector3.BACK, sg * ARM_OUT)
 		_bend(sk, "DEF-forearm" + s, Vector3.BACK, -sg * ARM_OUT * 0.5)

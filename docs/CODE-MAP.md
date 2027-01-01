@@ -48,7 +48,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `great.gd` 2: Great buildings never vanish: walls, towers and roofs are drawn as far as the eye reaches, in a simpler form ...
 - `guide.gd` 6: Leads the player by the hand: which button to hold or press right now (large, with a ring that fills), the ...
 - `haulers.gd` 8: Companies who wait for a rope, and then hold a giant with it.
-- `hero.gd` 77: Angada.
+- `hero.gd` 78: Angada.
 - `hud.gd` 78: What stands on the screen while he plays: health as a row of saffron petals, Bhakti as a lotus, the weapon in ...
 - `lamp.gd` 8: A diya on a small stone shrine by the trail.
 - `leader.gd` 6: Somebody always goes ahead on the way to the next goal, in directed levels and in open ones, so that he is ...
@@ -128,6 +128,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `tops.gd` 3: How high things are, so that the sign of an objective floats over the top of whatever stands there: over a ...
 - `tread.gd` 7: What the ground does under someone's feet: dust on the trail, torn blades in the grass, mud by the water, ...
 - `treewatch.gd` 10: A camp and somebody in the trees above it: who looks up, what they hear, who strolls off alone.
+- `trial_angada.gd` 8: TEST COPY ONLY: the new Angada's own clips, laid on the game's bones, and a probe that tells which of our ...
 - `vanara.gd` 21: One of Angada's people: a furred body made by tools/rakshasa/vanaras.py, a tail that moves by itself, eyes ...
 - `vault.gd` 7: The roof of a cave: rock overhead that comes down behind the walls on every side, with stones hanging from it.
 - `veil.gd` 6: Nothing hides him.
@@ -245,7 +246,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `vikata.gd` 11: Vikata the Smoke Captain.
 
 ## slice/characters
-- `book.gd` 18: Everybody's card and, where an artist has made one, everybody's new model.
+- `book.gd` 19: Everybody's card and, where an artist has made one, everybody's new model.
 - `check.gd` 2: Says in plain words whether a new model will work, before anybody plays with it: godot --headless --import ...
 
 ## slice/craft
@@ -531,7 +532,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `chase.gd` 9: The task "chase": somebody runs, and must be brought down before he is away.
 - `defend.gd` 6: The task "defend": keep a thing whole while waves of rakshasas come for it.
 - `escort.gd` 14: The task "escort": bring somebody safely along `path`.
-- `fight.gd` 5: The task "fight": drive every one of its guards out of the place.
+- `fight.gd` 6: The task "fight": drive every one of its guards out of the place.
 - `flight.gd` 10: The step "flight": wings carry him (Garuda) through rings in the air.
 - `foot.gd` 15: The step "foot": Angada sets his foot down before a king's throne, and the champions of the hall kneel one ...
 - `gift.gd` 9: The step "gift": the place of prayer where a god lends Angada his power.
@@ -724,6 +725,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `trap_tests.gd` 17: Checks lifting, carrying, throwing, bodies, and every trap, through the real buttons.
 - `tree_studio.gd` 5: The trees of the jungle side by side on a lawn, to judge leaves and wind in half a minute, without building a ...
 - `treewatch_tests.gd` 4: Checks how a camp behaves towards somebody in the trees (slice/treewatch.gd): part=treewatch.
+- `trial_film.gd` 11: TEST COPY ONLY: films the new Angada through the real buttons, by the game's camera and close by at once.
 - `trial_tests.gd` 4: Measures how hard ordinary fights are: a robot of middling skill meets three camps, on every difficulty.
 - `trunk_tests.gd` 2: No tree is climbed: he runs and jumps at every trunk from all sides, and his hands never take hold there.
 - `twin_tests.gd` 27: The Hall of Two Doors, solved with the real power and the real buttons (part=twin level=rw_two_doors), and ...

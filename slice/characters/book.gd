@@ -64,6 +64,11 @@ static func has_model(name: String) -> bool:
 
 ## Dresses the game's bones in the artist's model.
 static func put(skel: Skeleton3D, name: String, hands := []) -> MeshInstance3D:
+	for s in ["L", "R"] if card(name).get("twist", false) else []: # a joint more in the forearm, which takes part of the hand's turning
+		if skel.find_bone("DEF-forearm_twist." + s) < 0:
+			var b := skel.add_bone("DEF-forearm_twist." + s)
+			skel.set_bone_parent(b, skel.find_bone("DEF-forearm." + s))
+			skel.reset_bone_pose(b)
 	if not _made.has(name):
 		_made[name] = _fit(skel, name)
 	var m: Dictionary = _made[name]
@@ -76,6 +81,9 @@ static func put(skel: Skeleton3D, name: String, hands := []) -> MeshInstance3D:
 			skel.set_bone_pose_position(i, rest.origin)
 	skel.motion_scale = m.stride
 	skel.set_meta("held", m.held)
+	skel.set_meta("trial", m.trial)
+	if m.has("shaftR"):
+		skel.set_meta("shaft", m.shaftR)
 	if m.bow_turn != 0.0: # his hand is made for a bow turned a little, so that the string passes the wrist
 		skel.set_meta("bow_turn", m.bow_turn)
 	skel.set_meta("who", name)
@@ -291,6 +299,14 @@ static func _fit(skel: Skeleton3D, name: String) -> Dictionary:
 			mesh.surface_set_material(mesh.get_surface_count() - 1, mat if mat else StandardMaterial3D.new())
 	out.binds = binds
 	out.mesh = mesh
+	out.trial = {"have": have, "turn": turn, "place": place, "was": was, "whole": whole}
+	if c.has("fist"): # told in the model's own axes, in the pose it was made in
+		for s in ["L", "R"]:
+			var b: Basis = turn["DEF-hand." + s] * whole.basis
+			var f: Array = c.fist[s]
+			var v := b * Vector3(f[0][0], f[0][1], f[0][2])
+			out.held[s] = [v.x, v.y, v.z]
+			out["shaft" + s] = (b * Vector3(f[1][0], f[1][1], f[1][2])).normalized()
 	scene.free()
 	return out
 

@@ -142,7 +142,7 @@ func _embody() -> void:
 	tread = SliceTread.new()
 	tread.setup(level, skel)
 	SliceBowClip.add(anim.get_animation_library(""), skel)
-	stride = SliceStride.give(skel, anim.get_animation("Jog_Fwd"), 3.6)
+	stride = SliceStride.give(skel, anim.get_animation("Jog_Fwd"), 4.93)
 	arsenal.archer = PolyArcher.give(skel, arsenal.models.bow, anim, func(to: Vector3) -> void: SliceGoods.pull(arsenal.models.bow, to), SliceGoods.bow_tip())
 	mace_mat = arsenal.glow
 	_add_halo()
@@ -819,7 +819,7 @@ func _animate(move: Vector3, dt: float) -> void:
 				if _held_up > 0.18: # a wall before him: he does not run on the spot
 					play_clip(_stand(), 0.2)
 					return
-				var pace: float = SPEED / 3.6 * move.length() * SliceMoves.KIT[weapon].speed
+				var pace: float = SPEED / 4.93 * move.length() * SliceMoves.KIT[weapon].speed
 				if tread and tread.depth > 0.4 and level.loose.held == null:
 					play_clip("Wade", 0.22, clampf(vel.length() / 1.7, 0.7, 1.9))
 				elif level.loose.held and level.solemn():
@@ -828,6 +828,8 @@ func _animate(move: Vector3, dt: float) -> void:
 					play_clip("run", 0.15, pace * maxf(level.loose.pace(), 0.35))
 				elif weapon in ["spear", "tree", "hammer"]:
 					play_clip("Polearm_Run", 0.15, pace * 0.9)
+				elif vel.length() < 2.0: # the trial's walk
+					play_clip("walk", 0.25, vel.length() / 0.81)
 				else:
 					play_clip("run", 0.15, pace)
 				_step_t -= dt
