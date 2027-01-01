@@ -542,6 +542,9 @@ func _place(f: Node3D, at: Vector3) -> void:
 		f.global_position = at
 		return
 	var up := at.y - _mid.y
+	if up > 1.5: # in the air or on something high: from the middle, as "go" has it, or those on one deck stand at different heights where the land under it is uneven
+		f.global_position = at
+		return
 	at.y = lv.world.floor_at(Vector3(at.x, _mid.y + 3.0, at.z), 0.0, false).y + up
 	f.global_position = at
 
