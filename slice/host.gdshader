@@ -17,6 +17,8 @@ instance uniform vec4 was0 = vec4(0.0, 90.0, 0.0, 90.0); // what they did before
 instance uniform vec4 was1 = vec4(0.0, 90.0, 0.0, 90.0);
 instance uniform vec4 how = vec4(1.0, -1000.0, 0.0, 0.0); // x: 0 as before .. 1 the new, y: the floor they stand on (-1000: the land), z: length of a stream, w: its speed
 instance uniform vec4 more = vec4(0.0); // x: the line from which on a movement is the one in which they fall, y: its length, z: 0..1 how strung out a march is, w: how many of them have gone (0..1)
+instance uniform vec4 dress = vec4(0.0); // the colour of their cloth instead of saffron; w: how much
+uniform float shy = 1.0; // how much they give way
 varying float dark;
 
 vec3 linear_of(vec3 c) {
@@ -90,9 +92,9 @@ void vertex() {
 	}
 	for (int i = 0; i < 6; i++) { // they step aside for him and give room to whoever fights him
 		vec2 off = at.xz - makes_way[i].xy;
-		float far = length(off);
+		float far = length(off) / shy;
 		if (makes_way[i].w > 0.0 && far < makes_way[i].z * 1.6) {
-			at.xz += off / max(far, 0.05) * max(0.0, makes_way[i].z - far * 0.625) * makes_way[i].w;
+			at.xz += off / max(length(off), 0.05) * shy * max(0.0, makes_way[i].z - far * 0.625) * makes_way[i].w;
 		}
 	}
 	at.y = (how.y > -999.0 ? how.y : land(at.xz)) - sunk;
@@ -104,7 +106,10 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 c = linear_of(COLOR.rgb) * dark;
+	vec3 c = COLOR.rgb;
+	float cloth = smoothstep(0.45, 0.65, c.r) * smoothstep(0.35, 0.55, (c.r - c.b) / max(c.r, 0.01)) * smoothstep(0.02, 0.10, c.r - c.g) * dress.w;
+	c = mix(c, dress.rgb * (0.45 + 0.75 * max(c.r, max(c.g, c.b))), cloth);
+	c = linear_of(c) * dark;
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	ALBEDO = c;
 	EMISSION = c * (edge * 0.3 + 0.07) + vec3(0.62, 0.50, 0.36) * edge * 0.35 * smoothstep(7.0, 12.0, -VERTEX.z) * clamp(1.0 - (-VERTEX.z) / 90.0, 0.0, 1.0);

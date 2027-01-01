@@ -18,11 +18,11 @@ L.d["scatter_hills"] = False
 L.d["country"] = {"hills": 0.4, "opens": {"at": [0, -25], "yaw": -78, "wide": 58, "far": 330}, "places": [{"name": "Lanka", "kind": "city", "at": [-110, 330], "r": 120, "h": 96, "note": "Ravana's city on the three-peaked hill", "builds": [["lanka_tower", -22, -34, -0.8, 2.2], ["lanka_temple", 16, -52, -0.7, 2.0], ["palace_tower", -50, -10, -0.9, 2.0], ["palace_tower", -4, -20, -0.8, 1.7], ["lanka_gate", 36, -28, -0.8, 1.8], ["lanka_tower", -44, -44, -0.8, 1.7]], "map": [-0.4, -0.5]}]}  # his city stands over its wall, seen from everywhere (great.gd)
 L.d["town"] = True
 L.d["mix"] = False
-L.d["land_look"] = {"paved": 0.0, "grass": 0.8, "low_a": [0.10, 0.17, 0.05], "low_b": [0.20, 0.30, 0.09], "earth": [0.86, 0.88, 0.66], "slab": [0.66, 0.61, 0.52]}  # the green plain before the city
+L.d["land_look"] = {"paved": 0.0, "grass": 0.25, "low_a": [0.13, 0.13, 0.05], "low_b": [0.25, 0.23, 0.10], "earth": [0.86, 0.88, 0.66], "slab": [0.66, 0.61, 0.52]}  # the green plain before the city
 L.d["mounts"] = [{"at": [-12, -68], "to": [12, -68], "wide": 26, "high": 13, "flat": 11, "step": 0, "rough": 0.5}]
 L.d["climbs"] = [{"way": [[0, -58, 13, 3], [0, -50, 8, 3.2], [0, -42, 3, 3.4], [0, -34, 0, 4]], "bank": 2.5}]
 L.d["start"] = [0, -70]
-L.d["plants"] = [{"mix": "open", "way": [[-60, -10], [60, -10]], "wide": 80}, {"mix": "clear", "way": [[-70, 40], [70, 40]], "wide": 10}, {"mix": "clear", "way": [[-70, 70], [70, 70]], "wide": 40}]
+L.d["plants"] = [{"mix": "open", "way": [[-60, -60], [60, -60]], "wide": 20}, {"mix": "clear", "way": [[-74, -4], [74, -4]], "wide": 84}, {"mix": "clear", "way": [[-70, 60], [70, 60]], "wide": 60}]  # thousands of feet have been here: no grass, no flowers
 B = L.d["buildings"]
 W = {"stone": "lanka"}
 
@@ -49,16 +49,44 @@ for i in range(6, 22):  # and it goes on to the west as far as one can see
     B.append(["carved_wall", -13.5 - 11.6 * i, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5, "solid": False}])
 
 # ------------------------------------------------------------------ the host of Rama: thousands, drawn by the card alone (slice/extras/host.gd)
-HOST = {"troops": [], "flights": [], "clear": [], "plain": [-330, -95, 60, 54]}
+HOST = {"troops": [], "flights": [], "clear": [[0, -12, 18], [0, 4, 11], [0, 20, 10], [0, 32, 10], [-5, 15, 11], [13, 28, 10], [43, 28, 10], [-38, 28, 10], [-40, 12, 13], [-32, 2, 12], [13, 10, 9], [43, 12, 14], [61, 20, 9]],
+        "plain": [-330, -95, 74, 54], "cues": {"charge": ["done:charge"], "clash": ["done:charge"]}}
+BATTLE = ["cue:clash", "!done:gate"]  # from the first charge until Lanka runs
+DRESS = ["", "8e1f1a", "c99a1e", "2c4580", "", "4a6b2a", "7a2f5a", "b5a987"]  # each company the colour of its own country
+BODIES = [["soldier", "hillman1"], ["bear"], ["soldier", "scout"], ["hillman1", "hillman2"], ["soldier", "bear"], ["scout", "hillman2"]]
 
 
 def troop(id, at, does="stand", yaw=0, then=None, **k):
     HOST["troops"].append({"id": id, "at": list(at), "does": does, "yaw": yaw, "then": then or [], **k})
 
 
-for c in range(9):  # the muster: companies in ranks west of the road, lanes between them, all looking at Lanka
-    for r in range(4):
-        troop("m%d%d" % (c, r), (-27 - 30 * c, 2 - 20 * r), files=16, rows=8, gap=1.45, loose=0.1, flags=1)
+for c in range(-2, 9):  # the muster: companies in ranks on both sides of the road, lanes between them, all looking at Lanka
+    for r in range(4 if c >= 0 else 2):
+        x, z = -27 - 30 * c + (-3 if c < 0 else 0), -18 - 16 * r
+        on = 20 if c >= 2 else 0  # the near ones stay behind him, so that his field is free
+        troop("m%d%d" % (c, r), (x, z), "stand", files=16, rows=8, gap=1.45, loose=0.1, flags=1, dress=DRESS[(c * 3 + r) % 8], who=BODIES[(c + r * 2) % 6],
+              then=[{"when": ["done:before"], "does": "cheer" if r == 0 else "ready"}, {"when": ["cue:charge"], "at": [x, z + on], "does": ["throw" if c >= 2 else "cheer", "ready", "cheer", "stand"][r]}, {"when": ["done:gate"], "does": "stand"}])
+for s in (-1, 1):  # and right beside the road, whom he walks past
+    troop("road%d" % s, (13 * s, -18), "ready", files=8, rows=8, gap=1.45, loose=0.1, flags=2, dress=["8e1f1a", "2c4580"][s > 0], who=["soldier", "bear"] if s < 0 else ["soldier", "hillman1"],
+          then=[{"when": ["done:before"], "does": "cheer"}, {"when": ["cue:charge"], "at": [-25, 8] if s < 0 else [27, 8], "does": "throw", "speed": 6.5}, {"when": ["done:gate"], "gone": True}])
+FOES = ["r_warrior", "r_shield", "r_pike"]
+for i in range(11):  # man against man, before the whole length of the wall
+    x = -14 - 26 * i
+    for j, z in enumerate((31, 21)):
+        troop("p%d%d" % (i, j), (x - 5 * j, z), "fight" if (i + j) % 3 else "lose", files=8, rows=3, gap=3.1, loose=0.9, foes=FOES, who=BODIES[(i + j) % 6], dress=DRESS[(i * 3 + j) % 8], when=BATTLE, flags=1)
+    troop("l%d" % i, (x - 8, 36.5), "ready", yaw=180, files=16, rows=2, gap=1.5, loose=0.2, who=FOES, colour="lanka", flags=3, when=["!done:gate"])
+    troop("w%d" % i, (x - 4, 57.2), "shoot", yaw=180, files=8, rows=1, gap=2.9, loose=0.5, who=["r_archer"], up=11.0, colour="lanka", flags=1, when=["!done:gate"])
+for i, (x, z) in enumerate(((28, 24), (60, 33), (64, 6))):  # and east of the gate
+    troop("pe%d" % i, (x, z), "fight", files=5, rows=3, gap=3.0, loose=0.9, foes=FOES, who=BODIES[i], dress=DRESS[i + 1], when=BATTLE, flags=1)
+for i, x in enumerate((26, 52)):
+    troop("we%d" % i, (x, 57.2), "shoot", yaw=180, files=8, rows=1, gap=2.9, loose=0.5, who=["r_archer"], up=11.0, colour="lanka", flags=1, when=["!done:gate"])
+troop("sally", (-2.0, 46), yaw=180, files=4, rows=8, gap=1.5, loose=0.8, who=FOES, stream=25, colour="lanka", when=["done:west", "!done:gate"])  # out over the fallen bridge, without end
+troop("near", (-19, 9), "fight", files=5, rows=2, gap=2.9, loose=0.8, foes=FOES, who=["soldier", "bear"], dress="8e1f1a", when=BATTLE)
+for i in range(4):  # the vanaras' weapons are rocks and trees, Lanka's are arrows and fire
+    x = -20 - 62 * i
+    HOST["flights"] += [{"from": [x, 4, 2.2], "to": [x, 57, 9], "wide": 60, "over": 60, "n": 34, "what": "rock", "high": 12, "secs": 2.3, "every": 3.4, "when": ["cue:clash"], "until": ["done:gate"]},
+                        {"from": [x, 2, 2.5], "to": [x, 57, 7], "wide": 60, "over": 60, "n": 7, "what": "tree", "high": 15, "secs": 2.8, "every": 5.2, "when": ["cue:clash"], "until": ["done:gate"]},
+                        {"from": [x, 57, 12.5], "to": [x, 16, 0], "wide": 60, "over": 60, "deep": 22, "n": 60, "what": "arrow", "high": 7, "secs": 1.9, "every": 3.1, "when": ["cue:clash"], "until": ["done:gate"]}]
 extra(L, "host", "host", at=[0, 0], **HOST)
 
 # ------------------------------------------------------------------ before it begins
@@ -68,13 +96,23 @@ L.d["folk"] += [{"at": [LAGHU[0], LAGHU[2]], "yaw": 0, "look": "chapala", "who":
 L.lamp("ridge", "The Ridge", 0, 6.5, -2)
 L.lamp("camp", "The Southern Camp", 1, 6, 4)
 for i, (x, z, look) in enumerate([(-8, -38, "runner"), (-10, -35, "elder"), (8, -44, "runner"), (10, -34, "runner"), (-6, -31, "runner"), (12, -38, "runner")]):
-    L.d["folk"].append({"at": [x, z], "yaw": 10 * i - 20, "look": look, "clip": "Idle", "when": ["done:before", "!done:nowhere"]})
+    L.d["folk"].append({"at": [x, z], "yaw": 10 * i - 20, "look": look, "clip": "Idle", "when": ["done:before", "!done:charge"]})
 
 L.d["allies"] = [{"who": "chapala", "when": ["done:before"]}]
+staged_step("ch9_charge", "charge", "At the Head of the Army", (0, -16), "Go to the head of your army", r=6, after="before")
 # the pickets: the first fight, small, in the open, to learn the ground with Chapala beside him
-L.step("fight", "pickets", "The Pickets", 1, "Lanka's pickets hold the edge of the field. Break through", after="before", area=[0, -22, 12], entry=[0, -32], late=True,
-       guards=[{"kind": "shield", "at": [-2, -20]}, {"kind": "warrior", "at": [2, -21]}, {"kind": "scout", "at": [5, -18]}, {"kind": "archer", "at": [-4, -14]}], done=("The field lies open", ""))
+L.step("fight", "pickets", "The Pickets", 1, "Lanka's pickets hold the edge of the field. Break through", after="charge", area=[0, -4, 13], entry=[0, -12], late=True,
+       guards=[{"kind": "shield", "at": [-2, -1]}, {"kind": "warrior", "at": [2, -2]}, {"kind": "scout", "at": [5, 1]}, {"kind": "archer", "at": [-4, 4]}, {"kind": "warrior", "at": [0, 3]}],
+       more=[[2, [["warrior", -5, 5], ["shield", 4, 6], ["warrior", 0, 7], ["scout", 7, 4]], "More of them come from the gate"], [2, [["brute", 0, 8], ["warrior", -5, 7], ["scout", 5, 7]], "Now their strongest one comes", 0.3]], done=("The field lies open", ""))
 L.d["litter"] = [["standard", -5, -21, 20], ["arrows", 3, -17, 0], ["fire", 6, -24, 0], ["chariot", -17, 14, 70], ["arrows", 9, 22, 0], ["standard", 24, 16, -30], ["fire", -22, 20, 0], ["arrows", -6, 30, 0]]
+
+extra(L, "far_fires", "burning", at=[0, 0], gap=0.8, embers=40, light=0.15, dawn=0.5, fires=[{"at": [x, z], "size": q, "lit": "charge", "out": "-", "ridge": False, "y": y} for x, z, q, y in
+      ((-92, 34, 0.5, 0), (-150, 24, 0.7, 0), (-215, 36, 0.9, 0), (-70, 66, 0.6, 10), (-160, 68, 0.8, 10), (22, 74, 0.6, 12))])
+L.d["litter"] += [["chariot", 20, 8, 200], ["standard", -20, 4, 60], ["fire", 30, 18, 0], ["arrows", -18, 6, 0], ["arrows", 22, 16, 0], ["fire", -10, 8, 0], ["standard", 10, -2, 130], ["arrows", 34, 22, 0], ["chariot", -50, 18, 20], ["fire", -28, 16, 0], ["arrows", -44, 14, 0], ["fire", 52, 4, 0]]
+for i, (x, z) in enumerate(((-6, -11), (6, -10), (-9, -6), (9, -5), (-3, -13), (4, -14))):  # friends who really fight (allies/helper.gd)
+    L.d["folk"].append({"at": [x, z], "yaw": 0, "look": "runner", "who": ["soldier", "hillman1", "bear", "scout", "hillman2", "soldier"][i], "clip": "Idle", "when": ["done:charge", "!done:pickets"]})
+for i, (x, z) in enumerate(((-10, 12), (4, 13), (-13, 17), (8, 17), (-7, 9), (2, 8))):
+    L.d["folk"].append({"at": [x, z], "yaw": 0, "look": "runner", "who": ["soldier", "bear", "hillman1", "soldier", "scout", "hillman2"][i], "clip": "Idle", "when": ["done:west", "!done:gate"]})
 
 # ------------------------------------------------------------------ the three bastions
 FORTS = [("b_east", 43, "east", "The Eastern Bastion", "Sun and Cloud", "Break the winch on the eastern tower", "clouds", 205),
@@ -83,9 +121,10 @@ FORTS = [("b_east", 43, "east", "The Eastern Bastion", "Sun and Cloud", "Break t
 forts = []
 before = "pickets"
 for id, x, step, title, done_, goal, light, sun in FORTS:
-    flag(L, id, [step], at=(x, 28), up=10)
+    top = {"b_east": 18, "b_mid": 21, "b_west": 25}[id]  # each higher than the last, and all over the wall
+    flag(L, id, [step], at=(x, 28), up=top + 3)
     L.step("solve", step, title, 0, goal, area=[x, 6, 24], entry=[x * 0.9, -5], clear=[], after=before, done=(done_, ""))
-    forts.append({"id": id, "at": [x, 28], "after": ["done:" + before], "light": light, "sun": sun, "men": ["archer", "warrior", "captain"] if light != "clouds" else ["archer", "warrior", "scout"]})
+    forts.append({"id": id, "at": [x, 28], "top": top, "after": ["done:" + before], "light": light, "sun": sun, "men": ["archer", "warrior", "captain"] if light != "clouds" else ["archer", "warrior", "scout"]})
     forts[-1]["help"] = {"clouds": 3, "gate": 2, "low": 1}[light]
     if light == "clouds":
         forts[-1].update(light_secs=11.0, shade_secs=5.0)
@@ -146,7 +185,7 @@ L.d["sky"]["changes"] += [{"after": "east", "time": "day"}, {"after": "middle", 
                           {"at": "flying", "time": "first_light"}, {"at": "watch3", "time": "night"}, {"after": "watch", "time": "sunrise"}]
 L.d["limits"] = [{"at": [0, 46.5], "half": [74, 6.5], "off": ["climb", "double"], "why": "The walls of the moat are polished smooth", "yaw": 0}]
 L.d["views"] = [{"look": "behind", "at": [0, -52], "half": [30, 19], "lies": 0, "yaw": YAW, "tilt": 12, "high": 2.6, "shows": 20, "line": False, "cut": False, "follow": True},  # the ridge: low, the horizon and all of Lanka
-                {"look": "behind", "climb": True, "at": [0, 12], "half": [74, 45], "lies": 0, "yaw": YAW, "tilt": 15, "high": 2.0, "shows": 19, "line": False, "cut": False, "follow": True}]  # the field and the night: higher, for the fights
+                {"look": "behind", "climb": True, "at": [0, 12], "half": [74, 45], "lies": 0, "yaw": YAW, "tilt": 10, "high": 1.9, "shows": 17, "line": False, "cut": False, "follow": True}]  # the field and the night: higher, for the fights
 L.card("fourgates", "The Serpent Arrows", "Valmiki's Ramayana", "Yuddha Kanda 44 to 49", "Angada destroys Indrajit's chariot, and Indrajit makes himself invisible and binds Rama and Lakshmana with arrows that are serpents. Sita is flown over the field in the chariot Pushpaka. Trijata sees that the brothers are alive: the chariot would not carry a widow, and she has never told a lie.\n\nLaghu's cloths, the healer in the cellar and Angada's watch are our own.", "angada", [0.5, 0.5, 0.6], when=["done:wakes"])
 L.ending("Nobody Goes Home", "The circle only moves closer together. And high above the clouds, something with great wings has turned towards Lanka.", quiet=True)
 book = os.path.join(kit.ROOT, "stories", "cards.json") if os.path.isdir(os.path.join(kit.ROOT, "stories")) else os.path.join(HERE, "../../../slice/stories/cards.json")

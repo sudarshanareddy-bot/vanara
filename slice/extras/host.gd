@@ -10,6 +10,9 @@ extends SliceExtra
 ##               "then": [{"when": facts, "at", "yaw", "does", "stream", "speed", "gone": true}, ...] the last one whose facts hold counts; they run there}]
 ##   "flights": [{"from": [x, z, height], "wide", "deep", "to": [x, z, height], "over": how wide it comes down, "n", "what": "rock" | "tree" | "arrow" | "fire", "high", "secs", "every", "when", "until"}]
 ##   "clear": [[x, z, radius], ...] nobody stands there
+## "dress": "6b2f8a" the colour of a troop's cloth and banners. In "when" also "cue:word": said by a scene, fx [secs, "extra:host:word"]; it stays said.
+##   "cues": {"word": facts that say it too, for whoever skips the scene}
+## Rakshasas who stand near him ("foes", or a troop of them that fights) fall under his blows, and others come after them: struck().
 ## Cost: one drawing call for each kind in each block of about 60 men; docs/SPEED.md.
 
 const DIR := "res://slice/assets/host/"
@@ -24,6 +27,7 @@ const DOES := {
 const NEAR := 10.0 ## metres from the eye: full bodies, then middle ones, then the lightest
 const MIDDLE := 40.0
 const BLOCK := 8 ## files and rows of one block
+const FALL := 0.45 ## the share of "falls" at which the blow lands
 const SHARE := [0.45, 0.7, 1.0] ## how many of them at Low, Medium, High
 
 static var _bodies := {}
@@ -40,10 +44,14 @@ var _near_at := Vector4()
 var _far_at := Vector4()
 var _way := PackedVector4Array()
 var _share := 1.0
+var said := {} ## the cues heard so far
+var felled := 0 ## how many he has brought down here
+var _prey: Array = [] ## the blocks of rakshasas he can strike: [block, index, ...]
+var _down_t := {} ## who lies there: [block, index] -> when he is up again
 
 
 func first() -> Dictionary:
-	return {"troops": [], "flights": [], "clear": [], "plain": []}
+	return {"troops": [], "flights": [], "clear": [], "plain": [], "cues": {}}
 
 
 ## "plain": [x0, z0, x1, z1]: no tree stands there, in the land or beyond its edge.
@@ -57,6 +65,77 @@ func sees_over(x: float, z: float) -> bool:
 
 func no_trees(x: float, z: float) -> bool:
 	return on_plain(x, z)
+
+
+## A scene says: now they charge.
+func cue(word: String, _at: Vector3, _scene: SliceScene) -> void:
+	said[word] = true
+	_t = 0.0
+
+
+func memory() -> Dictionary:
+	return {"on": on, "said": said.keys()}
+
+
+func recall(m: Dictionary) -> void:
+	super(m)
+	for w in m.get("said", []):
+		said[w] = true
+
+
+func _holds(when: Array) -> bool:
+	for w: String in when:
+		if w.trim_prefix("!").begins_with("cue:"):
+			var word := w.get_slice("cue:", 1)
+			if (said.has(word) or d.cues.has(word) and lv.story.holds(d.cues[word])) == w.begins_with("!"):
+				return false
+		elif not lv.story.holds([w]):
+			return false
+	return true
+
+
+## His blows reach those who only stand in the picture too: they fall, and after a while others stand in their place.
+func struck(h: SliceHero, c: Dictionary) -> void:
+	var at := h.global_position
+	var ahead := h.forward()
+	var far: float = float(c.get("range", 2.4)) + 1.1
+	var wide: float = 360.0 if not c.get("shape", "") in ["arc", "line"] else maxf(float(c.get("arc", 110.0)), 110.0)
+	var left := 7 if c.get("effect", "") != "" else 4
+	for b: MultiMeshInstance3D in _prey:
+		if not b.is_visible_in_tree():
+			continue
+		var off: Vector3 = b.global_position - at
+		if Vector2(off.x, off.z).length() > 16.0:
+			continue
+		for i in b.multimesh.instance_count:
+			var p: Vector3 = b.global_transform * b.multimesh.get_instance_transform(i).origin
+			var to := Vector3(p.x - at.x, 0, p.z - at.z)
+			if to.length() > far or to.length() > 0.6 and rad_to_deg(ahead.angle_to(to)) > wide * 0.5 or _down_t.has([b, i]):
+				continue
+			_fell(b, i, to)
+			left -= 1
+			if left <= 0:
+				return
+
+
+func _fell(b: MultiMeshInstance3D, i: int, to: Vector3) -> void:
+	var q := b.multimesh.get_instance_custom_data(i)
+	var f: Vector2 = body(b.get_meta("who")).get_meta("moves").falls
+	_down_t[[b, i]] = [clock + f.y * (1.0 - FALL) / 15.0, q]
+	b.multimesh.set_instance_custom_data(i, Color(fposmod(FALL - clock * 15.0 / f.y, 1.0), 0.9, q.b, q.a)) # the movement "falls", from the moment of the blow on
+	felled += 1
+	var p: Vector3 = lv.ground([lv.hero.position.x + to.x, lv.hero.position.z + to.z]) + Vector3(0, 1.2, 0)
+	SliceFx.burst(lv, p, "ichor", (to.normalized() + Vector3.UP * 0.5).normalized(), 1.2)
+	if felled % 2 == 0:
+		lv.audio.play_at("hit1", p, -3.0, randf_range(0.8, 1.1))
+
+
+func _rise() -> void:
+	for k: Array in _down_t.keys():
+		if clock > _down_t[k][0]:
+			var q: Color = _down_t[k][1]
+			k[0].multimesh.set_instance_custom_data(k[1], Color(q.r, minf(q.g, 0.74), q.b, q.a))
+			_down_t.erase(k)
 
 
 static func body(who: String) -> ArrayMesh:
@@ -106,6 +185,7 @@ func _mat(who: String) -> ShaderMaterial:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://slice/host.gdshader")
 		m.set_shader_parameter("bones", body(who).get_meta("bones"))
+		m.set_shader_parameter("shy", 0.55 if who.begins_with("r_") else 1.0)
 		_mats[who] = m
 	return _ground_of(_mats[who])
 
@@ -126,7 +206,7 @@ func _blocked(x: float, z: float) -> bool:
 
 
 func _troop(q: Dictionary) -> void:
-	q = {"who": VANARAS, "foes": [], "yaw": 0.0, "files": 8, "rows": 8, "gap": 1.6, "loose": 0.3, "does": "stand", "when": [], "then": [], "speed": 5.4, "stream": 0.0, "up": -1000.0, "flags": 0, "colour": "rama"}.merged(q, true)
+	q = {"who": VANARAS, "foes": [], "yaw": 0.0, "files": 8, "rows": 8, "gap": 1.6, "loose": 0.3, "does": "stand", "when": [], "then": [], "speed": 5.4, "stream": 0.0, "up": -1000.0, "flags": 0, "colour": "rama", "dress": ""}.merged(q, true)
 	var n := Node3D.new()
 	add_child(n)
 	var t := {"d": q, "node": n, "blocks": [], "now": "", "state": {}, "k": 1.0, "march": 0.0}
@@ -135,7 +215,7 @@ func _troop(q: Dictionary) -> void:
 	var s0 := _state(t)
 	var at0 := Vector2(s0.at[0], s0.at[1])
 	var turn0 := Basis(Vector3.UP, deg_to_rad(s0.yaw))
-	var still: bool = q.then.is_empty() and q.stream == 0.0
+	var still: bool = q.stream == 0.0 and not q.then.any(func(x): return x.has("at"))
 	for bj in range(0, int(q.rows), BLOCK):
 		for bi in range(0, int(q.files), BLOCK):
 			var men := {}
@@ -172,6 +252,10 @@ func _troop(q: Dictionary) -> void:
 					mm.set_instance_custom_data(i, men[who][i][1])
 				b.multimesh = mm
 				b.material_override = _mat(who)
+				var cloth := Color(str(q.dress)) if q.dress != "" else Color(0, 0, 0, 0)
+				b.set_instance_shader_parameter("dress", Vector4(cloth.r, cloth.g, cloth.b, cloth.a if not who.begins_with("r_") else 0.0))
+				if who.begins_with("r_") and q.up < -999.0 and (not q.foes.is_empty() or q.does == "fight"):
+					_prey.append(b)
 				b.set_meta("hangs", true)
 				b.set_meta("dressed", true)
 				b.set_meta("who", who)
@@ -209,13 +293,15 @@ func _banners(t: Dictionary, rng: RandomNumberGenerator) -> void:
 				var x: float = u[c[0]]
 				put.call(Vector3(0.05 + x * 2.3, 5.4 - c[1] * 1.25 * (1.0 - x * 0.45) - x * 0.25, 0), Vector2(x, c[1]), 0.05 + x * 2.3)
 		_flag_mesh = st.commit()
-	var key := "flag " + str(q.colour)
+	var key := "flag " + str(q.colour) + str(q.dress)
 	if not _mats.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = load("res://slice/host_flag.gdshader")
 		if q.colour == "lanka":
 			m.set_shader_parameter("cloth", Color(0.10, 0.02, 0.03))
 			m.set_shader_parameter("hem", Color(0.75, 0.08, 0.05))
+		elif q.dress != "":
+			m.set_shader_parameter("cloth", Color(str(q.dress)))
 		_mats[key] = m
 	var mat := _ground_of(_mats[key])
 	var mm := MultiMesh.new()
@@ -241,9 +327,9 @@ func _banners(t: Dictionary, rng: RandomNumberGenerator) -> void:
 
 func _state(t: Dictionary) -> Dictionary:
 	var q: Dictionary = t.d
-	var s := {"at": q.at, "yaw": q.yaw, "does": q.does, "stream": q.stream, "speed": q.speed, "up": q.up, "gone": not (lv.story.holds(q.when) if not q.when.is_empty() else true), "no": -1}
+	var s := {"at": q.at, "yaw": q.yaw, "does": q.does, "stream": q.stream, "speed": q.speed, "up": q.up, "gone": not (_holds(q.when) if not q.when.is_empty() else true), "no": -1}
 	for i in q.then.size():
-		if lv.story.holds(q.then[i].get("when", [])):
+		if _holds(q.then[i].get("when", [])):
 			s.merge(q.then[i], true)
 			s.no = i
 	return s
@@ -306,6 +392,7 @@ func _process(dt: float) -> void:
 	for t: Dictionary in troops.values():
 		_go(t, dt)
 	_room()
+	_rise()
 	_t -= dt
 	var cam := get_viewport().get_camera_3d()
 	if cam and cam.global_position.distance_to(_eye) > 2.5: # a cut, or a long glide
@@ -382,9 +469,9 @@ func _look() -> void:
 				b.multimesh.mesh = mesh
 			b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if far < 34.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var n := b.multimesh.instance_count
-			b.multimesh.visible_instance_count = n if _share >= 1.0 or far < 20.0 else int(ceil(n * _share))
+			b.multimesh.visible_instance_count = n if _share >= 1.0 or far < 20.0 or not t.d.foes.is_empty() else int(ceil(n * _share))
 	for f in _flights:
-		f.node.visible = (f.d.get("when", []).is_empty() or lv.story.holds(f.d.when)) and (f.d.get("until", []).is_empty() or not lv.story.holds(f.d.until))
+		f.node.visible = (f.d.get("when", []).is_empty() or _holds(f.d.when)) and (f.d.get("until", []).is_empty() or not _holds(f.d.until))
 
 
 ## Rocks and trees of the vanaras, arrows and fire of the rakshasas: each thing flies its bow again and again.
