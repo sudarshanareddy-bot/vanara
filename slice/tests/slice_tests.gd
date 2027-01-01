@@ -42,9 +42,6 @@ func _ready() -> void:
 			await main._begin()
 		await load("res://slice/tests/notes_tests.gd").new().run(self, lv)
 		return _done()
-	if "part=copy" in only:
-		await load("res://slice/tests/copy_tests.gd").new().run(self, lv)
-		return _done()
 	if "part=arms" in only:
 		await main._begin()
 		await _frames(5)

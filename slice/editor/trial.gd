@@ -58,7 +58,6 @@ func fight() -> void:
 	if lv.plan.boss.is_empty() or lv.hero.dead or lv.in_scene():
 		return
 	beaten = false
-	SliceDesk.whole_way = false
 	_clear_boss()
 	(lv.gifts as SlicePowers).stop_aim()
 	lv.gifts.clear()

@@ -5,11 +5,6 @@ Main menu, "Level builder". Mouse and keyboard.
 
   A new level ........ a small piece of land with a start and a finish
   The game's levels .. you change a copy, the game keeps its own
-                       To play your copy in the story: More, "Use my version
-                       in the game". To go back: "Bring the original back"
-                       in the same place, or on the page of that level.
-                       The original is never changed.
-  F8 ................. a note for Claude, pinned on the land
 
 ON THE SCREEN
   Left ..... things to place: click one, then click on the land.

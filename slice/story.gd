@@ -65,7 +65,7 @@ func setup(level: SliceLevel, file: String) -> void:
 			d[part] = PARTS[part].duplicate()
 	var cards: Dictionary = read("cards").cards # most leaves say themselves where they are found
 	for id in cards:
-		if cards[id].has("from") and cards[id].from[0] == lv.plan.root():
+		if cards[id].has("from") and cards[id].from[0] == lv.plan.id:
 			_given.append({"card": id, "when": cards[id].from.slice(1)})
 	_given.append_array(d.earned)
 	box = SliceTalkBox.new()

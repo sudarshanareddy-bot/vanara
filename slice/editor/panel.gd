@@ -162,7 +162,7 @@ func _more() -> MenuButton:
 	m.focus_mode = FOCUS_NONE
 	var list := m.get_popup()
 	var acts := [["Play from here   (F6)", func(): ed.play(true)], ["Check for mistakes", checks], ["Straight view   (Home)", func(): ed.straight()], ["Show the wild plants too, slower", func(): ed.grow(not ed.grown)],
-		["Keep a copy now   (Ctrl S)", func(): ed.ask_save()], ["History", history], ["Save as another level", name_it.bind(true)], ["Use my version in the game", into_game], ["How to make a level", help]]
+		["Keep a copy now   (Ctrl S)", func(): ed.ask_save()], ["History", history], ["Save as another level", name_it.bind(true)], ["How to make a level", help]]
 	for a in acts:
 		list.add_item(a[0])
 	list.set_item_as_checkable(3, true)
@@ -1015,51 +1015,6 @@ func _words(to: Control, t: String, col := SliceUi.IVORY) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = SIZE_EXPAND_FILL
 	return l
-
-
-## His version takes the place of the level it was made from, in the journey (own_levels.gd).
-func into_game() -> void:
-	var from: String = ed.d.get("from", "")
-	if SliceChapters.of(from) == 0:
-		var no := _page("into_game", "Use my version in the game")
-		_words(no, "This level was not made from a level of the journey, so it has no place there. Choose one under \"The game's levels\" on the page Level builder, change it, and come back here.")
-		return
-	if SliceDesk.id == "":
-		name_it(false, into_game)
-		return
-	if not ed.save():
-		return
-	wait("Looking whether it can be finished")
-	for i in 2:
-		await get_tree().process_frame
-	var bad := ed.check().filter(func(q): return q.bad)
-	wait("")
-	if not bad.is_empty():
-		checks()
-		say("This version cannot be finished yet, so the game keeps its own. What must be mended is in red")
-		return
-	var text: String = SliceDesk.steps[SliceDesk.at]
-	var list := _page("into_game", "Use my version in the game")
-	_words(list, "From now on \"%s\" in the journey is your version. The original is kept and is never changed: you can bring it back at any time, here or on the page Levels." % SlicePlan.open(from, true).title)
-	_words(list, "What you change later comes into the game when you choose this again.")
-	var sure := SliceOwnLevels.was_finished(text)
-	if sure:
-		_words(list, "You have played this version from its start to its end: it can be finished.", SliceUi.GREEN)
-	else:
-		_words(list, "You have not played this version to its end yet. Nothing wrong was found, but only playing it shows that it can really be finished.", Color("ffb09a"))
-	var foot: Control = list.get_meta("foot")
-	if not sure:
-		foot.add_child(_button("  Play it first  ", func():
-			close_page()
-			ed.play()))
-	if SliceOwnLevels.has(from):
-		_words(list, "A version of yours is in the game now.", SliceUi.GOLD)
-		foot.add_child(_button("  Bring the original back  ", func():
-			close_page()
-			say("The original is back in the game. Your version stays here in the builder" if SliceOwnLevels.back(from) else "This could not be saved. Is the disk full?")))
-	foot.add_child(_golden("  Use my version  ", func():
-		close_page()
-		say("Your version is in the game now" if SliceOwnLevels.use(from, text, SliceDesk.id) else "This could not be saved, and the game keeps its own. Is the disk full?"), ""))
 
 
 func checks(playing := false) -> void:

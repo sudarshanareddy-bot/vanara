@@ -169,8 +169,7 @@ func begin() -> void:
 	_paused_page = main.menu.page == "pause"
 	if _paused_page: # the picture shows the game, not the menu
 		main.menu.close()
-		for i in 3: # behind the menu the land was not drawn (ui/still.gd): it needs a moment to come back
-			await RenderingServer.frame_post_draw if DisplayServer.get_name() != "headless" else get_tree().process_frame
+		await get_tree().process_frame
 	_picture = await _shot()
 	look_up()
 	var from := get_viewport().get_camera_3d()
@@ -334,7 +333,7 @@ func facts() -> Dictionary:
 		"health": snappedf(h.hp / maxf(h.max_hp, 1.0), 0.01), "weapon": h.weapon, "falls": h.deaths, "minutes": snappedf(lv.elapsed / 60.0, 0.1),
 		"frames_per_second": int(Engine.get_frames_per_second()), "slowest_frame_ms": int(_slowest * 1000.0),
 		"graphics_card": RenderingServer.get_video_adapter_name(), "graphics": ["Low", "Medium", "High"][clampi(SliceLevel.quality, 0, 2)],
-		"screen": [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y], "pad": SliceKeys.pad, "own_version": lv.plan.own or lv.plan.mine}
+		"screen": [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y], "pad": SliceKeys.pad}
 
 
 static func _new_id(dir: String) -> String:

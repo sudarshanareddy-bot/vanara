@@ -9,13 +9,6 @@ Reddy: "implement the level editor where I could easily give you notes on how to
 - Pause, More, My notes: read, change, delete. In the level builder F8 does the same from above, and earlier notes stand there as pins.
 - The level builder could not read 13 of the game's own levels (plants over the whole land without a way, lifts, steps with other rounds). Mended; `godot --headless -s res://slice/tests/open_all.gd` opens all of them.
 - My choices: the words of the page, the 90 seconds, the score asked once per level and version when leaving.
-## One's own version of the game's levels, 1 January (same branch)
-Reddy, 31 December: "This should be a feature so I can improve levels."
-- Level builder, "The game's levels": the 35 levels by chapter. One opens as a copy, with its steps, story and hand-made parts. More, "Use my version in the game": the copy is read through first; what cannot be finished is refused with the reasons, and a version that was not yet played from start to end says so. Then the journey plays it, under the name of the level.
-- The way back: there, in the list of the level builder, or on the page Levels. The original file is never touched; a damaged copy is passed over and the original is played.
-- Code: `slice/own_levels.gd` (a whole copy in `user://own_levels`, so later changes in the builder wait until it is chosen again), `SlicePlan.open` (the word `true` = the game's own), `SlicePlan.root()` = the level a copy was made from: a trial of a copy has the same helps, enemies and strength as the original.
-- Checks: `EXTRA="own --blocky old-world" tools/check.sh own:<level id>`; `slice/tests/own_all.gd` puts copies of all levels in, then `walk:` with the word `own` plays them.
-- Not there: a copy made before today does not know its level, so it cannot be put into the journey. What a level's hand-made parts do is not shown in the builder as something to change.
 ## Great buildings never vanish, 31 December (branch `claude/project-thread-1w9n0f`, on `xbb33k` 83592176)
 Reddy: "the great buildings don't render in the distance. Especially Lanka or maybe Ayodhya". Each building was switched off beyond 90 to 170 m.
 - On the way to Full Game 1: a boss beaten in the middle of a level stays beaten after the game was closed (`progress.gd`); the answering fires really burn at the end of The First Lamp of Harvest, with a free view over the valley; the mountain of herbs has real stone and trees; Rama's cave has a floor of earth; lamps on Lanka's towers; no "Hunted" sign in a fight, no story notice in a fight or lesson, gathered things stand below the goals.

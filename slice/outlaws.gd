@@ -30,7 +30,7 @@ static func here(lv: Variant) -> bool:
 		var on := false
 		if not lv.playground:
 			var said: String = lv.plan.d.get("foes", "")
-			var ch := SliceChapters.of(lv.plan.root())
+			var ch := SliceChapters.of(lv.plan.id)
 			on = said == "men" or said == "" and ch > 0 and ch <= LAST_CHAPTER
 		lv.set_meta("outlaws", on)
 	return lv.get_meta("outlaws")

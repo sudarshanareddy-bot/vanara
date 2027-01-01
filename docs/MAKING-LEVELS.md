@@ -19,8 +19,7 @@ and a level of the game can be opened in the editor (as a copy).
 Main menu, **Level builder**. The small "?" at the foot opens and closes the controls (also H).
 
 1. **A new level** asks for a name and gives a small piece of land with a start and a finish. Or pick one of the
-   game's levels: you change a copy, the game keeps its own. More, **Use my version in the game** puts the copy into the
-   story in its place (`slice/own_levels.gd`); "Bring the original back" undoes it. The original file is never written.
+   game's levels: you change a copy, the game keeps its own.
 2. **Left**: a tree with six branches (Land, Nature, Buildings, Enemies, Friends, Goals and puzzles), a search, and what
    you used last. Click a thing, then click on the land. Small things stay in your hand until you right-click.
    Land, Shape and smooth: hold the left button and draw. **Smooth** takes the edge off anything: banks, roadsides, cliffs.

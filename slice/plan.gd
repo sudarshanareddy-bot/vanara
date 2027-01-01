@@ -32,7 +32,6 @@ const RAKSHASAS := {"warrior": "grunt", "scout": "scout", "archer": "archer", "b
 static var dir := "user://levels/" ## where the editor keeps levels
 
 var d := {} ## the file as it is written
-var own := false ## his own version stands in the place of the game's
 var mine := false ## made in the editor
 var id := ""
 var title := ""
@@ -65,8 +64,7 @@ static func exists(name_: String) -> bool:
 
 
 ## A level by its name; always a usable one, with `trouble` set when the file was not.
-## `first`: the game's own, even if he has put a version of his own in its place (own_levels.gd).
-static func open(name_: String, first := false) -> SlicePlan:
+static func open(name_: String) -> SlicePlan:
 	var p := SlicePlan.new()
 	var got: Variant = null
 	var path := path_of(name_)
@@ -81,11 +79,6 @@ static func open(name_: String, first := false) -> SlicePlan:
 	else:
 		p.trouble = "There is no level called %s" % name_
 	p.mine = name_.begins_with("my_")
-	if not first and not p.mine and got is Dictionary:
-		var own_ := SliceOwnLevels.of(name_, got)
-		if not own_.is_empty():
-			got = own_
-			p.own = true
 	p.take(got if got is Dictionary else {})
 	p.id = name_
 	SliceChapters.mark(p.d, name_)
@@ -127,12 +120,6 @@ static func filled(from: Dictionary, first: Dictionary) -> Dictionary:
 		if not out.has(k):
 			out[k] = first[k].duplicate(true) if first[k] is Array or first[k] is Dictionary else first[k]
 	return out
-
-
-## The level of the game this one was made from, or itself: what belongs to a level by its name is asked for with this.
-func root() -> String:
-	var from: String = d.get("from", "")
-	return from if from != "" else id
 
 
 func take(from: Dictionary) -> void:
