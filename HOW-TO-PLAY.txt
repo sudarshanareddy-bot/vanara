@@ -28,7 +28,13 @@ MAP                     M                       Back
 LIST OF MOVES           H                       -
 PAUSE, SETTINGS         Esc                     Start
 FEEDBACK NOTE           F8                      -
-                        Stops the game: say Good, Bad, Broken or Idea, with a picture.
+                        Also "Add a note" in the pause menu, which works with a controller.
+                        The game stops. Look round (W A S D, Q, E, right mouse button, wheel),
+                        click what you mean, tap a few words or type them, and press Enter.
+                        Example: "cam far spin!" = the camera is too far and turns too much,
+                        and it ruins the level. All the words stand on the buttons.
+                        "I want it like this" keeps the camera as you have moved it.
+                        Read, change or delete your notes: pause, More, My notes.
 PICTURE AT ONCE         F9                      -
                         Saves a picture and the place without stopping the game.
                         Both go into the folder "feedback" beside the game.

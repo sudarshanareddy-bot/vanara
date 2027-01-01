@@ -83,6 +83,7 @@ static func open(name_: String) -> void:
 		d.name = "My " + p.title.trim_prefix("The ")
 		d.chapter = -1
 		d.erase("about")
+		d.from = name_ # which one it was: the notes on it are shown here too
 	var broken := p.mine and FileAccess.file_exists(SlicePlan.dir + name_ + ".json") and not whole(FileAccess.get_file_as_string(SlicePlan.dir + name_ + ".json"))
 	var good := newest(name_) if broken else ""
 	if good != "":

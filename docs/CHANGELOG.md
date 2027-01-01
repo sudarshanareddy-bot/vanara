@@ -19,6 +19,13 @@ Reddy: "The tagging of the location where the objective is vs how it's on the ma
 - My choices: one golden sign for the main goal, a small violet dot for side goals; metres (and a small arrow up or down from 3 m) only at the sign; golden dots for the way on foot, and the arrow at the edge points along it; a goal done gets a green tick for 1.7 seconds, then the sign glides to the next; the main goal stays first while he does something else; later goals no longer stand on the large map.
 - In fights no sign stands about; the nearest foe is shown only when nobody is near.
 - Check: `marks:<level id>`, and `SIGN` / `WRONG` lines of the honest robot.
+## Notes in any level, and a fun score, 1 January (branch `claude/project-thread-c5h0wt`, on `uj955f` e9bc1a38)
+Reddy: "implement the level editor where I could easily give you notes on how to improve the level", "each level should get a fun to play score", and a shorthand, "Build this into the feedback tool".
+- F8, or "Add a note" in the pause menu: the game stops, a free camera, a click sets a pin, the short words are tapped or typed ("cam far spin!"), Enter, and the game goes on. "I want it like this" keeps the camera as it was moved. Keyboard and mouse or controller. How it works: `docs/FEEDBACK.md`.
+- "How much fun was this level?" 1 to 10 at the end of a level, and when he leaves one after 90 seconds of play; can be skipped.
+- Pause, More, My notes: read, change, delete. In the level builder F8 does the same from above, and earlier notes stand there as pins.
+- The level builder could not read 13 of the game's own levels (plants over the whole land without a way, lifts, steps with other rounds). Mended; `godot --headless -s res://slice/tests/open_all.gd` opens all of them.
+- My choices: the words of the page, the 90 seconds, the score asked once per level and version when leaving.
 ## Great buildings never vanish, 31 December (branch `claude/project-thread-1w9n0f`, on `xbb33k` 83592176)
 Reddy: "the great buildings don't render in the distance. Especially Lanka or maybe Ayodhya". Each building was switched off beyond 90 to 170 m.
 - On the way to Full Game 1: a boss beaten in the middle of a level stays beaten after the game was closed (`progress.gd`); the answering fires really burn at the end of The First Lamp of Harvest, with a free view over the valley; the mountain of herbs has real stone and trees; Rama's cave has a floor of earth; lamps on Lanka's towers; no "Hunted" sign in a fight, no story notice in a fight or lesson, gathered things stand below the goals.

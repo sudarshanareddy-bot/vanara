@@ -363,8 +363,7 @@ func more(back: Callable) -> void:
 		list += [
 			["Credits", credits.bind(home), "", false, "Who made this game."],
 		]
-	else:
-		list += [["Feedback", feedback.bind(home), "F8", false, "Tell us what is good and what is broken."]]
+	list.append(["My notes", feedback.bind(home), "", false, "Read, change or delete your notes and fun scores."])
 	_column(list + [["Back", back, "", false, ""]], Vector2(100, 196), 440.0)
 	_go()
 
@@ -785,12 +784,13 @@ func pause() -> void:
 	var last := ["Main menu", "Your progress is saved."] if not SliceDesk.trying else ["Main menu", ""] if SliceDesk.only_play else ["Back to building", ""]
 	_column([
 		["Resume", main.toggle_pause, "", false, "Back to the game."],
+		["Add a note", func(): main.notes.begin(), "F8", false, "What is wrong here, or good? Point at it and tap a few words. F8 does it at any moment."],
 		["Map", chart.bind(pause), SliceKeys.words("s_map"), false, "Where you are and where to go."],
 		["Satchel", satchel.bind(pause), SliceKeys.words("s_bag"), false, "Make medicine, traps and weapons."],
 		["Your way", ways.bind(pause), "", false, "Learn new moves, and fight your own way."],
 		["Bhakti", bhakti.bind(pause), "", false, "Your good deeds and blessings."],
 		["Settings", settings.bind(pause), "", false, "Buttons, picture, sound and text size."],
-		["More", more.bind(pause), "", false, "How to play, the stories, feedback."],
+		["More", more.bind(pause), "", false, "Your notes, how to play, the stories."],
 		["Try things here", ground, "", false, "The boss, day or night, start afresh, the gallery."] if main.level.playground else ["Return to the last lamp", main.last_light, "", false, "Go back to the last lamp you lit."],
 		[last[0], main.leave, "", false, last[1]],
 	], Vector2(100, 196), 440.0)
@@ -879,27 +879,35 @@ func ground() -> void:
 	_go()
 
 
-## The notes he has made with F8, and how to hand them over.
+## The notes he has made with F8 and his fun scores: to read, change, delete, and to hand over.
 func feedback(back: Callable) -> void:
 	_open("feedback", back, 0.45)
-	_heading("Feedback")
-	var box := _sheet(620.0, 150.0, 110.0, 200.0)
-	box.add_theme_constant_override("separation", 14)
-	var n := SliceNotes.count()
-	_writing(box, "Press F8 at any moment. The game stops, keeps a picture, and you say in two clicks what is good or wrong.", 24)
-	_writing(box, "%s kept in the folder \"feedback\" beside the game. Nothing is sent over the internet." % ["No notes" if n == 0 else "One note" if n == 1 else "%d notes" % n], 22, SliceUi.INK_SOFT)
-	_writing(box, "When you have finished playing, choose \"Pack my feedback\". It makes one zip file, ready to send.", 22, SliceUi.INK_SOFT)
-	_column([
-		["Write a note now", func(): main.notes.begin()],
-		["Pack my feedback", func():
+	_heading("My notes", "Kept beside the game, in the folder \"feedback\"")
+	var here: Callable = feedback.bind(back)
+	var acts := [
+		["Pack my notes", func():
 			var to := SliceNotes.pack() if SliceNotes.count() > 0 else ""
 			if to == "":
 				say("There are no notes yet" if SliceNotes.count() == 0 else "The zip could not be made")
 			else:
 				say("Packed: " + to.get_file())
 				OS.shell_show_in_file_manager(to)],
-		["Open the folder", SliceNotes.show_folder],
-	], Vector2(100, 200), 420.0)
+		["Open the folder", SliceNotes.show_folder], ["Back", back],
+	]
+	if main.level.mode == "play":
+		acts.push_front(["Add a note here", func():
+			pause()
+			main.notes.begin()])
+	_column(acts, Vector2(100, 200), 380.0)
+	var box := _sheet(540.0, 150.0, 90.0)
+	var all := SliceNoteWords.all(SliceNotes.folder())
+	if all.is_empty():
+		_writing(box, "No notes yet. Press F8 at any moment of the game, or choose \"Add a note\" in the pause menu: the game stops, you click what you mean, and tap a few words.", 24)
+	for n in all.slice(0, 300):
+		var t: String = SliceNoteWords.line(n)
+		var r := SliceRow.make("go", t if t.length() < 62 else t.left(60) + "...", null, [], "%s   %s" % [n.get("level_name", ""), str(n.get("when", "")).replace("T", " ").left(16)])
+		r.on_press = func(): main.notes.change(n, here)
+		box.add_child(r)
 	_go()
 
 

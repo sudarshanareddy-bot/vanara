@@ -201,7 +201,7 @@ func _draw_rim() -> void:
 	if not SliceKeys.pad:
 		var t := "[s_map]  Map"
 		SliceUi.draw_line(rim, Vector2(-SliceUi.line_width(t, SliceUi.body_font(), 18) - 14.0, 12.0), t, SliceUi.body_font(), 18, SliceUi.IVORY, 5)
-	var note := "F8  Feedback"
+	var note := "F8  Add a note"
 	SliceUi.draw_line(rim, Vector2(-SliceUi.line_width(note, SliceUi.body_font(), 15) - 14.0, 34.0), note, SliceUi.body_font(), 15, SliceUi.IVORY.darkened(0.2), 4)
 
 

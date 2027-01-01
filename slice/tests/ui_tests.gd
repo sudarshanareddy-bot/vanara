@@ -120,26 +120,26 @@ func _title_and_play() -> void:
 func _pause_pages() -> void:
 	await _key(KEY_ESCAPE)
 	t._check(main.paused and main.get_tree().paused and main.menu.page == "pause", "Esc pauses")
-	await _key(KEY_DOWN)
-	await _key(KEY_DOWN)
+	for i in 3: # Resume, Add a note, Map, Satchel
+		await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
 	t._check(main.menu.page == "satchel", "Satchel opens from pause")
 	await _key(KEY_ESCAPE)
 	await t._frames(4)
 	t._check(main.menu.page == "pause", "and Esc goes back to pause")
-	for i in 3: # the menu forgets where one was, and begins at the top
+	for i in 4: # the menu forgets where one was, and begins at the top
 		await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
 	t._check(main.menu.page == "ways", "Your way opens from pause (%s)" % main.menu.page)
 	await _key(KEY_ESCAPE)
 	await t._frames(4)
-	for i in 4:
+	for i in 5:
 		await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
 	t._check(main.menu.page == "bhakti", "Bhakti opens from pause (%s)" % main.menu.page)
 	await _key(KEY_ESCAPE)
 	await t._frames(4)
-	for i in 6:
+	for i in 7:
 		await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
 	await _key(KEY_ENTER)
@@ -168,7 +168,7 @@ func _pause_pages() -> void:
 func _pad() -> void:
 	await _button(JOY_BUTTON_START)
 	t._check(SliceKeys.pad and lv.using_pad and main.paused, "Start pauses, and the signs turn to the pad")
-	for b in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A]:
+	for b in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A]:
 		await _button(b)
 	t._check(main.menu.page == "settings", "the pad opens Settings")
 	await _button(JOY_BUTTON_RIGHT_SHOULDER)
