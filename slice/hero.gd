@@ -1033,6 +1033,8 @@ func _pick_target(dir: Vector3, reach: float, cone := 55.0) -> SliceDemon:
 	for d in level.demons:
 		if not is_instance_valid(d) or d.dead or not d.visible or d.state in ["dormant", "emerge", "blink"]:
 			continue
+		if d.has_method("has_gone") and d.has_gone(): # hidden for good: a blow must not turn towards him
+			continue
 		var to: Vector3 = d.met_at(position) - position
 		var rise := absf(to.y)
 		to.y = 0

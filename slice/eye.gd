@@ -29,6 +29,8 @@ func reach() -> float:
 
 
 func _fits(d: SliceDemon, more := 0.0) -> bool:
+	if is_instance_valid(d) and d.has_method("has_gone") and d.has_gone(): # hidden for good: not to be marked
+		return false
 	return is_instance_valid(d) and not d.dead and d.visible and not d.state in ["dormant", "emerge", "blink"] and d.position.distance_to(lv.hero.position) - d.radius < reach() + more
 
 
