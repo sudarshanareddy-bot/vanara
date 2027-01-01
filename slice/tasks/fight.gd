@@ -96,6 +96,12 @@ func tick(_dt: float) -> bool:
 	for f: SliceDemon in foes(): # who steps back into a gorge does not stand down there unreachable, so that the fight never ends
 		if lv.extras.any(func(x): return x.has_method("swallows") and x.swallows(f.position)):
 			f.die(Vector3.ZERO)
+	for f: SliceDemon in foes(): # a blow has carried him up onto a rock out of reach: after a while he is back where he stood
+		var lost: bool = not f.state in ["dormant", "emerge", "guard"] and f.position.y > f.home.y + 4.0 and f.position.y > lv.hero.position.y + 4.0
+		f.set_meta("aloft", float(f.get_meta("aloft", 0.0)) + _dt if lost else 0.0)
+		if float(f.get_meta("aloft")) > 8.0:
+			f.position = f.home
+			f.set_meta("aloft", 0.0)
 	if float(d.ledge) > 0.0: # so many metres below the ledge he came from: he has fallen, and is out of the fight
 		for f: SliceDemon in foes():
 			if f.position.y < f.home.y - float(d.ledge):
