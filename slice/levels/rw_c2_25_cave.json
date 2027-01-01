@@ -248,6 +248,80 @@
    "after": "s_water"
   },
   {
+   "type": "fight",
+   "id": "bank",
+   "title": "The First Eyes",
+   "goal": "Drive the crawlers from the edge",
+   "area": [
+    15,
+    5,
+    7
+   ],
+   "entry": [
+    17,
+    4
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "stalker",
+     "at": [
+      18,
+      8
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      12,
+      1
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      13,
+      4
+     ]
+    }
+   ],
+   "clear": [
+    [
+     15,
+     5,
+     7
+    ]
+   ],
+   "late": true,
+   "awake": true,
+   "intro": "Somebody else has been using this hole in the ground. They don't like visitors.",
+   "more": [
+    [
+     1,
+     [
+      [
+       "stalker",
+       18,
+       8
+      ],
+      [
+       "scout",
+       12,
+       1
+      ],
+      [
+       "warrior",
+       13,
+       4
+      ]
+     ],
+     "More eyes in the dark!",
+     0.2
+    ]
+   ],
+   "after": "s_over1"
+  },
+  {
    "type": "solve",
    "id": "s_over2",
    "title": "",
@@ -262,7 +336,7 @@
     12.73
    ],
    "main": true,
-   "after": "s_over1"
+   "after": "bank"
   },
   {
    "type": "fight",

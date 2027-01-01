@@ -296,6 +296,7 @@ All of them stand in one list, `tools/levels/fights_list.py`; `python3 tools/lev
 - No archer with his back to a gorge or a river; whoever falls into a `chasm` is out of the fight (tasks/fight.gd).
 
 - `fight(..., top=13.2)`: they stand on a roof so many metres above the plain, in the places given; whoever is thrown off it is out of the fight. Test: `part=play level=<id> from=<step> secs=170`.
+- `siege(...)`: waves against a place or people (task `defend`, `what` hut). `beside="step"`: lies on the way of that step and holds nothing up. `gold=True`: statues come alive. `ledge`: who falls so many metres below his ledge is out. `party(band(...))`: dozens of the search party as a crowd; with `foes=True` they fight.
 - Every fight has a reason that he can know at that moment, said in its `intro` in one or two sentences.
 
 ### A wrestling match with somebody who must not be hurt (step `bout`, slice/tasks/bout.gd)

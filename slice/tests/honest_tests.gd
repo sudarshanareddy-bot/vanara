@@ -371,6 +371,19 @@ func _fair(some: Array) -> bool:
 	return true
 
 
+## In the middle of a puzzle: whoever has come for him is fought first, and then he goes back to where he stood.
+func clear_near() -> void:
+	var stood := h.position
+	var fought := false
+	for i in 400:
+		var near := lv.demons.filter(func(f): return is_instance_valid(f) and not f.dead and not f.state in ["guard", "dormant"] and f.visible and f.position.distance_to(h.position) < 16.0 and absf(f.position.y - h.position.y) < 4.0)
+		if near.is_empty() or not await _fair(near):
+			break
+		fought = true
+	if fought:
+		await _go(stood, 1.0)
+
+
 func _slay_all(some: Array) -> void:
 	var until := lv.elapsed + 90.0
 	while lv.elapsed < until and lv.stage == "roam" and not lv.in_scene():

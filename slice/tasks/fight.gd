@@ -9,7 +9,7 @@ var _owed := false ## the guards are still to come
 
 
 func first() -> Dictionary:
-	return {"goal": "Drive the enemies out", "more": [], "top": 0.0, "gold": false}
+	return {"goal": "Drive the enemies out", "more": [], "top": 0.0, "gold": false, "ledge": 0.0}
 
 
 ## "top": metres; they stand on a roof so high above the plain. at: their places, [[x, z], ...] (on the ground below, the house has pushed them aside).
@@ -72,6 +72,10 @@ func tick(_dt: float) -> bool:
 	for f: SliceDemon in foes(): # who steps back into a gorge does not stand down there unreachable, so that the fight never ends
 		if lv.extras.any(func(x): return x.has_method("swallows") and x.swallows(f.position)):
 			f.die(Vector3.ZERO)
+	if float(d.ledge) > 0.0: # so many metres below the ledge he came from: he has fallen, and is out of the fight
+		for f: SliceDemon in foes():
+			if f.position.y < f.home.y - float(d.ledge):
+				f.die(Vector3.ZERO)
 	if float(d.top) > 0.0:
 		for f: SliceDemon in foes(): # thrown off the roof: he is out of the fight
 			if f.position.y < float(d.top) - 2.0:

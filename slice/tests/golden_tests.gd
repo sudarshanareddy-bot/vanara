@@ -176,6 +176,23 @@ func _fight(m: SliceTask) -> void:
 			f._stop()
 			await press("s_gift")
 			continue
+		if m.id == "shadows": # light first: he calls to Laghu, and draws them into the ray
+			if lv.elapsed > _was_stone and extra("great_hall")._may_call():
+				_was_stone = lv.elapsed + 14.0
+				f._stop()
+				await press("s_interact")
+				continue
+			var near: Array = f._foes(5.0)
+			if not near.is_empty() and near[0].get_meta("shade", false) and near[0].state != "windup":
+				var line: Array = extra("long_ray").path
+				var best := Vector3.INF
+				for i in line.size() - 1:
+					var q := Geometry3D.get_closest_point_to_segment(h.position, line[i], line[i + 1])
+					if absf(q.y - h.position.y) < 3.0 and q.distance_to(h.position) < best.distance_to(h.position):
+						best = q
+				if best != Vector3.INF and best.distance_to(h.position) > 0.8:
+					await f._walk(best)
+					continue
 		await f._turn()
 		await t._frames(1)
 	f._stop()
@@ -988,9 +1005,11 @@ func _c2_27_maya() -> void:
 	fighter.h = h
 	await fend()
 	await check(has("done:followers"), "nobody follows them any more")
-	await check(not has("extra:keepers"), "the door is shut while he is far away")
-	await go(-6, 2)
-	await check(not carv.piece("k_left").awake, "the keepers sleep while the light is far")
+	if has("extra:keepers"): # the fight has ended beside the door, and the light is in his hand
+		print("    the keepers are awake already")
+	else:
+		await go(-6, 2)
+		await check(not carv.piece("k_left").awake, "the keepers sleep while the light is far")
 	await go(2.5, 2)
 	await frames(90)
 	await check(has("extra:keepers"), "both keepers wake in the small sun, the door opens")

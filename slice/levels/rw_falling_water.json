@@ -748,7 +748,8 @@
 				{"kind": "warrior", "at": [-3, 71]},
 				{"kind": "archer", "at": [10, 72]}
 			],
-			"more": [[2, [["captain", 10, 72], ["sorcerer", -7, 68], ["ghoul", 5, 69], ["ghoul", -3, 71]], "Their captain rises out of the mud!", 0.25]]
+			"more": [[2, [["captain", 10, 72], ["sorcerer", -7, 68], ["ghoul", 5, 69], ["ghoul", -3, 71]], "Their captain rises out of the mud!", 0.25]],
+			"ledge": 4.0
 		},
 		{
 			"type": "reach",

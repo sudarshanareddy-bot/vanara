@@ -77,6 +77,15 @@ def put(level, add):
     by = {t["id"]: t for t in d["tasks"] if isinstance(t, dict)}
     for t in new:
         t = dict(t)
+        if "beside" in t:  # it lies on the way of that step and holds nothing up: both can be done at the same time
+            o = by[t.pop("beside")]
+            t.pop("before")
+            t["main"] = False
+            if o.get("after"):
+                t["after"] = o["after"]
+            d["tasks"].insert(d["tasks"].index(o) + 1, t)
+            by[t["id"]] = t
+            continue
         if t["before"] == "":  # after everything else: it closes the level
             del t["before"]
             last = [q for q in d["tasks"] if isinstance(q, dict) and q.get("main")][-1]
