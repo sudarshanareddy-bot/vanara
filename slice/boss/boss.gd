@@ -93,6 +93,10 @@ func tick(dt: float) -> void:
 	strain = maxf(0.0, strain - 5.0 * dt)
 	var before := position
 	var h: SliceHero = level.hero
+	if arena.free and state == "chase" and arena.gone():
+		_goes_home(dt)
+		_finish(dt, before)
+		return
 	var to: Vector3 = (whom() - position) * Vector3(1, 0, 1)
 	var high: bool = h.position.y - position.y > 1.7 and h.mover.state != "air"
 	aloft_t = aloft_t + dt if high else maxf(0.0, aloft_t - dt * 3.0)
@@ -107,8 +111,24 @@ func tick(dt: float) -> void:
 	elif has_method("_on_" + state):
 		call("_on_" + state, dt, to, to.length())
 	_finish(dt, before)
+	if arena.free and level.world.country.wet(position.x, position.z) > -0.4: # he does not wade after him
+		position = before
 	if state == "emerge":
 		model.position.y = arena.entrance.lift if arena.entrance and arena.intro_on() else 0.0
+
+
+## A sub boss whom Angada has left: home again, and a little better every second (never more than this stage began with).
+func _goes_home(dt: float) -> void:
+	var back: Vector3 = (arena.home - position) * Vector3(1, 0, 1)
+	hp = minf(maxf(hp, max_hp * plan.stages[stage].from), hp + max_hp * 0.012 * dt)
+	cd = maxf(cd, 0.5)
+	if back.length() > 1.5:
+		turn_towards(back, dt, 5.0)
+		position += _towards(arena.home) * speed * 0.8 * dt
+		play_clip("walk", 0.25, 1.0)
+	else:
+		turn_towards((level.hero.position - position) * Vector3(1, 0, 1), dt, 3.0)
+		play_clip("idle", 0.3)
 
 
 ## States in which he stands and fights: his feet belong to the ground, not to the clip.

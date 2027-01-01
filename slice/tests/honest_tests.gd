@@ -14,6 +14,7 @@ var _hard := {} ## foes he gave up: seconds spent on each
 var _told := 0.0
 var _asleep := {} ## foes placed but not woken: for how long
 var _tick_at := 0.0
+var _share := {} ## step: [seconds played, seconds of fighting]
 var hands: Variant ## this level's own robot, slice/tests/robots/<id>.gd; it is asked first for the steps in its STEPS
 
 
@@ -217,6 +218,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		if not lv.story.talk.is_empty():
 			await _press("s_interact")
 		await t._frames(2)
+	_tell_share()
 	t._check(_dark_most < 1.5, "the picture is never left black (longest %.1f s%s)" % [_dark_most, ", " + _dark_at if _dark_most > 0.5 else ""])
 	t._check(unproven.is_empty() and (lv.stage == "won" or _arg("to", "") != ""), "HONEST %s: %s in %.0f s, %d falls, stage %s; unproven: %s" % [lv.plan.id, "from start to end" if _arg("from", "") == "" else "in part", lv.elapsed, falls, lv.stage, ", ".join(unproven)])
 
@@ -226,6 +228,28 @@ func _arg(name_: String, or_else: String) -> String:
 		if a.begins_with(name_ + "="):
 			return a.substr(name_.length() + 1)
 	return or_else
+
+
+## Is a fight, a hunt or a camp in hand? Foes who are awake near him, a boss, or a camp that he is stalking.
+func _fighting() -> bool:
+	if lv.stage == "boss" or lv.champion != null:
+		return true
+	for f in lv.demons:
+		if is_instance_valid(f) and not f.dead and f.state != "dormant" and not f.look.has("friend"):
+			if f.position.distance_to(h.position) < (22.0 if f.state == "guard" else 32.0):
+				return true
+	return false
+
+
+## "Combat 60%, puzzles 40%" (Reddy, 1 January): the share of the time played, scenes and talks not counted.
+func _tell_share() -> void:
+	var all := [0.0, 0.0]
+	var lines := []
+	for k in _share:
+		all[0] += _share[k][0]
+		all[1] += _share[k][1]
+		lines.append("%s %d/%d" % [k, _share[k][1], _share[k][0]])
+	print("  COMBAT %s: %d%% of %d s played  (%s)" % [lv.plan.id, 100.0 * all[1] / maxf(1.0, all[0]), all[0], ", ".join(lines)])
 
 
 ## Tells of every leap through space: whether the game did it (a scene, a fall into water) or a robot that cheats is for the reader to judge.
@@ -245,6 +269,11 @@ func _watch_him() -> void:
 				if _asleep[x] > 10.0 and _asleep[x] < 9000.0:
 					_asleep[x] = 9999.0
 					_skip("a %s of \"%s\" at %s was placed but never wakes" % [x.kind, x.group, x.position.snappedf(0.1)])
+		if not lv.in_scene() and lv.story.talk.is_empty():
+			var q: Array = _share.get_or_add(_step_id, [0.0, 0.0])
+			q[0] += lv.elapsed - _tick_at
+			if _fighting():
+				q[1] += lv.elapsed - _tick_at
 		_tick_at = lv.elapsed
 		if h.dead and not _dead:
 			falls += 1
