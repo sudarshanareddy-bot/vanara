@@ -361,6 +361,18 @@ sub("s_kota", "Kota, Captain of the Fort", "He found a dead king's bronze in the
      stage(0.5, {"cut3": 4, "arrows": 4, "rush": 4}, "arrows", quick=1.1, says="He calls to his archers on the wall", guard={"share": 0.2, "by": ["indra", "heavy"], "times": 4, "secs": 9, "says": "The lightning runs through the bronze! Strike!", "hint": "Call the lightning down on the bronze again"})],
     {"cut": swing((0.95, 160, 3.4, 17), (0.7, 160, 3.4, 15), far=4.0), "cut3": swing((0.9, 160, 3.4, 15), (0.65, 160, 3.4, 14), (1.0, 360, 3.5, 18), far=4.0, tired=1.4), "rush": rush(1.1, 17, 2.8), "slam": slam(1.1, 4.0, 18, 2.4), "arrows": volley("arrow", 7, 10, 1.4, open=2.4)},
     man("o_leader", "r_general", "broadaxe", tall=2.25, radius=0.65), last="Take it off me! It's burning hot! Take it off!", **MAN)
+# 1 January, second round: the king of the looters (he throws the city's own goods, calls his men, charges), the man who came over the palace wall (he leaps out of sight)
+sub("s_grasa", "Grasa, King of the Looters", "Two kings are fighting outside the gate. He thinks that makes him the king in here.", 720,
+    [stage(1.0, {"goods": 4, "cut": 4, "men": 2}, "goods"), stage(0.5, {"goods3": 4, "rush": 4, "slam": 4}, "rush", quick=1.1, says="He drops the sack and comes with both hands")],
+    {"goods": hurl("timber", 1, 14, 2.2, every=3), "goods3": hurl("timber", 3, 13, 2.2, every=6, open=2.6), "cut": swing((0.95, 160, 3.4, 15), (0.75, 160, 3.4, 14), far=4.0), "rush": rush(1.1, 16, 2.8), "slam": slam(1.1, 4.0, 17, 2.4),
+     "men": summon("scout scout", "He whistles, and two more climb out of a window", every=30)},
+    man("o_brute", "r_brute", "cudgel", tall=2.45, radius=0.72), last="Take it back! Take all of it back! I never wanted the jars anyway.", **MAN)
+sub("s_sandhi", "Sandhi, the Wall Climber", "He has been in every palace in the south, and no guard has ever seen him twice.", 760,
+    [stage(1.0, {"step": 5, "pike": 4}, "step"), stage(0.5, {"hunt": 5, "pike3": 5, "arrows": 3}, "hunt", quick=1.1, says="He jumps from shadow to shadow")],
+    {"step": {"kind": "step", "near": 0.0, "far": 30.0, "gone": 0.65, "times": 1, "every": 3, "blow": {"clip": "Boss_Lunge", "wind": 0.9, "arc": 120, "range": 3.2, "dmg": 15}},
+     "hunt": {"kind": "step", "near": 0, "far": 30.0, "gone": 0.55, "times": 2, "every": 6, "blow": {"clip": "Boss_Lunge", "wind": 0.85, "arc": 120, "range": 3.2, "dmg": 14}},
+     "pike": thrusts((0.9, 5.0, 15), (0.65, 5.0, 14)), "pike3": thrusts((0.85, 5.0, 14), (0.6, 5.0, 13), (0.65, 5.4, 15), tired=1.5), "arrows": volley("arrow", 5, 9, 1.4, open=2.2)},
+    man("o_knife", "r_stalker", "knife", tall=2.0, radius=0.5), speed=4.2, script="karkasha", last="He paid me for one night. One night! Nobody said anything about you.", **MAN)
 # chapter 4: nets and beasts' whips; a man behind a shield on a windy landing; the knife in the smoke
 sub("s_mriga", "Mriga, the Beast Catcher", "He has sold bears and elephants in chains. He would like to sell a prince.", 900,
     [stage(1.0, {"rope": 5, "pike": 4, "men": 2}, "rope"), stage(0.5, {"rope": 4, "pike3": 5, "rush": 4}, "pike3", quick=1.12, says="He has stopped thinking about the price")],

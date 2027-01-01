@@ -1,1 +1,2 @@
-{"about": "A Stranger in the Palace"}
+{
+ "barks": [{"id": "b_paid_men", "when": ["entered:paid_men", "!done:paid_men"], "who": "leader", "says": "We were paid to keep the door behind him shut. So that's what we'll do.", "now": true}],"about": "A Stranger in the Palace"}

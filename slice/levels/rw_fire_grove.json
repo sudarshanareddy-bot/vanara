@@ -1343,6 +1343,30 @@
       35
      ]
     }
+   ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "warrior",
+       0,
+       38
+      ],
+      [
+       "scout",
+       4,
+       37
+      ],
+      [
+       "shield",
+       -4,
+       37
+      ]
+     ],
+     "More hunters come out of the smoke!",
+     0.2
+    ]
    ]
   },
   {
@@ -2605,6 +2629,30 @@
      0,
      0,
      8.0
+    ]
+   ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "warrior",
+       -16,
+       42
+      ],
+      [
+       "scout",
+       -22,
+       42
+      ],
+      [
+       "warrior",
+       -19,
+       44
+      ]
+     ],
+     "Two more with torches!",
+     0.2
     ]
    ]
   },

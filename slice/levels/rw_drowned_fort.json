@@ -54,6 +54,27 @@
 			"clear": [[0, 0, 8]]
 		},
 		{
+			"type": "fight",
+			"id": "second_watch",
+			"title": "The Watch of the Second Court",
+			"goal": "Defeat the watch of the second court",
+			"area": [0, 22, 9],
+			"entry": [0, 17],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [0, 26], "looks": [180]},
+				{"kind": "shield", "at": [-4, 24], "looks": [180]},
+				{"kind": "warrior", "at": [4, 24], "looks": [180]},
+				{"kind": "scout", "at": [-2, 28], "looks": [180]},
+				{"kind": "archer", "at": [5, 28], "looks": [180]}
+			],
+			"clear": [[0, 22, 9]],
+			"late": true,
+			"more": [[2, [["warrior", -6, 30], ["stalker", 6, 30], ["scout", 0, 31]], "The men from the third court come to help!", 0.25]],
+			"kicker": "CHAPTER THREE",
+			"after": "s_ga"
+		},
+		{
 			"type": "solve",
 			"id": "s_gb",
 			"title": "Left and right",
@@ -61,7 +82,7 @@
 			"goal": "Light both pillars",
 			"area": [0, 28, 9],
 			"entry": [0, 28],
-			"after": "s_ga",
+			"after": "second_watch",
 			"main": true,
 			"clear": [[0, 28, 9]]
 		},
@@ -231,6 +252,28 @@
 			"clear": [[-8, 90, 6]]
 		},
 		{
+			"type": "fight",
+			"id": "last_wall",
+			"title": "The Last Wall",
+			"goal": "Defeat the men before the iron gate",
+			"area": [0, 110, 10],
+			"entry": [0, 106],
+			"main": true,
+			"guards": [
+				{"kind": "brute", "at": [0, 113], "looks": [180]},
+				{"kind": "shield", "at": [-5, 112], "looks": [180]},
+				{"kind": "warrior", "at": [5, 112], "looks": [180]},
+				{"kind": "stalker", "at": [3, 115], "looks": [180]},
+				{"kind": "archer", "at": [-7, 120], "looks": [180]},
+				{"kind": "archer", "at": [7, 120], "looks": [180]}
+			],
+			"clear": [[0, 110, 10]],
+			"late": true,
+			"more": [[2, [["captain", 0, 124], ["scout", -4, 124], ["scout", 4, 124]], "Their leader jumps down from the wall!", 0.25]],
+			"kicker": "CHAPTER THREE",
+			"after": "s_gd"
+		},
+		{
 			"type": "solve",
 			"id": "s_lock",
 			"title": "The iron gate",
@@ -238,7 +281,7 @@
 			"goal": "Light the three locks of the iron gate",
 			"area": [0, 118, 9],
 			"entry": [0, 118],
-			"after": "s_gd",
+			"after": "last_wall",
 			"main": true,
 			"clear": [[0, 118, 9]]
 		},

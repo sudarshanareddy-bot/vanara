@@ -207,6 +207,46 @@
 			"clear": [[0, -18, 6]]
 		},
 		{
+			"type": "fight",
+			"id": "paid_men",
+			"title": "The Spy's Paid Men",
+			"goal": "Get past the men who cover the spy",
+			"area": [0, 46, 10],
+			"entry": [-8, 41],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [0, 50], "looks": [180]},
+				{"kind": "shield", "at": [-4, 49], "looks": [180]},
+				{"kind": "warrior", "at": [5, 48], "looks": [180]},
+				{"kind": "stalker", "at": [-7, 51], "looks": [180]},
+				{"kind": "archer", "at": [7, 53], "looks": [180]},
+				{"kind": "scout", "at": [2, 52], "looks": [180]}
+			],
+			"clear": [[0, 46, 10]],
+			"late": true,
+			"awake": true,
+			"more": [
+				[2, [["warrior", -12, 52], ["warrior", 12, 52], ["scout", 0, 55]], "Three more climb over the garden wall!", 0.25],
+				[1, [["brute", 0, 54], ["stalker", -8, 54], ["scout", 8, 54]], "And the one who carried the ladder!", 0.25]
+			],
+			"kicker": "CHAPTER THREE",
+			"after": "unmask"
+		},
+		{
+			"type": "champion",
+			"id": "wall_climber",
+			"title": "The Wall Climber",
+			"goal": "Defeat Sandhi, who let the spy in",
+			"area": [0, 46, 8],
+			"entry": [0, 46],
+			"main": true,
+			"clear": [[0, 46, 11]],
+			"boss": {"file": "s_sandhi", "at": [0, 46], "ring": 10, "wake": 9.0, "burnt": 0, "lamp": ""},
+			"done": {"title": "", "lore": "The spy is already on the roof. He has no one left to hide behind."},
+			"kicker": "CHAPTER THREE",
+			"after": "paid_men"
+		},
+		{
 			"type": "solve",
 			"id": "roofs",
 			"title": "Over the roofs",
@@ -214,7 +254,7 @@
 			"goal": "Follow him over the roofs",
 			"area": [0, 190, 14],
 			"entry": [4, 75],
-			"after": "unmask",
+			"after": "wall_climber",
 			"main": true,
 			"clear": [[0, 77, 5]]
 		},
@@ -1529,9 +1569,7 @@
 		{"at": [0, 186], "half": [24, 11], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
 		{"at": [0, 213], "half": [24, 20], "off": ["climb"], "why": "The north wall is polished smooth, and wet"}
 	],
-	"views": [
-		{"look": "behind", "at": [3, 145], "half": [3.4, 12.5], "yaw": 0, "shows": 17, "tilt": 15, "climb": true}
-	],
+	"views": [{"look": "behind", "at": [3, 145], "half": [3.4, 12.5], "yaw": 0, "shows": 17, "tilt": 15, "climb": true}],
 	"extras": [
 		{
 			"do": "fort_ground",
@@ -1693,7 +1731,13 @@
 		"goal": "Beat Karkasha in the dark",
 		"when": ["done:shuka"]
 	},
-	"ending": {"title": "THE LAST CLOUD", "text": "The rain is over, and the king keeps his promise.", "page": "The Last Cloud", "kicker": "A Stranger in the Palace", "says": "The rain is over, and the king keeps his promise."},
+	"ending": {
+		"title": "THE LAST CLOUD",
+		"text": "The rain is over, and the king keeps his promise.",
+		"page": "The Last Cloud",
+		"kicker": "A Stranger in the Palace",
+		"says": "The rain is over, and the king keeps his promise."
+	},
 	"meadows": [[0, -18, 6], [0, 0, 7], [0, 26, 6], [0, 50, 5], [0, 77, 5], [0, 170, 9], [0, 211, 9]],
 	"story": "rw_stranger"
 }

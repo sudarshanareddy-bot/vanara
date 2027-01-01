@@ -3083,7 +3083,7 @@ func _start_boss() -> void:
 	var first: bool = not arena.told.has("intro") and arena.reached == 0
 	arena.told["intro"] = true
 	if arena.free: # a sub boss: his name over the running fight, no film
-		hud.story("", v.plan.name.get_slice(",", 0).to_upper(), v.plan.intro if first else "", 2.4, true)
+		hud.story("", v.plan.name.get_slice(",", 0).to_upper(), "", 2.4, true) # no sentence: it would lie over the keys while he fights
 		first = false
 	arena.raise(boss, first)
 	hud.boss_marks = v.marks_on_bar()

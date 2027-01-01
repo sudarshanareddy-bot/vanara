@@ -135,6 +135,20 @@ func _play() -> void:
 
 func _begin(fresh := true) -> void:
 	t._check(not b.free, "the boat lies at the landing")
+	var fighter = load("res://slice/tests/play_tests.gd").new() # the robbers at the quay, by his own blows
+	fighter.t = t
+	fighter.lv = lv
+	fighter.h = h
+	for i in 6000:
+		if done("quay_men") or not lv.missions.any(func(m): return m.id == "quay_men"):
+			break
+		if fighter._foes(30.0).is_empty() and not h.dead:
+			await fighter._walk(Vector3(-28, 0, -6))
+			continue
+		await fighter._turn()
+		await t._frames(1)
+	fighter._stop()
+	t._check(done("quay_men"), "won: quay_men")
 	await hear("grandmother", b._way.at(b.s, 12.0))
 	await stand(b._way.at(b.s, 11.0))
 	await wait(0.4)
@@ -247,6 +261,9 @@ func _narrows(fresh := true) -> void:
 	for i in 9000:
 		if done("river_captain"):
 			break
+		if lv.stage == "roam" and done("landing_camp") and h.position.distance_to(Vector3(113, h.position.y, 445)) > 7.0 and not h.dead: # he fell: back to the captain
+			await fighter._walk(Vector3(113, 0, 445))
+			continue
 		await fighter._turn()
 		await t._frames(1)
 	fighter._stop()
