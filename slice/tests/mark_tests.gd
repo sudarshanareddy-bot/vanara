@@ -96,7 +96,6 @@ func _pics(name_: String, map := true) -> void:
 		t.get_viewport().get_texture().get_image().save_jpg("res://shots/marks/%s-%s-%s.jpg" % [lv.plan.id, name_, what], 0.9)
 	await shot.call("play")
 	if map:
-		RenderingServer.render_loop_enabled = false
 		t.main.menu.chart(t.main.menu.pause)
 		await t.get_tree().create_timer(1.0).timeout # the page comes in softly
 		await shot.call("map")
