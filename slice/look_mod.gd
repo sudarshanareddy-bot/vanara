@@ -47,6 +47,7 @@ func _process_modification() -> void:
 			if _now:
 				_dir = to
 	_k = want if _now else move_toward(_k, want, dt * 2.5)
+	var fresh := _now
 	_now = false
 	var k := smoothstep(0.0, 1.0, _k)
 	var turn := Quaternion.IDENTITY
@@ -56,7 +57,8 @@ func _process_modification() -> void:
 		if absf(side) > 1.95 and _side != 0.0: # behind him: the head does not whip from one shoulder to the other
 			side = absf(side) * signf(_side)
 		side = clampf(side, -1.15, 1.15)
-		_side = side
+		_side = side if fresh or _k < 0.05 or pace > 50.0 else move_toward(_side, side, 5.0 * dt)
+		side = _side
 		var up := asin(clampf(_dir.y, -1, 1))
 		up = maxf(up, -low) if up < 0.0 else minf(up * 0.6, 0.3) # up to somebody taller the eyes go most of the way: a head thrown back folds the throat into a ring
 		var right := Vector3.UP.cross(f).normalized()
