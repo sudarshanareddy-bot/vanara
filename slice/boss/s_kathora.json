@@ -1,0 +1,184 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Kathora, the Baked One",
+ "intro": "He lay so long on the burning plateau that his hide has turned to clay. Blades only scratch it.",
+ "hp": 1900,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "khadga",
+  "left": "",
+  "tall": 2.9,
+  "radius": 0.8,
+  "poly": "r_general"
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "shards",
+   "moves": {
+    "cut": 4,
+    "shards": 4,
+    "rush": 4
+   },
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "varuna",
+     "wet",
+     "mud",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 9,
+    "says": "The clay goes soft! Strike!",
+    "hint": "His hide is baked as hard as a pot. Clay goes soft in the rain"
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "grow",
+   "moves": {
+    "cut3": 4,
+    "grow": 4,
+    "shards9": 4,
+    "rush": 3
+   },
+   "says": "The sun has baked him hard again",
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "varuna",
+     "wet",
+     "mud",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 9,
+    "says": "The clay goes soft! Strike!",
+    "hint": "Let it rain on him again"
+   }
+  }
+ ],
+ "moves": {
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.95,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 25
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.7,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 22
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 22
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 21
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.95,
+     "arc": 360,
+     "range": 4.2,
+     "dmg": 26
+    }
+   ],
+   "tired": 1.4
+  },
+  "shards": {
+   "kind": "volley",
+   "near": 3.0,
+   "far": 40.0,
+   "wind": 0.9,
+   "what": "stone",
+   "shots": 5,
+   "radius": 1.5,
+   "dmg": 16,
+   "every": 8,
+   "open": 1.94
+  },
+  "shards9": {
+   "kind": "volley",
+   "near": 3.0,
+   "far": 40.0,
+   "wind": 0.9,
+   "what": "stone",
+   "shots": 8,
+   "radius": 1.5,
+   "dmg": 16,
+   "every": 8,
+   "each": 0.2,
+   "open": 2.29
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.1,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 26,
+   "open": 2.46,
+   "tired": 1.3,
+   "every": 7
+  },
+  "grow": {
+   "kind": "spikes",
+   "near": 2.0,
+   "far": 20.0,
+   "wind": 0.9,
+   "count": 6,
+   "dmg": 23,
+   "every": 7,
+   "open": 1.76
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "Rain... I had forgotten... rain...",
+ "wall": "dust"
+}

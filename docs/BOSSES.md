@@ -18,6 +18,10 @@ Rule: each boss asks ONE question that no other boss asks, and a power chapter's
 2. A power of his own: `slice/boss/<name>.gd`, `extends SliceArts`, `script="<name>"`. One new move = one line of numbers `{"kind": "x", "near", "far", "every", ...}`, `func _go_x()` starts it and sets a state, `func _on_<state>(dt, to, dist)` runs each frame. End it with `_over()` (no opening) or `open_up(secs, why)` (opening).
 3. In the level: `"boss": {"file": id, ...}`; `"own": {...}` there changes numbers for that level only.
 
+## Sub bosses: as many as a level wants (step "champion", slice/tasks/champion.gd)
+Numbers in `bosses.py`, "sub bosses" (`sub(...)`, files `s_*.json`); placed with `champ(...)` in tools/levels/fights_list.py. The step is written like any other, with `"boss": {file, at, ring, wake, lamp, own}`; while they fight he is `lv.boss`, `lv.plan.boss` and `lv.arena`, then the level's own boss comes back. One step = one foe; saving, guidance and the order of steps work by themselves. A god's power breaks his `guard` (`by`: the gift's name); always give "heavy" too. No pillars. Ground: `ring` + 1 m open and fairly flat, no exit within it.
+Test one: `part=honest level=<id> from=<step> to=<next step>` (a level that begins with a long scene: from= the step before). Pictures: `part=play shots from=<step> secs=26 pics=6`.
+
 ## What a level or a power may call on him (arts.gd)
 - `give_way(secs, words)`: the ground swallows him to the thigh, he stands open.
 - `caught(secs, words)`: something holds him (roots, chains), he stands open.

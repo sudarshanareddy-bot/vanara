@@ -713,6 +713,20 @@
 			"clear": [[124, 120, 10]]
 		},
 		{
+			"type": "champion",
+			"id": "log_man",
+			"title": "The Man with the Logs",
+			"goal": "Defeat Kharaka. He is standing in wet ground",
+			"area": [124, 120, 8],
+			"entry": [124, 120],
+			"main": true,
+			"clear": [[124, 120, 11.5]],
+			"boss": {"file": "s_kharaka", "at": [124, 120], "ring": 10.5, "wake": 9.0, "burnt": 0, "lamp": ""},
+			"done": {"title": "", "lore": "The way to Rama's cave is free."},
+			"kicker": "CHAPTER THREE",
+			"after": "puddles"
+		},
+		{
 			"type": "reach",
 			"id": "path",
 			"title": "The path to the cave",
@@ -720,7 +734,7 @@
 			"goal": "Go up to the cave",
 			"area": [138, 129, 5],
 			"entry": [138, 129],
-			"after": "puddles",
+			"after": "log_man",
 			"main": true,
 			"clear": [[138, 129, 5.0]]
 		},
@@ -1246,7 +1260,15 @@
 			"homes": [
 				{"id": "mill", "at": [30, 76], "turn": 25, "deck": 0.7, "way": 0.1, "raft": [35.7, 73.3, 51.0, 69.7]},
 				{"id": "weaver", "at": [60, 100], "turn": -10, "deck": 2.2, "way": 1.7, "raft": [61.0, 93.9, 54.4, 75.0]},
-				{"told": "You must be the shy one. That's all right. You don't have to talk. Just hold on tight.", "id": "shy", "at": [98, 53], "turn": 80, "deck": 4.6, "way": 4.0, "raft": []}
+				{
+					"told": "You must be the shy one. That's all right. You don't have to talk. Just hold on tight.",
+					"id": "shy",
+					"at": [98, 53],
+					"turn": 80,
+					"deck": 4.6,
+					"way": 4.0,
+					"raft": []
+				}
 			],
 			"bridges": [
 				{"a": [45, 63.5], "b": [33.6, 72.2], "y": 0.1, "half": 1.0},

@@ -241,6 +241,20 @@
 			"clear": [[0, 118, 9]]
 		},
 		{
+			"type": "champion",
+			"id": "fort_captain",
+			"title": "The Captain of the Fort",
+			"goal": "Defeat Kota in his bronze armour",
+			"area": [0, 118, 8],
+			"entry": [0, 118],
+			"main": true,
+			"clear": [[0, 118, 11]],
+			"boss": {"file": "s_kota", "at": [0, 118], "ring": 10, "wake": 9.0, "burnt": 0, "lamp": ""},
+			"done": {"title": "", "lore": "The men on the walls throw down their bows and climb out over the back."},
+			"kicker": "CHAPTER THREE",
+			"after": "s_lock"
+		},
+		{
 			"type": "scene",
 			"id": "gate_falls",
 			"title": "Grandfather",
@@ -248,7 +262,7 @@
 			"goal": "The iron gate",
 			"area": [6, 139, 12],
 			"entry": [6, 134],
-			"after": "s_lock",
+			"after": "fort_captain",
 			"main": true,
 			"cast": {"angada": {"look": "runner", "at": [0.2, -1.7], "face": [0, 0], "holds": "mace", "clip": "Charge_Held"}},
 			"shots": [
@@ -304,7 +318,7 @@
 			"main": true,
 			"cast": {
 				"angada": {"look": "runner", "at": [-4.1, 0.0, 0.0], "face": [6.0, 0.0]},
-				"sugriva": {"who": "sugriva_exile","look": "king", "tint": "8f8a80", "at": [4.1, 0.0, 0.0], "face": [-6.0, 0.0], "clip": "Tow_Hold"},
+				"sugriva": {"who": "sugriva_exile", "look": "king", "tint": "8f8a80", "at": [4.1, 0.0, 0.0], "face": [-6.0, 0.0], "clip": "Tow_Hold"},
 				"stone": {"look": "thing:dam_stone", "at": [0.0, 0.0, 0.0], "face": [0.0, 10.0]}
 			},
 			"shots": [

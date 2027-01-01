@@ -691,12 +691,25 @@
 			"after": "top"
 		},
 		{
+			"type": "champion",
+			"id": "baked_one",
+			"title": "The Baked One",
+			"goal": "Defeat Kathora. Rain softens his hide",
+			"area": [0, 114, 8],
+			"entry": [0, 114],
+			"main": true,
+			"clear": [[0, 114, 11.5]],
+			"boss": {"file": "s_kathora", "at": [0, 114], "ring": 10.5, "wake": 9.0, "burnt": 0, "lamp": ""},
+			"done": {"title": "", "lore": "The clay washes away, and the plateau is quiet."},
+			"after": "spring_guard"
+		},
+		{
 			"type": "solve",
 			"id": "home",
 			"title": "The River",
 			"goal": "Lead the river home from its old spring",
 			"area": [4, 236, 7],
-			"after": "spring_guard",
+			"after": "baked_one",
 			"main": true
 		},
 		{

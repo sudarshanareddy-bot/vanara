@@ -1363,6 +1363,46 @@
      0.25
     ]
    ]
+  },
+  {
+   "type": "champion",
+   "id": "well_drinker",
+   "title": "The Drinker of Wells",
+   "goal": "Defeat Shosha, who drank the wells dry",
+   "area": [
+    94,
+    203,
+    8
+   ],
+   "entry": [
+    94,
+    203
+   ],
+   "main": true,
+   "clear": [
+    [
+     94,
+     203,
+     12
+    ]
+   ],
+   "boss": {
+    "file": "s_shosha",
+    "at": [
+     94,
+     203
+    ],
+    "ring": 11,
+    "wake": 9.0,
+    "burnt": 0,
+    "lamp": ""
+   },
+   "done": {
+    "title": "",
+    "lore": ""
+   },
+   "kicker": "",
+   "after": "terraces"
   }
  ],
  "ending": {

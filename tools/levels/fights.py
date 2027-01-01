@@ -31,6 +31,12 @@ def key(id, title, goal, at, before, opens, says, r=4):
             "how": [{"say": "Go to the bronze key their leader dropped"}, {"say": "Hold [s_interact]  Take the key"}]}
 
 
+def champ(id, file, title, goal, at, before, lore, ring=10.5, wake=9.0, **k):
+    """A sub boss: a named foe with moves of his own (tools/levels/bosses.py, "sub bosses"; slice/tasks/champion.gd)."""
+    return {"type": "champion", "id": id, "title": title, "goal": goal, "area": [*at, 8], "entry": k.pop("entry", list(at)), "main": True, "before": before, "clear": [[*at, ring + 1]],
+            "boss": {"file": file, "at": list(at), "ring": ring, "wake": wake, "burnt": 0, "lamp": k.pop("lamp", ""), **k.pop("boss", {})}, "done": {"title": k.pop("won", ""), "lore": lore}, **k}
+
+
 PARRY = "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
 
 
@@ -54,6 +60,14 @@ def put(level, add):
     by = {t["id"]: t for t in d["tasks"] if isinstance(t, dict)}
     for t in new:
         t = dict(t)
+        if t["before"] == "":  # after everything else: it closes the level
+            del t["before"]
+            last = [q for q in d["tasks"] if isinstance(q, dict) and q.get("main")][-1]
+            t["kicker"] = last.get("kicker", "")
+            t["after"] = last["id"]
+            d["tasks"].append(t)
+            by[t["id"]] = t
+            continue
         o = by[t.pop("before")]
         kick = o.get("kicker") or next((q["kicker"] for q in by.values() if q.get("kicker")), "")
         if kick:

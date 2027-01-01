@@ -1362,6 +1362,25 @@
      "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
     }
    ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "warrior",
+       -18,
+       105
+      ],
+      [
+       "archer",
+       -19,
+       110
+      ]
+     ],
+     "Two more come down the lane!",
+     0.15
+    ]
+   ],
    "after": "rows"
   },
   {
@@ -2322,7 +2341,70 @@
       161
      ]
     }
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "warrior",
+       -7,
+       166
+      ],
+      [
+       "scout",
+       7,
+       166
+      ],
+      [
+       "shield",
+       3,
+       168
+      ]
+     ],
+     "More of them come from the gate!",
+     0.2
+    ]
    ]
+  },
+  {
+   "type": "champion",
+   "id": "gate_guard",
+   "title": "The Gate Guard",
+   "goal": "Defeat Bhara, who holds the gate",
+   "area": [
+    0,
+    157,
+    8
+   ],
+   "entry": [
+    0,
+    157
+   ],
+   "main": true,
+   "clear": [
+    [
+     0,
+     157,
+     11.5
+    ]
+   ],
+   "boss": {
+    "file": "s_bhara",
+    "at": [
+     0,
+     157
+    ],
+    "ring": 10.5,
+    "wake": 9.0,
+    "burnt": 0,
+    "lamp": ""
+   },
+   "done": {
+    "title": "",
+    "lore": "The biggest of the hunters gives up. One of them still has the key."
+   },
+   "after": "gate"
   },
   {
    "type": "marks",
@@ -2367,7 +2449,7 @@
      "say": "Hold [s_interact]  Take the key"
     }
    ],
-   "after": "gate"
+   "after": "gate_guard"
   },
   {
    "type": "talk",

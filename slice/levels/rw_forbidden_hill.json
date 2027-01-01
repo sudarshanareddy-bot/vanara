@@ -3498,6 +3498,45 @@
    ]
   },
   {
+   "type": "champion",
+   "id": "snare_setter",
+   "title": "The Snare Setter",
+   "goal": "Defeat Jalaka, who set the snares",
+   "area": [
+    38,
+    64,
+    8
+   ],
+   "entry": [
+    38,
+    64
+   ],
+   "main": true,
+   "clear": [
+    [
+     38,
+     64,
+     11
+    ]
+   ],
+   "boss": {
+    "file": "s_jalaka",
+    "at": [
+     38,
+     64
+    ],
+    "ring": 10,
+    "wake": 9.0,
+    "burnt": 0,
+    "lamp": ""
+   },
+   "done": {
+    "title": "",
+    "lore": "Nobody on this side of the gorge can stop you now."
+   },
+   "after": "axe_men"
+  },
+  {
    "type": "reach",
    "id": "crossing",
    "title": "The Gorge",
@@ -3507,7 +3546,7 @@
     117,
     5
    ],
-   "after": "axe_men",
+   "after": "snare_setter",
    "main": true,
    "guards": [
     {
