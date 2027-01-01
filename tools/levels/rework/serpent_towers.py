@@ -101,8 +101,18 @@ aloft("watchers", "They Are Calling It", "t3", "nest", "Dive onto the men at the
       how=[{"say": "Fly over the tower with the empty nest"}, {"say": "[s_dodge]  Fold the wings and fall onto them"}],
       done=("Nobody calls it any more", "But it has woken all the same."))
 
+# the army all round him (docs/MAKING-LEVELS.md, "A whole army"): it stands watch over the brothers, and after the towers it fights
+troops = []
+for c in range(4):
+    for r in range(2):
+        troops.append({"id": "w%d%d" % (c, r), "at": [-26 - 24 * c, 4 - 22 * r], "yaw": 58, "files": 16, "rows": 8, "gap": 1.45, "loose": 0.15, "flags": 1, "does": "stand", "then": [{"when": ["done:t4"], "at": [-20 - 24 * c, 14 - 22 * r], "does": "cheer"}]})
+# beyond the place where he fights, in the picture from left to right: two lines that strike at each other
+for n, (x, z) in enumerate([(2, 38), (24, 36), (46, 34), (54, 14), (58, -8), (44, -24), (72, 32), (80, 8)]):
+    troops.append({"id": "f%d" % n, "at": [x, z], "yaw": 58, "files": 16, "rows": 8, "gap": 1.7, "loose": 0.6, "flags": 1, "does": "fight", "foes": ["r_warrior", "r_shield", "r_pike"], "when": ["done:t4"]})
+extra(L, "host", "host", at=[0, 0], troops=troops, flights=[], clear=[], plain=[-120, -60, 130, 46])
+L.d["views"] = L.d.get("views", []) + [{"look": "behind", "climb": True, "at": [14, 0], "half": [60, 46], "lies": 0, "yaw": 52, "tilt": 13, "high": 2.2, "shows": 18, "line": False, "cut": False, "follow": True, "when": ["done:t4"]}]  # the battle: low, so that both armies are seen
 L.last = "t4"
-L.step("line", "charge", "The Whole Army Shouts", 0, "Drive them back with the army", area=[14, 4, 15], entry=[4, 0], **{"from": [0, -4], "to": [26, 12]}, wide=16, most=5, need=14,
+L.step("line", "charge", "The Whole Army Shouts", 0, "Drive them back with the army", area=[14, 4, 15], entry=[4, 0], **{"from": [5, 0], "to": [27, 13]}, wide=16, most=5, need=14,
        kinds=["warrior", "shield", "scout", "warrior", "archer", "captain", "stalker", "brute", "warrior", "sorcerer"], begin=0.3,
        intro="The brothers are alive, and everyone on the field has seen it. Two nights the army has waited for this.",
        how=[{"say": "[s_gift]  Garuda's wings throw a whole row of them back"}, {"say": "Stay close to the standard and push it forward"}],
