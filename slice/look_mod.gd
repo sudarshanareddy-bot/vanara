@@ -8,6 +8,7 @@ var speaks := false
 var pace := 99.0 ## how fast the look may wander, radians a second; a scene gives a calm one ("gaze")
 var low := 0.5 ## how far down he may look; in a talk only a little, or crown and hair hide his face
 var _k := 0.0
+var _side := 0.0 ## towards which shoulder he looks
 var _fast := 0.0 ## how fast the look wanders now: a head gathers way too
 var _now := false
 var _dir := Vector3.FORWARD
@@ -51,8 +52,13 @@ func _process_modification() -> void:
 	var turn := Quaternion.IDENTITY
 	if _k > 0.0:
 		var f := front.normalized()
-		var side := clampf(f.signed_angle_to((_dir * Vector3(1, 0, 1)).normalized(), Vector3.UP), -1.15, 1.15)
-		var up := clampf(asin(clampf(_dir.y, -1, 1)), -low, 0.5)
+		var side := f.signed_angle_to((_dir * Vector3(1, 0, 1)).normalized(), Vector3.UP)
+		if absf(side) > 1.95 and _side != 0.0: # behind him: the head does not whip from one shoulder to the other
+			side = absf(side) * signf(_side)
+		side = clampf(side, -1.15, 1.15)
+		_side = side
+		var up := asin(clampf(_dir.y, -1, 1))
+		up = maxf(up, -low) if up < 0.0 else minf(up * 0.6, 0.3) # up to somebody taller the eyes go most of the way: a head thrown back folds the throat into a ring
 		var right := Vector3.UP.cross(f).normalized()
 		# the clip may hang his head ("Idle" does): whoever looks somebody in the face lifts it first
 		var face := sk.global_transform.basis.orthonormalized() * (sk.get_bone_global_pose(head).basis.get_rotation_quaternion() * sk.get_bone_global_rest(head).basis.get_rotation_quaternion().inverse() * Vector3.BACK)

@@ -332,6 +332,19 @@ func _back() -> void:
 	await _hold(Vector3(0, 0, 1), 1.0)
 
 
+## The child on his arms, near by.
+func _kid() -> void:
+	angles = [40.0, 90.0, 150.0]
+	dist = 2.0
+	await _spot()
+	lv.loose.lift(h, lv.loose.cargo("child", "Child", h.position + Vector3(0, 0, 0.9), 0.85))
+	await _hold(Vector3.ZERO, 0.8)
+	await _hold(Vector3(0, 0, 1), 0.5)
+	var k: SliceKid = lv.loose.held.node
+	print("KID ", k.is_visible_in_tree(), k.global_position - h.position, k.who.global_position - h.position, k.who.scale, k.who.meshes.size(), k.who.anim.current_animation)
+	for m in k.who.meshes + k.find_children("*", "MeshInstance3D", true, false): print("KM ", m.get_path(), " ", m.visible, " ", m.get_aabb(), " ", m.global_transform, " ", m.visibility_range_end, " ", m.transparency, " ", m.layers, " ", m.mesh, " ", m.skin, " ", m.get_active_material(0))
+
+
 ## spots=x_y_z/x_y_z: he stands there, first as the solid shapes have him, then
 ## with his soles set on what is drawn, then he walks on.
 func _soles() -> void:

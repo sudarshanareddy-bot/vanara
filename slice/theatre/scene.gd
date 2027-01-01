@@ -821,6 +821,8 @@ func _waits(w: Dictionary, dt: float) -> bool:
 		while _part.cued < all.size() and _part.broke >= float(all[_part.cued][0]):
 			var c: Array = all[_part.cued]
 			_part.cued += 1
+			if c[2].has("go"):
+				_now[c[1]].erase("back")
 			_told(c[1], c[2])
 			_now[c[1]].start = figs[c[1]].global_position
 			_now[c[1]].since = _t
@@ -1097,10 +1099,16 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		if n.get("steps", false):
 			n.way = Vector3(to.x - n.start.x, 0, to.z - n.start.z)
 		f.global_position = at
-	if f is SliceActor and n.get("steps", false) and float(n.get("speed", 0.0)) > 0.12 and (n.way as Vector3).length() > 0.05 and absf(wrapf(atan2(n.way.x, n.way.z) - f.global_rotation.y, -PI, PI)) < 1.75: # nobody walks sideways: he turns to the other one when he is there
-		f.global_rotation.y = _turned(f, atan2(n.way.x, n.way.z), maxf(6.0, float(n.get("turns", 6.0))), dt)
+	if f is SliceActor and n.get("steps", false) and n.has("go") and not n.has("back"): # only a step or two away from what he faces is gone backwards
+		var round_ := absf(wrapf(atan2(n.way.x, n.way.z) - f.global_rotation.y, -PI, PI))
+		n.back = (n.way as Vector3).length() < 0.9 and round_ > 1.75
+		if round_ > 1.0 and not n.back and float(n.get("over", 0.0)) > 1.6: # he turns first and gathers way meanwhile
+			n.soft = [0.9, float(n.get("soft", [0.35, 0.45])[1])]
+	if f is SliceActor and n.get("steps", false) and float(n.get("speed", 0.0)) > 0.12 and (n.way as Vector3).length() > 0.05 and not n.get("back", false): # nobody walks sideways: he turns to the other one when he is there
+		f.global_rotation.y = _turned(f, atan2(n.way.x, n.way.z), maxf(5.0, float(n.get("turns", 5.0))), dt)
 		if f is SliceVanara:
 			f.facing = f.rotation.y
+		n.rounds = absf(wrapf(atan2(n.way.x, n.way.z) - f.global_rotation.y, -PI, PI)) > 0.6 and float(n.speed) < 0.9
 	elif n.has("face"):
 		_look(f, n.face, float(n.get("turns", 5.0)), dt)
 	if n.has("grow"): # he takes his true size
@@ -1143,8 +1151,10 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			if n.get("steps", false):
 				if float(n.get("speed", 0.0)) > 0.03 and (clip.begins_with("Idle") or clip.begins_with("Talk") or clip.begins_with("Hear")): # nobody glides along standing
 					clip = "Jog_Fwd" if float(n.speed) > 2.3 else "Walk"
-				if float(n.get("speed", 0.0)) > (0.03 if gathers else 0.32): # as fast as the ground goes by under him
-					rate = f.stride_rate(clip, n.speed) if f is SliceVanara else n.speed / 1.4
+				if n.get("rounds", false) and gathers and clip.begins_with("Walk"): # still turning round: small steps on the spot
+					clip = "Idle"
+				elif float(n.get("speed", 0.0)) > (0.03 if gathers else 0.32): # as fast as the ground goes by under him
+					rate = (f.stride_rate(clip, n.speed) if f is SliceVanara else n.speed / 1.4) * (-1.0 if n.get("back", false) and clip.begins_with("Walk") else 1.0)
 				elif n.has("then") and _t > float(n.get("since", 0.0)) + 0.3:
 					clip = n.then
 					rate = 1.0
@@ -1166,7 +1176,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		var feet: SliceSteps = SliceSteps.on_feet(f.skel) if f is SliceVanara or f == lv.hero else null
 		if feet: # who stands or kneels lifts his feet to turn
 			var c_: String = n.clip
-			feet.hold = not (n.get("steps", false) and float(n.get("speed", 0.0)) > (0.32 if n.has("then") and not gathers else 0.1)) and not (n.has("go") and not n.get("steps", false) and not (afoot and float(n.get("speed", 0.0)) < 0.9)) and not n.has("in_arms") and n.get("kneel", 0) == 0 and float(n.get("fallen", 0.0)) < 0.5 and not n.has("lies") and (n.get("pose", []) as Array).is_empty() \
+			feet.hold = not (n.get("steps", false) and not (n.get("rounds", false) and gathers) and float(n.get("speed", 0.0)) > (0.32 if n.has("then") and not gathers else 0.1)) and not (n.has("go") and not n.get("steps", false) and not (afoot and float(n.get("speed", 0.0)) < 0.9)) and not n.has("in_arms") and n.get("kneel", 0) == 0 and float(n.get("fallen", 0.0)) < 0.5 and not n.has("lies") and (n.get("pose", []) as Array).is_empty() \
 				and not ["Sit", "Bench", "Leap", "Climb", "Carried", "Jog", "Walk", "Charge", "Fall", "Swim", "Wounded", "Dance", "Drum", "Veena"].any(func(w): return c_.begins_with(w) and not (n.get("steps", false) and n.has("then")))
 			if _first and _cut:
 				feet.forget()
