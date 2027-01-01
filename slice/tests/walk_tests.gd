@@ -1207,7 +1207,7 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 		if is_instance_valid(g):
 			g.queue_free()
 	lv.demons.clear()
-	h.mover.place(lv.ground(what.at) + Vector3(0, 0.1, -3))
+	h.mover.place(lv.ground(what.at if what.get("at") != null else [what.area[0], what.area[1]]) + Vector3(0, 0.1, -3))
 	h.position = h.mover.pos
 	if "quick" in OS.get_cmdline_user_args(): # without the costly smoothing: several times sooner where there is no graphics card
 		lv.apply_quality(1)
@@ -1229,7 +1229,18 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 			m._scene.stop()
 	if "bare" in OS.get_cmdline_user_args():
 		_bare()
-	if files.is_empty():
+	if files.is_empty() and not Array(what.get("plays", [])).is_empty(): # as SliceSceneStep plays them, one after the other
+		for f: String in what.plays:
+			var one: Dictionary = what.duplicate()
+			one.merge(JSON.parse_string(FileAccess.get_file_as_string("res://slice/stories/scenes/%s.json" % f)), false)
+			one.merge({"cast": {}, "shots": []}, false)
+			var of: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://slice/stories/scenes/%s.json" % f))
+			one.cast = of.cast
+			one.shots = of.shots
+			if one.get("at") == null:
+				one.at = [what.area[0], what.area[1]]
+			await _one_scene(one, "%s_%s" % [lv.plan.id, f], each, first_, draw)
+	elif files.is_empty():
 		await _one_scene(what, "%s_%s" % [lv.plan.id, take if take != "" else "end"], each, first_, draw)
 	for f: String in files:
 		var path := f if f.begins_with("res://") else "res://slice/stories/scenes/%s.json" % f
@@ -1259,6 +1270,44 @@ func _bare() -> void:
 	floor_.name = "Bare"
 
 
+## Has anything moved enough since the last picture that it is worth another one? Somebody's hand, foot or head by "stir" metres
+## (0.35), the camera by 12 degrees or 1.5 m; otherwise every "rest" seconds (2). Never sooner than a third of a second.
+func _stirred(s: SliceScene, film: Dictionary) -> bool:
+	var stir := 0.35
+	var rest := 2.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("stir="):
+			stir = float(a.substr(5))
+		elif a.begins_with("rest="):
+			rest = float(a.substr(5))
+	var now := {}
+	for id: String in s.figs:
+		var f: Node = s.figs[id]
+		if f is SliceActor and f.visible and f.skel:
+			for b in ["DEF-hand.L", "DEF-hand.R", "DEF-foot.L", "DEF-foot.R", "DEF-head"]:
+				var at: int = f.skel.find_bone(b)
+				if at >= 0:
+					now[id + b] = f.skel.global_transform * f.skel.get_bone_global_pose(at).origin
+		elif f is Node3D and f.visible:
+			now[id] = f.global_position
+	var cam: Camera3D = lv.get_viewport().get_camera_3d()
+	var due: bool = film.get("i", -1) != s._i
+	var gap: float = s._t - float(film.get("t", 0.0))
+	if not due and gap >= rest:
+		due = true
+	if not due and gap >= 0.33:
+		due = cam.global_position.distance_to(film.cam.origin) > 1.5 or rad_to_deg(cam.global_basis.z.angle_to(film.cam.basis.z)) > 12.0
+		for k in now:
+			if film.now.has(k) and (now[k] as Vector3).distance_to(film.now[k]) > stir:
+				due = true
+	if due:
+		film.i = s._i
+		film.t = s._t
+		film.now = now
+		film.cam = cam.global_transform
+	return due
+
+
 func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: bool) -> void:
 	var s := SliceScene.new()
 	lv.add_child(s)
@@ -1278,7 +1327,9 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	var tries := 0
 	var watch := SliceSceneWatch.new(s, name_) if "watch" in OS.get_cmdline_user_args() else null # what looks wrong only while they move
 	var places := SliceScenePlaces.new(s, name_) if "places" in OS.get_cmdline_user_args() else null # who stands in a tree, what the camera is inside of
+	var feet = load("res://slice/tests/scene_ground.gd").new(s, name_) if "ground" in OS.get_cmdline_user_args() else null # who hangs in the air
 	RenderingServer.render_loop_enabled = not draw # between two pictures nothing is drawn: that is most of the time
+	var film: Dictionary = {} # motion: a picture whenever somebody has moved enough to be seen (tools/stage/motion.sh)
 	var named := ""
 	var last_ := 999 # last=<n>: no further than this picture; drawn: sparks and dust too, which need every frame drawn
 	for a in OS.get_cmdline_user_args():
@@ -1295,6 +1346,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 			watch.see()
 		if places and not ended[0] and is_instance_valid(s) and s._ending < 0.0:
 			places.see()
+		if feet and not ended[0] and is_instance_valid(s) and s._ending < 0.0:
+			feet.see()
 		if not ended[0] and is_instance_valid(s) and s._ending < 0.0 and what.shots[s._i].has("ask") and what.shots[s._i].ask[0] is String and s._t > 1.0: # the first of what he could say
 			Input.action_press("s_interact")
 			await t.get_tree().process_frame
@@ -1311,6 +1364,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 				due["bones%d" % s._i] = true
 				for b in ["DEF-hand.R", "DEF-f_middle.01.R", "DEF-hand.L", "DEF-shin.L", "DEF-shin.R", "DEF-head"]:
 					print("  %d %s %s" % [s._i, b, s._turn.inverse() * (s._bone(a.substr(6), b) - s._mid)])
+		if "motion" in OS.get_cmdline_user_args() and not ended[0] and is_instance_valid(s) and s._ending < 0.0 and s._i < first_ and s._t > 0.3 and s._t < float(what.shots[s._i].secs) - 0.1: # quickly to the first one wanted
+			s._t = float(what.shots[s._i].secs) - 0.1
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs
@@ -1318,6 +1373,16 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 			Input.action_press("s_interact")
 			await t.get_tree().process_frame
 			Input.action_release("s_interact")
+			continue
+		if "motion" in OS.get_cmdline_user_args():
+			if s._t >= 0.15 and _stirred(s, film):
+				_small(false)
+				RenderingServer.render_loop_enabled = true
+				for i in 2:
+					await RenderingServer.frame_post_draw
+				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s_%02d_%04d.jpg" % [lv.plan.id, name_.trim_prefix(String(lv.plan.id) + "_"), s._i, int(s._t * 100.0)], 0.88)
+				_small(true)
+				RenderingServer.render_loop_enabled = false
 			continue
 		if "leap" in OS.get_cmdline_user_args(): # only the moments before each picture are played
 			for q in each + 1:
@@ -1343,6 +1408,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 		watch.tell()
 	if places:
 		places.tell()
+	if feet:
+		feet.tell()
 	if not ended[0] and s._i > last_:
 		s.stop()
 	t._check(ended[0], "%s: the scene comes to its end" % lv.plan.id)
