@@ -12,6 +12,7 @@ var _wave := -1 ## -1 not begun
 var _wave_t := 0.0
 var _all: Array = []
 var _warned := 1.0
+var _again := false ## he fell while it went on
 
 
 func first() -> Dictionary:
@@ -112,13 +113,16 @@ func tick(dt: float) -> bool:
 	if not entered and near < 9.0:
 		_enter()
 	if not on():
+		if _again and near < 14.0 and h.input_enabled and h.mover.grounded(): # he fell in the middle of it: it goes on by itself
+			begin()
+			return true
 		if near < 2.6 and h.mover.grounded():
 			lv.tip = "[s_interact]  " + d.begin
 			if Input.is_action_just_pressed("s_interact") and h.input_enabled:
 				begin()
 		if near > 16.0 and not d.main:
 			return false
-		lv.hud.objective(d.goal)
+		lv.hud.objective(d.begin) # that is what has to be done now
 		return true
 	_wave_t -= dt
 	var left := foes().size()
@@ -135,6 +139,7 @@ func tick(dt: float) -> bool:
 
 
 func begin() -> void:
+	_again = false
 	ward.mend()
 	_warned = 1.0
 	_wave = 0
@@ -185,6 +190,7 @@ func _finish() -> void:
 func reset() -> void:
 	super()
 	if not done:
+		_again = on() or _again
 		_call_off()
 
 

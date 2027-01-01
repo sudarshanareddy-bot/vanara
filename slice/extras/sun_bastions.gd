@@ -552,7 +552,7 @@ func _lead(f: Dictionary) -> void:
 			g.steps(FIRST if help == 3 else last[help][0], 3 if help == 3 else last[help][1])
 			_up_the_vines(f, by_vines)
 		return
-	if gap > 60.0:
+	if gap > 60.0 and help == 3: # with shields the sign shows the next one, however far
 		return
 	if climbs:
 		g.steps(FIRST if help == 3 else SECOND if help == 2 else THIRD, 3 if help == 3 else 2 if help == 2 else 1)

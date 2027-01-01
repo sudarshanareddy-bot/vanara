@@ -141,7 +141,7 @@ void vertex() {
 				vec2 side = vec2(face.y, -face.x); // who runs goes round on the side on which he passes
 				float by = dot(off, side);
 				float along = dot(off, face) / (wide * 1.6);
-				vec2 runs = side * (by >= 0.0 ? 1.0 : -1.0) * max(0.0, wide * (1.0 - along * along) - abs(by));
+				vec2 runs = side * clamp(by * 2.5, -1.0, 1.0) * max(0.0, wide * (1.0 - along * along) - abs(by));
 				to += mix(off / max(far, 0.05) * max(0.0, wide - far * 0.625), runs, legs);
 				aside = max(aside, min(makes_way[i].w, 1.0) * smoothstep(0.0, 0.25, wide - far * 0.625));
 			}

@@ -2129,7 +2129,7 @@
 				},
 				{
 					"id": "l0",
-					"at": [-22, 36.5],
+					"at": [-22, 37.7],
 					"does": "ready",
 					"yaw": 180,
 					"then": [{"when": ["done:breach"], "gone": true, "leaves": [-170, 38.6]}],
@@ -3197,7 +3197,7 @@
 					"at": [0, 49.5],
 					"does": "fight",
 					"yaw": 180,
-					"then": [{"when": ["done:breach"], "gone": true, "leaves": [0, 60.5]}],
+					"then": [{"when": ["done:breach"], "gone": true, "leaves": [0, 57]}],
 					"files": 3,
 					"rows": 4,
 					"gap": 1.9,
@@ -3206,7 +3206,7 @@
 					"up": 0.05,
 					"anywhere": true,
 					"when": ["done:ram", "!done:breach"],
-					"comes": [0, 68]
+					"comes": [0, 64]
 				}
 			],
 			"flights": [
@@ -3397,6 +3397,7 @@
 			"embers": 40,
 			"light": 0.15,
 			"dawn": 0.5,
+			"bright": 0.42,
 			"fires": [
 				{"at": [-92, 34], "size": 0.3, "lit": "charge", "out": "-", "ridge": false, "y": 0},
 				{"at": [-150, 24], "size": 0.45, "lit": "charge", "out": "-", "ridge": false, "y": 0},

@@ -259,7 +259,7 @@ func where(t: Dictionary, b: Men, i: int, c: float, aside := true) -> Dictionary
 			if far < wide * 1.6:
 				var side := Vector2(face.y, -face.x)
 				var by := off.dot(side)
-				var runs := side * (1.0 if by >= 0.0 else -1.0) * maxf(0.0, wide * (1.0 - pow(off.dot(face) / (wide * 1.6), 2.0)) - absf(by))
+				var runs := side * clampf(by * 2.5, -1.0, 1.0) * maxf(0.0, wide * (1.0 - pow(off.dot(face) / (wide * 1.6), 2.0)) - absf(by))
 				to += (off / maxf(far, 0.05) * maxf(0.0, wide - far * 0.625)).lerp(runs, r.legs)
 				r.step = maxf(r.step, minf(w.w, 1.0) * smoothstep(0.0, 0.25, wide - far * 0.625))
 		at += to
@@ -756,9 +756,14 @@ func _room(dt: float) -> void:
 	for m in lv.allies.band:
 		if is_instance_valid(m) and m.visible:
 			all.append([m, 1.3])
+	var cam := get_viewport().get_camera_3d()
+	if cam and not lv.in_scene(): # and nobody stands between him and the picture
+		var to := (cam.global_position - lv.hero.global_position) * Vector3(1, 0, 1)
+		for far: float in [2.4, 4.8]:
+			all.insert(1, [lv.hero, 1.5, to.normalized() * minf(far, to.length() * 0.5), 1 if far < 3.0 else 2])
 	for a in all:
-		var p: Vector3 = a[0].global_position
-		var k: int = a[0].get_instance_id()
+		var p: Vector3 = a[0].global_position + (a[2] if a.size() > 2 else Vector3.ZERO)
+		var k: int = a[0].get_instance_id() + (a[3] if a.size() > 2 else 0)
 		if not _ways.has(k):
 			if _ways.size() >= 10:
 				continue

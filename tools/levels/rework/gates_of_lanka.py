@@ -76,7 +76,7 @@ for i in range(11):  # man against man, before the whole length of the wall
     for j, z in enumerate((31, 21)):
         troop("p%d%d" % (i, j), (x - 5 * j, z), "fight" if (i + j) % 3 else "lose", files=8, rows=3, gap=3.1, loose=0.9, foes=FOES, who=BODIES[(i + j) % 6], dress=DRESS[(i * 3 + j) % 8], when=["cue:clash"], flags=1, comes=[x - 5 * j, z - 16], foes_come=[x - 5 * j, 38],
               then=[{"when": ["done:breach"], "does": "cheer", "foes_gone": True, "foes_leave": RUN if i < 5 else [RUN[0] - 170, 38.6]}])
-    troop("l%d" % i, (x - 8, 36.5), "ready", yaw=180, files=16, rows=2, gap=1.5, loose=0.2, who=FOES, colour="lanka", flags=3, then=[{"when": ["done:breach"], "gone": True, "leaves": RUN if i < 5 else [RUN[0] - 170, 38.6]}])
+    troop("l%d" % i, (x - 8, 37.7 if i == 0 else 36.5), "ready", yaw=180, files=16, rows=2, gap=1.5, loose=0.2, who=FOES, colour="lanka", flags=3, then=[{"when": ["done:breach"], "gone": True, "leaves": RUN if i < 5 else [RUN[0] - 170, 38.6]}])
 for i in range(22):  # the archers on the wall, a handful on each length of it
     x = -13.5 - 11.6 * i
     troop("w%d" % i, (x, 57.3), "shoot", yaw=180, files=5, rows=1, gap=2.1, loose=0.25, who=["r_archer"], up="top", high=11.0, colour="lanka", flags=i % 2, when=["!done:breach"])
@@ -88,7 +88,7 @@ for i in range(5):
 troop("sally", (0, 34), "ready", yaw=180, files=4, rows=7, gap=1.25, loose=0.3, who=FOES, up=0.05, colour="lanka", flags=2, anywhere=True, when=["done:west", "!done:gate"], comes=[0, 62], then=[{"when": ["done:gate"], "gone": True, "leaves": [0, 60.5]}])  # out over the fallen bridge, and back when they are beaten
 troop("near", (-19, 9), "fight", files=5, rows=2, gap=2.9, loose=0.8, foes=FOES, who=["soldier", "bear"], dress="8e1f1a", when=["cue:clash"], comes=[-19, -7], foes_come=[-19, 20], then=[{"when": ["done:breach"], "does": "cheer", "foes_gone": True, "foes_leave": RUN}])
 troop("ram", (0, -26), "ready", files=2, rows=5, gap=2.1, loose=0.1, who=["bear", "hillman1"], anywhere=True, when=["done:gate"], then=[{"when": ["done:breach"], "does": "cheer"}, {"when": ["done:ram", "!done:breach"], "at": [0, 47.5], "does": "fight"}])
-troop("breach", (0, 49.5), "fight", yaw=180, files=3, rows=4, gap=1.9, loose=0.3, who=FOES, up=0.05, anywhere=True, when=["done:ram", "!done:breach"], comes=[0, 68], then=[{"when": ["done:breach"], "gone": True, "leaves": [0, 60.5]}])
+troop("breach", (0, 49.5), "fight", yaw=180, files=3, rows=4, gap=1.9, loose=0.3, who=FOES, up=0.05, anywhere=True, when=["done:ram", "!done:breach"], comes=[0, 64], then=[{"when": ["done:breach"], "gone": True, "leaves": [0, 57]}])
 for i in range(4):  # the vanaras' weapons are rocks and trees, Lanka's are arrows and fire
     x = -20 - 62 * i
     HOST["flights"] += [{"from": [x, 4, 2.2], "to": [x, 57, 9], "wide": 60, "over": 60, "n": 34, "what": "rock", "high": 12, "secs": 2.3, "every": 3.4, "when": ["cue:clash"], "until": ["done:breach"]},
@@ -113,7 +113,7 @@ L.step("fight", "pickets", "The Pickets", 1, "Lanka's pickets hold the edge of t
        more=[[2, [["warrior", -5, 5], ["shield", 4, 6], ["warrior", 0, 7], ["scout", 7, 4]], "More of them come from the gate"], [2, [["brute", 0, 8], ["warrior", -5, 7], ["scout", 5, 7]], "Now their strongest one comes", 0.3]], done=("The field lies open", ""))
 L.d["litter"] = [["standard", -5, -21, 20], ["arrows", 3, -17, 0], ["fire", 6, -24, 0], ["chariot", -17, 14, 70], ["arrows", 9, 22, 0], ["standard", 24, 16, -30], ["fire", -22, 20, 0], ["arrows", -6, 30, 0]]
 
-extra(L, "far_fires", "burning", at=[0, 0], gap=0.8, embers=40, light=0.15, dawn=0.5, fires=[{"at": [x, z], "size": q, "lit": "charge", "out": "-", "ridge": False, "y": y} for x, z, q, y in
+extra(L, "far_fires", "burning", at=[0, 0], gap=0.8, embers=40, light=0.15, dawn=0.5, bright=0.42, fires=[{"at": [x, z], "size": q, "lit": "charge", "out": "-", "ridge": False, "y": y} for x, z, q, y in
       ((-92, 34, 0.3, 0), (-150, 24, 0.45, 0), (-215, 36, 0.6, 0), (-70, 66, 0.6, 10), (-160, 68, 0.6, 10), (22, 74, 0.6, 12))])
 L.d["litter"] += [["chariot", 20, 8, 200], ["standard", -20, 4, 60], ["fire", 30, 18, 0], ["arrows", -18, 6, 0], ["arrows", 22, 16, 0], ["fire", -10, 8, 0], ["standard", 10, -2, 130], ["arrows", 34, 22, 0], ["chariot", -50, 18, 20], ["fire", -28, 16, 0], ["arrows", -44, 14, 0], ["fire", 52, 4, 0]]
 for i, (x, z) in enumerate(((-6, -11), (6, -10), (-9, -6), (9, -5), (-3, -13), (4, -14))):  # friends who really fight (allies/helper.gd)
