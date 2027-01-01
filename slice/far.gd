@@ -243,6 +243,8 @@ func _plant() -> void:
 				var y: float = g[0]
 				if y < SliceCountry.WATER + 2.5:
 					continue
+				if lv.extras.any(func(x_): return x_ is SliceHost and x_.on_plain(p.x, p.y)): # a field of battle
+					continue
 				if luck > 0.16 and c.open_at(p.x, p.y) > 0.3:
 					continue
 				if c.places.any(func(q): return q.kind == "lake" and p.distance_to(Vector2(q.at[0], q.at[1])) < q.r * 1.5 and (p - Vector2(q.at[0], q.at[1])).dot(Vector2(1, 1)) < 0.0 and luck > 0.15):

@@ -6,7 +6,7 @@ extends SliceExtra
 ## In a level's file, as an extra; docs/MAKING-LEVELS.md, "A whole army":
 ##   "troops": [{"id", "at": [x, z], "yaw": where they look (0: north), "files": side by side, "rows": one behind the other, "gap": 1.6, "loose": 0..1 out of line,
 ##               "who": VANARAS or a list, "foes": a list: each has one of these in front of him, "does": a word of DOES, "up": the floor they stand on (a wall),
-##               "stream": so many metres run again and again, "speed": 5.4, "when": facts, without which they are away,
+##               "stream": so many metres run again and again, "speed": 5.4, "flags": banners in every block, "colour": "rama" | "lanka", "when": facts, without which they are away,
 ##               "then": [{"when": facts, "at", "yaw", "does", "stream", "speed", "gone": true}, ...] the last one whose facts hold counts; they run there}]
 ##   "flights": [{"from": [x, z, height], "wide", "deep", "to": [x, z, height], "over": how wide it comes down, "n", "what": "rock" | "tree" | "arrow" | "fire", "high", "secs", "every", "when", "until"}]
 ##   "clear": [[x, z, radius], ...] nobody stands there
@@ -21,16 +21,18 @@ const DOES := {
 	"run": ["run", "run", "run", "run"], "walk": ["walk", "walk", "walk", "walk"], "fight": ["blows", "claws", "blows", "falls"],
 	"throw": ["throw", "throw", "throw", "throw"], "shoot": ["shoot", "shoot", "shoot", "shoot"], "lose": ["falls", "falls", "blows", "falls"],
 }
-const NEAR := 13.0 ## metres from the eye: full bodies, then middle ones, then the lightest
-const MIDDLE := 42.0
+const NEAR := 10.0 ## metres from the eye: full bodies, then middle ones, then the lightest
+const MIDDLE := 40.0
 const BLOCK := 8 ## files and rows of one block
 const SHARE := [0.45, 0.7, 1.0] ## how many of them at Low, Medium, High
 
 static var _bodies := {}
 static var _mats := {}
+static var _flag_mesh: ArrayMesh
 var troops := {}
 var clock := 0.0
 var _t := 0.0
+var _eye := Vector3.INF
 var _flights: Array = []
 var _near_land: ImageTexture
 var _far_land: ImageTexture
@@ -41,7 +43,20 @@ var _share := 1.0
 
 
 func first() -> Dictionary:
-	return {"troops": [], "flights": [], "clear": []}
+	return {"troops": [], "flights": [], "clear": [], "plain": []}
+
+
+## "plain": [x0, z0, x1, z1]: no tree stands there, in the land or beyond its edge.
+func on_plain(x: float, z: float) -> bool:
+	return d.plain.size() == 4 and x > d.plain[0] and z > d.plain[1] and x < d.plain[2] and z < d.plain[3]
+
+
+func sees_over(x: float, z: float) -> bool:
+	return on_plain(x, z)
+
+
+func no_trees(x: float, z: float) -> bool:
+	return on_plain(x, z)
 
 
 static func body(who: String) -> ArrayMesh:
@@ -92,7 +107,10 @@ func _mat(who: String) -> ShaderMaterial:
 		m.shader = load("res://slice/host.gdshader")
 		m.set_shader_parameter("bones", body(who).get_meta("bones"))
 		_mats[who] = m
-	var mat: ShaderMaterial = _mats[who]
+	return _ground_of(_mats[who])
+
+
+func _ground_of(mat: ShaderMaterial) -> ShaderMaterial:
 	mat.set_shader_parameter("near_land", _near_land)
 	mat.set_shader_parameter("far_land", _far_land)
 	mat.set_shader_parameter("near_at", _near_at)
@@ -108,7 +126,7 @@ func _blocked(x: float, z: float) -> bool:
 
 
 func _troop(q: Dictionary) -> void:
-	q = {"who": VANARAS, "foes": [], "yaw": 0.0, "files": 8, "rows": 8, "gap": 1.6, "loose": 0.3, "does": "stand", "when": [], "then": [], "speed": 5.4, "stream": 0.0, "up": -1000.0}.merged(q, true)
+	q = {"who": VANARAS, "foes": [], "yaw": 0.0, "files": 8, "rows": 8, "gap": 1.6, "loose": 0.3, "does": "stand", "when": [], "then": [], "speed": 5.4, "stream": 0.0, "up": -1000.0, "flags": 0, "colour": "rama"}.merged(q, true)
 	var n := Node3D.new()
 	add_child(n)
 	var t := {"d": q, "node": n, "blocks": [], "now": "", "state": {}, "k": 1.0, "march": 0.0}
@@ -121,6 +139,9 @@ func _troop(q: Dictionary) -> void:
 	for bj in range(0, int(q.rows), BLOCK):
 		for bi in range(0, int(q.files), BLOCK):
 			var men := {}
+			var kinds: Array = q.who.duplicate() # two kinds in each block: each is a drawing call
+			while kinds.size() > 2:
+				kinds.remove_at(rng.randi() % kinds.size())
 			for j in range(bj, mini(bj + BLOCK, int(q.rows))):
 				for i in range(bi, mini(bi + BLOCK, int(q.files))):
 					var p: Vector3 = Vector3((i - (q.files - 1) * 0.5) * q.gap, 0, -j * q.gap) + Vector3(rng.randf_range(-0.5, 0.5), 0, rng.randf_range(-0.5, 0.5)) * q.gap * q.loose * 1.6
@@ -129,7 +150,7 @@ func _troop(q: Dictionary) -> void:
 					if still and _blocked(g.x + at0.x, g.z + at0.y):
 						continue
 					var out := rng.randf_range(-0.25, 0.25) * (1.0 if q.loose > 0.2 else 0.3)
-					var who: String = q.who[rng.randi() % q.who.size()]
+					var who: String = kinds[rng.randi() % kinds.size()]
 					men.get_or_add(who, []).append([Transform3D(Basis(Vector3.UP, out), p), c])
 					if not q.foes.is_empty():
 						var foe: String = q.foes[rng.randi() % q.foes.size()]
@@ -160,8 +181,62 @@ func _troop(q: Dictionary) -> void:
 				b.custom_aabb = AABB(Vector3(-wide, -30, -long), Vector3(wide * 2, 70, long * 2))
 				n.add_child(b)
 				t.blocks.append(b)
+	if int(q.flags) > 0:
+		_banners(t, rng)
 	troops[str(q.get("id", troops.size()))] = t
 	_enter(t, s0, true)
+
+
+## Banners on high poles, one drawing call for a whole troop.
+func _banners(t: Dictionary, rng: RandomNumberGenerator) -> void:
+	var q: Dictionary = t.d
+	if _flag_mesh == null:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var put := func(a: Vector3, uv: Vector2, off: float) -> void:
+			st.set_uv(uv)
+			st.set_uv2(Vector2(off, 0))
+			st.set_normal(Vector3.BACK)
+			st.add_vertex(a)
+		for side in 3: # the pole
+			var a := Vector3(sin(side * TAU / 3.0), 0, cos(side * TAU / 3.0)) * 0.05
+			var b := Vector3(sin((side + 1) * TAU / 3.0), 0, cos((side + 1) * TAU / 3.0)) * 0.05
+			for v in [a, a + Vector3(0, 5.6, 0), b + Vector3(0, 5.6, 0), a, b + Vector3(0, 5.6, 0), b]:
+				put.call(v, Vector2.ZERO, 0.0)
+		for i in 5: # the cloth, a long swallow tail
+			var u := [i / 5.0, (i + 1) / 5.0]
+			for c in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+				var x: float = u[c[0]]
+				put.call(Vector3(0.05 + x * 2.3, 5.4 - c[1] * 1.25 * (1.0 - x * 0.45) - x * 0.25, 0), Vector2(x, c[1]), 0.05 + x * 2.3)
+		_flag_mesh = st.commit()
+	var key := "flag " + str(q.colour)
+	if not _mats.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://slice/host_flag.gdshader")
+		if q.colour == "lanka":
+			m.set_shader_parameter("cloth", Color(0.10, 0.02, 0.03))
+			m.set_shader_parameter("hem", Color(0.75, 0.08, 0.05))
+		_mats[key] = m
+	var mat := _ground_of(_mats[key])
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = _flag_mesh
+	var many := int(q.flags) * ceili(q.files / float(BLOCK)) * ceili(q.rows / float(BLOCK))
+	mm.instance_count = many
+	for i in many:
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(rng.randf_range(-0.5, 0.5) * q.files * q.gap, 0, -rng.randf() * q.rows * q.gap)))
+		mm.set_instance_custom_data(i, Color(rng.randf(), 0, 0, 0))
+	var b := MultiMeshInstance3D.new()
+	b.multimesh = mm
+	b.material_override = mat
+	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	b.set_meta("hangs", true)
+	b.set_meta("dressed", true)
+	var w: float = maxf(q.files, q.rows) * q.gap + 6.0
+	b.custom_aabb = AABB(Vector3(-w, -30, -w), Vector3(w * 2, 70, w * 2))
+	t.node.add_child(b)
+	b.set_instance_shader_parameter("up", float(q.up))
 
 
 func _state(t: Dictionary) -> Dictionary:
@@ -232,6 +307,9 @@ func _process(dt: float) -> void:
 		_go(t, dt)
 	_room()
 	_t -= dt
+	var cam := get_viewport().get_camera_3d()
+	if cam and cam.global_position.distance_to(_eye) > 2.5: # a cut, or a long glide
+		_t = 0.0
 	if _t <= 0.0:
 		_t = 0.25
 		_look()
@@ -284,6 +362,7 @@ func _look() -> void:
 	if cam == null:
 		return
 	var eye := cam.global_position
+	_eye = eye
 	var zoom := clampf(cam.fov / 50.0, 0.35, 1.4) # through a long lens the far ones are near
 	for t: Dictionary in troops.values():
 		var s := _state(t)

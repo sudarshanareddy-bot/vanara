@@ -805,3 +805,23 @@ Five parts, `rw_home_1` to `_5`; recipes `tools/levels/rework/home_*.py`, scenes
 - **Things of the way home** (table, terrace, small house, standing chariot): `extras/home_things.gd`. The lamp a scene lights: `extras/great_lamp.gd` (`"opens_view"` keeps trees out of the view; `sees_over()` of any extra does that for the forest at the land's end).
 - **The end of the game:** when the last file of the campaign is finished, `ui/last_words.gd` shows the names, then the home screen. Check: `godot --headless --fixed-fps 60 -- --slice-chain chain passage loading from=rw_home_5 count=1 last_words --blocky old-world` (add `skip` for an impatient hand).
 - **Stills:** the robots in `slice/tests/robots/rw_home_*.gd` keep pictures of every shot when run with a screen and `part=walk level=<id> pics only=<step>`: shots/home/.
+
+
+## A whole army
+
+`slice/extras/host.gd`, an extra: thousands of soldiers drawn by the graphics card alone, only to be seen (they hit nobody, stop nobody,
+and step aside for Angada and whoever fights him). Example: `tools/levels/rework/gates_of_lanka.py`, `HOST`. In the level's file:
+
+    {"do": "host", "id": "host", "at": [0, 0], "plain": [x0, z0, x1, z1],   <- no trees there, also beyond the land's edge
+     "troops": [{"id": "m1", "at": [-27, 2], "yaw": 0, "files": 16, "rows": 8, "gap": 1.45, "loose": 0.1, "flags": 1, "does": "stand",
+                 "then": [{"when": ["done:pickets"], "at": [-27, 30], "does": "fight"}]}],
+     "flights": [{"from": [x, z, height], "to": [x, z, height], "wide": 30, "over": 30, "n": 30, "what": "rock"}]}
+
+- `at` is the middle of the front rank; the others stand behind it. `yaw` 0 looks to +z. A `then` whose facts hold sends them there, running.
+- `does`: stand, ready, cheer, run, walk, fight, throw, shoot, lose. `who` / `foes`: bodies in `slice/assets/host`; with `foes` each has an
+  enemy before him. `up`: the floor of a wall. `stream`: so many metres run again and again (people who pour past, or out of a gate).
+- From code: `(lv.extras of class SliceHost).send("m1", {"at": [..], "does": "cheer"})`. In scenes they stay and go on moving.
+- Ranks: `loose` 0.1, a crowd: 1. Blocks are 8 by 8 with two kinds each, so 64 men cost 2 drawing calls; use `files` and `rows` of 8, 16, 24.
+- `opens` in `country` lowers the hills beyond the edge, so that the plain goes on. Medium shows 70 %, Low 45 % of those farther than 20 m.
+- After a change of a person's body: `tools/host/make.sh`, then `godot --headless --import`.
+- Pictures: `slice/tests/take_shots.gd`, words `eye x,y,z tx,ty,tz fov` and `bare`.

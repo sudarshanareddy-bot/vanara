@@ -49,16 +49,16 @@ for i in range(6, 22):  # and it goes on to the west as far as one can see
     B.append(["carved_wall", -13.5 - 11.6 * i, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5, "solid": False}])
 
 # ------------------------------------------------------------------ the host of Rama: thousands, drawn by the card alone (slice/extras/host.gd)
-HOST = {"troops": [], "flights": [], "clear": []}
+HOST = {"troops": [], "flights": [], "clear": [], "plain": [-330, -95, 60, 54]}
 
 
 def troop(id, at, does="stand", yaw=0, then=None, **k):
     HOST["troops"].append({"id": id, "at": list(at), "does": does, "yaw": yaw, "then": then or [], **k})
 
 
-for c in range(8):  # the muster: seven lines of companies west of the road, in ranks, looking at Lanka
-    for r in range(3):
-        troop("m%d%d" % (c, r), (-24 - 31 * c, -14 - 19 * r), files=16, rows=8, gap=1.65, loose=0.16)
+for c in range(9):  # the muster: companies in ranks west of the road, lanes between them, all looking at Lanka
+    for r in range(4):
+        troop("m%d%d" % (c, r), (-27 - 30 * c, 2 - 20 * r), files=16, rows=8, gap=1.45, loose=0.1, flags=1)
 extra(L, "host", "host", at=[0, 0], **HOST)
 
 # ------------------------------------------------------------------ before it begins

@@ -4,7 +4,7 @@ extends Node
 ##   xvfb-run -a godot --rendering-driver vulkan --fixed-fps 30 -- --slice-take level=<id> "do=at 0,17; strike 0,14; shot; turn b w; wait 3; low 45; shot" size=960x540
 ## Words: at x,z | up x,z (on the roof there) | boss | walk x,z | wait secs | strike x,z | catch | turn <extra> <wheel> | done <step id> | sky <hour>/<weather>
 ##        | scene <step> [first shot] [last shot] | plays <step> [every | 2,5,] | recall <extra> <part,part> | asis
-##        | grow <god> <step> | bag <what> <n> | news <card> | usual | low <yaw> [back up] | eye x,y,z tx,ty,tz [fov] | shot [name] | film <secs>   Saved in shots/take.
+##        | grow <god> <step> | bag <what> <n> | news <card> | usual | low <yaw> [back up] | eye x,y,z tx,ty,tz [fov] | bare | shot [name] | film <secs>   Saved in shots/take.
 
 var lv: SliceLevel
 var h: SliceHero
@@ -140,6 +140,8 @@ func _one(w: PackedStringArray) -> void:
 			var back := float(w[2]) if w.size() > 2 else 7.0
 			var up := float(w[3]) if w.size() > 3 else 3.2
 			own.look_at_from_position(h.position - to * back + Vector3(0, up, 0), h.position + to * 8.0 + Vector3(0, 2.0, 0))
+		"bare": # nothing written on the picture
+			lv.hud.visible = false
 		"eye": # eye x,y,z tx,ty,tz [fov]: from there to there, heights over the land
 			cam = "low"
 			var a := w[1].split_floats(",")
