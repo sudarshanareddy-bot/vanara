@@ -123,7 +123,11 @@ func _more() -> Dictionary:
 	return w[3] if w.size() > 3 else {}
 
 
+var _eye_way := Vector3.ZERO
+
+
 func begin() -> void:
+	_eye_way = Vector3.ZERO
 	_on = true
 	_seen = 0.0
 	_from = Vector3.ZERO
@@ -141,13 +145,18 @@ func begin() -> void:
 ## Seen from the side, near the ground: one stands, the other comes.
 func _picture(dt: float) -> void:
 	var f := (_from - _spot).normalized()
-	var side := f.cross(Vector3.UP)
-	if side.dot(Vector3(-1, 0, -1)) < 0.0:
-		side = -side
-	var from := _spot + side * 6.4 - f * 0.6 + Vector3(0, 1.5, 0)
+	var usual := Vector3(-0.7071, 0, -0.7071)
+	if _eye_way == Vector3.ZERO: # one picture for all who come, whatever side they come from (Reddy, 1 Jan: few changes of view)
+		_eye_way = f.cross(Vector3.UP)
+		if _eye_way.dot(usual) < 0.0:
+			_eye_way = -_eye_way
+		if _eye_way.dot(usual) > 0.8: # the way one looks anyway shows it nearly as well
+			_eye_way = usual
+	var side := _eye_way
+	var from := _spot + side * 6.8 + Vector3(0, 1.5, 0)
 	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.8)
 	_seen += dt
-	lv.frame_shot(from, _spot + f * 1.7 + Vector3(0, 1.0, 0), 46.0, clampf(dt * (minf(0.9 + _seen * 0.5, 1.9) if d.merry else 3.5), 0, 1)) # among friends the picture comes round gently
+	lv.frame_shot(from, _spot + Vector3(0, 1.0, 0), 50.0, clampf(dt * (minf(0.9 + _seen * 0.5, 1.9) if d.merry else 3.5), 0, 1)) # among friends the picture comes round gently
 
 
 func _come() -> void:

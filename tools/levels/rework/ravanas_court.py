@@ -250,7 +250,8 @@ scene("cry", "Remember That", (0, 122), {"angada": {"at": [0, 0], "face": [0, -2
 bell = lambda id, n, title, goal, at, **k: (extra(L, "alarm_bell", id, at=list(at), opens=["ring_" + id[-1]], **k), n and L.step("solve", "ring_" + id[-1], title, 0, goal, area=[at[0], at[1], 8], entry=list(at), clear=[]))
 bell("bell_a", 1, "The First Bell", "Three bells call the garrison out on your people. Silence the first", (43.4, 164.6), foot=15.05, lands=15.05, high=4.6, span=2.6, yaw=0, peg=[39.0, 160.4], when=["done:cry"])
 bell("bell_b", 1, "The Second Bell", "Along the palace wall to the second bell", (44.4, 230.4), foot=20.45, lands=20.45, high=4.6, span=2.6, yaw=0, peg=[50.6, 225.6], when=["done:cry"])
-L.d["views"] += [{"look": "stage", "at": [48.3, 196], "half": [24, 3], "yaw": 90, "shows": 21, "tall": 40, "why": "The wall is polished marble"}]
+# These areas keep the usual direction; they only forbid free climbing on the polished walls. The three other pictures are the foot, the leap with the guards and the roof (Reddy, 1 Jan: 2 or 3 in a level).
+L.d["views"] += [{'look': 'behind', 'at': [22, 143], 'half': [24, 34], 'yaw': 45, 'lies': 40, 'tilt': 46, 'high': 1, 'shows': 18, 'line': False, 'cut': False, 'follow': True, 'when': ['done:seize']}, {'look': 'behind', 'at': [48.3, 196], 'half': [24, 3], 'yaw': 45, 'lies': 90, 'tilt': 46, 'high': 1, 'shows': 18, 'line': False, 'cut': False, 'follow': True}, {'look': 'behind', 'at': [54, 232], 'half': [16, 13], 'yaw': 45, 'lies': 60, 'tilt': 46, 'high': 1, 'shows': 18, 'line': False, 'cut': False, 'follow': True}]
 L.step("solve", "tower", "The Last Tower", 0, "Up to the last tower", area=[62.4, 240, 4], entry=[62.4, 240], clear=[])
 flag(L, "on_tower", ["tower"], at=(62.4, 240), up=26.5)
 L.d["extras"][-1]["near"] = [62.4, 25.0, 240, 4.0]

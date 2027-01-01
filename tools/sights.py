@@ -2,7 +2,7 @@
 """How often does the picture go over to another view in a level? At most three times (Reddy, 1 Jan: "max 2/3 per level").
   python3 tools/sights.py all | <level id or name> ...      a robot plays every part and each change is counted; names a level with more than 3
   JOBS=2 LIMIT=600; --read: no new runs, only the last logs (/tmp/sights/<id>.log); --long: every change, one line each
-Story scenes, where nobody plays, are counted apart. There and back again is one change. A boss's coming is one, however many cuts it has."""
+Story scenes, where nobody plays, are counted apart. There and back again is one change; so is a flight with the picture behind him. Where the player himself asks to look out over a rail, nothing is counted. A boss's coming is one, however many cuts it has."""
 import os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,6 +33,7 @@ def read(part):
     for k, v in re.findall(r"(-?\d+):(\d+)", (re.findall(r"SIGHT stays (.*)", text) or [""])[-1]):
         stays[int(k)] = int(v)
     home = max(stays, key=stays.get) if stays else 45  # the level's own view: where he plays longest
+    flies = part in ("rw_hanumans_leap", "rw_serpent_towers", "rw_road_1", "rw_fire_grove_1", "rw_home_2")  # he flies there
     rows, last, usual = [], "", None
     for l in re.findall(r"SIGHT ((?:start|view|cut) .*)", text):
         _, _, _, yaw, _, tilt, _, _, *why = l.split(" ")
@@ -41,9 +42,14 @@ def read(part):
         at_home = abs((yaw - home + 180) % 360 - 180) <= 20
         if at_home and (usual is None or not why):
             usual = tilt
-        if not (at_home and abs(tilt - (usual or tilt)) <= 22) and not l.startswith("start") and not ("boss-comes" in why and "boss-comes" in last):
+        if "own-camera" not in why and not (at_home and abs(tilt - (usual or tilt)) <= 22) and not l.startswith("start") and not ("boss-comes" in why and "boss-comes" in last):
             rows.append((l, why or "turned"))
         last = why
+        if len(rows) > 1 and rows[-1][0] == l:
+            a, b = rows[-2], rows[-1]
+            secs = int(l.split(" ")[1]) - int(a[0].split(" ")[1])
+            if a[1] == b[1] and b[1] in ("shot", "area:0") and (l.startswith("view") and flies or secs <= 2):  # the picture flies on behind him: one view
+                rows.pop()
     end = "BROKEN SCRIPT" if "Parse Error" in text else "stopped" if "SIGHT stopped" in text else "won" if re.search(r"SLICE TESTS: PASS", text) else "robot not through"
     return rows, len(re.findall(r"SIGHT scene", text)), end
 

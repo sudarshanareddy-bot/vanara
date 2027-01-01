@@ -32,7 +32,8 @@ L.extra("chained", "mother_x", (-19.6, 131.8), part="mother", yaw=184, size=1.0,
 L.extra("makara", "makara_x", (-26, 96), shore=[-34, 117.2], anchor=[-32.2, 103.4], wreck=[-36.6, 113.4], way=["deep", [-37, 124], [-27.4, 70], ["done:mother"]], back=[-26, 97], when=["done:mother"], opens=["makara"])
 
 # The parted ways keep the usual picture: the water opens over him (veil.gd, sea_wall.gdshader; Reddy, 1 Jan: few changes of view).
-L.view("behind", (-36, 119), (11, 9), yaw=165, shows=20, tilt=12, high=3.0, when=["done:mother", "!done:makara"])
+# The Makara from wide above, in the usual direction: him on the shore and the beast on its chain in one picture.
+L.view("behind", (-31, 108), (14, 17), yaw=45, lies=165, shows=42, tilt=46, high=1, follow=False, when=["done:mother", "!done:makara"])
 
 # ------------------------------------------------ the end of the bridge at dawn
 L.lamp("beach", "The Beach", BEACH, -9, -5)

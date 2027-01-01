@@ -203,7 +203,7 @@ func _every_frame(dt: float) -> void:
 
 ## What of him comes between the eye and Angada gives way, dotted, while he is climbed (poly_body.gdshader).
 func _thin_out(dt: float) -> void:
-	var low: bool = rider and not beast and (String(at[0]).begins_with("shin") or String(at[0]).begins_with("thigh") or at[0] == "waist") # higher up nothing hangs before the eye, and the hand that comes for him must be seen
+	var low: bool = rider and not beast and (String(at[0]).begins_with("shin") or String(at[0]).begins_with("thigh") or at[0] == "waist" or _covered) # higher up only what really hides him: the hand that comes for him must be seen
 	var k := move_toward(_thin, 1.0 if low else 0.0, dt * 4.0)
 	if k == 0.0 and _thin == 0.0:
 		return
@@ -551,7 +551,6 @@ func _mount(h: SliceHero, where: Array) -> void:
 	_asked = 0.0
 	_grips.clear()
 	_heading = Vector3.ZERO
-	_tilt = INF
 	at = hide.outer(where)
 	if beast or state == "rest": # an arm on the ground: he starts on its upper side
 		for i in 24:
@@ -1041,62 +1040,55 @@ func guide() -> Vector2:
 	return v.normalized() if v.length() > 0.02 else Vector2.ZERO
 
 
-## Close behind him: he is always in the picture, and so is the way up.
+## The climb is seen from the usual side, from a little lower and in one steady picture. Only when the body itself hides him
+## for a while does it go round, slowly, to the nearest side from which he is seen, and stays there (Reddy, 1 Jan: few changes of view).
 func _picture(h: SliceHero, p: Vector3, dt: float) -> void:
 	var see := p + _up * 1.0
+	if _heading == Vector3.ZERO:
+		_heading = USUAL
+		_aimed = 0.0
+		_turned = 0.0
+		_shut = 0.0
 	_seek -= dt
-	if _seek <= 0.0: # his arms and his belly may come between: then from another side
-		_seek = 0.12
-		var best := _side
-		var least := INF
-		for side: Vector2 in [Vector2(0, 0), Vector2(0.6, 0), Vector2(-0.6, 0), Vector2(1.15, 0.1), Vector2(-1.15, 0.1), Vector2(0, 0.9), Vector2(0.7, 0.8), Vector2(-0.7, 0.8)]:
-			var hides := _in_the_way(see, _eye_at(p, side))
-			var cost := hides * 3.0 + (1.2 if hides > 0.0 else 0.0) + side.length() * 0.5 + side.distance_to(_side) * 0.45
-			if cost < least:
-				least = cost
-				best = side
-		_side = best
-	_turned = _turned.lerp(_side, clampf(dt * 3.5, 0, 1))
+	if _seek <= 0.0:
+		_seek = 0.2
+		_covered = _in_the_way(see, _eye(see, _turned)) > 0.05
+		_shut = _shut + 0.2 if _hides(see, _aimed) > 0.1 else 0.0
+		if _shut > 1.4:
+			_shut = 0.0
+			var least := _hides(see, _aimed) * 4.0 - 0.4
+			for by: float in [0.0, 1.0, -1.0, 2.0, -2.0, PI]:
+				var cost := _hides(see, by) * 4.0 + absf(by - _aimed) * 0.15 + absf(by) * 0.1
+				if cost < least:
+					least = cost
+					_aimed = by
+	_turned = move_toward(_turned, _aimed, dt * TURNS)
 	_seen = p + _up * 0.9
 	if h.hp > 0.0:
-		level.frame_shot(_level_eye(_eye_at(p, _turned), see, dt), see, 58.0, clampf(dt * 5.0, 0, 1), 3.2)
+		level.frame_shot(_eye(see, _turned), see, 50.0, clampf(dt * 5.0, 0, 1), 3.2)
 
 
-const TURNS := 1.5 ## radians a second at most: a calm picture (it was 2.6, up to 175 degrees a second with what follows)
-var _heading := Vector3.ZERO ## from him to the eye, flat
-var _tilt := INF
-
-
-## Under his belly or on top of his shoulder "away from the skin" is straight
-## down or up. The eye never goes there, or the picture would turn over: it
-## stays at the side it came from and comes round no faster than a man turns.
-func _level_eye(eye_: Vector3, see: Vector3, dt: float) -> Vector3:
-	var to := eye_ - see
-	var flat := to * Vector3(1, 0, 1)
-	if _heading == Vector3.ZERO:
-		_heading = flat.normalized() if flat.length() > 0.1 else Vector3.BACK
-	elif flat.length() > 1.4:
-		var by := _heading.signed_angle_to(flat, Vector3.UP)
-		_heading = _heading.rotated(Vector3.UP, clampf(by, -dt * TURNS, dt * TURNS)).normalized()
-	var wide := maxf(flat.length(), to.length() * 0.66)
-	var tilt := atan(clampf(to.y / wide, -0.85, 1.1))
-	_tilt = tilt if _tilt == INF else move_toward(_tilt, tilt, dt * TURNS * 0.8)
-	var out_ := see + _heading * wide + Vector3(0, tan(_tilt) * wide, 0)
-	out_.y = maxf(out_.y, level.height_at(out_.x, out_.z) + 0.7)
-	return out_
-
-
+const USUAL := Vector3(-0.7071, 0, -0.7071) ## where the usual camera stands, seen from him
+const TURNS := 0.6 ## radians a second at most
+const LOW := 0.56 ## how steep it looks down, radians
+var _heading := Vector3.ZERO ## from him to the eye, flat; zero: a new climb begins
+var _aimed := 0.0 ## how far round from there it should stand, radians,
+var _turned := 0.0 ## and stands
+var _covered := false ## his body stands between Angada and the eye
+var _shut := 0.0 ## seconds he has been hidden
 var _seek := 0.0
-var _side := Vector2.ZERO ## round him and over him, radians
-var _turned := Vector2.ZERO
 
 
-func _eye_at(p: Vector3, side: Vector2) -> Vector3:
-	var right := _up.cross(_away).normalized()
-	var back := _away.rotated(_up, side.x).rotated(right, -side.y)
-	var from := p + back * 5.2 * sqrt(_big()) - _up * 1.9 * (1.0 - side.y) + Vector3(0, 0.7, 0)
+func _eye(see: Vector3, by: float) -> Vector3:
+	var from := see + (_heading.rotated(Vector3.UP, by) * cos(LOW) + Vector3.UP * sin(LOW)) * 7.5 * sqrt(_big())
 	from.y = maxf(from.y, level.height_at(from.x, from.z) + 0.7)
 	return from
+
+
+## Does the giant hide him from the eye there? A man's body opens before the climber (_thin, poly_body.gdshader), so nobody has to go
+## round it; a beast's does not: the side of it he hangs on must face the eye.
+func _hides(see: Vector3, by: float) -> float:
+	return 1.0 if beast and _away.dot((_eye(see, by) - see).normalized()) < -0.35 else 0.0
 
 
 ## How much of him lies between two points: 0 nothing.

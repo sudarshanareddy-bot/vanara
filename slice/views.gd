@@ -135,7 +135,21 @@ func way(stick: Vector2) -> Vector3:
 	return (right_of(now) * on + ahead_of(now) * back).limit_length(1.0)
 
 
+const MOST := 3 ## directions, besides the usual one, that the areas of one level may turn the picture to; a further one keeps the usual picture
+var _ways: Array = [] ## those already seen (Reddy, 1 Jan: "Should be max 2/3 per level. We don't want to break immersion")
+
+
 func _pick() -> Dictionary:
+	var v := _pick_any()
+	if v.is_empty() or turn_between({}, v) <= 20.0 or _ways.any(func(w): return turn_between(w, v) <= 20.0):
+		return v
+	if _ways.size() >= MOST:
+		return {}
+	_ways.append(v)
+	return v
+
+
+func _pick_any() -> Dictionary:
 	if lv.arena.up() or lv.in_scene():
 		return {}
 	var p := lv.hero.position

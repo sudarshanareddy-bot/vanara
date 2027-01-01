@@ -1441,7 +1441,9 @@
 	"mounts": [{"at": [0, -64], "wide": 34, "high": 12, "flat": 13, "step": 0, "rough": 0.5}],
 	"climbs": [{"way": [[0, -52, 12, 3], [0, -44, 9, 3], [0, -34, 4, 3.4], [0, -24, 0, 4]], "bank": 2.5}],
 	"views": [
-		{"look": "stage", "at": [48.3, 196], "half": [24, 3], "yaw": 90, "shows": 21, "tall": 40, "why": "The wall is polished marble"}
+		{"look": "behind", "at": [22, 143], "half": [24, 34], "yaw": 45, "lies": 40, "tilt": 46, "high": 1, "shows": 18, "line": false, "cut": false, "follow": true, "when": ["done:seize"]},
+		{"look": "behind", "at": [48.3, 196], "half": [24, 3], "yaw": 45, "lies": 90, "tilt": 46, "high": 1, "shows": 18, "line": false, "cut": false, "follow": true},
+		{"look": "behind", "at": [54, 232], "half": [16, 13], "yaw": 45, "lies": 60, "tilt": 46, "high": 1, "shows": 18, "line": false, "cut": false, "follow": true}
 	],
 	"pieces": [
 		{"kind": "fire", "look": "basket", "lit": true, "at": [-3.6, -50]},

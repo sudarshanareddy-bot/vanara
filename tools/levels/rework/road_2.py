@@ -75,7 +75,7 @@ d = {"format": 1, "id": ID, "name": "The Road of the Wounded", "kicker": "CHAPTE
      "sky": {"time": "last_dark", "weather": "rain", "changes": [{"after": "viaduct", "time": "last_dark", "weather": "clouds"}, {"after": "arrows", "time": "before_dawn", "weather": "clouds"}]},
      "pieces": [{"kind": "fire", "id": "t%d" % s, "look": look, "lit": True, "at": at(s, l)} for look, s, l in TORCHES],
      "extras": [road, mark("m_ledges", 24.3), mark("m_gap", 57.6), mark("m_block", 97.8), mark("m_bridge", 148), mark("m_chute", 178.5), mark("m_arrows", 217.2), mark("m_top", 287.5, "front"), {"do": "road_mark", "id": "m_barrier", "s": 0, "who": "barrier", "opens": ["m_barrier"]}],
-     "views": [{"look": "stage", "at": at(136.9), "half": [13.5, 3], "yaw": 90 - LEGS[3][1] + 0, "shows": 21, "tall": 8, "ends": 1.0}],
+     "views": [{"look": "behind", "at": at(136.9), "half": [13.5, 3], "yaw": 45, "lies": 90 - LEGS[3][1], "tilt": 46, "high": 1, "shows": 18, "line": False, "cut": False, "follow": True}],
      "lamps": [{"id": "foot", "name": "The Foot of the Road", "at": at(6, 3.5), "wake": at(6, 1)}, {"id": "broken", "name": "Before the Broken Road", "at": at(41, 7), "wake": at(41, 4.4)}, {"id": "torrent", "name": "By the Torrent", "at": at(84, 8), "wake": at(84, 5.2)},
                {"id": "bridge", "name": "Before the Old Bridge", "at": at(120, 6.4), "wake": at(120, 4)}, {"id": "hoofs", "name": "Behind the Bridge", "at": at(166, 8), "wake": at(166, 5.4)}, {"id": "straight", "name": "The Last Straight", "at": at(224, 7.5), "wake": at(224, 5)}],
      "tasks": [

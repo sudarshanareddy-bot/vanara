@@ -720,21 +720,7 @@
   }
  ],
  "views": [
-  {
-   "look": "stage",
-   "at": [
-    -20.04,
-    131.54
-   ],
-   "half": [
-    13.5,
-    3
-   ],
-   "yaw": 70,
-   "shows": 21,
-   "tall": 8,
-   "ends": 1.0
-  }
+  {"look": "behind", "at": [-20.04, 131.54], "half": [13.5, 3], "yaw": 45, "lies": 70, "tilt": 46, "high": 1, "shows": 18, "line": false, "cut": false, "follow": true}
  ],
  "lamps": [
   {
