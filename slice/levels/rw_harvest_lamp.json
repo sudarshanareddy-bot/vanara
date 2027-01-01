@@ -335,7 +335,8 @@
 				{"kind": "warrior", "at": [14.5, 98], "strolls": false},
 				{"kind": "scout", "at": [16, 102], "strolls": false},
 				{"kind": "archer", "at": [14, 108], "strolls": false}
-			]
+			],
+			"more": [[1, [["captain", 14, 108], ["warrior", 16, 107], ["scout", 12.5, 106]], "Their leader comes down the lane!", 0.25]]
 		},
 		{
 			"type": "chase",

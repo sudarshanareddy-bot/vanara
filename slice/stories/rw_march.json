@@ -1,5 +1,6 @@
 {
  "barks": [
+  {"id": "b_road_raid", "when": ["entered:road_raid", "!done:road_raid"], "who": "leader", "says": "Tails and no armour! That's the prince's army? Send them home!", "now": true},
   {"id": "b_summit_raid", "when": ["entered:summit_raid", "!done:summit_raid"], "who": "leader", "says": "If that fire burns, every army in the south comes here. Put out his torch!", "now": true},
   {"id": "b_bear_raid", "when": ["entered:bear_raid", "!done:bear_raid"], "who": "leader", "says": "The bears are behind him. Get past the prince and take them back!", "now": true},{"id": "b_gorge_post", "when": ["entered:gorge_post", "!done:gorge_post"], "who": "leader", "says": "So you're the one who opened our cages. Those bears were worth a lot of gold.", "now": true}],
  "about": "The March of the Bears",

@@ -3467,6 +3467,30 @@
       65
      ]
     }
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "captain",
+       41,
+       65
+      ],
+      [
+       "shield",
+       39,
+       66
+      ],
+      [
+       "scout",
+       42,
+       62
+      ]
+     ],
+     "The leader of the woodcutters comes with his own axe!",
+     0.25
+    ]
    ]
   },
   {

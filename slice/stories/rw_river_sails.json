@@ -1,5 +1,6 @@
 {
- "barks": [{"id": "b_landing_camp", "when": ["entered:landing_camp", "!done:landing_camp"], "who": "leader", "says": "That was our chain you broke. Nobody takes a boat down this river without paying us.", "now": true}],
+ "barks": [
+  {"id": "b_quay_men", "when": ["entered:quay_men", "!done:quay_men"], "who": "leader", "says": "No boat leaves this quay without paying us. And you don't look like you're going to pay.", "now": true},{"id": "b_landing_camp", "when": ["entered:landing_camp", "!done:landing_camp"], "who": "leader", "says": "That was our chain you broke. Nobody takes a boat down this river without paying us.", "now": true}],
  "about": "The River of Sails",
  "cast": {},
  "talks": [

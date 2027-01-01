@@ -130,7 +130,10 @@
 			"clear": [[0, 38, 8]],
 			"late": true,
 			"awake": true,
-			"more": [[2, [["warrior", -3, 46], ["stalker", 3, 46], ["scout", 0, 47]], "Three more come down the temple road!", 0.25]],
+			"more": [
+				[2, [["warrior", -3, 46], ["stalker", 3, 46], ["scout", 0, 47]], "Three more come down the temple road!", 0.25],
+				[1, [["brute", 0, 47], ["warrior", -3, 46], ["scout", 4, 45]], "They send the strongest one!", 0.25]
+			],
 			"kicker": "CHAPTER TWO",
 			"after": "waiting"
 		},
@@ -222,7 +225,7 @@
 			"title": "The Robbers of the Second Court",
 			"goal": "Drive the robbers out of the second court",
 			"area": [0, 88, 9],
-			"entry": [0, 80],
+			"entry": [-3, 91],
 			"main": true,
 			"guards": [
 				{"kind": "brute", "at": [0, 92], "looks": [180]},
@@ -234,7 +237,10 @@
 			"clear": [[0, 88, 9]],
 			"late": true,
 			"awake": true,
-			"more": [[2, [["captain", 0, 98], ["shield", -4, 98], ["scout", 4, 98]], "Their leader brings the men from the great door!", 0.25]],
+			"more": [
+				[2, [["captain", 0, 98], ["shield", -4, 98], ["scout", 4, 98]], "Their leader brings the men from the great door!", 0.25],
+				[1, [["stalker", -4, 98], ["stalker", 4, 98], ["warrior", 0, 99]], "The last ones jump down from the gallery!", 0.25]
+			],
 			"kicker": "CHAPTER TWO",
 			"after": "moment"
 		},
