@@ -3,12 +3,14 @@ render_mode cull_disabled, specular_disabled, skip_vertex_transform;
 #include "res://slice/mood.gdshaderinc"
 #include "res://slice/brush.gdshaderinc"
 #include "res://slice/wind.gdshaderinc"
+#include "res://slice/soil.gdshaderinc"
 // Meadow grass. Each clump takes its root colour from the same map as the
 // ground shader, so grass and earth read as one surface. It sways in the wind
 // and bends where somebody treads on it.
 uniform sampler2D mask : repeat_enable, filter_linear_mipmap;
 uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07);
 uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
+uniform float soil_much = 0.0; // how much of the land is open earth
 uniform float regrow = 0.0; // 1: grows only once the rakshasas have gone
 uniform float bloom = 0.0; // 1: meadow flowers
 varying vec3 tone;
@@ -31,6 +33,7 @@ void vertex() {
 	// under the shadow it droops and thins; burnt ground bears nothing; flowers close
 	float grown = mix(1.0, 0.8, sick);
 	if (regrow > 0.5 || bloom > 0.5) grown = 1.0 - smoothstep(0.05, 0.6, sick);
+	grown *= 1.0 - 0.97 * smoothstep(0.35, 0.8, open_soil(mask, root.xz, soil_much)) * (1.0 - alive(root.xz));
 	float live = alive(root.xz); // where water has come back it stands tall
 	w = root + (w - root) * (grown + glad * 0.35 + live * 0.9);
 	float tall = w.y - root.y;

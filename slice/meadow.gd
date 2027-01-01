@@ -26,6 +26,8 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 	var realm := lv.plan.realm
 	mat.set_shader_parameter("low_a", SliceRealm.col(realm.low_a))
 	mat.set_shader_parameter("low_b", SliceRealm.col(realm.low_b))
+	mat.set_shader_parameter("soil_much", float(realm.soil_much))
+	var hue_list: Array = HUES if realm.hues.is_empty() else realm.hues.map(func(h): return SliceRealm.col(h))
 	var clump := _clump_mesh(mat)
 	var later := mat.duplicate() as ShaderMaterial
 	later.set_shader_parameter("regrow", 1.0)
@@ -99,7 +101,9 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 					tall *= 1.45
 				if lv.plan.realm.dry > 0.0: # nothing flowers in a dead land
 					many = 0
-				var hue: Color = HUES[int((sort.get_noise_2d(here.x, here.y) * 0.9 + 0.5 + rng.randf() * 0.3) * HUES.size()) % HUES.size()]
+				many = int(many * float(realm.blooms) + SliceRealm.luck(here.y, here.x) * 0.99) if realm.blooms != 1.0 else many
+				tall *= float(realm.tall)
+				var hue: Color = hue_list[int((sort.get_noise_2d(here.x, here.y) * 0.9 + 0.5 + rng.randf() * 0.3) * hue_list.size()) % hue_list.size()]
 				if many >= 3 and rng.randf() < 0.09 and w.pond_at(here.x, here.y) <= 0.0:
 					beds.append(Vector3(here.x, w.height(here.x, here.y), here.y))
 				for i in many:

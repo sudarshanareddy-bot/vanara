@@ -18,6 +18,9 @@ shader_type spatial;
 #include "res://slice/mood.gdshaderinc"
 #include "res://slice/granite.gdshaderinc"
 uniform sampler2D mask : repeat_enable, filter_linear_mipmap;
+uniform vec3 land = vec3(1.0); // the colour of this land and its season
+uniform vec3 soil : source_color = vec3(0.2);
+uniform float soil_much = 0.0;
 varying vec3 wp;
 varying vec3 wn;
 void vertex() { wp = VERTEX; wn = NORMAL; }
@@ -27,7 +30,8 @@ void fragment() {
 	float k = texture(mask, wp.xz * 0.05).r;
 	vec3 wood = mix(vec3(0.030, 0.062, 0.016), vec3(0.075, 0.118, 0.028), smoothstep(0.35, 0.65, k));
 	vec3 lea = mix(vec3(0.085, 0.13, 0.03), vec3(0.17, 0.18, 0.055), k);
-	vec3 c = mix(wood, lea, smoothstep(0.52, 0.66, m));
+	vec3 c = mix(wood, lea, smoothstep(0.52, 0.66, m)) * land;
+	c = mix(c, soil, soil_much * 0.75 * smoothstep(0.38, 0.6, texture(mask, wp.xz * 0.023 + 0.3).r));
 	float moss;
 	float bare = smoothstep(0.16, 0.34, 1.0 - n.y + (k - 0.5) * 0.22);
 	c = mix(c, granite(wp * 0.35, n, mask, moss), bare);
@@ -42,6 +46,7 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled, skip_vertex_transform;
 #include "res://slice/mood.gdshaderinc"
 #include "res://slice/wind.gdshaderinc"
+uniform vec3 land = vec3(1.0); // the leaves of this season
 uniform sampler2D trees : source_color, filter_linear_mipmap, repeat_disable;
 varying float shade;
 varying float round_;
@@ -70,7 +75,7 @@ void fragment() {
 	vec3 c = t.rgb / max(t.a, 0.3);
 	float l = dot(c, vec3(0.3, 0.59, 0.11));
 	c = mix(vec3(l), c, 0.85) * 0.72 / (0.55 + l * 2.2); // no crown much brighter than the next
-	c *= mix(vec3(0.75, 0.85, 0.75), vec3(1.2, 1.12, 0.85), shade) * mix(1.1, 0.5, smoothstep(0.35, 1.0, round_));
+	c *= mix(vec3(0.75, 0.85, 0.75), vec3(1.2, 1.12, 0.85), shade) * mix(1.1, 0.5, smoothstep(0.35, 1.0, round_)) * land;
 	ALBEDO = soaked(drained(c, sick * 0.62, vec3(1.0, 0.88, 0.62)), weather.y * 0.45);
 	NORMAL = normalize(NORMAL);
 	BACKLIGHT = c * 0.3;
@@ -89,6 +94,7 @@ var _near: Rect2 ## the land that is drawn finely
 func build(level: SliceLevel) -> void:
 	lv = level
 	c = lv.world.country
+	leaf().set_shader_parameter("land", SliceRealm.vec(lv.plan.realm.far_col))
 	_near = Rect2(lv.world.x0, lv.world.z0, lv.world.wide, lv.world.deep)
 	_ground()
 	_plant()
@@ -102,6 +108,9 @@ func _ground() -> void:
 	mat.shader.code = GROUND
 	SliceBoulders.dress(mat)
 	mat.set_shader_parameter("mask", lv.ground_mask)
+	mat.set_shader_parameter("land", SliceRealm.vec(lv.plan.realm.far_col))
+	mat.set_shader_parameter("soil", SliceRealm.col(lv.plan.realm.soil))
+	mat.set_shader_parameter("soil_much", float(lv.plan.realm.soil_much))
 	var n := ceili(SliceCountry.REACH * 2.0 / STEP)
 	var from := lv.plan.middle - Vector2.ONE * SliceCountry.REACH
 	var inner := _near.grow(-STEP * 0.5)
@@ -259,6 +268,10 @@ func _plant() -> void:
 				elif g[1] < 0.95 and luck > 0.12 + smoothstep(0.35, 0.95, g[1]) * 0.5:
 					var wet := c.wet(p.x, p.y)
 					var kind: String = TREES[5 + int(size * 4.99)] if wet > -16.0 else TREES[[0, 1, 2, 3, 3, 4, 4, 6][int(luck * 991.0) % 8]]
+					if SliceRealm.luck(p.y, p.x) > lv.plan.realm.far_much:
+						continue
+					if not lv.plan.realm.far_trees.is_empty():
+						kind = lv.plan.realm.far_trees[int(luck * 991.0) % lv.plan.realm.far_trees.size()]
 					var tall := (8.0 + size * 6.0) * (1.0 + step * 0.02)
 					trees.get_or_add(cell, []).append({"kind": kind, "at": Vector3(p.x, y - 0.6, p.y), "tall": tall})
 	for k in trees:
