@@ -1,0 +1,136 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Bhedaka, the Bridge Breaker",
+ "intro": "What a hundred hands build in a day, he tears down in one breath. He has come for the rest of it.",
+ "hp": 1900,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "gada",
+  "left": "",
+  "tall": 3.1,
+  "radius": 0.8,
+  "poly": "r_guardian"
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "slam",
+   "moves": {
+    "slam": 4,
+    "rush": 4,
+    "cut": 4
+   },
+   "guard": {
+    "share": 0.22,
+    "by": [
+     "ocean",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 8,
+    "says": "The wave has thrown him off his feet! Strike!",
+    "hint": "He stands like a rock, and blows glance off him. Send a wave at him"
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "stones",
+   "moves": {
+    "slam": 4,
+    "stones": 5,
+    "rush": 4,
+    "cut": 4
+   },
+   "says": "He tears stones out of the bank",
+   "guard": {
+    "share": 0.22,
+    "by": [
+     "ocean",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 8,
+    "says": "The wave has him again! Strike!",
+    "hint": "The next wave, and he falls again"
+   }
+  }
+ ],
+ "moves": {
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.95,
+     "arc": 160,
+     "range": 4.2,
+     "dmg": 22
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.7,
+     "arc": 160,
+     "range": 4.2,
+     "dmg": 21
+    }
+   ]
+  },
+  "slam": {
+   "kind": "slam",
+   "near": 0,
+   "far": 8.0,
+   "wind": 1.15,
+   "radius": 4.4,
+   "dmg": 28,
+   "open": 2.29
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.1,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 25,
+   "open": 2.46,
+   "tired": 1.3,
+   "every": 7
+  },
+  "stones": {
+   "kind": "hurl",
+   "near": 4.0,
+   "far": 40.0,
+   "wind": 0.95,
+   "what": "boulder",
+   "shots": 3,
+   "radius": 2.2,
+   "dmg": 21,
+   "every": 5
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "The sea... is on their side...",
+ "wall": "open"
+}

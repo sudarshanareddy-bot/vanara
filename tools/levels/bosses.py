@@ -406,6 +406,29 @@ sub("s_nagapala", "Nagapala, Keeper of the Serpents", "He fed Indrajit's serpent
     {"cut": swing((0.9, 160, 4.0, 16), (0.65, 160, 4.0, 14)), "cut3": swing((0.85, 160, 4.0, 14), (0.6, 160, 4.0, 13), (0.9, 360, 4.2, 17), tired=1.4), "lash": lanes(3, 14, open=2.4), "lash2": lanes(5, 14, open=2.6),
      "step": step(14), "rush": rush(1.05, 16, 2.8), "call": summon("scout warrior", "Two of his men run to help him", every=30)},
     orc("r_general", "khadga", tall=2.9), wall="dust", last="They're... gone. All of them.")
+# chapter 8: no closed ring round them ("open": his men and the sea stand round, Reddy 1 Jan); only the sea breaks their guard at once
+_SEA = {"share": 0.22, "by": ["ocean", "heavy"], "times": 4, "secs": 8}
+sub("s_nishachara", "Nishachara, the Night Walker", "He goes where no fire burns. Ravana has sent him to end the prayer on the beach.", 980,
+    [stage(1.0, {"cut": 4, "step": 5, "knives": 3}, "step"), stage(0.5, {"cut3": 4, "step2": 5, "knives": 3, "call": 2}, "step2", quick=1.1, says="He puts out the watch fire and laughs")],
+    {"cut": swing((0.9, 160, 3.8, 15), (0.65, 160, 3.8, 13)), "cut3": swing((0.85, 160, 3.8, 13), (0.6, 160, 3.8, 12), (0.9, 360, 4.0, 16), tired=1.5), "step": step(14), "step2": step(13, times=3),
+     "knives": lanes(3, 13, open=2.4), "call": summon("scout scout", "Two more come out of the dark", every=30)},
+    orc("r_general", "khadga", "khadga", tall=2.6), wall="open", last="He... never even looked round...")
+sub("s_bhedaka", "Bhedaka, the Bridge Breaker", "What a hundred hands build in a day, he tears down in one breath. He has come for the rest of it.", 1100,
+    [stage(1.0, {"slam": 4, "rush": 4, "cut": 4}, "slam", guard={**_SEA, "says": "The wave has thrown him off his feet! Strike!", "hint": "He stands like a rock, and blows glance off him. Send a wave at him"}),
+     stage(0.5, {"slam": 4, "stones": 5, "rush": 4, "cut": 4}, "stones", quick=1.1, says="He tears stones out of the bank", guard={**_SEA, "says": "The wave has him again! Strike!", "hint": "The next wave, and he falls again"})],
+    {"cut": swing((0.95, 160, 4.2, 16), (0.7, 160, 4.2, 15)), "slam": slam(1.15, 4.4, 20), "rush": rush(1.1, 18, 2.8), "stones": hurl("boulder", 3, 15)},
+    orc("r_guardian", "gada", tall=3.1), wall="open", last="The sea... is on their side...")
+sub("s_nigada", "Nigada, Master of the Chains", "He forged every ring that hangs on the beasts of the sea. The key he threw away.", 1150,
+    [stage(1.0, {"cut": 4, "drag": 4, "lash": 4}, "lash", guard={**_SEA, "says": "The wave tears his chains from him! Strike!", "hint": "His own chains hang round him like armour. Send a wave at him"}),
+     stage(0.5, {"cut3": 4, "drag": 4, "lash2": 5, "call": 2}, "lash2", quick=1.1, says="He swings all his chains at once", guard={**_SEA, "says": "The chains lie in the sand! Strike!", "hint": "The sea takes his chains, every time"})],
+    {"cut": swing((0.9, 160, 4.0, 15), (0.65, 160, 4.0, 14)), "cut3": swing((0.85, 160, 4.0, 14), (0.6, 160, 4.0, 13), (0.9, 360, 4.2, 17), tired=1.4), "lash": lanes(3, 14, open=2.4), "lash2": lanes(5, 14, open=2.6),
+     "drag": pull(12, "He throws a chain and drags you in. Run against it!"), "call": summon("warrior scout", "Two of his smiths run to help him", every=30)},
+    orc("r_general", "gada", tall=2.9), wall="open", last="Then take them... and the sea with them...")
+sub("s_shanku", "Shanku, Who Set the Stakes", "He has planted this whole beach with stakes, and he means to see the army hang on them.", 1150,
+    [stage(1.0, {"thrust": 4, "stakes": 5, "rush": 3}, "stakes", guard={**_SEA, "says": "The sea has torn his stakes out! Strike!", "hint": "He stands behind a wall of stakes. Call the sea, and let it tear them out"}),
+     stage(0.5, {"thrust2": 4, "stakes2": 5, "rush": 4, "call": 2}, "stakes2", quick=1.1, says="Stakes come up out of the sand everywhere", guard={**_SEA, "says": "No stakes are left round him! Strike!", "hint": "The sea reaches him here as well"})],
+    {"thrust": thrusts((1.0, 6.0, 16)), "thrust2": thrusts((0.95, 6.0, 15), (0.7, 6.0, 14)), "stakes": spikes(14, 6), "stakes2": spikes(14, 10), "rush": rush(1.1, 18, 2.8), "call": summon("warrior scout", "Two of his men break through the line", every=30)},
+    orc("r_warrior", "spear", tall=2.9), wall="open", last="So many... they never end...")
 POLY = {"horseman": "r_narantaka", "tide_warden": "r_general", "asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "face_thief": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True

@@ -37,6 +37,29 @@
 	},
 	"tasks": [
 		{
+			"type": "fight",
+			"id": "wreckers",
+			"title": "Smoke on the Beach",
+			"goal": "Defeat those who are burning Nala's timber",
+			"area": [-26, -8, 10],
+			"entry": [-26, -20],
+			"main": true,
+			"guards": [
+				{"kind": "warrior", "at": [-30, -4], "looks": [180, 90]},
+				{"kind": "scout", "at": [-21, -5], "looks": [200, 60]},
+				{"kind": "captain", "at": [-26, 0], "looks": [180, 240]},
+				{"kind": "archer", "at": [-18, 0], "looks": [200]}
+			],
+			"clear": [[-26, -8, 10]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"intro": "Something tears at the bridge from below, and these burn what is left on the beach.",
+			"more": [
+				[1, [["shield", -30, 6], ["warrior", -22, 7], ["stalker", -35, 0]], "The others leave the fire and come for you!", 0.2],
+				[1, [["brute", -26, 10], ["scout", -32, 8], ["scout", -20, 9]], "One of them carries a whole beam as a club!", 0.25]
+			],
+			"kicker": "CHAPTER EIGHT"
+		},
+		{
 			"type": "scene",
 			"id": "dark",
 			"title": "Something in the Dark",
@@ -141,7 +164,8 @@
 					"do": {"angada": {"eyes": [9, 0, 2]}}
 				}
 			],
-			"clear": [[-26, 66, 5.0]]
+			"clear": [[-26, 66, 5.0]],
+			"after": "wreckers"
 		},
 		{
 			"type": "solve",
@@ -160,7 +184,7 @@
 		{
 			"type": "fight",
 			"id": "smiths",
-			"title": "The Chain Smiths",
+			"title": "The Camp of the Chain Smiths",
 			"kicker": "CHAPTER EIGHT",
 			"goal": "Defeat the chain smiths before they chain it again",
 			"area": [26, 78, 9],
@@ -176,7 +200,14 @@
 			"clear": [],
 			"main": true,
 			"intro": "They have seen that one of their beasts is free.",
-			"more": [[1, [["warrior", 31, 80], ["stalker", 28, 73]], "Two more come out from behind the forge!", 0.25]]
+			"more": [
+				[1, [["warrior", 31, 80], ["stalker", 28, 73], ["scout", 22, 76]], "More come out from behind the forge!", 0.25],
+				[1, [["captain", 30, 81], ["warrior", 32, 76], ["shield", 26, 82]], "The chief smith puts down his hammer and takes his sword!", 0.3]
+			],
+			"how": [
+				{"say": "[s_gift]  Send a wave along the sand. It sweeps away everybody in its path"},
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}
+			]
 		},
 		{
 			"type": "solve",
@@ -193,6 +224,35 @@
 			"intro": "The keepers have another one on their chains. At their horn it must pull, and the sea stands back so as not to hurt it. Silence the horn."
 		},
 		{
+			"type": "fight",
+			"id": "temple_guard",
+			"title": "The Keepers of the Temple",
+			"goal": "Take the temple bank",
+			"area": [20, 126, 8],
+			"entry": [20, 122],
+			"main": true,
+			"guards": [
+				{"kind": "shield", "at": [22, 131], "looks": [180]},
+				{"kind": "warrior", "at": [16, 129], "looks": [160]},
+				{"kind": "archer", "at": [27, 129], "looks": [220]},
+				{"kind": "stalker", "at": [13, 125], "looks": [90]}
+			],
+			"clear": [[20, 126, 8]],
+			"how": [
+				{"say": "[s_gift]  Send a wave along the sand. It sweeps away everybody in its path"},
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}
+			],
+			"late": true,
+			"awake": true,
+			"intro": "Two more beasts lie on chains beside the drowned temple, and their keepers have heard the horn fall silent.",
+			"more": [
+				[1, [["captain", 20, 133], ["sorcerer", 24, 132], ["scout", 14, 131]], "Their captain comes from the tower!", 0.25],
+				[1, [["brute", 20, 133], ["warrior", 27, 126], ["warrior", 12, 129]], "The last keepers of the temple!", 0.3]
+			],
+			"kicker": "CHAPTER EIGHT",
+			"after": "horn"
+		},
+		{
 			"type": "scene",
 			"id": "breath",
 			"title": "The Drowned Temple",
@@ -200,7 +260,7 @@
 			"goal": "Go to the western edge of the temple bank",
 			"area": [14, 126, 7],
 			"entry": [20, 122],
-			"after": "horn",
+			"after": "temple_guard",
 			"main": true,
 			"at": [11.6, 126.6],
 			"clear": [],
@@ -266,28 +326,18 @@
 			"clear": []
 		},
 		{
-			"type": "fight",
+			"type": "champion",
 			"id": "chain_master",
 			"title": "The Master of the Chains",
-			"goal": "Defeat the master of the chains and his men",
-			"area": [-38, 128, 9],
-			"entry": [-36, 124],
+			"goal": "Defeat Nigada, who forged the chains",
+			"area": [-39, 128, 8],
+			"entry": [-39, 128],
 			"main": true,
-			"guards": [
-				{"kind": "captain", "at": [-40, 132], "looks": [180]},
-				{"kind": "brute", "at": [-44, 128], "looks": [120]},
-				{"kind": "shield", "at": [-36, 132], "looks": [180]},
-				{"kind": "archer", "at": [-45, 133], "looks": [130]},
-				{"kind": "sorcerer", "at": [-41, 135], "looks": [180]}
-			],
-			"clear": [[-38, 128, 9]],
-			"how": [
-				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"},
-				{"say": "The sorcerer guards one of the others. Strike the sorcerer first"}
-			],
+			"clear": [[-39, 128, 10.5]],
+			"boss": {"file": "s_nigada", "at": [-39, 128], "ring": 9.5, "wake": 10.0, "burnt": 0, "lamp": "third"},
+			"done": {"title": "", "lore": "Nobody is left who could forge them again."},
 			"late": true,
-			"awake": true,
-			"intro": "He forged the chains, and he drove the beasts against the bridge.",
+			"how": [{"say": "[s_gift]  Send a wave at him. It tears the chains from him"}, {"say": "Strike while he stands without them"}],
 			"kicker": "CHAPTER EIGHT",
 			"after": "bank3"
 		},
@@ -318,6 +368,35 @@
 			"clear": []
 		},
 		{
+			"type": "fight",
+			"id": "last_try",
+			"title": "They Come for the Bridge",
+			"goal": "Defend the bridge with Nila",
+			"area": [-26, 66, 9],
+			"entry": [-26, 76],
+			"main": true,
+			"guards": [
+				{"kind": "warrior", "at": [-19, 70], "looks": [230]},
+				{"kind": "shield", "at": [-33, 69], "looks": [130]},
+				{"kind": "scout", "at": [-17, 65], "looks": [270]},
+				{"kind": "archer", "at": [-35, 64], "looks": [90]}
+			],
+			"clear": [],
+			"how": [
+				{"say": "[s_gift]  Send a wave along the sand. It sweeps away everybody in its path"},
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}
+			],
+			"late": true,
+			"awake": true,
+			"intro": "Without their beasts they have to do it with their own hands.",
+			"more": [
+				[1, [["captain", -26, 58], ["warrior", -16, 68], ["sorcerer", -35, 67]], "Their captain comes up behind you!", 0.25],
+				[1, [["brute", -18, 62], ["brute", -34, 62], ["scout", -26, 57]], "Two big ones climb out of the water. Send the sea at them!", 0.35]
+			],
+			"kicker": "CHAPTER EIGHT",
+			"after": "cross"
+		},
+		{
 			"type": "scene",
 			"id": "bears",
 			"title": "He Came Back",
@@ -325,7 +404,7 @@
 			"goal": "Go back across the bridge to Nila",
 			"area": [-26, 73, 7],
 			"entry": [-26, 118],
-			"after": "cross",
+			"after": "last_try",
 			"main": true,
 			"at": [-26, 73],
 			"floor": true,
@@ -585,6 +664,112 @@
 			"back": [-26, 97],
 			"when": ["done:mother"],
 			"opens": ["makara"]
+		},
+		{
+			"do": "host",
+			"id": "army",
+			"at": [0, 0],
+			"plain": [-76, 0, 60, 34],
+			"clear": [[-26, -8, 16], [-26, 40, 6]],
+			"flights": [],
+			"troops": [
+				{
+					"id": "b0",
+					"at": [-52, 22],
+					"yaw": 0,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "b1",
+					"at": [0, 24],
+					"yaw": 0,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "b2",
+					"at": [24, 22],
+					"yaw": 0,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "b3",
+					"at": [-52, 8],
+					"yaw": 0,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "b4",
+					"at": [6, 8],
+					"yaw": 0,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "stand",
+					"when": [],
+					"then": []
+				},
+				{
+					"id": "run0",
+					"at": [-28.6, 10],
+					"yaw": 0,
+					"files": 2,
+					"rows": 16,
+					"gap": 1.5,
+					"loose": 0.3,
+					"flags": 0,
+					"does": "run",
+					"when": ["done:last_try"],
+					"then": [],
+					"stream": 46,
+					"up": 0.75
+				},
+				{
+					"id": "run1",
+					"at": [-23.4, 10],
+					"yaw": 0,
+					"files": 2,
+					"rows": 16,
+					"gap": 1.5,
+					"loose": 0.3,
+					"flags": 0,
+					"does": "run",
+					"when": ["done:last_try"],
+					"then": [],
+					"stream": 46,
+					"up": 0.75
+				}
+			],
+			"by": "fights"
 		}
 	],
 	"land": {"middle": [-6, 70], "half": [76, 130]},

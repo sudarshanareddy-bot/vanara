@@ -1,6 +1,19 @@
 """What fights.py adds, level by level."""
 from fights import PARRY, champ, fight, g, key
 
+
+def host(troops, plain, clear=()):
+    """An army, only to be seen (docs/MAKING-LEVELS.md, "A whole army")."""
+    return {"do": "host", "id": "army", "at": [0, 0], "plain": plain, "clear": [list(c) for c in clear], "flights": [], "troops": troops}
+
+
+def block(id, x, z, yaw, does="stand", files=16, rows=8, when=(), then=(), **k):
+    return {"id": id, "at": [x, z], "yaw": yaw, "files": files, "rows": rows, "gap": 1.5, "loose": 0.6, "flags": 1, "does": does, "when": list(when), "then": [dict(t) for t in then], **k}
+
+
+WAVE = "[s_gift]  Send a wave along the sand. It sweeps away everybody in its path"
+FOES = ["r_warrior", "r_shield", "r_pike"]
+
 # Why each leader stands there: what he calls when Angada comes near. fights.py writes it into the story of the level.
 CALLS = {
     "lane_post": ("rw_fire_grove", "leader", "There's the boy who put our fire out! Don't let him through!"),
@@ -155,34 +168,94 @@ LEVELS = {
         ],
     },
     # ------------------------------------------------------------ Chapter 8
+    # All fights are ours; the epic tells of none between the army's coming to the sea and the siege.
     "rw_rama_ocean": {
-        # was a side goal. Shuka came to turn Sugriva away from Rama (Yuddha 20); these waited for his sign among the palms (ours)
         "steps": [
-            fight("spies", "The Others Who Came", "Drive the spies out of the palms", (32, 7), "evening1",
-                  [g("captain", 34, 7), g("shield", 36, 4), g("scout", 32, 11), g("scout", 35, 3), g("stalker", 37, 9)], r=8, entry=[24, 6],
-                  intro="Shuka did not come alone. The others have been waiting among the palms for his sign.",
-                  more=[[1, [["sorcerer", 40, 8], ["archer", 41, 4], ["warrior", 38, 11]], "The rest of them break cover!", 0.25]], how=[PARRY]),
+            fight("dune_watch", "Eyes on the Last Dune", "Defeat the scouts who are counting the army", (0, -66), "crest",
+                  [g("captain", 2, -61, 180, 220), g("scout", -5, -63, 90, 180), g("archer", 6, -60, 200), g("stalker", -2, -58, 0, 180)], r=9, entry=[0, -76],
+                  intro="Ravana's scouts lie on the last dune and count everybody who comes.",
+                  more=[[1, [["shield", 4, -55], ["warrior", -5, -56], ["scout", 0, -54]], "More of them come up from the other side!", 0.2]], how=[{"say": "They are looking at the army, not at you. Come from the side and take the first one quietly"}, {"say": PARRY}]),
+            fight("sky_hunters", "Those Who Came After Him", "Defeat those who have followed Vibhishana", (0, 36), "bird_comes",
+                  [g("warrior", -5, 42, 180), g("shield", 4, 43, 180), g("scout", 9, 40, 200), g("archer", -10, 44, 160)], r=10, entry=[0, 30], late=True, awake=True,
+                  intro="Ravana has sent them after his own brother. They land on the beach, in the middle of the camp.",
+                  more=[[1, [["captain", 0, 45], ["sorcerer", 6, 46], ["warrior", -7, 45]], "Their captain wants Vibhishana's head!", 0.25], [1, [["brute", 0, 46], ["scout", 10, 44], ["scout", -10, 44]], "The last of them drop out of the sky!", 0.3]], how=[PARRY, "The sorcerer guards one of the others. Strike the sorcerer first"]),
+            # Shuka came to turn Sugriva away from Rama (Yuddha 20); these waited for his sign among the palms (ours)
+            fight("spies", "The Camp in the Palms", "Drive the spies out of their camp", (32, 7), "evening1",
+                  [g("captain", 34, 7, 90, 200), g("shield", 36, 4, 270), g("scout", 31, 12, 300, 60), g("scout", 35, 1, 200), g("stalker", 38, 10, 0)], r=8, entry=[24, 6],
+                  intro="Shuka did not come alone. The others have their camp among the palms and wait for his sign.",
+                  more=[[1, [["sorcerer", 40, 8], ["archer", 41, 4], ["warrior", 38, 11]], "The rest of them break cover!", 0.25], [1, [["brute", 41, 7], ["warrior", 39, 3], ["scout", 37, 13]], "Somebody big has been asleep behind the palms!", 0.25]],
+                  how=[{"say": "Nobody has seen you. Come along the beach, over the dune behind them, or through the palms"}, {"say": PARRY}]),
+            champ("night_walker", "s_nishachara", "The Night Walker", "Defeat Nishachara before he reaches Rama", (-34, 12), "third", "Rama has not turned his head. The sea is as quiet as before.", ring=10, wake=10.0, lamp="watch_lamp",
+                  how=[{"say": "He vanishes and comes back beside you. Roll when the ground turns red"}, {"say": "[s_parry]  Parry his blades, and he stands open"}]),
         ],
+        "extras": [host([block("w%d" % n, x, z, yaw, files=16, rows=8, loose=1.0) for n, (x, z, yaw) in enumerate([(-50, -18, 20), (-52, -38, 20), (48, -22, -20), (50, -42, -20), (-36, -58, 10), (36, -62, -10), (-76, -24, 20), (76, -28, -20), (-78, -50, 20), (78, -54, -20)])],
+                        [-110, -90, 110, 20], [[0, -66, 14], [-34, 12, 16], [32, 7, 14], [-27, -50, 4], [27, -46, 4]])],
     },
     "rw_smallest_builder": {
         "steps": [
+            fight("stone_breakers", "The Camp Below the Quarry", "Clear the camp of those who smash the stones", (-10, 27), "first_stone",
+                  [g("captain", -14, 30, 90, 200), g("warrior", -8, 31, 0, 120), g("scout", -6, 23, 60, 180), g("archer", -16, 24, 90), g("brute", -11, 34, 180)], r=10, entry=[-1, 16],
+                  intro="They have come over the sea by night, and they smash every good stone that lies ready for Nala.",
+                  more=[[1, [["shield", -15, 35], ["warrior", -5, 34], ["stalker", -18, 28]], "The others come running with their hammers!", 0.2], [1, [["brute", -12, 36], ["scout", -4, 30], ["scout", -18, 24]], "These are the last of them!", 0.3]],
+                  how=[{"say": "Come from above, from the quarry, or along the trees. The one by the path walks alone"}, {"say": PARRY}]),
+            champ("breaker", "s_bhedaka", "The Bridge Breaker", "Defeat Bhedaka, who tears the bridge apart", (0, 87), "torn", "The sea closes over him. Six stones are gone, but the bank still holds.", ring=10, wake=10.0, lamp="shoal",
+                  how=[{"say": "[s_gift]  Send a wave at him. Nothing else moves him"}, {"say": "Strike while he is down"}]),
             # only Nala can build it (Yuddha 22): without him the bridge ends here. That they come for him is ours
             fight("nala_hunt", "They Want Nala", "Keep them away from Nala", (0, 121), "last_gap",
                   [g("stalker", 9, 124, 270), g("stalker", -9, 118, 90), g("shield", 12, 120, 270), g("scout", 13, 124, 270)], r=9, entry=[0, 118], late=True, awake=True,
                   intro="Stones can be laid again. But nobody else can build this bridge, and now they know it.",
-                  more=[[1, [["captain", 12, 122], ["sorcerer", 15, 119], ["warrior", 10, 118]], "Their captain comes out of the water!", 0.25]], how=[PARRY, "The sorcerer guards one of the others. Strike the sorcerer first"]),
+                  more=[[1, [["captain", 12, 122], ["sorcerer", 15, 119], ["warrior", 10, 118]], "Their captain comes out of the water!", 0.25], [1, [["brute", -12, 121], ["warrior", 13, 119], ["warrior", -10, 124]], "They come from both sides. Use the sea!", 0.3]],
+                  how=[WAVE, PARRY, "The sorcerer guards one of the others. Strike the sorcerer first"]),
+            fight("reef", "They Climb Out of the Sea", "Hold the end of the bridge", (0, 284), "",
+                  [g("warrior", -2, 290, 180), g("scout", 2, 289, 180), g("shield", 0, 293, 180)], r=9, entry=[0, 280], late=True, awake=True, clear=[],
+                  intro="Nobody stands between them and the whole bridge now, only Angada.",
+                  more=[[1, [["captain", 0, 294], ["warrior", -3, 292], ["scout", 3, 292]], "Their captain climbs up over the edge!", 0.25], [1, [["brute", 0, 295], ["warrior", 3, 293], ["warrior", -3, 293], ["scout", 0, 290]], "One last time! Behind you the whole army is coming!", 0.35]], how=[WAVE, PARRY]),
         ],
+        "facts": {"done:raid2": "done:breaker", "!done:raid2": "!done:breaker"},
+        "change": {"raid": {"more": [[1, [["captain", 12, 93], ["shield", -12, 88], ["scout", 15, 88]], "More of them come out of the water!", 0.2]], "how": [{"say": WAVE}, {"say": PARRY}]},
+                   "raid2": {"more": [[1, [["warrior", 13, 90], ["shield", -13, 90], ["scout", 0, 97]], "They go for the stones! Sweep them off the bank!", 0.25]], "how": [{"say": WAVE}]}},
+        "extras": [host([block("s%d" % n, x, z, yaw, then=[{"when": ["done:first_stone", "!done:first_days"], "at": [x, z], "does": "cheer"}]) for n, (x, z, yaw) in enumerate([(-30, 47, 10), (32, 47, -10), (-32, 33, 10), (34, 33, -10)])]
+                        + [block("run%d" % n, x, 150, 0, "run", files=2, rows=16, loose=0.3, stream=128, up=0.75, flags=0, when=["done:road"]) for n, x in enumerate((-2.6, 2.6))],
+                        [-46, 16, 46, 60], [[-10, 27, 14], [-14, 47, 5]])],
     },
     "rw_chained_beasts": {
         "steps": [
-            fight("chain_master", "The Master of the Chains", "Defeat the master of the chains and his men", (-38, 128), "makara",
-                  [g("captain", -40, 132, 180), g("brute", -44, 128, 120), g("shield", -36, 132, 180), g("archer", -45, 133, 130), g("sorcerer", -41, 135, 180)], r=9, entry=[-36, 124], late=True, awake=True,
-                  intro="He forged the chains, and he drove the beasts against the bridge.", how=[PARRY, "The sorcerer guards one of the others. Strike the sorcerer first"]),
+            fight("wreckers", "Smoke on the Beach", "Defeat those who are burning Nala's timber", (-26, -8), "dark",
+                  [g("warrior", -30, -4, 180, 90), g("scout", -21, -5, 200, 60), g("captain", -26, 0, 180, 240), g("archer", -18, 0, 200)], r=10, entry=[-26, -20],
+                  intro="Something tears at the bridge from below, and these burn what is left on the beach.",
+                  more=[[1, [["shield", -30, 6], ["warrior", -22, 7], ["stalker", -35, 0]], "The others leave the fire and come for you!", 0.2], [1, [["brute", -26, 10], ["scout", -32, 8], ["scout", -20, 9]], "One of them carries a whole beam as a club!", 0.25]], how=[PARRY]),
+            fight("temple_guard", "The Keepers of the Temple", "Take the temple bank", (20, 126), "breath",
+                  [g("shield", 22, 131, 180), g("warrior", 16, 129, 160), g("archer", 27, 129, 220), g("stalker", 13, 125, 90)], r=8, entry=[20, 122], late=True, awake=True,
+                  intro="Two more beasts lie on chains beside the drowned temple, and their keepers have heard the horn fall silent.",
+                  more=[[1, [["captain", 20, 133], ["sorcerer", 24, 132], ["scout", 14, 131]], "Their captain comes from the tower!", 0.25], [1, [["brute", 20, 133], ["warrior", 27, 126], ["warrior", 12, 129]], "The last keepers of the temple!", 0.3]], how=[WAVE, PARRY]),
+            champ("chain_master", "s_nigada", "The Master of the Chains", "Defeat Nigada, who forged the chains", (-39, 128), "makara", "Nobody is left who could forge them again.", ring=9.5, wake=10.0, lamp="third", late=True,
+                  how=[{"say": "[s_gift]  Send a wave at him. It tears the chains from him"}, {"say": "Strike while he stands without them"}]),
+            fight("last_try", "They Come for the Bridge", "Defend the bridge with Nila", (-26, 66), "bears",
+                  [g("warrior", -19, 70, 230), g("shield", -33, 69, 130), g("scout", -17, 65, 270), g("archer", -35, 64, 90)], r=9, entry=[-26, 76], late=True, awake=True, clear=[],
+                  intro="Without their beasts they have to do it with their own hands.",
+                  more=[[1, [["captain", -26, 58], ["warrior", -16, 68], ["sorcerer", -35, 67]], "Their captain comes up behind you!", 0.25], [1, [["brute", -18, 62], ["brute", -34, 62], ["scout", -26, 57]], "Two big ones climb out of the water. Send the sea at them!", 0.35]], how=[WAVE, PARRY]),
         ],
-        "change": {"smiths": {"main": True, "after": "first", "goal": "Defeat the chain smiths before they chain it again", "intro": "They have seen that one of their beasts is free.",
-                              "guards": [g("warrior", 25, 74), g("scout", 29, 80), g("brute", 30, 76), g("shield", 24, 80)],
-                              "more": [[1, [["warrior", 31, 80], ["stalker", 28, 73]], "Two more come out from behind the forge!", 0.25]]},
+        "change": {"smiths": {"main": True, "after": "first", "title": "The Camp of the Chain Smiths", "goal": "Defeat the chain smiths before they chain it again", "intro": "They have seen that one of their beasts is free.",
+                              "guards": [g("warrior", 25, 74), g("scout", 29, 80), g("brute", 30, 76), g("shield", 24, 80)], "how": [{"say": WAVE}, {"say": PARRY}],
+                              "more": [[1, [["warrior", 31, 80], ["stalker", 28, 73], ["scout", 22, 76]], "More come out from behind the forge!", 0.25], [1, [["captain", 30, 81], ["warrior", 32, 76], ["shield", 26, 82]], "The chief smith puts down his hammer and takes his sword!", 0.3]]},
                    "horn": {"after": "smiths"}},
+        "extras": [host([block("b%d" % n, x, z, yaw) for n, (x, z, yaw) in enumerate([(-52, 22, 0), (0, 24, 0), (24, 22, 0), (-52, 8, 0), (6, 8, 0)])]
+                        + [block("run%d" % n, x, 10, 0, "run", files=2, rows=16, loose=0.3, stream=46, up=0.75, flags=0, when=["done:last_try"]) for n, x in enumerate((-28.6, -23.4))],
+                        [-76, 0, 60, 34], [[-26, -8, 16], [-26, 40, 6]])],
+    },
+    "rw_far_shore": {
+        "steps": [
+            {"type": "line", "id": "army_line", "title": "The Army Comes Over the Bridge", "goal": "Push their line back from the water with the army", "area": [0, 124, 15], "entry": [0, 118], "main": True, "before": "toy", "clear": [[0, 126, 16]],
+             "from": [0, 116], "to": [0, 138], "wide": 18, "most": 5, "need": 16, "begin": 0.3, "kinds": ["warrior", "shield", "scout", "warrior", "archer", "captain", "stalker", "warrior", "brute", "sorcerer"],
+             "intro": "Thousands pour off the bridge behind you. Ravana's men have to throw them back now, or never.", "done": {"title": "Nobody can throw them back", "lore": "The whole beach is full of vanaras and bears, and still more come."},
+             "how": [{"say": "[s_gift]  Call the sea. It breaks a whole row of them"}, {"say": "Stay close to the standard and push it forward"}]},
+            champ("stake_setter", "s_shanku", "The Man Who Set the Stakes", "Defeat Shanku, who holds their line together", (0, 130), "toy", "Their line breaks. They run for the stairs in the cliff.", ring=11, wake=11.0, lamp="beach_lamp",
+                  how=[{"say": "[s_gift]  Call the sea. It tears his stakes out"}, {"say": "Strike while nothing covers him"}]),
+        ],
+        "extras": [host([block("bridge%d" % n, x, 20, 0, "run", files=2, rows=40, gap=1.7, loose=0.4, stream=66, up=0.75, flags=0, when=["done:sand"], then=[{"when": ["done:false_news"], "at": [x, 20], "does": "stand"}]) for n, x in enumerate((-3.2, 3.2))]
+                        + [block("f%d" % n, x, z, 0, "fight", files=16, rows=8, gap=1.7, foes=FOES, when=["done:landing"], then=[{"when": ["done:stake_setter"], "at": [x, z], "does": "cheer"}]) for n, (x, z) in enumerate([(-34, 124), (34, 124), (-36, 110), (36, 110), (58, 120), (-58, 120)])]
+                        + [block("top%d" % n, x, z, 0, "cheer", when=["done:watch"]) for n, (x, z) in enumerate([(-34, 190), (34, 190), (-36, 206), (36, 206)])],
+                        [-66, 100, 66, 214], [[-43, 122, 4], [43, 126, 4], [-39, 114, 9], [0, 125, 20], [0, 188, 16]])],
     },
     # ------------------------------------------------------------ Chapter 9
     "rw_ravanas_court": {

@@ -23,7 +23,7 @@ def g(kind, x, z, *looks, **k):
 
 def fight(id, title, goal, at, before, guards, r=9, how=None, **k):
     return {"type": "fight", "id": id, "title": title, "goal": goal, "area": [*at, r], "entry": k.pop("entry", list(at)), "main": True, "before": before, "guards": guards,
-            "clear": [[*at, r]], **({"how": [{"say": h} for h in how]} if how else {}), **k}
+            "clear": [[*at, r]], **({"how": [h if isinstance(h, dict) else {"say": h} for h in how]} if how else {}), **k}
 
 
 def key(id, title, goal, at, before, opens, says, r=4):
@@ -79,7 +79,12 @@ def put(level, add):
         o["after"] = t["id"]
         d["tasks"].insert(d["tasks"].index(o), t)
         by[t["id"]] = t
-    for what in ("lamps", "pieces", "limits", "mounts"):
+    for old, new_ in add.get("facts", {}).items():  # whatever waited for the one waits for the other now: extras, views, people
+        for what in ("extras", "views", "folk", "allies"):
+            for q in d.get(what, []):
+                if isinstance(q, dict) and "when" in q:
+                    q["when"] = [new_ if f == old else f for f in q["when"]]
+    for what in ("lamps", "pieces", "limits", "mounts", "extras"):
         if what in add:
             ids_ = {q["id"] for q in add[what] if "id" in q}
             d[what] = [q for q in d.get(what, []) if q.get("by") != "fights" and q.get("id") not in ids_] + [{**q, "by": "fights"} for q in add[what]]

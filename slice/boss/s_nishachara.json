@@ -1,0 +1,163 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Nishachara, the Night Walker",
+ "intro": "He goes where no fire burns. Ravana has sent him to end the prayer on the beach.",
+ "hp": 1700,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "khadga",
+  "left": "khadga",
+  "tall": 2.6,
+  "radius": 0.8,
+  "poly": "r_general"
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "step",
+   "moves": {
+    "cut": 4,
+    "step": 5,
+    "knives": 3
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "step2",
+   "moves": {
+    "cut3": 4,
+    "step2": 5,
+    "knives": 3,
+    "call": 2
+   },
+   "says": "He puts out the watch fire and laughs"
+  }
+ ],
+ "moves": {
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 3.8,
+     "dmg": 21
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 3.8,
+     "dmg": 18
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.85,
+     "arc": 160,
+     "range": 3.8,
+     "dmg": 18
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.6,
+     "arc": 160,
+     "range": 3.8,
+     "dmg": 16
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.9,
+     "arc": 360,
+     "range": 4.0,
+     "dmg": 22
+    }
+   ],
+   "tired": 1.5
+  },
+  "step": {
+   "kind": "step",
+   "near": 3.0,
+   "far": 40.0,
+   "gone": 0.65,
+   "times": 1,
+   "every": 7,
+   "blow": {
+    "clip": "Boss_Hew",
+    "wind": 0.8,
+    "arc": 150,
+    "range": 4.2,
+    "dmg": 20
+   }
+  },
+  "step2": {
+   "kind": "step",
+   "near": 0,
+   "far": 40.0,
+   "gone": 0.65,
+   "times": 3,
+   "every": 7,
+   "blow": {
+    "clip": "Boss_Hew",
+    "wind": 0.8,
+    "arc": 150,
+    "range": 4.2,
+    "dmg": 18
+   }
+  },
+  "knives": {
+   "kind": "lanes",
+   "near": 2.0,
+   "far": 40.0,
+   "wind": 1.25,
+   "count": 3,
+   "wide": 1.8,
+   "dmg": 18,
+   "every": 9,
+   "open": 2.11
+  },
+  "call": {
+   "kind": "summon",
+   "near": 0,
+   "far": 40.0,
+   "who": [
+    "scout",
+    "scout"
+   ],
+   "says": "Two more come out of the dark",
+   "every": 30
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "He... never even looked round...",
+ "wall": "open"
+}
