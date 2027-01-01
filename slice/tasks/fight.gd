@@ -12,9 +12,9 @@ func first() -> Dictionary:
 	return {"goal": "Drive the enemies out", "more": [], "top": 0.0, "gold": false, "ledge": 0.0}
 
 
-## "top": metres; they stand on a roof so high above the plain. at: their places, [[x, z], ...] (on the ground below, the house has pushed them aside).
+## "top": metres (0: none; below 0: a bridge over the sea); they stand on a roof so high above the plain. at: their places, [[x, z], ...] (on the ground below, the house has pushed them aside).
 func _raise(some: Array, at: Array) -> void:
-	if float(d.top) > 0.0:
+	if float(d.top) != 0.0:
 		for i in mini(some.size(), at.size()):
 			some[i].position = Vector3(at[i][0], d.top, at[i][1])
 			some[i].home = some[i].position
@@ -76,7 +76,7 @@ func tick(_dt: float) -> bool:
 		for f: SliceDemon in foes():
 			if f.position.y < f.home.y - float(d.ledge):
 				f.die(Vector3.ZERO)
-	if float(d.top) > 0.0:
+	if float(d.top) != 0.0:
 		for f: SliceDemon in foes(): # thrown off the roof: he is out of the fight
 			if f.position.y < float(d.top) - 2.0:
 				f.die(Vector3.ZERO)
