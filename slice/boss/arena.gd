@@ -15,7 +15,12 @@ var pillars: Array = [] ## {node, boxes, at, hurt, top, down}
 var falls := 0 ## how often Angada fell in this stage
 var reached := 0 ## the stage he starts from after a fall
 var lane := {} ## he fights on a stretch of road: "lane": {"yaw": degrees, "long", "wide"} in the level's "boss"; no wall of smoke
+var free := false ## a sub boss (tasks/champion.gd): no wall, no film, no eye of its own. He fights where he stands
+var home := Vector3.ZERO ## free: here he waits
+var away := 0.0 ## free: seconds Angada has been out of his reach
 var wall: MeshInstance3D
+const FOLLOW := 10.0 ## free: metres beyond his ground that he comes after Angada
+const LOSES := 45.0 ## free: farther from there than this, and the fight is over until Angada comes back
 var low := false ## an open field: only a knee-high line of fire, and one sees far over it
 var look := "embers" ## what the wall is made of: see WALLS
 var layers: Array[MeshInstance3D] = []
@@ -38,6 +43,7 @@ func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
 	look = own.get("wall", p.get("wall", "embers"))
 	low = own.get("low", false)
 	centre = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
+	home = centre
 	ring_r = r
 	hold = float(p.get("hold", 0.0))
 	if level.plan.boss.has("lane"):
@@ -167,6 +173,10 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 		intro_len = own.secs
 		entrance = SliceEntrance.new()
 		entrance.begin(self, b, own)
+	if free:
+		centre = home
+		away = 0.0
+		return
 	level.world.ring_c = Vector2(centre.x, centre.z)
 	var yard := _yard()
 	level.world.ring_half = yard
@@ -445,7 +455,33 @@ func in_smoke(p: Vector3) -> bool:
 var _bank_t := 0.0
 
 
+## Free: has Angada gone where he does not follow? Then he walks home and gets a little of his strength back.
+func gone() -> bool:
+	return free and away > 0.0
+
+
+func _roam(dt: float) -> void:
+	var b := _intro_for
+	if not is_instance_valid(b) or b.dead:
+		return
+	var h: Vector3 = level.hero.position
+	var off := Vector2(h.x - home.x, h.z - home.z).length()
+	var wet: bool = level.hero.mover.state == "swim"
+	if off > ring_r + FOLLOW + 1.0 or wet:
+		away += dt
+	elif off < ring_r + FOLLOW - 2.0:
+		away = 0.0
+	if b.state in ["chase", "recover"]: # what he does next he reckons from where the two are now
+		var c := (b.position - home) * Vector3(1, 0, 1)
+		centre = home + c.limit_length(FOLLOW)
+		centre.y = level.height_at(centre.x, centre.z)
+	if off > LOSES and not level.hero.dead:
+		level.boss_left()
+
+
 func tick(dt: float) -> void:
+	if free:
+		_roam(dt)
 	_keep_both(dt)
 	if flood_k != _flood_to:
 		flood_k = move_toward(flood_k, _flood_to, dt * _flood_rate)
@@ -509,6 +545,10 @@ func light_axe(d: SliceDemon) -> void:
 # ------------------------------------------------------------------ the camera
 ## Where the fight's camera looks besides Angada, and how far it steps back.
 func lean() -> Vector3:
+	if free: # the usual picture of a fight, drawn a little to him
+		if level.boss != _intro_for or not is_instance_valid(_intro_for) or _intro_for.dead or gone():
+			return Vector3.ZERO
+		return ((_intro_for.position - level.hero.position) * Vector3(0.3, 0, 0.3)).limit_length(2.6)
 	if not up() or not is_instance_valid(_intro_for) or _intro_for.dead or not _intro_for.visible:
 		return Vector3.ZERO
 	var to: Vector3 = (_intro_for.position - level.hero.position) * Vector3(1, 0, 1) * (1.0 - _lost) # hidden in his smoke he draws no eye
@@ -523,6 +563,10 @@ func lean() -> Vector3:
 
 ## The camera steps back so far that both stay in the picture.
 func back() -> float:
+	if free:
+		if level.boss != _intro_for or not is_instance_valid(_intro_for) or _intro_for.dead or gone():
+			return 0.0
+		return 1.0 + clampf((_intro_for.position.distance_to(level.hero.position) - 6.0) * 0.5, 0.0, 2.5)
 	if not up() or not is_instance_valid(_intro_for):
 		return 0.0
 	return 2.0 + clampf((_intro_for.position.distance_to(level.hero.position) - 5.0) * 0.8, 0.0, 4.8) * (1.0 - _lost) + giant() * 1.6 + _step_back
