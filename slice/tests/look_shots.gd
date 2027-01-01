@@ -97,4 +97,21 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("res://shots/look%s/%02d_%s.jpg" % [o.to, n, cam.get_slice(":", 0) if not ":" in cam else "own"], 0.88)
 			n += 1
+			if o.has("then") and spot == o.at.get_slice(";", o.at.get_slice_count(";") - 1): # then=<step> film=seconds,seconds,...: that step is done now, and pictures are taken so long after it (cam=usual)
+				for foe in lv.demons.duplicate():
+					lv.demons.erase(foe)
+					foe.queue_free()
+				for m in lv.missions:
+					if m.id == o.then:
+						m.done = true
+				var secs := 0.0
+				for w in o.get("film", "1,3,5,8").split_floats(","):
+					while secs < w:
+						RenderingServer.render_loop_enabled = secs + 0.25 > w
+						get_tree().root.disable_3d = secs + 0.25 <= w
+						await get_tree().process_frame
+						secs += get_process_delta_time()
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_jpg("res://shots/look%s/%02d_then.jpg" % [o.to, n], 0.88)
+					n += 1
 	get_tree().quit()

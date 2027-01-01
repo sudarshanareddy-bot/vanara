@@ -8,6 +8,11 @@ Reddy: "I love the feel of the game and combat in the playground. This needs to 
 - The first parry in Fire in the Sacred Grove is taught on the leader in the second fight, for he is the first who warns.
 - Checks changed on purpose: fight and parry run with everybody dangerous (`SliceRanks.two_kinds = false`); ranks has new ones for the many; one shield blow instead of two; whirlwind against a dangerous foe.
 
+## The world answers a victory, 1 January (branch `claude/project-thread-iicvms`, on `m75opb` 2f79afca)
+Reddy loves the returning greenery and said yes to eight such moments. The first is built: THE RAIN RETURNS, in The Falling Water, when the Baked One falls.
+- One line in a level's file: `slice/extras/world_answers.gd`. Stillness, single heavy drops with dark spots, lightning, then rain, and green runs out from his feet. His hands stay free, the camera stays as it is.
+- My choice: the monsoon there begins with the captain's fall, no longer when he reaches the plateau.
+- To look at such a moment: `--slice-look ... done=<steps> then=<step> film=2,4,7` (`slice/tests/look_shots.gd`); use a first spot as a dummy.
 ## Great buildings never vanish, 31 December (branch `claude/project-thread-1w9n0f`, on `xbb33k` 83592176)
 Reddy: "the great buildings don't render in the distance. Especially Lanka or maybe Ayodhya". Each building was switched off beyond 90 to 170 m.
 - On the way to Full Game 1: a boss beaten in the middle of a level stays beaten after the game was closed (`progress.gd`); the answering fires really burn at the end of The First Lamp of Harvest, with a free view over the valley; the mountain of herbs has real stone and trees; Rama's cave has a floor of earth; lamps on Lanka's towers; no "Hunted" sign in a fight, no story notice in a fight or lesson, gathered things stand below the goals.

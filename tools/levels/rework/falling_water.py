@@ -14,7 +14,7 @@ level = {
     "intro": "Angada can call the rain now. But the old river is dry, and his friends cannot go on without water.", "goal": "Bring the water back", "source": "Side story", "story": "rw_falling_water", "mix": False,
     "land": {"middle": [0, 118], "half": [44, 146]}, "start": [0, 6],
     "trail": [[0, 0, 0, 34, 5], [0, 46, 0, 54, 6], [0, 64, 0, 73, 6], [0, 82, 0, 90, 6], [0, 100, 0, 124, 6]],
-    "sky": {"time": "morning", "weather": "clear", "changes": [{"after": "top", "weather": "monsoon"}, {"after": "home", "time": "evening", "weather": "clear"}]},
+    "sky": {"time": "morning", "weather": "clear", "changes": [{"after": "baked_one", "weather": "monsoon"}, {"after": "home", "time": "evening", "weather": "clear"}]},
     "extras": [
         {"do": "terraces", "id": "rock", "at": [0, 0], "steps": [[40, 9], [58, 19], [76, 30], [94, 40]],
          "half": [15, 14, 15, 17, 30], "sides": 15, "back": 13, "shut": True, "long": 300, "knolls": [[-9, 86, 3.6, 3.6], [-14.2, 47.5, 2.6, 5.6]]},
@@ -39,6 +39,7 @@ level = {
         {"do": "water_wheel", "id": "weir", "at": [-13.9, 148.1], "yaw": 210, "r": 1.6, "river": ["river", "s2", 14],
          "gate": {"at": [-18.1, 147.2], "yaw": 30, "wide": 6.4, "high": 2.6, "secs": 4}, "block": {"at": [-12.7, 150.1], "yaw": 45, "to": [-9.6, 147.6]}},
         {"do": "goes_up", "id": "laghu_up", "who": "laghu", "lip": "la", "when": ["extra:la", "done:skin"], "to": [5.4, 50.2]},
+        {"do": "world_answers", "id": "rain_back", "kind": "rain_returns", "when": ["done:baked_one"], "at": [0, 114], "r": 24},
         {"do": "grows", "id": "gift", "steps": [
             {"when": ["extra:a"], "to": 2, "title": "The roots wake", "says": "Where your rain runs over stone, old roots turn green and grow."},
             {"when": ["done:top"], "to": 3, "title": "The rain follows you", "says": "Hold the button. The cloud goes where you point."}]},
