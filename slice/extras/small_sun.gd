@@ -170,6 +170,8 @@ func tick(dt: float) -> void:
 
 
 func again() -> void:
+	if lv.extras.any(func(x): return x.has_method("stays") and x.stays()):
+		return
 	if shines():
 		how = "hand"
 		at = _hand()

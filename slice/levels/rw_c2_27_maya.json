@@ -129,6 +129,30 @@
      2,
      7
     ]
+   ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "brute",
+       4,
+       2
+      ],
+      [
+       "ghoul",
+       3,
+       6
+      ],
+      [
+       "ghoul",
+       3,
+       -2
+      ]
+     ],
+     "Something heavy comes out of the tunnel behind them!",
+     0.25
+    ]
    ]
   },
   {

@@ -245,12 +245,13 @@ func _narrows(fresh := true) -> void:
 	fighter.lv = lv
 	fighter.h = h
 	for i in 9000:
-		if done("landing_camp"):
+		if done("river_captain"):
 			break
 		await fighter._turn()
 		await t._frames(1)
 	fighter._stop()
 	t._check(done("landing_camp"), "won: landing_camp")
+	t._check(done("river_captain"), "won: river_captain")
 	await wait(1.0)
 	for i in 60:
 		if "landed" in lv.story.said:

@@ -38,7 +38,8 @@
 			"after": "t_gate",
 			"main": true,
 			"guards": [{"kind": "warrior", "at": [2.4, 4.2]}, {"kind": "warrior", "at": [2.4, -4.2]}, {"kind": "archer", "at": [-4.8, -0.0]}],
-			"clear": [[0, 0, 9]]
+			"clear": [[0, 0, 9]],
+			"more": [[1, [["shield", 2.4, 4.2], ["scout", 2.4, -4.2], ["archer", -4.8, -0.0]], "The next watch comes running!", 0.25]]
 		},
 		{
 			"type": "solve",
@@ -119,7 +120,8 @@
 			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
 			"late": true,
 			"kicker": "CHAPTER THREE",
-			"after": "terrace"
+			"after": "terrace",
+			"more": [[1, [["warrior", 15, 96], ["scout", 11, 95]], "Two more come up the stairs!", 0.2]]
 		},
 		{
 			"type": "marks",

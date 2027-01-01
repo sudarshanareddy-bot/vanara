@@ -40,7 +40,8 @@ func hear(id: String, at: Vector3) -> void:
 func beat(id: String) -> void:
 	var all := lv.demons.filter(func(e): return is_instance_valid(e) and e.group == id and not e.dead)
 	t._check(all.size() > 0, "%s: %d stand there" % [id, all.size()])
-	for k in 8: # shields and wards take some of it
+	for k in 12: # shields and wards take some of it, and a second wave comes
+		all = lv.demons.filter(func(e): return is_instance_valid(e) and e.group == id and not e.dead)
 		for e in all:
 			if is_instance_valid(e) and not e.dead:
 				e.take_hit(9999.0, e.position - e.basis.z, 1.0, "", 10.0)
