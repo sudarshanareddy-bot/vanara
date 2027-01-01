@@ -184,7 +184,7 @@ LEVELS = {
     "rw_serpent_towers": {
         "steps": [
             # The vanaras shout for joy, Ravana hears it and sends Dhumraksha out (Yuddha 50 and 51). Hanuman kills him there; Angada meets only those who run ahead of him (ours)
-            fight("vanguard", "They Heard Us Shout", "Drive back those who have come out of the city", (4, 2), "t_nights",
+            fight("vanguard", "They Heard Us Shout", "Drive back those who have come out of the city", (4, 2), "charge",
                   [g("captain", 8, 10, 200), g("shield", 4, 11, 190), g("warrior", 12, 7, 220), g("stalker", 0, 11, 170), g("archer", 13, 13, 220)], r=10, entry=[2, -3], late=True, awake=True,
                   intro="Rama and Lakshmana are on their feet, and the whole army shouted for joy. In the city they heard it.",
                   more=[[1, [["brute", 9, 12], ["sorcerer", 13, 10], ["warrior", 3, 13]], "More of them come from the gate!", 0.3]], how=[PARRY]),

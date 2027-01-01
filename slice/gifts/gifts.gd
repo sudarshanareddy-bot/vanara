@@ -844,7 +844,26 @@ func _use_garuda(h: SliceHero, _dir: Vector3) -> float:
 		_wing_fx = wear_wings(h, col("garuda"))
 	SliceFx.burst(lv, h.position + Vector3(0, 1, 0), "gold", Vector3.UP, 1.4)
 	lv.audio.play_at("swing2", h.position, 2.0, 0.45)
+	if lv.elapsed >= _storm_at:
+		_storm_at = lv.elapsed + 5.0
+		storm(h, 7.0, 28.0)
 	return 0.0
+
+
+var _storm_at := 0.0
+
+
+## Garuda's wings beat down: whoever stands close is thrown back and off his feet; on a tower, over its edge. A dive strikes harder (extras/wings.gd).
+func storm(h: SliceHero, r: float, dmg: float) -> int:
+	var hit := _before(h, h.forward(), r, 360.0)
+	SliceBits.of(lv).wave(h.position + Vector3(0, 0.15, 0), r, Color(2.4, 1.7, 0.6), 0.5, true, 1.2)
+	lv.loose.blast(h.position, r, 24.0)
+	for d: SliceDemon in hit:
+		_blow(d, dmg, h.position, 3.4, "down", 60.0)
+	if not hit.is_empty():
+		lv.kick(0.35, "slam")
+		lv.hitstop(0.08)
+	return hit.size()
 
 
 ## The wings on his back: they grow out of his shoulder blades and go with his chest, whatever he does.

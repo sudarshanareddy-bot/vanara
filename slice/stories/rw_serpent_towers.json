@@ -1,11 +1,11 @@
 {
 	"about": "The Serpent Towers",
-	"cast": {"lakshmana": [{"when": ["done:t4"], "at": [-0.8, -21.2], "yaw": 236}]},
+	"cast": {"lakshmana": [{"when": ["done:charge"], "at": [-0.8, -21.2], "yaw": 236}]},
 	"talks": [
 		{
 			"id": "nights",
 			"who": "lakshmana",
-			"when": ["done:t4", "!said:nights"],
+			"when": ["done:charge", "!said:nights"],
 			"lines": [
 				["lakshmana", "How long did I sleep?"],
 				["angada", "Two nights."],
@@ -16,9 +16,15 @@
 			]
 		}
 	],
-	"earned": [{"card": "garuda", "when": ["done:arrive"]}],
 	"barks": [
-		{"id": "b0", "when": ["entered:t3", "!done:t3"], "who": "garuda", "says": "Hold your wings still. The air over the city is warm. It will carry you.", "now": true},
+		{
+			"id": "b0",
+			"when": ["entered:t3", "!done:t3"],
+			"who": "garuda",
+			"says": "Hold your wings still. The air over the city is warm. It will carry you.",
+			"now": true
+		},
 		{"id": "b1", "when": ["entered:t4", "!done:t4"], "who": "garuda", "says": "It is watching your wings. Fold them.", "now": true}
-	]
+	],
+	"earned": [{"card": "garuda", "when": ["done:arrive"]}]
 }
