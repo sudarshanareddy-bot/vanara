@@ -238,7 +238,7 @@ LEVELS = {
         "change": {"smiths": {"main": True, "after": "first", "title": "The Camp of the Chain Smiths", "goal": "Defeat the chain smiths before they chain it again", "intro": "They have seen that one of their beasts is free.",
                               "guards": [g("warrior", 25, 74), g("scout", 29, 80), g("brute", 30, 76), g("shield", 24, 80)], "how": [{"say": WAVE}, {"say": PARRY}],
                               "more": [[1, [["warrior", 31, 80], ["stalker", 28, 73], ["scout", 22, 76]], "More come out from behind the forge!", 0.25], [1, [["captain", 30, 81], ["warrior", 32, 76], ["shield", 26, 82]], "The chief smith puts down his hammer and takes his sword!", 0.3]]},
-                   "horn": {"after": "smiths"}},
+                   "horn": {"after": "smiths"}, "bears": {"goal": "Go to Nila and Nala", "entry": [-26, 70]}},
         "extras": [host([block("b%d" % n, x, z, yaw) for n, (x, z, yaw) in enumerate([(-52, 22, 0), (0, 24, 0), (24, 22, 0), (-52, 8, 0), (6, 8, 0)])]
                         + [block("run%d" % n, x, 10, 0, "run", files=2, rows=16, loose=0.3, stream=46, up=-1.15, flags=0, when=["done:last_try"]) for n, x in enumerate((-28.6, -23.4))],
                         [-76, 0, 60, 34], [[-26, -8, 16], [-26, 40, 6]])],
