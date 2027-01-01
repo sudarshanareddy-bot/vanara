@@ -179,16 +179,16 @@ static func _last_cloud(n: Node3D) -> void:
 static func _sky_cloud(n: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
-	for i in 30:
+	for i in 64:
 		var m := MeshInstance3D.new()
 		var q := QuadMesh.new()
 		var out := rng.randf()
-		q.size = Vector2.ONE * lerpf(1.25, 0.6, out) * rng.randf_range(0.8, 1.15)
+		q.size = Vector2.ONE * lerpf(1.7, 0.85, out) * rng.randf_range(0.8, 1.15)
 		m.mesh = q
-		var lit := rng.randf_range(0.42, 0.66)
-		m.material_override = SliceFx.billboard_mat(SliceFx.smoke_tex(), false, Color(lit, lit * 0.96, lit * 1.08, 0.62))
+		var lit := rng.randf_range(0.62, 0.95)
+		m.material_override = SliceFx.billboard_mat(SliceFx.smoke_tex(), false, Color(lit, lit * 0.97, lit * 1.02, 0.92))
 		var a := rng.randf() * TAU
-		m.position = Vector3(cos(a) * out * 1.25, -0.26 - 0.22 * (1.0 - out) + rng.randfn(0.0, 0.07), sin(a) * out * 0.8 - 0.1)
+		m.position = Vector3(cos(a) * out * 1.5, -0.34 - 0.3 * (1.0 - out) + rng.randfn(0.0, 0.07), sin(a) * out * 0.8 - 0.1)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.add_child(m)
 

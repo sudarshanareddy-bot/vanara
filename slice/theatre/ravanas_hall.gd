@@ -120,26 +120,51 @@ func build() -> void:
 		_box(Vector3(3.4, 0.02, 0.56), Vector3(0, RISE * (i + 1) + 0.012, z + 0.275), _cloth_flat())
 		g.add_box(Vector2(0, (z + BACK) * 0.5), Vector2(half, (BACK - z) * 0.5), 0.0, -0.5, RISE * (i + 1))
 	_raised(RISE * STEPS)
+	# behind his ten faces all is dark: old gold, a wide cloth nearly black, and the light falls on him from the front
+	var bright := _gold
+	_gold = SliceArsenal._mat(Color(0.20, 0.105, 0.035), 0.52, 0.75)
 	_throne(Vector2(0, 16.6))
+	_gold = bright
 	var back := MeshInstance3D.new() # a great cloth behind the king
 	var q := PlaneMesh.new()
-	q.size = Vector2(7.0, 11.0)
-	q.subdivide_width = 24
+	q.size = Vector2(15.0, 12.6)
+	q.subdivide_width = 48
 	q.subdivide_depth = 20
 	q.orientation = PlaneMesh.FACE_Z
 	back.mesh = q
-	back.material_override = _cloth
-	back.position = Vector3(0, 7.4, BACK - 0.75)
+	var deep := _cloth.duplicate() as ShaderMaterial
+	deep.set_shader_parameter("dye", Color("1c0407"))
+	deep.set_shader_parameter("whole", 1.0)
+	back.material_override = deep
+	back.position = Vector3(0, 7.2, BACK - 0.75)
 	back.rotation.y = PI
 	add_child(back)
-	_box(Vector3(7.6, 0.2, 0.2), Vector3(0, 13.0, BACK - 0.75), _gold)
+	_box(Vector3(15.6, 0.2, 0.2), Vector3(0, 13.5, BACK - 0.75), _gold)
 	_brazier(Vector2(-4.4, 15.0), true)
 	_brazier(Vector2(4.4, 15.0), true)
+	for n in get_children(): # the two fires beside him burn low, or they drown him
+		if n.get_child_count() and n.get_child(-1) is FlickerLight:
+			(n.get_child(-1) as FlickerLight).base_energy = 1.7
+	_king_light()
 	_raised(0.0)
 	for z in [-14.0, -3.6, 6.8]:
 		for s in [-1.0, 1.0]:
 			_brazier(Vector2(s * 6.3, z), (z < 0.0) == (s < 0.0) or z > 0.0)
 	_moon()
+
+## A quiet light from the front and above on the man who sits there, and on nothing behind him.
+func _king_light() -> void:
+	var l := SpotLight3D.new()
+	l.light_color = Color(1.0, 0.90, 0.78)
+	l.light_energy = 7.0
+	l.spot_range = 10.5
+	l.spot_attenuation = 0.8
+	l.spot_angle = 17.0
+	l.spot_angle_attenuation = 1.6
+	l.light_specular = 0.4
+	add_child(l)
+	l.look_at_from_position(Vector3(-2.6, 8.6, 9.6), Vector3(0, 4.1, 17.2), Vector3.UP)
+
 
 func _cloth_flat() -> Material:
 	return SliceArsenal._mat(Color(0.34, 0.03, 0.05), 0.95)

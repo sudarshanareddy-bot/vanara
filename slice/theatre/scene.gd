@@ -682,6 +682,8 @@ func _next() -> void:
 		var w: Dictionary = s.do[id]
 		var f: Node3D = figs[id]
 		_told(id, w)
+		if _cut and w.get("in_hands") != null and not w.has("within"): # after a cut it lies in his hands already: nothing flies through the air from one to the other
+			_now[id].came[1] = 9.0
 		if w.get("hurt", false):
 			f.play_clip("Idle", 0.0) # his movements are changed for others: none of the old ones may be running
 			SliceManners.hurt(f)
