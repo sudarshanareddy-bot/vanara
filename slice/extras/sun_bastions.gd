@@ -4,7 +4,7 @@ extends SliceExtra
 ## gets close while they do. But whoever has the sun in his eyes shoots wide: that is the weak moment, and Laghu on
 ## his hill lifts the white cloth for it. The light is used in three steps: the sun itself between two clouds; the
 ## glare of the golden gate, caught by shields; the low sun, handed on from shield to shield.
-##   "bastions": [{"id": of an extra "flag" that ends its step, "at": [x, z], "after": facts, "light": "clouds" | "gate" | "low", "sun": degrees it shines from, "top": how high it is,
+##   "bastions": [{"id": of an extra "flag" that ends its step, "at": [x, z], "after": facts, "light": "clouds" | "gate" | "low", "sun": degrees it shines from, "top": how high it is, "climb": "guards" | "stones" | "both",
 ##               "help": 3 leads him step by step with marked places, 2 names the new thing, 1 only its first line; "light_secs", "shade_secs"}]
 ##   "shields":  [{"id", "at": [x, z], "of": bastion, "aims": [bastion or shield id or [x, z], ...], "first": index}]: a blow turns one to its next aim
 ##   "spots":    [shield ids or [x, z]]: the glare of the gate rests on each in turn, "each": seconds
@@ -89,7 +89,6 @@ func _made(c: SliceCarver, mat: Material, at: Vector3, on_: Node3D = self) -> Me
 
 func _fort(b: Dictionary) -> void:
 	var at := lv.ground(b.at)
-	var k := 1.0 / cos(PI / 8)
 	var top := float(b.get("top", 21.0))
 	var tall := top / TIERS
 	for tier: int in TIERS:
@@ -97,11 +96,11 @@ func _fort(b: Dictionary) -> void:
 		var y0 := tall * tier
 		var up := Vector3(0, y0, 0)
 		var c := SliceCarver.new()
-		var ring := [[(apo + 0.3) * k, 0.0], [(apo + 0.3) * k, 0.5, "petals", 1.0], [apo * k, 0.8], [apo * k, 1.6], [(apo + 0.10) * k, 1.7, "elephants", 1.0], [(apo + 0.10) * k, 2.5], [apo * k, 2.6],
-			[apo * k, tall - 1.3], [(apo + 0.2) * k, tall - 1.1, "vine", 1.0], [(apo + 0.25) * k, tall - 0.3], [apo * k, tall], [0.0, tall]]
+		var ring := [[apo + 0.3, 0.0], [apo + 0.3, 0.5, "petals", 1.0], [apo, 0.8], [apo, 1.6], [apo + 0.10, 1.7, "elephants", 1.0], [apo + 0.10, 2.5], [apo, 2.6],
+			[apo, tall - 1.3], [apo + 0.2, tall - 1.1, "vine", 1.0], [apo + 0.25, tall - 0.3], [apo, tall], [0.0, tall]]
 		if tier == 0:
-			ring = [[(apo + 0.5) * k, -1.2]] + ring
-		c.turned(ring, 8, Vector3.ZERO, PI / 8)
+			ring = [[apo + 0.5, -1.2]] + ring
+		c.turned(ring, 8)
 		for i: int in 8:
 			var a := TAU * i / 8.0
 			var out := Vector3(sin(a), 0, cos(a))
@@ -693,7 +692,8 @@ func _climbing(f: Dictionary, dt: float) -> void:
 	if Vector2(h.position.x - f.at.x, h.position.z - f.at.z).length() > BASE + 1.6 or up < 1.0:
 		return
 	var ledge := int((up + 0.4) / f.tall)
-	if ledge > f.ledge and h.mover.grounded():
+	var how: String = f.d.get("climb", "both") # "guards" on the ledges, "stones" from above, or both
+	if how != "stones" and ledge > f.ledge and h.mover.grounded():
 		f.ledge = ledge
 		var a := TAU * UP_AT / 8.0 + 0.62
 		var r: float = BASE - STEP * ledge + STEP * 0.5
@@ -705,7 +705,7 @@ func _climbing(f: Dictionary, dt: float) -> void:
 		if is_instance_valid(m) and not m.dead and not f.manned and m.position.y < f.at.y + f.ledge * f.tall - 1.5: # he has gone over the edge
 			m.die(Vector3.ZERO)
 	f.stone = float(f.get("stone", 1.5)) - dt
-	if f.stone > 0.0 or h.mover.grounded():
+	if how == "guards" or f.stone > 0.0 or h.mover.grounded():
 		return
 	f.stone = 2.6
 	var side := Vector3(cos(TAU * UP_AT / 8.0), 0, -sin(TAU * UP_AT / 8.0))
@@ -780,6 +780,9 @@ func _broken(f: Dictionary, quiet := false) -> void:
 	lv.kick(0.6)
 	SliceBits.of(lv).throw("shard", 30, f.at + Vector3(0, f.top + 1.0, 0), {"spread": 90.0, "speed": [3.0, 8.0], "fall": 14.0, "life": [0.8, 1.4], "size": [0.08, 0.3], "spin": 3.0, "colours": [Color(0.6, 0.4, 0.15), Color(0.3, 0.2, 0.1)]})
 	_flag(f.id).finish()
+	for x in lv.extras:
+		if x is SliceHost:
+			x.rejoice()
 
 
 func again() -> void:

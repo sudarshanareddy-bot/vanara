@@ -29,7 +29,7 @@
 		"changes": [
 			{"after": "east", "time": "day"},
 			{"after": "middle", "time": "evening"},
-			{"after": "gate", "time": "dusk"},
+			{"after": "breach", "time": "dusk"},
 			{"after": "chariot", "time": "night"},
 			{"at": "flying", "time": "first_light"},
 			{"at": "watch3", "time": "night"},
@@ -229,7 +229,7 @@
 					"fov": 34,
 					"speaker": "angada",
 					"says": ["Angada", "Neither can they."],
-					"do": {"angada": {"eyes": [0, 60]}}
+					"do": {"angada": {"eyes": [0, 1.6, 60]}}
 				},
 				{
 					"secs": 4.0,
@@ -306,8 +306,8 @@
 			"title": "The Eastern Bastion",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Break the winch on the eastern tower",
-			"area": [43, 6, 24],
-			"entry": [38.7, -5],
+			"area": [47, 6, 24],
+			"entry": [42.300000000000004, -5],
 			"after": "pickets",
 			"main": true,
 			"done": {"title": "Sun and Cloud", "lore": ""},
@@ -319,8 +319,8 @@
 			"title": "The Middle Bastion",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Blind the archers with a bronze shield, then break the winch",
-			"area": [13, 6, 24],
-			"entry": [11.700000000000001, -5],
+			"area": [22, 6, 24],
+			"entry": [19.8, -5],
 			"after": "east",
 			"main": true,
 			"done": {"title": "The Glare of the Gate", "lore": ""},
@@ -345,10 +345,10 @@
 			"title": "Somebody Is Scolding",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Somebody is scolding under the ruined house",
-			"area": [57, 20, 3.5],
-			"entry": [57, 17],
+			"area": [62, 20, 3.5],
+			"entry": [62, 17],
 			"after": "east",
-			"at": [57, 20],
+			"at": [62, 20],
 			"clear": [],
 			"turn": 0,
 			"set": "cellar",
@@ -537,20 +537,20 @@
 		{
 			"type": "line",
 			"id": "gate",
-			"title": "The Gate Opens",
+			"title": "Man Against Man",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Drive them back to their gate",
+			"goal": "Drive them back to the moat",
 			"area": [0, 10, 16],
 			"entry": [0, -8],
 			"after": "hold",
 			"main": true,
-			"done": {"title": "They run for the gate", "lore": "Rama said: whoever runs away, let him run. Nobody follows them."},
+			"done": {"title": "They fall back over the bridge", "lore": "They shut the gate behind them"},
 			"from": [0, -4],
 			"to": [0, 30],
 			"wide": 14,
 			"kinds": ["warrior", "shield", "scout", "archer", "warrior", "captain", "brute", "sorcerer"],
-			"most": 4,
-			"need": 14,
+			"most": 5,
+			"need": 10,
 			"clear": [
 				[0, 14, 9],
 				[0.0, -4.0, 4.5],
@@ -562,6 +562,52 @@
 				[0.0, 25.1, 4.5],
 				[0.0, 30.0, 4.5]
 			]
+		},
+		{
+			"type": "defend",
+			"id": "ram",
+			"title": "The Ram",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Keep them off the soldiers with the ram until the gate breaks",
+			"area": [0, 26, 14],
+			"entry": [0, 18],
+			"after": "gate",
+			"main": true,
+			"done": {"title": "The gate is broken!", "lore": ""},
+			"at": [0, 31],
+			"what": "hut",
+			"name": "The ram",
+			"hp": 340.0,
+			"every": 34.0,
+			"begin": "Call the ram forward",
+			"lost": "They have thrown the ram down. Call it forward again",
+			"waves": [
+				[["scout", -9, 27], ["scout", 9, 27], ["warrior", -8, 22]],
+				[["shield", 9, 24], ["warrior", 10, 28], ["archer", -11, 20], ["scout", -9, 29]],
+				[["brute", -10, 25], ["warrior", 9, 22], ["shield", 10, 27]]
+			],
+			"clear": [[0, 14, 9]]
+		},
+		{
+			"type": "fight",
+			"id": "breach",
+			"title": "The Breach",
+			"kicker": "CHAPTER FIVE",
+			"goal": "The king's own guard stands in the breach. Beat them",
+			"area": [0, 26, 13],
+			"entry": [0, 20],
+			"after": "ram",
+			"main": true,
+			"done": {"title": "They run", "lore": "Rama said: whoever runs away, let him run. Nobody follows them."},
+			"late": true,
+			"guards": [
+				{"kind": "captain", "at": [0, 31]},
+				{"kind": "shield", "at": [-4, 30]},
+				{"kind": "shield", "at": [4, 30]},
+				{"kind": "sorcerer", "at": [0, 33]}
+			],
+			"more": [[1, [["brute", -3, 32], ["brute", 4, 32], ["warrior", 0, 32]], "And behind them the giants of the gate", 0.35]],
+			"clear": [[0, 14, 9]]
 		},
 		{
 			"type": "scene",
@@ -1128,7 +1174,7 @@
 		{"id": "bank", "name": "Before the Great Gate", "at": [11, 4], "wake": [9.0, 6.2]}
 	],
 	"buildings": [
-		["tower_front", 0, 57, 0, 0.8, {"stone": "lanka", "floors": 5, "door": 5.4, "gaps": false, "solid": false}],
+		["tower_front", 0, 57, 0, 1.25, {"stone": "lanka", "floors": 6, "door": 5.4, "gaps": false, "solid": false}],
 		["carved_wall", -13.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
 		["carved_wall", -25.1, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
 		["carved_wall", -36.7, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
@@ -1170,8 +1216,8 @@
 		["carved_wall", -233.9, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5, "solid": false}],
 		["carved_wall", -245.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5, "solid": false}],
 		["carved_wall", -257.1, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5, "solid": false}],
-		["pillared_hall", 61, 20, -1.5707963267948966, 0.9, {"stone": "lanka", "bays": [2, 2], "high": 4, "roof": false}],
-		["stair", 61, 20, 0, 1.0, {"stone": "lanka", "wide": 2, "high": 0.6}]
+		["pillared_hall", 66, 20, -1.5707963267948966, 0.9, {"stone": "lanka", "bays": [2, 2], "high": 4, "roof": false}],
+		["stair", 66, 20, 0, 1.0, {"stone": "lanka", "wide": 2, "high": 0.6}]
 	],
 	"palms": [
 		[11.0, -67.9],
@@ -1187,8 +1233,8 @@
 	],
 	"animals": [
 		{"kind": "peacock", "at": [19.6, 43.6]},
-		{"kind": "macaque", "at": [26.7, 37.7]},
-		{"kind": "peacock", "at": [-39.3, 9.4]},
+		{"kind": "macaque", "at": [-39.3, 9.4]},
+		{"kind": "peacock", "at": [63.9, 42.1]},
 		{"kind": "macaque", "at": [-16.5, 21.6]},
 		{"kind": "kite", "at": [0, -40], "up": -1},
 		{"kind": "myna", "at": [0, 14], "up": -1}
@@ -1217,12 +1263,12 @@
 		{"at": [9, -5], "yaw": 0, "look": "runner", "who": "scout", "clip": "Idle", "when": ["done:charge", "!done:pickets"]},
 		{"at": [-3, -13], "yaw": 0, "look": "runner", "who": "hillman2", "clip": "Idle", "when": ["done:charge", "!done:pickets"]},
 		{"at": [4, -14], "yaw": 0, "look": "runner", "who": "soldier", "clip": "Idle", "when": ["done:charge", "!done:pickets"]},
-		{"at": [-10, 12], "yaw": 0, "look": "runner", "who": "soldier", "clip": "Idle", "when": ["done:west", "!done:gate"]},
-		{"at": [4, 13], "yaw": 0, "look": "runner", "who": "bear", "clip": "Idle", "when": ["done:west", "!done:gate"]},
-		{"at": [-13, 17], "yaw": 0, "look": "runner", "who": "hillman1", "clip": "Idle", "when": ["done:west", "!done:gate"]},
-		{"at": [8, 17], "yaw": 0, "look": "runner", "who": "soldier", "clip": "Idle", "when": ["done:west", "!done:gate"]},
-		{"at": [-7, 9], "yaw": 0, "look": "runner", "who": "scout", "clip": "Idle", "when": ["done:west", "!done:gate"]},
-		{"at": [2, 8], "yaw": 0, "look": "runner", "who": "hillman2", "clip": "Idle", "when": ["done:west", "!done:gate"]},
+		{"at": [-10, 12], "yaw": 0, "look": "runner", "who": "soldier", "clip": "Idle", "when": ["done:west", "!done:breach"]},
+		{"at": [4, 13], "yaw": 0, "look": "runner", "who": "bear", "clip": "Idle", "when": ["done:west", "!done:breach"]},
+		{"at": [-13, 17], "yaw": 0, "look": "runner", "who": "hillman1", "clip": "Idle", "when": ["done:west", "!done:breach"]},
+		{"at": [8, 17], "yaw": 0, "look": "runner", "who": "soldier", "clip": "Idle", "when": ["done:west", "!done:breach"]},
+		{"at": [-7, 9], "yaw": 0, "look": "runner", "who": "scout", "clip": "Idle", "when": ["done:west", "!done:breach"]},
+		{"at": [2, 8], "yaw": 0, "look": "runner", "who": "hillman2", "clip": "Idle", "when": ["done:west", "!done:breach"]},
 		{"at": [-0.95, -12.95], "yaw": 180, "look": "prince", "who": "rama", "bed": 0.03, "bound": true, "when": ["done:chariot", "!entered:wakes"]},
 		{"at": [0.95, -12.95], "yaw": 180, "look": "prince", "who": "lakshmana", "bed": 0.03, "bound": true, "when": ["done:chariot"]},
 		{"at": [0.0, -5.8], "yaw": 0, "look": "runner", "clip": "Idle", "when": ["done:nowhere"]},
@@ -1297,7 +1343,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
 						{"when": ["cue:charge"], "at": [30, -18], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1315,7 +1361,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [30, -34], "does": "ready"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1333,7 +1379,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
 						{"when": ["cue:charge"], "at": [0, -18], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1351,7 +1397,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [0, -34], "does": "ready"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1369,7 +1415,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
 						{"when": ["cue:charge"], "at": [-27, -18], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1387,7 +1433,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-27, -34], "does": "ready"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1405,7 +1451,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-27, -50], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1423,7 +1469,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-27, -66], "does": "stand"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1441,7 +1487,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
 						{"when": ["cue:charge"], "at": [-57, -18], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1459,7 +1505,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-57, -34], "does": "ready"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1477,7 +1523,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-57, -50], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1495,7 +1541,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-57, -66], "does": "stand"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1513,7 +1559,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
 						{"when": ["cue:charge"], "at": [-87, 2], "does": "throw"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1531,7 +1577,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-87, -14], "does": "ready"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1549,7 +1595,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-87, -30], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1567,7 +1613,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-87, -46], "does": "stand"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1585,7 +1631,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
 						{"when": ["cue:charge"], "at": [-117, 2], "does": "throw"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1603,7 +1649,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-117, -14], "does": "ready"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1621,7 +1667,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-117, -30], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1639,7 +1685,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-117, -46], "does": "stand"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1657,7 +1703,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
 						{"when": ["cue:charge"], "at": [-147, 2], "does": "throw"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1675,7 +1721,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-147, -14], "does": "ready"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1693,7 +1739,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-147, -30], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1711,7 +1757,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-147, -46], "does": "stand"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1729,7 +1775,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
 						{"when": ["cue:charge"], "at": [-177, 2], "does": "throw"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1747,7 +1793,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-177, -14], "does": "ready"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1765,7 +1811,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-177, -30], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1783,7 +1829,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-177, -46], "does": "stand"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1801,7 +1847,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
 						{"when": ["cue:charge"], "at": [-207, 2], "does": "throw"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1819,7 +1865,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-207, -14], "does": "ready"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1837,7 +1883,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-207, -30], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1855,7 +1901,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-207, -46], "does": "stand"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1873,7 +1919,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
 						{"when": ["cue:charge"], "at": [-237, 2], "does": "throw"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1891,7 +1937,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-237, -14], "does": "ready"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1909,7 +1955,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-237, -30], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1927,7 +1973,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-237, -46], "does": "stand"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1945,7 +1991,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
 						{"when": ["cue:charge"], "at": [-267, 2], "does": "throw"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1963,7 +2009,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-267, -14], "does": "ready"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1981,7 +2027,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-267, -30], "does": "cheer"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -1999,7 +2045,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "ready"},
 						{"when": ["cue:charge"], "at": [-267, -46], "does": "stand"},
-						{"when": ["done:gate"], "does": "stand"}
+						{"when": ["done:breach"], "does": "stand"}
 					],
 					"files": 16,
 					"rows": 8,
@@ -2017,7 +2063,7 @@
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
 						{"when": ["cue:charge"], "at": [-25, 8], "does": "throw", "speed": 6.5},
-						{"when": ["done:gate"], "gone": true}
+						{"when": ["done:breach"], "gone": true}
 					],
 					"files": 8,
 					"rows": 8,
@@ -2034,8 +2080,8 @@
 					"yaw": 0,
 					"then": [
 						{"when": ["done:before"], "does": "cheer"},
-						{"when": ["cue:charge"], "at": [27, 8], "does": "throw", "speed": 6.5},
-						{"when": ["done:gate"], "gone": true}
+						{"when": ["cue:charge"], "at": [35, 9], "does": "throw", "speed": 6.5},
+						{"when": ["done:breach"], "gone": true}
 					],
 					"files": 8,
 					"rows": 8,
@@ -2058,7 +2104,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "hillman1"],
 					"dress": "",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2074,7 +2120,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["bear"],
 					"dress": "8e1f1a",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2090,7 +2136,7 @@
 					"who": ["r_warrior", "r_shield", "r_pike"],
 					"colour": "lanka",
 					"flags": 3,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "w0",
@@ -2106,7 +2152,7 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "p10",
@@ -2121,7 +2167,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["bear"],
 					"dress": "2c4580",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2137,7 +2183,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "scout"],
 					"dress": "",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2153,7 +2199,7 @@
 					"who": ["r_warrior", "r_shield", "r_pike"],
 					"colour": "lanka",
 					"flags": 3,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "w1",
@@ -2169,7 +2215,7 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "p20",
@@ -2184,7 +2230,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "scout"],
 					"dress": "7a2f5a",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2200,7 +2246,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["hillman1", "hillman2"],
 					"dress": "b5a987",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2216,7 +2262,7 @@
 					"who": ["r_warrior", "r_shield", "r_pike"],
 					"colour": "lanka",
 					"flags": 3,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "w2",
@@ -2232,7 +2278,7 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "p30",
@@ -2247,7 +2293,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["hillman1", "hillman2"],
 					"dress": "8e1f1a",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2263,7 +2309,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "bear"],
 					"dress": "c99a1e",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2279,7 +2325,7 @@
 					"who": ["r_warrior", "r_shield", "r_pike"],
 					"colour": "lanka",
 					"flags": 3,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "w3",
@@ -2295,7 +2341,7 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "p40",
@@ -2310,7 +2356,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "bear"],
 					"dress": "",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2326,7 +2372,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["scout", "hillman2"],
 					"dress": "4a6b2a",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2342,7 +2388,7 @@
 					"who": ["r_warrior", "r_shield", "r_pike"],
 					"colour": "lanka",
 					"flags": 3,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "w4",
@@ -2358,7 +2404,7 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "p50",
@@ -2373,7 +2419,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["scout", "hillman2"],
 					"dress": "b5a987",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2389,7 +2435,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "hillman1"],
 					"dress": "",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2405,7 +2451,7 @@
 					"who": ["r_warrior", "r_shield", "r_pike"],
 					"colour": "lanka",
 					"flags": 3,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "w5",
@@ -2421,7 +2467,7 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "p60",
@@ -2436,7 +2482,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "hillman1"],
 					"dress": "c99a1e",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2452,7 +2498,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["bear"],
 					"dress": "2c4580",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2468,7 +2514,7 @@
 					"who": ["r_warrior", "r_shield", "r_pike"],
 					"colour": "lanka",
 					"flags": 3,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "w6",
@@ -2484,7 +2530,7 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "p70",
@@ -2499,7 +2545,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["bear"],
 					"dress": "4a6b2a",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2515,7 +2561,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "scout"],
 					"dress": "7a2f5a",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2531,7 +2577,7 @@
 					"who": ["r_warrior", "r_shield", "r_pike"],
 					"colour": "lanka",
 					"flags": 3,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "w7",
@@ -2547,7 +2593,7 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "p80",
@@ -2562,7 +2608,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "scout"],
 					"dress": "",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2578,7 +2624,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["hillman1", "hillman2"],
 					"dress": "8e1f1a",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2594,7 +2640,7 @@
 					"who": ["r_warrior", "r_shield", "r_pike"],
 					"colour": "lanka",
 					"flags": 3,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "w8",
@@ -2610,7 +2656,7 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "p90",
@@ -2625,7 +2671,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["hillman1", "hillman2"],
 					"dress": "2c4580",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2641,7 +2687,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "bear"],
 					"dress": "",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2657,7 +2703,7 @@
 					"who": ["r_warrior", "r_shield", "r_pike"],
 					"colour": "lanka",
 					"flags": 3,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "w9",
@@ -2673,7 +2719,7 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "p100",
@@ -2688,7 +2734,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "bear"],
 					"dress": "7a2f5a",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2704,7 +2750,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["scout", "hillman2"],
 					"dress": "b5a987",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2720,7 +2766,7 @@
 					"who": ["r_warrior", "r_shield", "r_pike"],
 					"colour": "lanka",
 					"flags": 3,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "w10",
@@ -2736,11 +2782,11 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "pe0",
-					"at": [28, 24],
+					"at": [-16, 33],
 					"does": "fight",
 					"yaw": 0,
 					"then": [],
@@ -2751,12 +2797,12 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "hillman1"],
 					"dress": "8e1f1a",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
 					"id": "pe1",
-					"at": [60, 33],
+					"at": [64, 33],
 					"does": "fight",
 					"yaw": 0,
 					"then": [],
@@ -2767,12 +2813,12 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["bear"],
 					"dress": "c99a1e",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
 					"id": "pe2",
-					"at": [64, 6],
+					"at": [66, 6],
 					"does": "fight",
 					"yaw": 0,
 					"then": [],
@@ -2783,7 +2829,7 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "scout"],
 					"dress": "2c4580",
-					"when": ["cue:clash", "!done:gate"],
+					"when": ["cue:clash", "!done:breach"],
 					"flags": 1
 				},
 				{
@@ -2800,7 +2846,7 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "we1",
@@ -2816,7 +2862,7 @@
 					"up": 11.0,
 					"colour": "lanka",
 					"flags": 1,
-					"when": ["!done:gate"]
+					"when": ["!done:breach"]
 				},
 				{
 					"id": "sally",
@@ -2846,7 +2892,36 @@
 					"foes": ["r_warrior", "r_shield", "r_pike"],
 					"who": ["soldier", "bear"],
 					"dress": "8e1f1a",
-					"when": ["cue:clash", "!done:gate"]
+					"when": ["cue:clash", "!done:breach"]
+				},
+				{
+					"id": "ram",
+					"at": [0, 24],
+					"does": "walk",
+					"yaw": 0,
+					"then": [],
+					"files": 2,
+					"rows": 5,
+					"gap": 2.1,
+					"loose": 0.1,
+					"who": ["bear", "hillman1"],
+					"anywhere": true,
+					"when": ["done:gate", "!done:ram"]
+				},
+				{
+					"id": "breach",
+					"at": [0, 50],
+					"does": "fight",
+					"yaw": 0,
+					"then": [],
+					"files": 3,
+					"rows": 4,
+					"gap": 2.2,
+					"loose": 0.6,
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"who": ["soldier", "bear"],
+					"up": 0.05,
+					"when": ["done:ram", "!done:breach"]
 				}
 			],
 			"flights": [
@@ -2861,7 +2936,7 @@
 					"secs": 2.3,
 					"every": 3.4,
 					"when": ["cue:clash"],
-					"until": ["done:gate"]
+					"until": ["done:breach"]
 				},
 				{
 					"from": [-20, 2, 2.5],
@@ -2874,7 +2949,7 @@
 					"secs": 2.8,
 					"every": 5.2,
 					"when": ["cue:clash"],
-					"until": ["done:gate"]
+					"until": ["done:breach"]
 				},
 				{
 					"from": [-20, 57, 12.5],
@@ -2888,7 +2963,7 @@
 					"secs": 1.9,
 					"every": 3.1,
 					"when": ["cue:clash"],
-					"until": ["done:gate"]
+					"until": ["done:breach"]
 				},
 				{
 					"from": [-82, 4, 2.2],
@@ -2901,7 +2976,7 @@
 					"secs": 2.3,
 					"every": 3.4,
 					"when": ["cue:clash"],
-					"until": ["done:gate"]
+					"until": ["done:breach"]
 				},
 				{
 					"from": [-82, 2, 2.5],
@@ -2914,7 +2989,7 @@
 					"secs": 2.8,
 					"every": 5.2,
 					"when": ["cue:clash"],
-					"until": ["done:gate"]
+					"until": ["done:breach"]
 				},
 				{
 					"from": [-82, 57, 12.5],
@@ -2928,7 +3003,7 @@
 					"secs": 1.9,
 					"every": 3.1,
 					"when": ["cue:clash"],
-					"until": ["done:gate"]
+					"until": ["done:breach"]
 				},
 				{
 					"from": [-144, 4, 2.2],
@@ -2941,7 +3016,7 @@
 					"secs": 2.3,
 					"every": 3.4,
 					"when": ["cue:clash"],
-					"until": ["done:gate"]
+					"until": ["done:breach"]
 				},
 				{
 					"from": [-144, 2, 2.5],
@@ -2954,7 +3029,7 @@
 					"secs": 2.8,
 					"every": 5.2,
 					"when": ["cue:clash"],
-					"until": ["done:gate"]
+					"until": ["done:breach"]
 				},
 				{
 					"from": [-144, 57, 12.5],
@@ -2968,7 +3043,7 @@
 					"secs": 1.9,
 					"every": 3.1,
 					"when": ["cue:clash"],
-					"until": ["done:gate"]
+					"until": ["done:breach"]
 				},
 				{
 					"from": [-206, 4, 2.2],
@@ -2981,7 +3056,7 @@
 					"secs": 2.3,
 					"every": 3.4,
 					"when": ["cue:clash"],
-					"until": ["done:gate"]
+					"until": ["done:breach"]
 				},
 				{
 					"from": [-206, 2, 2.5],
@@ -2994,7 +3069,7 @@
 					"secs": 2.8,
 					"every": 5.2,
 					"when": ["cue:clash"],
-					"until": ["done:gate"]
+					"until": ["done:breach"]
 				},
 				{
 					"from": [-206, 57, 12.5],
@@ -3008,7 +3083,7 @@
 					"secs": 1.9,
 					"every": 3.1,
 					"when": ["cue:clash"],
-					"until": ["done:gate"]
+					"until": ["done:breach"]
 				}
 			],
 			"clear": [
@@ -3017,14 +3092,14 @@
 				[0, 20, 10],
 				[0, 32, 10],
 				[-5, 15, 11],
-				[13, 28, 10],
-				[43, 28, 10],
+				[22, 28, 10],
+				[47, 28, 10],
 				[-38, 28, 10],
 				[-40, 12, 13],
 				[-32, 2, 12],
-				[13, 10, 9],
-				[43, 12, 14],
-				[61, 20, 9]
+				[22, 10, 9],
+				[47, 12, 14],
+				[66, 20, 8]
 			],
 			"plain": [-330, -95, 74, 54],
 			"cues": {"charge": ["done:charge"], "clash": ["done:charge"]}
@@ -3038,16 +3113,16 @@
 			"light": 0.15,
 			"dawn": 0.5,
 			"fires": [
-				{"at": [-92, 34], "size": 0.5, "lit": "charge", "out": "-", "ridge": false, "y": 0},
-				{"at": [-150, 24], "size": 0.7, "lit": "charge", "out": "-", "ridge": false, "y": 0},
-				{"at": [-215, 36], "size": 0.9, "lit": "charge", "out": "-", "ridge": false, "y": 0},
+				{"at": [-92, 34], "size": 0.3, "lit": "charge", "out": "-", "ridge": false, "y": 0},
+				{"at": [-150, 24], "size": 0.45, "lit": "charge", "out": "-", "ridge": false, "y": 0},
+				{"at": [-215, 36], "size": 0.6, "lit": "charge", "out": "-", "ridge": false, "y": 0},
 				{"at": [-70, 66], "size": 0.6, "lit": "charge", "out": "-", "ridge": false, "y": 10},
-				{"at": [-160, 68], "size": 0.8, "lit": "charge", "out": "-", "ridge": false, "y": 10},
+				{"at": [-160, 68], "size": 0.6, "lit": "charge", "out": "-", "ridge": false, "y": 10},
 				{"at": [22, 74], "size": 0.6, "lit": "charge", "out": "-", "ridge": false, "y": 12}
 			]
 		},
-		{"do": "flag", "id": "b_east", "at": [43, 28], "opens": ["east"], "up": 21},
-		{"do": "flag", "id": "b_mid", "at": [13, 28], "opens": ["middle"], "up": 24},
+		{"do": "flag", "id": "b_east", "at": [47, 28], "opens": ["east"], "up": 21},
+		{"do": "flag", "id": "b_mid", "at": [22, 28], "opens": ["middle"], "up": 24},
 		{"do": "flag", "id": "b_west", "at": [-38, 28], "opens": ["west"], "up": 28},
 		{
 			"do": "sun_bastions",
@@ -3056,8 +3131,9 @@
 			"bastions": [
 				{
 					"id": "b_east",
-					"at": [43, 28],
+					"at": [47, 28],
 					"top": 18,
+					"climb": "guards",
 					"after": ["done:pickets"],
 					"light": "clouds",
 					"sun": 205,
@@ -3068,8 +3144,9 @@
 				},
 				{
 					"id": "b_mid",
-					"at": [13, 28],
+					"at": [22, 28],
 					"top": 21,
+					"climb": "stones",
 					"after": ["done:east"],
 					"light": "gate",
 					"sun": 180,
@@ -3080,6 +3157,7 @@
 					"id": "b_west",
 					"at": [-38, 28],
 					"top": 25,
+					"climb": "both",
 					"after": ["done:middle"],
 					"light": "low",
 					"sun": 165,
@@ -3089,19 +3167,20 @@
 				}
 			],
 			"shields": [
-				{"id": "m2", "at": [24, -2], "of": "b_mid", "aims": [[34, 14], [6, -10], "b_mid"], "first": 0},
+				{"id": "m2", "at": [31, -3], "of": "b_mid", "aims": [[38, 12], [14, -10], "b_mid"], "first": 0},
 				{"id": "w1", "at": [-14, -8], "of": "b_west", "aims": [[-10, 14], "w2", [-30, -20]], "first": 0},
 				{"id": "w2", "at": [-47, -2], "of": "b_west", "aims": [[-60, 16], [-30, 14], "b_west"], "first": 0}
 			],
-			"spots": ["m2", "m2", [12, 6]],
+			"spots": ["m2", "m2", [20, 6]],
 			"each": 5.0,
-			"covers": [[40, 0, 8], [46, 9, -10], [40, 15, 6], [5, 5, -14], [13, 11, 10], [8, 17, -8], [-33, 2, 0], [-41, 6, 8], [-46, 9, 25], [-35, 14, -8]],
+			"covers": [[44, 0, 8], [50, 9, -10], [44, 15, 6], [14, 5, -14], [22, 11, 10], [17, 17, -8], [-33, 2, 0], [-41, 6, 8], [-46, 9, 25], [-35, 14, -8]],
 			"falls": ["done:west"],
 			"laghu": [-9.0, 0, -62.0],
 			"moat": [40, 53],
 			"gate": 55.0,
 			"bank": 39.0
 		},
+		{"do": "siege_ram", "id": "siege_ram", "at": [0, 0], "of": "ram", "shut": ["done:gate"], "men": "ram"},
 		{"do": "flag", "id": "f_watch1", "at": [0, -12], "opens": ["watch1"], "up": 3},
 		{"do": "flag", "id": "f_watch2", "at": [0, -12], "opens": ["watch2"], "up": 3},
 		{"do": "flag", "id": "f_watch3", "at": [0, -12], "opens": ["watch3"], "up": 3},
@@ -3160,7 +3239,16 @@
 		["fire", 52, 4, 0]
 	],
 	"keeps": [{"id": "gate", "at": [0, 60]}],
-	"boss": {"file": "indrajit_gate", "at": [0, -12], "ring": 15.0, "burnt": 0, "lamp": "field", "goal": "Break Indrajit's chariot", "when": ["done:gate"]},
+	"boss": {
+		"file": "indrajit_gate",
+		"at": [0, -12],
+		"ring": 15.0,
+		"pillars": 0,
+		"burnt": 0,
+		"lamp": "field",
+		"goal": "Break Indrajit's chariot",
+		"when": ["done:breach"]
+	},
 	"limits": [{"at": [0, 46.5], "half": [74, 6.5], "off": ["climb", "double"], "why": "The walls of the moat are polished smooth", "yaw": 0}],
 	"views": [
 		{

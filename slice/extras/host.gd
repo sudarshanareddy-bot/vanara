@@ -10,7 +10,7 @@ extends SliceExtra
 ##               "then": [{"when": facts, "at", "yaw", "does", "stream", "speed", "gone": true}, ...] the last one whose facts hold counts; they run there}]
 ##   "flights": [{"from": [x, z, height], "wide", "deep", "to": [x, z, height], "over": how wide it comes down, "n", "what": "rock" | "tree" | "arrow" | "fire", "high", "secs", "every", "when", "until"}]
 ##   "clear": [[x, z, radius], ...] nobody stands there
-## "dress": "6b2f8a" the colour of a troop's cloth and banners. In "when" also "cue:word": said by a scene, fx [secs, "extra:host:word"]; it stays said.
+## "anywhere": true: this troop stands on "clear" ground too. "dress": "6b2f8a" the colour of a troop's cloth and banners. In "when" also "cue:word": said by a scene, fx [secs, "extra:host:word"]; it stays said.
 ##   "cues": {"word": facts that say it too, for whoever skips the scene}
 ## Rakshasas who stand near him ("foes", or a troop of them that fights) fall under his blows, and others come after them: struck().
 ## Cost: one drawing call for each kind in each block of about 60 men; docs/SPEED.md.
@@ -45,6 +45,7 @@ var _far_at := Vector4()
 var _way := PackedVector4Array()
 var _share := 1.0
 var said := {} ## the cues heard so far
+var _joy := 0.0
 var felled := 0 ## how many he has brought down here
 var _prey: Array = [] ## the blocks of rakshasas he can strike: [block, index, ...]
 var _down_t := {} ## who lies there: [block, index] -> when he is up again
@@ -65,6 +66,12 @@ func sees_over(x: float, z: float) -> bool:
 
 func no_trees(x: float, z: float) -> bool:
 	return on_plain(x, z)
+
+
+## A tower has fallen: they all shout, near and far.
+func rejoice(secs := 9.0) -> void:
+	_joy = secs
+	lv.audio.play("wardrum", -2.0)
 
 
 ## A scene says: now they charge.
@@ -227,7 +234,7 @@ func _troop(q: Dictionary) -> void:
 					var p: Vector3 = Vector3((i - (q.files - 1) * 0.5) * q.gap, 0, -j * q.gap) + Vector3(rng.randf_range(-0.5, 0.5), 0, rng.randf_range(-0.5, 0.5)) * q.gap * q.loose * 1.6
 					var g: Vector3 = turn0 * p
 					var c := Color(rng.randf(), rng.randf(), rng.randf(), rng.randf())
-					if still and _blocked(g.x + at0.x, g.z + at0.y):
+					if still and not q.get("anywhere", false) and _blocked(g.x + at0.x, g.z + at0.y):
 						continue
 					var out := rng.randf_range(-0.25, 0.25) * (1.0 if q.loose > 0.2 else 0.3)
 					var who: String = kinds[rng.randi() % kinds.size()]
@@ -385,6 +392,7 @@ func _process(dt: float) -> void:
 	if lv == null:
 		return
 	clock += dt
+	_joy -= dt
 	for m: ShaderMaterial in _mats.values():
 		m.set_shader_parameter("clock", clock)
 	for f in _flights:
@@ -422,7 +430,7 @@ func _go(t: Dictionary, dt: float) -> void:
 	else:
 		t.march = move_toward(t.march, 0.0, dt)
 		n.rotation.y = lerp_angle(n.rotation.y, deg_to_rad(s.yaw), minf(dt * 2.0, 1.0))
-		_do(t, s.does)
+		_do(t, "cheer" if _joy > 0.0 and t.d.foes.is_empty() and t.d.colour == "rama" and not s.does in ["walk", "fight"] else s.does)
 	if was != t.march:
 		for b: MultiMeshInstance3D in t.blocks:
 			var f: Vector2 = body(b.get_meta("who")).get_meta("moves").falls
