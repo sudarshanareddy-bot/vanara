@@ -79,7 +79,7 @@ def put(level, add):
         o["after"] = t["id"]
         d["tasks"].insert(d["tasks"].index(o), t)
         by[t["id"]] = t
-    for what in ("lamps", "pieces", "limits", "mounts", "climbs", "extras"):
+    for what in ("lamps", "pieces", "limits", "mounts", "climbs", "extras", "views"):
         if what in add:
             ids_ = {q["id"] for q in add[what] if "id" in q}
             d[what] = [q for q in d.get(what, []) if q.get("by") != "fights" and q.get("id") not in ids_] + [{**q, "by": "fights"} for q in add[what]]

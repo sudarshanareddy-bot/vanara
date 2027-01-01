@@ -143,20 +143,58 @@
 		},
 		{
 			"type": "fight",
+			"id": "barricade",
+			"title": "The Barricade at Dawn",
+			"goal": "Break through the barricade",
+			"area": [7, 22, 9],
+			"entry": [4, 13],
+			"main": true,
+			"guards": [
+				{"kind": "shield", "at": [4, 27], "looks": [180]},
+				{"kind": "shield", "at": [10, 27], "looks": [180]},
+				{"kind": "captain", "at": [7, 29], "looks": [180]},
+				{"kind": "archer", "at": [9, 32], "looks": [180]}
+			],
+			"clear": [[7, 22, 9]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
+			"intro": "Morning. All along the causeway the army is already fighting.",
+			"more": [
+				[1, [["warrior", 3, 29], ["warrior", 11, 29], ["scout", 7, 31]], "More of them jump down from the causeway!", 0.2],
+				[1, [["brute", 7, 31], ["stalker", 2, 27]], "He carries half a gate as his shield!", 0.25]
+			],
+			"kicker": "CHAPTER TEN",
+			"after": "promise"
+		},
+		{
+			"type": "fight",
 			"id": "steps",
 			"title": "The Broken Causeway",
 			"kicker": "CHAPTER TEN",
 			"goal": "Clear the causeway",
 			"area": [3, 44, 9],
 			"entry": [3, 44],
-			"after": "promise",
+			"after": "barricade",
 			"main": true,
 			"guards": [
 				{"kind": "warrior", "at": [5.7, 48.7]},
 				{"kind": "shield", "at": [5.7, 39.3]},
 				{"kind": "warrior", "at": [-2.4, 44.0], "beat": [[-2.4, 44.0], [8.4, 44.0]]}
 			],
-			"more": [[1, [["scout", 0, 56], ["warrior", 6, 56], ["archer", 3, 58]], "More of them come down from the gate. Parry them, one after the other"]],
+			"more": [
+				[
+					1,
+					[["scout", 0, 56], ["warrior", 6, 56], ["archer", 3, 58]],
+					"More of them come down from the gate. Parry them, one after the other",
+					0.2
+				],
+				[
+					1,
+					[["captain", 3, 56], ["shield", -1, 55], ["shield", 7, 55], ["sorcerer", 3, 59]],
+					"Ravana's own men. Strike the sorcerer first!",
+					0.25
+				]
+			],
 			"clear": [[3, 44, 10]]
 		},
 		{
@@ -565,6 +603,99 @@
 				[7, 22, 4.6],
 				[3.5, 11, 4.6]
 			]
+		},
+		{
+			"do": "host",
+			"id": "host",
+			"at": [0, 0],
+			"plain": [],
+			"troops": [
+				{
+					"id": "f0",
+					"at": [-13, 26],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:promise"],
+					"then": [{"when": ["done:gate_fight"], "gone": true}]
+				},
+				{
+					"id": "f1",
+					"at": [26, 30],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:promise"],
+					"then": [{"when": ["done:gate_fight"], "gone": true}]
+				},
+				{
+					"id": "f2",
+					"at": [-16, 44],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:promise"],
+					"then": [{"when": ["done:gate_fight"], "gone": true}]
+				},
+				{
+					"id": "f3",
+					"at": [-18, 62],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:promise"],
+					"then": [{"when": ["done:gate_fight"], "gone": true}]
+				},
+				{
+					"id": "f4",
+					"at": [22, 82],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:promise"],
+					"then": [{"when": ["done:gate_fight"], "gone": true}]
+				},
+				{
+					"id": "f5",
+					"at": [-22, 82],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:promise"],
+					"then": [{"when": ["done:gate_fight"], "gone": true}]
+				}
+			],
+			"by": "fights"
 		}
 	],
 	"mix": false,

@@ -2,6 +2,7 @@ extends "res://slice/tests/walk_tests.gd"
 ## part=honest level=<id>: can a player finish this level? The robot of walk_tests.gd without its help: he has his own health and really
 ## fights, falls and gets up at a lamp, nobody sets him down and no step counts as solved. What he cannot do is printed as UNPROVEN and
 ## passed over, so that one run names every place to look at; the check passes only when there is none.
+##   snap=<n> every=<s>: n pictures into shots/play, drawn only for them (needs a screen and --rendering-driver vulkan)
 ##   from=<step>: begins there (proves nothing about the way there). to=<step>: ends before it. log: where he is every ten seconds.
 ## Puzzles: slice/tests/robots/<level id>.gd, solve(robot, step) with real buttons.
 
@@ -152,6 +153,8 @@ func run(from: Node, level: SliceLevel) -> void:
 	if _arg("from", "") != "":
 		await _from()
 		unproven.clear()
+	if _arg("snap", "") != "":
+		_snap()
 	_watch_curtain()
 	_watch_him()
 	var turns := 0
@@ -221,6 +224,18 @@ func run(from: Node, level: SliceLevel) -> void:
 	_tell_share()
 	t._check(_dark_most < 1.5, "the picture is never left black (longest %.1f s%s)" % [_dark_most, ", " + _dark_at if _dark_most > 0.5 else ""])
 	t._check(unproven.is_empty() and (lv.stage == "won" or _arg("to", "") != ""), "HONEST %s: %s in %.0f s, %d falls, stage %s; unproven: %s" % [lv.plan.id, "from start to end" if _arg("from", "") == "" else "in part", lv.elapsed, falls, lv.stage, ", ".join(unproven)])
+
+
+func _snap() -> void:
+	DirAccess.make_dir_recursive_absolute("res://shots/play")
+	RenderingServer.render_loop_enabled = false
+	for i in int(_arg("snap", "6")):
+		await t._frames(int(60.0 * float(_arg("every", "5"))))
+		RenderingServer.render_loop_enabled = true # only what is kept is drawn (needs --fixed-fps)
+		for k in 4:
+			await RenderingServer.frame_post_draw
+		t.get_viewport().get_texture().get_image().save_jpg("res://shots/play/%s_%02d.jpg" % [_arg("tag", "s"), i], 0.85)
+		RenderingServer.render_loop_enabled = false
 
 
 func _arg(name_: String, or_else: String) -> String:

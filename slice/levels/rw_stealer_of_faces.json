@@ -297,6 +297,24 @@
 			"clear": [[0, 60, 8.0]]
 		},
 		{
+			"type": "champion",
+			"id": "machines",
+			"title": "The Master of the War Machines",
+			"goal": "Defeat Yantri, who built the machines on the walls",
+			"area": [2, 62, 8],
+			"entry": [2, 62],
+			"main": true,
+			"clear": [[2, 62, 11.5]],
+			"boss": {"file": "s_yantri", "at": [2, 62], "ring": 10.5, "wake": 9.0, "burnt": 0, "lamp": ""},
+			"done": {"title": "", "lore": "No more stones come over the wall today."},
+			"how": [
+				{"say": "[s_gift]  Garuda's storm tears his shields away"},
+				{"say": "Run from the mark on the ground. That is where his stone comes down"}
+			],
+			"kicker": "CHAPTER FIVE",
+			"after": "works"
+		},
+		{
 			"type": "scene",
 			"id": "polite",
 			"title": "The Polite Nila",
@@ -304,7 +322,7 @@
 			"goal": "Go on down the trench with Nila",
 			"area": [3, 84, 6],
 			"entry": [3, 81],
-			"after": "works",
+			"after": "machines",
 			"main": true,
 			"at": [3, 84],
 			"clear": [],

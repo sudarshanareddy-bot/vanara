@@ -39,8 +39,15 @@ L.step("fight", "black", "The Black Standards", 3, "Break Ravana's own guard", g
         more=[[1, [["stalker", *L.at(3, -9, 8)], ["stalker", *L.at(3, 9, 8)], ["archer", *L.at(3, 0, 14)]], "Stalkers! Step out of the ring, then strike while they are stuck", 0.25],
               [1, [["brute", *L.at(3, 0, 13)], ["scout", *L.at(3, -8, 6)], ["scout", *L.at(3, 8, 6)]], "A giant with two at his side. Turn his swing aside, and it hits his own men", 0.25]])
 L.extra("breath", "after_black", L.at(3), when=["done:black"])
-L.side("fight", "drummers", "The Drummers in the Hollow", (-23, 68), "Get the drummers out", r=8, offer=(-8, 56), when=["done:front"], asks="Our drums have gone quiet over there. Somebody has cut the drummers off.", reward="all your health back, and it stays fuller", heals=1.0, gives={"petals": 1},
-       guards=[{"kind": "captain", "at": [-25, 71]}, {"kind": "warrior", "at": [-21, 72]}, {"kind": "scout", "at": [-27, 66]}, {"kind": "archer", "at": [-28, 72]}])
+# on the way, not aside: whoever passed them by had their archer at his back during the next fights
+DRUM = L.step("fight", "drummers", "The Drummers in the Hollow", 2, "Get the drummers out", area=[-23, 68, 8], entry=[-23, 68], clear=[[-23, 68, 8]], late=True, after="front", intro="The drums have gone quiet on the left. Somebody has cut the drummers off.",
+       guards=[{"kind": "captain", "at": [-25, 71]}, {"kind": "warrior", "at": [-21, 72]}, {"kind": "scout", "at": [-27, 66]}, {"kind": "archer", "at": [-28, 72]}],
+       more=[[1, [["shield", -25, 74], ["brute", -22, 75], ["scout", -29, 69]], "More of them run up to the hollow!", 0.3]], done=("The drums are beating again", ""))
+L.d["tasks"].remove(DRUM)
+BLACK = next(t for t in L.d["tasks"] if t["id"] == "black")
+BLACK["after"] = "drummers"
+L.d["tasks"].insert(L.d["tasks"].index(BLACK), DRUM)
+L.last = "black"
 L.extra("find", "cup", (-10, -8), what="jar", tip="Look", near=2.4, says="Laghu's cup. He carried water to Rama in it every evening, down by the sea.", tells="He fills it, and sets it back where it stood", gives={"petals": 1})
 L.extra("find", "shield_", (30, 100), what="mace", tip="Look", near=2.4, says="One of ours held this place alone. Nobody saw it. I see it now.", tells="He sets the mace upright, so that they will find him", gives={"mend": 0.2})
 L.step("reach", "stand", "At Rama's Back", 4, "Go to your place at Rama's back", area=[2, 120, 5], entry=[2, 116], clear=[])

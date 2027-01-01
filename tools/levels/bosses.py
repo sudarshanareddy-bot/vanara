@@ -433,6 +433,47 @@ sub("s_ratrika", "Ratrika, Captain of the Night Boats", "She chained the fisherm
     {"arrows": volley("arrow", 6, 11, 1.4, open=2.2), "arrows10": volley("arrow", 10, 11, 1.4, each=0.2, open=2.6), "cut": swing((0.9, 160, 3.8, 17), (0.65, 160, 3.8, 15)), "cut3": swing((0.85, 160, 3.8, 15), (0.6, 160, 3.8, 14), (0.9, 360, 4.0, 18), tired=1.4),
      "rush": rush(1.0, 18, 2.8), "slam": slam(1.1, 4.2, 18, 2.6), "call": summon("scout scout", "Two more jump out of the last boat", every=30)},
     orc("r_shield", "axe", "targe", tall=2.7, radius=0.75), wall="dust", last="My boats... all my boats...")
+# chapters 9 and 10: a captain with torches, one who counts the dead, a drummer, a breaker of roads, a keeper of trees, a bearer of night, and the last man at a gate
+sub("s_prahari", "Prahari, Captain of the Night Watch", "He has guarded this city for a hundred nights, and nobody has ever rung a bell without his leave.", 1150,
+    [stage(1.0, {"cut": 4, "pots": 4, "rush": 3}, "pots"), stage(0.5, {"cut3": 4, "pots5": 4, "stance": 3, "call": 2}, "call", quick=1.1, says="He blows his horn for the watch")],
+    {"cut": swing((0.9, 160, 4.0, 15), (0.65, 160, 4.0, 14)), "cut3": swing((0.85, 160, 4.0, 14), (0.6, 160, 4.0, 13), (0.9, 360, 4.2, 17), tired=1.4), "rush": rush(1.1, 16, 2.8),
+     "pots": {"kind": "coals", "near": 3.0, "far": 30.0, "wind": 0.95, "shots": 3, "dmg": 10, "every": 4, "open": 2.0}, "pots5": {"kind": "coals", "near": 3.0, "far": 30.0, "wind": 0.9, "shots": 5, "dmg": 10, "every": 5, "open": 2.6},
+     "stance": stance(16), "call": summon("scout warrior", "Two men of the watch answer his horn", every=30)},
+    orc("r_general", "spear", tall=2.8), wall="embers", last="The bell... who is going to ring the bell...")
+sub("s_yantri", "Yantri, Master of the War Machines", "Every machine on these walls is his work. Without them he throws the stones himself.", 1200,
+    [stage(1.0, {"stones": 5, "slam": 4, "cut": 3}, "stones", guard={"share": 0.2, "by": ["garuda", "vayu", "heavy"], "times": 4, "secs": 9, "says": "The storm tears the shields off him! Strike!", "hint": "He has hung himself with shields. Garuda's storm would tear them off"}),
+     stage(0.5, {"stones3": 5, "slam": 4, "rush": 4, "quake": 3}, "stones3", quick=1.1, says="He picks up what is left of his machines", guard={"share": 0.2, "by": ["garuda", "vayu", "heavy"], "times": 4, "secs": 9, "says": "The storm tears the shields off him! Strike!", "hint": "Open the wings close to him again"})],
+    {"stones": hurl("stone", 1, 16, 2.3, every=3), "stones3": hurl("stone", 3, 14, 2.3, every=6, open=2.6), "slam": slam(1.1, 4.6, 18, 2.6), "cut": swing((1.0, 160, 4.2, 16), (0.75, 160, 4.2, 15)), "rush": rush(1.1, 17, 2.8), "quake": quake(1, 14, every=8, open=2.4)},
+    orc("r_brute", "mace", tall=3.2, body="brute", radius=0.95), wall="dust", last="My machines... they were beautiful...")
+sub("s_shavaka", "Shavaka, Who Counts the Dead", "Ravana has sent him to find Rama among the fallen and bring back his bow.", 1250,
+    [stage(1.0, {"cut": 4, "crawl": 3, "slam": 4}, "crawl"), stage(0.5, {"cut3": 4, "two": 4, "rush": 4, "quake": 3}, "two", quick=1.1, says="One of them alone carries the lamp of the dead")],
+    {"cut": swing((0.95, 160, 4.0, 16), (0.7, 160, 4.0, 14)), "cut3": swing((0.9, 160, 4.0, 14), (0.65, 160, 4.0, 13), (0.95, 360, 4.2, 17), tired=1.4), "slam": slam(1.1, 4.4, 18, 2.6), "rush": rush(1.1, 17, 2.8), "quake": quake(1, 14, every=8, open=2.4),
+     "two": copies(3, "Three of him, and only one has a shadow", burst=2.8, dmg=12), "crawl": summon("ghoul ghoul", "He whistles, and something crawls over the field", every=24)},
+    orc("r_sorcerer", "khadga", tall=2.8), wall="embers", last="Two of you... still standing... I have to tell him...")
+sub("s_bheri", "Bheri, the War Drummer", "A thousand drums could not wake the giant. This one did it alone.", 1150,
+    [stage(1.0, {"quake": 5, "slam": 4, "cut": 3}, "quake"), stage(0.5, {"quake3": 5, "slam": 4, "rush": 4, "call": 2}, "quake3", quick=1.1, says="He beats the ground faster")],
+    {"quake": quake(1, 13, every=3, open=2.4), "quake3": quake(3, 13, every=5, open=2.8), "slam": slam(1.1, 4.6, 18, 2.6), "cut": swing((1.0, 160, 4.2, 16), (0.75, 160, 4.2, 15)), "rush": rush(1.1, 17, 2.8), "call": summon("scout scout", "His drum calls two more", every=30)},
+    orc("r_brute", "gada", tall=3.1, body="brute", radius=0.9), wall="dust", last="It's all the same... he's awake...")
+_ROAD = {"share": 0.2, "by": ["vishvakarma", "heavy"], "times": 4, "secs": 9, "says": "The stone throws him off his feet! Strike!", "hint": "He holds the trunk of a tree before him like a wall. Raise a stone right at his feet"}
+sub("s_parigha", "Parigha, the Road Breaker", "He tore down the bridge behind you, and he would like to do the same with the road.", 1200,
+    [stage(1.0, {"slam": 4, "rush": 4, "cut": 3}, "slam", guard=_ROAD), stage(0.5, {"slam": 4, "quake": 4, "rush2": 4, "cut3": 3}, "quake", quick=1.1, says="He stamps, and the road shakes", guard={**_ROAD, "hint": "Raise a stone under his feet again"})],
+    {"slam": slam(1.1, 4.4, 18, 2.6), "rush": rush(1.15, 17, 3.0), "rush2": rush(1.0, 17, 3.0, pace=19.0, every=4), "quake": quake(1, 14, every=6, open=2.4), "cut": swing((1.0, 160, 4.2, 16), (0.75, 160, 4.2, 15)), "cut3": swing((0.9, 160, 4.2, 15), (0.65, 160, 4.2, 14), (0.95, 360, 4.4, 18), tired=1.4)},
+    orc("r_brute", "club", tall=3.2, body="brute", radius=0.95), wall="dust", last="The road... holds...")
+_BARK = {"share": 0.2, "by": ["vishvakarma", "agni", "fire", "heavy"], "times": 4, "secs": 9, "says": "The roots let go of him! Strike!", "hint": "The roots of the grove hold him up and cover him. Raise a stone beneath him, and they tear"}
+sub("s_vanapala", "Vanapala, Keeper of the Grove", "Indrajit told him to let no living thing in among the trees before the rite is done.", 1050,
+    [stage(1.0, {"trunk": 4, "roots": 4, "cut": 3}, "trunk", guard=_BARK), stage(0.5, {"trunk3": 4, "roots": 4, "seize": 4, "cut3": 3}, "seize", quick=1.1, says="The whole edge of the wood begins to move", guard={**_BARK, "hint": "Raise a stone beneath him again"})],
+    {"trunk": hurl("timber", 1, 14, 2.3, every=3), "trunk3": hurl("timber", 2, 12, 2.3, every=6, open=2.6), "roots": spikes(12, open=2.2), "seize": seize(11, "The roots reach for you! Run from him", open=2.8), "cut": swing((0.95, 160, 4.0, 16), (0.7, 160, 4.0, 15)), "cut3": swing((0.9, 160, 4.0, 15), (0.65, 160, 4.0, 14), (0.95, 360, 4.2, 18), tired=1.4)},
+    orc("r_guardian", "parashu", tall=2.9), wall="dust", last="Let him finish... let him finish his prayer...")
+sub("s_dhvaja", "Dhvaja, Bearer of the Black Standard", "Where he stands, Ravana's army does not give way. So he has to fall.", 1000,
+    [stage(1.0, {"cut": 4, "lanes": 4, "rush": 3}, "lanes", guard={"share": 0.35, "by": ["agni", "surya", "indra", "fire", "heavy"], "times": 3, "secs": 9, "says": "The light burns his darkness away! Strike!", "hint": "He has wrapped the night round himself. Fire, sunlight or lightning would burn it away"}),
+     stage(0.5, {"cut3": 4, "lanes5": 4, "two": 4, "rush": 3}, "two", quick=1.12, says="Now he hides in the dust of the battle", guard={"share": 0.35, "by": ["vayu", "garuda", "varuna", "ocean", "heavy"], "times": 3, "secs": 9, "says": "The dust is swept away! Strike!", "hint": "Now it is only dust. Wind, wings or water would sweep it away"})],
+    {"cut": swing((0.95, 160, 4.0, 14), (0.7, 160, 4.0, 13)), "cut3": swing((0.9, 160, 4.0, 13), (0.65, 160, 4.0, 12), (0.95, 360, 4.2, 15), tired=1.4), "lanes": lanes(3, 15, open=2.4), "lanes5": lanes(4, 13, open=2.6), "rush": rush(1.1, 14, 2.8),
+     "two": copies(3, "Only the living one casts a shadow", burst=2.8, dmg=10)},
+    orc("r_general", "spear", tall=2.9), wall="embers", last="The standard... hold up the... standard...")
+sub("s_argala", "Argala, the Last Gatekeeper", "Nobody has told him that the war is over. Or somebody has, and he didn't want to hear it.", 1150,
+    [stage(1.0, {"cut": 4, "stance": 3, "rush": 4}, "stance"), stage(0.5, {"cut3": 5, "slam": 4, "rush": 4, "stance": 3}, "cut3", quick=1.08, says="He is tired, and he doesn't stop")],
+    {"cut": swing((0.95, 160, 4.0, 16), (0.7, 160, 4.0, 14)), "cut3": swing((0.9, 160, 4.0, 14), (0.65, 160, 4.0, 13), (0.95, 360, 4.2, 17), tired=1.6), "stance": stance(15), "rush": rush(1.1, 16, 3.0), "slam": slam(1.1, 4.2, 17, 2.6)},
+    orc("r_guardian", "spear", tall=2.7), wall="embers", end="mercy", last="Then it's true. He's dead. Go through. There's nobody left to keep out.")
 POLY = {"horseman": "r_narantaka", "tide_warden": "r_general", "asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "face_thief": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True

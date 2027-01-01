@@ -393,10 +393,12 @@ LEVELS = {
             fight("roof_guard", "The Guard of the Palace", "Defeat the captain of the palace guard", (0, 123), "ring_a",
                   [g("captain", 4, 131, 200), g("shield", -3, 132, 180), g("warrior", 9, 127, 230), g("stalker", -9, 128, 130)], r=11, entry=[0, 121], late=True, awake=True, top=13.2,
                   intro="The whole city has heard his name. Now they may strike at him, and he at them.",
-                  more=[[1, [["warrior", 8, 133], ["scout", -8, 133], ["scout", 0, 135]], "More of the guard come up the stairs!", 0.25]], how=[PARRY]),
+                  more=[[1, [["warrior", 8, 133], ["scout", -8, 133], ["scout", 0, 135]], "More of the guard come up the stairs!", 0.25], [1, [["brute", 0, 134], ["shield", -8, 131], ["archer", 8, 134]], "The biggest man in the palace guard!", 0.25]], how=[PARRY]),
             fight("bell_guard", "The Bell Has Gone Silent", "Defeat those who come to see why the bell is silent", (47, 228), "tower",
                   [g("shield", 52, 231, 230), g("warrior", 53, 227, 270), g("stalker", 50, 232, 220)], r=7, entry=[47, 226], late=True, awake=True, top=20.4,
-                  more=[[0, [["captain", 52, 230], ["scout", 53, 227]], "Their captain comes over the roof!", 0.3]], how=[PARRY]),
+                  more=[[1, [["captain", 52, 230], ["scout", 53, 227]], "Their captain comes over the roof!", 0.3]], how=[PARRY]),
+            champ("night_captain", "s_prahari", "The Captain of the Night Watch", "Defeat Prahari, captain of the night watch", (85, 232), "ring_c", "Nobody in the city gives orders any more tonight.", ring=10.5,
+                  how=[{"say": "Keep moving while he throws fire"}, {"say": "He waits behind his spear. Strike when he lowers it"}]),
         ],
     },
     "rw_serpent_towers": {
@@ -410,6 +412,114 @@ LEVELS = {
                   how=[{"say": "[s_gift]  Open the wings close to him. The serpents let go"}, {"say": "Strike while nothing covers him"}]),
         ],
         "mix": False,
+    },
+    "rw_stealer_of_faces": {
+        "steps": [
+            champ("machines", "s_yantri", "The Master of the War Machines", "Defeat Yantri, who built the machines on the walls", (2, 62), "polite", "No more stones come over the wall today.", ring=10.5,
+                  how=[{"say": "[s_gift]  Garuda's storm tears his shields away"}, {"say": "Run from the mark on the ground. That is where his stone comes down"}]),
+        ],
+    },
+    # ------------------------------------------------------------ Chapter 10
+    "rw_waking_1": {
+        "steps": [
+            # they come through the gap behind those who run (ours)
+            fight("hounds", "Who Runs Behind Them", "Defeat those who chase the army", (0, 58), "s_gap",
+                  [g("scout", -4, 64, 180), g("scout", 4, 64, 180), g("warrior", 0, 66, 180), g("archer", 3, 69, 180)], r=9, entry=[0, 50], late=True, awake=True, mix=False,
+                  intro="It isn't only the giant that frightens them. Somebody is chasing them, and laughing.",
+                  more=[[1, [["captain", 0, 68], ["shield", -4, 67], ["warrior", 4, 67]], "Their captain comes through the gap!", 0.2], [1, [["stalker", -5, 66], ["stalker", 5, 66], ["brute", 0, 69]], "The last of the hunters!", 0.25]], how=[PARRY]),
+            champ("drummer", "s_bheri", "The One Who Woke Him", "Defeat Bheri, the war drummer", (0, 114), "stays", "The drum is quiet. Only the steps behind the wall go on.", ring=11, lamp="hill",
+                  how=[{"say": "[s_jump]  Jump over the ring that runs along the ground"}, {"say": "Strike when he has to catch his breath"}]),
+        ],
+        "change": {"gap": {"when": ["done:hounds"]}, "hill": {"when": ["done:drummer"]},
+                   "hunted": {"more": [[2, [["captain", 0, 123], ["shield", -4, 122], ["scout", 4, 122]], "Their captain wants the ones who cannot run!", 0.2], [1, [["brute", 0, 123], ["warrior", -5, 121], ["warrior", 5, 121], ["archer", 0, 125]], "They come down from both sides of the ridge!", 0.25]]},
+                   "wall": {"need": 15, "most": 5, "kinds": ["warrior", "shield", "warrior", "archer", "captain", "scout", "brute", "warrior", "stalker", "sorcerer"]}},
+        "extras": [{"do": "host", "id": "host", "at": [0, 0], "plain": [], "troops": [
+            {"id": "b%d" % i, "at": [x, 158], "yaw": 0, "files": 8, "rows": 8, "gap": 1.5, "loose": 0.3, "flags": 1, "does": "ready", "when": ["done:s_hill"], "then": [{"when": ["entered:wall"], "at": [x * 1.2, 174], "does": "cheer"}]} for i, x in enumerate([-24, -12, 12, 24])]
+            + [{"id": "f%d" % i, "at": [x, z], "yaw": 0, "files": 8, "rows": 8, "gap": 1.8, "loose": 0.6, "does": "fight", "foes": ["r_warrior", "r_shield", "r_pike"], "when": ["done:s_hill"]} for i, (x, z) in enumerate([(-19, 188), (19, 188), (-20, 203), (20, 203)])]}],
+    },
+    "rw_waking_2": {
+        "steps": [
+            fight("wagon_raid", "They Want the Ropes", "Keep them away from the ropes", (2, 30), "t_ropes",
+                  [g("warrior", -3, 36, 180), g("shield", 3, 38, 180), g("scout", 7, 35, 180), g("archer", 0, 43, 180)], r=10, entry=[1, 26], late=True, awake=True,
+                  intro="Somebody on the wall has understood what the ropes are for.",
+                  more=[[1, [["captain", 2, 40], ["stalker", -5, 36], ["scout", 8, 38]], "Their captain has a torch in his hand. He wants to burn the ropes!", 0.25]], how=[PARRY]),
+            {"type": "line", "id": "before_him", "title": "Those Who Run Before Him", "goal": "Hold the line until he comes", "area": [0, 62, 12], "entry": [0, 56], "main": True, "before": "mountain", "clear": [[0, 62, 13]],
+             "from": [0, 52], "to": [0, 76], "wide": 18, "most": 5, "need": 14, "begin": 0.35, "kinds": ["warrior", "shield", "warrior", "archer", "captain", "scout", "brute", "stalker", "warrior", "sorcerer"],
+             "intro": "First come the rakshasas who still dare to fight in front of him.", "cries": ["Stand with Angada!", "Hold them!", "For Rama!"], "done": {"title": "They make room", "lore": "All at once they run to both sides. Nobody wants to stand under his feet."}},
+        ],
+        "extras": [{"do": "host", "id": "host", "at": [0, 0], "plain": [], "troops": [
+            {"id": "f%d" % i, "at": [x, z], "yaw": 0, "files": 8, "rows": 8, "gap": 1.8, "loose": 0.6, "flags": 1, "does": "fight", "foes": ["r_warrior", "r_shield", "r_pike"], "when": ["done:t_ropes"], "then": [{"when": ["done:before_him"], "gone": True}]}
+            for i, (x, z) in enumerate([(-20, 60), (20, 60), (-34, 62), (34, 62), (-20, 78), (20, 78), (-34, 80), (34, 80)])]}],
+        "views": [{"look": "behind", "climb": True, "at": [0, 62], "half": [30, 15], "lies": 0, "yaw": 0, "tilt": 13, "high": 2.2, "shows": 18, "line": False, "cut": False, "follow": True, "when": ["done:wagon_raid", "!done:before_him"]}],
+    },
+    "rw_rite_1": {
+        "steps": [
+            fight("smoke_line", "Nobody Is to See the Smoke", "Defeat the guards on the way to the grove", (-8, 101), "grovers",
+                  [g("captain", -8, 107, 180), g("shield", -12, 104, 180), g("stalker", -3, 104, 180), g("archer", -9, 111, 180)], r=9, entry=[-11, 93], late=True,
+                  intro="Black smoke rises over the trees. Somebody has been burning something there since noon.",
+                  more=[[1, [["sorcerer", -7, 110], ["warrior", -12, 107], ["warrior", -3, 108]], "A sorcerer guards them. Strike him first!", 0.25]], how=[PARRY]),
+            champ("keeper", "s_vanapala", "The Keeper of the Grove", "Defeat Vanapala, who keeps everybody out of the wood", (8, 128), "edge", "The roots lie still. The way into the dark wood is open.", ring=10.5, lamp="way",
+                  how=[{"say": "[s_gift]  Raise a stone beneath him. The roots tear"}, {"say": "Strike while nothing covers him"}]),
+        ],
+        "change": {"riders": {"more": [[1, [["stalker", -22, 80], ["scout", -10, 86], ["warrior", -16, 89]], "More of them turn back to fight!", 0.2], [1, [["brute", -15, 89], ["shield", -20, 86], ["archer", -9, 88]], "The last of the rear guard!", 0.25]]},
+                   "grovers": {"more": [[1, [["stalker", 3, 133], ["stalker", 14, 126], ["shield", 8, 137]], "Something moves between the trunks!", 0.25]]}},
+    },
+    "rw_rite_2": {
+        "steps": [
+            fight("wood_1", "Eyes Among the Trunks", "Defeat those who wait in the dark", (3, 50), "r_circle",
+                  [g("stalker", -1, 54, 180), g("stalker", 7, 53, 180), g("warrior", 4, 57, 180), g("shield", 1, 57, 180)], r=8, entry=[0, 43], late=True, awake=True,
+                  more=[[1, [["captain", 4, 58], ["scout", -2, 56], ["archer", 7, 59]], "Their captain steps out from behind a tree!", 0.2]], how=["[s_gift]  A raised stone stops an arrow, and whoever runs into it falls", PARRY]),
+            fight("wood_2", "They Bring More Wood", "Stop those who feed the fires", (2, 89), "r_wheel",
+                  [g("brute", 3, 95, 180), g("warrior", -2, 94, 180), g("warrior", 7, 93, 180), g("archer", 2, 98, 180)], r=8, entry=[3, 82], late=True, awake=True,
+                  more=[[1, [["shield", -2, 96], ["shield", 6, 96], ["sorcerer", 2, 99]], "Two shields and a sorcerer behind them!", 0.25]]),
+            fight("wood_3", "The Watch Before the Altar", "Defeat the watch before the last ring", (-2, 124), "r_altar",
+                  [g("captain", -2, 130, 180), g("stalker", -7, 127, 180), g("stalker", 3, 127, 180), g("ghoul", -4, 131, 180), g("ghoul", 1, 131, 180)], r=8, entry=[0, 117], late=True, awake=True,
+                  more=[[1, [["brute", -2, 131], ["warrior", -7, 129], ["scout", 3, 129]], "The ground shakes between the roots!", 0.25]], how=[PARRY]),
+            fight("wood_4", "Only a Few More Words", "Break through to the altar", (1, 171), "uncle",
+                  [g("captain", -2, 176, 180), g("captain", 4, 176, 180), g("shield", 1, 178, 180), g("archer", 1, 181, 180)], r=9, entry=[1, 163], late=True, awake=True,
+                  intro="One can hear him already. He is speaking faster now.",
+                  more=[[1, [["sorcerer", 1, 180], ["stalker", -5, 176], ["warrior", 6, 176]], "The last who still stand between Lakshmana and the altar!", 0.25]], how=[PARRY]),
+        ],
+    },
+    "rw_last_1": {
+        "steps": [
+            fight("barricade", "The Barricade at Dawn", "Break through the barricade", (7, 22), "steps",
+                  [g("shield", 4, 27, 180), g("shield", 10, 27, 180), g("captain", 7, 29, 180), g("archer", 9, 32, 180)], r=9, entry=[4, 13], late=True,
+                  intro="Morning. All along the causeway the army is already fighting.",
+                  more=[[1, [["warrior", 3, 29], ["warrior", 11, 29], ["scout", 7, 31]], "More of them jump down from the causeway!", 0.2], [1, [["brute", 7, 31], ["stalker", 2, 27]], "He carries half a gate as his shield!", 0.25]], how=[PARRY]),
+        ],
+        "change": {"steps": {"more": [[1, [["scout", 0, 56], ["warrior", 6, 56], ["archer", 3, 58]], "More of them come down from the gate. Parry them, one after the other", 0.2],
+                                      [1, [["captain", 3, 56], ["shield", -1, 55], ["shield", 7, 55], ["sorcerer", 3, 59]], "Ravana's own men. Strike the sorcerer first!", 0.25]]}},
+        "extras": [{"do": "host", "id": "host", "at": [0, 0], "plain": [], "troops": [
+            {"id": "f%d" % i, "at": [x, z], "yaw": 0, "files": 8, "rows": 8, "gap": 1.8, "loose": 0.6, "flags": 1, "does": "fight", "foes": ["r_warrior", "r_shield", "r_pike"], "when": ["done:promise"], "then": [{"when": ["done:gate_fight"], "gone": True}]}
+            for i, (x, z) in enumerate([(-13, 26), (26, 30), (-16, 44), (-18, 62), (22, 82), (-22, 82)])]}],
+    },
+    "rw_last_2": {
+        "steps": [
+            champ("bearer", "s_dhvaja", "The Bearer of the Black Standard", "Defeat Dhvaja, who holds Ravana's army together", (-6, 98), "stand", "The black standard falls, and all along the field they begin to run. The way to Ravana is open.", ring=11.5, lamp="line",
+                  how=[{"say": "[s_gift]  Burn his darkness away: fire, sunlight or lightning"}, {"say": "Later he hides in dust: wind, wings or water"}]),
+        ],
+        "change": {"front": {"need": 18, "most": 5, "kinds": ["warrior", "shield", "scout", "captain", "warrior", "archer", "brute", "shield", "stalker", "warrior", "sorcerer", "scout"]}},
+        "extras": [{"do": "host", "id": "host", "at": [0, 0], "plain": [], "troops": [
+            {"id": "f%d" % i, "at": [x, z], "yaw": 0, "files": 8 if abs(x) < 30 else 16, "rows": 8, "gap": 1.8, "loose": 0.6, "flags": 1, "does": "fight", "foes": ["r_warrior", "r_shield", "r_pike"], "when": ["done:gold"], "then": [{"when": ["done:stand"], "gone": True}]}
+            for i, (x, z) in enumerate([(-22, 52), (21, 52), (40, 62), (-42, 84), (19, 76), (-27, 88), (16, 98), (34, 92), (-30, 112), (18, 116)])]
+            + [{"id": "s%d" % i, "at": [x, 34], "yaw": 0, "files": 8, "rows": 8, "gap": 1.5, "loose": 0.2, "flags": 1, "does": "cheer", "when": ["done:gold"], "then": [{"when": ["done:front"], "at": [x * 1.3, 62], "does": "ready"}, {"when": ["done:stand"], "gone": True}]} for i, x in enumerate([-12, 15])]}],
+        "views": [{"look": "behind", "climb": True, "at": [-2, 76], "half": [34, 37], "lies": 0, "yaw": 0, "tilt": 13, "high": 2.2, "shows": 18, "line": False, "cut": False, "follow": True, "when": ["done:gold", "!done:bearer"]}],
+    },
+    "rw_last_3": {
+        "steps": [
+            # the war is over, and not everybody has heard it (ours). Nobody is hunted down: their leader gives up
+            fight("last_guards", "It Is Over", "Stop the men who still fight for Ravana", (5, 19), "to_garden",
+                  [g("warrior", 2, 24, 180), g("shield", 8, 24, 180), g("scout", 11, 21, 180), g("archer", 6, 29, 180)], r=9, entry=[5, 12], late=True, awake=True,
+                  intro="The fire burns low. Behind the palace somebody is still blowing a war horn.",
+                  more=[[1, [["captain", 6, 28], ["shield", 1, 26], ["warrior", 11, 26]], "They don't want to hear that he is dead!", 0.25]], how=[PARRY]),
+            champ("gatekeeper", "s_argala", "The Last Gatekeeper", "Make Argala understand that the war is over", (6, 22), "to_garden", "He lays his spear down beside the gate, very carefully, as if he might need it again.", ring=10, lamp="field",
+                  how=[{"say": "He waits behind his spear. Let him wait, and strike when he lowers it"}]),
+            fight("robbers", "Ravana's Own Men", "Protect the people of Lanka from the robbers", (2, 170), "stones",
+                  [g("captain", 2, 176, 180), g("warrior", -3, 174, 180), g("warrior", 7, 174, 180), g("archer", 2, 180, 180)], r=9, entry=[2, 164], late=True, awake=True,
+                  intro="They fought for this city until yesterday. Today they break open its doors. Angada has come to help, and there is only one side to stand on.",
+                  more=[[1, [["brute", 2, 178], ["scout", -4, 176], ["stalker", 8, 176]], "They won't let go of what they have taken!", 0.25]], how=[PARRY]),
+        ],
     },
 }
 

@@ -555,6 +555,7 @@
    "raids": {
     "raid_1": 1,
     "raid_2": 2,
+    "raid_torrent": 2,
     "raid_3": 3,
     "raid_4": 0
    },
@@ -600,9 +601,15 @@
      ]
     },
     {
-     "s": 158.5,
+     "s": 118,
      "until": [
-      "done:raid_3"
+      "done:raid_torrent"
+     ]
+    },
+    {
+     "s": 156,
+     "until": [
+      "done:breaker"
      ]
     },
     {
@@ -1363,7 +1370,7 @@
      ],
      "do": {
       "angada": {
-       "clip": "Hear_2",
+       "clip": "Listen",
        "eyes": [
         2,
         2.4,
@@ -1683,7 +1690,7 @@
      ],
      "do": {
       "angada": {
-       "clip": "Hear_2",
+       "clip": "Listen",
        "eyes": [
         2,
         2.2,
@@ -1884,6 +1891,107 @@
    "main": true
   },
   {
+   "type": "fight",
+   "id": "raid_torrent",
+   "title": "Between Two Gaps",
+   "goal": "Protect the wounded",
+   "area": [
+    -11.71,
+    105.44,
+    11
+   ],
+   "entry": [
+    -11.71,
+    105.44
+   ],
+   "after": "block",
+   "main": true,
+   "late": true,
+   "awake": true,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      -6.05,
+      102.62
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -6.61,
+      98.66
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -5.08,
+      109.56
+     ],
+     "lookout": false,
+     "strolls": false
+    },
+    {
+     "kind": "shield",
+     "at": [
+      -5.49,
+      106.58
+     ],
+     "lookout": false,
+     "strolls": false
+    }
+   ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "captain",
+       -5.77,
+       104.6
+      ],
+      [
+       "archer",
+       -5.48,
+       99.51
+      ],
+      [
+       "stalker",
+       -4.94,
+       110.55
+      ]
+     ],
+     "They have waited until nobody can go back!"
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       -5.77,
+       104.6
+      ],
+      [
+       "warrior",
+       -6.61,
+       98.66
+      ],
+      [
+       "warrior",
+       -4.94,
+       110.55
+      ]
+     ],
+     "The biggest of them. Raise a stone in his way"
+    ]
+   ]
+  },
+  {
    "type": "solve",
    "id": "viaduct",
    "title": "The Broken Bridge",
@@ -1897,7 +2005,7 @@
     -15.62,
     119.42
    ],
-   "after": "block",
+   "after": "raid_torrent",
    "main": true
   },
   {
@@ -2004,6 +2112,47 @@
      ],
      "The ground is shaking. Something big is coming down"
     ]
+   ]
+  },
+  {
+   "type": "champion",
+   "id": "breaker",
+   "title": "The Road Breaker",
+   "goal": "Defeat Parigha, who wants to break the road",
+   "area": [
+    -22.93,
+    155.8,
+    8
+   ],
+   "entry": [
+    -24.63,
+    153.13
+   ],
+   "after": "raid_3",
+   "main": true,
+   "clear": [],
+   "boss": {
+    "file": "s_parigha",
+    "at": [
+     -22.93,
+     155.8
+    ],
+    "ring": 7.5,
+    "wake": 9.0,
+    "burnt": 0,
+    "lamp": "hoofs"
+   },
+   "done": {
+    "title": "",
+    "lore": "The road is still there. One after another they walk past him."
+   },
+   "how": [
+    {
+     "say": "[s_gift]  Raise a stone right at his feet"
+    },
+    {
+     "say": "Strike while he lies open"
+    }
    ]
   },
   {
@@ -2203,7 +2352,7 @@
      ],
      "do": {
       "angada": {
-       "clip": "Hear_2"
+       "clip": "Listen"
       }
      },
      "fx": [
@@ -2245,7 +2394,7 @@
      ]
     }
    ],
-   "after": "raid_3",
+   "after": "breaker",
    "entry": [
     -23.79,
     160.65
@@ -4067,14 +4216,14 @@
    {
     "secs": 5.4,
     "from": [
-     -2.3,
-     1.95,
-     8.0
+     -2.8,
+     2.04,
+     7.68
     ],
     "to": [
-     -2.22,
-     1.95,
-     7.95
+     -2.723,
+     2.04,
+     7.68
     ],
     "at": [
      -0.092,

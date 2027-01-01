@@ -581,9 +581,9 @@
 			"from": [2, 42],
 			"to": [0, 74],
 			"wide": 13,
-			"kinds": ["warrior", "shield", "scout", "captain", "warrior", "archer", "shield", "scout"],
-			"most": 4,
-			"need": 14,
+			"kinds": ["warrior", "shield", "scout", "captain", "warrior", "archer", "brute", "shield", "stalker", "warrior", "sorcerer", "scout"],
+			"most": 5,
+			"need": 18,
 			"begin": 0.25,
 			"cries": ["Make way for the chariot!", "Hold the line!", "For Rama!"],
 			"clear": [
@@ -599,13 +599,35 @@
 		},
 		{
 			"type": "fight",
+			"id": "drummers",
+			"title": "The Drummers in the Hollow",
+			"kicker": "CHAPTER TEN",
+			"goal": "Get the drummers out",
+			"area": [-23, 68, 8],
+			"entry": [-23, 68],
+			"guards": [
+				{"kind": "captain", "at": [-25, 71]},
+				{"kind": "warrior", "at": [-21, 72]},
+				{"kind": "scout", "at": [-27, 66]},
+				{"kind": "archer", "at": [-28, 72]}
+			],
+			"clear": [[0, 0, 11]],
+			"main": true,
+			"after": "front",
+			"late": true,
+			"intro": "The drums have gone quiet on the left. Somebody has cut the drummers off.",
+			"more": [[1, [["shield", -25, 74], ["brute", -22, 75], ["scout", -29, 69]], "More of them run up to the hollow!", 0.3]],
+			"done": {"title": "The drums are beating again", "lore": ""}
+		},
+		{
+			"type": "fight",
 			"id": "black",
 			"title": "The Black Standards",
 			"kicker": "CHAPTER TEN",
 			"goal": "Break Ravana's own guard",
 			"area": [-6, 98, 16],
 			"entry": [-6, 98],
-			"after": "front",
+			"after": "drummers",
 			"main": true,
 			"guards": [
 				{"kind": "captain", "at": [-6, 103]},
@@ -630,28 +652,19 @@
 			"clear": [[-6, 98, 17]]
 		},
 		{
-			"type": "fight",
-			"id": "drummers",
-			"title": "The Drummers in the Hollow",
+			"type": "champion",
+			"id": "bearer",
+			"title": "The Bearer of the Black Standard",
+			"goal": "Defeat Dhvaja, who holds Ravana's army together",
+			"area": [-6, 98, 8],
+			"entry": [-6, 98],
+			"main": true,
+			"clear": [[-6, 98, 12.5]],
+			"boss": {"file": "s_dhvaja", "at": [-6, 98], "ring": 11.5, "wake": 9.0, "burnt": 0, "lamp": "line"},
+			"done": {"title": "", "lore": "The black standard falls, and all along the field they begin to run. The way to Ravana is open."},
+			"how": [{"say": "[s_gift]  Burn his darkness away: fire, sunlight or lightning"}, {"say": "Later he hides in dust: wind, wings or water"}],
 			"kicker": "CHAPTER TEN",
-			"goal": "Get the drummers out",
-			"area": [-23, 68, 8],
-			"entry": [-23, 68],
-			"side": {
-				"offer": [-8, 56],
-				"asks": "Our drums have gone quiet over there. Somebody has cut the drummers off.",
-				"reward": "all your health back, and it stays fuller",
-				"gives": {"petals": 1},
-				"heals": 1.0,
-				"when": ["done:front"]
-			},
-			"guards": [
-				{"kind": "captain", "at": [-25, 71]},
-				{"kind": "warrior", "at": [-21, 72]},
-				{"kind": "scout", "at": [-27, 66]},
-				{"kind": "archer", "at": [-28, 72]}
-			],
-			"clear": [[0, 0, 11]]
+			"after": "black"
 		},
 		{
 			"type": "reach",
@@ -661,7 +674,7 @@
 			"goal": "Go to your place at Rama's back",
 			"area": [2, 120, 5],
 			"entry": [2, 116],
-			"after": "black",
+			"after": "bearer",
 			"main": true,
 			"clear": []
 		},
@@ -1333,6 +1346,181 @@
 			"low": 20,
 			"seed": 9,
 			"bare": [[0, 138, 20.5], [0, 114, 7], [27.6, 148.6, 9], [21.9, 154.3, 9], [16.3, 159.9, 9], [10.6, 165.6, 9]]
+		},
+		{
+			"do": "host",
+			"id": "host",
+			"at": [0, 0],
+			"plain": [],
+			"troops": [
+				{
+					"id": "f0",
+					"at": [-22, 52],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:gold"],
+					"then": [{"when": ["done:stand"], "gone": true}]
+				},
+				{
+					"id": "f1",
+					"at": [21, 52],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:gold"],
+					"then": [{"when": ["done:stand"], "gone": true}]
+				},
+				{
+					"id": "f2",
+					"at": [40, 62],
+					"yaw": 0,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:gold"],
+					"then": [{"when": ["done:stand"], "gone": true}]
+				},
+				{
+					"id": "f3",
+					"at": [-42, 84],
+					"yaw": 0,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:gold"],
+					"then": [{"when": ["done:stand"], "gone": true}]
+				},
+				{
+					"id": "f4",
+					"at": [19, 76],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:gold"],
+					"then": [{"when": ["done:stand"], "gone": true}]
+				},
+				{
+					"id": "f5",
+					"at": [-27, 88],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:gold"],
+					"then": [{"when": ["done:stand"], "gone": true}]
+				},
+				{
+					"id": "f6",
+					"at": [16, 98],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:gold"],
+					"then": [{"when": ["done:stand"], "gone": true}]
+				},
+				{
+					"id": "f7",
+					"at": [34, 92],
+					"yaw": 0,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:gold"],
+					"then": [{"when": ["done:stand"], "gone": true}]
+				},
+				{
+					"id": "f8",
+					"at": [-30, 112],
+					"yaw": 0,
+					"files": 16,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:gold"],
+					"then": [{"when": ["done:stand"], "gone": true}]
+				},
+				{
+					"id": "f9",
+					"at": [18, 116],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.8,
+					"loose": 0.6,
+					"flags": 1,
+					"does": "fight",
+					"foes": ["r_warrior", "r_shield", "r_pike"],
+					"when": ["done:gold"],
+					"then": [{"when": ["done:stand"], "gone": true}]
+				},
+				{
+					"id": "s0",
+					"at": [-12, 34],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.2,
+					"flags": 1,
+					"does": "cheer",
+					"when": ["done:gold"],
+					"then": [{"when": ["done:front"], "at": [-15.600000000000001, 62], "does": "ready"}, {"when": ["done:stand"], "gone": true}]
+				},
+				{
+					"id": "s1",
+					"at": [15, 34],
+					"yaw": 0,
+					"files": 8,
+					"rows": 8,
+					"gap": 1.5,
+					"loose": 0.2,
+					"flags": 1,
+					"does": "cheer",
+					"when": ["done:gold"],
+					"then": [{"when": ["done:front"], "at": [19.5, 62], "does": "ready"}, {"when": ["done:stand"], "gone": true}]
+				}
+			],
+			"by": "fights"
 		}
 	],
 	"mix": false,
@@ -1413,5 +1601,23 @@
 			}
 		]
 	},
-	"story": "rw_last_2"
+	"story": "rw_last_2",
+	"views": [
+		{
+			"look": "behind",
+			"climb": true,
+			"at": [-2, 76],
+			"half": [34, 37],
+			"lies": 0,
+			"yaw": 0,
+			"tilt": 13,
+			"high": 2.2,
+			"shows": 18,
+			"line": false,
+			"cut": false,
+			"follow": true,
+			"when": ["done:gold", "!done:bearer"],
+			"by": "fights"
+		}
+	]
 }

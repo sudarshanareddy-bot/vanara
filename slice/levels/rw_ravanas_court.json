@@ -953,7 +953,10 @@
 			"awake": true,
 			"top": 13.2,
 			"intro": "The whole city has heard his name. Now they may strike at him, and he at them.",
-			"more": [[1, [["warrior", 8, 133], ["scout", -8, 133], ["scout", 0, 135]], "More of the guard come up the stairs!", 0.25]],
+			"more": [
+				[1, [["warrior", 8, 133], ["scout", -8, 133], ["scout", 0, 135]], "More of the guard come up the stairs!", 0.25],
+				[1, [["brute", 0, 134], ["shield", -8, 131], ["archer", 8, 134]], "The biggest man in the palace guard!", 0.25]
+			],
 			"kicker": "CHAPTER FIVE",
 			"after": "cry"
 		},
@@ -999,7 +1002,7 @@
 			"late": true,
 			"awake": true,
 			"top": 20.4,
-			"more": [[0, [["captain", 52, 230], ["scout", 53, 227]], "Their captain comes over the roof!", 0.3]],
+			"more": [[1, [["captain", 52, 230], ["scout", 53, 227]], "Their captain comes over the roof!", 0.3]],
 			"kicker": "CHAPTER FIVE",
 			"after": "ring_b"
 		},
@@ -1101,6 +1104,21 @@
 			]
 		},
 		{
+			"type": "champion",
+			"id": "night_captain",
+			"title": "The Captain of the Night Watch",
+			"goal": "Defeat Prahari, captain of the night watch",
+			"area": [85, 232, 8],
+			"entry": [85, 232],
+			"main": true,
+			"clear": [[85, 232, 11.5]],
+			"boss": {"file": "s_prahari", "at": [85, 232], "ring": 10.5, "wake": 9.0, "burnt": 0, "lamp": ""},
+			"done": {"title": "", "lore": "Nobody in the city gives orders any more tonight."},
+			"how": [{"say": "Keep moving while he throws fire"}, {"say": "He waits behind his spear. Strike when he lowers it"}],
+			"kicker": "CHAPTER FIVE",
+			"after": "court"
+		},
+		{
 			"type": "solve",
 			"id": "ring_c",
 			"title": "The Third Bell",
@@ -1108,7 +1126,7 @@
 			"goal": "Strike the peg, and the bell falls",
 			"area": [85, 232, 8],
 			"entry": [85, 232],
-			"after": "court",
+			"after": "night_captain",
 			"main": true,
 			"clear": []
 		},
