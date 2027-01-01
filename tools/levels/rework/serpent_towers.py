@@ -58,7 +58,7 @@ extra(L, "sky_towers", "sky", start="a", clouds=13.0,
       nest={"on": "nest", "off": [0, 3.2], "young": 3, "down": "safe", "up": "high", "flag_down": "bigger_ones", "flag_up": "smallest"},
       great={"at": [140, 108], "top": 52, "tails": ["v3", "v4"], "from": ["extra:smallest"], "opens_flag": "fallen"},
       goals={"first_tower": {"snakes": ["s1", "s2", "s3"]}},
-      moves=[{"from": "ground", "when": ["done:garuda", "!extra:fallen"], "to": "a", "secs": 1.2},
+      moves=[{"from": "ground", "when": ["done:garuda", "!extra:fallen", "!done:t4"], "to": "a", "secs": 1.2},
              {"from": "safe", "when": ["done:thieves", "!extra:smallest"], "to": "nest", "secs": 2.5, "says": "One is still up there. Come."},
              {"from": "nest", "when": ["done:watchers", "!extra:fallen"], "to": "high", "secs": 1.5, "says": "It is awake. Come up, high above its head."},
              {"from": "sky", "when": ["extra:fallen"], "to": [-2, -28], "secs": 3.0}])
@@ -102,7 +102,7 @@ aloft("watchers", "They Are Calling It", "t3", "nest", "Dive onto the men at the
       done=("Nobody calls it any more", "But it has woken all the same."))
 
 L.last = "t4"
-L.step("line", "charge", "The Whole Army Shouts", 0, "Drive them back with the army", area=[14, 4, 15], entry=[4, 0], **{"from": [0, -4], "to": [32, 16]}, wide=16, most=5, need=14,
+L.step("line", "charge", "The Whole Army Shouts", 0, "Drive them back with the army", area=[14, 4, 15], entry=[4, 0], **{"from": [0, -4], "to": [26, 12]}, wide=16, most=5, need=14,
        kinds=["warrior", "shield", "scout", "warrior", "archer", "captain", "stalker", "brute", "warrior", "sorcerer"], begin=0.3,
        intro="The brothers are alive, and everyone on the field has seen it. Two nights the army has waited for this.",
        how=[{"say": "[s_gift]  Garuda's wings throw a whole row of them back"}, {"say": "Stay close to the standard and push it forward"}],

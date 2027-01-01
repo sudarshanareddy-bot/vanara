@@ -448,7 +448,7 @@
 			"main": true,
 			"done": {"title": "They run for the gate", "lore": "Behind them somebody begins to sing, and soon the whole field sings."},
 			"from": [0, -4],
-			"to": [32, 16],
+			"to": [26, 12],
 			"wide": 16,
 			"most": 5,
 			"need": 14,
@@ -459,15 +459,28 @@
 			"clear": [
 				[0, 0, 11],
 				[0.0, -4.0, 4.5],
-				[4.0, -1.5, 4.5],
-				[8.0, 1.0, 4.5],
-				[12.0, 3.5, 4.5],
-				[16.0, 6.0, 4.5],
-				[20.0, 8.5, 4.5],
-				[24.0, 11.0, 4.5],
-				[28.0, 13.5, 4.5],
-				[32.0, 16.0, 4.5]
+				[4.3, -1.3, 4.5],
+				[8.7, 1.3, 4.5],
+				[13.0, 4.0, 4.5],
+				[17.3, 6.7, 4.5],
+				[21.7, 9.3, 4.5],
+				[26.0, 12.0, 4.5]
 			]
+		},
+		{
+			"type": "champion",
+			"id": "nagapala",
+			"title": "The Keeper of the Serpents",
+			"goal": "Defeat Nagapala, who kept Indrajit's serpents",
+			"area": [22, 10, 8],
+			"entry": [22, 10],
+			"main": true,
+			"clear": [[22, 10, 12]],
+			"boss": {"file": "s_nagapala", "at": [22, 10], "ring": 11, "wake": 11.0, "burnt": 0, "lamp": "field"},
+			"done": {"title": "", "lore": "Nobody in Lanka will ever throw serpents at them again."},
+			"how": [{"say": "[s_gift]  Open the wings close to him. The serpents let go"}, {"say": "Strike while nothing covers him"}],
+			"kicker": "CHAPTER FIVE",
+			"after": "charge"
 		},
 		{
 			"type": "talk",
@@ -477,7 +490,7 @@
 			"goal": "Go to Lakshmana",
 			"area": [-2, -22, 9],
 			"entry": [-2, -22],
-			"after": "charge",
+			"after": "nagapala",
 			"main": true,
 			"say": "nights",
 			"clear": [[-2, -22, 9]]
@@ -487,10 +500,12 @@
 	"palms": [[-11.5, -14.6], [-11.1, -29.0], [-1.5, 11.9], [10.3, -10.7], [9.5, -17.5], [6.2, -13.4]],
 	"animals": [
 		{"kind": "peacock", "at": [25.6, 19.2]},
+		{"kind": "macaque", "at": [30.7, 19.4]},
 		{"kind": "macaque", "at": [-11.8, 15.5]},
-		{"kind": "macaque", "at": [13.6, 15.4]},
+		{"kind": "chital", "at": [13.6, 15.4]},
 		{"kind": "chital", "at": [-1.5, -35.5]},
-		{"kind": "chital", "at": [0.6, -37.1]},
+		{"kind": "elephant", "at": [0.6, -37.1]},
+		{"kind": "blackbuck", "at": [35.0, 17.7]},
 		{"kind": "kite", "at": [-2, -22], "up": -1}
 	],
 	"camps": [],
@@ -559,7 +574,7 @@
 			"great": {"at": [140, 108], "top": 52, "tails": ["v3", "v4"], "from": ["extra:smallest"], "opens_flag": "fallen"},
 			"goals": {"first_tower": {"snakes": ["s1", "s2", "s3"]}},
 			"moves": [
-				{"from": "ground", "when": ["done:garuda", "!extra:fallen"], "to": "a", "secs": 1.2},
+				{"from": "ground", "when": ["done:garuda", "!extra:fallen", "!done:t4"], "to": "a", "secs": 1.2},
 				{"from": "safe", "when": ["done:thieves", "!extra:smallest"], "to": "nest", "secs": 2.5, "says": "One is still up there. Come."},
 				{
 					"from": "nest",

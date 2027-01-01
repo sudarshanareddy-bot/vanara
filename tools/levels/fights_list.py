@@ -204,6 +204,8 @@ LEVELS = {
                   [g("captain", 8, 10, 200), g("shield", 4, 11, 190), g("warrior", 12, 7, 220), g("stalker", 0, 11, 170), g("archer", 13, 13, 220)], r=10, entry=[2, -3], late=True, awake=True,
                   intro="Rama and Lakshmana are on their feet, and the whole army shouted for joy. In the city they heard it.",
                   more=[[1, [["brute", 9, 12], ["sorcerer", 13, 10], ["warrior", 3, 13]], "More of them come from the gate!", 0.3]], how=[PARRY]),
+            champ("nagapala", "s_nagapala", "The Keeper of the Serpents", "Defeat Nagapala, who kept Indrajit's serpents", (22, 10), "t_nights", "Nobody in Lanka will ever throw serpents at them again.", ring=11, wake=11.0, lamp="field",
+                  how=[{"say": "[s_gift]  Open the wings close to him. The serpents let go"}, {"say": "Strike while nothing covers him"}]),
         ],
         "mix": False,
     },

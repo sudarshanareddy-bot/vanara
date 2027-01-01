@@ -398,6 +398,14 @@ sub("s_chhadma", "Chhadma, the Borrowed Shape", "It wears the shape of a captain
     {"cut": swing((0.9, 160, 3.8, 18), (0.65, 160, 3.8, 16)), "cut3": swing((0.85, 160, 3.8, 16), (0.6, 160, 3.8, 15), (0.9, 360, 4.0, 19), tired=1.4), "lanes": lanes(3, 15, open=2.4), "step": step(16),
      "two": copies(3, "Only the living one casts a shadow", burst=2.8, dmg=12), "four": copies(4, "Look for the one with a shadow", burst=2.8, dmg=12)},
     orc("r_general", "khadga", tall=2.7), wall="dust", last="")
+# chapter 9: the man who kept the serpents; they lie round him like armour and fear only wings
+_COILS = {"share": 0.2, "by": ["garuda", "heavy"], "times": 4, "secs": 9, "says": "The serpents let go of him! Strike!", "hint": "Serpents lie round him like armour. They fear nothing but Garuda's wings"}
+sub("s_nagapala", "Nagapala, Keeper of the Serpents", "He fed Indrajit's serpents with his own hand. Now the last of them lie round his arms and his chest.", 1150,
+    [stage(1.0, {"cut": 4, "lash": 4, "step": 3}, "lash", guard=_COILS),
+     stage(0.5, {"cut3": 4, "lash2": 5, "rush": 4, "call": 2}, "lash2", quick=1.1, says="The serpents come back to him", guard={**_COILS, "hint": "Open the wings close to him again"})],
+    {"cut": swing((0.9, 160, 4.0, 16), (0.65, 160, 4.0, 14)), "cut3": swing((0.85, 160, 4.0, 14), (0.6, 160, 4.0, 13), (0.9, 360, 4.2, 17), tired=1.4), "lash": lanes(3, 14, open=2.4), "lash2": lanes(5, 14, open=2.6),
+     "step": step(14), "rush": rush(1.05, 16, 2.8), "call": summon("scout warrior", "Two of his men run to help him", every=30)},
+    orc("r_general", "khadga", tall=2.9), wall="dust", last="They're... gone. All of them.")
 POLY = {"horseman": "r_narantaka", "tide_warden": "r_general", "asura": "r_asura", "asura_giant": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "indrajit3": "r_indrajit", "indrajit_gate": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "kumbha": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
         "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "face_thief": "r_vajra", "vikarala": "r_vikarala"}
 B["seizer"]["she"] = True

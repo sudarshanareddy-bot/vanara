@@ -17,6 +17,11 @@ func play(walker, towers: SliceSkyTowers, m: SliceTask) -> bool:
 		if "from=watchers" in OS.get_cmdline_user_args():
 			for f in ["first_tower", "bigger_ones", "smallest"]:
 				x._done(f, true)
+			for i in 400:
+				if h.position.y > 19.0:
+					break
+				await w.t._frames(1)
+			await w.t._frames(60)
 			x.wings._put(x.tops["high"])
 			await w.t._frames(40)
 		var were := m.foes().size()
@@ -30,8 +35,8 @@ func play(walker, towers: SliceSkyTowers, m: SliceTask) -> bool:
 	lv = x.lv
 	h = lv.hero
 	for a in OS.get_cmdline_user_args(): # from=t4: the towers before it are given to him
-		if a.begins_with("from=") and m.id < a.substr(5):
-			x._done({"t1": "first_tower", "t2": "bigger_ones", "t3": "smallest"}[m.id], true)
+		if a.begins_with("from=t") and m.id < a.substr(5):
+			x._done({"t1": "first_tower", "t2": "bigger_ones", "t3": "smallest"}.get(m.id, "smallest"), true)
 			x.wings._put(x.tops["high"])
 			await w.t._frames(20)
 			return true
@@ -87,7 +92,7 @@ func play(walker, towers: SliceSkyTowers, m: SliceTask) -> bool:
 				await w.t._frames(1)
 			await w.t._frames(60)
 			w.t._check(lv.gifts.grown("garuda") == 3, "the wings have grown: the dive")
-			await fly("g1")
+			await fly("g1", true)
 			await _ride("v3", 88.0)
 			await _dive(1)
 			await fly("g2", true)

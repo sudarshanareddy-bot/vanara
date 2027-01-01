@@ -742,6 +742,8 @@ func _carry(dt: float) -> void:
 
 
 func tick(dt: float) -> void:
+	if lv.story.holds(["done:t4"]): # whoever falls in the battle below does not wake on a tower
+		wings.home = Vector3.INF
 	_carry(dt)
 	var above := lv.cam.global_position.y > float(d.clouds) + 3.0
 	for m in _sea:

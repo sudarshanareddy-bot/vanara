@@ -1,0 +1,193 @@
+{
+ "about": "Ours, not from Valmiki's Ramayana.",
+ "script": "arts",
+ "name": "Nagapala, Keeper of the Serpents",
+ "intro": "He fed Indrajit's serpents with his own hand. Now the last of them lie round his arms and his chest.",
+ "hp": 2000,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "khadga",
+  "left": "",
+  "tall": 2.9,
+  "radius": 0.8,
+  "poly": "r_general"
+ },
+ "scale": 1.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.06,
+   "opener": "lash",
+   "moves": {
+    "cut": 4,
+    "lash": 4,
+    "step": 3
+   },
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "garuda",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 9,
+    "says": "The serpents let go of him! Strike!",
+    "hint": "Serpents lie round him like armour. They fear nothing but Garuda's wings"
+   }
+  },
+  {
+   "from": 0.5,
+   "pause": [
+    0.58,
+    0.94
+   ],
+   "quick": 1.17,
+   "opener": "lash2",
+   "moves": {
+    "cut3": 4,
+    "lash2": 5,
+    "rush": 4,
+    "call": 2
+   },
+   "says": "The serpents come back to him",
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "garuda",
+     "heavy"
+    ],
+    "times": 4,
+    "secs": 9,
+    "says": "The serpents let go of him! Strike!",
+    "hint": "Open the wings close to him again"
+   }
+  }
+ ],
+ "moves": {
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.9,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 22
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.65,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 20
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Boss_Cleave",
+     "wind": 0.85,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 20
+    },
+    {
+     "clip": "Boss_Back",
+     "wind": 0.6,
+     "arc": 160,
+     "range": 4.0,
+     "dmg": 18
+    },
+    {
+     "clip": "Boss_Hew",
+     "wind": 0.9,
+     "arc": 360,
+     "range": 4.2,
+     "dmg": 23
+    }
+   ],
+   "tired": 1.4
+  },
+  "lash": {
+   "kind": "lanes",
+   "near": 2.0,
+   "far": 40.0,
+   "wind": 1.25,
+   "count": 3,
+   "wide": 1.8,
+   "dmg": 20,
+   "every": 9,
+   "open": 2.11
+  },
+  "lash2": {
+   "kind": "lanes",
+   "near": 2.0,
+   "far": 40.0,
+   "wind": 1.25,
+   "count": 5,
+   "wide": 1.8,
+   "dmg": 20,
+   "every": 9,
+   "open": 2.29
+  },
+  "step": {
+   "kind": "step",
+   "near": 3.0,
+   "far": 40.0,
+   "gone": 0.65,
+   "times": 1,
+   "every": 7,
+   "blow": {
+    "clip": "Boss_Hew",
+    "wind": 0.8,
+    "arc": 150,
+    "range": 4.2,
+    "dmg": 20
+   }
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.05,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 22,
+   "open": 2.46,
+   "tired": 1.3,
+   "every": 7
+  },
+  "call": {
+   "kind": "summon",
+   "near": 0,
+   "far": 40.0,
+   "who": [
+    "scout",
+    "warrior"
+   ],
+   "says": "Two of his men run to help him",
+   "every": 30
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "last": "They're... gone. All of them.",
+ "wall": "dust"
+}
