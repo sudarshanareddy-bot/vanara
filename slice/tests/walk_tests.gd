@@ -1214,6 +1214,11 @@ func scene(from: Node, level: SliceLevel, take_ := "") -> void:
 		lv.get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 		lv.env.volumetric_fog_enabled = false
 		RenderingServer.directional_shadow_atlas_set_size(1024, true)
+		lv.get_viewport().mesh_lod_threshold = 5.0 # a small picture needs no fine bodies
+		var sun := lv.get_node_or_null("Sun") as DirectionalLight3D
+		if sun:
+			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			sun.directional_shadow_max_distance = 26.0
 	await t._frames(5)
 	if take_ != "": # what he has done until then, and no more
 		var past := true

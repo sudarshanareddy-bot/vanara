@@ -93,7 +93,7 @@ func _process_modification_with_delta(dt: float) -> void:
 	g.origin = into * (out * g.origin + Vector3.UP * hips * _w)
 	sk.set_bone_global_pose(b, g)
 	for i in 2:
-		var lift := (_off[i] if clip.begins_with("Bench") or clip.begins_with("Sit") else maxf(_off[i], hips)) * _w
+		var lift: float = (_off[i] if clip.begins_with("Bench") or clip.begins_with("Sit") else maxf(_off[i], hips)) * _w
 		_reach(sk, CHAINS["foot." + sides[i]], into * (was[i] + Vector3.UP * lift), 1.0, Vector3.ZERO, true, up)
 		if absf(_tip[i]) > 0.01:
 			var f := sk.find_bone("DEF-foot." + sides[i])
