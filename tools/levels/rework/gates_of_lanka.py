@@ -75,7 +75,7 @@ for i in range(11):  # man against man, before the whole length of the wall
     x = -14 - 26 * i
     for j, z in enumerate((31, 21)):
         troop("p%d%d" % (i, j), (x - 5 * j, z), "fight" if (i + j) % 3 else "lose", files=8, rows=3, gap=3.1, loose=0.9, foes=FOES, who=BODIES[(i + j) % 6], dress=DRESS[(i * 3 + j) % 8], when=["cue:clash"], flags=1, comes=[x - 5 * j, z - 16], foes_come=[x - 5 * j, 38],
-              then=[{"when": ["done:breach"], "does": "cheer", "foes_gone": True, "foes_leave": RUN if i < 5 else [RUN[0] - 170, 38.6]}])
+              then=[{"when": ["done:breach"], "does": "cheer", "foes_gone": True, "foes_leave": RUN if i < 5 else [RUN[0] - 170, 38.6]} if i > 1 else {"when": ["done:breach"], "gone": True}])  # the nearest would have to run through the tower
     troop("l%d" % i, (x - 8, 37.7 if i == 0 else 36.5), "ready", yaw=180, files=16, rows=2, gap=1.5, loose=0.2, who=FOES, colour="lanka", flags=3, then=[{"when": ["done:breach"], "gone": True, "leaves": RUN if i < 5 else [RUN[0] - 170, 38.6]}])
 for i in range(22):  # the archers on the wall, a handful on each length of it
     x = -13.5 - 11.6 * i
@@ -85,10 +85,10 @@ for i, (x, z) in enumerate(((-16, 33), (64, 33), (66, 6))):  # and east of the g
 for i in range(5):
     x = 13.5 + 11.6 * i
     troop("we%d" % i, (x, 57.3), "shoot", yaw=180, files=5, rows=1, gap=2.1, loose=0.25, who=["r_archer"], up="top", colour="lanka", flags=i % 2, when=["!done:breach"])
-troop("sally", (0, 34), "ready", yaw=180, files=4, rows=7, gap=1.25, loose=0.3, who=FOES, up=0.05, colour="lanka", flags=2, anywhere=True, when=["done:west", "!done:gate"], comes=[0, 62], then=[{"when": ["done:gate"], "gone": True, "leaves": [0, 60.5]}])  # out over the fallen bridge, and back when they are beaten
+troop("sally", (0, 34), "ready", yaw=180, files=4, rows=7, gap=1.25, loose=0.3, who=FOES, up=0.05, colour="lanka", flags=2, anywhere=True, when=["done:west", "!done:gate"], comes=[0, 55.5], late=4.5, then=[{"when": ["done:gate"], "gone": True, "leaves": [0, 55.5]}])  # out over the fallen bridge, and back when they are beaten
 troop("near", (-19, 9), "fight", files=5, rows=2, gap=2.9, loose=0.8, foes=FOES, who=["soldier", "bear"], dress="8e1f1a", when=["cue:clash"], comes=[-19, -7], foes_come=[-19, 20], then=[{"when": ["done:breach"], "does": "cheer", "foes_gone": True, "foes_leave": RUN}])
 troop("ram", (0, -26), "ready", files=2, rows=5, gap=2.1, loose=0.1, who=["bear", "hillman1"], anywhere=True, when=["done:gate"], then=[{"when": ["done:breach"], "does": "cheer"}, {"when": ["done:ram", "!done:breach"], "at": [0, 47.5], "does": "fight"}])
-troop("breach", (0, 49.5), "fight", yaw=180, files=3, rows=4, gap=1.9, loose=0.3, who=FOES, up=0.05, anywhere=True, when=["done:ram", "!done:breach"], comes=[0, 64], then=[{"when": ["done:breach"], "gone": True, "leaves": [0, 57]}])
+troop("breach", (0, 49.5), "fight", yaw=180, files=3, rows=4, gap=1.9, loose=0.3, who=FOES, up=0.05, anywhere=True, when=["done:ram", "!done:breach"], comes=[0, 57], then=[{"when": ["done:breach"], "gone": True, "leaves": [0, 57]}])
 for i in range(4):  # the vanaras' weapons are rocks and trees, Lanka's are arrows and fire
     x = -20 - 62 * i
     HOST["flights"] += [{"from": [x, 4, 2.2], "to": [x, 57, 9], "wide": 60, "over": 60, "n": 34, "what": "rock", "high": 12, "secs": 2.3, "every": 3.4, "when": ["cue:clash"], "until": ["done:breach"]},

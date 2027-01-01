@@ -115,6 +115,9 @@ func _watch(what: String, secs: float, cam: Camera3D) -> void:
 		cam.global_position = lv.hero.global_position + Vector3(0, 14, -30)
 		cam.look_at(lv.hero.global_position + Vector3(0, 0, 20))
 		cam.make_current()
+		for x in lv.extras: # the bridge comes down, the ram rolls
+			if x != h and x.has_method("tick"):
+				x.tick(DT * 8)
 		for i in 7:
 			h._process(DT)
 		var was := _all(n % 4)
@@ -130,7 +133,7 @@ func _watch(what: String, secs: float, cam: Camera3D) -> void:
 				_say("comes or goes in the picture", id + ", " + what, 1.0, o.state.at)
 		_judge(was, now, what)
 	_still_ones(what)
-	print("    %s: %d looks so far" % [what, seen])
+	print("    %s: %d looks so far; in the field: %s" % [what, seen, " ".join(h.troops.keys().filter(func(k): return h.troops[k].node.visible).map(func(k): return k + ("~" if h.troops[k].until > 0.0 else "")))])
 
 
 func _all(part: int) -> Dictionary:

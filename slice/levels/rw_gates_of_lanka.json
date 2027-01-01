@@ -2096,7 +2096,7 @@
 					"at": [-14, 31],
 					"does": "lose",
 					"yaw": 0,
-					"then": [{"when": ["done:breach"], "does": "cheer", "foes_gone": true, "foes_leave": [-170, 38.6]}],
+					"then": [{"when": ["done:breach"], "gone": true}],
 					"files": 8,
 					"rows": 3,
 					"gap": 3.1,
@@ -2114,7 +2114,7 @@
 					"at": [-19, 21],
 					"does": "fight",
 					"yaw": 0,
-					"then": [{"when": ["done:breach"], "does": "cheer", "foes_gone": true, "foes_leave": [-170, 38.6]}],
+					"then": [{"when": ["done:breach"], "gone": true}],
 					"files": 8,
 					"rows": 3,
 					"gap": 3.1,
@@ -2146,7 +2146,7 @@
 					"at": [-40, 31],
 					"does": "fight",
 					"yaw": 0,
-					"then": [{"when": ["done:breach"], "does": "cheer", "foes_gone": true, "foes_leave": [-170, 38.6]}],
+					"then": [{"when": ["done:breach"], "gone": true}],
 					"files": 8,
 					"rows": 3,
 					"gap": 3.1,
@@ -2164,7 +2164,7 @@
 					"at": [-45, 21],
 					"does": "fight",
 					"yaw": 0,
-					"then": [{"when": ["done:breach"], "does": "cheer", "foes_gone": true, "foes_leave": [-170, 38.6]}],
+					"then": [{"when": ["done:breach"], "gone": true}],
 					"files": 8,
 					"rows": 3,
 					"gap": 3.1,
@@ -3148,7 +3148,7 @@
 					"at": [0, 34],
 					"does": "ready",
 					"yaw": 180,
-					"then": [{"when": ["done:gate"], "gone": true, "leaves": [0, 60.5]}],
+					"then": [{"when": ["done:gate"], "gone": true, "leaves": [0, 55.5]}],
 					"files": 4,
 					"rows": 7,
 					"gap": 1.25,
@@ -3159,7 +3159,8 @@
 					"flags": 2,
 					"anywhere": true,
 					"when": ["done:west", "!done:gate"],
-					"comes": [0, 62]
+					"comes": [0, 55.5],
+					"late": 4.5
 				},
 				{
 					"id": "near",
@@ -3206,7 +3207,7 @@
 					"up": 0.05,
 					"anywhere": true,
 					"when": ["done:ram", "!done:breach"],
-					"comes": [0, 64]
+					"comes": [0, 57]
 				}
 			],
 			"flights": [

@@ -8,7 +8,7 @@ extends SliceExtra
 ##               "who": VANARAS or a list, "foes": a list: each has one of these in front of him, "does": a word of DOES, "up": the floor they stand on (a wall), or "top",
 ##               "stream": so many metres run again and again, "speed": 5.4, "flags": banners in every block, "colour": "rama" | "lanka", "when": facts, without which they are away,
 ##               "then": [{"when": facts, "at", "yaw", "does", "stream", "speed", "gone": true}, ...] the last one whose facts hold counts; they run there. Where "gone" begins or ends: "comes": [x, z] they come running from there,
-##               "leaves": [x, z] they run off there ("foes_come", "foes_leave" for the others of a pair); without it they wait until nobody looks;
+##               "leaves": [x, z] they run off there ("foes_come", "foes_leave" for the others of a pair); without it they wait until nobody looks; "late": seconds they come later;
 ##               "foes_gone": true with "foes_leave": only those before them run off}]
 ##   "flights": [{"from": [x, z, height], "wide", "deep", "to": [x, z, height], "over": how wide it comes down, "n", "what": "rock" | "tree" | "arrow" | "fire", "high", "secs", "every", "when", "until"}]
 ##   "clear": [[x, z, radius], ...] nobody stands there
@@ -517,6 +517,9 @@ func _banners(t: Dictionary, rng: RandomNumberGenerator) -> void:
 func _state(t: Dictionary) -> Dictionary:
 	var q: Dictionary = t.d
 	var s := {"at": q.at, "yaw": q.yaw, "does": q.does, "stream": q.stream, "speed": q.speed, "up": q.up, "gone": not (_holds(q.when) if not q.when.is_empty() else true), "no": -1}
+	for k in ["comes", "foes_come", "late"]:
+		if q.has(k):
+			s[k] = q[k]
 	for i in q.then.size():
 		if _holds(q.then[i].get("when", [])):
 			s.merge(q.then[i], true)
@@ -580,17 +583,18 @@ func _march(t: Dictionary, from: Vector2, yaw: float, to: Vector2, yaw2: float, 
 	n.position = Vector3(to.x, 0, to.y)
 	n.rotation.y = yaw2
 	var far := 0.0
+	var go: float = clock + (float(t.state.get("late", 0.0)) if foes_from != Vector2.INF and not t.state.gone else 0.0) # only when they come
 	for b: Men in t.blocks:
 		var a := foes_from if b.foe and foes_from != Vector2.INF else from
 		var z := foes_to if b.foe and foes_to != Vector2.INF else to
 		b.shift = n.transform.basis.inverse() * Vector3(z.x - to.x, 0, z.y - to.y)
-		b.tell("came", Vector4(a.x, a.y, yaw - yaw2, clock))
+		b.tell("came", Vector4(a.x, a.y, yaw - yaw2, go))
 		b.tell("goes", Vector4(z.x, z.y, sin(yaw - yaw2), cos(yaw - yaw2)))
 		far = maxf(far, a.distance_to(z))
-	t.came = Vector4(from.x, from.y, yaw - yaw2, clock)
+	t.came = Vector4(from.x, from.y, yaw - yaw2, go)
 	t.goes = Vector4(to.x, to.y, sin(yaw - yaw2), cos(yaw - yaw2))
 	far += absf(angle_difference(yaw, yaw2)) * maxf(t.d.files, t.d.rows) * t.d.gap
-	t.until = clock + far / (t.state.speed * 0.92) + 2.2
+	t.until = go + far / (t.state.speed * 0.92) + 2.2
 
 
 func _rest(t: Dictionary) -> void:
