@@ -632,7 +632,7 @@ func _do(m: SliceTask) -> void:
 			await t._frames(20)
 		"solve": # puzzles have robots of their own (well, hill, twin, ...); here only: does the way go on once it is solved?
 			var own := "res://slice/tests/robots/%s.gd" % lv.plan.id # this level's own robot knows the way
-			if ResourceLoader.exists(own) and get("hands") == null:
+			if ResourceLoader.exists(own) and get("hands") == null and not (load(own) as GDScript).get_script_constant_map().has("STEPS"): # those with STEPS are the honest robot's
 				var knows: Variant = await load(own).new().solve(self, m) # false: not this one
 				if m.done:
 					return

@@ -14,13 +14,28 @@ func first() -> Dictionary:
 ## Nothing tall stands between him and the hills.
 func no_trees(x: float, z: float) -> bool:
 	var to := Vector2(x - d.at[0], z - d.at[1])
-	return to.length() < 75.0 and d.fires.any(func(f): return absf(to.angle_to(Vector2(f[0] - d.at[0], f[1] - d.at[1]))) < 0.30)
+	var turns: Array = d.fires.map(func(f): return atan2(f[0] - d.at[0], f[1] - d.at[1]))
+	var a := atan2(to.x, to.y)
+	return to.length() < 110.0 and a > turns.min() - 0.2 and a < turns.max() + 0.2
+
+
+
+func keeps_clear(x: float, z: float) -> bool:
+	return no_trees(x, z)
+
+
+## Nor at the land's end.
+func sees_over(x: float, z: float) -> bool:
+	return no_trees(x, z)
 
 
 func begin() -> void:
 	var here: Vector3 = lv.ground(d.at)
 	for f in d.fires:
-		var p := Vector3(f[0], float(f[2]), f[1])
+		var p := Vector3(f[0], maxf(float(f[2]), lv.world.country.lie(f[0], f[1]) + 5.0), f[1])
+		for i in range(4, 50): # no nearer rise hides it
+			var q := here.lerp(p, i / 50.0)
+			p.y = maxf(p.y, here.y + 2.0 + (lv.world.country.lie(q.x, q.z) + 10.5 - here.y - 2.0) * 50.0 / i)
 		var far := p.distance_to(here)
 		var n := Node3D.new()
 		add_child(n)
@@ -46,7 +61,10 @@ func offers() -> String:
 	return "fires answer" if _t >= 0.0 and not on else ""
 
 
-func tick(dt: float) -> void:
+## Not tick(): that rests while a scene plays, and it is in a scene that they answer.
+func _process(dt: float) -> void:
+	if lv.mode != "play" or _lights.is_empty():
+		return
 	if _t < 0.0:
 		if lv.story != null and not lv.story.holds(d.when):
 			return
