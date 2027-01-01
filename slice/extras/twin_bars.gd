@@ -16,7 +16,6 @@ var _deep := 0.0 ## how far everything must sink to be gone
 var _k := 0.0 ## 0 shut, 1 gone
 var _wait := -1.0
 var _told := false
-var _shown := false
 var _was := Vector3.INF
 var _gate_dir := Vector2.RIGHT
 var _light: OmniLight3D
@@ -154,7 +153,7 @@ func tick(dt: float) -> void:
 			elif far > 14.0:
 				_told = false
 		return
-	# its turn has come: the picture goes to the gate, and the bars sink
+	# its turn has come: the bars sink; words and the sound say it, the picture stays with him
 	if _wait > 0.0:
 		_wait -= dt
 		if _wait <= 0.0:
@@ -163,12 +162,6 @@ func tick(dt: float) -> void:
 		return
 	_k = minf(_k + dt / SINK, 1.0)
 	_place()
-	var out := Vector3(-_gate_dir.y, 0, _gate_dir.x) # the side he comes from is the one he stands nearer to
-	if out.dot(h.position - position) < 0.0:
-		out = -out
-	if not SliceViews.calm and (_shown or h.position.distance_to(position) > 14.0): # who stands before it sees it anyway; a calm camera stays with him, the words and the sound say it
-		_shown = true
-		lv.frame_shot(position + out * 15.0 + Vector3(0, 8.0, 0), position + Vector3(0, 2.2, 0), 42.0, 1.0, 1.4)
 
 
 func memory() -> Dictionary:

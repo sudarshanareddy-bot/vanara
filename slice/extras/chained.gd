@@ -332,9 +332,6 @@ func tick(dt: float) -> void:
 		_pulled(dt)
 		return _keepers()
 	if beast.gone or beast.free:
-		if not beast.gone and d.part != "calf" and beast._age > 3.4 and beast._age < 8.6 and oc._ride.is_empty() and lv.demons.all(func(x): return not is_instance_valid(x) or x.dead or x.state in ["guard", "return", "dormant"]):
-			var to := (beast.position - lv.hero.position) * Vector3(1, 0, 1) # one look after it
-			lv.frame_shot(lv.hero.position - to.normalized() * 5.0 + to.normalized().cross(Vector3.UP) * 1.6 + Vector3(0, 3.0, 0), Vector3(beast.position.x, SliceCountry.WATER + 1.0, beast.position.z), 44.0, 1.0, 0.9)
 		return
 	var h := lv.hero
 	var by := h.position.distance_to(beast.to_global(Vector3(0, 0, 3.0)))

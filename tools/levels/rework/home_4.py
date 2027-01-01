@@ -159,8 +159,8 @@ d = {"id": "rw_home_4", "number": 102, "name": "The Lamps of Ayodhya", "kicker":
      "views": [behind([0, -68], [9, 22], 0, 12, 7, 2.2),  # the gate grows before him
                behind([0, -33], [6, 13], 0, 8, 5, 1.7),  # through it, the camera too
                behind([0, 28], [10, 50], 0, 12, 8, 2.2),
-               behind([-24.5, 50], [13.5, 13], 270, 12, 4, 1.9),
-               behind([20.5, 50], [10, 12], 90, 13, 7, 2.2),
+               behind([-24.5, 50], [13, 13.5], 0, 12, 7, 2.2),
+               behind([20.5, 50], [12, 10], 0, 13, 7, 2.2),
                behind([-28.5, 25], [3.5, 11.8], 0, 11, 6, 2.0), behind([-28.5, 75], [3.5, 11.8], 0, 11, 6, 2.0)],  # the last two: along the water
      "extras": [{"do": "free_lamps", "id": "lamps", "at": [0, 0], "low": low, "when": ["done:sandals"], "all": ["done:street"], "day": ["done:river"], "bank": -36, "lit": 0.3, "more": more},
                 {"do": "city_ground", "id": "ground", "at": [0, 0], "flat": [[-30, -36, 56, 92, 0.0, 14], [-124, -30, -78, 112, 0.0, 10]],

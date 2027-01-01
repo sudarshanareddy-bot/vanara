@@ -17,6 +17,7 @@ one() {
 	case "$1" in *:*) level="level=${1#*:}" ;; # some parts only make sense in one level
 		playground) level=level=playground ;; tasks) level=level=mango_groves ;; beasts) level=level=c4_57_sea_beasts ;;
 		scene | floating) level=level=c1_16_directions ;; doors) level="levels=$DOORS" ;; esac
+	[ "$part" = sights ] && { python3 tools/sights.py "${level#level=}"; return; } # at most three changes of view in a level
 	how="godot --headless"
 	[ "$part" = floating ] && how="xvfb-run -a godot --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 320x200 --disable-render-loop" # the places of trees and boulders can only be read with a real picture
 	tests="--slice-tests part=$part"

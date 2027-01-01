@@ -27,7 +27,6 @@ var _swing := 0.0 ## degrees between the talk's picture and the game's
 var _shut := -1.0 ## seconds since the picture began to close after a talk
 var _view := Transform3D()
 var _left := Vector3.ZERO ## where its eye stood, seen from him, when the talk ended
-var _side := 1.0
 var _quiet := 0.0 ## seconds until the next call or toast
 var _news: Array = [] ## leaves just earned, not told yet
 var _hp := 0.0
@@ -480,7 +479,6 @@ func _start(t: Dictionary) -> void:
 		_mark = lv.world.collide(_ground(t.mark), 0.5).p
 	else:
 		_mark = _apart(fig_of(t.who))
-	_side = _clear_side()
 	if _mark == Vector3.INF or h.position.distance_to(_mark) < 0.25:
 		_next()
 
@@ -647,8 +645,6 @@ func _talking(dt: float) -> void:
 	if h.dead or h.hp < _hp or _danger() or fig_of(talk.who) == null:
 		return _stop()
 	_k = move_toward(_k, 1.0, dt * (0.8 if SliceViews.calm else 1.6))
-	if SliceViews.calm and _k < 1.0 and (at_line > 0 or _k < 0.2 and _swing > 60.0): # the next one speaks before the picture has come, or it would swing far: a cut to his face, as between any two lines
-		_k = 1.0
 	_line_t += dt
 	var to := (fig_of(talk.who).position - h.position) * Vector3(1, 0, 1)
 	if _mark != Vector3.INF:
@@ -741,107 +737,46 @@ func _head(n: Node3D) -> Vector3:
 	return Vector3(n.global_position.x, y + 0.09 * n.scale.y, n.global_position.z)
 
 
-## Over the listener's shoulder at the one who speaks.
-func _shot(speaker: Node3D, listener: Node3D, side: float) -> Array:
-	var a := _head(speaker)
-	var b := _head(listener)
-	var way := (a - b) * Vector3(1, 0, 1)
-	way = way.normalized() if way.length() > 0.1 else Vector3.BACK
-	var right := way.cross(Vector3.UP)
-	var near := maxf(0.0, 2.6 - Vector2(a.x - b.x, a.z - b.z).length()) # chest to chest: more from the side
-	# someone as tall as a tree wants room: far enough to see his face and shoulders
-	var big := 1.0
-	if speaker is SliceVanara: # his height, and room for a king's ten crowns
-		big = maxf(speaker.scale.y, speaker.scale.y * speaker.model.scale.y * float(SliceVanara.LOOKS[speaker.look].get("room", 1.0)))
-	if listener is SliceVanara and (_seated(listener) or SliceVanara.LOOKS[listener.look].get("heads", false)): # from beside the king, looking down
-		var gap := Vector2(a.x - b.x, a.z - b.z).length()
-		var eye := a - way * clampf(gap - 1.0, 2.6, 5.0) + right * side * 1.1
-		if gap < 3.8: # face to face with him: from the side, or the king's back fills the picture
-			eye = a - way * 1.8 + right * side * 2.2
-			eye.y = a.y + 0.3
-			return [eye, a + Vector3(0, -0.22, 0) - way * 0.1]
-		eye.y = lerpf(a.y, b.y, 0.6)
-		return [eye, a + Vector3(0, -0.3, 0) + right * side * 0.1]
-	if Vector2(a.x - b.x, a.z - b.z).length() > 6.0 and not _seated(speaker): # he speaks from far off: go to him
-		var close := a - way * 3.3 * maxf(1.0, big) + right * side * 1.1
-		close.y = maxf(a.y + 0.08, lv.height_at(close.x, close.z) + 0.8)
-		return [close, a + Vector3(0, -0.27 * maxf(1.0, big * 0.8), 0)]
-	if speaker is SliceVanara and SliceVanara.LOOKS[speaker.look].has("bird") or a.y < b.y - 0.4: # he lies low or is a bird on the ground: past the listener's side, or a back fills the picture
-		var low := a - way * 3.4 + right * side * 2.7
-		low.y = maxf(a.y + 0.35, lv.height_at(low.x, low.z) + 0.7)
-		return [low, a + Vector3(0, -0.3, 0)]
-	var back := 1.05 if big < 1.3 else maxf(1.05, 3.3 * big - Vector2(a.x - b.x, a.z - b.z).length())
-	var from := b - way * back + right * side * (0.95 + near * 0.75) + Vector3(0, 0.12, 0)
-	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.8)
-	if _seated(speaker): # the one before the throne looks up
-		from = a - way * 6.2 + right * side * 1.5
-		from.y = a.y - 0.85
-		return [from, a + Vector3(0, -0.5, 0) + right * side * 0.12]
-	return [from, a + Vector3(0, -0.27 * (1.0 if big < 1.3 else 0.6 * big), 0) + right * side * 0.12]
+var _usual := Vector2.ZERO ## the game's own picture under the talk: yaw and tilt, radians
+var _turn_by := INF ## how far this talk's picture is turned from it
+var _look_at := Vector3.INF
 
 
-func _seated(n: Node3D) -> bool:
-	for who in _cast:
-		if _cast[who].get("fig") == n:
-			return _sits(who)
-	return false
+## A talk in the middle of a level keeps the view one plays in and only comes nearer, slowly, to the two of them; it leans a little
+## to whoever speaks (Reddy, 1 Jan: "Don't do too many camera view transitions ... we don't want to break immersion").
+func _both(who: Node3D, wide: bool) -> Array:
+	var him := _head(lv.hero)
+	var other := fig_of(talk.who)
+	var them := _head(other if other else who)
+	var gap := Vector2(him.x - them.x, him.z - them.z).length()
+	var big := maxf(1.0, other.model.scale.y * other.scale.y) if other is SliceVanara else 1.0
+	var far := clampf(4.6 + gap * 1.1, 6.2, 13.0) + (big - 1.0) * 3.5
+	var mid := him.lerp(them, 0.5)
+	var to := mid.lerp(_head(who), 0.3) if _head(who).distance_to(mid) < 9.0 else mid
+	_look_at = to if _look_at == Vector3.INF else _look_at.lerp(to, 1.0 - exp(-get_process_delta_time() * 1.6))
+	var at := _look_at + Vector3(0, -0.45 * big, 0)
+	var tilt := maxf(_usual.y - deg_to_rad(15.0), minf(_usual.y, deg_to_rad(14.0)))
+	if _turn_by == INF: # once for the whole talk: where nothing stands before them, and neither before the other
+		var least := INF
+		for o: float in [0.0, 0.3, -0.3]:
+			var eye := _eye_for(at, o, tilt, far)
+			var cost := absf(o)
+			for p: Vector3 in [him, them]:
+				cost += 0.0 if lv.world.sees(p, eye) else 4.0
+			var line := (them - him) * Vector3(1, 0, 1)
+			cost += 1.0 if line.length() > 0.1 and absf(line.normalized().cross((at - eye).normalized()).y) < 0.35 else 0.0
+			cost += 5.0 if lv.world.in_stone(eye) else 0.0
+			if cost < least:
+				least = cost
+				_turn_by = o
+	return [_eye_for(at, _turn_by, tilt, far * (1.35 if wide else 1.0)), at]
 
 
-func _clear_side() -> float:
-	var best := 1.0
-	var least := INF
-	for side in [1.0, -1.0]:
-		var cost := 0.0
-		for pair in [[fig_of(talk.who), lv.hero], [lv.hero, fig_of(talk.who)]]:
-			var s := _shot(pair[0], pair[1], side)
-			for t in [0.0, 0.25, 0.5, 0.75]:
-				var p: Vector3 = s[0].lerp(s[1], t)
-				if lv.world.in_stone(p):
-					cost += 4.0
-				for l in lv.world.near_limbs(p):
-					if Geometry3D.get_closest_point_to_segment(p, l.a, l.b).distance_to(p) < l.r(0.0) + 0.35:
-						cost += 3.0
-				if lv.world.cover_at(p.x, p.z):
-					cost += 1.0
-		if cost < least:
-			least = cost
-			best = side
-	return best
-
-
-## The one who speaks must fill the picture: when a third one stands nearer in it, the eye
-## goes to the other side, or in past him.
-func _open_view(who: Node3D, other: Node3D) -> Array:
-	var usual := _shot(who, other, _side)
-	if _open(usual, who, other):
-		return usual
-	var a := _head(who)
-	var way := (a - _head(other)) * Vector3(1, 0, 1)
-	way = way.normalized() if way.length() > 0.1 else Vector3.BACK
-	var right := way.cross(Vector3.UP)
-	var big := maxf(1.0, who.model.scale.y * who.scale.y) if who is SliceVanara else 1.0
-	for turn in [0.0, 1.0, -1.0, 1.7, -1.7]:
-		var from := a - way.rotated(Vector3.UP, turn * 0.55) * 2.5 * big + right * _side * 0.35
-		from.y = maxf(a.y + 0.05, lv.height_at(from.x, from.z) + 0.8)
-		var s := [from, a + Vector3(0, -0.24 * big, 0)]
-		if _open(s, who, null) and not lv.world.in_stone(from):
-			return s
-	return usual
-
-
-## Is nobody but the listener between the eye and the one who speaks, or beside him and nearer?
-func _open(s: Array, who: Node3D, but: Node3D) -> bool:
-	var to: Vector3 = (_head(who) - s[0]) * Vector3(1, 0, 1)
-	var them: Array = [lv.hero]
-	for id in _cast:
-		them.append(_cast[id].get("fig"))
-	for f in them:
-		if not is_instance_valid(f) or f == who or f == but or not f.is_visible_in_tree():
-			continue
-		var it: Vector3 = (f.global_position - s[0]) * Vector3(1, 0, 1)
-		if it.length() < to.length() - 0.35 and (it.length() < 0.5 or it.angle_to(to) < 0.46):
-			return false
-	return true
+func _eye_for(at: Vector3, turned: float, tilt: float, far: float) -> Vector3:
+	var yaw := _usual.x + turned
+	var eye := at - Vector3(sin(yaw) * cos(tilt), -sin(tilt), cos(yaw) * cos(tilt)) * far
+	eye.y = maxf(eye.y, lv.height_at(eye.x, eye.z) + 0.8)
+	return eye
 
 
 func _aim() -> void:
@@ -853,15 +788,9 @@ func _aim() -> void:
 	var other: Node3D = _heeds(who_id) if who != lv.hero else fig_of(_partner())
 	if who == null or other == null:
 		return
-	var s := _open_view(who, other)
 	var line: Array = talk.lines[maxi(at_line, 0)]
-	if line.size() > 2 and line[2] is String and line[2] == "wide": # the whole hall, from the floor
-		var a := lv.hero.position
-		var to := (fig_of(talk.who).position - a) * Vector3(1, 0, 1)
-		var right := to.normalized().cross(Vector3.UP)
-		s = [a - to.normalized() * 5.2 + right * _side * 2.6 + Vector3(0, 0.75, 0), a + to * 0.62 + Vector3(0, 2.0, 0)]
-	var push := minf(_line_t * 0.02, 0.16) # drifts in while the words are read
-	var from: Vector3 = s[0].lerp(s[1], push)
+	var s := _both(who, line.size() > 2 and line[2] is String and line[2] == "wide")
+	var from: Vector3 = s[0]
 	_view = Transform3D(Basis(), from).looking_at(s[1])
 	if _light == null:
 		_light = SliceFaceLight.on(lv, self)
@@ -878,8 +807,12 @@ var _lit: Node3D
 func lean(cam: Camera3D) -> void:
 	if _light:
 		_light.visible = _k > 0.05
+	var way := -cam.global_basis.z
+	_usual = Vector2(atan2(way.x, way.z), asin(clampf(-way.y, -1.0, 1.0)))
 	if _k <= 0.0:
 		_lit = null
+		_turn_by = INF
+		_look_at = Vector3.INF
 		return
 	var k := smoothstep(0.0, 1.0, _k)
 	_swing = rad_to_deg(cam.global_basis.z.angle_to(_view.basis.z))

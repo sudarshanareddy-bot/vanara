@@ -467,14 +467,7 @@ func _twin_figure(m: SliceMason, foot: Vector3) -> void:
 	m.at = was
 
 
-var _look := 0.0
-var _look_bar := 0
 var _guided := false
-
-
-func show_bar(i: int) -> void:
-	_look = 3.4
-	_look_bar = i
 
 
 ## From one bar to the next.
@@ -487,21 +480,14 @@ func free_() -> bool:
 
 
 func _tick_door(dt: float) -> void:
-	if _look > 0.0:
-		_look -= dt
-		var eye := out(Vector3(3.0, 5.0, 15.0))
-		lv.frame_shot(eye, out(Vector3(0, 3.6, 0)), 42.0, 1.0, 1.4)
 	for i in _bars.size():
 		var b: Dictionary = _bars[i]
 		var open: bool = lv.is_done(d.bars[i])
 		if open and not b.seen:
 			b.seen = true
 			if lv.elapsed > 3.0:
-				if not SliceViews.calm:
-					show_bar(i)
-				else: # the picture stays with him; words and the sound say it
-					lv.hud.toast("A bar slides back from the great door", true)
-		if open and b.off < 1.0 and (_look < 2.2 or i != _look_bar):
+				lv.hud.toast("A bar slides back from the great door", true) # the picture stays with him; words and the sound say it
+		if open and b.off < 1.0:
 			if b.off == 0.0:
 				lv.audio.play_at("slam", position, 2.0, 0.45)
 				SliceFx.burst(lv, out(Vector3(0, 1.6 + i * _step(), 0.9)), "dust", Vector3.UP, 1.2)

@@ -66,7 +66,8 @@ func _process(dt: float) -> void:
 	var play: bool = cam == lv.cam and not lv.in_scene()
 	_open = move_toward(_open, 1.0 if play else 0.0, dt * 2.5)
 	var chest: Vector3 = lv.hero.global_position + Vector3(0, 1.1, 0)
-	var blocked := play and _behind(chest + Vector3.UP * 0.3, cam.global_position)
+	var deep: bool = lv.sea != null and chest.y < SliceCountry.WATER - 0.9 and lv.sea.dry(chest.x, chest.z) # on the bed where the sea has parted: its bank hides him
+	var blocked := play and (deep or _behind(chest + Vector3.UP * 0.3, cam.global_position))
 	_hidden = 0.6 if blocked else maxf(0.0, _hidden - dt)
 	_more = move_toward(_more, 1.0 if _hidden > 0.0 else 0.0, dt * 2.5)
 	RenderingServer.global_shader_parameter_set("veil_eye", cam.global_position)

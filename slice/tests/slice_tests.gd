@@ -26,6 +26,8 @@ func _ready() -> void:
 		load("res://slice/tests/mix.gd").on(lv)
 	if "fallonce" in only: # falls once in every fight, then must win: tools/fall_once.sh
 		load("res://slice/tests/fall_once.gd").on(lv)
+	if "sights" in only: # how often the picture goes over to another view: counts while any part plays
+		load("res://slice/tests/sights_watch.gd").on(lv)
 	if "howlog" in only: # when do the lines of the lists tick
 		HowLog.on(lv)
 	if "looks" in only: # what is drawn for the first time in the middle of play
