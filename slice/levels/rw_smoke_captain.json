@@ -1541,6 +1541,30 @@
      ],
      "lookout": true
     }
+   ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "shield",
+       22,
+       68
+      ],
+      [
+       "stalker",
+       34,
+       73
+      ],
+      [
+       "archer",
+       29,
+       79
+      ]
+     ],
+     "The smoke lets three more out!",
+     0.25
+    ]
    ]
   },
   {

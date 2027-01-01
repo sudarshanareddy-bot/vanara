@@ -12,6 +12,8 @@ sorcerers or ghouls, and words that fit human hunters ("leader", "camp"). Raksha
 import json, os, re, sys
 import kit
 
+WAVES = {}
+
 DIR = os.path.join(kit.ROOT, "levels")
 
 
@@ -85,6 +87,12 @@ def put(level, add):
         for q in d["tasks"] + d.get("pieces", []) + d.get("extras", []):
             if isinstance(q, dict) and q.get("id") == id:
                 q.update(more)
+    for (l, id), (few, kinds, says, heal) in WAVES.items():
+        for q in d["tasks"] if l == level else []:
+            if isinstance(q, dict) and q["id"] == id:
+                e = q.get("entry") or q["area"]
+                spots = sorted((v.get("at") or v["beat"][0] for v in q["guards"]), key=lambda a: -((a[0] - e[0]) ** 2 + (a[1] - e[1]) ** 2))
+                q["more"] = [[few, [[kind, *spots[i % len(spots)]] if i < len(spots) else [kind, spots[i % len(spots)][0] + 1.3, spots[i % len(spots)][1] + 1.0] for i, kind in enumerate(kinds.split())], says, heal]]
     if end:
         open(path, "w").write(json.dumps(d, ensure_ascii=False, indent=1) + end[0])
     else:
@@ -115,7 +123,8 @@ def call(step, level, who, words):
 
 
 if __name__ == "__main__":
-    from fights_list import CALLS, LEVELS
+    from fights_list import CALLS, LEVELS, WAVES
+    LEVELS.setdefault("rw_sleeping_asura", {})
     for l, a in LEVELS.items():
         if len(sys.argv) < 2 or l in sys.argv[1:]:
             put(l, a)

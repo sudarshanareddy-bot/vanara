@@ -73,7 +73,8 @@
 			"main": true,
 			"guards": [{"kind": "warrior", "at": [2.1, 27.6]}, {"kind": "scout", "at": [2.1, 20.4]}, {"kind": "scout", "at": [-4.2, 24.0]}],
 			"late": true,
-			"clear": [[0, 24, 8.0]]
+			"clear": [[0, 24, 8.0]],
+			"more": [[1, [["shield", -4.2, 24.0], ["scout", 2.1, 27.6], ["warrior", 2.1, 20.4]], "More of them come out from behind the pillars!", 0.2]]
 		},
 		{
 			"type": "gift",
@@ -212,7 +213,8 @@
 			],
 			"late": true,
 			"intro": "They go for whoever is nearer. Let that be him, and come from behind.",
-			"clear": [[0, 112, 12]]
+			"clear": [[0, 112, 12]],
+			"more": [[2, [["shield", 6.5, 110.6], ["scout", 0.7, 105.4], ["scout", 3.3, 117.7]], "Three more, from both sides!", 0.25]]
 		},
 		{
 			"type": "champion",

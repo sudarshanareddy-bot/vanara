@@ -2712,7 +2712,26 @@
      9
     ]
    ],
-   "after": "bridge_a"
+   "after": "bridge_a",
+   "more": [
+    [
+     2,
+     [
+      [
+       "captain",
+       76,
+       147
+      ],
+      [
+       "stalker",
+       71,
+       144
+      ]
+     ],
+     "Their leader steps out of the hut!",
+     0.25
+    ]
+   ]
   },
   {
    "type": "fight",
@@ -2781,6 +2800,30 @@
       177
      ]
     }
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "scout",
+       122,
+       180
+      ],
+      [
+       "scout",
+       113,
+       184
+      ],
+      [
+       "warrior",
+       99,
+       184
+      ]
+     ],
+     "The last of them come down the pass!",
+     0.25
+    ]
    ]
   },
   {

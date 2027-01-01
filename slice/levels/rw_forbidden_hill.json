@@ -3300,6 +3300,30 @@
       15
      ]
     }
+   ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "warrior",
+       8,
+       15
+      ],
+      [
+       "scout",
+       -2,
+       13
+      ],
+      [
+       "archer",
+       5,
+       12
+      ]
+     ],
+     "More torches between the trees!",
+     0.2
+    ]
    ]
   },
   {
@@ -3495,6 +3519,25 @@
       91
      ]
     }
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "shield",
+       52,
+       91
+      ],
+      [
+       "captain",
+       53,
+       90
+      ]
+     ],
+     "Their leader comes up the path!",
+     0.25
+    ]
    ]
   },
   {

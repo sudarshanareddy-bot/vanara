@@ -713,7 +713,13 @@ func _along(s: float) -> Vector3:
 
 # ------------------------------------------------------------------ again, save, robot
 func again() -> void:
-	held = -1
+	if not stays():
+		held = -1
+
+
+## "keeps": [facts]: once they are true the sun stays in these hands when he falls (the last fights need its light).
+func stays() -> bool:
+	return held >= 0 and d.has("keeps") and lv.story.holds(d.keeps)
 
 
 func memory() -> Dictionary:
