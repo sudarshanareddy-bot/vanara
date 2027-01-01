@@ -36,12 +36,21 @@ Seven questions: variety? a surprise? does he feel strong? a real choice? tensio
 - The bar is 8 for every level (Reddy, 1 January). Under 8 it goes back to its thread, lowest first. Never raise a number to please.
 - Yardstick: The Gates of Lanka in Night Build 2 = 2 (Reddy): no army, low towers, little action, few friends fighting, sign, map and place disagree.
 
+## Combat and puzzle: 60 to 40 (Reddy, 1 January)
+Of the time he plays, scenes not counted, about 60 percent is combat and 40 percent puzzle and climbing. `tools/mix.sh <level id> ...` (or `all`) measures it with a robot, a minute a level.
+Combat = a foe awake within 18 m, a boss, a hunt, a fight step. Under 45 percent combat: fun to play is 6 at most, whatever else is good. Over 75: where is the puzzle?
+Walking counts against both; over 30 s with nothing to fight, see or hear is a fault.
+Quiet on purpose: Farewell to Vali, the last parts of The Lamps of Ayodhya; they still need something to do and a payoff.
+Limits: the robot knows every answer and fights plainly, so a person's share can differ by ten points or so.
+
+**A finding in one level is a question to all 35** (Reddy: "apply learnings from my feedback to every part of the game"): look for the same fault everywhere the same day, mend the cause in shared code if there is one. The short checklist for builders is /every-level.md in project memory.
+
 ## Scorecard (0 to 3)
 | | 0 never reaches Reddy | 1 weak | 2 good | 3 the bar |
 |---|---|---|---|---|
 | Story and scale | contradicts the tale, or the size is absurd (an army of 50) | told in words only, the picture does not show it | the picture shows who, why and how big | one look tells it without a word |
 | Goal clarity | sign, map and words point to different places, or no goal | goal named, place or button must be guessed | goal, place, button agree at every picture | he would know even with the signs off |
-| Action | under 1 moment in 6 has a fight or danger (not in a quiet level) | the same small fight again and again | 3 kinds of fight, foes of different kinds, allies really fight | each fight asks something new, grows to a peak |
+| Action | under 20 percent combat (not in a quiet level) | the same small fight again and again | 3 kinds of fight, foes of different kinds, allies really fight | each fight asks something new, grows to a peak |
 | Boss and sub boss | cannot be beaten, or none where the tale has one | a circle, the same moves | own place, moves, answer; changes halfway | the boss is what people tell friends about |
 | God's power | broken, or never used in its chapter | used once as a key | taught, tested, twisted, used in the fight | grows, and the finale needs all of it |
 | Puzzle | can be walked round, or cannot be understood | one step, no thought | safe try, harder, twist | the "aha" comes from the world itself |

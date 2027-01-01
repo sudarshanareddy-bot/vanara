@@ -8,7 +8,7 @@ description: Scores a Vanara level as a player sees it, before it may reach Redd
 Only for a level you did NOT build. Card, stop rules and reasons: `docs/QA.md` (read "How to review", "Fun to play", "Scorecard" and "Stop rules").
 
 1. One sentence, before looking: what is the biggest thing that happens here in the tale, and what should the player feel?
-2. `WORDS=1 tools/strip.sh <id>` (about a minute): the facts of each moment. Look for the same task for many moments, the goal off screen, no foe near for 6 moments (60 s), few friends where an army should be.
+2. `tools/mix.sh <id>`: combat and puzzle, goal 60 to 40. Then `WORDS=1 tools/strip.sh <id>` (about a minute): the facts of each moment. Look for the same task for many moments, the goal off screen, no foe near for 6 moments (60 s), few friends where an army should be.
 3. `tools/strip.sh <id>`: the pictures, sheets of 12. Scenes: `tools/strip.sh <id> pics every=999`. Two runs at once at most.
 4. At each picture: What is my goal right now? Where do I go, and do sign, map and place agree? Why do I care?
 5. Score from the pictures only. Not on a picture = "not seen", never a pass.
