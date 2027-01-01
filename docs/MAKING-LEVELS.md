@@ -190,6 +190,13 @@ themselves away from paths, camps and missions. Code: `slice/country.gd` (shape)
 `boulders.gd`, `far.gd`, `lookouts.gd`, `ui/painting.gd` (the map).
 Pictures: `--slice-lush look=all`, `at=x,z`, `over=x,z,height`.
 
+### What grows there (`slice/lands.json`)
+
+Every level names its place and season under "levels" (`"as": ["garden", "summer"]`, later ones win, then its own
+words); "lands" says what each kind of land grows: `sow` (what stands instead of each jungle plant, and how much
+of it), `trees`, `edge`, `soil_much` (open earth), `litter`, `far_trees`. It is laid over `realm` and `land_look`.
+A new level needs one line there, or it gets the plain jungle. Trees and hides in the level's own file always stay.
+
 ### The journey (`journey`)
 
 `{"do": "camp:a1", "goal": "Break the first camp"}`: a fact of the story that is

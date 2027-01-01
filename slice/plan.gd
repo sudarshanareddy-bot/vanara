@@ -127,6 +127,7 @@ func take(from: Dictionary) -> void:
 	d.sky = filled(d.sky, FIRST.sky)
 	realm = SliceRealm.of(d.realm)
 	realm.merge(d.get("land_look", {}), true) # this level's own wishes, in the words of realms.json
+	realm.merge(SliceSown.look(d.id), true) # its place, its season
 	id = d.id
 	title = d.name
 	middle = Vector2(d.land.middle[0], d.land.middle[1])
