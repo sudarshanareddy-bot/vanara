@@ -2,7 +2,8 @@ class_name SliceChampion
 extends SliceTask
 ## The task "champion": a named foe with moves of his own, halfway through a level (a sub boss). As many as a level wants.
 ## He fights with the whole machinery of a level's boss: "boss": {"file", "at", "ring", "wake", "goal", "lamp", "own"} as in
-## the level's own "boss". While they fight he IS the level's boss (level.gd, plan.boss and arena); then the own one comes back.
+## the level's own "boss". He fights in the open (arena.gd, "free"): no wall round him and no camera of his own; who runs off far is
+## followed a little way, then he waits; companions and other foes join in. While they fight he IS the level's boss (level.gd, plan.boss and arena); then the own one comes back.
 
 var arena: SliceArena ## his ground, built with the level
 var plan_ := {}
@@ -23,6 +24,7 @@ func start() -> void:
 	else:
 		plan_.goal = d.goal
 	arena = SliceArena.new()
+	arena.free = true
 	lv.add_child(arena)
 	_swap()
 	arena.build(lv, lv.plan.boss_book(), lv.plan.boss_at, lv.plan.ring)
