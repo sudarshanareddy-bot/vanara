@@ -84,6 +84,15 @@ func _wait(secs: float) -> void:
 
 
 func _road() -> void:
+	var left := 240.0 # the level may open with a scene: he listens to its end
+	while left > 0.0 and (lv.in_scene() or lv.hud._in_scene or not lv.story.talk.is_empty() or left > 237.0):
+		await t.get_tree().process_frame
+		left -= t.get_process_delta_time()
+		if Engine.get_process_frames() % 30 == 0:
+			Input.action_press("interact")
+		elif Engine.get_process_frames() % 30 == 4:
+			Input.action_release("interact")
+	t._check(left > 0.0, "the opening scene ends")
 	var calm := s._rule("calm")
 	await _is(calm, "nobody near", 14.0)
 	var p := lv.hero.position

@@ -106,7 +106,7 @@ All music is our own, put together by code in `tools/audio/` from recorded instr
 |---|---|---|
 | Tabla strokes (`tools/audio/samples/tabla`) | dio_333, freesound.org, from the free program Sonic Pi | CC0 |
 | Bansuri notes (`tools/audio/samples/bansuri`), cut from sounds [179693](https://freesound.org/people/sankalp/sounds/179693/) to 179698 | sankalp, freesound.org | CC BY 4.0; changed: cut, tuned, joined |
-| Sitar strokes (`samples/sitar`), from [42268](https://freesound.org/s/42268/) | chinpen, freesound.org | CC BY (Attribution); changed: cut, tuned |
+| Sitar strokes (`samples/sitar`), from [42268](https://freesound.org/s/42268/) | chinpen, freesound.org | CC BY 3.0; changed: cut, tuned |
 | Tanpura (`samples/tanpura`), from [153262](https://freesound.org/s/153262/) | sankalp, freesound.org | CC0 |
 | Djembe strokes (`samples/djembe`), from [651232](https://freesound.org/s/651232/) | trubalesk, freesound.org | CC0 |
 | Conch (`samples/conch`, and `slice/assets/audio/conch.wav`), from [78974](https://freesound.org/s/78974/) | RoofDog, freesound.org | CC0 |
