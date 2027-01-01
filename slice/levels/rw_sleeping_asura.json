@@ -256,6 +256,66 @@
      5.0
     ]
    ]
+  },
+  {
+   "do": "host",
+   "id": "search_party",
+   "troops": [
+    {
+     "id": "march",
+     "at": [
+      0,
+      -2
+     ],
+     "yaw": 0,
+     "when": [
+      "!done:trackers"
+     ],
+     "does": "stand",
+     "files": 5,
+     "rows": 5,
+     "gap": 1.4,
+     "loose": 0.8,
+     "then": []
+    },
+    {
+     "id": "pass",
+     "at": [
+      0,
+      17
+     ],
+     "yaw": 0,
+     "when": [
+      "entered:trackers",
+      "!done:trackers"
+     ],
+     "does": "ready",
+     "files": 7,
+     "rows": 2,
+     "gap": 1.4,
+     "loose": 0.3,
+     "then": []
+    },
+    {
+     "id": "after",
+     "at": [
+      0,
+      12
+     ],
+     "yaw": 0,
+     "when": [
+      "done:trackers",
+      "!done:tracks"
+     ],
+     "does": "cheer",
+     "files": 6,
+     "rows": 5,
+     "gap": 1.4,
+     "loose": 0.8,
+     "then": []
+    }
+   ],
+   "by": "fights"
   }
  ],
  "views": [
@@ -389,6 +449,123 @@
  "tasks": [
   {
    "type": "fight",
+   "id": "trackers",
+   "title": "Hunters in the Ravine",
+   "goal": "Defeat the hunters in the ravine",
+   "area": [
+    0,
+    24,
+    9
+   ],
+   "entry": [
+    0,
+    20
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      0,
+      30
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      -3,
+      28
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      3,
+      28
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      0,
+      33
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     0,
+     24,
+     9
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "intro": "The same hunters, and now they wait in front of you. They want nobody to reach the south alive.",
+   "more": [
+    [
+     1,
+     [
+      [
+       "warrior",
+       -3,
+       32
+      ],
+      [
+       "scout",
+       3,
+       32
+      ],
+      [
+       "shield",
+       0,
+       34
+      ]
+     ],
+     "More of them come down the ravine!",
+     0.2
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       0,
+       34
+      ],
+      [
+       "stalker",
+       -3,
+       31
+      ],
+      [
+       "stalker",
+       3,
+       31
+      ]
+     ],
+     "Something heavy is coming!",
+     0.25
+    ]
+   ]
+  },
+  {
+   "type": "fight",
    "id": "feeders",
    "title": "The Tracks",
    "goal": "Drive them out of the footprints",
@@ -486,7 +663,8 @@
      "Something bigger smelled the food!",
      0.3
     ]
-   ]
+   ],
+   "after": "trackers"
   },
   {
    "type": "scene",

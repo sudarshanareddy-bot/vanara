@@ -26,6 +26,21 @@ def fight(id, title, goal, at, before, guards, r=9, how=None, **k):
             "clear": [[*at, r]], **({"how": [{"say": h} for h in how]} if how else {}), **k}
 
 
+def siege(id, title, goal, at, before, name, begin, intro, waves, r=11, **k):
+    """A place, or people who cannot fight, to be kept whole while wave after wave comes (slice/tasks/defend.gd). Nothing is built there."""
+    return {"type": "defend", "id": id, "title": title, "goal": goal, "intro": intro, "what": "hut", "name": name, "begin": begin, "at": list(at), "area": [*at, r], "entry": list(at),
+            "main": True, "before": before, "waves": waves, "lost": "They broke through. Stand before them again when you are ready", "clear": [[*at, r]], **k}
+
+
+def band(id, at, yaw, when, does="stand", files=6, rows=4, gap=1.5, loose=0.8, foes=False, then=(), **k):
+    """Some of the search party as a crowd (slice/extras/host.gd): who only stands, cheers and fights in the picture."""
+    return {"id": id, "at": list(at), "yaw": yaw, "when": list(when), "does": does, "files": files, "rows": rows, "gap": gap, "loose": loose, **({"foes": ["r_warrior", "r_shield", "r_pike"]} if foes else {}), "then": list(then), **k}
+
+
+def party(*bands, **k):
+    return [{"do": "host", "id": "search_party", "troops": list(bands), **k}]
+
+
 def key(id, title, goal, at, before, opens, says, r=4):
     """The captain's key: it stands where he fell. `opens`: words for the list on the screen."""
     return {"type": "marks", "id": id, "title": title, "goal": goal, "what": "bronze_key", "marks": [list(at)], "hold": 0.5, "verb": "Take the key", "area": [*at, r], "entry": list(at),
@@ -79,7 +94,7 @@ def put(level, add):
         o["after"] = t["id"]
         d["tasks"].insert(d["tasks"].index(o), t)
         by[t["id"]] = t
-    for what in ("lamps", "pieces", "limits", "mounts"):
+    for what in ("lamps", "pieces", "limits", "mounts", "extras"):
         if what in add:
             ids_ = {q["id"] for q in add[what] if "id" in q}
             d[what] = [q for q in d.get(what, []) if q.get("by") != "fights" and q.get("id") not in ids_] + [{**q, "by": "fights"} for q in add[what]]
@@ -124,7 +139,6 @@ def call(step, level, who, words):
 
 if __name__ == "__main__":
     from fights_list import CALLS, LEVELS, WAVES
-    LEVELS.setdefault("rw_sleeping_asura", {})
     for l, a in LEVELS.items():
         if len(sys.argv) < 2 or l in sys.argv[1:]:
             put(l, a)

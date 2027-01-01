@@ -85,7 +85,7 @@ func _flesh(x: SliceDemon, yes: bool) -> void:
 
 
 func struck(h: SliceHero, _c: Dictionary) -> void:
-	for x: SliceDemon in _all:
+	for x in _all: # no type here: one who is gone already may still stand in the list
 		if is_instance_valid(x) and not x.dead and x.get_meta("shade", false) and h.position.distance_to(x.position) < 2.8:
 			SliceBits.of(lv).throw("puff", 8, x.position + Vector3(0, 1.1, 0), {"spread": 120.0, "speed": [0.6, 1.8], "round": 0.4, "high": 0.6, "fall": -0.3, "life": [0.4, 0.9], "size": [0.2, 0.5], "colours": [Color(0.05, 0.04, 0.12)], "thick": 0.7})
 			if _said <= 0.0: # one sentence, the first time the mace goes through one

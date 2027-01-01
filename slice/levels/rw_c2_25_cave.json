@@ -95,10 +95,123 @@
     ],
     [
      "jambavan",
+     "The way is too narrow for all of us. The others will hold the mouth of the cave until we call them.",
+     5.5
+    ],
+    [
+     "jambavan",
      "I've got you. Go on.",
      3.5
     ]
    ]
+  },
+  {
+   "type": "fight",
+   "id": "mouth_watch",
+   "title": "The Last of the Hunters",
+   "goal": "Hold the mouth of the cave",
+   "area": [
+    57,
+    -28,
+    9
+   ],
+   "entry": [
+    57,
+    -28
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      60,
+      -34
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      62,
+      -30
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      57,
+      -36
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      61,
+      -26
+     ]
+    }
+   ],
+   "clear": [
+    [
+     57,
+     -28,
+     9
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "late": true,
+   "awake": true,
+   "intro": "The hunters have found you. Nobody goes down into the dark with rakshasas at his back.",
+   "more": [
+    [
+     1,
+     [
+      [
+       "shield",
+       60,
+       -34
+      ],
+      [
+       "warrior",
+       62,
+       -30
+      ],
+      [
+       "scout",
+       61,
+       -26
+      ]
+     ],
+     "More of them come over the hill!",
+     0.15
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       60,
+       -33
+      ],
+      [
+       "archer",
+       62,
+       -30
+      ],
+      [
+       "scout",
+       57,
+       -36
+      ]
+     ],
+     "These are the last of them!",
+     0.25
+    ]
+   ],
+   "after": "t_wet"
   },
   {
    "type": "solve",
@@ -115,7 +228,7 @@
     -31.82
    ],
    "main": true,
-   "after": "t_wet"
+   "after": "mouth_watch"
   },
   {
    "type": "solve",
@@ -152,6 +265,109 @@
    "after": "s_over1"
   },
   {
+   "type": "fight",
+   "id": "crawlers",
+   "title": "Something in the Dark",
+   "goal": "Drive the crawlers off. Light turns the ghouls to stone",
+   "area": [
+    -15,
+    33,
+    8
+   ],
+   "entry": [
+    -14,
+    31
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "stalker",
+     "at": [
+      -18,
+      37
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      -12,
+      30
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      -20,
+      34
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      -16,
+      39
+     ]
+    }
+   ],
+   "clear": [
+    [
+     -15,
+     33,
+     8
+    ]
+   ],
+   "late": true,
+   "awake": true,
+   "intro": "They live down here, and they have heard all those feet.",
+   "more": [
+    [
+     1,
+     [
+      [
+       "stalker",
+       -19,
+       36
+      ],
+      [
+       "stalker",
+       -13,
+       38
+      ],
+      [
+       "ghoul",
+       -21,
+       33
+      ]
+     ],
+     "They come out of the walls!",
+     0.2
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       -18,
+       37
+      ],
+      [
+       "stalker",
+       -20,
+       33
+      ],
+      [
+       "stalker",
+       -12,
+       38
+      ]
+     ],
+     "A big one!",
+     0.2
+    ]
+   ],
+   "after": "s_over2"
+  },
+  {
    "type": "solve",
    "id": "s_up",
    "title": "",
@@ -166,7 +382,7 @@
     33.23
    ],
    "main": true,
-   "after": "s_over2"
+   "after": "crawlers"
   },
   {
    "type": "talk",
@@ -238,6 +454,114 @@
    ]
   },
   {
+   "type": "fight",
+   "id": "rear_guard",
+   "title": "Torches behind You",
+   "goal": "Defeat the rakshasas who came in after you",
+   "area": [
+    -27,
+    9,
+    10
+   ],
+   "entry": [
+    -28,
+    9
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      -33,
+      14
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -35,
+      12
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      -32,
+      17
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      -35,
+      15
+     ]
+    }
+   ],
+   "clear": [
+    [
+     -27,
+     9,
+     10
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "late": true,
+   "awake": true,
+   "intro": "Some of the hunters were brave enough to follow you down.",
+   "more": [
+    [
+     1,
+     [
+      [
+       "warrior",
+       -33,
+       14
+      ],
+      [
+       "scout",
+       -35,
+       12
+      ],
+      [
+       "sorcerer",
+       -34,
+       16
+      ]
+     ],
+     "More torches on the way down!",
+     0.2
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       -33,
+       14
+      ],
+      [
+       "shield",
+       -35,
+       12
+      ],
+      [
+       "scout",
+       -32,
+       16
+      ]
+     ],
+     "Their last ones!",
+     0.25
+    ]
+   ],
+   "after": "s_up"
+  },
+  {
    "type": "solve",
    "id": "s_over4",
    "title": "",
@@ -252,7 +576,7 @@
     7.07
    ],
    "main": true,
-   "after": "s_up"
+   "after": "rear_guard"
   },
   {
    "type": "solve",
@@ -380,6 +704,28 @@
       ]
      ],
      "More of them crawl out of the dark!",
+     0.25
+    ],
+    [
+     2,
+     [
+      [
+       "brute",
+       37,
+       -64
+      ],
+      [
+       "stalker",
+       30,
+       -66
+      ],
+      [
+       "stalker",
+       40,
+       -60
+      ]
+     ],
+     "The hall is full of them!",
      0.25
     ]
    ]
@@ -2075,6 +2421,38 @@
    ],
    "worms": 600,
    "roots": 90
+  },
+  {
+   "do": "host",
+   "id": "search_party",
+   "troops": [
+    {
+     "id": "mouth",
+     "at": [
+      60,
+      -38
+     ],
+     "yaw": -45,
+     "when": [
+      "!done:s_over2"
+     ],
+     "does": "stand",
+     "files": 7,
+     "rows": 3,
+     "gap": 1.25,
+     "loose": 0.8,
+     "then": [
+      {
+       "when": [
+        "entered:mouth_watch",
+        "!done:mouth_watch"
+       ],
+       "does": "ready"
+      }
+     ]
+    }
+   ],
+   "by": "fights"
   }
  ],
  "pieces": [

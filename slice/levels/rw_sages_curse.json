@@ -594,6 +594,220 @@
    ],
    "title": "The rain",
    "says": "It falls where you lay it, and dry things remember that they were alive."
+  },
+  {
+   "do": "host",
+   "id": "search_party",
+   "troops": [
+    {
+     "id": "rim",
+     "at": [
+      2,
+      -9
+     ],
+     "yaw": 45,
+     "when": [
+      "!entered:rim_hunters",
+      "!done:rim_hunters"
+     ],
+     "does": "stand",
+     "files": 8,
+     "rows": 4,
+     "gap": 1.4,
+     "loose": 0.8,
+     "then": []
+    },
+    {
+     "id": "rim_fight",
+     "at": [
+      -13,
+      -2
+     ],
+     "yaw": 225,
+     "when": [
+      "entered:rim_hunters",
+      "!done:rim_hunters"
+     ],
+     "does": "fight",
+     "files": 5,
+     "rows": 2,
+     "gap": 2.4,
+     "loose": 0.8,
+     "foes": [
+      "r_warrior",
+      "r_shield",
+      "r_pike"
+     ],
+     "then": []
+    },
+    {
+     "id": "rim_fight2",
+     "at": [
+      -3,
+      -14
+     ],
+     "yaw": 225,
+     "when": [
+      "entered:rim_hunters",
+      "!done:rim_hunters"
+     ],
+     "does": "fight",
+     "files": 5,
+     "rows": 2,
+     "gap": 2.4,
+     "loose": 0.8,
+     "foes": [
+      "r_warrior",
+      "r_shield",
+      "r_pike"
+     ],
+     "then": []
+    },
+    {
+     "id": "rim_after",
+     "at": [
+      -8,
+      -6
+     ],
+     "yaw": 45,
+     "when": [
+      "done:rim_hunters",
+      "!done:river"
+     ],
+     "does": "cheer",
+     "files": 8,
+     "rows": 4,
+     "gap": 1.4,
+     "loose": 0.8,
+     "then": []
+    },
+    {
+     "id": "well",
+     "at": [
+      101,
+      104
+     ],
+     "yaw": 210,
+     "when": [
+      "done:breakers",
+      "!done:old_ones"
+     ],
+     "does": "stand",
+     "files": 6,
+     "rows": 5,
+     "gap": 1.4,
+     "loose": 0.8,
+     "then": [
+      {
+       "when": [
+        "entered:well_siege",
+        "!done:well_siege"
+       ],
+       "does": "ready"
+      },
+      {
+       "when": [
+        "done:well_siege"
+       ],
+       "does": "cheer"
+      }
+     ]
+    },
+    {
+     "id": "well_fight",
+     "at": [
+      82,
+      103
+     ],
+     "yaw": 200,
+     "when": [
+      "entered:well_siege",
+      "!done:well_siege"
+     ],
+     "does": "fight",
+     "files": 4,
+     "rows": 2,
+     "gap": 2.3,
+     "loose": 0.8,
+     "foes": [
+      "r_warrior",
+      "r_shield",
+      "r_pike"
+     ],
+     "then": []
+    },
+    {
+     "id": "head",
+     "at": [
+      94,
+      189
+     ],
+     "yaw": 0,
+     "when": [
+      "extra:stairs"
+     ],
+     "does": "stand",
+     "files": 8,
+     "rows": 3,
+     "gap": 1.5,
+     "loose": 0.8,
+     "then": [
+      {
+       "when": [
+        "done:well_drinker"
+       ],
+       "does": "cheer"
+      }
+     ]
+    },
+    {
+     "id": "head_fight",
+     "at": [
+      84,
+      204
+     ],
+     "yaw": 20,
+     "when": [
+      "extra:stairs",
+      "!done:terraces"
+     ],
+     "does": "fight",
+     "files": 3,
+     "rows": 3,
+     "gap": 2.4,
+     "loose": 0.8,
+     "foes": [
+      "r_warrior",
+      "r_shield",
+      "r_pike"
+     ],
+     "then": []
+    },
+    {
+     "id": "head_fight2",
+     "at": [
+      104,
+      204
+     ],
+     "yaw": -20,
+     "when": [
+      "extra:stairs",
+      "!done:terraces"
+     ],
+     "does": "fight",
+     "files": 3,
+     "rows": 3,
+     "gap": 2.4,
+     "loose": 0.8,
+     "foes": [
+      "r_warrior",
+      "r_shield",
+      "r_pike"
+     ],
+     "then": []
+    }
+   ],
+   "by": "fights"
   }
  ],
  "views": [
@@ -809,6 +1023,114 @@
    "main": true
   },
   {
+   "type": "fight",
+   "id": "rim_hunters",
+   "title": "Followed",
+   "goal": "Defeat the hunters who followed you",
+   "area": [
+    -6,
+    -6,
+    9
+   ],
+   "entry": [
+    -2,
+    -2
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      -9,
+      -9
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -11,
+      -6
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -6,
+      -11
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -12,
+      -12
+     ]
+    }
+   ],
+   "clear": [
+    [
+     -6,
+     -6,
+     9
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "late": true,
+   "awake": true,
+   "intro": "Rakshasas have followed your tracks for days. They want to know where you are going.",
+   "more": [
+    [
+     1,
+     [
+      [
+       "shield",
+       -12,
+       -9
+      ],
+      [
+       "scout",
+       -9,
+       -12
+      ],
+      [
+       "warrior",
+       -11,
+       -11
+      ]
+     ],
+     "More hunters on your trail!",
+     0.15
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       -11,
+       -11
+      ],
+      [
+       "archer",
+       -13,
+       -9
+      ],
+      [
+       "scout",
+       -9,
+       -13
+      ]
+     ],
+     "The last of them come over the rim!",
+     0.2
+    ]
+   ],
+   "after": "knots_step"
+  },
+  {
    "type": "reach",
    "id": "river",
    "title": "The Dead River",
@@ -822,7 +1144,7 @@
     21.2,
     21.2
    ],
-   "after": "knots_step",
+   "after": "rim_hunters",
    "main": true
   },
   {
@@ -1258,6 +1580,33 @@
      ],
      "Their captain comes!",
      0.25
+    ],
+    [
+     1,
+     [
+      [
+       "shield",
+       82,
+       80
+      ],
+      [
+       "sorcerer",
+       84,
+       77
+      ],
+      [
+       "ghoul",
+       79,
+       84
+      ],
+      [
+       "ghoul",
+       80,
+       80
+      ]
+     ],
+     "They won't give up the last water!",
+     0.2
     ]
    ]
   },
@@ -1307,6 +1656,131 @@
    "main": true
   },
   {
+   "type": "defend",
+   "id": "well_siege",
+   "title": "The Only Water",
+   "goal": "Keep them away from the well",
+   "intro": "They smell the water. Every rakshasa in this dry country will come for it.",
+   "what": "hut",
+   "name": "The well",
+   "begin": "Stand guard at the well",
+   "at": [
+    88.5,
+    101.5
+   ],
+   "area": [
+    88.5,
+    101.5,
+    11
+   ],
+   "entry": [
+    88.5,
+    101.5
+   ],
+   "main": true,
+   "waves": [
+    [
+     [
+      "warrior",
+      84,
+      92
+     ],
+     [
+      "scout",
+      88,
+      88
+     ],
+     [
+      "warrior",
+      103,
+      88
+     ]
+    ],
+    [
+     [
+      "ghoul",
+      82,
+      96
+     ],
+     [
+      "ghoul",
+      84,
+      92
+     ],
+     [
+      "ghoul",
+      88,
+      88
+     ],
+     [
+      "stalker",
+      103,
+      90
+     ],
+     [
+      "shield",
+      100,
+      86
+     ]
+    ],
+    [
+     [
+      "captain",
+      84,
+      90
+     ],
+     [
+      "warrior",
+      82,
+      96
+     ],
+     [
+      "scout",
+      103,
+      88
+     ],
+     [
+      "archer",
+      104,
+      92
+     ]
+    ],
+    [
+     [
+      "brute",
+      84,
+      92
+     ],
+     [
+      "brute",
+      102,
+      88
+     ],
+     [
+      "scout",
+      88,
+      87
+     ],
+     [
+      "warrior",
+      82,
+      97
+     ]
+    ]
+   ],
+   "lost": "They broke through. Stand before them again when you are ready",
+   "clear": [
+    [
+     88.5,
+     101.5,
+     11
+    ]
+   ],
+   "hp": 420,
+   "every": 34.0,
+   "after": "ask_step"
+  },
+  {
    "type": "solve",
    "id": "old_ones",
    "title": "The River Stair",
@@ -1320,7 +1794,7 @@
     94.0,
     111
    ],
-   "after": "ask_step",
+   "after": "well_siege",
    "main": true
   },
   {
@@ -1386,9 +1860,41 @@
        "sorcerer",
        98,
        210
+      ],
+      [
+       "warrior",
+       90,
+       210
       ]
      ],
      "Their captain comes!",
+     0.25
+    ],
+    [
+     1,
+     [
+      [
+       "brute",
+       94,
+       212
+      ],
+      [
+       "stalker",
+       88,
+       208
+      ],
+      [
+       "stalker",
+       100,
+       208
+      ],
+      [
+       "archer",
+       94,
+       214
+      ]
+     ],
+     "They climb up behind the terraces!",
      0.25
     ]
    ]

@@ -1,5 +1,5 @@
 """What fights.py adds, level by level."""
-from fights import PARRY, champ, fight, g, key
+from fights import PARRY, band, champ, fight, g, key, party, siege
 
 # Why each leader stands there: what he calls when Angada comes near. fights.py writes it into the story of the level.
 CALLS = {
@@ -104,30 +104,114 @@ LEVELS = {
     },
     # ------------------------------------------------------------ Chapter 5: from here on rakshasas
     "rw_sages_curse": {
-        "steps": [champ("well_drinker", "s_shosha", "The Drinker of Wells", "Defeat Shosha, who drank the wells dry", (94, 203), "", "", ring=11)],
-        "change": {"breakers": {"more": [[1, [["captain", 82, 80], ["stalker", 79, 84], ["warrior", 84, 77]], "Their captain comes!", 0.25]]},
-                   "terraces": {"more": [[2, [["captain", 94, 212], ["sorcerer", 98, 210]], "Their captain comes!", 0.25]]}},
+        "extras": party(  # dozens of them: at the rim, round the well, at the head of the canyon
+            band("rim", (2, -9), 45, ["!entered:rim_hunters", "!done:rim_hunters"], files=8, rows=4, gap=1.4),
+            band("rim_fight", (-13, -2), 225, ["entered:rim_hunters", "!done:rim_hunters"], "fight", files=5, rows=2, gap=2.4, foes=True),
+            band("rim_fight2", (-3, -14), 225, ["entered:rim_hunters", "!done:rim_hunters"], "fight", files=5, rows=2, gap=2.4, foes=True),
+            band("rim_after", (-8, -6), 45, ["done:rim_hunters", "!done:river"], "cheer", files=8, rows=4, gap=1.4),
+            band("well", (101, 104), 210, ["done:breakers", "!done:old_ones"], files=6, rows=5, gap=1.4, then=[{"when": ["entered:well_siege", "!done:well_siege"], "does": "ready"}, {"when": ["done:well_siege"], "does": "cheer"}]),
+            band("well_fight", (82, 103), 200, ["entered:well_siege", "!done:well_siege"], "fight", files=4, rows=2, gap=2.3, foes=True),
+            band("head", (94, 189), 0, ["extra:stairs"], files=8, rows=3, gap=1.5, then=[{"when": ["done:well_drinker"], "does": "cheer"}]),
+            band("head_fight", (84, 204), 20, ["extra:stairs", "!done:terraces"], "fight", files=3, rows=3, gap=2.4, foes=True),
+            band("head_fight2", (104, 204), -20, ["extra:stairs", "!done:terraces"], "fight", files=3, rows=3, gap=2.4, foes=True)),
+        "steps": [
+            fight("rim_hunters", "Followed", "Defeat the hunters who followed you", (-6, -6), "river",
+                  [g("captain", -9, -9), g("warrior", -11, -6), g("warrior", -6, -11), g("scout", -12, -12)], r=9, entry=[-2, -2], how=[PARRY], late=True, awake=True,
+                  intro="Rakshasas have followed your tracks for days. They want to know where you are going.",
+                  more=[[1, [["shield", -12, -9], ["scout", -9, -12], ["warrior", -11, -11]], "More hunters on your trail!", 0.15], [1, [["brute", -11, -11], ["archer", -13, -9], ["scout", -9, -13]], "The last of them come over the rim!", 0.2]]),
+            siege("well_siege", "The Only Water", "Keep them away from the well", (88.5, 101.5), "old_ones", "The well", "Stand guard at the well",
+                  "They smell the water. Every rakshasa in this dry country will come for it.",
+                  [[["warrior", 84, 92], ["scout", 88, 88], ["warrior", 103, 88]],
+                   [["ghoul", 82, 96], ["ghoul", 84, 92], ["ghoul", 88, 88], ["stalker", 103, 90], ["shield", 100, 86]],
+                   [["captain", 84, 90], ["warrior", 82, 96], ["scout", 103, 88], ["archer", 104, 92]],
+                   [["brute", 84, 92], ["brute", 102, 88], ["scout", 88, 87], ["warrior", 82, 97]]], hp=420, every=34.0),
+            champ("well_drinker", "s_shosha", "The Drinker of Wells", "Defeat Shosha, who drank the wells dry", (94, 203), "", "", ring=11)],
+        "change": {"breakers": {"more": [[1, [["captain", 82, 80], ["stalker", 79, 84], ["warrior", 84, 77]], "Their captain comes!", 0.25], [1, [["shield", 82, 80], ["sorcerer", 84, 77], ["ghoul", 79, 84], ["ghoul", 80, 80]], "They won't give up the last water!", 0.2]]},
+                   "terraces": {"more": [[2, [["captain", 94, 212], ["sorcerer", 98, 210], ["warrior", 90, 210]], "Their captain comes!", 0.25], [1, [["brute", 94, 212], ["stalker", 88, 208], ["stalker", 100, 208], ["archer", 94, 214]], "They climb up behind the terraces!", 0.25]]}},
     },
     "rw_falling_water": {
+        "extras": party(
+            band("camp", (-9, 32), 150, ["!entered:pool_hunters"], files=5, rows=4, gap=1.4),
+            band("camp2", (9, 32), 210, [], files=5, rows=4, gap=1.4, then=[{"when": ["entered:pool_hunters", "!done:pool_hunters"], "does": "ready"}, {"when": ["extra:river"], "does": "cheer"}]),
+            band("left", (-11, 17), 180, ["entered:pool_hunters", "!done:pool_hunters"], "fight", files=3, rows=5, gap=2.3, foes=True),
+            band("right", (11, 17), 180, ["entered:pool_hunters", "!done:pool_hunters"], "fight", files=3, rows=5, gap=2.3, foes=True),
+            band("after", (-9, 32), 150, ["done:pool_hunters"], "cheer", files=5, rows=4, gap=1.4, then=[{"when": ["done:up1", "!extra:river"], "does": "stand"}])),
         "steps": [
+            fight("pool_hunters", "The Dry Pool", "Defeat the hunters who want your camp", (0, 17), "up1",
+                  [g("captain", 0, 8), g("warrior", -5, 9), g("warrior", 5, 9), g("scout", -8, 12), g("scout", 8, 12)], r=10, entry=[0, 20], how=[PARRY], late=True, awake=True,
+                  intro="The hunters have caught up. Your people are too thirsty to run, so you stand here.",
+                  more=[[2, [["shield", -4, 7], ["shield", 4, 7], ["archer", 0, 5]], "A second band!", 0.15], [1, [["brute", 0, 6], ["stalker", -7, 9], ["stalker", 7, 9]], "And the last of them!", 0.25]]),
             fight("spring_guard", "The Watch at the Spring", "Defeat the captain and his watch on the plateau", (0, 114), "home",
                   [g("captain", 0, 118, 180), g("shield", -4, 116, 180), g("stalker", 5, 115, 180), g("archer", -7, 121, 180), g("sorcerer", 6, 121, 180)], r=10, entry=[0, 106]),
             champ("baked_one", "s_kathora", "The Baked One", "Defeat Kathora. Rain softens his hide", (0, 114), "home", "The clay washes away, and the plateau is quiet.", ring=10.5),
         ],
     },
+    "rw_sleeping_asura": {
+        "extras": party(
+            band("march", (0, -2), 0, ["!done:trackers"], files=5, rows=5, gap=1.4),
+            band("pass", (0, 17), 0, ["entered:trackers", "!done:trackers"], "ready", files=7, rows=2, gap=1.4, loose=0.3),
+            band("after", (0, 12), 0, ["done:trackers", "!done:tracks"], "cheer", files=6, rows=5, gap=1.4)),
+        "steps": [
+            fight("trackers", "Hunters in the Ravine", "Defeat the hunters in the ravine", (0, 24), "feeders",
+                  [g("captain", 0, 30, 180), g("shield", -3, 28, 180), g("warrior", 3, 28, 180), g("scout", 0, 33, 180)], r=9, entry=[0, 20], how=[PARRY],
+                  intro="The same hunters, and now they wait in front of you. They want nobody to reach the south alive.",
+                  more=[[1, [["warrior", -3, 32], ["scout", 3, 32], ["shield", 0, 34]], "More of them come down the ravine!", 0.2], [1, [["brute", 0, 34], ["stalker", -3, 31], ["stalker", 3, 31]], "Something heavy is coming!", 0.25]]),
+        ],
+    },
     # ------------------------------------------------------------ Chapter 6
     "rw_c2_25_cave": {
-        "steps": [champ("eldest", "s_andha", "The Eldest of the Crawlers", "Defeat Andha in the long hall", (33.2, -58.7), "gold", "Nothing crawls in the hall any more.", ring=10)],
-        "change": {"hall": {"more": [[2, [["stalker", 37, -64], ["stalker", 28, -64], ["ghoul", 33, -66], ["ghoul", 40, -58]], "More of them crawl out of the dark!", 0.25]]}},
+        "extras": party(  # the cave is narrow: most of them wait at its mouth, Jambavan says so
+            band("mouth", (60, -38), -45, ["!done:s_over2"], files=7, rows=3, gap=1.25, then=[{"when": ["entered:mouth_watch", "!done:mouth_watch"], "does": "ready"}])),
+        "steps": [
+            fight("mouth_watch", "The Last of the Hunters", "Hold the mouth of the cave", (57, -28), "s_water",
+                  [g("captain", 60, -34), g("warrior", 62, -30), g("warrior", 57, -36), g("scout", 61, -26)], r=9, entry=[57, -28], how=[PARRY], late=True, awake=True,
+                  intro="The hunters have found you. Nobody goes down into the dark with rakshasas at his back.",
+                  more=[[1, [["shield", 60, -34], ["warrior", 62, -30], ["scout", 61, -26]], "More of them come over the hill!", 0.15], [1, [["brute", 60, -33], ["archer", 62, -30], ["scout", 57, -36]], "These are the last of them!", 0.25]]),
+            fight("crawlers", "Something in the Dark", "Drive the crawlers off. Light turns the ghouls to stone", (-15, 33), "s_up",
+                  [g("stalker", -18, 37), g("stalker", -12, 30), g("ghoul", -20, 34), g("ghoul", -16, 39)], r=8, entry=[-14, 31], late=True, awake=True,
+                  intro="They live down here, and they have heard all those feet.",
+                  more=[[1, [["stalker", -19, 36], ["stalker", -13, 38], ["ghoul", -21, 33]], "They come out of the walls!", 0.2], [1, [["brute", -18, 37], ["stalker", -20, 33], ["stalker", -12, 38]], "A big one!", 0.2]]),
+            fight("rear_guard", "Torches behind You", "Defeat the rakshasas who came in after you", (-27, 9), "s_over4",
+                  [g("captain", -33, 14), g("warrior", -35, 12), g("shield", -32, 17), g("archer", -35, 15)], r=10, entry=[-28, 9], how=[PARRY], late=True, awake=True,
+                  intro="Some of the hunters were brave enough to follow you down.",
+                  more=[[1, [["warrior", -33, 14], ["scout", -35, 12], ["sorcerer", -34, 16]], "More torches on the way down!", 0.2], [1, [["brute", -33, 14], ["shield", -35, 12], ["scout", -32, 16]], "Their last ones!", 0.25]]),
+            champ("eldest", "s_andha", "The Eldest of the Crawlers", "Defeat Andha in the long hall", (33.2, -58.7), "gold", "Nothing crawls in the hall any more.", ring=10)],
+        "change": {"hall": {"more": [[2, [["stalker", 37, -64], ["stalker", 28, -64], ["ghoul", 33, -66], ["ghoul", 40, -58]], "More of them crawl out of the dark!", 0.25], [2, [["brute", 37, -64], ["stalker", 30, -66], ["stalker", 40, -60]], "The hall is full of them!", 0.25]]}},
     },
     "rw_c2_26_sun": {
-        "steps": [champ("borrowed", "s_chhadma", "The Borrowed Shape", "Defeat Chhadma. Only the living one has a shadow", (0, 0), "s_spring", "The last shadow in the hall belongs to you.", ring=11)],
+        "extras": party(
+            band("spring", (-3, 7), 135, [], files=8, rows=2, gap=1.3, then=[{"when": ["done:s_spring"], "does": "cheer"}])),
+        "steps": [
+            siege("sleepers", "Too Weak to Fight", "Protect your people at the spring", (-2, 1), "s_climb", "Your people", "Stand before your people",
+                  "They are too thirsty to lift an arm. What lives in the cave has smelled them.",
+                  [[["stalker", -12, 5], ["stalker", -8, -6], ["warrior", 3, 9]],
+                   [["warrior", -12, 5], ["scout", 3, 9], ["scout", 8, -3], ["stalker", -6, 10]],
+                   [["brute", -12, 5], ["warrior", 8, -3], ["warrior", 3, 9], ["stalker", -8, -6]]], hp=420, every=34.0),
+            fight("court_guard", "The Court of the Sun", "Drive the watchers out of the court", (33.5, -17), "s_court",
+                  [g("captain", 36, -14), g("shield", 31, -14), g("warrior", 37, -19), g("archer", 38, -15)], r=8, entry=[32, -18], how=[PARRY], late=True, awake=True,
+                  intro="Somebody turned all the mirrors to the wall. They are still here to keep it dark.",
+                  more=[[1, [["warrior", 36, -14], ["sorcerer", 38, -16], ["scout", 31, -14]], "More of them step out of the dark!", 0.2], [1, [["brute", 36, -14], ["scout", 38, -18], ["shield", 32, -13]], "The biggest of them keeps the door!", 0.2]]),
+            fight("lamp_haters", "The Ones Who Hate the Light", "Clear the gallery", (36, 36), "s_turning",
+                  [g("captain", 33, 39), g("warrior", 32, 36), g("scout", 36, 40)], r=7, entry=[38, 34], late=True, awake=True,
+                  intro="You have brought light into their house. They want it out again.",
+                  more=[[1, [["shield", 33, 39], ["warrior", 36, 40], ["stalker", 32, 36]], "More of them!", 0.2], [1, [["brute", 33, 39], ["stalker", 36, 40]], "One more, and he is big!", 0.2]]),
+            champ("borrowed", "s_chhadma", "The Borrowed Shape", "Defeat Chhadma. Only the living one has a shadow", (0, 0), "s_spring", "The last shadow in the hall belongs to you.", ring=11)],
         "change": {"ray": {"keeps": ["done:s_wheels"]}, "hall": {"fight": "borrowed"}, "shadows": {"entry": [0, 0], "more": [[2, [["brute", -7, 4], ["stalker", 4, -7]], "Two more shadows rise from the floor!", 0.25]]}},
     },
     "rw_c2_27_maya": {
+        "extras": party(
+            band("court", (66, 62), 90, ["done:t_hurry"], files=6, rows=3, gap=1.4, then=[{"when": ["entered:golden_guard", "!done:golden_guard"], "does": "ready"}, {"when": ["done:golden_guard", "!done:s_noon"], "does": "stand"}, {"when": ["entered:last_gold", "!done:last_gold"], "does": "ready"}, {"when": ["done:last_gold"], "does": "cheer"}])),
         "steps": [
             fight("followers", "Out of the Cave", "Defeat the ghouls who followed you from the cave", (0, 2), "s_front",
                   [g("ghoul", -3, 4, 270), g("ghoul", 3, 6, 270), g("ghoul", -2, -4, 270), g("ghoul", 3, -2, 270), g("stalker", 4, 2, 270)], r=7, entry=[-9, 2]),
+            fight("golden_guard", "Maya's Golden Guard", "Break the golden guards of the court", (80, 56), "s_noon",
+                  [g("warrior", 88, 52), g("warrior", 88, 60), g("shield", 90, 56), g("archer", 94, 56)], r=12, entry=[74, 56], late=True, awake=True, gold=True,
+                  intro="Maya left his palace to golden guards. They were told to let nobody reach the temple.",
+                  more=[[1, [["captain", 92, 56], ["shield", 88, 50], ["shield", 88, 62], ["warrior", 90, 56]], "More golden guards step down from the temple!", 0.2], [1, [["brute", 90, 52], ["brute", 90, 60], ["archer", 94, 56], ["scout", 86, 50]], "The great ones wake!", 0.25]]),
+            fight("last_gold", "The Temple Wakes", "Break the last of the golden guards", (84, 56), "t_guardian",
+                  [g("captain", 92, 56), g("shield", 90, 52), g("shield", 90, 60), g("stalker", 88, 64), g("stalker", 88, 48)], r=12, entry=[86, 56], late=True, awake=True, gold=True,
+                  intro="Sunlight has touched the temple for the first time in a thousand years. Everything made of gold opens its eyes.",
+                  more=[[1, [["brute", 94, 56], ["warrior", 90, 50], ["warrior", 90, 62], ["archer", 96, 52]], "They come down the temple steps!", 0.25], [1, [["brute", 92, 52], ["captain", 92, 60], ["scout", 86, 48], ["scout", 86, 64]], "The last of Maya's guards!", 0.25]]),
         ],
     },
     # ------------------------------------------------------------ Chapter 7

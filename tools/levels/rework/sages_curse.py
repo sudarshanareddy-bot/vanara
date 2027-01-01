@@ -125,7 +125,7 @@ laghu: I wasn't going to take it. I only wanted to know.""")},
         {"id": "ask", "who": "laghu", "near": 5.0, "when": ["!said:ask", "extra:well"], "lines": says("""
 angada: There's no water in it.
 laghu: Maybe you have to ask.
-angada: I don't need anything for myself. There are eleven of us, and one of them's a child. Please.
+angada: I don't need anything for myself. There are more than fifty of us, and one of them's a child. Please.
 varuna: The last man who knelt here told me never to come back.
 angada: He'd lost his son.
 varuna: I know. I have waited a long time for somebody to lift those stones away.

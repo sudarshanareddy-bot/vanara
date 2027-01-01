@@ -9,7 +9,7 @@ var _owed := false ## the guards are still to come
 
 
 func first() -> Dictionary:
-	return {"goal": "Drive the enemies out", "more": [], "top": 0.0}
+	return {"goal": "Drive the enemies out", "more": [], "top": 0.0, "gold": false}
 
 
 ## "top": metres; they stand on a roof so high above the plain. at: their places, [[x, z], ...] (on the ground below, the house has pushed them aside).
@@ -29,9 +29,30 @@ func start() -> void:
 		_raise(foes(), d.guards.map(func(g): return g.at))
 
 
+## "gold": true: statues that have come alive.
+static var _gilt: StandardMaterial3D
+
+
+func _gild() -> void:
+	if _gilt == null:
+		_gilt = StandardMaterial3D.new()
+		_gilt.albedo_color = Color(0.95, 0.68, 0.24)
+		_gilt.metallic = 0.75
+		_gilt.roughness = 0.34
+		_gilt.rim_enabled = true
+		_gilt.rim = 0.4
+	for f: SliceDemon in foes():
+		if not f.has_meta("gold"):
+			f.set_meta("gold", true)
+			for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
+				m.material_override = _gilt
+
+
 func tick(_dt: float) -> bool:
 	if done:
 		return false
+	if d.gold:
+		_gild()
 	if _owed:
 		_owed = false
 		super.start()
