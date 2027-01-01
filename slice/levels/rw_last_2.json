@@ -1601,23 +1601,5 @@
 			}
 		]
 	},
-	"story": "rw_last_2",
-	"views": [
-		{
-			"look": "behind",
-			"climb": true,
-			"at": [-2, 76],
-			"half": [34, 37],
-			"lies": 0,
-			"yaw": 0,
-			"tilt": 13,
-			"high": 2.2,
-			"shows": 18,
-			"line": false,
-			"cut": false,
-			"follow": true,
-			"when": ["done:gold", "!done:bearer"],
-			"by": "fights"
-		}
-	]
+	"story": "rw_last_2"
 }

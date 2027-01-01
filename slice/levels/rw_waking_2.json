@@ -670,23 +670,5 @@
 			}
 		]
 	},
-	"story": "rw_waking_2",
-	"views": [
-		{
-			"look": "behind",
-			"climb": true,
-			"at": [0, 62],
-			"half": [30, 15],
-			"lies": 0,
-			"yaw": 0,
-			"tilt": 13,
-			"high": 2.2,
-			"shows": 18,
-			"line": false,
-			"cut": false,
-			"follow": true,
-			"when": ["done:wagon_raid", "!done:before_him"],
-			"by": "fights"
-		}
-	]
+	"story": "rw_waking_2"
 }

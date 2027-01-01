@@ -605,7 +605,6 @@ LEVELS = {
         "extras": [{"do": "host", "id": "host", "at": [0, 0], "plain": [], "troops": [
             {"id": "f%d" % i, "at": [x, z], "yaw": 0, "files": 8, "rows": 8, "gap": 1.8, "loose": 0.6, "flags": 1, "does": "fight", "foes": ["r_warrior", "r_shield", "r_pike"], "when": ["done:t_ropes"], "then": [{"when": ["done:before_him"], "gone": True}]}
             for i, (x, z) in enumerate([(-20, 60), (20, 60), (-34, 62), (34, 62), (-20, 78), (20, 78), (-34, 80), (34, 80)])]}],
-        "views": [{"look": "behind", "climb": True, "at": [0, 62], "half": [30, 15], "lies": 0, "yaw": 0, "tilt": 13, "high": 2.2, "shows": 18, "line": False, "cut": False, "follow": True, "when": ["done:wagon_raid", "!done:before_him"]}],
     },
     "rw_rite_1": {
         "steps": [
@@ -659,7 +658,6 @@ LEVELS = {
             {"id": "f%d" % i, "at": [x, z], "yaw": 0, "files": 8 if abs(x) < 30 else 16, "rows": 8, "gap": 1.8, "loose": 0.6, "flags": 1, "does": "fight", "foes": ["r_warrior", "r_shield", "r_pike"], "when": ["done:gold"], "then": [{"when": ["done:stand"], "gone": True}]}
             for i, (x, z) in enumerate([(-22, 52), (21, 52), (40, 62), (-42, 84), (19, 76), (-27, 88), (16, 98), (34, 92), (-30, 112), (18, 116)])]
             + [{"id": "s%d" % i, "at": [x, 34], "yaw": 0, "files": 8, "rows": 8, "gap": 1.5, "loose": 0.2, "flags": 1, "does": "cheer", "when": ["done:gold"], "then": [{"when": ["done:front"], "at": [x * 1.3, 62], "does": "ready"}, {"when": ["done:stand"], "gone": True}]} for i, x in enumerate([-12, 15])]}],
-        "views": [{"look": "behind", "climb": True, "at": [-2, 76], "half": [34, 37], "lies": 0, "yaw": 0, "tilt": 13, "high": 2.2, "shows": 18, "line": False, "cut": False, "follow": True, "when": ["done:gold", "!done:bearer"]}],
     },
     "rw_last_3": {
         "steps": [
