@@ -82,7 +82,7 @@ func _take(what: String) -> void:
 			var way: Vector3 = (o.at[0] - lv.hero.position) * Vector3(1, 0, 1)
 			var b := cam.global_basis
 			var seen := Vector2(way.dot(b.x), way.dot((b.z * Vector3(1, 0, 1)).normalized()))
-			turned = "%d deg" % roundi(rad_to_deg(absf(seen.angle_to(SliceChart.turn(way.x, way.z)))))
+			turned = "%d deg" % roundi(rad_to_deg(absf(seen.angle_to(lv.hud.chart.to_screen(way.x, way.z)))))
 			break
 	var step := "-"
 	for m in lv.missions:
