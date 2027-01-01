@@ -25,7 +25,7 @@ s.shot(5.0, raw([34, 19, -62], [-30, 2, 20], to=[20, 14, -52]), None, {"angada":
 s.shot(4.6, raw([5.5, 1.7, 6.0], [-10, 1.6, -5.0], to=[3.5, 1.7, 6.5]), ("chapala", "I can't see the end of us."), {"angada": {"at": (0, 1.0)}, "chapala": {"at": (-1.9, 0.2), "eyes": "angada"}}, fov=50)
 s.shot(3.0, on("angada", 24, 2.2), ("angada", "Neither can they."), {"angada": {"eyes": [0, 1.6, 60]}})
 s.shot(4.0, raw([-1.6, 1.3, 7.0], [0.6, 2.2, -8.0], to=[-1.4, 1.1, 6.2]), None, {"angada": {"clip": "Cheer", "eyes": None}, "chapala": {"clip": "Cheer"}, "mainda": {"clip": "Cheer"}, "dvivida": {"clip": "Cheer"}}, fov=54, fx=[[0.5, "sound:wardrum", 0.0, 1.0], [1.2, "extra:host:charge"]])
-s.shot(5.0, raw([-62, 2.0, 24], [-96, 2.0, -4], to=[-60, 2.4, 26]), None, fov=54, fx=[[0.3, "sound:wardrum", 0.0, 1.1], [3.0, "extra:host:clash"]])
+s.shot(5.0, raw([-80, 1.5, 24], [-90, 1.9, -4], to=[-79, 1.9, 27]), None, fov=54, fx=[[0.3, "sound:wardrum", 0.0, 1.1], [3.0, "extra:host:clash"]])
 s.shot(6.0, raw([10, 13, -14], [-44, 4, 52], to=[2, 17, -16]), None, {"angada": {"at": (0, 1.0), "walk": (0, 6.0), "clip": "Idle"}}, fov=58, fx=[[0.0, "extra:host:clash"], [0.6, "sound:slam", -3.0, 0.7], [2.3, "sound:slam", -5.0, 0.6]])
 s.save()
 

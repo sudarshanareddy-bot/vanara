@@ -105,7 +105,7 @@ func _holds(when: Array) -> bool:
 func struck(h: SliceHero, c: Dictionary) -> void:
 	var at := h.global_position
 	var ahead := h.forward()
-	var far: float = float(c.get("range", 2.4)) + 1.1
+	var far: float = float(c.get("range", 2.4)) + 1.7
 	var wide: float = 360.0 if not c.get("shape", "") in ["arc", "line"] else maxf(float(c.get("arc", 110.0)), 110.0)
 	var left := 7 if c.get("effect", "") != "" else 4
 	for b: MultiMeshInstance3D in _prey:
@@ -131,6 +131,7 @@ func _fell(b: MultiMeshInstance3D, i: int, to: Vector3) -> void:
 	_down_t[[b, i]] = [clock + f.y * (1.0 - FALL) / 15.0, q]
 	b.multimesh.set_instance_custom_data(i, Color(fposmod(FALL - clock * 15.0 / f.y, 1.0), 0.9, q.b, q.a)) # the movement "falls", from the moment of the blow on
 	felled += 1
+	lv.kick(0.12)
 	var p: Vector3 = lv.ground([lv.hero.position.x + to.x, lv.hero.position.z + to.z]) + Vector3(0, 1.2, 0)
 	SliceFx.burst(lv, p, "ichor", (to.normalized() + Vector3.UP * 0.5).normalized(), 1.2)
 	if felled % 2 == 0:

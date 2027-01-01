@@ -4,6 +4,6 @@
 {"secs": 4.6, "from": [5.5, 1.7, 6.0], "to": [3.5, 1.7, 6.5], "at": [-10.0, 1.6, -5.0], "fov": 50, "speaker": "chapala", "says": ["Chapala", "I can't see the end of us."], "do": {"angada": {"from": [0.0, 0.0, 1.0]}, "chapala": {"from": [-1.9, 0.0, 0.2], "eyes": "angada"}}},
 {"secs": 3.0, "from": [0.895, 1.97, 3.01], "to": [0.832, 1.97, 2.869], "at": [0.0, 1.89, 1.0], "fov": 34, "speaker": "angada", "says": ["Angada", "Neither can they."], "do": {"angada": {"eyes": [0, 1.6, 60]}}},
 {"secs": 4.0, "from": [-1.6, 1.3, 7.0], "to": [-1.4, 1.1, 6.2], "at": [0.6, 2.2, -8.0], "fov": 54, "do": {"angada": {"clip": "Cheer", "eyes": null}, "chapala": {"clip": "Cheer"}, "mainda": {"clip": "Cheer"}, "dvivida": {"clip": "Cheer"}}, "fx": [[0.5, "sound:wardrum", 0.0, 1.0], [1.2, "extra:host:charge"]]},
-{"secs": 5.0, "from": [-62.0, 2.0, 24.0], "to": [-60.0, 2.4, 26.0], "at": [-96.0, 2.0, -4.0], "fov": 54, "fx": [[0.3, "sound:wardrum", 0.0, 1.1], [3.0, "extra:host:clash"]]},
+{"secs": 5.0, "from": [-80.0, 1.5, 24.0], "to": [-79.0, 1.9, 27.0], "at": [-90.0, 1.9, -4.0], "fov": 54, "fx": [[0.3, "sound:wardrum", 0.0, 1.1], [3.0, "extra:host:clash"]]},
 {"secs": 6.0, "from": [10.0, 13.0, -14.0], "to": [2.0, 17.0, -16.0], "at": [-44.0, 4.0, 52.0], "fov": 58, "do": {"angada": {"from": [0.0, 0.0, 1.0], "go": [0.0, 0.0, 6.0], "over": 4.7, "steps": true, "soft": [0.35, 0.45], "clip": "Idle", "then": "Idle", "face": [0.0, 31.0]}}, "fx": [[0.0, "extra:host:clash"], [0.6, "sound:slam", -3.0, 0.7], [2.3, "sound:slam", -5.0, 0.6]]}
 ]}
