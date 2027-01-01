@@ -3,7 +3,7 @@
  "script": "arts",
  "name": "Dhvaja, Bearer of the Black Standard",
  "intro": "Where he stands, Ravana's army does not give way. So he has to fall.",
- "hp": 2300,
+ "hp": 2000,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,

@@ -612,8 +612,8 @@
 			"to": [0, 200],
 			"wide": 16,
 			"kinds": ["warrior", "shield", "warrior", "archer", "captain", "scout", "brute", "warrior", "stalker", "sorcerer"],
-			"most": 6,
-			"need": 20,
+			"most": 5,
+			"need": 15,
 			"begin": 0.35,
 			"cries": ["For Sita!", "Stand! Stand with Angada!", "Victory to Rama!"],
 			"clear": [

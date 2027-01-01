@@ -582,8 +582,8 @@
 			"to": [0, 74],
 			"wide": 13,
 			"kinds": ["warrior", "shield", "scout", "captain", "warrior", "archer", "brute", "shield", "stalker", "warrior", "sorcerer", "scout"],
-			"most": 6,
-			"need": 24,
+			"most": 5,
+			"need": 18,
 			"begin": 0.25,
 			"cries": ["Make way for the chariot!", "Hold the line!", "For Rama!"],
 			"clear": [

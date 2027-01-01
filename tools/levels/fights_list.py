@@ -230,7 +230,7 @@ LEVELS = {
         ],
         "change": {"gap": {"when": ["done:hounds"]}, "hill": {"when": ["done:drummer"]},
                    "hunted": {"more": [[2, [["captain", 0, 123], ["shield", -4, 122], ["scout", 4, 122]], "Their captain wants the ones who cannot run!", 0.2], [1, [["brute", 0, 123], ["warrior", -5, 121], ["warrior", 5, 121], ["archer", 0, 125]], "They come down from both sides of the ridge!", 0.25]]},
-                   "wall": {"need": 20, "most": 6, "kinds": ["warrior", "shield", "warrior", "archer", "captain", "scout", "brute", "warrior", "stalker", "sorcerer"]}},
+                   "wall": {"need": 15, "most": 5, "kinds": ["warrior", "shield", "warrior", "archer", "captain", "scout", "brute", "warrior", "stalker", "sorcerer"]}},
         "extras": [{"do": "host", "id": "host", "at": [0, 0], "plain": [], "troops": [
             {"id": "b%d" % i, "at": [x, 158], "yaw": 0, "files": 8, "rows": 8, "gap": 1.5, "loose": 0.3, "flags": 1, "does": "ready", "when": ["done:s_hill"], "then": [{"when": ["entered:wall"], "at": [x * 1.2, 174], "does": "cheer"}]} for i, x in enumerate([-24, -12, 12, 24])]
             + [{"id": "f%d" % i, "at": [x, z], "yaw": 0, "files": 8, "rows": 8, "gap": 1.8, "loose": 0.6, "does": "fight", "foes": ["r_warrior", "r_shield", "r_pike"], "when": ["done:s_hill"]} for i, (x, z) in enumerate([(-19, 188), (19, 188), (-20, 203), (20, 203)])]}],
@@ -242,7 +242,7 @@ LEVELS = {
                   intro="Somebody on the wall has understood what the ropes are for.",
                   more=[[1, [["captain", 2, 40], ["stalker", -5, 36], ["scout", 8, 38]], "Their captain has a torch in his hand. He wants to burn the ropes!", 0.25]], how=[PARRY]),
             {"type": "line", "id": "before_him", "title": "Those Who Run Before Him", "goal": "Hold the line until he comes", "area": [0, 62, 12], "entry": [0, 56], "main": True, "before": "mountain", "clear": [[0, 62, 13]],
-             "from": [0, 52], "to": [0, 76], "wide": 18, "most": 6, "need": 18, "begin": 0.35, "kinds": ["warrior", "shield", "warrior", "archer", "captain", "scout", "brute", "stalker", "warrior", "sorcerer"],
+             "from": [0, 52], "to": [0, 76], "wide": 18, "most": 5, "need": 14, "begin": 0.35, "kinds": ["warrior", "shield", "warrior", "archer", "captain", "scout", "brute", "stalker", "warrior", "sorcerer"],
              "intro": "First come the rakshasas who still dare to fight in front of him.", "cries": ["Stand with Angada!", "Hold them!", "For Rama!"], "done": {"title": "They make room", "lore": "All at once they run to both sides. Nobody wants to stand under his feet."}},
         ],
         "extras": [{"do": "host", "id": "host", "at": [0, 0], "plain": [], "troops": [
@@ -297,7 +297,7 @@ LEVELS = {
             champ("bearer", "s_dhvaja", "The Bearer of the Black Standard", "Defeat Dhvaja, who holds Ravana's army together", (-6, 98), "stand", "The black standard falls, and all along the field they begin to run. The way to Ravana is open.", ring=11.5, lamp="line",
                   how=[{"say": "[s_gift]  Burn his darkness away: fire, sunlight or lightning"}, {"say": "Later he hides in dust: wind, wings or water"}]),
         ],
-        "change": {"front": {"need": 24, "most": 6, "kinds": ["warrior", "shield", "scout", "captain", "warrior", "archer", "brute", "shield", "stalker", "warrior", "sorcerer", "scout"]}},
+        "change": {"front": {"need": 18, "most": 5, "kinds": ["warrior", "shield", "scout", "captain", "warrior", "archer", "brute", "shield", "stalker", "warrior", "sorcerer", "scout"]}},
         "extras": [{"do": "host", "id": "host", "at": [0, 0], "plain": [], "troops": [
             {"id": "f%d" % i, "at": [x, z], "yaw": 0, "files": 8 if abs(x) < 30 else 16, "rows": 8, "gap": 1.8, "loose": 0.6, "flags": 1, "does": "fight", "foes": ["r_warrior", "r_shield", "r_pike"], "when": ["done:gold"], "then": [{"when": ["done:stand"], "gone": True}]}
             for i, (x, z) in enumerate([(-22, 52), (21, 52), (40, 62), (-42, 84), (19, 76), (-27, 88), (16, 98), (34, 92), (-30, 112), (18, 116)])]
