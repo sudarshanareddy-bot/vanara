@@ -1,8 +1,8 @@
 """Small mends of single pictures of the scenes: a camera out of a wall, a movement by its right name. They stand in mends.json, and
 put_in.py puts them on again whenever a scene is written anew, so that no recipe loses them.
 
-    python3 tools/stage/mend.py            all of them, into the levels
-A mend: {"level", "step" (or "end"), "shot", "of": who speaks or acts there, "set": {keys of the picture}, "do": {who: {...}}, "swap": [who, old, new], "scene": {keys of the scene}}"""
+    python3 tools/stage/mend.py [level ...]   all of them, into the levels
+A mend: {"level", "step" (or "end"), "shot", "of": who speaks or acts there, "set": {keys of the picture}, "do": {who: {...}}, "swap": [who, old, new], "scene": {keys of the scene}, "shots": [all pictures anew], "cast": {...}}"""
 import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,6 +31,10 @@ def mend(level, step, m):
         if "scene" in x: # keys of the whole scene, such as "even"
             m.update(x["scene"])
             continue
+        if "shots" in x: # the whole scene told anew in pictures; cast: who comes in or is given otherwise
+            m["shots"] = json.loads(json.dumps(x["shots"]))
+            m["cast"].update(x.get("cast", {}))
+            continue
         s = m["shots"][x["shot"]]
         if x["of"] != s.get("speaker"):
             print("NOT MENDED, the pictures have moved: %s %s %d" % (level, step, x["shot"]))
@@ -51,7 +55,7 @@ def save(path, text, d):
 
 
 if __name__ == "__main__":
-    for level in sorted({x["level"] for x in json.load(open(os.path.join(HERE, "mends.json")))}):
+    for level in sys.argv[1:] or sorted({x["level"] for x in json.load(open(os.path.join(HERE, "mends.json")))}):
         text = open(LEVELS + level + ".json").read()
         d = json.loads(text)
         before = json.dumps(d)

@@ -301,6 +301,7 @@ static func common(h: Dictionary) -> Dictionary:
 		{"hr": [8, 6, 0], "cr": [20, 0, 0], "lh": [0.30, 0.42, 0.12]},
 		{"hip": [-0.04, -0.20, 0.14], "hr": [-16, 16, 4], "cr": [-14, 16, 6], "look": [0, -4], "lh": [0.14, 0.22, 0.54], "op": [0.0, 1.0], "rh": [-0.44, -0.30, 0.04], "rf": [-0.20, 0.28, -16], "lf": [0.21, -0.20, 34, 0, 20]},
 		{"hip": [-0.05, -0.22, 0.17], "hr": [-28, 22, 6], "cr": [-32, 22, 8], "lh": [-0.04, -0.26, 0.50], "lf": [0.21, -0.20, 34, 0, 34]})
+	c.merge(flies(h.stand))
 	return c
 
 
@@ -365,6 +366,16 @@ static func kneels(p: Dictionary, other := {}) -> Dictionary:
 
 ## A boss has more to do: these keep their seconds, for slice/boss/ counts on them.
 ## h also: "swings" as in swings() ({} as a man does; left out: the common three), "kneel": what is his own when he is beaten.
+## In the air, by their own magic (rakshasas need no wings): "Fly" on the way, laid forward with the legs behind him;
+## "Hover" when he stays in one place, upright, the toes hanging. Nobody in the sky may stand as if on a floor.
+static func flies(p: Dictionary) -> Dictionary:
+	var hang := over(p, {"hr": [4, 5, 0], "cr": [0, 2, 0], "look": [0, 8], "lf": [0.10, -0.07, 8, 0.09, 58], "rf": [-0.12, -0.20, -6, 0.27, 66], "lk": [0.2, 0, 1], "rk": [-0.25, 0, 1]})
+	var way := over(p, {"hr": [3, 48, 0], "cr": [0, 6, 0], "look": [0, -6], "rh": [-0.40, -0.50, -0.10], "lh": [0.40, -0.50, -0.10], "re": [-0.8, 0.0, -0.6], "le": [0.8, 0.0, -0.6],
+		"lt": [1.0], "rt": [1.0], "lf": [0.10, -0.80, 0, 0.28, 0], "rf": [-0.12, -0.74, 0, 0.36, 0], "lk": [0.15, 0, 1], "rk": [-0.2, 0, 1]})
+	return {"Hover": {"loop": 4.2, "still": true, "at": [[0.0, whole(hang)], [2.1, whole(over(hang, {"hip": [0.0, 0.05, 0.0], "cr": [0, 0, 0], "lf": [0.10, -0.10, 8, 0.14, 60], "rf": [-0.12, -0.16, -6, 0.30, 66]}))]]},
+		"Fly": {"loop": 2.8, "still": true, "at": [[0.0, whole(way)], [1.4, whole(over(way, {"hip": [0.0, 0.03, 0.0], "hr": [-2, 44, 0], "lf": [0.10, -0.76, 0, 0.36, 0], "rf": [-0.12, -0.80, 0, 0.27, 0]}))]]}}
+
+
 static func boss(h: Dictionary, change := Callable()) -> Dictionary:
 	var c := common(h)
 	for n in ["Boss_Cleave", "Boss_Back", "Boss_Hew", "Boss_Lunge", "Boss_Rise", "Boss_Slam", "Boss_Stuck", "Boss_Stamp", "Boss_Roar", "Boss_Paw", "Boss_Throw", "Boss_Call", "Boss_Cast", "Boss_Reel", "Boss_Spent"]:

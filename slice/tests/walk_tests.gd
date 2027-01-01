@@ -1271,15 +1271,18 @@ func _bare() -> void:
 
 
 ## Has anything moved enough since the last picture that it is worth another one? Somebody's hand, foot or head by "stir" metres
-## (0.35), the camera by 12 degrees or 1.5 m; otherwise every "rest" seconds (2). Never sooner than a third of a second.
+## (0.35), the camera by 12 degrees or 1.5 m; otherwise every "rest" seconds (2). Never sooner than "gap" seconds (0.33).
 func _stirred(s: SliceScene, film: Dictionary) -> bool:
 	var stir := 0.35
 	var rest := 2.0
+	var least := 0.33
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("stir="):
 			stir = float(a.substr(5))
 		elif a.begins_with("rest="):
 			rest = float(a.substr(5))
+		elif a.begins_with("gap="):
+			least = float(a.substr(4))
 	var now := {}
 	for id: String in s.figs:
 		var f: Node = s.figs[id]
@@ -1295,7 +1298,7 @@ func _stirred(s: SliceScene, film: Dictionary) -> bool:
 	var gap: float = s._t - float(film.get("t", 0.0))
 	if not due and gap >= rest:
 		due = true
-	if not due and gap >= 0.33:
+	if not due and gap >= least:
 		due = cam.global_position.distance_to(film.cam.origin) > 1.5 or rad_to_deg(cam.global_basis.z.angle_to(film.cam.basis.z)) > 12.0
 		for k in now:
 			if film.now.has(k) and (now[k] as Vector3).distance_to(film.now[k]) > stir:

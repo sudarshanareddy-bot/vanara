@@ -50,4 +50,7 @@ static func clips() -> Dictionary:
 		[1.0, {"look": [-24, -6], "cr": [-4, -6, 0]}], [2.5, {"look": [-22, -2], "cr": [-4, -5, 0]}], [3.1, {"look": [2, -4]}]])
 	c["Hear_2"] = B.little(stand, 3.6, [
 		[1.0, {"look": [0, -10], "cr": [4, -8, 0]}], [2.2, {"look": [4, -2], "cr": [2, -3, 2]}]])
+	# he carries her off through the air: laid into his flight, his left arm round her, the right fist ahead
+	var away := B.over(B.flies(stand).Fly.at[0][1], {"hr": [6, 46, 0], "cr": [4, -4, 0], "look": [0, -8], "rh": [-0.34, -0.04, 0.46], "re": [-0.9, -0.4, -0.1], "lh": [0.40, -0.34, 0.30], "le": [0.9, -0.3, -0.5], "op": [0.0, 0.5]})
+	c["Fly_Bear"] = {"loop": 3.0, "still": true, "at": [[0.0, away], [1.5, B.over(away, {"hip": [0.0, 0.03, 0.0], "hr": [3, 42, 0], "rh": [-0.36, -0.02, 0.43], "lf": [0.10, -0.76, 0, 0.36, 0], "rf": [-0.12, -0.80, 0, 0.27, 0]})]]}
 	return c

@@ -406,9 +406,9 @@
       -4.2
      ],
      "to": [
-      -1.4,
-      2.7,
-      -3.9
+      -1.2,
+      2.8,
+      -3.6
      ],
      "at": [
       "car",
@@ -416,29 +416,37 @@
       1.2,
       0
      ],
-     "fov": 34,
+     "fov": 40,
      "do": {
       "car": {
        "from": [
-        -26,
-        6,
-        34
+        -15,
+        7,
+        20
        ],
        "face": [
+        60,
         18,
-        15,
         44
        ],
        "go": [
-        18,
         15,
-        44
+        11,
+        28
        ],
        "over": 7.4,
        "ease": false
       },
       "jatayu": {
        "clip": "Idle"
+      },
+      "ravana": {
+       "eyes": [
+        "car",
+        0,
+        3,
+        30
+       ]
       }
      },
      "cues": [
@@ -454,24 +462,25 @@
      "secs": 5.6,
      "from": [
       "car",
-      2.6,
-      2.3,
-      3.4
+      1.9,
+      3.1,
+      -4.8
      ],
      "to": [
       "car",
-      2.3,
-      2.2,
-      3.1
+      1.6,
+      3.0,
+      -4.3
      ],
      "at": [
       "car",
-      0.2,
-      2.1,
+      0.1,
+      2.3,
       0
      ],
-     "fov": 40,
+     "fov": 42,
      "heads": [
+      "ravana",
       "sita"
      ],
      "speaker": "sita",
@@ -482,19 +491,19 @@
      "do": {
       "car": {
        "from": [
-        18,
         15,
-        44
+        11,
+        28
        ],
        "face": [
-        40,
-        22,
-        90
+        60,
+        24,
+        60
        ],
        "go": [
-        34,
-        21,
-        78
+        38,
+        18,
+        42
        ],
        "over": 5.6,
        "ease": false
@@ -503,9 +512,18 @@
        "face": [
         0,
         1,
-        -20
+        -4
        ],
-       "eyes": "jatayu"
+       "eyes": "jatayu",
+       "clip": "Car_Call"
+      },
+      "ravana": {
+       "eyes": [
+        "car",
+        0,
+        3,
+        30
+       ]
       }
      }
     },
@@ -600,7 +618,7 @@
      0,
      -9
     ],
-    "clip": "Leap_Fly",
+    "clip": "Fly",
     "holds": "khadga"
    },
    "sita": {
@@ -657,7 +675,8 @@
        8.0,
        3.0
       ],
-      "over": 2.6
+      "over": 2.6,
+      "clip": "Fly"
      }
     },
     "cues": [
@@ -825,7 +844,6 @@
       "sita",
       {
        "face": "jatayu",
-       "kneel": 1,
        "hands": {
         "L": [
          0.2,
@@ -837,7 +855,9 @@
          0.75,
          0.85
         ]
-       }
+       },
+       "clip": "Kneel_Down",
+       "reach": 0.9
       }
      ]
     ]
@@ -869,7 +889,11 @@
      "Sita",
      "I asked you only to carry a message."
     ],
-    "do": {}
+    "do": {
+     "sita": {
+      "clip": "Kneel"
+     }
+    }
    },
    {
     "secs": 5.6,
@@ -899,90 +923,96 @@
     ],
     "do": {
      "jatayu": {
-      "clip": "Idle_Talking",
+      "clip": "Crouch_Idle",
       "eyes": "sita"
      }
     }
    },
    {
-    "secs": 4.4,
+    "secs": 5.0,
     "from": [
-     7.4,
-     3.0,
-     9.6
+     -1.7,
+     0.8,
+     -3.0
     ],
     "to": [
-     7.8,
-     3.3,
-     10.0
+     -1.6,
+     0.7,
+     -2.8
     ],
     "at": [
      "ravana",
      0,
-     1.3,
+     1.0,
      0
     ],
-    "fov": 48,
+    "fov": 52,
     "do": {
      "jatayu": {
-      "clip": "Crouch_Idle"
+      "clip": "Crouch_Idle",
+      "eyes": "ravana"
      },
      "ravana": {
       "show": true,
       "armed": false,
       "from": [
-       2.4,
-       0.3,
-       2.4
+       1.4,
+       0.2,
+       4.5
       ],
       "face": [
-       20,
-       12,
+       6,
+       9,
        40
       ],
-      "clip": "Leap_Fly",
+      "clip": "Fly_Bear",
       "go": [
-       4.6,
-       5.0,
-       5.4
+       3.0,
+       11.5,
+       13
       ],
-      "over": 4.4
+      "over": 5.0
      },
      "sita": {
       "clip": "Carried",
-      "kneel": 0,
       "hands": {},
       "worn": [
        "ravana",
        "DEF-hips",
-       0.42,
-       -0.15,
-       -0.72,
-       0,
-       72
-      ]
+       0.5,
+       -0.4,
+       0.3,
+       25,
+       0
+      ],
+      "blend": 0
      }
-    }
+    },
+    "heads": [
+     "ravana"
+    ]
    },
    {
     "secs": 7.6,
     "from": [
-     -7,
-     25,
-     18
+     "ravana",
+     -3.3,
+     2.7,
+     5.2
     ],
     "to": [
-     -6,
-     26,
-     40
+     "ravana",
+     -2.6,
+     2.3,
+     4.6
     ],
     "at": [
      "ravana",
      0,
-     0.6,
+     1.1,
      0
     ],
-    "fov": 40,
+    "fov": 46,
     "says": [
      "Sita",
      "Trees, tell Rama!"
@@ -1021,25 +1051,25 @@
     "secs": 5.2,
     "from": [
      "ravana",
-     1.7,
-     0.5,
-     4.0
+     3.4,
+     1.6,
+     4.2
     ],
     "to": [
      "ravana",
+     2.9,
      1.5,
-     0.6,
-     3.5
+     3.7
     ],
     "at": [
      "ravana",
-     0.4,
-     0.9,
-     0
+     0.3,
+     1.2,
+     0.5
     ],
-    "fov": 42,
+    "fov": 40,
     "heads": [
-     "sita"
+     "ravana"
     ],
     "do": {
      "ravana": {
