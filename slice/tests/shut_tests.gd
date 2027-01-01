@@ -127,7 +127,7 @@ func _read(gates: Array, shut: bool) -> void:
 	for z in w.deep:
 		for x in w.wide:
 			var far := w.country.rim(w.x0 + x, w.z0 + z) # the thorns behind the hills and the open sea let nobody through
-			if far > SliceCountry.HILLS + 7.0 or w.country.way and w.country.way.past(w.x0 + x, w.z0 + z) > 3.0:
+			if far > SliceCountry.HILLS + 7.0 or w.country.way and w.country.way.past(w.x0 + x, w.z0 + z) > 2.0:
 				continue
 			if w.country.wet(w.x0 + x, w.z0 + z) > 26.0 and w.height(w.x0 + x, w.z0 + z) < SliceWorld.WATER: # the open sea; only islands and what floats
 				sea[Vector2i(w.x0 + x, w.z0 + z)] = true

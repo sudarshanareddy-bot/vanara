@@ -56,11 +56,11 @@ static func stones(w: SliceWorld) -> void:
 			var luck := rng.randf()
 			x += 2.7
 			var e := way.past(p.x, p.y)
-			if e < 0.6 or e > DEEP + 1.0 or luck > 0.85 or _stretch(p.x, p.y) > much or not way.closes(w, p.x, p.y):
+			if e < 1.6 or e > DEEP + 1.0 or luck > 0.85 or _stretch(p.x, p.y) > much or not way.closes(w, p.x, p.y):
 				continue
 			var high := tall_at(way, p.x, p.y)
 			var s := rng.randf_range(0.8, 1.25) if not high else rng.randf_range(1.2, 2.1) if e < 2.5 else rng.randf_range(1.7, 3.3)
-			if e > s * 0.9:
+			if e > s * 1.1 + 0.4:
 				SliceBoulders._lay(w, rng, p.x, p.y, s, w._taken)
 		z += 2.7
 
