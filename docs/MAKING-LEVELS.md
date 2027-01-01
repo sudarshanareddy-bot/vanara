@@ -378,6 +378,13 @@ Reddy: "Make sure player can't circumvent the levels using Angada's movement or 
 - Say with `"keeps": [{"id": "dam", "at": [x, z]}]` which places nobody may reach before the puzzle is solved. `tools/check.sh shut:<level id>` tries run, jump, double jump, dash, climbing, treetops and the power of the level (its rough reach; a raised stone and a double jump make 7.5 m) and prints the way round. A level is finished only when it finds none.
 - In code: `lv.limits.has("double")`, `lv.limits.off_at(place)`. slice/limits.gd.
 
+### The way, its borders and who leads on (Reddy, 1 January: "limit angada in just randomly going off the path ... open world magic where it makes more sense"; "it should still direct the player to go in a particular direction")
+- `slice/wayside.gd` reads the way out of the level's own file: trail, climbs, steps, camps, lamps, finds, extras (words with places: `SPOTS`). A new fight or find is inside by itself if it has an `"at"` (or area, marks, path...). Nobody draws a border.
+- `slice/wayside.json`, one line for each level: `kind` led, both or open (a note only), `wide` = free metres beside the way (led 10, both 12, open 22; 0: no border, closed by its own walls), `open`: [[x, z, radius]] more free land, `also`: [[x, z, r]] a place it did not find, `look`: thorn, garden, rock, shore, dead (else from the realm), `leads`: false = nobody goes ahead, `river`: true = the drawn river is the way.
+- `slice/border.gd` draws it: granite, thorns, driftwood, dead wood; low on the south to east side. `held` stops him softly in it; treetops past it are closed, except trees that the file names within 20 m of the way.
+- `slice/leader.gd`: on the way to the goal on the screen the first companion goes ahead and waits; where Angada is alone a golden bird does. Not in fights, scenes, hiding, near the goal (15 m).
+- Checks: `tools/check.sh stray:<level id>` (empty land he can reach, and steps outside the border), `shut:<level id>`. The option `--no-border` of the game plays without it, to compare.
+
 ### By the sea: Saagara's wave, floating stones, a road that grows (chapter 8; example: rw_smallest_builder)
 - `"land_look": {"water": "sea", "side": "z", "back": 237}`: the shore lies that many metres inside the land; what lies beyond is sea. Extra `shoals` raises sandbanks out of it (`list` `[[x, z, half wide, half long, metres above the water]]`, `free` keeps places bare).
 - Extra `ocean` is the power (its `floats` may be of `kind` stone, raft, wreck, shell). Extra `stones` is a stretch of bridge as a puzzle on a grid (`map`, letters at the top of slice/extras/stones.gd); make and prove maps with tools/levels/stones/find.cpp. An extra must not have the same id as the step it opens.
