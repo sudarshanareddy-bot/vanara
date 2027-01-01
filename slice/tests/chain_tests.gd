@@ -1,6 +1,6 @@
 extends RefCounted
 ## part=chain level=<id> take=<step>,<step>,...: great moments one right after the other, as the level itself plays them, with a picture
-## of the first two shots and how bright it is: a black or empty picture after another scene shows itself here (needs a picture, --fixed-fps 60).
+## of the first four shots and how bright it is: a black or empty picture after another scene shows itself here (needs a picture, --fixed-fps 60).
 
 func run(t: Node, lv: SliceLevel) -> void:
 	var take := PackedStringArray()
@@ -32,18 +32,23 @@ func run(t: Node, lv: SliceLevel) -> void:
 			await t.get_tree().process_frame
 		var dark := 0
 		var shot := -1
+		var part: SliceScene = null
 		while is_instance_valid(m._scene) and not m.done:
 			var s: SliceScene = m._scene
+			if s != part: # a step may play several, each counts anew
+				if part != null:
+					shot = -1
+				part = s
 			if s._ending < 0.0 and s._i != shot and s._t > minf(1.6, float(s.d.shots[s._i].secs) * 0.6):
 				shot = s._i
-				if shot > 1: # the first two tell whether it is black; the rest only costs time
+				if shot > 3: # the first four tell whether it is black; the rest only costs time
 					continue
 				RenderingServer.render_loop_enabled = true
 				for i in 4:
 					await RenderingServer.frame_post_draw
 				var pic: Image = t.get_viewport().get_texture().get_image()
 				RenderingServer.render_loop_enabled = false
-				pic.save_jpg("res://shots/chain/%s_%s_%02d.jpg" % [lv.plan.id, id, shot], 0.85)
+				pic.save_jpg("res://shots/chain/%s_%s_%d_%02d.jpg" % [lv.plan.id, id, int(lv.elapsed), shot], 0.85)
 				pic.crop(pic.get_width(), int(pic.get_height() * 0.8))
 				pic.resize(24, 12, Image.INTERPOLATE_LANCZOS)
 				var sum := 0.0
