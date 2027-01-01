@@ -3044,6 +3044,9 @@ func _start_boss() -> void:
 	boss.died.connect(func(_b): _on_boss_dead())
 	var first: bool = not arena.told.has("intro") and arena.reached == 0
 	arena.told["intro"] = true
+	if arena.free: # a sub boss: his name over the running fight, no film
+		hud.story("", v.plan.name.get_slice(",", 0).to_upper(), v.plan.intro if first else "", 2.4, true)
+		first = false
 	arena.raise(boss, first)
 	hud.boss_marks = v.marks_on_bar()
 	if first:
@@ -3051,7 +3054,7 @@ func _start_boss() -> void:
 		hero._end_attack()
 		if arena.entrance == null: # else his name comes when he is seen
 			hud.story("", v.plan.name.get_slice(",", 0).to_upper(), v.plan.intro, 2.4, true)
-	else:
+	elif not arena.free:
 		hud.toast({"spray": "The sea closes round you again", "dust": "The ring closes round you again"}.get(arena.look, "The smoke closes round you again" if v.plan.get("smoky", v.plan.get("script", "") == "") else "%s waits for you" % v.plan.name.get_slice(",", 0)))
 	boss.wake()
 	boss.visible = not first
@@ -3185,6 +3188,23 @@ func _on_hero_died(_h) -> void:
 var falls := 0
 
 
+## Vikata settles again until Angada comes back for him: after a fall, or when he ran far from a sub boss.
+func boss_left() -> void:
+	arena.drop()
+	stage = "roam"
+	boss_started = false
+	hud.boss_bar("", -1.0, false)
+	for d in demons:
+		if is_instance_valid(d) and d.group == "boss":
+			if d.telegraph:
+				d.telegraph.queue_free()
+			d.queue_free()
+	demons = demons.filter(func(x): return is_instance_valid(x) and x.group != "boss")
+	boss = null
+	if champion:
+		champion.again()
+
+
 func _respawn() -> void:
 	falls += 1
 	hero.revive(checkpoint)
@@ -3206,20 +3226,7 @@ func _respawn() -> void:
 		x.again()
 	hud.revive()
 	if stage == "boss" and boss and is_instance_valid(boss) and not boss.dead:
-		# Vikata settles again until Angada comes back for him
-		arena.drop()
-		stage = "roam"
-		boss_started = false
-		hud.boss_bar("", -1.0, false)
-		for d in demons:
-			if is_instance_valid(d) and d.group == "boss":
-				if d.telegraph:
-					d.telegraph.queue_free()
-				d.queue_free()
-		demons = demons.filter(func(x): return is_instance_valid(x) and x.group != "boss")
-		boss = null
-		if champion:
-			champion.again()
+		boss_left()
 	snap_camera()
 
 
