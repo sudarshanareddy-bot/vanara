@@ -123,6 +123,8 @@ func go_on() -> void:
 	for g in lv.plan.camps:
 		if g in r.camps:
 			lv.camps_broken.append(g)
+	if "boss" in r.camps: # beaten in the middle of a level: he does not come again
+		lv.camps_broken.append("boss")
 	for d in lv.demons.duplicate():
 		if str(d.get_meta("post", "")) in r.slain or d.group in lv.camps_broken:
 			lv.demons.erase(d)
