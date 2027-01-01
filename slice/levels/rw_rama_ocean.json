@@ -349,9 +349,9 @@
 				},
 				{
 					"secs": 8.6,
-					"from": [0.518, 1.97, 1.322],
-					"to": [0.65, 1.97, 1.37],
-					"at": [2.4, 1.89, 2.0],
+					"from": [0.518, 1.85, 1.322],
+					"to": [0.65, 1.85, 1.37],
+					"at": [2.4, 1.66, 2.0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"do": {
@@ -498,7 +498,7 @@
 					"speaker": "rama",
 					"do": {
 						"shell": {"show": false, "in_hands": null},
-						"rama": {"clip": "Talk_1", "hands": {}, "eyes": "vibhishana"},
+						"rama": {"clip": "Talk_1", "hands": {}, "eyes": "vibhishana", "reach": 0.01, "blend": 0},
 						"vibhishana": {"clip": "Idle", "eyes": "rama"}
 					},
 					"cues": [
