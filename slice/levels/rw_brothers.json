@@ -77,6 +77,32 @@
 			"clear": [[0, 2, 7]]
 		},
 		{
+			"type": "fight",
+			"id": "steps_men",
+			"title": "Looters on the Palace Steps",
+			"goal": "Drive the looters away from the palace",
+			"area": [0, 8, 9],
+			"entry": [0, 0],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [0, 12], "looks": [180]},
+				{"kind": "warrior", "at": [-4, 10], "looks": [180]},
+				{"kind": "warrior", "at": [4, 10], "looks": [180]},
+				{"kind": "scout", "at": [-2, 15], "looks": [180]},
+				{"kind": "archer", "at": [4, 17], "looks": [180]}
+			],
+			"clear": [[0, 8, 9]],
+			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"late": true,
+			"awake": true,
+			"more": [
+				[2, [["warrior", -5, 20], ["shield", 0, 21], ["scout", 5, 20]], "More of them come running up the street!", 0.25],
+				[1, [["brute", 0, 21], ["scout", -4, 20], ["scout", 4, 20]], "The biggest one has the king's own door on his back!", 0.25]
+			],
+			"kicker": "CHAPTER TWO",
+			"after": "hall"
+		},
+		{
 			"type": "escort",
 			"id": "gatehouse",
 			"title": "The House of Stone",
@@ -84,7 +110,7 @@
 			"goal": "Take the mother and her child to the gatehouse",
 			"area": [0, 22, 6],
 			"entry": [0, 22],
-			"after": "hall",
+			"after": "steps_men",
 			"main": true,
 			"name": "Mother",
 			"look": "chapala",
@@ -93,7 +119,7 @@
 			"path": [[0, 30], [0, 38], [0, 46], [0, 58], [0, 91], [0, 101], [0, 113.5], [0, 126], [0, 137], [3, 144], [6.2, 147]],
 			"pace": 2.9,
 			"child": true,
-			"hp": 140.0,
+			"hp": 190.0,
 			"asks": "Please, help us! I can't run fast enough with him.",
 			"answer": "The gatehouse is made of stone, you'll be safe there. Stay close to me.",
 			"begin": "Take them with you",
@@ -102,10 +128,11 @@
 			"thanks": "Thank you. Now go, your father's still out there.",
 			"stops": [{"at": 2, "by": "beam"}, {"at": 4, "by": "cart"}, {"at": 6, "by": "inner_gate"}, {"at": 8, "by": "rock"}],
 			"waves": [
-				{"at": 2, "guards": [["scout", -2, 54], ["scout", 3, 56]]},
-				{"at": 5, "guards": [["warrior", -3, 100], ["archer", 4, 103]]},
+				{"at": 1, "guards": [["warrior", -3, 46], ["scout", 3, 47]]},
+				{"at": 2, "guards": [["scout", -2, 54], ["scout", 3, 56], ["warrior", 0, 57]]},
+				{"at": 5, "guards": [["captain", -3, 101], ["warrior", 1, 103], ["scout", 3, 101], ["archer", 4, 103]]},
 				{"at": 8, "guards": [["warrior", -1.5, 143], ["brute", 1, 145], ["warrior", 2.5, 142]]},
-				{"at": 9, "guards": [["scout", -5.5, 145], ["warrior", -6, 148], ["archer", 9, 139], ["warrior", 10, 141]]}
+				{"at": 9, "guards": [["scout", -5.5, 145], ["warrior", -6, 148], ["archer", 7, 139], ["warrior", 7, 141], ["captain", -3, 149]]}
 			],
 			"clear": [
 				[0, 20, 7],
@@ -126,6 +153,42 @@
 			]
 		},
 		{
+			"type": "fight",
+			"id": "gate_square",
+			"title": "The Square before the Gate",
+			"goal": "Drive the looters off the square",
+			"area": [0, 151, 9],
+			"entry": [1, 145],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [0, 155], "looks": [180]},
+				{"kind": "shield", "at": [-4, 154], "looks": [180]},
+				{"kind": "warrior", "at": [4, 154], "looks": [180]},
+				{"kind": "scout", "at": [6, 151], "looks": [200]},
+				{"kind": "archer", "at": [-4, 157], "looks": [160]}
+			],
+			"clear": [[0, 151, 9]],
+			"late": true,
+			"awake": true,
+			"more": [[2, [["warrior", -5, 156], ["warrior", 5, 156], ["stalker", 0, 158]], "They drop their sacks and come all at once!", 0.25]],
+			"kicker": "CHAPTER TWO",
+			"after": "gatehouse"
+		},
+		{
+			"type": "champion",
+			"id": "looter_king",
+			"title": "The King of the Looters",
+			"goal": "Defeat Grasa, who leads the looters",
+			"area": [0, 152, 8],
+			"entry": [0, 152],
+			"main": true,
+			"clear": [[0, 152, 8.5]],
+			"boss": {"file": "s_grasa", "at": [0, 152], "ring": 7.5, "wake": 9.5, "burnt": 0, "lamp": ""},
+			"done": {"title": "", "lore": "Without him they drop what they stole and run."},
+			"kicker": "CHAPTER TWO",
+			"after": "gate_square"
+		},
+		{
 			"type": "scene",
 			"id": "twin_goes",
 			"title": "Only His Son",
@@ -133,7 +196,7 @@
 			"goal": "Go to the city gate",
 			"area": [0, 156, 5],
 			"entry": [0, 156],
-			"after": "gatehouse",
+			"after": "looter_king",
 			"main": true,
 			"plays": ["twin_goes"],
 			"clear": [[0, 156, 4]]

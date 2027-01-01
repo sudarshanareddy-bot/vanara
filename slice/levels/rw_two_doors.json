@@ -113,6 +113,28 @@
 			"intro": "Send the twin where somebody has to stay."
 		},
 		{
+			"type": "fight",
+			"id": "wheel_men",
+			"title": "They Heard the Wheels",
+			"goal": "Drive the robbers out of the first court",
+			"area": [0, 38, 8],
+			"entry": [0, 30],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [1, 42], "looks": [180]},
+				{"kind": "warrior", "at": [-3, 41], "looks": [180]},
+				{"kind": "scout", "at": [4, 39], "looks": [180]},
+				{"kind": "shield", "at": [-1, 44], "looks": [180]},
+				{"kind": "archer", "at": [4, 46], "looks": [180]}
+			],
+			"clear": [[0, 38, 8]],
+			"late": true,
+			"awake": true,
+			"more": [[2, [["warrior", -3, 46], ["stalker", 3, 46], ["scout", 0, 47]], "Three more come down the temple road!", 0.25]],
+			"kicker": "CHAPTER TWO",
+			"after": "waiting"
+		},
+		{
 			"type": "solve",
 			"id": "galleries",
 			"title": "The Galleries of the Twins",
@@ -120,7 +142,7 @@
 			"goal": "Pass through both galleries and turn the wheel at their end",
 			"area": [12, 67.5, 21],
 			"entry": [6.6, 50.5],
-			"after": "waiting",
+			"after": "wheel_men",
 			"main": true,
 			"done": {"title": "The galleries are passed", "lore": "One opened the way, the other went. Then the other way round."},
 			"lead": true,
@@ -196,13 +218,35 @@
 		},
 		{
 			"type": "fight",
+			"id": "bell_men",
+			"title": "The Robbers of the Second Court",
+			"goal": "Drive the robbers out of the second court",
+			"area": [0, 88, 9],
+			"entry": [0, 80],
+			"main": true,
+			"guards": [
+				{"kind": "brute", "at": [0, 92], "looks": [180]},
+				{"kind": "warrior", "at": [-4, 90], "looks": [180]},
+				{"kind": "warrior", "at": [4, 90], "looks": [180]},
+				{"kind": "scout", "at": [-6, 94], "looks": [180]},
+				{"kind": "archer", "at": [5, 96], "looks": [180]}
+			],
+			"clear": [[0, 88, 9]],
+			"late": true,
+			"awake": true,
+			"more": [[2, [["captain", 0, 98], ["shield", -4, 98], ["scout", 4, 98]], "Their leader brings the men from the great door!", 0.25]],
+			"kicker": "CHAPTER TWO",
+			"after": "moment"
+		},
+		{
+			"type": "fight",
 			"id": "guards",
 			"title": "They Come Out of the Rocks",
 			"kicker": "CHAPTER TWO",
 			"goal": "Defeat the guards of the door",
 			"area": [0, 112, 11],
 			"entry": [0, 112],
-			"after": "moment",
+			"after": "bell_men",
 			"main": true,
 			"guards": [
 				{"kind": "brute", "at": [3.3, 117.7]},

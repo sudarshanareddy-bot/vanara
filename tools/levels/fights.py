@@ -39,6 +39,15 @@ def champ(id, file, title, goal, at, before, lore, ring=10.5, wake=9.0, **k):
             "boss": {"file": file, "at": list(at), "ring": ring, "wake": wake, "burnt": 0, "lamp": k.pop("lamp", ""), **k.pop("boss", {})}, "done": {"title": k.pop("won", ""), "lore": lore}, **k}
 
 
+def camp(id, title, goal, at, r, before, guards, captives, drum, reinforce, hides=(), entry=None, done="", lore="", **k):
+    """A real camp (step "sneak", slice/mission.gd): lookouts, several ways in, somebody to free. Unseen from the trees and bushes, or the drum
+    first, or the open fight, while the drum calls a wave every 16 s until its skin is cut. captives: (x, z, yaw, says[, who, answer]).
+    guards: dicts with "name", "kind", "at" and "looks" or "beat", "lookout"."""
+    return {"type": "sneak", "id": id, "title": title, "goal": goal, "area": [*at, r], "entry": list(entry or at), "main": True, "before": before, "guards": guards, "hides": [list(h) for h in hides],
+            "drum": list(drum), "reinforce": reinforce, "wave_every": 16, "patrol_after": 7, "shout": 9, "cry": 1.7, "at_once": 3, "fury": 2.0, "fury_from": 5, "fury_over": 14, "weakens_boss": False, "clear": [[*at, 7]],
+            "captives": [{"at": [c[0], c[1]], "yaw": c[2], "says": c[3], **({"who": c[4], "answer": c[5]} if len(c) > 5 else {})} for c in captives], "done": {"title": done, "lore": lore}, **k}
+
+
 PARRY = "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
 
 
@@ -93,6 +102,10 @@ def put(level, add):
                 e = q.get("entry") or q["area"]
                 spots = sorted((v.get("at") or v["beat"][0] for v in q["guards"]), key=lambda a: -((a[0] - e[0]) ** 2 + (a[1] - e[1]) ** 2))
                 q["more"] = [[few, [[kind, *spots[i % len(spots)]] if i < len(spots) else [kind, spots[i % len(spots)][0] + 1.3, spots[i % len(spots)][1] + 1.0] for i, kind in enumerate(kinds.split())], says, heal]]
+    for id, lines in add.get("waves", {}).items():  # more waves of a step that is there already: [[how few left, [[kind, x, z]...], says, share of health given back], ...]
+        for q in d["tasks"]:
+            if isinstance(q, dict) and q["id"] == id:
+                q["more"] = [w for w in q.get("more", []) if w not in lines] + lines
     if end:
         open(path, "w").write(json.dumps(d, ensure_ascii=False, indent=1) + end[0])
     else:

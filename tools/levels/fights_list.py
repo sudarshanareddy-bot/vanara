@@ -1,10 +1,20 @@
 """What fights.py adds, level by level."""
-from fights import PARRY, champ, fight, g, key
+from fights import PARRY, camp, champ, fight, g, key
 
 # Why each leader stands there: what he calls when Angada comes near. fights.py writes it into the story of the level.
 CALLS = {
     "lane_post": ("rw_fire_grove", "leader", "There's the boy who put our fire out! Don't let him through!"),
     "foot_post": ("rw_harvest_lamp", "leader", "Nobody goes up to that lamp tonight. Let them all think the city has fallen."),
+    "steps_men": ("rw_brothers", "leader", "The king's outside and the guards are on the wall. Take whatever you can carry!"),
+    "wheel_men": ("rw_two_doors", "leader", "Who's turning those wheels? Get away from there! That gold is ours!"),
+    "bell_men": ("rw_two_doors", "leader", "He's through the second court! Everybody, over here!"),
+    "gate_hill": ("rw_four_months", "leader", "There they are, and all their rice with them. Up the hill, before the water takes it!"),
+    "raft_men": ("rw_four_months", "leader", "We've got the only dry ground on this side. Go and swim somewhere else!"),
+    "second_watch": ("rw_drowned_fort", "leader", "He made lightning hit the pillar! Don't let him get to the next two!"),
+    "last_wall": ("rw_drowned_fort", "leader", "This is the last gate. If he opens it, the whole valley comes in!"),
+    "paid_men": ("rw_stranger", "leader", "We were paid to keep the door behind him shut. So that's what we'll do."),
+    "bear_raid": ("rw_march", "leader", "The bears are behind him. Get past the prince and take them back!"),
+    "summit_raid": ("rw_march", "leader", "If that fire burns, every army in the south comes here. Put out his torch!"),
     "bar_men": ("rw_two_doors", "leader", "This road is closed. Nobody goes near that temple until we've carried the gold out."),
     "tower_watch": ("rw_drowned_fort", "leader", "Keep him off the tower! As long as that gate stays shut, nobody can throw us out."),
     "gorge_post": ("rw_march", "leader", "So you're the one who opened our cages. Those bears were worth a lot of gold."),
@@ -45,8 +55,31 @@ LEVELS = {
     },
     "rw_forbidden_hill": {"steps": [champ("snare_setter", "s_jalaka", "The Snare Setter", "Defeat Jalaka, who set the snares", (38, 64), "crossing", "Nobody on this side of the gorge can stop you now.", ring=10)], "lamps": [{"id": "sala", "name": "Below the woodcutters' camp", "at": [21, 41], "wake": [23, 39]}]},
     # ------------------------------------------------------------ Chapter 2
+    "rw_brothers": {
+        "steps": [
+            fight("steps_men", "Looters on the Palace Steps", "Drive the looters away from the palace", (0, 8), "gatehouse",
+                  [g("captain", 0, 12, 180), g("warrior", -4, 10, 180), g("warrior", 4, 10, 180), g("scout", -2, 15, 180), g("archer", 4, 17, 180)], r=9, entry=[0, 0], late=True, awake=True, how=[PARRY],
+                  more=[[2, [["warrior", -5, 20], ["shield", 0, 21], ["scout", 5, 20]], "More of them come running up the street!", 0.25], [1, [["brute", 0, 21], ["scout", -4, 20], ["scout", 4, 20]], "The biggest one has the king's own door on his back!", 0.25]]),
+            fight("gate_square", "The Square before the Gate", "Drive the looters off the square", (0, 151), "twin_goes",
+                  [g("captain", 0, 155, 180), g("shield", -4, 154, 180), g("warrior", 4, 154, 180), g("scout", 6, 151, 200), g("archer", -4, 157, 160)], r=9, entry=[1, 145], late=True, awake=True,
+                  more=[[2, [["warrior", -5, 156], ["warrior", 5, 156], ["stalker", 0, 158]], "They drop their sacks and come all at once!", 0.25]]),
+            champ("looter_king", "s_grasa", "The King of the Looters", "Defeat Grasa, who leads the looters", (0, 152), "twin_goes", "Without him they drop what they stole and run.", ring=7.5, wake=9.5),
+        ],
+        "change": {"gatehouse": {"hp": 190.0, "waves": [
+            {"at": 1, "guards": [["warrior", -3, 46], ["scout", 3, 47]]},
+            {"at": 2, "guards": [["scout", -2, 54], ["scout", 3, 56], ["warrior", 0, 57]]},
+            {"at": 5, "guards": [["captain", -3, 101], ["warrior", 1, 103], ["scout", 3, 101], ["archer", 4, 103]]},
+            {"at": 8, "guards": [["warrior", -1.5, 143], ["brute", 1, 145], ["warrior", 2.5, 142]]},
+            {"at": 9, "guards": [["scout", -5.5, 145], ["warrior", -6, 148], ["archer", 7, 139], ["warrior", 7, 141], ["captain", -3, 149]]}]}},
+    },
     "rw_two_doors": {
         "steps": [
+            fight("wheel_men", "They Heard the Wheels", "Drive the robbers out of the first court", (0, 38), "galleries",
+                  [g("captain", 1, 42, 180), g("warrior", -3, 41, 180), g("scout", 4, 39, 180), g("shield", -1, 44, 180), g("archer", 4, 46, 180)], r=8, entry=[0, 30], late=True, awake=True,
+                  more=[[2, [["warrior", -3, 46], ["stalker", 3, 46], ["scout", 0, 47]], "Three more come down the temple road!", 0.25]]),
+            fight("bell_men", "The Robbers of the Second Court", "Drive the robbers out of the second court", (0, 88), "guards",
+                  [g("brute", 0, 92, 180), g("warrior", -4, 90, 180), g("warrior", 4, 90, 180), g("scout", -6, 94, 180), g("archer", 5, 96, 180)], r=9, entry=[0, 80], late=True, awake=True,
+                  more=[[2, [["captain", 0, 98], ["shield", -4, 98], ["scout", 4, 98]], "Their leader brings the men from the great door!", 0.25]]),
             fight("bar_men", "The Camp on the Temple Road", "Defeat the leader who has the key of the second court", (-9, 70), "changing",
                   [g("captain", -10, 74, 180), g("shield", -6, 71, 180), g("warrior", -13, 70, 180), g("archer", -11, 77, 180)], r=8, entry=[0, 66], how=[PARRY], late=True,
                   more=[[1, [["warrior", -12, 76], ["scout", -7, 76]], "Two more come running from the camp!", 0.2]]),
@@ -59,11 +92,32 @@ LEVELS = {
     },
     # ------------------------------------------------------------ Chapter 3
     "rw_four_months": {
-        "steps": [champ("log_man", "s_kharaka", "The Man with the Logs", "Defeat Kharaka. He is standing in wet ground", (124, 120), "path", "The way to Rama's cave is free.", ring=10.5)],
+        "steps": [
+            camp("grain_camp", "The Grain Thieves", "Free the three villagers from the thieves' camp", (1, 29), 19, "way_up",
+                 [{"name": "road", "kind": "warrior", "beat": [[6, 20], [-4, 21]]}, {"name": "watch", "kind": "archer", "at": [9, 25], "looks": [200, 290, 250], "lookout": True}, {"name": "fire", "kind": "captain", "at": [0, 31], "looks": [180, 90], "strolls": False},
+                  {"name": "sacks", "kind": "shield", "at": [-3, 36], "looks": [200, 90]}, {"name": "drummer", "kind": "warrior", "at": [6, 37], "looks": [200, 280]}, {"name": "west", "kind": "scout", "beat": [[-13, 24], [-12, 36]]},
+                  {"name": "back", "kind": "brute", "beat": [[-8, 42], [3, 43]]}, {"name": "bank", "kind": "scout", "beat": [[10, 31], [11, 40]]}],
+                 [(-9, 30, 90, "They took the rice. All of it, for the whole winter!"), (3.5, 41, 180, "There are more of them up the valley, in our own houses!"), (11, 35, 250, "My grandfather's up by the road. Please, tell him I'm alive.")],
+                 (4.5, 34), [[["warrior", -14, 40], ["scout", -12, 42]], [["warrior", 12, 20], ["scout", 10, 18]]],
+                 hides=[(6, 15, 1.7), (-6, 18, 1.6), (-10, 26, 1.6), (-5, 32, 1.5), (4, 27, 1.5), (8, 30, 1.6), (-3, 40, 1.6), (8, 43, 1.6)], entry=(8, 8), fires=[[1, 33]],
+                 trees=[["k_mango", -3, 23, 0.9], ["k_mango", 8, 41, 0.9], ["k_mango", -14, 32, 0.9]],
+                 intro="The thieves have tied up three villagers beside their own rice.", done="The Villagers Are Free", lore="They pick up the sacks and carry them up the hill, away from the water."),
+            fight("gate_hill", "They Want the High Ground", "Keep the looters off the hill", (62, 55), "roof",
+                  [g("captain", 54, 51, 60), g("warrior", 52, 54, 60), g("warrior", 56, 48, 40), g("scout", 51, 50, 60), g("archer", 50, 47, 50)], r=10, entry=[60, 56], late=True, awake=True,
+                  more=[[2, [["shield", 53, 51], ["scout", 51, 53], ["warrior", 55, 48]], "More of them come up from the village!", 0.25], [1, [["brute", 52, 51], ["stalker", 50, 50], ["scout", 54, 48]], "The last of them. The biggest one carries a door for a shield!", 0.25]]),
+            fight("raft_men", "The Men on the Dry Bank", "Drive them off the bank", (116, 109), "puddles",
+                  [g("shield", 117, 110, 220), g("warrior", 120, 108, 220), g("archer", 122, 110, 230), g("scout", 118, 112, 220)], r=7, entry=[113, 109], more=[[1, [["warrior", 122, 109], ["scout", 121, 111]], "Two more come down from the ridge!", 0.2]]),
+            champ("log_man", "s_kharaka", "The Man with the Logs", "Defeat Kharaka. He is standing in wet ground", (124, 120), "path", "The way to Rama's cave is free.", ring=10.5)],
         "change": {"looters": {"more": [[1, [["captain", 47, 42], ["scout", 44, 45], ["archer", 50, 45]], "Their leader comes down the hill!", 0.25]]}},
     },
     "rw_drowned_fort": {
         "steps": [
+            fight("second_watch", "The Watch of the Second Court", "Defeat the watch of the second court", (0, 22), "s_gb",
+                  [g("captain", 0, 26, 180), g("shield", -4, 24, 180), g("warrior", 4, 24, 180), g("scout", -2, 28, 180), g("archer", 5, 28, 180)], r=9, entry=[0, 17], late=True,
+                  more=[[2, [["warrior", -6, 30], ["stalker", 6, 30], ["scout", 0, 31]], "The men from the third court come to help!", 0.25]]),
+            fight("last_wall", "The Last Wall", "Defeat the men before the iron gate", (0, 110), "s_lock",
+                  [g("brute", 0, 113, 180), g("shield", -5, 112, 180), g("warrior", 5, 112, 180), g("stalker", 3, 115, 180), g("archer", -7, 120, 180), g("archer", 7, 120, 180)], r=10, entry=[0, 106], late=True,
+                  more=[[2, [["captain", 0, 124], ["scout", -4, 124], ["scout", 4, 124]], "Their leader jumps down from the wall!", 0.25]]),
             fight("tower_watch", "The Watch on the Bell Tower", "Defeat the leader and his archers on the tower", (10, 92), "roof",
                   [g("captain", 11, 95, 180), g("shield", 7, 93, 180), g("archer", 15, 96, 200), g("stalker", 14, 88, 180)], r=8, entry=[9, 86], how=[PARRY], late=True),
             key("tower_key", "The Key under the Bells", "Take their leader's key", (10, 91), "roof", "The lower gate is unlocked", "Only the bronze heart keeps it shut now. It wants lightning."),
@@ -71,12 +125,27 @@ LEVELS = {
         ],
         "change": {"gd": {"when": ["done:tower_key"]}},
     },
+    "rw_stranger": {
+        "steps": [
+            fight("paid_men", "The Spy's Paid Men", "Get past the men who cover the spy", (0, 46), "roofs",
+                  [g("captain", 0, 50, 180), g("shield", -4, 49, 180), g("warrior", 5, 48, 180), g("stalker", -7, 51, 180), g("archer", 7, 53, 180), g("scout", 2, 52, 180)], r=10, entry=[-8, 41], late=True, awake=True,
+                  more=[[2, [["warrior", -12, 52], ["warrior", 12, 52], ["scout", 0, 55]], "Three more climb over the garden wall!", 0.25], [1, [["brute", 0, 54], ["stalker", -8, 54], ["scout", 8, 54]], "And the one who carried the ladder!", 0.25]]),
+            champ("wall_climber", "s_sandhi", "The Wall Climber", "Defeat Sandhi, who let the spy in", (0, 46), "roofs", "The spy is already on the roof. He has no one left to hide behind.", ring=10),
+        ],
+    },
     # ------------------------------------------------------------ Chapter 4
     "rw_march": {
+        "waves": {"walls": [[1, [["brute", 113, 184], ["warrior", 109, 181], ["scout", 117, 182]], "One more band, straight for the bears!", 0.25]]},
         "change": {"snarers": {"more": [[1, [["captain", 28, 50], ["scout", 31, 45], ["shield", 18, 48], ["archer", 33, 52]], "Their leader comes. The key of the cages hangs at his belt!", 0.25]]},
                    "cages": {"by": "", "verb": "Unlock the cage", "hold": 0.5}},
         "steps": [
             key("cage_key", "The Key of the Cages", "Take their leader's key", (25, 46), "cages", "The key fits every cage", "They only had one lock for all of them."),
+            fight("bear_raid", "They Come for the Bears", "Keep the trappers away from the bears", (62, 92), "bridge_a",
+                  [g("captain", 60, 86, 20), g("warrior", 57, 85, 20), g("warrior", 63, 84, 10), g("scout", 59, 83, 10), g("shield", 62, 87, 10), g("archer", 60, 82, 10)], r=9, entry=[61, 95], late=True, awake=True,
+                  more=[[2, [["brute", 60, 83], ["stalker", 63, 84], ["scout", 57, 84]], "They brought the big one with the net!", 0.25]]),
+            fight("summit_raid", "The Last of the Trappers", "Defend the place of the beacon", (99, 250), "beacon",
+                  [g("captain", 99, 255, 180), g("shield", 95, 254, 180), g("warrior", 103, 254, 180), g("stalker", 106, 251, 200), g("archer", 92, 252, 160), g("brute", 99, 258, 180)], r=9, entry=[99, 245], late=True, awake=True,
+                  more=[[3, [["warrior", 92, 258], ["warrior", 106, 258], ["scout", 99, 260]], "More of them climb over the edge!", 0.25], [1, [["captain", 99, 260], ["shield", 95, 259], ["stalker", 104, 259]], "These are the last. After them the hill is quiet!", 0.25]]),
             fight("gorge_post", "The Trappers' Post", "Defeat the men who hold the road to the mill", (67, 141), "walls",
                   [g("shield", 65, 138, 180), g("warrior", 70, 140, 180), g("scout", 62, 137, 180), g("archer", 76, 147, 200), g("brute", 71, 144, 180)], r=9, entry=[62, 131]),
             champ("beast_catcher", "s_mriga", "The Beast Catcher", "Defeat Mriga, who wants his bears back", (112, 168), "bridge_c", "The bears walk past him, one after another. Not one of them looks at him.", ring=10),

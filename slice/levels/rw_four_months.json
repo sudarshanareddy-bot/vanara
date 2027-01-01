@@ -456,6 +456,49 @@
 			"clear": [[0, 0, 6]]
 		},
 		{
+			"type": "sneak",
+			"id": "grain_camp",
+			"title": "The Grain Thieves",
+			"goal": "Free the three villagers from the thieves' camp",
+			"area": [1, 29, 19],
+			"entry": [8, 8],
+			"main": true,
+			"guards": [
+				{"name": "road", "kind": "warrior", "beat": [[6, 20], [-4, 21]]},
+				{"name": "watch", "kind": "archer", "at": [9, 25], "looks": [200, 290, 250], "lookout": true},
+				{"name": "fire", "kind": "captain", "at": [0, 31], "looks": [180, 90], "strolls": false},
+				{"name": "sacks", "kind": "shield", "at": [-3, 36], "looks": [200, 90]},
+				{"name": "drummer", "kind": "warrior", "at": [6, 37], "looks": [200, 280]},
+				{"name": "west", "kind": "scout", "beat": [[-13, 24], [-12, 36]]},
+				{"name": "back", "kind": "brute", "beat": [[-8, 42], [3, 43]]},
+				{"name": "bank", "kind": "scout", "beat": [[10, 31], [11, 40]]}
+			],
+			"hides": [[6, 15, 1.7], [-6, 18, 1.6], [-10, 26, 1.6], [-5, 32, 1.5], [4, 27, 1.5], [8, 30, 1.6], [-3, 40, 1.6], [8, 43, 1.6]],
+			"drum": [4.5, 34],
+			"reinforce": [[["warrior", -14, 40], ["scout", -12, 42]], [["warrior", 12, 20], ["scout", 10, 18]]],
+			"wave_every": 16,
+			"patrol_after": 7,
+			"shout": 9,
+			"cry": 1.7,
+			"at_once": 3,
+			"fury": 2.0,
+			"fury_from": 5,
+			"fury_over": 14,
+			"weakens_boss": false,
+			"clear": [[1, 29, 7]],
+			"captives": [
+				{"at": [-9, 30], "yaw": 90, "says": "They took the rice. All of it, for the whole winter!"},
+				{"at": [3.5, 41], "yaw": 180, "says": "There are more of them up the valley, in our own houses!"},
+				{"at": [11, 35], "yaw": 250, "says": "My grandfather's up by the road. Please, tell him I'm alive."}
+			],
+			"done": {"title": "The Villagers Are Free", "lore": "They pick up the sacks and carry them up the hill, away from the water."},
+			"fires": [[1, 33]],
+			"trees": [["k_mango", -3, 23, 0.9], ["k_mango", 8, 41, 0.9], ["k_mango", -14, 32, 0.9]],
+			"intro": "The thieves have tied up three villagers beside their own rice.",
+			"kicker": "CHAPTER THREE",
+			"after": "blankets"
+		},
+		{
 			"type": "reach",
 			"id": "way_up",
 			"title": "The Rain Road",
@@ -463,7 +506,7 @@
 			"goal": "Go up to Rama's cave",
 			"area": [26, 26, 5],
 			"entry": [26, 26],
-			"after": "blankets",
+			"after": "grain_camp",
 			"main": true,
 			"clear": [[26, 26, 5]]
 		},
@@ -524,6 +567,36 @@
 			"clear": [[62, 58, 8]]
 		},
 		{
+			"type": "fight",
+			"id": "gate_hill",
+			"title": "They Want the High Ground",
+			"goal": "Keep the looters off the hill",
+			"area": [62, 55, 10],
+			"entry": [60, 56],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [54, 51], "looks": [60]},
+				{"kind": "warrior", "at": [52, 54], "looks": [60]},
+				{"kind": "warrior", "at": [56, 48], "looks": [40]},
+				{"kind": "scout", "at": [51, 50], "looks": [60]},
+				{"kind": "archer", "at": [50, 47], "looks": [50]}
+			],
+			"clear": [[62, 55, 10]],
+			"late": true,
+			"awake": true,
+			"more": [
+				[2, [["shield", 53, 51], ["scout", 51, 53], ["warrior", 55, 48]], "More of them come up from the village!", 0.25],
+				[
+					1,
+					[["brute", 52, 51], ["stalker", 50, 50], ["scout", 54, 48]],
+					"The last of them. The biggest one carries a door for a shield!",
+					0.25
+				]
+			],
+			"kicker": "CHAPTER THREE",
+			"after": "t_three"
+		},
+		{
 			"type": "reach",
 			"id": "roof",
 			"title": "Alone in the rain",
@@ -531,7 +604,7 @@
 			"goal": "Climb the old gate and look for a dry way",
 			"area": [62, 58, 7],
 			"entry": [56, 54],
-			"after": "t_three",
+			"after": "gate_hill",
 			"main": true,
 			"up": 6.0,
 			"clear": [[62, 58, 8]]
@@ -693,13 +766,32 @@
 		},
 		{
 			"type": "fight",
+			"id": "raft_men",
+			"title": "The Men on the Dry Bank",
+			"goal": "Drive them off the bank",
+			"area": [116, 109, 7],
+			"entry": [113, 109],
+			"main": true,
+			"guards": [
+				{"kind": "shield", "at": [117, 110], "looks": [220]},
+				{"kind": "warrior", "at": [120, 108], "looks": [220]},
+				{"kind": "archer", "at": [122, 110], "looks": [230]},
+				{"kind": "scout", "at": [118, 112], "looks": [220]}
+			],
+			"clear": [[116, 109, 7]],
+			"more": [[1, [["warrior", 122, 109], ["scout", 121, 111]], "Two more come down from the ridge!", 0.2]],
+			"kicker": "CHAPTER THREE",
+			"after": "across"
+		},
+		{
+			"type": "fight",
 			"id": "puddles",
 			"title": "Storm on the ridge",
 			"kicker": "CHAPTER THREE",
 			"goal": "Drive the outlaws off the ridge",
 			"area": [124, 120, 9],
 			"entry": [124, 120],
-			"after": "across",
+			"after": "raft_men",
 			"main": true,
 			"guards": [
 				{"kind": "warrior", "at": [126.7, 124.7]},

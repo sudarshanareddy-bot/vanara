@@ -1,1 +1,2 @@
-{"about": "Brother Against Brother", "earned": [{"card": "tarawarns", "when": ["done:hall"]}, {"card": "ramaanswer", "when": ["done:words"]}]}
+{
+ "barks": [{"id": "b_steps_men", "when": ["entered:steps_men", "!done:steps_men"], "who": "leader", "says": "The king's outside and the guards are on the wall. Take whatever you can carry!", "now": true}],"about": "Brother Against Brother", "earned": [{"card": "tarawarns", "when": ["done:hall"]}, {"card": "ramaanswer", "when": ["done:words"]}]}

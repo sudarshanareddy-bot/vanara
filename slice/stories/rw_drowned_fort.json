@@ -1,5 +1,7 @@
 {
- "barks": [{"id": "b_tower_watch", "when": ["entered:tower_watch", "!done:tower_watch"], "who": "leader", "says": "Keep him off the tower! As long as that gate stays shut, nobody can throw us out.", "now": true}],
+ "barks": [
+  {"id": "b_last_wall", "when": ["entered:last_wall", "!done:last_wall"], "who": "leader", "says": "This is the last gate. If he opens it, the whole valley comes in!", "now": true},
+  {"id": "b_second_watch", "when": ["entered:second_watch", "!done:second_watch"], "who": "leader", "says": "He made lightning hit the pillar! Don't let him get to the next two!", "now": true},{"id": "b_tower_watch", "when": ["entered:tower_watch", "!done:tower_watch"], "who": "leader", "says": "Keep him off the tower! As long as that gate stays shut, nobody can throw us out.", "now": true}],
 	"about": "The Drowned Fort",
 	"cast": {"chapala": [{"when": ["!said:gate"], "at": [1.6, -26.5], "yaw": 192}], "laghu": [{"when": ["!done:terrace"], "at": [-1.4, -26.0], "yaw": 170}]},
 	"talks": [
