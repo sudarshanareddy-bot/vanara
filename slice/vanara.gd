@@ -402,6 +402,8 @@ func play_clip(key: String, blend := 0.2, speed := 1.0) -> void:
 		stop_action() # he goes, or lifts his weapon: no time for that now
 		blend = maxf(blend, 0.25)
 	var n: String = {"Polearm_Idle": "Idle", "Polearm_Run": "Jog_Fwd"}.get(key, key)
+	if n == "Idle_Talking" and SliceManners.STICKS.has(manner): # everybody's clip has no hand on a stick: his own talk
+		n = "Talk_1"
 	var held: String = ARMED.get(n, "Arms_" + n)
 	if armed and anim.has_animation(held):
 		n = held
