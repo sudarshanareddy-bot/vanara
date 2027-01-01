@@ -230,14 +230,58 @@
 			"even": "land"
 		},
 		{
+			"type": "fight",
+			"id": "rope_cutters",
+			"title": "The Rope Cutters",
+			"goal": "Defeat the captain and his men at the ropes",
+			"area": [14, 58, 8],
+			"entry": [11, 46],
+			"main": true,
+			"guards": [
+				{"kind": "captain", "at": [15, 62], "looks": [200]},
+				{"kind": "warrior", "at": [11, 60], "looks": [180]},
+				{"kind": "shield", "at": [17, 58], "looks": [200]},
+				{"kind": "scout", "at": [11, 56], "looks": [180]},
+				{"kind": "archer", "at": [15, 67], "looks": [190]}
+			],
+			"clear": [[14, 58, 8]],
+			"how": [
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"},
+				{"say": "[s_gift]  Throw Agni's fire where they stand close together"}
+			],
+			"more": [[2, [["scout", 11, 67], ["warrior", 17, 68], ["stalker", 9, 64]], "The fog lets three more out!", 0.25]],
+			"after": "lamp"
+		},
+		{
 			"type": "solve",
 			"id": "first",
 			"title": "One Rope",
 			"goal": "Light the bowl out on the rock",
 			"area": [18, 66, 9],
 			"entry": [14, 60],
-			"after": "lamp",
+			"after": "rope_cutters",
 			"main": true
+		},
+		{
+			"type": "fight",
+			"id": "cove_post",
+			"title": "Out of the Surf",
+			"goal": "Hold the cove",
+			"area": [14, 100, 10],
+			"entry": [12, 92],
+			"main": true,
+			"guards": [
+				{"kind": "warrior", "at": [20, 97], "looks": [270]},
+				{"kind": "scout", "at": [20, 103], "looks": [270]},
+				{"kind": "stalker", "at": [17, 107], "looks": [230]},
+				{"kind": "captain", "at": [21, 100], "looks": [270]}
+			],
+			"clear": [[14, 100, 10]],
+			"more": [
+				[2, [["brute", 22, 99], ["shield", 21, 105], ["archer", 22, 94]], "The next ones wade ashore!", 0.25],
+				[1, [["captain", 21, 100], ["scout", 21, 96], ["scout", 21, 104]], "The last of them come out of the fog!", 0.25]
+			],
+			"after": "first"
 		},
 		{
 			"type": "solve",
@@ -246,7 +290,7 @@
 			"goal": "Light the bowl beyond the cove",
 			"area": [15, 101, 10],
 			"entry": [11, 92],
-			"after": "first",
+			"after": "cove_post",
 			"main": true
 		},
 		{
@@ -264,7 +308,8 @@
 				{"kind": "archer", "at": [13, 134], "looks": [180]}
 			],
 			"clear": [[11, 126, 8]],
-			"after": "wet"
+			"after": "wet",
+			"more": [[1, [["warrior", 13, 134], ["stalker", 11, 130], ["scout", 14, 128]], "Three more run down from the hill!", 0.25]]
 		},
 		{
 			"type": "fight",
@@ -280,7 +325,8 @@
 				{"kind": "warrior", "at": [10, 158]},
 				{"kind": "shield", "at": [16, 161]},
 				{"kind": "archer", "at": [9, 167]}
-			]
+			],
+			"more": [[1, [["captain", 9, 167], ["brute", 16, 161], ["scout", 10, 158]], "Their captain comes with the biggest of them!", 0.25]]
 		},
 		{
 			"type": "marks",
@@ -309,7 +355,29 @@
 			"after": "dune_oil",
 			"main": true
 		},
-		{"type": "reach", "id": "head", "title": "The Headland", "goal": "Go to the headland", "area": [12, 190, 5], "after": "pair", "main": true}
+		{
+			"type": "champion",
+			"id": "lamp_eater",
+			"title": "He Puts Out Lamps",
+			"goal": "Defeat Tamasa. Fire gets through to him",
+			"area": [1, 178, 8],
+			"entry": [8, 176],
+			"main": true,
+			"clear": [[1, 178, 11]],
+			"boss": {"file": "s_tamasa", "at": [1, 178], "ring": 10, "wake": 12.0, "burnt": 0, "lamp": ""},
+			"done": {"title": "", "lore": "Two fires burn on the sea, and nobody is left to put them out."},
+			"how": [{"say": "[s_gift]  Throw Agni's fire at him, and the dark falls off him"}, {"say": "Strike while nothing covers him"}],
+			"after": "pair"
+		},
+		{
+			"type": "reach",
+			"id": "head",
+			"title": "The Headland",
+			"goal": "Go to the headland",
+			"area": [12, 190, 5],
+			"after": "lamp_eater",
+			"main": true
+		}
 	],
 	"mix": false,
 	"plants": [{"mix": "open", "all": true, "thick": 80}],

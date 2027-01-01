@@ -271,6 +271,7 @@ func _struck_down() -> void:
 	SliceBits.of(lv).wave(p + Vector3(0, 0.15, 0), 6.0, Color(2.4, 1.7, 0.6), 0.6, true, 1.4)
 	lv.kick(0.5, "slam")
 	_flare = 0.6
+	lv.gifts.storm(lv.hero, 6.5, 70.0)
 	dived.emit(p)
 
 

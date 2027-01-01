@@ -1,6 +1,25 @@
 """What fights.py adds, level by level."""
 from fights import PARRY, band, champ, fight, g, key, party, siege
 
+
+def line(id, title, goal, at, before, frm, to, kinds, need, r=10, entry=None, most=4, wide=12, **k):
+    """Two sides push against each other; each foe he brings down moves the front on (slice/tasks/line.gd)."""
+    return {"type": "line", "id": id, "title": title, "goal": goal, "area": [*at, r], "entry": list(entry or frm), "main": True, "before": before, "from": list(frm), "to": list(to), "wide": wide, "kinds": kinds.split(), "most": most, "need": need, **k}
+
+
+PARTY = ["soldier", "scout", "hillman1", "hillman2", "bear"]
+
+
+def troop(id, x, z, yaw, files, rows, when, does="stand", then=(), **k):
+    """Some dozens of the search party, only to be seen (slice/extras/host.gd)."""
+    return {"id": id, "at": [x, z], "yaw": yaw, "files": files, "rows": rows, "gap": 2.0, "loose": 1, "who": PARTY, "when": when, "does": does, "then": list(then), **k}
+
+
+# The Honey Grove is written as its screen shows it, right and up in metres from the gate
+def S(u, v):
+    return [round((v - u) * 0.70710678, 2), round((v + u) * 0.70710678, 2)]
+
+
 # Why each leader stands there: what he calls when Angada comes near. fights.py writes it into the story of the level.
 CALLS = {
     "lane_post": ("rw_fire_grove", "leader", "There's the boy who put our fire out! Don't let him through!"),
@@ -10,6 +29,12 @@ CALLS = {
     "gorge_post": ("rw_march", "leader", "So you're the one who opened our cages. Those bears were worth a lot of gold."),
     "landing_camp": ("rw_river_sails", "leader", "That was our chain you broke. Nobody takes a boat down this river without paying us."),
     "spring_guard": ("rw_falling_water", "r_captain", "If this river runs again, they'll all live to reach the sea. Stop him!"),
+    "cliff_low": ("rw_hanumans_leap", "r_captain", "The king wants that old bird dead. It sees too much from up there."),
+    "signal_camp": ("rw_hanumans_leap", "r_captain", "Look how big he is! Light the signal! They have to know in Lanka!"),
+    "rope_cutters": ("rw_waiting_fires_1", "r_captain", "Cut every rope on this cliff. Nothing may burn here tonight."),
+    "cove_post": ("rw_waiting_fires_1", "r_captain", "There he is, the one with the torch! Into the water with him!"),
+    "palm_camp": ("rw_stolen_shadows", "r_captain", "We'll wait here until it's dark, and then we open the beach from behind."),
+    "tide_guard": ("rw_stolen_shadows", "r_captain", "She's feeding. Nobody goes near the water."),
     "dune_post": ("rw_waiting_fires_1", "r_captain", "The king wants this coast dark. Put that light out!"),
     "dune_guard": ("rw_waiting_fires_4", "r_captain", "The one who burned our city is flying home. He isn't going to find a light here."),
     "beach_watch": ("rw_stolen_shadows", "r_captain", "You burned our boats! How are we supposed to get home now?"),
@@ -228,26 +253,107 @@ LEVELS = {
     },
     # ------------------------------------------------------------ Chapter 7
     "rw_hanumans_leap": {
-        "change": {"raiders": {"more": [[1, [["captain", 31, 24], ["shield", 28, 26]], "Their captain wades ashore!", 0.3]]}},
+        "steps": [
+            # Ours. He has just told them all the truth, and Laghu has pulled him to his feet: now they get up with him
+            line("shore_watch", "They Get Up", "Drive the rakshasas back into the sea", (19, 4), "voice", (13, 3), (27, 6), "scout warrior scout shield warrior archer captain", 12, entry=(15, 4),
+                 intro="Ravana's watch on this coast sees a hundred vanaras sitting on the sand, and thinks that they have given up.",
+                 cries=["Get up! All of you, get up!", "Angada is standing! Stand with him!", "Back into the sea with them!"], lost="They push you back to the camp. Rally, and push again!", done={"title": "Nobody is sitting any more", "lore": "An hour ago they wanted to die here."}),
+            # Sampati saw who flew over this sea with Sita, and so they want him silenced (ours)
+            fight("cliff_low", "The Way to the Old Bird", "Defeat the captain and his men on the lower ledge", (-27, 53), "brother",
+                  [g("captain", -28, 57, 180), g("shield", -28, 53, 150), g("scout", -24, 48, 120), g("archer", -21, 60, 200)], r=7, entry=[-22, 46], how=[PARRY],
+                  more=[[1, [["warrior", -24, 59], ["scout", -20, 60]], "Two more come down the cliff!", 0.2]]),
+            fight("cliff_high", "Under the Old Bird's Ledge", "Clear the upper ledge", (14, 73), "brother",
+                  [g("warrior", 10, 67, 250), g("shield", 15, 70, 220), g("stalker", 16, 75, 200), g("archer", 12, 79, 190)], r=8, entry=[6, 66],
+                  more=[[1, [["brute", 12, 79], ["scout", 9, 80]], "Something heavy comes down from above!", 0.25]]),
+            champ("coast_warden", "s_velaka", "The Warden of the Coast", "Defeat Velaka. Jump when the sand rises", (21, 20), "leagues", "The sea lies still, and nobody guards this shore any more.", ring=10, wake=11.0,
+                  how=[{"say": "[s_jump]  Jump over the waves he sends through the sand"}, {"say": "Strike while he pulls his pike out again"}]),
+            # In Lanka they must not hear of Hanuman before he is there; nobody in the epic says that they were warned (ours)
+            fight("signal_camp", "The Signal on the Mountain", "Stop them before they light the signal", (2, 144), "farewell",
+                  [g("captain", 0, 147, 130), g("warrior", 5, 146, 120), g("shield", 4, 141, 100), g("sorcerer", -4, 146, 110), g("archer", -3, 140, 100)], r=9, entry=[11, 142.5], how=[PARRY, "The sorcerer guards one of the others. Strike the sorcerer first"],
+                  intro="They have built a great pile of wood up there. If it burns, Lanka knows that Hanuman is coming.",
+                  more=[[2, [["brute", -4, 143], ["stalker", 2, 149], ["warrior", -2, 149]], "More of them come round the mountain!", 0.25], [1, [["warrior", -3, 146], ["scout", 3, 149], ["scout", -5, 141]], "They won't give up that fire!", 0.35]]),
+            champ("signal_keeper", "s_ulka", "The Keeper of the Signal", "Defeat Ulka before he lights the signal", (1.5, 144), "farewell", "The wood stays cold. Nobody in Lanka will know before he is there.", ring=8, wake=12.0),
+        ],
+        "climbs": [{"id": "signal", "way": [[12, 143, 42, 3.2], [2, 143.5, 42, 9], [1, 144.5, 42, 9]], "bank": 2.2}],
+        "extras": [{"do": "fires", "id": "signal_wood", "at": [0, 0], "bowls": [{"id": "signal", "at": [-5, 148.5], "look": "pyre", "secs": 0}]},
+                   {"do": "host", "id": "party", "at": [0, 0], "troops": [
+            troop("north", 11, -12, 90, 6, 5, [], then=[{"when": ["done:road_end"], "gone": True}, {"when": ["done:morning"], "does": "ready"}, {"when": ["done:shore_watch"], "does": "cheer"}, {"when": ["done:voice"], "does": "stand"}, {"when": ["done:raiders"], "does": "cheer"}, {"when": ["done:leagues"], "does": "stand"}, {"when": ["done:remembers"], "does": "cheer"}]),
+            troop("north_line", 19, -8, 90, 6, 2, ["done:morning", "!done:shore_watch"], "fight", foes=["r_warrior", "r_shield", "r_pike"]),
+            troop("south_line", 20, 16, 90, 5, 2, ["done:morning", "!done:shore_watch"], "fight", foes=["r_warrior", "r_shield", "r_pike"])]}],
+        "change": {"raiders": {"more": [[1, [["captain", 31, 24], ["shield", 28, 26]], "Their captain wades ashore!", 0.3], [1, [["brute", 30, 18], ["stalker", 29, 24], ["scout", 31, 21]], "The sea throws out more of them!", 0.25]]}},
+        "cast": {
+            "chapala": [{"when": ["done:night", "!done:morning"], "at": [13.6, 6.3], "yaw": 98, "sits": True}, {"when": ["done:morning", "!done:off"], "at": [13.6, 6.3], "yaw": 98}, {"when": ["done:off"], "at": [-17.4, 98.0], "yaw": 70}],
+            "laghu": [{"when": ["done:night", "!done:morning"], "at": [13.0, 7.4], "yaw": 99, "sits": True}, {"when": ["done:morning", "!done:off"], "at": [13.0, 7.4], "yaw": 99}, {"when": ["done:off"], "at": [-18.6, 97.0], "yaw": 69}],
+            "jambavan": [{"when": ["done:night", "!done:morning"], "at": [12.6, -1.8], "yaw": 88, "sits": True}, {"when": ["done:morning"], "at": [12.6, -1.8], "yaw": 88}],
+            "hanuman": [{"when": ["done:night", "!done:morning"], "at": [8.6, -4.2], "yaw": 85, "sits": True}, {"when": ["done:morning", "!done:remembers"], "at": [8.6, -4.2], "yaw": 85}],
+            "nila": [{"when": ["done:night", "!done:morning"], "at": [9.2, 1.8], "yaw": 92, "sits": True}, {"when": ["done:morning"], "at": [9.2, 1.8], "yaw": 92}],
+            "mainda": [{"when": ["done:night", "!done:morning"], "at": [7.4, -0.6], "yaw": 89, "sits": True}, {"when": ["done:morning"], "at": [7.4, -0.6], "yaw": 89}],
+            "dvivida": [{"when": ["done:night", "!done:morning"], "at": [8.6, 3.8], "yaw": 94, "sits": True}, {"when": ["done:morning"], "at": [8.6, 3.8], "yaw": 94}]},
     },
     "rw_waiting_fires_1": {
         "steps": [
+            fight("rope_cutters", "The Rope Cutters", "Defeat the captain and his men at the ropes", (14, 58), "first",
+                  [g("captain", 15, 62, 200), g("warrior", 11, 60, 180), g("shield", 17, 58, 200), g("scout", 11, 56, 180), g("archer", 15, 67, 190)], r=8, entry=[11, 46], how=[PARRY, "[s_gift]  Throw Agni's fire where they stand close together"],
+                  more=[[2, [["scout", 11, 67], ["warrior", 17, 68], ["stalker", 9, 64]], "The fog lets three more out!", 0.25]]),
+            fight("cove_post", "Out of the Surf", "Hold the cove", (14, 100), "wet",
+                  [g("warrior", 20, 97, 270), g("scout", 20, 103, 270), g("stalker", 17, 107, 230), g("captain", 21, 100, 270)], r=10, entry=[12, 92],
+                  more=[[2, [["brute", 22, 99], ["shield", 21, 105], ["archer", 22, 94]], "The next ones wade ashore!", 0.25], [1, [["captain", 21, 100], ["scout", 21, 96], ["scout", 21, 104]], "The last of them come out of the fog!", 0.25]]),
             fight("dune_post", "The Watch on the Dunes", "Defeat the captain and his men on the dunes", (11, 126), "wreckers",
                   [g("captain", 11, 130, 180), g("shield", 14, 128, 180), g("scout", 8, 127, 180), g("archer", 13, 134, 180)], r=8, entry=[12, 115]),
             {**key("dune_oil", "The Oil of the Watch", "Take the jar of oil from their camp", (11, 130), "pair", "Now both bowls have oil", "They had taken it out of the bowls, so that no fire could burn there."),
              "what": "jar", "verb": "Take the oil", "how": [{"say": "Go to the jar of oil in their camp"}, {"say": "Hold [s_interact]  Take the oil"}], "entry": [11, 128]},
+            champ("lamp_eater", "s_tamasa", "He Puts Out Lamps", "Defeat Tamasa. Fire gets through to him", (1, 178), "head", "Two fires burn on the sea, and nobody is left to put them out.", ring=10, wake=12.0, entry=[8, 176],
+                  how=[{"say": "[s_gift]  Throw Agni's fire at him, and the dark falls off him"}, {"say": "Strike while nothing covers him"}]),
         ],
     },
     "rw_waiting_fires_4": {
         "steps": [
             fight("dune_guard", "The Last Watch", "Defeat the captain and his men on the dunes", (11, 128), "beacons",
                   [g("captain", 11, 132, 180), g("shield", 14, 130, 180), g("stalker", 8, 129, 180), g("sorcerer", 12, 137, 180), g("archer", 7, 135, 180)], r=9, entry=[12, 117]),
+            # the fishermen's huts are saved; now the whole shore fights for the beacons (ours)
+            line("landing", "Everybody to the Beach", "Push them back along the beach", (14, 101), "dune_guard", (12, 92), (15, 112), "warrior scout shield warrior archer captain scout brute", 14, entry=(15, 96), r=12, wide=11,
+                 intro="The false fires are out. Their ships have nothing left to steer by, and now all of them come ashore.",
+                 cries=["For Hanuman! Hold the beach!", "He can't land while they're here!", "Push them back!"], done={"title": "The beach is free", "lore": "Now up to the ropes, before the moon goes down."}),
+            champ("ship_breaker", "s_bhanga", "The Breaker of Ships", "Defeat Bhanga before he puts out the fires", (1, 180), "seen", "All three are burning, and they go on burning.", ring=10, wake=13.0, entry=[8, 176],
+                  how=[{"say": "[s_gift]  Burn the wet planks off him"}, {"say": "Strike while nothing covers him"}]),
         ],
+        "extras": [{"do": "host", "id": "party", "at": [0, 0], "troops": [
+            troop("up", 5, 84, 20, 6, 3, ["done:reef", "!done:landing"], "fight", foes=["r_warrior", "r_shield", "r_pike"]),
+            troop("cliff", 2, 146, 90, 8, 3, ["done:landing"], "cheer", then=[{"when": ["done:dune_guard"], "does": "stand"}, {"when": ["done:beacons"], "does": "cheer"}])]}],
     },
     "rw_stolen_shadows": {
         "steps": [
+            fight("palm_camp", "The Camp in the Palms", "Break the camp they have hidden in the palms", (-19, 118), "ring",
+                  [g("captain", -22, 121, 130), g("warrior", -16, 121, 120), g("scout", -15, 114, 90), g("shield", -20, 115, 90), g("archer", -25, 117, 90), g("sorcerer", -24, 124, 120)], r=9, entry=[-8, 110], how=["They look towards the beach. You can come from behind, from above, or straight at them", PARRY],
+                  intro="Some of last night's raiders never went back to their boats.",
+                  more=[[2, [["brute", -26, 122], ["stalker", -21, 126], ["warrior", -27, 118]], "The rest of them were asleep in the palms!", 0.25]]),
+            champ("night_captain", "s_ratrika", "The Captain of the Night Boats", "Defeat Ratrika. Her shield is made of tarred wood", (16, 62), "free", "Her boats lie on the sand, and the men at the oars are still chained.", ring=10, wake=12.0, entry=[8, 60],
+                  how=[{"say": "[s_gift]  Set Agni's fire on her shield"}, {"say": "Strike while nothing covers her"}]),
+            fight("boat_guard", "They Want Their Boats Back", "Keep them away from the boats", (16, 84), "burn",
+                  [g("captain", 20, 88, 200), g("shield", 16, 90, 180), g("warrior", 12, 88, 170), g("scout", 22, 84, 220), g("archer", 18, 94, 180)], r=9, entry=[10, 76], late=True, awake=True,
+                  more=[[2, [["brute", 20, 92], ["stalker", 12, 92], ["warrior", 16, 94]], "More of them come along the beach!", 0.25], [1, [["captain", 18, 93], ["scout", 14, 94], ["scout", 22, 91]], "The last of them run for the boats!", 0.25]]),
             fight("beach_watch", "The Watch on the Long Beach", "Defeat the captain and his watch", (7, 100), "seizer",
                   [g("captain", 8, 105, 180), g("shield", 4, 103, 180), g("stalker", 10, 101, 180), g("archer", 3, 109, 180), g("warrior", 8, 99, 180)], r=9, entry=[4, 88]),
+            # those who crawl after her and live on what she leaves (ours)
+            fight("leavings", "What She Leaves Behind", "Drive the ghouls away from the three men", (12, 148), "watch2",
+                  [g("ghoul", 11, 145, 200), g("ghoul", 14, 148, 200), g("ghoul", 9, 149, 180), g("ghoul", 13, 152, 200), g("stalker", 10, 153, 180)], r=9, entry=[13, 138],
+                  more=[[2, [["ghoul", 8, 156], ["ghoul", 15, 156], ["brute", 11, 158]], "More of them crawl out of the sand!", 0.25]]),
+            fight("tide_guard", "Her Servants", "Defeat those who guard the way to her rocks", (14, 190), "reef",
+                  [g("captain", 17, 194, 200), g("sorcerer", 13, 197, 180), g("shield", 11, 191, 180), g("stalker", 18, 189, 210), g("ghoul", 14, 187, 180), g("ghoul", 10, 195, 180)], r=9, entry=[13, 178], how=[PARRY, "The sorcerer guards one of the others. Strike the sorcerer first"],
+                  more=[[2, [["brute", 18, 198], ["ghoul", 20, 194], ["ghoul", 12, 199], ["archer", 9, 198]], "She calls, and more of them come!", 0.25]]),
+        ],
+    },
+    "rw_honey_grove": {
+        "steps": [
+            # Valmiki's Ramayana, Sundara Kanda 62: the keepers run up and try to stop them, and are thrown about. Ours: among friends, and nobody is hurt
+            {"type": "bout", "id": "young_keeper", "title": "The Keeper in the Combs", "call": "One of the keepers has seen you. Go to him", "goal": "Throw the young keeper twice", "falls": 2, "who": "worker1", "name": "The young keeper", "sits": True,
+             "rounds": [["stick"], ["arms", "twice"]], "area": [*S(-1, 77), 4], "entry": S(-1, 76), "from": S(4, 88), "before": "one_bear", "main": True, "says": {
+                 "begin": ["The young keeper", "Put that honey back! Do you know whose trees these are?"], "blow": ["Angada", "No mace. He's only doing his work."],
+                 "fall": [["The young keeper", "That was luck!"], ["Angada", "Sit down and have some. There's enough for the king, too."]]}},
+            {"type": "bout", "id": "strong_keeper", "title": "The Strongest of the Keepers", "call": "The strongest of the keepers is waiting for you", "goal": "Throw the strongest keeper three times", "falls": 3, "who": "hillman1", "name": "The strong keeper", "sits": True,
+             "rounds": [["arms", "stick"], ["twice", "arms"], ["twice", "stick", "arms"]], "area": [*S(-5, 100), 4], "entry": S(-4, 99), "from": S(-9, 110), "before": "two_bears", "main": True, "says": {
+                 "begin": ["The strong keeper", "You threw my little brother. Now try me."], "blow": ["Angada", "No mace. Come on, arms only."],
+                 "fall": [["The strong keeper", "Hah! Again!"], ["The strong keeper", "Nobody has ever done that twice."], ["The strong keeper", "All right! I'm sitting down. Give me that comb."]]}},
         ],
     },
     # ------------------------------------------------------------ Chapter 8
@@ -296,10 +402,12 @@ LEVELS = {
     "rw_serpent_towers": {
         "steps": [
             # The vanaras shout for joy, Ravana hears it and sends Dhumraksha out (Yuddha 50 and 51). Hanuman kills him there; Angada meets only those who run ahead of him (ours)
-            fight("vanguard", "They Heard Us Shout", "Drive back those who have come out of the city", (4, 2), "t_nights",
+            fight("vanguard", "They Heard Us Shout", "Drive back those who have come out of the city", (4, 2), "charge",
                   [g("captain", 8, 10, 200), g("shield", 4, 11, 190), g("warrior", 12, 7, 220), g("stalker", 0, 11, 170), g("archer", 13, 13, 220)], r=10, entry=[2, -3], late=True, awake=True,
                   intro="Rama and Lakshmana are on their feet, and the whole army shouted for joy. In the city they heard it.",
                   more=[[1, [["brute", 9, 12], ["sorcerer", 13, 10], ["warrior", 3, 13]], "More of them come from the gate!", 0.3]], how=[PARRY]),
+            champ("nagapala", "s_nagapala", "The Keeper of the Serpents", "Defeat Nagapala, who kept Indrajit's serpents", (22, 10), "t_nights", "Nobody in Lanka will ever throw serpents at them again.", ring=11, wake=11.0, lamp="field",
+                  how=[{"say": "[s_gift]  Open the wings close to him. The serpents let go"}, {"say": "Strike while nothing covers him"}]),
         ],
         "mix": False,
     },
@@ -325,5 +433,12 @@ WAVES = {
     ("rw_falling_water", "fouled"): (2, "captain sorcerer ghoul ghoul", "Their captain rises out of the mud!", 0.25),
     ("rw_falling_water", "spring_guard"): (2, "brute ghoul ghoul", "The ground moves. More of them!", 0.25),
     ("rw_sleeping_asura", "feeders"): (2, "brute stalker ghoul ghoul ghoul", "Something bigger smelled the food!", 0.3),
+    ("rw_waiting_fires_1", "dune_post"): (1, "warrior stalker scout", "Three more run down from the hill!", 0.25),
+    ("rw_waiting_fires_1", "wreckers"): (1, "captain brute scout", "Their captain comes with the biggest of them!", 0.25),
+    ("rw_waiting_fires_4", "huts"): (1, "captain scout shield warrior", "More torches come along the beach!", 0.25),
+    ("rw_waiting_fires_4", "reef"): (1, "warrior stalker scout", "They climb onto the rocks behind you!", 0.25),
+    ("rw_waiting_fires_4", "dune_guard"): (2, "brute warrior scout", "The rest of the watch comes!", 0.25),
+    ("rw_stolen_shadows", "beach_watch"): (2, "captain sorcerer scout scout", "The other watch has heard them!", 0.25),
+    ("rw_stolen_shadows", "thieves"): (1, "captain scout warrior", "Their captain wants the nets back!", 0.2),
     ("rw_c2_27_maya", "followers"): (1, "brute ghoul ghoul", "Something heavy comes out of the tunnel behind them!", 0.25),
 }

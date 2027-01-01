@@ -9,6 +9,25 @@ var h: SliceHero
 
 
 func play(walker, towers: SliceSkyTowers, m: SliceTask) -> bool:
+	if m.id == "watchers": # the others come to where he stands
+		w = walker
+		x = towers
+		lv = x.lv
+		h = lv.hero
+		if "from=watchers" in OS.get_cmdline_user_args():
+			for f in ["first_tower", "bigger_ones", "smallest"]:
+				x._done(f, true)
+			for i in 400:
+				if h.position.y > 19.0:
+					break
+				await w.t._frames(1)
+			await w.t._frames(60)
+			x.wings._put(x.tops["high"])
+			await w.t._frames(40)
+		var were := m.foes().size()
+		await fly("nest", true)
+		w.t._check(m.foes().size() < were or m.foes().any(func(f): return f.hp < f.max_hp * 0.9), "the dive strikes those who stand below")
+		return false
 	if not m.id in ["t1", "t2", "t3", "t4"]:
 		return false
 	w = walker
@@ -16,8 +35,8 @@ func play(walker, towers: SliceSkyTowers, m: SliceTask) -> bool:
 	lv = x.lv
 	h = lv.hero
 	for a in OS.get_cmdline_user_args(): # from=t4: the towers before it are given to him
-		if a.begins_with("from=") and m.id < a.substr(5):
-			x._done({"t1": "first_tower", "t2": "bigger_ones", "t3": "smallest"}[m.id], true)
+		if a.begins_with("from=t") and m.id < a.substr(5):
+			x._done({"t1": "first_tower", "t2": "bigger_ones", "t3": "smallest"}.get(m.id, "smallest"), true)
 			x.wings._put(x.tops["high"])
 			await w.t._frames(20)
 			return true
@@ -67,7 +86,11 @@ func play(walker, towers: SliceSkyTowers, m: SliceTask) -> bool:
 			await _ride("v2", 70.0)
 			await fly("high")
 		"t4":
-			await w.t._frames(30)
+			for i in 600: # Garuda carries him up from the nest
+				if h.position.y > 54.0 and h.mover.grounded():
+					break
+				await w.t._frames(1)
+			await w.t._frames(60)
 			w.t._check(lv.gifts.grown("garuda") == 3, "the wings have grown: the dive")
 			await fly("g1")
 			await _ride("v3", 88.0)
@@ -122,6 +145,7 @@ func fly(to: String, dive := false) -> void:
 		h.facing = atan2(goal.x - h.position.x, goal.z - h.position.z)
 		await _spread()
 	var low := INF
+	var stands := 0
 	var g := Vector2(x.d.great.at[0], x.d.great.at[1])
 	for i in 2400:
 		await w.t._frames(1)
@@ -136,6 +160,12 @@ func fly(to: String, dive := false) -> void:
 		low = minf(low, h.position.y)
 		if h.mover.grounded() and far < 9.0:
 			break
+		stands = stands + 1 if h.mover.grounded() else 0
+		if stands > 40: # he fell short, and Garuda has set him back
+			stands = 0
+			_stick(Vector2.ZERO)
+			h.facing = atan2(v.x, v.z)
+			await _spread()
 		if not x.wings.spread and h.mover.state == "air" and far > 9.0:
 			await _spread()
 		if h.mover.on_climb():
@@ -144,7 +174,7 @@ func fly(to: String, dive := false) -> void:
 		var off := wrapf(atan2(v.x, v.z) - x.wings.heading, -PI, PI)
 		var spare := -v.y - far / 5.5
 		var s := Vector2(-clampf(off * 2.0, -1, 1), 1.0 if spare > 3.0 and absf(off) < 0.6 else 0.0)
-		if far < 5.0 and x.wings.spread and h.mover.air_t > 0.5:
+		if far < (5.0 if dive or -v.y < 8.0 else 9.0) and x.wings.spread and h.mover.air_t > 0.5: # from high up the closed wings still carry him 10 m on
 			_stick(Vector2.ZERO)
 			if dive and far < 3.0 and -v.y > 8.0:
 				await w._press("s_dodge")

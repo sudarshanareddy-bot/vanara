@@ -1659,6 +1659,125 @@
    "main": true
   },
   {
+   "type": "fight",
+   "id": "palm_camp",
+   "title": "The Camp in the Palms",
+   "goal": "Break the camp they have hidden in the palms",
+   "area": [
+    -19,
+    118,
+    9
+   ],
+   "entry": [
+    -8,
+    110
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      -22,
+      121
+     ],
+     "looks": [
+      130
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -16,
+      121
+     ],
+     "looks": [
+      120
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -15,
+      114
+     ],
+     "looks": [
+      90
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      -20,
+      115
+     ],
+     "looks": [
+      90
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      -25,
+      117
+     ],
+     "looks": [
+      90
+     ]
+    },
+    {
+     "kind": "sorcerer",
+     "at": [
+      -24,
+      124
+     ],
+     "looks": [
+      120
+     ]
+    }
+   ],
+   "clear": [
+    [
+     -19,
+     118,
+     9
+    ]
+   ],
+   "how": [
+    {
+     "say": "They look towards the beach. You can come from behind, from above, or straight at them"
+    },
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    }
+   ],
+   "intro": "Some of last night's raiders never went back to their boats.",
+   "more": [
+    [
+     2,
+     [
+      [
+       "brute",
+       -26,
+       122
+      ],
+      [
+       "stalker",
+       -21,
+       126
+      ],
+      [
+       "warrior",
+       -27,
+       118
+      ]
+     ],
+     "The rest of them were asleep in the palms!",
+     0.25
+    ]
+   ],
+   "after": "night1"
+  },
+  {
    "type": "solve",
    "id": "ring",
    "title": "The Ring of Light",
@@ -1672,7 +1791,7 @@
     2,
     50
    ],
-   "after": "night1",
+   "after": "palm_camp",
    "main": true
   },
   {
@@ -1710,6 +1829,53 @@
    "main": true
   },
   {
+   "type": "champion",
+   "id": "night_captain",
+   "title": "The Captain of the Night Boats",
+   "goal": "Defeat Ratrika. Her shield is made of tarred wood",
+   "area": [
+    16,
+    62,
+    8
+   ],
+   "entry": [
+    8,
+    60
+   ],
+   "main": true,
+   "clear": [
+    [
+     16,
+     62,
+     11
+    ]
+   ],
+   "boss": {
+    "file": "s_ratrika",
+    "at": [
+     16,
+     62
+    ],
+    "ring": 10,
+    "wake": 12.0,
+    "burnt": 0,
+    "lamp": ""
+   },
+   "done": {
+    "title": "",
+    "lore": "Her boats lie on the sand, and the men at the oars are still chained."
+   },
+   "how": [
+    {
+     "say": "[s_gift]  Set Agni's fire on her shield"
+    },
+    {
+     "say": "Strike while nothing covers her"
+    }
+   ],
+   "after": "night2"
+  },
+  {
    "type": "solve",
    "id": "free",
    "title": "The Men at the Oars",
@@ -1723,8 +1889,132 @@
     2,
     50
    ],
-   "after": "night2",
+   "after": "night_captain",
    "main": true
+  },
+  {
+   "type": "fight",
+   "id": "boat_guard",
+   "title": "They Want Their Boats Back",
+   "goal": "Keep them away from the boats",
+   "area": [
+    16,
+    84,
+    9
+   ],
+   "entry": [
+    10,
+    76
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      20,
+      88
+     ],
+     "looks": [
+      200
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      16,
+      90
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      12,
+      88
+     ],
+     "looks": [
+      170
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      22,
+      84
+     ],
+     "looks": [
+      220
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      18,
+      94
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     16,
+     84,
+     9
+    ]
+   ],
+   "late": true,
+   "awake": true,
+   "more": [
+    [
+     2,
+     [
+      [
+       "brute",
+       20,
+       92
+      ],
+      [
+       "stalker",
+       12,
+       92
+      ],
+      [
+       "warrior",
+       16,
+       94
+      ]
+     ],
+     "More of them come along the beach!",
+     0.25
+    ],
+    [
+     1,
+     [
+      [
+       "captain",
+       18,
+       93
+      ],
+      [
+       "scout",
+       14,
+       94
+      ],
+      [
+       "scout",
+       22,
+       91
+      ]
+     ],
+     "The last of them run for the boats!",
+     0.25
+    ]
+   ],
+   "after": "free"
   },
   {
    "type": "solve",
@@ -1740,7 +2030,7 @@
     2,
     50
    ],
-   "after": "free",
+   "after": "boat_guard",
    "main": true
   },
   {
@@ -2257,7 +2547,36 @@
      9
     ]
    ],
-   "after": "song"
+   "after": "song",
+   "more": [
+    [
+     2,
+     [
+      [
+       "captain",
+       3,
+       109
+      ],
+      [
+       "sorcerer",
+       8,
+       105
+      ],
+      [
+       "scout",
+       4,
+       103
+      ],
+      [
+       "scout",
+       10,
+       101
+      ]
+     ],
+     "The other watch has heard them!",
+     0.25
+    ]
+   ]
   },
   {
    "type": "scene",
@@ -2593,6 +2912,106 @@
    "main": true
   },
   {
+   "type": "fight",
+   "id": "leavings",
+   "title": "What She Leaves Behind",
+   "goal": "Drive the ghouls away from the three men",
+   "area": [
+    12,
+    148,
+    9
+   ],
+   "entry": [
+    13,
+    138
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "ghoul",
+     "at": [
+      11,
+      145
+     ],
+     "looks": [
+      200
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      14,
+      148
+     ],
+     "looks": [
+      200
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      9,
+      149
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      13,
+      152
+     ],
+     "looks": [
+      200
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      10,
+      153
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     12,
+     148,
+     9
+    ]
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "ghoul",
+       8,
+       156
+      ],
+      [
+       "ghoul",
+       15,
+       156
+      ],
+      [
+       "brute",
+       11,
+       158
+      ]
+     ],
+     "More of them crawl out of the sand!",
+     0.25
+    ]
+   ],
+   "after": "watch1"
+  },
+  {
    "type": "solve",
    "id": "watch2",
    "title": "Three More",
@@ -2606,7 +3025,7 @@
     13,
     140
    ],
-   "after": "watch1",
+   "after": "leavings",
    "main": true
   },
   {
@@ -2650,6 +3069,129 @@
    ]
   },
   {
+   "type": "fight",
+   "id": "tide_guard",
+   "title": "Her Servants",
+   "goal": "Defeat those who guard the way to her rocks",
+   "area": [
+    14,
+    190,
+    9
+   ],
+   "entry": [
+    13,
+    178
+   ],
+   "main": true,
+   "guards": [
+    {
+     "kind": "captain",
+     "at": [
+      17,
+      194
+     ],
+     "looks": [
+      200
+     ]
+    },
+    {
+     "kind": "sorcerer",
+     "at": [
+      13,
+      197
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "shield",
+     "at": [
+      11,
+      191
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "stalker",
+     "at": [
+      18,
+      189
+     ],
+     "looks": [
+      210
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      14,
+      187
+     ],
+     "looks": [
+      180
+     ]
+    },
+    {
+     "kind": "ghoul",
+     "at": [
+      10,
+      195
+     ],
+     "looks": [
+      180
+     ]
+    }
+   ],
+   "clear": [
+    [
+     14,
+     190,
+     9
+    ]
+   ],
+   "how": [
+    {
+     "say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"
+    },
+    {
+     "say": "The sorcerer guards one of the others. Strike the sorcerer first"
+    }
+   ],
+   "more": [
+    [
+     2,
+     [
+      [
+       "brute",
+       18,
+       198
+      ],
+      [
+       "ghoul",
+       20,
+       194
+      ],
+      [
+       "ghoul",
+       12,
+       199
+      ],
+      [
+       "archer",
+       9,
+       198
+      ]
+     ],
+     "She calls, and more of them come!",
+     0.25
+    ]
+   ],
+   "after": "watch3"
+  },
+  {
    "type": "solve",
    "id": "reef",
    "title": "Her Rocks",
@@ -2663,7 +3205,7 @@
     18,
     196
    ],
-   "after": "watch3",
+   "after": "tide_guard",
    "main": true
   },
   {
@@ -4006,6 +4548,30 @@
       157
      ]
     }
+   ],
+   "more": [
+    [
+     1,
+     [
+      [
+       "captain",
+       -31,
+       157
+      ],
+      [
+       "scout",
+       -30,
+       152
+      ],
+      [
+       "warrior",
+       -26,
+       146
+      ]
+     ],
+     "Their captain wants the nets back!",
+     0.2
+    ]
    ]
   }
  ],
