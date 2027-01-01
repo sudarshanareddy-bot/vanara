@@ -20,6 +20,10 @@ What stays returns a node: move it, and call `end()` to let it go out. A callbac
 | Garuda | `warm_air(lv, at, r, high)` | `wing_beat(lv, at)` | `swoop(lv, from, to)`; `feathers(lv, at, many)` |
 | Vishvakarma | `stone_rises(lv, at, wide, deep, yaw)` and the stone itself, `stone_block(lv, high, wide, deep)` with `set_glow(n, 1 to 0)` | the same, `stone_falls(lv, at, wide, high)` when it goes | the same with other sizes |
 
+## The world answers a victory: `{"do": "world_answers", "id", "kind": "rain_returns", "when": ["done:<step>"], "at": [x, z], "r": 24}`
+In a level's "extras" (`slice/extras/world_answers.gd`). "rain_returns" needs the sky to turn to rain with the same step (`"sky"`, `"changes"`).
+One or two in a level, at the victory that matters, never at a small fight.
+
 ## Building new ones
 - Brush strokes in the air or on the ground: `SliceFlow` (line, coil, lay). Many strokes are one draw call.
 - Pieces: `SliceBits.of(node).throw(kind, n, at, {...})`. Soft kinds: `puff` (dust, smoke), `billow` (fire that ends as

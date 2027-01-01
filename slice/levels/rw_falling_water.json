@@ -24,7 +24,7 @@
 	"sky": {
 		"time": "morning",
 		"weather": "clear",
-		"changes": [{"after": "top", "weather": "monsoon"}, {"after": "home", "time": "evening", "weather": "clear"}]
+		"changes": [{"after": "baked_one", "weather": "monsoon"}, {"after": "home", "time": "evening", "weather": "clear"}]
 	},
 	"extras": [
 		{
@@ -82,6 +82,7 @@
 			"block": {"at": [-12.7, 150.1], "yaw": 45, "to": [-9.6, 147.6]}
 		},
 		{"do": "goes_up", "id": "laghu_up", "who": "laghu", "lip": "la", "when": ["extra:la", "done:skin"], "to": [5.4, 50.2]},
+		{"do": "world_answers", "id": "rain_back", "kind": "rain_returns", "when": ["done:baked_one"], "at": [0, 114], "r": 24},
 		{
 			"do": "grows",
 			"id": "gift",
