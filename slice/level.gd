@@ -2539,7 +2539,7 @@ func _over_a_fight(dt: float, focus: Vector3) -> void:
 		for d in demons:
 			if is_instance_valid(d) and not d.dead and d.visible and (foe == Vector3.INF or d.position.distance_squared_to(hero.position) < foe.distance_squared_to(hero.position)):
 				foe = d.position
-		if _wood_t <= 0.0:
+		if _wood_t <= 0.0 and foe != Vector3.INF:
 			_wood_t = 0.5
 			_look_under(focus, foe)
 	elif _wood_t < -1.2: # the fight has been over for a moment

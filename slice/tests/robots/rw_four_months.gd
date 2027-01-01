@@ -39,7 +39,8 @@ func child(k: Dictionary, v: SliceExtra) -> void:
 		print("    child %s try %d: open %s, at %s, he %s" % [k.d.id, again, open_, at.snappedf(0.1), h.position.snappedf(0.1)])
 		if open_:
 			await walker._go(Vector3(way[0][0], 0, way[0][1]), 1.5)
-			await road(way)
+			if not await road(way): # a trunk stood in his straight line: round it, as anybody would
+				await walker._go(Vector3(way[-1][0], 0, way[-1][1]), 1.5)
 		else:
 			await walker._go(at, 5.0)
 		await up_to(at)
