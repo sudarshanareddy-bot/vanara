@@ -35,6 +35,10 @@ def mend(level, step, m):
             m["shots"] = json.loads(json.dumps(x["shots"]))
             m["cast"].update(x.get("cast", {}))
             continue
+        if "cast" in x: # where somebody stands, how he begins
+            for who, what in x["cast"].items():
+                m["cast"][who] = {**(m["cast"].get(who) or {}), **what}
+            continue
         s = m["shots"][x["shot"]]
         if x["of"] != s.get("speaker"):
             print("NOT MENDED, the pictures have moved: %s %s %d" % (level, step, x["shot"]))

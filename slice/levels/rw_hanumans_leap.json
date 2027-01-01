@@ -197,10 +197,10 @@
 					"do": {"nila": {"bend": 0.12, "face": [-1.4, -5]}}
 				},
 				{
-					"from": [-4.4, 1.7, 2.6],
-					"at": [1.0, 1.25, -1.6],
-					"to": [-3.9, 1.65, 2.8],
-					"till": [1.0, 1.25, -1.6],
+					"from": [-0.6, 1.75, 4.4],
+					"at": [1.4, 1.25, -1.0],
+					"to": [-0.5, 1.72, 4.1],
+					"till": [1.4, 1.25, -1.0],
 					"fov": 42,
 					"says": ["Hanuman", "They would leave you, Angada. They would go home one by one, at night, because they were ashamed to tell you."],
 					"secs": 8.4,
@@ -1307,8 +1307,8 @@
 				}
 			],
 			"turn": 90,
-			"at": [28, 6],
-			"clear": [[28, 6, 5]]
+			"at": [24.5, 5],
+			"clear": [[24, 4, 8]]
 		},
 		{
 			"type": "solve",
@@ -1334,7 +1334,7 @@
 			"main": true,
 			"cast": {
 				"jambavan": {"look": "jambavan", "at": [0, 0], "face": [0, 30]},
-				"angada": {"at": [-8.5, 0, 44.5], "face": [0, 0]},
+				"angada": {"at": [-9.5, 0, 48], "face": [0, 0]},
 				"nila": {"look": "chapala", "tint": "e8703c", "at": [0.4, -3.0], "face": [0, 30]},
 				"mainda": {"look": "runner", "tint": "f0d890", "at": [1.8, -2.6], "face": [0, 30]},
 				"dvivida": {"look": "runner", "tint": "f0d890", "at": [2.9, -1.4], "face": [0, 30]},
@@ -1344,40 +1344,40 @@
 			},
 			"shots": [
 				{
-					"from": [-13.5, 6.4, 37.0],
-					"at": [-8.5, 5.0, 44.5],
-					"to": [-12.9, 6.1, 37.9],
+					"from": [-14.5, 4.9, 40.5],
+					"at": [-9.5, 3.5, 48.0],
+					"to": [-13.9, 4.6, 41.4],
 					"fov": 42,
 					"secs": 4.0,
-					"do": {"angada": {"go": [-8.2, 4.0, 44.5], "over": 0.01}}
+					"do": {"angada": {"go": [-9.2, 2.5, 48.0], "over": 0.01}}
 				},
 				{
 					"from": [6.4, 1.6, -3.2],
 					"at": ["hanuman", 0, 1.3, 0],
 					"fov": 40,
 					"secs": 1.8,
-					"do": {"hanuman": {"clip": "Idle", "face": [-8.5, 44.5]}}
+					"do": {"hanuman": {"clip": "Idle", "face": [-9.5, 48]}}
 				},
 				{
 					"from": [5.6, 1.9, -5.0],
 					"at": [8.0, 3.0, 5],
 					"to": [5.4, 2.0, -5.4],
-					"till": [-8.5, 6.0, 44.5],
+					"till": [-9.5, 4.5, 48.0],
 					"fov": 50,
 					"secs": 2.6,
-					"do": {"hanuman": {"clip": "Leap_Fly", "go": [-9.1, 4.0, 43.7], "over": 2.5, "arc": 5.0}},
+					"do": {"hanuman": {"clip": "Leap_Fly", "go": [-10.1, 2.5, 47.2], "over": 2.5, "arc": 5.0}},
 					"fx": [[0.1, "dust", [8.5, 0.1, 1.2], 2.0], [0.1, "sound:wind", 0.0, 1.0]]
 				},
 				{
-					"from": [-5.1, 6.0, 39.9],
-					"at": [-8.5, 5.2, 44.5],
+					"from": [-6.1, 4.5, 43.4],
+					"at": [-9.5, 3.7, 48.0],
 					"fov": 40,
 					"secs": 2.6,
 					"do": {"hanuman": {"clip": "Give", "face": "angada"}, "angada": {"face": "hanuman"}}
 				},
 				{
 					"from": [-4.5, 2.2, -4.0],
-					"at": [-8.5, 4.6, 44.5],
+					"at": [-9.5, 3.1, 48.0],
 					"till": [0, 1.4, 2.0],
 					"fov": 48,
 					"secs": 2.8,
@@ -1475,8 +1475,8 @@
 				}
 			],
 			"turn": 90,
-			"at": [28, 6],
-			"clear": [[28, 6, 5]]
+			"at": [24.5, 5],
+			"clear": [[24, 4, 8]]
 		},
 		{
 			"type": "scene",
@@ -1511,7 +1511,7 @@
 				{
 					"from": ["hanuman", -0.8, 0.75, 1.7],
 					"to": ["hanuman", -0.72, 0.75, 1.52],
-					"at": ["hanuman", 0, 0.71, 0],
+					"at": ["hanuman", 0, 0.6, 0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "You asked who can do it. I did not want to stand in the way of those who can."],
@@ -1519,9 +1519,9 @@
 					"do": {"hanuman": {"clip": "Sit_Talk"}}
 				},
 				{
-					"from": ["jambavan", 0.8, 1.7, 2.2],
-					"to": ["jambavan", 0.72, 1.7, 2.02],
-					"at": ["jambavan", 0, 1.66, 0],
+					"from": ["jambavan", 0.8, 1.62, 2.2],
+					"to": ["jambavan", 0.72, 1.62, 2.02],
+					"at": ["jambavan", 0, 1.5, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": ["Jambavan", "How far out was that rock just now?"],
@@ -1530,7 +1530,7 @@
 				{
 					"from": ["hanuman", -0.8, 0.75, 1.6],
 					"to": ["hanuman", -0.72, 0.75, 1.4200000000000002],
-					"at": ["hanuman", 0, 0.71, 0],
+					"at": ["hanuman", 0, 0.6, 0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "I did not look. He could not get back."],
@@ -1552,7 +1552,7 @@
 				{
 					"from": ["hanuman", -0.8, 0.75, 1.7],
 					"to": ["hanuman", -0.72, 0.75, 1.52],
-					"at": ["hanuman", 0, 0.71, 0],
+					"at": ["hanuman", 0, 0.6, 0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "No."],
@@ -1560,9 +1560,9 @@
 					"do": {"hanuman": {"clip": "Sit_Hear"}}
 				},
 				{
-					"from": ["jambavan", -0.8, 1.7, 2.1],
-					"to": ["jambavan", -0.72, 1.7, 1.9200000000000002],
-					"at": ["jambavan", 0, 1.66, 0],
+					"from": ["jambavan", -0.8, 1.62, 2.1],
+					"to": ["jambavan", -0.72, 1.62, 1.9200000000000002],
+					"at": ["jambavan", 0, 1.5, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": [
@@ -1574,7 +1574,7 @@
 				{
 					"from": ["hanuman", 0.8, 0.75, 1.6],
 					"to": ["hanuman", 0.72, 0.75, 1.4200000000000002],
-					"at": ["hanuman", 0, 0.71, 0],
+					"at": ["hanuman", 0, 0.6, 0],
 					"fov": 34,
 					"secs": 3.4,
 					"do": {"hanuman": {"eyes": ["jambavan", 0, 1.7, 0]}}
@@ -1596,7 +1596,7 @@
 				{
 					"from": ["hanuman", -0.8, 0.75, 1.6],
 					"to": ["hanuman", -0.72, 0.75, 1.4200000000000002],
-					"at": ["hanuman", 0, 0.71, 0],
+					"at": ["hanuman", 0, 0.6, 0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "Why did nobody tell me before?"],
@@ -1604,9 +1604,9 @@
 					"do": {"hanuman": {"clip": "Sit_Low"}}
 				},
 				{
-					"from": ["jambavan", 0.8, 1.7, 2.0],
-					"to": ["jambavan", 0.72, 1.7, 1.82],
-					"at": ["jambavan", 0, 1.66, 0],
+					"from": ["jambavan", 0.8, 1.62, 2.0],
+					"to": ["jambavan", 0.72, 1.62, 1.82],
+					"at": ["jambavan", 0, 1.5, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": [
@@ -1655,11 +1655,11 @@
 					]
 				},
 				{
-					"from": [6.6, 1.0, -9.5],
-					"at": [4.0, 3.0, 0],
-					"to": [7.2, 0.9, -11.0],
-					"till": [2.4, 6.0, 0],
-					"fov": 58,
+					"from": [9.0, 3.7, -16.0],
+					"at": [3.2, 5.2, 0],
+					"to": [9.4, 3.6, -17.5],
+					"till": [2.6, 6.4, 0],
+					"fov": 52,
 					"secs": 4.6,
 					"do": {
 						"angada": {"eyes": [0, 11, 0]},
@@ -1682,8 +1682,8 @@
 				}
 			],
 			"turn": 90,
-			"at": [28, -2],
-			"clear": [[28, 6, 5]]
+			"at": [26.5, -2],
+			"clear": [[26, -2, 8]]
 		},
 		{
 			"type": "solve",

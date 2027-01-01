@@ -228,12 +228,17 @@
 				"angada": {"look": "runner", "at": [-3.0, -0.4], "face": [0.0, 60.0]},
 				"jambavan": {"look": "jambavan", "at": [3.2, -0.3], "face": [0.0, 60.0]},
 				"hanuman": {"look": "hanuman", "at": [2.7, 1.1], "face": [0.0, 60.0]},
-				"vibhishana": {"look": "prince", "at": [0.8, 7.4, 12.0], "face": [0.0, 0.0]},
+				"vibhishana": {"look": "prince", "at": [0.8, 7.4, 12.0], "face": [0.0, 0.0], "clip": "Idle"},
 				"shell": {"look": "thing:shell", "hidden": true},
-				"f1": {"look": "rakshasa", "at": [-2.6, 9.4, 15.0], "face": [0.0, 0.0]},
-				"f2": {"look": "rakshasa", "at": [4.6, 9.0, 15.6], "face": [0.0, 0.0]},
-				"f3": {"look": "rakshasa", "at": [-0.6, 10.2, 17.4], "face": [0.0, 0.0]},
-				"f4": {"look": "rakshasa", "at": [2.8, 10.6, 18.0], "face": [0.0, 0.0]}
+				"f1": {"look": "rakshasa", "at": [-2.6, 9.4, 15.0], "face": [0.0, 0.0], "clip": "Idle"},
+				"f2": {"look": "rakshasa", "at": [4.6, 9.0, 15.6], "face": [0.0, 0.0], "clip": "Idle"},
+				"f3": {"look": "rakshasa", "at": [-0.6, 10.2, 17.4], "face": [0.0, 0.0], "clip": "Idle"},
+				"f4": {"look": "rakshasa", "at": [2.8, 10.6, 18.0], "face": [0.0, 0.0], "clip": "Idle"},
+				"c0": {"look": "thing:sky_cloud", "at": [0, 9, 14], "size": 1.0},
+				"c1": {"look": "thing:sky_cloud", "at": [0, 9, 14], "size": 1.0},
+				"c2": {"look": "thing:sky_cloud", "at": [0, 9, 14], "size": 1.0},
+				"c3": {"look": "thing:sky_cloud", "at": [0, 9, 14], "size": 1.0},
+				"c4": {"look": "thing:sky_cloud", "at": [0, 9, 14], "size": 1.0}
 			},
 			"shots": [
 				{
@@ -251,7 +256,12 @@
 						"angada": {"eyes": [0.8, 9.2, 12]},
 						"jambavan": {"eyes": [0.8, 9.2, 12]},
 						"hanuman": {"eyes": [0.8, 9.2, 12]},
-						"vibhishana": {"eyes": "rama"}
+						"vibhishana": {"eyes": "rama"},
+						"c0": {"worn": ["vibhishana", "DEF-hips", 0, -0.93, 0]},
+						"c1": {"worn": ["f1", "DEF-hips", 0, -0.93, 0]},
+						"c2": {"worn": ["f2", "DEF-hips", 0, -0.93, 0]},
+						"c3": {"worn": ["f3", "DEF-hips", 0, -0.93, 0]},
+						"c4": {"worn": ["f4", "DEF-hips", 0, -0.93, 0]}
 					},
 					"heads": []
 				},
@@ -408,7 +418,7 @@
 					"do": {"rama": {"face": "sugriva", "clip": "Talk_1", "eyes": "sugriva"}, "sugriva": {"clip": "Idle"}}
 				},
 				{
-					"secs": 6.4,
+					"secs": 7.4,
 					"from": [-3.2, 1.0, -1.6],
 					"to": [-3.0, 1.1, -1.9],
 					"at": [-0.2, 3.0, 6.0],
@@ -428,7 +438,14 @@
 						"angada": {"from": [-3.6, 0.0, -2.6], "face": [0.0, 9.0]},
 						"vibhishana": {"face": "rama", "clip": "Idle"}
 					},
-					"cues": [[2.8, "sugriva", {"clip": "Give_Out"}], [3.0, "vibhishana", {"go": [0.8, 0, 4.4], "over": 3.2}]],
+					"cues": [
+						[2.8, "sugriva", {"clip": "Give_Out"}],
+						[3.0, "vibhishana", {"go": [0.8, 0.03, 4.6], "over": 3.2}],
+						[3.4, "f1", {"go": [-2.4, 0.03, 7.4], "over": 3.0}],
+						[3.65, "f2", {"go": [3.6, 0.03, 7.6], "over": 3.0}],
+						[3.9, "f3", {"go": [-0.6, 0.03, 8.8], "over": 3.0}],
+						[4.15, "f4", {"go": [1.9, 0.03, 9.0], "over": 3.0}]
+					],
 					"heads": []
 				},
 				{
@@ -443,10 +460,15 @@
 						"rama": {"face": "vibhishana", "eyes": "vibhishana"},
 						"hanuman": {"from": [-0.2, 0.0, 4.2], "face": "rama"},
 						"jambavan": {"from": [-2.9, 0.0, 3.6], "face": "rama"},
-						"f1": {"show": false},
-						"f2": {"show": false},
-						"f3": {"show": false},
-						"f4": {"show": false}
+						"f1": {"show": true, "from": [-2.4, 0, 7.4], "clip": "Idle", "face": "rama"},
+						"f2": {"show": true, "from": [3.6, 0, 7.6], "clip": "Idle", "face": "rama"},
+						"f3": {"show": true, "from": [-0.6, 0, 8.8], "clip": "Idle", "face": "rama"},
+						"f4": {"show": true, "from": [1.9, 0, 9.0], "clip": "Idle", "face": "rama"},
+						"c0": {"show": false},
+						"c1": {"show": false},
+						"c2": {"show": false},
+						"c3": {"show": false},
+						"c4": {"show": false}
 					},
 					"cues": [[3.0, "vibhishana", {"clip": "Feet_Up"}], [3.0, "rama", {"clip": "Lift"}]],
 					"heads": []
