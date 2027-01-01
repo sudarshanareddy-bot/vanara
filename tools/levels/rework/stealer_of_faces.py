@@ -20,6 +20,7 @@ L.d["mix"] = False
 L.d["land_look"] = {"dry": 0.3, "parched": False, "thin": 0.94, "dead": 0.8, "earth": [0.70, 0.60, 0.54]}  # trodden down, no flowers and no green ferns
 L.d["country"] = {"hills": 0.5, "places": [{**LANKA, "at": [20, 500]}]}
 L.d["start"] = [0, -34]
+L.d["gift"], L.d["grown"] = "garuda", {"garuda": 3}  # his wings go back only in the last scene
 L.d["mounts"] = [
     {"at": [2, 20], "to": [2, 94], "wide": 6.2, "high": -2.2, "flat": 4.4, "step": 0, "rough": 0.15},      # the long trench
     {"at": [8, 163], "to": [-10, 187], "wide": 5.4, "high": -2.0, "flat": 3.7, "step": 0, "rough": 0.15},  # the muddy one

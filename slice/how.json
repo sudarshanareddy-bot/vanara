@@ -12,9 +12,9 @@
     {"say": "Go from tree to tree. The guards seldom look up"}]},
 "rw_harvest_lamp": {
   "trail": [
-    {"say": "Look for drops of oil on the ground. Fresh drops shine, old ones are dull"},
-    {"say": "Follow the shining drops to their end"},
-    {"say": "[s_interact]  Look at the oil there"}],
+    {"say": "Go to the oil he spilled, where the street begins", "is": "its('oil').went >= 2"},
+    {"say": "Follow the golden oil. A light runs along it, the way he went", "is": "its('oil').went >= its('oil')._path.size()"},
+    {"say": "[s_interact]  Look at the oil under the wall"}],
   "thief": [
     {"say": "Run after him. He leaps over the roofs: jump after him  [s_jump]"},
     {"say": "[s_attack]  Strike him when you are close. It takes a few blows"}],

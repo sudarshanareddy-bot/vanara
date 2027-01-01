@@ -6,6 +6,9 @@ class_name SliceChapters
 ## "parts": the files that are played one after the other under that name; none: the level
 ## is not made yet and shows as still to come. How sure each place is: the Story document.
 
+## What gives him a god's power in the middle of a level: these extras, or a step that "gives" one.
+const GIVERS := ["dry_well", "wind_speaks", "widow_hut", "small_sun", "wounded_road"]
+
 const WORDS := ["", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN"]
 
 ## lore: what the Ramayana tells of the place, how far it can be trusted (SliceLoreLeaf.TAG) and where it stands; taken from the checked cards in stories/cards.json.
@@ -194,3 +197,35 @@ static func _mend(v: Variant, word: String) -> void:
 	elif v is Array:
 		for x in v:
 			_mend(x, word)
+
+
+## Has he a god's power in a level of ALL (an entry of "levels")? "start", "comes" (the god gives it on the way) or "".
+static func power_in(l: Dictionary) -> String:
+	var comes := ""
+	for i in l.parts.size():
+		var d: Dictionary = SlicePlan.open(l.parts[i]).d
+		if str(d.gift) != "":
+			return "start" if i == 0 else "comes"
+		if d.tasks.any(func(t): return t.get("gives", "") is String and SliceGifts.book().has(t.get("gives", ""))) or d.extras.any(func(x): return x.do in GIVERS):
+			if i == 0 and d.extras.any(func(x): return x.do == "small_sun" and "start" in x.get("given", [])): # he still carries it
+				return "start"
+			comes = "comes"
+	return comes
+
+
+## The same in words, for the chapter map: nobody should miss a power that the story has not given yet.
+static func power_words(chapter: int, l: Dictionary) -> String:
+	var c: Dictionary = ALL[chapter - 1]
+	if not c.has("god") or l.parts.is_empty():
+		return ""
+	var power: String = SliceGifts.title(c.god)
+	match power_in(l):
+		"start":
+			return "Your power here: " + power + (". In the great fight all nine" if SlicePlan.open(l.parts[mini(1, l.parts.size() - 1)]).d.grown.size() == 9 else "")
+		"comes":
+			return "Your power here: %s. You are given it on the way" % power
+	var n: int = c.levels.find(l)
+	for i in range(n + 1, c.levels.size()):
+		if power_in(c.levels[i]) != "":
+			return "No god's power yet. Later in this chapter: " + power
+	return "You need no god's power in this level"

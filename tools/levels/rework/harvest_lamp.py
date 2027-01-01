@@ -109,11 +109,11 @@ d = {
         {"do": "pilgrim_steps", "id": "steps_2", "way": [p[:2] for p in STAIR2], "wide": 2.8},
         {"do": "pilgrim_steps", "id": "hill_steps", "way": [p[:2] for p in HILL_TURNS], "wide": 3.0, "every": 0.85, "landing": REST},
         {"do": "oil_trail", "id": "oil", "at": [9.5, 52], "opens": ["trail"], "when": ["done:baskets"],
-            "hint": "Fresh oil shines. Old oil is dull with dust.",
-            "ways": [
+            "hint": "The light in the oil runs the way the thief went. Go where it goes",
+            "lead": [[3, 42], [5, 48]], "ways": [
                 {"way": [[3, 42], [5, 48]], "fresh": True},
-                {"way": [[5, 48], [3, 56], [2.5, 70], [2.6, 92]], "fresh": False, "end": "press", "says": "It's the oil press. These drops are old and full of dust."},
-                {"way": [[9.5, 57], [13.5, 62], [14, 75], [14.6, 88]], "fresh": True, "back": True, "end": "jar", "says": "A broken jar. The drops go back the way they came, so he turned round here."},
+                {"way": [[5, 48], [3, 56], [2.5, 70], [2.6, 92]], "fresh": False, "end": "press", "says": "It's the oil press. These drops are old and full of dust. His are fresh and golden."},
+                {"way": [[9.5, 57], [13.5, 62], [14, 75], [14.6, 88]], "fresh": True, "back": True, "end": "jar", "says": "A broken jar. The drops go back the way they came, so he turned round here. He must have gone up the steps."},
                 {"way": [[5, 48], [9.5, 49], [9.5, 57], [16, 56], [25.5, 54.5], [25.5, 65], [30, 66.5], [33.6, 68.6]], "fresh": True, "end": "wall", "right": True, "says": "The drops stop under the eaves. He went up over the roofs."}]},
         {"do": "find", "id": "press_lamp", "at": [0.4, 95], "what": "diya", "tip": "Look", "says": "Somebody left a lamp burning for the harvest.", "gives": {"petals": 1}},
         {"do": "height_rock", "id": "rock", "at": [30.5, 163.5], "yaw": -90, "what": "", "tip": "Look at the rock", "near": 2.8,

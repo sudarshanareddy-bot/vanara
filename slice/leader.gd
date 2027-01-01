@@ -10,7 +10,8 @@ const AHEAD := 11.0 ## metres on the way before him where the bird sits; a compa
 const ON := 5.0 ## when he comes so near it flies on
 const LOST := 21.0 ## and so far off it comes back
 const AGAIN := 1.2 ## seconds between two looks at the way
-const SIZE := 0.85
+const SIZE := 1.05
+const DROP := 4.5 ## metres: ground so far below the way is a gorge, and there it waits in the air
 const PACE := 11.0
 
 var lv: SliceLevel
@@ -23,6 +24,8 @@ var _look := 0.0
 var _asked := Vector3.INF
 var _goal := Vector3.INF
 var _still := 0.0
+var _hovers := false ## its seat is in the air, over a gorge
+var _dust := 0.0
 
 
 func setup(level: SliceLevel) -> void:
@@ -90,10 +93,10 @@ func _hatch() -> void:
 	_bird.scale = Vector3.ONE * SIZE
 	add_child(_bird)
 	var gold := StandardMaterial3D.new()
-	gold.albedo_color = Color(1.0, 0.7, 0.08)
+	gold.albedo_color = Color(0.95, 0.45, 0.02)
 	gold.roughness = 0.8
 	gold.emission_enabled = true # seen at night and in a dark wood too
-	gold.emission = Color(1.0, 0.6, 0.05)
+	gold.emission = Color(1.0, 0.42, 0.02)
 	gold.emission_energy_multiplier = 0.35
 	for m in SliceActor._all(_bird, "MeshInstance3D"):
 		m.material_override = gold
@@ -104,9 +107,12 @@ func _hatch() -> void:
 	_bird.position = lv.hero.position + Vector3(14, 5, 14)
 
 
-## A seat a little above the ground beside the way, never under water.
+## A seat a little above the ground beside the way, never under water and never down in a gorge.
 func _seat_at(p: Vector3) -> Vector3:
 	var on := lv.world.floor_at(Vector3(p.x, lv.hero.position.y + 3.0, p.z), 0.0, false)
+	_hovers = on.y < lv.hero.position.y - DROP and lv.hero.mover.grounded()
+	if _hovers:
+		return Vector3(p.x, lv.hero.position.y + 1.6, p.z)
 	return Vector3(p.x, maxf(on.y, SliceWorld.WATER) + (0.05 if on.y > SliceWorld.WATER else 2.6), p.z)
 
 
@@ -137,7 +143,7 @@ func _fly(dt: float) -> void:
 	var to := _seat - _bird.position
 	if to.length() < 0.25:
 		_bird.position = _seat
-		_clip("idle")
+		_clip("fly" if _hovers else "idle")
 		_bird.rotation.y = lerp_angle(_bird.rotation.y, atan2(at.x - _seat.x, at.z - _seat.z), minf(1.0, dt * 3.0))
 		return
 	var flat := Vector2(to.x, to.z).length()
@@ -146,6 +152,10 @@ func _fly(dt: float) -> void:
 	_bird.position.y = maxf(_bird.position.y, lv.height_at(_bird.position.x, _bird.position.z) + minf(0.05 + flat * 0.3, 1.0))
 	_bird.rotation.y = lerp_angle(_bird.rotation.y, atan2(to.x, to.z), minf(1.0, dt * 8.0))
 	_clip("fly")
+	_dust -= dt
+	if _dust <= 0.0: # a thin trail of gold behind it, so that the eye finds it
+		_dust = 0.07
+		SliceBits.of(lv).throw("glow", 1, _bird.position, {"speed": [0.0, 0.3], "fall": 0.4, "life": [0.6, 1.1], "size": [0.05, 0.10], "colours": [Color(2.2, 1.5, 0.45)]})
 
 
 func _clip(what: String) -> void:

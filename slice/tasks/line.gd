@@ -17,6 +17,7 @@ var _fallen := 0 ## of theirs, falls and rallies of his own not counted
 var _next_t := 0.0
 var _cry := 4.0
 var _shown := 0.35
+var _far := 1.0 ## the side of the line that lies away from the camera
 
 
 func first() -> Dictionary:
@@ -96,8 +97,10 @@ func _stand(dt: float) -> void:
 			n.rotation.y = one[2]
 			if n.action == "":
 				n.play_action(["Sword_Regular_A", "Melee_Hook", "Zombie_Scratch", "Hit_Chest"][randi() % 4], randf_range(0.8, 1.1), 0.15)
-	_flags[0].position = _place(_shown, d.wide * 0.5 + 1.5, -3.0)
-	_flags[1].position = _place(_shown, -d.wide * 0.5 - 1.5, 3.5)
+	if dt <= 0.0: # both standards on the far side of the line: one on the camera's side hides him
+		_far = 1.0 if _place(_shown, 5.0).distance_to(lv.cam.global_position) > _place(_shown, -5.0).distance_to(lv.cam.global_position) else -1.0
+	_flags[0].position = _place(_shown, (d.wide * 0.5 + 1.5) * _far, -3.0)
+	_flags[1].position = _place(_shown, (d.wide * 0.5 + 1.5) * _far, 3.5)
 
 
 func tick(dt: float) -> bool:

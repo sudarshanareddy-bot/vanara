@@ -206,21 +206,22 @@
 			"at": [9.5, 52],
 			"opens": ["trail"],
 			"when": ["done:baskets"],
-			"hint": "Fresh oil shines. Old oil is dull with dust.",
+			"hint": "The light in the oil runs the way the thief went. Go where it goes",
+			"lead": [[3, 42], [5, 48]],
 			"ways": [
 				{"way": [[3, 42], [5, 48]], "fresh": true},
 				{
 					"way": [[5, 48], [3, 56], [2.5, 70], [2.6, 92]],
 					"fresh": false,
 					"end": "press",
-					"says": "It's the oil press. These drops are old and full of dust."
+					"says": "It's the oil press. These drops are old and full of dust. His are fresh and golden."
 				},
 				{
 					"way": [[9.5, 57], [13.5, 62], [14, 75], [14.6, 88]],
 					"fresh": true,
 					"back": true,
 					"end": "jar",
-					"says": "A broken jar. The drops go back the way they came, so he turned round here."
+					"says": "A broken jar. The drops go back the way they came, so he turned round here. He must have gone up the steps."
 				},
 				{
 					"way": [[5, 48], [9.5, 49], [9.5, 57], [16, 56], [25.5, 54.5], [25.5, 65], [30, 66.5], [33.6, 68.6]],
@@ -314,7 +315,6 @@
 		{
 			"type": "solve",
 			"id": "trail",
-			"search": true,
 			"title": "The Oil Thief",
 			"goal": "Follow the spilled oil to the thief",
 			"area": [16, 60, 22],

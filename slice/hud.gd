@@ -571,6 +571,10 @@ func _tick_top(real: float) -> void:
 	if not _again.is_empty() and _chased():
 		_notes = _notes.filter(func(n): return not is_same(n, _again))
 		_again = []
+	if _title_up() and _chased(): # a fight has begun: the large title gives way, it never lies over blows
+		_story_tw.kill()
+		_story_tw = null
+		create_tween().tween_property(story_box, "modulate:a", 0.0, 0.3)
 	var title_up := _title_up()
 	var warned := _toast_now and _toast_tw != null and _toast_tw.is_running()
 	if not _say_next.is_empty() and not title_up and not warned:

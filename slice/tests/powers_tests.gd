@@ -8,6 +8,16 @@ var t: Node
 
 func run(tests: Node, lv: SliceLevel) -> void:
 	t = tests
+	for i in SliceChapters.ALL.size(): # a level started from the map gives what the page promises
+		for l in SliceChapters.ALL[i].levels:
+			print("    %s: %s" % [l.name, SliceChapters.power_words(i + 1, l)])
+			if SliceChapters.ALL[i].has("god"):
+				for f in l.parts:
+					var gift := str(SlicePlan.open(f).d.gift)
+					t._check(gift in ["", SliceChapters.ALL[i].god], "%s begins with the power of its own chapter (%s)" % [f, gift])
+	for f in ["rw_brothers", "rw_drowned_fort", "rw_stranger", "rw_river_sails", "rw_smoke_captain", "rw_falling_water", "rw_sleeping_asura", "rw_waiting_fires_4", "rw_stolen_shadows",
+			"rw_smallest_builder", "rw_chained_beasts", "rw_far_shore", "rw_stealer_of_faces", "rw_rite_1", "rw_rite_2", "rw_last_1", "rw_last_2", "rw_last_3"]: # the god has come before, and has not gone home yet
+		t._check(str(SlicePlan.open(f).d.gift) != "", "%s: he has the power from the first step" % f)
 	var was: Dictionary = SliceSave.data
 	var kept: Dictionary = lv.devotion.d
 	var ways: Dictionary = lv.styles.d

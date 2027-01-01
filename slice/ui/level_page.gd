@@ -330,6 +330,9 @@ func choose(name_: String) -> void:
 	if told:
 		menu._writing(_tale, p.d.intro, 21)
 		menu._writing(_tale, "From " + p.d.source if p.d.source.begins_with("Valmiki") else "A story of our own, set in the Ramayana" if p.d.source.to_lower().begins_with("side story") else p.d.source, 17, SliceUi.INK_SOFT)
+		var gift := SliceChapters.power_words(chapter, l)
+		if gift != "":
+			menu._writing(_tale, gift, 19, SliceUi.RED)
 	var said := PackedStringArray()
 	if going:
 		var run := SliceSave.fit(_pr.run(), SliceProgress.RUN)

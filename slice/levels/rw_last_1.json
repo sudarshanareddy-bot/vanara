@@ -12,6 +12,8 @@
 	"seed": 287,
 	"realm": "field",
 	"start": [0, 0],
+	"gift": "vishvakarma",
+	"grown": {"vishvakarma": 3},
 	"trail": [
 		[0, 0, 0, 0, 2.5],
 		[-4.2, -1.6, -4.3, 0.7, 2.3],

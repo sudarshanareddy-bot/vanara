@@ -14,6 +14,7 @@ L = Level("last_2", 5, "Rama and Ravana", [(0, 0, 10), (4, 22, 0), (2, 58, 17), 
           grown={g: 3 for g in GIFTS})
 L.d["kicker"], L.d["chapter"], L.kick = "CHAPTER TEN", 10, "CHAPTER TEN"
 L.d["mix"] = False
+L.d["gift"] = "vishvakarma"  # until the Ten-Faced Guard: there all nine come one after the other (slice/boss/tenfaced.json)
 L.d["sky"]["changes"] = [{"after": "stand", "time": "dusk", "weather": "clouds"}, {"after": "boss", "time": "dusk", "weather": "clear"}]
 L.d["sky"]["own"] = {"warm": 0.35, "wither": 0.75, "mist": 0.18}  # smoke and dust over everything
 

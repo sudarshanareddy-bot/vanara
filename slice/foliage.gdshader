@@ -18,6 +18,7 @@ uniform float keeps = 0.0; // how much of its colour it keeps when the land sick
 uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a random number; 2: branches, whose every corner knows the heart of the wood beside it
 uniform float stirs = 0.0; // leaves and twigs of tall plants: how much the wind moves them
 uniform float limb = 0.0; // wood of a tree: CUSTOM0 = the middle of the limb there, and how high above the foot
+uniform float dead = 0.0; // a bare burnt tree (level.gd _dead_tree): its corners know no middle, each asks for itself
 uniform float shed = 0.0; // a felled tree: how many of its leaves are gone, 0 to 1
 uniform vec4 stone = vec4(0.0); // a crown he crosses on like a stepping stone: where his soles are, and how far its leaves still reach; nothing above his feet
 uniform float stiff = 1.0; // how far it gives at a touch: 1 a fern, less for a banana stem
@@ -108,6 +109,15 @@ void vertex() {
 			gone = over;
 		}
 	}
+	if (dead > 0.5) { // it gives him free like the living ones; the foot of the trunk stays
+		vec3 here = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 stem = vec3(MODEL_MATRIX[3].x, MODEL_MATRIX[3].y + 3.0, MODEL_MATRIX[3].z);
+		float mine;
+		float over = opened(here, CAMERA_POSITION_WORLD, -1.0, mine);
+		float stays;
+		if (here.y > stem.y - 0.5) over = max(over, opened(stem, CAMERA_POSITION_WORLD, -1.0, stays)); // nothing hangs in the air
+		gone = smoothstep(0.25, 0.75, over * smoothstep(0.9, 1.8, here.y - MODEL_MATRIX[3].y) * (1.0 - mine));
+	}
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	bool moved = false;
 	if (stirs > 0.0) { // the crown leans as one, slowly; each leaf flutters in its own time; the limbs stand still
@@ -185,7 +195,7 @@ void vertex() {
 void fragment() {
 	vec4 t = texture(albedo_tex, UV);
 	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
-	bool wood = folds > 1.5 || limb > 0.5; // limbs, bark and branches go as a fine mist of points, all of the limb at once
+	bool wood = folds > 1.5 || limb > 0.5 || dead > 0.5; // limbs, bark and branches go as a fine mist of points, all of the limb at once
 	if (cut > 0.0 && t.a < cut || gone > (wood ? grain : 0.96)) discard; // what is folded leaves no slivers
 	// a branch pressed against the lens
 	if (1.0 - smoothstep(0.7, 1.8, length(wp - CAMERA_POSITION_WORLD)) > grain) discard;

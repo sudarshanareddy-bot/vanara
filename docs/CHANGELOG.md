@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Small mends after Full Game 1 (1 January, branch claude/project-thread-4up0kk)
+- A GOD'S POWER IN EVERY LEVEL: The Stealer of Faces (Garuda) and the three parts of Rama and Ravana (Vishvakarma) named no "gift" in their files. They do now. The chapter map says of each level which power he has, or that it comes later (`SliceChapters.power_words`); `tools/check.sh powers` holds both.
+- THE OIL TRAIL (The First Lamp of Harvest): the drops were measured from the extra's own place and lay 53 m beside their street. Now right, larger, golden (`extras/oil_drops.gdshader`), no grass over them, a light runs along the right way, and the golden sign goes from bend to bend. The step has no "search" any more.
+- Burnt trees open where they would hide him, like the living ones (`foliage.gdshader`, "dead").
+- A large level title gives way when a fight begins (`hud.gd _tick_top`). Battle line: both standards on the side away from the camera (`tasks/line.gd`).
+- The golden bird waits in the air over a gorge instead of flying down into it, is larger and leaves a thin gold trail (`leader.gd`).
+
 ## The playground's combat in every level, 1 January (branch `claude/project-thread-m01k3d`, on `m75opb` 2f79afca)
 Reddy: "I love the feel of the game and combat in the playground. This needs to show in the levels"; "not all enemies are dangerous". `docs/ENEMIES.md`, first section.
 - Two kinds of foe, bands filled up by themselves. My choice: gifts ready again in 0.6 of the time; lessons for moves come about twice as fast (`styles/tree.json`, need).

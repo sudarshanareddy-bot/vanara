@@ -1801,6 +1801,7 @@ func _make_tree_mesh(variant: int) -> ArrayMesh:
 	sm.set_shader_parameter("albedo_tex", bark.albedo_texture)
 	sm.set_shader_parameter("normal_tex", bark.normal_texture)
 	sm.set_shader_parameter("tint", bark.albedo_color)
+	sm.set_shader_parameter("dead", 1.0) # it opens where it would hide him
 	mesh.surface_set_material(0, sm)
 	return mesh
 
