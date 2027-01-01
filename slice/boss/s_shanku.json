@@ -118,7 +118,8 @@
    "wind": 0.9,
    "count": 5,
    "dmg": 14,
-   "every": 7
+   "every": 7,
+   "of": "wood"
   },
   "stakes2": {
    "kind": "spikes",
@@ -127,7 +128,8 @@
    "wind": 0.9,
    "count": 7,
    "dmg": 14,
-   "every": 7
+   "every": 7,
+   "of": "wood"
   },
   "rush": {
    "kind": "rush",

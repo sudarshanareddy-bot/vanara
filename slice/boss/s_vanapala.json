@@ -108,7 +108,8 @@
    "count": 6,
    "dmg": 16,
    "every": 7,
-   "open": 1.94
+   "open": 1.94,
+   "of": "wood"
   },
   "seize": {
    "kind": "seize",

@@ -771,20 +771,21 @@ func _on_spikes(_dt: float, _to: Vector3, _dist: float) -> void:
 
 func _crystal_up(p: Vector3, stays: bool) -> void:
 	var high := 2.3 if stays else 1.5
+	var wood: bool = move.get("of", "") == "wood" # stakes and roots, not crystal
 	var n := Node3D.new()
 	level.add_child(n)
 	n.position = p - Vector3(0, high, 0)
 	for i in 5:
 		var m := MeshInstance3D.new()
 		m.mesh = _crystal(high * (1.0 if i == 0 else randf_range(0.45, 0.8)) * (1.12 if stays else 1.0))
-		m.material_override = _glass()
-		m.scale = Vector3(2.1, 1.0, 2.1) if stays and i == 0 else Vector3.ONE * 1.2
+		m.material_override = _wood() if wood else _glass()
+		m.scale = Vector3(0.7, 1.1, 0.7) if wood else Vector3(2.1, 1.0, 2.1) if stays and i == 0 else Vector3.ONE * 1.2
 		n.add_child(m)
 		if i > 0:
 			m.position = Vector3(cos(TAU * i / 4.0), 0, sin(TAU * i / 4.0)) * 0.42
 			m.rotation = Vector3(sin(TAU * i / 4.0) * 0.4, randf() * TAU, -cos(TAU * i / 4.0) * 0.4)
 	create_tween().tween_property(n, "position:y", p.y, 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	SliceBits.of(level).throw("shard", 14, p + Vector3(0, 0.3, 0), {"spread": 50.0, "speed": [2.0, 6.0], "fall": 14.0, "life": [0.5, 1.0], "size": [0.06, 0.18], "spin": 2.0, "colours": [Color(0.7, 0.85, 1.1), Color(0.35, 0.3, 0.26)]})
+	SliceBits.of(level).throw("shard", 14, p + Vector3(0, 0.3, 0), {"spread": 50.0, "speed": [2.0, 6.0], "fall": 14.0, "life": [0.5, 1.0], "size": [0.06, 0.18], "spin": 2.0, "colours": WOOD if wood else [Color(0.7, 0.85, 1.1), Color(0.35, 0.3, 0.26)]})
 	level.audio.play_at("swing0", p, 0.0, 1.7)
 	if not stays:
 		var tw := n.create_tween()
@@ -792,13 +793,23 @@ func _crystal_up(p: Vector3, stays: bool) -> void:
 		tw.tween_property(n, "position:y", p.y - high - 0.2, 0.5)
 		tw.tween_callback(n.queue_free)
 		return
-	_standing.append({"node": n, "box": level.world.add_box(Vector2(p.x, p.z), Vector2.ONE * 0.62, 0.0, p.y - 0.5, p.y + 2.1), "t": 26.0})
+	_standing.append({"node": n, "wood": wood, "box": level.world.add_box(Vector2(p.x, p.z), Vector2.ONE * 0.62, 0.0, p.y - 0.5, p.y + 2.1), "t": 26.0})
 	if _standing.size() > 4:
 		_shatter(_standing[0])
-	_once("spikes", "Climb the crystal and dive on him from above")
+	_once("spikes", "Climb the wood and dive on him from above" if wood else "Climb the crystal and dive on him from above")
 
 
+const WOOD := [Color(0.30, 0.20, 0.12), Color(0.42, 0.30, 0.19)]
 static var _crystal_mat: StandardMaterial3D
+static var _wood_mat: StandardMaterial3D
+
+static func _wood() -> StandardMaterial3D:
+	if _wood_mat == null:
+		_wood_mat = StandardMaterial3D.new()
+		_wood_mat.albedo_color = Color(0.30, 0.20, 0.13)
+		_wood_mat.roughness = 0.95
+	return _wood_mat
+
 
 static func _glass() -> StandardMaterial3D:
 	if _crystal_mat == null:
@@ -816,7 +827,7 @@ func _shatter(q: Dictionary) -> void:
 	_standing.erase(q)
 	level.world.boxes.erase(q.box)
 	if is_instance_valid(q.node):
-		SliceBits.of(level).throw("shard", 40, q.node.position + Vector3(0, 1.0, 0), {"spread": 90.0, "speed": [1.5, 5.0], "round": 0.6, "high": 1.6, "fall": 14.0, "life": [0.6, 1.2], "size": [0.08, 0.26], "spin": 2.0, "colours": [Color(0.7, 0.85, 1.1), Color(0.4, 0.55, 0.8)]})
+		SliceBits.of(level).throw("shard", 40, q.node.position + Vector3(0, 1.0, 0), {"spread": 90.0, "speed": [1.5, 5.0], "round": 0.6, "high": 1.6, "fall": 14.0, "life": [0.6, 1.2], "size": [0.08, 0.26], "spin": 2.0, "colours": WOOD if q.wood else [Color(0.7, 0.85, 1.1), Color(0.4, 0.55, 0.8)]})
 		q.node.queue_free()
 
 
