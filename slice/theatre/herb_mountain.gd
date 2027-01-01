@@ -15,7 +15,7 @@ var _fine := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
 
 
-func _init() -> void:
+func _init(lv: SliceLevel) -> void:
 	_fine.seed = 5
 	_fine.frequency = 0.42
 	_fine.fractal_type = FastNoiseLite.FRACTAL_RIDGED
@@ -32,6 +32,7 @@ func _init() -> void:
 		var n := MultiMeshInstance3D.new()
 		n.multimesh = m
 		add_child(n)
+	_woods(lv)
 	var l := OmniLight3D.new() # the herbs shine
 	l.light_color = Color(1.0, 0.93, 0.62)
 	l.light_energy = 1.2
@@ -90,7 +91,7 @@ func _under(r_: int, s: int) -> Vector3:
 
 func _rock() -> ArrayMesh:
 	# one surface a colour: the game's looks keep a plain colour, not one painted on the corners
-	var kinds := [Color(0.22, 0.23, 0.26), Color(0.30, 0.30, 0.33), Color(0.39, 0.40, 0.42), Color(0.93, 0.95, 0.98), Color(0.09, 0.20, 0.07), Color(0.14, 0.26, 0.10), Color(0.20, 0.31, 0.12), Color(0.25, 0.16, 0.11), Color(0.33, 0.24, 0.16)]
+	var kinds := [Color(0.22, 0.23, 0.26), Color(0.30, 0.30, 0.33), Color(0.39, 0.40, 0.42), Color(0.93, 0.95, 0.98), Color(0.09, 0.20, 0.07), Color(0.14, 0.26, 0.10), Color(0.20, 0.31, 0.12), Color(0.15, 0.12, 0.095), Color(0.20, 0.16, 0.125)]
 	var tools: Array[SurfaceTool] = []
 	for k in kinds:
 		var st := SurfaceTool.new()
@@ -144,6 +145,11 @@ func _rock() -> ArrayMesh:
 		tools[k].generate_normals()
 		tools[k].commit(mesh)
 		var mat: StandardMaterial3D = SliceArsenal._mat(kinds[k], 0.95, 0.0)
+		if k != 3: # real stone, fine enough for a whole mountain
+			mat = SliceRockwork.stuff((kinds[k] as Color) * 2.1).duplicate()
+			mat.uv1_scale = Vector3.ONE * 0.9
+			mat.normal_scale = 1.4
+			mat.vertex_color_use_as_albedo = false
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
 	return mesh
@@ -210,31 +216,44 @@ func _spot(low: float, high: float) -> Array:
 
 func _trees() -> Array:
 	var out := []
-	var tones := [Color(0.09, 0.24, 0.10), Color(0.14, 0.32, 0.11), Color(0.24, 0.40, 0.13)]
-	for k in 3:
+	var tones := [Color(0.05, 0.13, 0.06), Color(0.08, 0.18, 0.07)]
+	for k in 2:
 		var spots := []
-		for i in 520:
+		for i in 380:
 			var p := _spot(0.1, 6.2)
 			if p.is_empty():
 				continue
 			var tall := _rng.randf_range(0.26, 0.50) * (1.0 - (p[0] as Vector3).y * 0.06)
-			spots.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(tall, tall, tall)), p[0] + Vector3.UP * tall * (0.42 if k < 2 else 0.34)))
-		var mesh: PrimitiveMesh
-		if k < 2: # firs
-			mesh = CylinderMesh.new()
-			mesh.top_radius = 0.0
-			mesh.bottom_radius = 0.30
-			mesh.height = 1.1
-			mesh.radial_segments = 6
-			mesh.rings = 1
-		else:
-			mesh = SphereMesh.new()
-			mesh.radius = 0.42
-			mesh.height = 0.74
-			mesh.radial_segments = 7
-			mesh.rings = 4
+			spots.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(tall, tall, tall)), p[0] + Vector3.UP * tall * 0.42))
+		var mesh := CylinderMesh.new() # firs
+		mesh.top_radius = 0.0
+		mesh.bottom_radius = 0.26
+		mesh.height = 1.1
+		mesh.radial_segments = 6
+		mesh.rings = 1
 		out.append(_many(mesh, tones[k], spots))
 	return out
+
+
+## Leafy trees, the game's own, as small as they look on a whole mountain.
+func _woods(lv: SliceLevel) -> void:
+	var e := SliceSeaWonders.tree_parts(lv, "k_peepal")
+	var spots: Array[Transform3D] = []
+	for i in 190:
+		var p := _spot(0.1, 5.2)
+		if not p.is_empty():
+			spots.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.45, 0.85) / float(e.h)), p[0] - Vector3.UP * 0.05))
+	for q in e.parts:
+		var m := MultiMesh.new()
+		m.transform_format = MultiMesh.TRANSFORM_3D
+		m.mesh = q[0]
+		m.instance_count = spots.size()
+		for i in spots.size():
+			m.set_instance_transform(i, spots[i] * (q[1] as Transform3D))
+		var n := MultiMeshInstance3D.new()
+		n.multimesh = m
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(n)
 
 
 func _herbs() -> MultiMesh:

@@ -224,7 +224,7 @@ func _enter(id: String, c: Dictionary) -> void:
 	elif look == "horse":
 		fig = SliceSceneHorse.new()
 	elif look == "mountain":
-		fig = SliceHerbMountain.new()
+		fig = SliceHerbMountain.new(lv)
 		fig.scale = Vector3.ONE * float(c.get("size", 1.0))
 	else:
 		fig = SliceVanara.new()

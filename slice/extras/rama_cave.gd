@@ -48,11 +48,9 @@ func begin() -> void:
 	_fire(here(0.0, 0.3))
 	_bed(here(3.6, -3.4), yaw + 0.5)
 	_bed(here(-3.9, -3.0), yaw - 0.6)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	SliceBronze.block(st, Vector3(0, 0.10, 0), Vector3(0.52, 0.22, 0.36), 0.2, 0.9, 0.09)
+	_earth()
 	var slab := here(-1.75, -1.7)
-	_put(st.commit(), SliceBronze.stone(lv), slab)
+	_put(SliceRockwork.slab(Vector3(1.05, 0.5, 0.75), 4, 0.1), SliceBronze.stone(lv), slab + Vector3(0, 0.085, 0), 0.2)
 	var gold := SliceStageThings.make("golden_bundle")
 	add_child(gold)
 	gold.global_position = slab + Vector3(0, 0.375, 0)
@@ -100,6 +98,34 @@ func _fire(at: Vector3) -> void:
 		l.shadow_enabled = q[1] > 2.0
 		add_child(l)
 		l.global_position = at + (q[0] as Vector3)
+
+
+## The floor: trodden earth, over whatever grows on the hill. It ends in an uneven edge where the rain begins.
+func _earth() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var at := func(i: int, k: int) -> Vector3:
+		var a := TAU * i / 48.0
+		var far := float(d.r) + 0.2 + (0.35 * sin(a * 9.0) + 0.2 * sin(a * 23.0 + 1.0)) * (1.0 if cos(a) > 0.5 else 0.0)
+		var p := here(sin(a) * far * k / 14.0, cos(a) * far * k / 14.0)
+		return p + Vector3.UP * (0.035 if k < 14 else -0.05)
+	for k in 14:
+		for i in 48:
+			for v: Vector3 in [at.call(i, k), at.call(i + 1, k + 1), at.call(i, k + 1), at.call(i, k), at.call(i + 1, k), at.call(i + 1, k + 1)]:
+				st.set_color(Color.WHITE)
+				st.set_uv(Vector2(v.x, v.z))
+				st.add_vertex(v)
+	st.generate_normals()
+	var m: StandardMaterial3D = SliceRockwork.stuff(Color(0.44, 0.37, 0.29)).duplicate()
+	m.uv1_scale = Vector3.ONE * 0.5
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var n := MeshInstance3D.new()
+	n.mesh = st.commit()
+	n.material_override = m
+	n.top_level = true
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(n)
+	n.global_transform = Transform3D.IDENTITY
 
 
 ## Cut grass, pressed down by nights of lying on it.
