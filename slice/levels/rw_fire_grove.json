@@ -33,7 +33,7 @@
   "changes": [
    {
     "after": "tree",
-    "time": "before_dawn"
+    "time": "last_dark"
    },
    {
     "after": "road",
@@ -1671,6 +1671,7 @@
    ],
    "main": true,
    "after": "t_meet",
+   "fires": [[8.4, 25.0, 1.25], [6.4, 35.6, 1.0], [-8.2, 36.0, 0.8]],
    "guards": [
     {
      "kind": "warrior",

@@ -131,7 +131,7 @@ func setup(level: SliceLevel) -> void:
 ## The look of the light in the polygon world (Reddy, 1 January: as in the pictures Angada was made in). "on" false: the older,
 ## brighter one. Numbers by day: sun, the sky's share, how white the sun, how cool the shade; "night" lifts every dark hour instead.
 static var look := {"on": true, "exposure": 1.18, "sun": 3.1, "white": 0.25, "ambient": 0.5, "own": 0.75, "cool": 0.5, "back": 1.0, "night": 1.4,
-	"fog": 0.45, "mist": 0.4, "contrast": 1.1, "colour": 1.12, "rim": 0.0, "lamp": 0.7}
+	"fog": 0.45, "mist": 0.4, "contrast": 1.1, "colour": 1.12, "rim": 0.0, "line": 0.9, "fire": 2.6, "lamp": 0.7}
 
 
 ## The air of this land laid over the sky.
@@ -348,8 +348,42 @@ static func moonlit(body: Node) -> void:
 		m.layers |= EDGE
 
 
+var _his_edge := -1.0
+var _his: Array = []
+var _his_lamp: OmniLight3D
+
+
+## In the dark the fires and the moon draw a line round Angada: warm on one side, cool on the other.
+func _his_line(much: float) -> void:
+	if not PolyGame.on or not look.on or lv.hero == null:
+		return
+	if _his_lamp == null:
+		for l in lv.hero.get_children():
+			if l.has_meta("his_light"):
+				_his_lamp = l
+	if _his_lamp: # by day from above; in the dark from the side of the picture, low, as if from a fire
+		var side: Vector3 = -lv.cam.global_basis.x * 2.0 + Vector3(lv.cam.global_basis.z.x, 0, lv.cam.global_basis.z.z) * 1.3 + Vector3.UP * 1.9
+		_his_lamp.global_position = lv.hero.global_position + Vector3(0, 3.3, 0).lerp(side, much)
+		_his_lamp.light_energy = lerpf(look.lamp, look.fire, much)
+		_his_lamp.light_color = Color(1.0, 0.90, 0.70).lerp(Color(1.0, 0.72, 0.42), much)
+	if absf(much - _his_edge) < 0.02:
+		return
+	if _his.is_empty():
+		for m in SliceActor._all(lv.hero, "MeshInstance3D"):
+			if m.layers & PolyAngada.HIS_OWN:
+				for i in m.mesh.get_surface_count():
+					if m.get_surface_override_material(i) is StandardMaterial3D:
+						_his.append(m.get_surface_override_material(i))
+	_his_edge = much
+	for m: StandardMaterial3D in _his:
+		m.rim_enabled = much > 0.01 or look.rim > 0.0
+		m.rim = maxf(look.rim, much * look.line)
+		m.rim_tint = 0.45
+
+
 func _send() -> void:
 	var much := smoothstep(0.35, 1.0, now.night)
+	_his_line(much)
 	_edge.visible = much > 0.0
 	if _edge.visible: # from beyond them, high, and a little from the side
 		_edge.light_energy = 2.6 * much

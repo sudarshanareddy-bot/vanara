@@ -180,7 +180,10 @@ void fragment() {
 	float burn = smoothstep(0.2, 0.7, pc.y * smoothstep(0.0, 0.6, sick) + (m - 0.5) * 0.6);
 	a = drained(a, sick * mix(0.65, 0.4, path), vec3(0.98, 0.90, 0.74));
 	// pale, even ash: the dark rakshasas must stand out on it, in the shade of a tree too
-	a = mix(a, mix(vec3(0.165, 0.128, 0.098) * mix(0.55, 1.3, m), texture(ba, uv * 0.7).rgb * vec3(1.0, 0.9, 0.78), 0.38), burn * 0.9); // warm, and uneven at its rim: a round grey sheet looked like concrete
+	float patch_ = smoothstep(0.34, 0.66, texture(mask, wp.xz * 0.075 + 0.37).r); // ash lies in drifts, with trodden earth and charred places between
+	vec3 ash = mix(vec3(0.165, 0.128, 0.098) * mix(0.55, 1.3, m), texture(ba, uv * 0.7).rgb * vec3(1.0, 0.9, 0.78), 0.38);
+	ash = mix(ash * 0.5, ash * 1.05, patch_);
+	a = mix(a, ash, burn * mix(0.5, 0.9, patch_)); // warm, and uneven at its rim: a round grey sheet looked like concrete
 	n = mix(n, texture(bn, uv * 0.7).rgb, burn);
 	// rock wherever it is steep, painted on from the side the face looks to
 	float slope = max(smoothstep(0.2, 0.42, 1.0 - wn.y + (m - 0.5) * 0.25), smoothstep(0.35, 0.65, crag + (m - 0.5) * 0.4));

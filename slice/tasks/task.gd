@@ -92,7 +92,7 @@ func plant_boughs() -> void:
 
 func build() -> void:
 	for f in d.fires:
-		_campfire(_ground(f[0], f[1]))
+		_campfire(_ground(f[0], f[1]), f[2] if f.size() > 2 else 0.55)
 	for s in d.stakes:
 		lv.war_stake(_ground(s[0], s[1]))
 	if _marked():
@@ -151,7 +151,8 @@ static func _rod(a: Vector3, b: Vector3, r: float, mat: Material, parent: Node3D
 	return m
 
 
-func _campfire(at: Vector3) -> void:
+## `size`: 0.55 to cook on, 1 and more a fire that lights a whole fight.
+func _campfire(at: Vector3, size := 0.55) -> void:
 	var n := Node3D.new()
 	n.position = at
 	add_child(n)
@@ -159,7 +160,14 @@ func _campfire(at: Vector3) -> void:
 	for i in 5:
 		var a := TAU * i / 5.0
 		_rod(Vector3(cos(a), 0.05, sin(a)) * 0.62, Vector3(-cos(a) * 0.1, 0.42, -sin(a) * 0.1), 0.07, wood, n)
-	n.add_child(SliceFx.fire(0.55))
+	n.add_child(SliceFx.fire(size))
+	n.get_children().map(func(q): if q is MeshInstance3D: q.transform = Transform3D(Basis.from_scale(Vector3.ONE * maxf(size / 0.55, 1.0) * 0.8 if size > 0.55 else Vector3.ONE)) * q.transform)
+	if size > 0.55:
+		for l in n.find_children("*", "OmniLight3D", true, false):
+			if l is FlickerLight:
+				l.base_energy *= 2.2
+				l.omni_range *= 1.7
+				break
 	SliceFx.stain(lv, at, 2.6, true)
 	lv.world.add_box(Vector2(at.x, at.z), Vector2(0.4, 0.4), 0.0, at.y - 0.3, at.y + 0.35)
 

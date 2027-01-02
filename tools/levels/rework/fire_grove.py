@@ -28,7 +28,7 @@ d = {
     "source": "Side story, after Valmiki's Ramayana, Aranya Kanda 54", "goal": "Drive the hunters out of the grove",
     "seed": 2031, "mix": False, "teach": ["parry"], "realm": "jungle", "start": [0, -4],
     "land": {"middle": [-6, 98], "half": [72, 126]},
-    "sky": {"time": "last_dark", "weather": "clear", "changes": [{"after": "tree", "time": "before_dawn"}, {"after": "road", "time": "sunrise"}, {"after": "rows", "time": "day", "weather": "mist"}, {"after": "watchers", "time": "day", "weather": "clear"}, {"at": "boss", "time": "evening", "weather": "clouds"}, {"after": "boss", "time": "evening", "weather": "clear"}]},
+    "sky": {"time": "last_dark", "weather": "clear", "changes": [{"after": "tree", "time": "last_dark"}, {"after": "road", "time": "sunrise"}, {"after": "rows", "time": "day", "weather": "mist"}, {"after": "watchers", "time": "day", "weather": "clear"}, {"at": "boss", "time": "evening", "weather": "clouds"}, {"after": "boss", "time": "evening", "weather": "clear"}]},
     "country": {"hills": 1.0, "places": [
         {"name": "The Forbidden Hill", "kind": "hill", "at": [40, 400], "r": 120, "h": 100, "note": "Sugriva, the king's brother, lives up there", "map": [0.5, -0.5]},
         {"name": "Kishkindha", "kind": "city", "at": [270, 190], "r": 95, "h": 54, "note": "The city of King Vali"}]},
@@ -51,7 +51,7 @@ d = {
     "tasks": [
         staged("boy_in_the_tree", "tree", "The Boy in the Tree", [-20, 9], 0, [0, -4, 9], goal="Watch"),
         {"type": "talk", "id": "t_meet", "title": "Chapala", "goal": "Talk to Chapala", "area": [0, 1, 7], "entry": [0, -3], "main": True, "say": "meet", "after": "tree"},
-        {"type": "fight", "id": "road", "title": "The Burning Road", "goal": "Drive the hunters off the road", "area": [0, 27, 12], "main": True, "after": "t_meet", "guards": [
+        {"type": "fight", "id": "road", "title": "The Burning Road", "goal": "Drive the hunters off the road", "area": [0, 27, 12], "main": True, "after": "t_meet", "fires": [[8.4, 25.0, 1.25], [6.4, 35.6, 1.0], [-8.2, 36.0, 0.8]], "guards": [
             {"kind": "warrior", "at": [-4, 29]}, {"kind": "warrior", "at": [4, 31]}, {"kind": "warrior", "at": [0, 35]}]},
         {"type": "solve", "id": "rows", "title": "The Burning Rows", "goal": "Lead the water to the burning trees", "area": [4, 70, 26], "entry": [0, 46], "main": True, "after": "road"},
         {"type": "talk", "id": "t_wall", "title": "The Wall", "goal": "Find Chapala, west of the old shrine", "area": [-28, 111, 6], "entry": [-20, 105], "main": True, "say": "wall", "after": "rows"},
