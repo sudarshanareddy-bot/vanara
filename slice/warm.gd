@@ -442,11 +442,11 @@ func _gods() -> void:
 func _new_gods() -> void:
 	var quad := QuadMesh.new()
 	var lines := SliceMaceLines.of(lv.hero)
-	if lines:
+	if lines and lines.mesh:
 		_show(lines.mesh, lines.material_override)
 	if JSON.stringify(lv.plan.d).contains("ashvins"):
 		add_child(SliceTwinStar.new())
-		var mace := PolyArms.make("mace")
+		var mace := PolyArms.make("angada_gada")
 		mace.material_overlay = (lv.gifts as SliceGifts)._gilt()
 		add_child(mace)
 	for k in ["sun", "ray", "pool"]:

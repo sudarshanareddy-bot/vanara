@@ -12,6 +12,7 @@
      2.4
     ],
     "yaw": 205,
+    "does": "Fixing_Kneeling",
     "there": true
    },
    {
@@ -23,7 +24,8 @@
      -28.5,
      112
     ],
-    "yaw": 60
+    "yaw": 60,
+    "does": "Crouch_Idle"
    },
    {
     "when": [

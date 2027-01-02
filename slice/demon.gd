@@ -8,6 +8,8 @@ extends SliceActor
 
 var owed := 0.0 ## time he has rested, far away and out of sight (level.gd _wakes)
 var kind := "grunt"
+var does := "" ## what he is busy with on guard (a clip), "does" in the level's file
+var _work_t := 0.0
 var state := "dormant" ## dormant, emerge, guard, suspect (goes to look), search (has lost him), return,
 ## to_drum, drumming, leap, chase, windup, strike, recover, exposed,
 ## launched (in the air), down, rising, pinned (by a spear), stunned (ready to be finished), dead
@@ -684,6 +686,14 @@ func tick(dt: float) -> void:
 				level.treewatch.watch_trees(self, dt)
 			elif not beat.is_empty():
 				_walk_beat(dt)
+			elif does != "" and anim.has_animation(does): # he is at something: a fire, a tree, his blade
+				play_clip(does, 0.35)
+				if not looks.is_empty():
+					facing = lerp_angle(facing, looks[0], clampf(dt * 4.0, 0, 1))
+				_work_t -= dt
+				if _work_t <= 0.0 and does == "TreeChopping":
+					_work_t = 1.25
+					level.audio.play_at("hit0", position, -12.0, 0.7)
 			else:
 				play_clip("idle")
 				_pass_the_time(dt)

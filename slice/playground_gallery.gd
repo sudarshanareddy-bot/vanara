@@ -8,7 +8,7 @@ extends Node3D
 ## name of the card, what stands at his feet, right hand, left hand, metres (0: his card says it)
 const ROWS := [
 	[-47.0, 3.6, [
-		["angada", "Angada", "mace"], ["rama", "Rama", "", "bow"], ["lakshmana", "Lakshmana", "", "bow"], ["sita", "Sita"], ["hanuman", "Hanuman", "gada"],
+		["angada", "Angada", "angada_gada"], ["rama", "Rama", "", "bow"], ["lakshmana", "Lakshmana", "", "bow"], ["sita", "Sita"], ["hanuman", "Hanuman", "gada"],
 		["sugriva", "Sugriva", "gada"], ["vali", "Vali", "gada"], ["tara", "Tara"], ["jambavan", "Jambavan", "sapling"], ["vibhishana", "Vibhishana", "gada"],
 		["indra", "Indra"], ["matali", "Matali"], ["ocean", "Saagara"], ["svayamprabha", "Svayamprabha"], ["rama_king", "King Rama"]]],
 	[-41.5, 3.4, [
@@ -27,7 +27,7 @@ const ROWS := [
 ]
 const ENTRY := [0.0, -52.0, "Everybody of the game. O: they stand, run or strike"]
 const DOING := ["They stand", "They run", "They strike"]
-const BLOWS := {"mace": "Overhead_Slam", "gada": "Overhead_Slam", "club": "Boss_Cleave", "sapling": "Overhead_Slam", "khadga": "Sword_Regular_A", "spear": "Spear_Thrust", "parashu": "Boss_Cleave", "staff": "Spell_Simple_Shoot", "bow": "Bow_Draw"}
+const BLOWS := {"angada_gada": "Overhead_Slam", "mace": "Overhead_Slam", "gada": "Overhead_Slam", "club": "Boss_Cleave", "sapling": "Overhead_Slam", "khadga": "Sword_Regular_A", "spear": "Spear_Thrust", "parashu": "Boss_Cleave", "staff": "Spell_Simple_Shoot", "bow": "Bow_Draw"}
 const FIGHTERS := ["r_ghoul", "r_seizer", "kumbhakarna"] ## who strikes with bare hands; everyone else without a weapon stands
 const NEAR := 15.0 ## metres round Angada in which they move
 const SEEN := 62.0 ## and from which the whole gallery is there

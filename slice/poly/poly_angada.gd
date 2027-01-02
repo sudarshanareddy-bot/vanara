@@ -15,6 +15,7 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 		return null
 	for m in hero.meshes:
 		m.visible = false
+		m.set_meta("put_away", true)
 	for m in SliceActor._all(hero.model, "MeshInstance3D"):
 		if m.name == "ShadowBody":
 			m.visible = false
@@ -29,7 +30,8 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 		m.next_pass = glow
 		if m is StandardMaterial3D: # an edge of light all round him: he is found at a glance among rakshasas in red and gold
 			m.rim_enabled = true
-			m.rim = 0.7
+			m.rim = SliceWeather.look.rim if SliceWeather.look.on else 0.7
+			m.rim_enabled = m.rim > 0.0
 			m.rim_tint = 0.35
 		out.set_surface_override_material(i, m)
 	_mace(hero)
@@ -38,13 +40,14 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 		if hero.skel.has_meta("trial"):
 			SliceTrialAngada.dress(hero.skel, hero.anim, hero.skel.get_meta("trial"))
 			SliceTrialFeet.give(hero)
-			hero.stride.gait = hero.anim.get_animation("Jog_Fwd")
+			hero.stride.use(hero.anim.get_animation("Jog_Fwd"))
 	if PolyGame.on: # his own warm light from above; it falls on nobody else and not on the ground
 		out.layers |= HIS_OWN
 		var lamp := OmniLight3D.new()
 		lamp.light_cull_mask = HIS_OWN
 		lamp.light_color = Color(1.0, 0.90, 0.70)
-		lamp.light_energy = 1.5
+		lamp.light_energy = SliceWeather.look.lamp if SliceWeather.look.on else 1.5
+		lamp.visible = lamp.light_energy > 0.0
 		lamp.light_specular = 0.6
 		lamp.omni_range = 4.5
 		lamp.position = Vector3(0, 3.3, 0)
@@ -199,6 +202,17 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, han
 	return out
 
 
+## Angada's own mace, the signs of the nine gods still hidden (SliceMaceLines shows those he has).
+static func gada() -> Node3D:
+	var out := (load("res://slice/characters/weapons/angada_gada.glb") as PackedScene).instantiate() as Node3D
+	for m: MeshInstance3D in SliceActor._all(out, "MeshInstance3D"):
+		m.set_meta("dressed", true)
+		if m.name.begins_with("mark_"):
+			m.visible = false
+			m.set_surface_override_material(0, m.mesh.surface_get_material(0).duplicate())
+	return out
+
+
 ## His own weapons in flat planes, held where his fingers close.
 static func _mace(hero: SliceHero) -> void:
 	var a := hero.arsenal
@@ -211,7 +225,7 @@ static func _mace(hero: SliceHero) -> void:
 			to = to.get_child(0) # what swings
 		for m in SliceActor._all(to, "MeshInstance3D"):
 			m.visible = false
-		to.add_child(PolyArms.make(w[1]))
+		to.add_child(gada() if w[0] == "gada" and hero.skel.has_meta("trial") else PolyArms.make(w[1]))
 	if PolyGame.on and hero.skel.has_meta("held"):
 		var d := {"held": hero.skel.get_meta("held")}
 		var wrist := hero.skel.get_bone_global_rest(hero.skel.find_bone("DEF-hand.R"))

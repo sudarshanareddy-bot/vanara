@@ -85,6 +85,8 @@ static func _from_file(file: String, laid := Transform3D()) -> ArrayMesh:
 	var scene := (load(file) as PackedScene).instantiate()
 	var out := ArrayMesh.new()
 	for m: MeshInstance3D in SliceActor._all(scene, "MeshInstance3D"):
+		if m.name.begins_with("mark_"): # the signs of the gods on Angada's mace: PolyAngada.gada() has them
+			continue
 		for i in (m.mesh.get_surface_count() if m.mesh else 0):
 			var st := SurfaceTool.new()
 			st.append_from(m.mesh, i, laid * SliceCharacters._in_scene(m, scene))

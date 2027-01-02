@@ -388,9 +388,12 @@ func _t_land() -> void: # down from four metres
 	await _spot(Vector3(0, 0, 3))
 	h.facing = PI
 	h.mover.place(Vector3(0, lv.height_at(0, 3) + 4.0, 3))
-	h.mover._go("air")
-	h.position = h.mover.pos
-	await _wait(1.9)
+	h.mover.pos.y = lv.height_at(0, 3) + 4.0
+	h.mover._leave(Vector3.ZERO, 0.0, "fall")
+	for i in 48:
+		await _frame(Vector3.ZERO)
+		if i % 3 == 0 and DisplayServer.get_name() == "headless":
+			print("LAND %.2f s: %s %s, %.2f m up, hips %.2f over the soles' ground" % [i / 24.0, h.mover.state, h.anim.current_animation, h.mover.pos.y - lv.height_at(0, 3), h.skel.get_bone_global_pose(h.skel.find_bone("DEF-hips")).origin.y])
 
 
 func _t_leap() -> void: # a leap from the run, and on
@@ -450,6 +453,8 @@ func _perch_spot() -> void:
 		if h.anim.current_animation != "Perch":
 			h.anim.play("Perch", 0.1)
 		await _frame(Vector3.ZERO)
+		if i % 8 == 0 and DisplayServer.get_name() == "headless":
+			print("PERCH ", h.mover.state, " ", h.anim.current_animation, ["DEF-hips", "DEF-head", "DEF-foot.L", "DEF-foot.R", "DEF-hand.L", "cloth_f.03", "cloth_b.03"].map(func(b): return "%s %.2v" % [b, h.skel.get_bone_global_pose(h.skel.find_bone(b)).origin]))
 	h.stop_action()
 
 

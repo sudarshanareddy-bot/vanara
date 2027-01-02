@@ -398,7 +398,9 @@ func _build_environment() -> void:
 	sun.shadow_enabled = true
 	_sun_shadows(sun)
 	sun.light_volumetric_fog_energy = 0.9 # beams between the leaves
-	sun.shadow_blur = 1.6
+	sun.shadow_blur = 1.3
+	sun.shadow_bias = 0.04 # the shadow begins at the sole: with the usual numbers everybody seemed to float
+	sun.shadow_normal_bias = 0.9
 	add_child(sun)
 	# rakshasa smoke hangs only over the corrupted clearings
 	for c in plan.burnt:
@@ -3020,6 +3022,7 @@ func fit(d: SliceDemon, q: Dictionary) -> void:
 		d.may_look = q.lookout
 		if q.lookout:
 			treewatch.lookout(d)
+	d.does = q.get("does", "")
 	if q.has("strolls"):
 		d.strolls = q.strolls
 	d.max_hp *= float(q.get("health", 1.0))

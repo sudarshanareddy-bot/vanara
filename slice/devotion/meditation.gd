@@ -11,12 +11,14 @@ const FILLS := 10.0 ## focus a second, in quiet
 const MENDS := 12.0 ## health a second
 const COSTS := 1.25 ## focus for one point of health when it is not quiet
 const AT_LAMP := 34.0 ## both, a second, at a diya
+const WAKES := 3.4 ## seconds until a dark diya lights before him
 const LEAST := 5.0 ## focus he needs to begin among enemies
 
 var lv: SliceLevel
 var sign: SliceOmSign
 var lamp: SliceLamp
 var _done := 0.0
+var _sent := 0 ## sparks of his devotion on their way to the wick
 
 
 func setup(level: SliceLevel) -> void:
@@ -62,9 +64,10 @@ func ask(h: SliceHero) -> bool:
 func sit(h: SliceHero, at: SliceLamp = null) -> void:
 	lamp = at
 	_done = 0.0
+	_sent = 0
 	h._end_attack()
 	h.gather = {"om": true, "ct": 0.0}
-	h.play_action("Meditate_Sit", 1.0, 0.25) # the trial's own sitting
+	h.play_action("Meditate_Sit", 1.45, 0.25)
 	h.action_left = 99.0
 
 
@@ -73,10 +76,16 @@ func rise(h: SliceHero) -> void:
 	if face:
 		face.shut = false
 		face.mood = 0.0
+	if lamp != null and not lamp.lit:
+		lamp.kindle()
 	lamp = null
 	if sitting():
+		var down: bool = h.action == "Meditate_Breathe"
 		lv.grove.stop(h)
-		h.play_action("Meditate_Rise", 1.0, 0.1)
+		if down:
+			h.land_lock = h.play_action("Meditate_Rise", 1.7, 0.1) * 0.8
+		else: # not yet on the ground
+			h.stop_action()
 
 
 ## A blow ends it.
@@ -89,13 +98,21 @@ func broken() -> void:
 func seated(h: SliceHero, dt: float) -> void:
 	var g := h.gather
 	g.ct += dt
-	if h.action == "Meditate_Sit" and h.anim.current_animation_position > 2.05:
+	if h.action == "Meditate_Sit" and h.anim.current_animation_position > 3.4:
 		h.play_action("Meditate_Breathe", 1.0, 0.1)
 		h.action_left = 99.0
 	var face := SliceFace.of(h.skel)
 	if face:
 		face.shut = g.ct > 1.6
 		face.mood = 0.6 if g.ct > 1.6 else 0.0
+	if lamp != null and not lamp.lit: # from his heart to the wick, then the flame
+		var heart := h.global_position + Vector3(0, 0.75, 0)
+		while _sent < 6 and g.ct > WAKES - 0.9 + _sent * 0.15:
+			SliceFx.burst(lv, heart.lerp(lamp.wick(), _sent / 5.0) + Vector3(0, sin(PI * _sent / 5.0) * 0.35, 0), "gold", Vector3.UP, 0.22)
+			_sent += 1
+		if g.ct > WAKES:
+			lamp.kindle()
+			_done = 0.0
 	if g.ct > 0.5 and (h._stick().length() > 0.5 or SliceKeys.just("s_heal") or Input.is_action_just_pressed("s_attack") or Input.is_action_just_pressed("s_dodge") or Input.is_action_just_pressed("s_jump")):
 		return rise(h)
 	if g.ct < 0.6: # first he has to be down
@@ -115,7 +132,7 @@ func seated(h: SliceHero, dt: float) -> void:
 			return rise(h)
 	if h.hp >= h.max_hp:
 		h.poison = 0.0
-	if h.hp >= h.max_hp and h.bhakti >= h.max_bhakti: # whole again: a breath longer, then he gets up by himself
+	if h.hp >= h.max_hp and h.bhakti >= h.max_bhakti and (lamp == null or lamp.lit): # whole again: a breath longer, then he gets up by himself
 		_done += dt
 		if _done > 1.6:
 			rise(h)

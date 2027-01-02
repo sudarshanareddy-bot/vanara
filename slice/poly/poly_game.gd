@@ -37,10 +37,10 @@ func setup(l: SliceLevel, all := true) -> void:
 		isle.build(level)
 	else: # softer light: gold and skin keep their colour in the sun
 		level.env.tonemap_mode = Environment.TONE_MAPPER_AGX
-		level.env.tonemap_exposure = 1.4
+		level.env.tonemap_exposure = SliceWeather.look.exposure if SliceWeather.look.on else 1.4
 		var w := level.weather
 		for t in w.book.times.values():
-			if not t.has("crisp"):
+			if not t.has("crisp") and not SliceWeather.look.on:
 				t.merge({"crisp": true, "colour": float(t.colour) * 1.16, "contrast": float(t.contrast) * 1.1}, true)
 		w.show_now(w.time, w.weather)
 	PolySkin.dress(level)

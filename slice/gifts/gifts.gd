@@ -547,7 +547,7 @@ func _use_ashvins(h: SliceHero, _dir: Vector3) -> float:
 	for m in v.meshes:
 		(m as MeshInstance3D).material_overlay = _gilt()
 	if v.has_meta("poly"):
-		var mace := PolyArms.make("mace")
+		var mace := PolyArms.make("angada_gada")
 		SliceRakshasa.hold(v.skel, mace, "R")
 		mace.material_overlay = _gilt()
 	var beside := h.forward().cross(Vector3.UP) * (1.0 if randf() < 0.5 else -1.0)

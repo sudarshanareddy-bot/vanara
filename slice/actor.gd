@@ -5,6 +5,7 @@ extends Node3D
 
 signal died(actor)
 
+var outlined := false ## his red line shows through what hides him (canopy.gd)
 var level: Node3D
 var model: Node3D
 var skel: Skeleton3D
@@ -117,7 +118,7 @@ func _lit(on: bool) -> void:
 	_is_lit = on
 	for m in meshes:
 		if is_instance_valid(m):
-			m.material_overlay = flash_mat if on else null
+			m.material_overlay = flash_mat if on else SliceCanopy.shape() if outlined else null
 
 
 func tick_common(dt: float) -> void:

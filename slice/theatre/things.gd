@@ -195,7 +195,7 @@ static func _sky_cloud(n: Node3D) -> void:
 
 ## His mace, laid down in the grass.
 static func _lying_mace() -> Node3D:
-	var m: Node3D = PolyArms.make("mace")
+	var m: Node3D = PolyArms.make("angada_gada")
 	m.rotation = Vector3(deg_to_rad(88), 0.5, 0)
 	return m
 
@@ -992,7 +992,7 @@ static func _arrow(n: Node3D) -> void:
 
 ## Angada's mace as it lies in the grass, its head towards +z.
 static func _laid_mace(n: Node3D) -> void:
-	var m := PolyArms.make("mace")
+	var m := PolyArms.make("angada_gada")
 	m.set_meta("dressed", true)
 	n.add_child(m)
 	m.rotation = Vector3(PI / 2, 0, 0)

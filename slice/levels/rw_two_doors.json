@@ -47,20 +47,9 @@
 		[5.6, 49.0, 10.6, 46.0, 2.6],
 		[12, 88.5, 14, 88, 2.2]
 	],
-	"sky": {"time": "morning", "weather": "clear", "changes": []},
+	"sky": {"time": "morning", "weather": "clear", "changes": [{"after": "waiting", "time": "day"}, {"after": "court_key", "time": "evening"}, {"after": "bell_men", "time": "dusk"}]},
 	"tasks": [
-		{
-			"type": "talk",
-			"id": "t_closed",
-			"title": "The old keeper",
-			"kicker": "CHAPTER TWO",
-			"goal": "Speak with the old keeper",
-			"area": [0, 0, 6],
-			"entry": [0, 0],
-			"main": true,
-			"say": "closed",
-			"clear": [[0, 0, 6]]
-		},
+		{"type": "talk", "id": "t_closed", "title": "The old keeper", "kicker": "CHAPTER TWO", "goal": "Speak with the old keeper", "area": [0, 0, 6], "entry": [0, 0], "main": true, "say": "closed", "clear": [[0, 0, 6]]},
 		{
 			"type": "fight",
 			"id": "watch",
@@ -71,10 +60,27 @@
 			"entry": [0, 24],
 			"after": "t_closed",
 			"main": true,
-			"guards": [{"kind": "warrior", "at": [2.1, 27.6]}, {"kind": "scout", "at": [2.1, 20.4]}, {"kind": "scout", "at": [-4.2, 24.0]}],
+			"guards": [
+				{"kind": "warrior", "at": [2.1, 27.6], "does": "TreeChopping", "looks": [-106.0]},
+				{"kind": "scout", "at": [2.1, 20.4], "does": "Fixing_Kneeling", "looks": [90]},
+				{"kind": "scout", "at": [-4.2, 24.0]}
+			],
 			"late": true,
-			"clear": [[0, 24, 8.0]],
-			"more": [[1, [["shield", -4.2, 24.0], ["scout", 2.1, 27.6], ["warrior", 2.1, 20.4]], "More of them come out from behind the pillars!", 0.2]]
+			"clear": [
+				[0, 24, 8.0]
+			],
+			"more": [
+				[
+					1,
+					[
+						["shield", -4.2, 24.0],
+						["scout", 2.1, 27.6],
+						["warrior", 2.1, 20.4]
+					],
+					"More of them come out from behind the pillars!",
+					0.2
+				]
+			]
 		},
 		{
 			"type": "gift",
@@ -96,7 +102,9 @@
 				["Angada", "Mainda and Dvivida."],
 				["The Second", "Nor will you."]
 			],
-			"clear": [[0, 24, 7]]
+			"clear": [
+				[0, 24, 7]
+			]
 		},
 		{
 			"type": "solve",
@@ -109,7 +117,9 @@
 			"after": "altar",
 			"main": true,
 			"done": {"title": "The first bar is free", "lore": "He does not grow tired of waiting."},
-			"clear": [[38, 40, 15]],
+			"clear": [
+				[38, 40, 15]
+			],
 			"intro": "Send the twin where somebody has to stay."
 		},
 		{
@@ -127,12 +137,32 @@
 				{"kind": "shield", "at": [-1, 44], "looks": [180]},
 				{"kind": "archer", "at": [4, 46], "looks": [180]}
 			],
-			"clear": [[0, 38, 8]],
+			"clear": [
+				[0, 38, 8]
+			],
 			"late": true,
 			"awake": true,
 			"more": [
-				[2, [["warrior", -3, 46], ["stalker", 3, 46], ["scout", 0, 47]], "Three more come down the temple road!", 0.25],
-				[1, [["brute", 0, 47], ["warrior", -3, 46], ["scout", 4, 45]], "They send the strongest one!", 0.25]
+				[
+					2,
+					[
+						["warrior", -3, 46],
+						["stalker", 3, 46],
+						["scout", 0, 47]
+					],
+					"Three more come down the temple road!",
+					0.25
+				],
+				[
+					1,
+					[
+						["brute", 0, 47],
+						["warrior", -3, 46],
+						["scout", 4, 45]
+					],
+					"They send the strongest one!",
+					0.25
+				]
 			],
 			"kicker": "CHAPTER TWO",
 			"after": "waiting"
@@ -149,7 +179,10 @@
 			"main": true,
 			"done": {"title": "The galleries are passed", "lore": "One opened the way, the other went. Then the other way round."},
 			"lead": true,
-			"clear": [[9, 67.5, 8], [6.6, 50.5, 7]],
+			"clear": [
+				[9, 67.5, 8],
+				[6.6, 50.5, 7]
+			],
 			"intro": "One above, one below. Neither gets through without the other."
 		},
 		{
@@ -163,13 +196,27 @@
 			"guards": [
 				{"kind": "captain", "at": [-10, 74], "looks": [180]},
 				{"kind": "shield", "at": [-6, 71], "looks": [180]},
-				{"kind": "warrior", "at": [-13, 70], "looks": [180]},
+				{"kind": "warrior", "at": [-13, 70], "looks": [60], "does": "Fixing_Kneeling"},
 				{"kind": "archer", "at": [-11, 77], "looks": [180]}
 			],
-			"clear": [[-9, 70, 8]],
-			"how": [{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}],
+			"clear": [
+				[-9, 70, 8]
+			],
+			"how": [
+				{"say": "[s_parry]  Parry their leader's three blows, one after the other. When he falls, the others falter"}
+			],
 			"late": true,
-			"more": [[1, [["warrior", -12, 76], ["scout", -7, 76]], "Two more come running from the camp!", 0.2]],
+			"more": [
+				[
+					1,
+					[
+						["warrior", -12, 76],
+						["scout", -7, 76]
+					],
+					"Two more come running from the camp!",
+					0.2
+				]
+			],
 			"kicker": "CHAPTER TWO",
 			"after": "galleries"
 		},
@@ -179,15 +226,22 @@
 			"title": "The Key of the Second Court",
 			"goal": "Take their leader's key",
 			"what": "bronze_key",
-			"marks": [[-9, 70]],
+			"marks": [
+				[-9, 70]
+			],
 			"hold": 0.5,
 			"verb": "Take the key",
 			"area": [-9, 70, 4],
 			"entry": [-9, 70],
 			"main": true,
-			"clear": [[-9, 70, 2.5]],
+			"clear": [
+				[-9, 70, 2.5]
+			],
 			"done": {"title": "The second court is open", "lore": "The bronze bars sink into the ground."},
-			"how": [{"say": "Go to the bronze key their leader dropped"}, {"say": "Hold [s_interact]  Take the key"}],
+			"how": [
+				{"say": "Go to the bronze key their leader dropped"},
+				{"say": "Hold [s_interact]  Take the key"}
+			],
 			"kicker": "CHAPTER TWO",
 			"after": "bar_men"
 		},
@@ -202,7 +256,9 @@
 			"after": "court_key",
 			"main": true,
 			"done": {"title": "The third bar is free", "lore": "There, and back again, in one breath."},
-			"clear": [[40, 88, 15]],
+			"clear": [
+				[40, 88, 15]
+			],
 			"intro": "Some doors do not stay open long enough for one who runs. Be there already. And what is too heavy for one, two can push."
 		},
 		{
@@ -216,7 +272,9 @@
 			"after": "changing",
 			"main": true,
 			"done": {"title": "The last bar is free", "lore": "Two strokes, and only one sound."},
-			"clear": [[-38, 84, 15]],
+			"clear": [
+				[-38, 84, 15]
+			],
 			"intro": "Now he strikes when you strike."
 		},
 		{
@@ -229,17 +287,37 @@
 			"main": true,
 			"guards": [
 				{"kind": "brute", "at": [0, 92], "looks": [180]},
-				{"kind": "warrior", "at": [-4, 90], "looks": [180]},
+				{"kind": "warrior", "at": [-4, 90], "looks": [90], "does": "Fixing_Kneeling"},
 				{"kind": "warrior", "at": [4, 90], "looks": [180]},
 				{"kind": "scout", "at": [-6, 94], "looks": [180]},
 				{"kind": "archer", "at": [5, 96], "looks": [180]}
 			],
-			"clear": [[0, 88, 9]],
+			"clear": [
+				[0, 88, 9]
+			],
 			"late": true,
 			"awake": true,
 			"more": [
-				[2, [["captain", 0, 98], ["shield", -4, 98], ["scout", 4, 98]], "Their leader brings the men from the great door!", 0.25],
-				[1, [["stalker", -4, 98], ["stalker", 4, 98], ["warrior", 0, 99]], "The last ones jump down from the gallery!", 0.25]
+				[
+					2,
+					[
+						["captain", 0, 98],
+						["shield", -4, 98],
+						["scout", 4, 98]
+					],
+					"Their leader brings the men from the great door!",
+					0.25
+				],
+				[
+					1,
+					[
+						["stalker", -4, 98],
+						["stalker", 4, 98],
+						["warrior", 0, 99]
+					],
+					"The last ones jump down from the gallery!",
+					0.25
+				]
 			],
 			"kicker": "CHAPTER TWO",
 			"after": "moment"
@@ -263,8 +341,21 @@
 			],
 			"late": true,
 			"intro": "They go for whoever is nearer. Let that be him, and come from behind.",
-			"clear": [[0, 112, 12]],
-			"more": [[2, [["shield", 6.5, 110.6], ["scout", 0.7, 105.4], ["scout", 3.3, 117.7]], "Three more, from both sides!", 0.25]]
+			"clear": [
+				[0, 112, 12]
+			],
+			"more": [
+				[
+					2,
+					[
+						["shield", 6.5, 110.6],
+						["scout", 0.7, 105.4],
+						["scout", 3.3, 117.7]
+					],
+					"Three more, from both sides!",
+					0.25
+				]
+			]
 		},
 		{
 			"type": "champion",
@@ -274,7 +365,9 @@
 			"area": [0, 112, 8],
 			"entry": [0, 112],
 			"main": true,
-			"clear": [[0, 112, 12]],
+			"clear": [
+				[0, 112, 12]
+			],
 			"boss": {"file": "s_dhala", "at": [0, 112], "ring": 11, "wake": 9.0, "burnt": 0, "lamp": ""},
 			"done": {"title": "", "lore": "The robbers run down the temple road and don't look back."},
 			"kicker": "CHAPTER TWO",
@@ -291,21 +384,11 @@
 			"after": "robber",
 			"main": true,
 			"intro": "Two halves. One for each of you.",
-			"clear": [[0, 112, 11]]
+			"clear": [
+				[0, 112, 11]
+			]
 		},
-		{
-			"type": "talk",
-			"id": "t_found",
-			"title": "Laghu",
-			"kicker": "CHAPTER TWO",
-			"goal": "Speak with Laghu",
-			"area": [0, 121, 5.0],
-			"entry": [0, 121],
-			"after": "door",
-			"main": true,
-			"say": "found",
-			"clear": [[0, 121, 5.0]]
-		},
+		{"type": "talk", "id": "t_found", "title": "Laghu", "kicker": "CHAPTER TWO", "goal": "Speak with Laghu", "area": [0, 121, 5.0], "entry": [0, 121], "after": "door", "main": true, "say": "found", "clear": [[0, 121, 5.0]]},
 		{
 			"type": "remedy",
 			"id": "pilgrims",
@@ -314,21 +397,24 @@
 			"goal": "Make a salve for the pilgrims",
 			"area": [-14, 22, 5],
 			"entry": [-14, 22],
-			"side": {
-				"offer": [-8, 20],
-				"asks": "Two pilgrims lie hurt beside the road. The twin gods are healers.",
-				"reward": "one more neem salve, and you can make it anywhere now",
-				"bag": {"salve": 1},
-				"when": ["done:watch"]
-			},
-			"hurt": [[-16.5, 23.5, 60], [-13, 25.5, 150]],
-			"plants": [["k_neem", -23, 26, 7.5], ["k_banana", -20, 28, 2.6], ["k_banana2", -18.5, 29.5, 2.4]],
+			"side": {"offer": [-8, 20], "asks": "Two pilgrims lie hurt beside the road. The twin gods are healers.", "reward": "one more neem salve, and you can make it anywhere now", "bag": {"salve": 1}, "when": ["done:watch"]},
+			"hurt": [
+				[-16.5, 23.5, 60],
+				[-13, 25.5, 150]
+			],
+			"plants": [
+				["k_neem", -23, 26, 7.5],
+				["k_banana", -20, 28, 2.6],
+				["k_banana2", -18.5, 29.5, 2.4]
+			],
 			"healer": "runner",
 			"name": "Pilgrim",
 			"says": "They beat us when they shut the door. Neem grows over there, and banana leaves beside it. I can't leave these two.",
 			"learns": "Neem cools a wound and keeps it clean.",
 			"thanks": "They'll walk home tonight. Thank you, prince.",
-			"clear": [[0, 0, 6]]
+			"clear": [
+				[0, 0, 6]
+			]
 		},
 		{
 			"type": "marks",
@@ -338,19 +424,21 @@
 			"goal": "Light all five lamps before the first goes out",
 			"area": [-12, 32.5, 3],
 			"entry": [-12, 32.5],
-			"side": {
-				"offer": [-9.5, 30],
-				"asks": "Five small lamps stand along the foot of the ridge. The twins ride out before the dawn.",
-				"reward": "one petal of health, for good",
-				"gives": {"petals": 1},
-				"when": ["said:closed"]
-			},
+			"side": {"offer": [-9.5, 30], "asks": "Five small lamps stand along the foot of the ridge. The twins ride out before the dawn.", "reward": "one petal of health, for good", "gives": {"petals": 1}, "when": ["said:closed"]},
 			"what": "diya",
 			"secs": 9.0,
 			"begin": "Light the first lamp",
 			"late": "The first lamp went out. Try again from the stone",
-			"marks": [[-16, 31], [-22, 33.5], [-29, 31], [-31, 38], [-24, 38.5]],
-			"clear": [[0, 0, 6]]
+			"marks": [
+				[-16, 31],
+				[-22, 33.5],
+				[-29, 31],
+				[-31, 38],
+				[-24, 38.5]
+			],
+			"clear": [
+				[0, 0, 6]
+			]
 		},
 		{
 			"type": "fight",
@@ -360,16 +448,16 @@
 			"goal": "Drive off the bell thieves",
 			"area": [-24, 49, 7],
 			"entry": [-24, 49],
-			"side": {
-				"offer": [-5.2, 45],
-				"asks": "Somebody is hammering at bronze among the rocks.",
-				"reward": "all your health back",
-				"heals": 1.0,
-				"when": ["done:altar"]
-			},
+			"side": {"offer": [-5.2, 45], "asks": "Somebody is hammering at bronze among the rocks.", "reward": "all your health back", "heals": 1.0, "when": ["done:altar"]},
 			"intro": "Send the twin behind them. They turn to whoever is nearer.",
-			"guards": [{"kind": "warrior", "at": [-25, 50.5]}, {"kind": "scout", "at": [-22.5, 51]}, {"kind": "scout", "at": [-26, 47.5]}],
-			"clear": [[0, 0, 8.0]]
+			"guards": [
+				{"kind": "warrior", "at": [-25, 50.5], "does": "TreeChopping", "looks": [-53.0]},
+				{"kind": "scout", "at": [-22.5, 51], "does": "Fixing_Kneeling", "looks": [200]},
+				{"kind": "scout", "at": [-26, 47.5]}
+			],
+			"clear": [
+				[0, 0, 8.0]
+			]
 		}
 	],
 	"lamps": [
@@ -401,7 +489,9 @@
 		{"kind": "kite", "at": [0, 124], "up": -1}
 	],
 	"camps": [],
-	"places": [{"id": "start", "name": "The start", "what": "Chapala and Laghu went into the house of the twin gods. The door fell shut behind them."}],
+	"places": [
+		{"id": "start", "name": "The start", "what": "Chapala and Laghu went into the house of the twin gods. The door fell shut behind them."}
+	],
 	"grown": {"ashvins": 1},
 	"mounts": [
 		{"at": [60, 4], "wide": 40, "high": 26, "flat": 8, "step": 6.0, "to": [62, 122]},
@@ -416,58 +506,10 @@
 		{"way": [[26.56, 94.36, 8.6, 6.2]], "bank": 1.2}
 	],
 	"views": [
-		{
-			"when": ["!done:waiting"],
-			"look": "above",
-			"at": [38, 40],
-			"half": [21, 14.5],
-			"yaw": 45,
-			"line": false,
-			"cut": false,
-			"high": 0,
-			"tilt": 57,
-			"shows": 41,
-			"secs": 1.4
-		},
-		{
-			"when": ["!done:changing"],
-			"look": "above",
-			"at": [40, 88],
-			"half": [21, 14.5],
-			"yaw": 45,
-			"line": false,
-			"cut": false,
-			"high": 0,
-			"tilt": 57,
-			"shows": 41,
-			"secs": 1.4
-		},
-		{
-			"when": ["!done:moment"],
-			"look": "above",
-			"at": [-38, 84],
-			"half": [21, 14.5],
-			"yaw": 45,
-			"line": false,
-			"cut": false,
-			"high": 0,
-			"tilt": 57,
-			"shows": 41,
-			"secs": 1.4
-		},
-		{
-			"look": "stage",
-			"at": [12, 67.5],
-			"half": [21, 3],
-			"yaw": 90,
-			"ends": 7,
-			"between": [4.0, 40],
-			"shows": 26,
-			"tall": 14,
-			"high": 2.0,
-			"off": ["climb"],
-			"why": "The carved stone is polished smooth"
-		}
+		{"when": ["!done:waiting"], "look": "above", "at": [38, 40], "half": [21, 14.5], "yaw": 45, "line": false, "cut": false, "high": 0, "tilt": 57, "shows": 41, "secs": 1.4},
+		{"when": ["!done:changing"], "look": "above", "at": [40, 88], "half": [21, 14.5], "yaw": 45, "line": false, "cut": false, "high": 0, "tilt": 57, "shows": 41, "secs": 1.4},
+		{"when": ["!done:moment"], "look": "above", "at": [-38, 84], "half": [21, 14.5], "yaw": 45, "line": false, "cut": false, "high": 0, "tilt": 57, "shows": 41, "secs": 1.4},
+		{"look": "stage", "at": [12, 67.5], "half": [21, 3], "yaw": 90, "ends": 7, "between": [4.0, 40], "shows": 26, "tall": 14, "high": 2.0, "off": ["climb"], "why": "The carved stone is polished smooth"}
 	],
 	"extras": [
 		{"do": "twin_court", "id": "courtA", "at": [38, 40], "wall": [-17, 17], "sides": [[-1, -6, 12], [1, 0, 12]]},
@@ -520,7 +562,12 @@
 			"do": "twin_bars",
 			"id": "barsG",
 			"at": [5.4, 50.5],
-			"runs": [[10.5, 54.6, 5.4, 54.6], [5.4, 54.6, 5.4, 45.9], [5.4, 45.9, 16.0, 45.9], [16.0, 45.9, 16.0, 47.6]],
+			"runs": [
+				[10.5, 54.6, 5.4, 54.6],
+				[5.4, 54.6, 5.4, 45.9],
+				[5.4, 45.9, 16.0, 45.9],
+				[16.0, 45.9, 16.0, 47.6]
+			],
 			"when": ["done:waiting"],
 			"why": "This gate stays shut until the first court is solved."
 		},
@@ -528,7 +575,12 @@
 			"do": "twin_bars",
 			"id": "barsB",
 			"at": [19.5, 88.0],
-			"runs": [[43.32, 64.17, 16.17, 91.32], [16.17, 91.32, 37.24, 112.4], [37.24, 112.4, 64.4, 85.24], [64.4, 85.24, 43.32, 64.17]],
+			"runs": [
+				[43.32, 64.17, 16.17, 91.32],
+				[16.17, 91.32, 37.24, 112.4],
+				[37.24, 112.4, 64.4, 85.24],
+				[64.4, 85.24, 43.32, 64.17]
+			],
 			"when": ["done:court_key"],
 			"why": "This gate is locked. The leader of the men on the temple road has the key."
 		},
@@ -536,19 +588,16 @@
 			"do": "twin_bars",
 			"id": "barsC",
 			"at": [-16.4, 84.0],
-			"runs": [[-34.68, 60.17, -61.83, 87.32], [-61.83, 87.32, -40.76, 108.4], [-40.76, 108.4, -13.6, 81.24], [-13.6, 81.24, -34.68, 60.17]],
+			"runs": [
+				[-34.68, 60.17, -61.83, 87.32],
+				[-61.83, 87.32, -40.76, 108.4],
+				[-40.76, 108.4, -13.6, 81.24],
+				[-13.6, 81.24, -34.68, 60.17]
+			],
 			"when": ["done:changing"],
 			"why": "This gate stays shut until the second court is solved."
 		},
-		{
-			"do": "twin_works",
-			"id": "great",
-			"at": [0, 129],
-			"kind": "door",
-			"yaw": 180,
-			"bars": ["waiting", "galleries", "changing", "moment"],
-			"opens": ["door"]
-		},
+		{"do": "twin_works", "id": "great", "at": [0, 129], "kind": "door", "yaw": 180, "bars": ["waiting", "galleries", "changing", "moment"], "opens": ["door"]},
 		{
 			"do": "twin_grows",
 			"id": "grows",
@@ -559,123 +608,113 @@
 					"to": 2,
 					"title": "The twin has learned to change places",
 					"says": "Call him a second time while he stands there. Now he does not come back: you and he change places.",
-					"news": {
-						"kicker": "THE ASHVINS' GIFT HAS GROWN",
-						"button": "s_gift",
-						"was": "Call him back",
-						"does": "Change places",
-						"how": "Press it again while the twin stands somewhere. You and he change places.",
-						"first": "change_places"
-					}
+					"news": {"kicker": "THE ASHVINS' GIFT HAS GROWN", "button": "s_gift", "was": "Call him back", "does": "Change places", "how": "Press it again while the twin stands somewhere. You and he change places.", "first": "change_places"}
 				},
 				{
 					"when": ["done:changing"],
 					"to": 3,
 					"title": "The twin has learned to strike with you",
 					"says": "Whenever you strike, he strikes at the same moment, wherever he stands.",
-					"news": {
-						"kicker": "THE ASHVINS' GIFT HAS GROWN",
-						"button": "s_attack",
-						"does": "The twin strikes with you",
-						"how": "Send him to his place first. When you strike, he strikes at the same moment.",
-						"first": "twin_strike"
-					}
+					"news": {"kicker": "THE ASHVINS' GIFT HAS GROWN", "button": "s_attack", "does": "The twin strikes with you", "how": "Send him to his place first. When you strike, he strikes at the same moment.", "first": "twin_strike"}
 				}
 			],
 			"hints": [
 				{
 					"until": ["extra:aw1"],
 					"near": [38, 40, 19],
-					"says": [
-						"The bars sink while somebody stands on the lotus plate. Somebody has to stay there.",
-						"Aim at the lotus plate and send the twin to it. While he stands on it, walk into the open shrine and turn the wheel."
-					]
+					"says": ["The bars sink while somebody stands on the lotus plate. Somebody has to stay there.", "Aim at the lotus plate and send the twin to it. While he stands on it, walk into the open shrine and turn the wheel."]
 				},
 				{
 					"when": ["extra:aw1"],
 					"until": ["done:waiting"],
 					"near": [38, 40, 19],
-					"says": [
-						"The second wheel is behind two doors. Each plate opens one of them.",
-						"Stand on the plate in the middle. From there send the twin into the open shrine, onto the plate inside. Then go to the last shrine and turn the wheel."
-					]
+					"says": ["The second wheel is behind two doors. Each plate opens one of them.", "Stand on the plate in the middle. From there send the twin into the open shrine, onto the plate inside. Then go to the last shrine and turn the wheel."]
 				},
 				{
 					"until": ["extra:bw1"],
 					"near": [40, 88, 19],
-					"says": [
-						"A wheel in the open holds its door only for a moment, and a line of light shows which door. Nobody runs that fast, but the twin can stand there already.",
-						"Send the twin to stand before the bars of the shrine at the back. Turn the wheel on the left, then call him a second time: you change places and stand before the open door."
-					]
+					"says": ["A wheel in the open holds its door only for a moment, and a line of light shows which door. Nobody runs that fast, but the twin can stand there already.", "Send the twin to stand before the bars of the shrine at the back. Turn the wheel on the left, then call him a second time: you change places and stand before the open door."]
 				},
 				{
 					"when": ["extra:bw1"],
 					"until": ["extra:cart"],
 					"near": [40, 88, 19],
-					"says": [
-						"The cart is too heavy for one. It has two handles.",
-						"Take one handle and send the twin to the other. Pushed to its end, the cart is the step up to the ledge."
-					]
+					"says": ["The cart is too heavy for one. It has two handles.", "Take one handle and send the twin to the other. Pushed to its end, the cart is the step up to the ledge."]
 				},
 				{
 					"when": ["extra:bw1", "extra:cart"],
 					"until": ["done:changing"],
 					"near": [40, 88, 19],
-					"says": [
-						"The wheel on the ledge opens the shrine below. The wheel inside that shrine opens the one on the ledge.",
-						"Leave the twin before the bars of the lower shrine. Climb over the cart, turn the wheel on the ledge and change places. Go in, turn the wheel inside, and change places again."
-					]
+					"says": ["The wheel on the ledge opens the shrine below. The wheel inside that shrine opens the one on the ledge.", "Leave the twin before the bars of the lower shrine. Climb over the cart, turn the wheel on the ledge and change places. Go in, turn the wheel inside, and change places again."]
 				},
 				{
 					"until": ["done:moment"],
 					"near": [-38, 84, 19],
-					"says": [
-						"Two gongs that belong together must sound in the same moment. When you strike, the twin strikes too.",
-						"Send the twin to stand before one gong. Go to the other gong of the pair and strike it."
-					]
+					"says": ["Two gongs that belong together must sound in the same moment. When you strike, the twin strikes too.", "Send the twin to stand before one gong. Go to the other gong of the pair and strike it."]
 				}
+			]
+		},
+		{
+			"do": "doings",
+			"id": "people",
+			"people": [
+				{"who": "maid1", "at": [-7.4, 11.4], "yaw": 20, "when": ["!done:watch"], "sees": "", "does": [{"clip": "Crouch_Idle", "secs": [20, 30]}]},
+				{"who": "child", "at": [-7.9, 10.3], "yaw": 30, "when": ["!done:watch"], "sees": "", "does": [{"clip": "Crouch_Idle", "secs": [20, 30]}]},
+				{
+					"who": "maid1",
+					"at": [-7.4, 11.4],
+					"yaw": 20,
+					"once": true,
+					"when": ["done:watch"],
+					"sees": "",
+					"does": [
+						{"clip": "Idle", "secs": [1.5, 2.5]},
+						{"go": [-3.0, 16.0]},
+						{"go": [3.4, 22.6]},
+						{"clip": "Knees_Pray", "secs": [30, 40], "yaw": -38.0}
+					]
+				},
+				{
+					"who": "child",
+					"at": [-7.9, 10.3],
+					"yaw": 30,
+					"when": ["done:watch"],
+					"sees": "Talk",
+					"does": [
+						{"go": [-3.6, 15.0], "run": true},
+						{"clip": "Idle", "secs": [2, 4]},
+						{"go": [3.0, 18.0], "run": true},
+						{"clip": "Clap", "secs": [2, 3]},
+						{"go": [-3.0, 19.5], "run": true},
+						{"clip": "Idle", "secs": [3, 5], "yaw": 20}
+					]
+				},
+				{"who": "maid2", "at": [6.0, 3.0], "yaw": 240, "when": ["said:closed"], "does": [{"clip": "Farm_PlantSeed", "secs": [5, 8], "yaw": 235}, {"clip": "Namaste", "secs": [3.8, 4.0]}, {"clip": "Idle", "secs": [2, 4]}]},
+				{"who": "pilgrim", "at": [-6.6, 59.0], "yaw": 110, "when": ["done:bar_men"], "sees": "", "does": [{"clip": "Sit", "secs": [20, 30]}]},
+				{"who": "hillman1", "at": [-5.6, 66.0], "when": ["done:bar_men"], "does": [{"clip": "Farm_Harvest", "secs": [5, 8], "yaw": 290, "bits": "dust"}, {"go": [-6.6, 61.6]}, {"clip": "Fixing_Kneeling", "secs": [4, 6], "yaw": 200}, {"home": true}]},
+				{"who": "messenger", "at": [4.4, 117.5], "yaw": 0, "when": ["done:door"], "sees": "", "does": [{"clip": "Knees_Pray", "secs": [12, 18], "yaw": 340}]}
 			]
 		}
 	],
 	"pieces": [
-		{
-			"kind": "lift",
-			"id": "lift",
-			"at": [-34.2, 90.1],
-			"yaw": 45,
-			"wide": 2.6,
-			"deep": 2.6,
-			"high": 4.1,
-			"secs": 2.2,
-			"stay": 1.0,
-			"when": ["extra:cp"]
-		}
+		{"kind": "lift", "id": "lift", "at": [-34.2, 90.1], "yaw": 45, "wide": 2.6, "deep": 2.6, "high": 4.1, "secs": 2.2, "stay": 1.0, "when": ["extra:cp"]}
 	],
 	"land": {"middle": [0, 74], "half": [74, 96]},
 	"land_look": {"paved": 1.0, "grass": 0.75},
-	"limits": [{"at": [12, 69.5], "half": [25, 9], "yaw": 90, "off": ["climb", "ledges"], "why": "The carved stone is polished smooth"}],
-	"keeps": [{"id": "galleries", "at": [12, 80.5]}, {"id": "changing", "at": [40, 88]}, {"id": "moment", "at": [-38, 84]}],
-	"ending": {
-		"title": "THE DOOR MADE FOR TWO",
-		"text": "It opens as lightly as a leaf, when two people push.",
-		"page": "The Door Made for Two",
-		"kicker": "The Hall of Two Doors",
-		"says": "It opens as lightly as a leaf, when two people push."
-	},
-	"meadows": [[0, 0, 6], [0, 24, 7], [0, 112, 11]],
-	"country": {
-		"hills": 1,
-		"places": [
-			{
-				"name": "Rishyamukha",
-				"kind": "hill",
-				"at": [112, 372],
-				"r": 125,
-				"h": 92,
-				"note": "The one hill Vali could never enter",
-				"map": [0.62, -0.56]
-			}
-		]
-	},
+	"limits": [
+		{"at": [12, 69.5], "half": [25, 9], "yaw": 90, "off": ["climb", "ledges"], "why": "The carved stone is polished smooth"}
+	],
+	"keeps": [
+		{"id": "galleries", "at": [12, 80.5]},
+		{"id": "changing", "at": [40, 88]},
+		{"id": "moment", "at": [-38, 84]}
+	],
+	"ending": {"title": "THE DOOR MADE FOR TWO", "text": "It opens as lightly as a leaf, when two people push.", "page": "The Door Made for Two", "kicker": "The Hall of Two Doors", "says": "It opens as lightly as a leaf, when two people push."},
+	"meadows": [
+		[0, 0, 6],
+		[0, 24, 7],
+		[0, 112, 11]
+	],
+	"country": {"hills": 1, "places": [{"name": "Rishyamukha", "kind": "hill", "at": [112, 372], "r": 125, "h": 92, "note": "The one hill Vali could never enter", "map": [0.62, -0.56]}]},
 	"story": "rw_two_doors"
 }

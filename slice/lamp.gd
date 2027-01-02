@@ -53,7 +53,7 @@ func offer(h: SliceHero) -> void:
 		if lit:
 			rest(h)
 		else:
-			kindle()
+			awaken(h)
 
 
 func _chased(h: SliceHero) -> bool:
@@ -61,6 +61,25 @@ func _chased(h: SliceHero) -> bool:
 		if is_instance_valid(d) and not d.dead and not d.unaware() and d.position.distance_to(h.position) < 14.0:
 			return true
 	return false
+
+
+## His hands stay in his lap: he sits down before the dark diya, is still, and his devotion lights it (meditation.gd).
+## The journey is safe from the first moment; if he cannot sit, or breaks off, it lights at once.
+func awaken(h: SliceHero) -> void:
+	var calm := lv.devotion.calm
+	if calm.why_not(h) != "":
+		kindle()
+		return
+	lv.checkpoint = at
+	var to := (position - h.position) * Vector3(1, 0, 1)
+	if to.length() > 0.1:
+		h.facing = atan2(to.x, to.z)
+	calm.sit(h, self)
+
+
+## Where its flame stands.
+func wick() -> Vector3:
+	return position + Vector3(0, 0.5 if great else 1.0, 0)
 
 
 ## He lights it, or finds it burning when the journey goes on (quiet).

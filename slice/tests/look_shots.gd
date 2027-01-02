@@ -97,6 +97,18 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("res://shots/look%s/%02d_%s.jpg" % [o.to, n, cam.get_slice(":", 0) if not ":" in cam else "own"], 0.88)
 			n += 1
+			if o.has("tries"): # tries=<file>: [{"sky": "morning clear", "sun": 1.2, ...}, ...]: the same picture under other numbers of SliceWeather.look
+				lv.process_mode = Node.PROCESS_MODE_DISABLED # the hour would go back to what the level wants
+				for t: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(o.tries)):
+					SliceWeather.look.merge(t, true)
+					lv.env.tonemap_exposure = SliceWeather.look.exposure if SliceWeather.look.on else 1.4
+					var hour: PackedStringArray = str(t.get("sky", lv.weather.time + " " + lv.weather.weather)).split(" ")
+					lv.weather.show_now(hour[0], hour[1])
+					for i in 4:
+						await get_tree().process_frame
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_jpg("res://shots/look%s/%02d_try.jpg" % [o.to, n], 0.9)
+					n += 1
 			if o.has("then") and spot == o.at.get_slice(";", o.at.get_slice_count(";") - 1): # then=<step> film=seconds,seconds,...: that step is done now, and pictures are taken so long after it (cam=usual)
 				for foe in lv.demons.duplicate():
 					lv.demons.erase(foe)

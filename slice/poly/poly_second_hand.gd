@@ -45,7 +45,7 @@ func _process_modification_with_delta(_dt: float) -> void:
 		fingers.ask.L = ""
 	_closed = false
 	var w := _way()
-	if w.is_empty() or SliceTrialAngada.clean:
+	if w.is_empty() or SliceTrialAngada.clean and SliceTrialAngada.his_clip(get_skeleton()):
 		return
 	var sk := get_skeleton()
 	var wrist := sk.get_bone_global_pose(sk.find_bone("DEF-hand.L"))

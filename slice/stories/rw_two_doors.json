@@ -2,7 +2,7 @@
 	"about": "The Hall of Two Doors",
 	"names": {"elder": "Temple keeper"},
 	"cast": {
-		"elder": [{"when": [], "at": [1.5, 4], "yaw": 201}],
+		"elder": [{"when": [], "at": [1.5, 4], "yaw": 201, "does": "Knees_Pray"}],
 		"chapala": [{"when": ["done:door"], "at": [1.4, 122.5], "yaw": 192, "look_": "chapala"}],
 		"laghu": [{"when": ["done:door"], "at": [-1.2, 122.2], "yaw": 135}]
 	},

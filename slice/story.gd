@@ -373,9 +373,10 @@ func _people() -> void:
 				fig.play_clip("Sitting_Idle", 0.4)
 			elif not fig.leaping():
 				var to := (h.position - fig.position) * Vector3(1, 0, 1)
+				var busy: bool = s.has("does") and far > 5.5 # at his own things until Angada comes
 				var yaw := atan2(to.x, to.z) if far < 5.0 else deg_to_rad(s.yaw)
 				fig.rotation.y = lerp_angle(fig.rotation.y, yaw, clampf(get_process_delta_time() * 4.0, 0, 1))
-				fig.play_clip("Idle", 0.3)
+				fig.play_clip(s.does if busy and fig.anim.has_animation(s.does) else "Idle", 0.35)
 
 
 func _helps(fig: SliceVanara, who: String) -> bool:

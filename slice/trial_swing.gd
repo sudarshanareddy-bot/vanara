@@ -1,6 +1,6 @@
 class_name SliceTrialSwing
 extends SkeletonModifier3D
-## TEST COPY ONLY: hair, beard and knot of the new Angada hang, trail behind him and move in the same wind as
+## Hair, beard and knot of the new Angada hang, trail behind him and move in the same wind as
 ## the plants (the sums of wind.gdshaderinc), and never turn further than his limits file allows.
 
 const WAY := Vector2(0.80, 0.60) ## wind.gdshaderinc WIND_WAY

@@ -1,7 +1,8 @@
 class_name SliceVeil
 extends Node
-## Nothing hides him. Whatever is built (a wall, a roof, a pillar) and stands between the camera and Angada opens
-## softly in a round window over him, in every level; plants do the same in their own way (foliage.gdshader).
+## The sea that stands as a wall opens in a round window over him, so that he is seen on its bed. What is built stays
+## solid (Reddy, 1 January: nothing disappears when he is under or behind it): his golden outline shows through it, and
+## the red one of a foe who hunts him (angada_outline, prey_outline, canopy.gd). SliceVeil.walls = true brings back the window in walls.
 ## It is done where things are drawn: veil_window.gdshaderinc, used by temple.gdshader (buildings.gd), ornate.gdshader
 ## (ornate.gd) and veil.gdshader, which `through()` gives to carved stone (mason.gd) in place of an ordinary material.
 ## When it really hides him (_behind), the window grows until the wall is only a low stump round him.
@@ -12,6 +13,7 @@ const HIDDEN := 5.5 ## the same while something built really stands before him: 
 const CHANNELS := [Vector4(1, 0, 0, 0), Vector4(0, 1, 0, 0), Vector4(0, 0, 1, 0), Vector4(0, 0, 0, 1), Vector4(0.333, 0.333, 0.333, 0)]
 
 static var wide := WIDE
+static var walls := false
 static var _made := {}
 
 var lv: SliceLevel
@@ -67,6 +69,8 @@ func _process(dt: float) -> void:
 	_open = move_toward(_open, 1.0 if play else 0.0, dt * 2.5)
 	var chest: Vector3 = lv.hero.global_position + Vector3(0, 1.1, 0)
 	var deep: bool = lv.sea != null and chest.y < SliceCountry.WATER - 0.9 and lv.sea.dry(chest.x, chest.z) # on the bed where the sea has parted: its bank hides him
+	if not walls and not deep:
+		play = false
 	var blocked := play and (deep or _behind(chest + Vector3.UP * 0.3, cam.global_position))
 	_hidden = 0.6 if blocked else maxf(0.0, _hidden - dt)
 	_more = move_toward(_more, 1.0 if _hidden > 0.0 else 0.0, dt * 2.5)

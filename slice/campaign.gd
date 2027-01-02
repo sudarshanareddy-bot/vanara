@@ -4,6 +4,16 @@ class_name SliceCampaign
 ## over, so a level can be added at any time. No number is ever shown to the player.
 
 static var _all: Array = []
+static var _small: Variant = null
+
+
+## The levels of a small build (slice/small_build.json), [] in the whole game.
+static func small() -> Array:
+	if _small == null:
+		_small = []
+		if ResourceLoader.exists("res://slice/small_build.json") and not "whole" in OS.get_cmdline_user_args():
+			_small = (load("res://slice/small_build.json") as JSON).data.levels
+	return _small
 
 
 ## [{id, chapter, level, part, name}], in the order they are played.
@@ -13,7 +23,8 @@ static func all() -> Array:
 			var levels: Array = SliceChapters.ALL[i].levels
 			for j in levels.size():
 				for k in levels[j].parts.size():
-					_all.append({"id": levels[j].parts[k], "chapter": i + 1, "level": j, "part": k, "name": levels[j].name})
+					if small().is_empty() or levels[j].parts[k] in small():
+						_all.append({"id": levels[j].parts[k], "chapter": i + 1, "level": j, "part": k, "name": levels[j].name})
 	return _all
 
 

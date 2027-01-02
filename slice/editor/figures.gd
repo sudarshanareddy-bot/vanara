@@ -17,7 +17,7 @@ var angada: Node3D
 func show_all(d: Dictionary, w: SliceWorld) -> void:
 	if not PolyGame.on:
 		return
-	var want := [[["angada", "mace", "", 0.0], d.start, 0.0]]
+	var want := [[["angada", "angada_gada", "", 0.0], d.start, 0.0]]
 	for c: Dictionary in d.camps:
 		_guards(c.guards, want)
 	for s in d.tasks:

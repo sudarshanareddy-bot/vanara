@@ -499,7 +499,7 @@ func _on_finished(stats: Dictionary) -> void:
 	if on != "": # the same level goes on in another place
 		begin_from("start", on)
 		return
-	if not SliceDesk.trying and SliceCampaign.after(level.plan.id) == "" and SliceCampaign.all().any(func(q): return q.id == level.plan.id) and (not _testing or "last_words" in OS.get_cmdline_user_args()):
+	if not SliceDesk.trying and SliceCampaign.small().is_empty() and SliceCampaign.after(level.plan.id) == "" and SliceCampaign.all().any(func(q): return q.id == level.plan.id) and (not _testing or "last_words" in OS.get_cmdline_user_args()):
 		var words := SliceLastWords.new() # the last level of all: the names, then the home screen
 		add_child(words)
 		await words.over

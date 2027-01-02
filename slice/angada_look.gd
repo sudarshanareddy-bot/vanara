@@ -112,7 +112,7 @@ static func _cast_from(body: MeshInstance3D) -> void:
 ## More layers look softer and cost more: none on Low, 8 on Medium, 14 on High.
 static func set_fur(model: Node3D, quality: int) -> void:
 	for m: MeshInstance3D in SliceActor._all(model, "MeshInstance3D"):
-		if not m.name.begins_with("Fur"):
+		if not m.name.begins_with("Fur") or m.has_meta("put_away"): # he wears another body: the first one's fur stays away
 			continue
 		var count: int = [0, 8, 14][clampi(quality, 0, 2)]
 		m.visible = count > 0

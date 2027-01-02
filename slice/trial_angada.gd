@@ -1,7 +1,7 @@
 class_name SliceTrialAngada
 extends SkeletonModifier3D
-## TEST COPY ONLY: the new Angada's own clips, laid on the game's bones, and a probe that tells which of our
-## modifiers changes his pose and by how much. Needs slice/characters/angada.glb to be the trial model.
+## The new Angada's own clips (24, from the 3D project, version 4), laid on the game's bones, and a probe for tests that
+## tells which of our modifiers changes his pose and by how much.
 
 const MINE := {"Idle": "Idle", "Walk": "Walk", "Run": "Jog_Fwd", "Climb": "Climb_Wall", "Leap_Air": "Leap_Fly"} ## his clip: the game's name for it; the rest keep theirs
 const ALSO := {"Gada_Ready": "Idle", "Air_Leap": "Leap_Up", "Freefall": "Leap_Fall", "Perch_Land": "Perch"} ## the game's clip: which of his plays instead
@@ -107,7 +107,7 @@ static func _pose(their: Skeleton3D, a: Animation, t: float) -> void:
 
 
 static var ours := {} ## the game's clip: his
-static var clean := "clean" in OS.get_cmdline_user_args() ## our corrections for the old body stay away from his clips
+static var clean := not "old-moves" in OS.get_cmdline_user_args() ## our corrections for the old body stay away from his clips
 
 
 static func his_clip(sk: Skeleton3D) -> bool:

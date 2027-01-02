@@ -292,7 +292,6 @@ static func _clump(kind: int) -> ArrayMesh:
 	return _clumps[kind]
 
 
-## It folds aside, whole, when it hangs between the eye and the ground of the fight.
 static func _clump_mat(wood := false) -> ShaderMaterial:
 	var name := "wood" if wood else "mat"
 	if not _clumps.has(name):
@@ -300,22 +299,10 @@ static func _clump_mat(wood := false) -> ShaderMaterial:
 		var code := """shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 uniform sampler2D bark : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-global uniform vec3 hero_chest;
-global uniform vec4 fight_ring;
 void vertex() {
 	vec3 mid = MODEL_MATRIX[3].xyz;
 	vec3 eye = CAMERA_POSITION_WORLD;
-	vec3 dir = hero_chest - eye;
-	float len = max(length(dir), 0.01);
-	dir /= len;
-	float along = dot(mid - eye, dir);
-	float over = smoothstep(0.9, 2.2, len - along) * (1.0 - smoothstep(2.6, 3.8, length(mid - eye - dir * along)));
-	if (fight_ring.w > 0.0 && mid.y > fight_ring.y + 1.2 && eye.y > mid.y + 0.05) {
-		vec3 to = mid - eye;
-		vec2 lands = eye.xz + to.xz * (eye.y - fight_ring.y - 1.0) / -to.y;
-		over = max(over, 1.0 - smoothstep(0.0, 3.0, length(lands - fight_ring.xz) - fight_ring.w - 4.0));
-	}
-	over = max(over, 1.0 - smoothstep(3.0, 4.5, length(mid - eye))); // right before the lens
+	float over = 1.0 - smoothstep(3.0, 4.5, length(mid - eye)); // it stays whole (foliage.gdshader); only right before the lens it goes
 	VERTEX *= 1.0 - over;
 }
 void fragment() {

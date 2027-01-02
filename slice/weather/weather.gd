@@ -128,6 +128,12 @@ func setup(level: SliceLevel) -> void:
 		show_now("day", "clear")
 
 
+## The look of the light in the polygon world (Reddy, 1 January: as in the pictures Angada was made in). "on" false: the older,
+## brighter one. Numbers by day: sun, the sky's share, how white the sun, how cool the shade; "night" lifts every dark hour instead.
+static var look := {"on": true, "exposure": 1.18, "sun": 3.1, "white": 0.25, "ambient": 0.5, "own": 0.75, "cool": 0.5, "back": 1.0, "night": 1.4,
+	"fog": 0.45, "mist": 0.4, "contrast": 1.1, "colour": 1.12, "rim": 0.0, "lamp": 0.7}
+
+
 ## The air of this land laid over the sky.
 func _own(s: Dictionary) -> Dictionary:
 	var r := lv.plan.realm
@@ -137,7 +143,21 @@ func _own(s: Dictionary) -> Dictionary:
 	s.fog_thick += r.haze
 	s.fog *= air
 	s.shade *= air
-	if PolyGame.on: # plain planes of colour drink the light: less amber and less haze, so that every hue stays itself
+	if PolyGame.on and look.on: # the light Angada was made in: no push of contrast or colour, so skin, gold and leaf keep their own
+		var day: float = 1.0 - smoothstep(0.1, 0.6, s.night)
+		var clear: float = 1.0 - s.rain * 0.4
+		var strong: float = look.sun * lerpf(1.0, s.power / 2.1, 0.6) * clear
+		s.power = lerpf(s.power * look.night, strong, day)
+		s.sun = s.sun.lerp(Color(1.0, 0.97, 0.93), look.white * day)
+		s.sky = lerpf(s.sky * look.night, look.ambient, day)
+		s.own = lerpf(s.own, look.own, day)
+		s.shade = s.shade.lerp(Color(0.66, 0.78, 1.0), look.cool * day)
+		s.back = lerpf(s.back * look.night, s.back * look.back, day)
+		s.fog_thick *= look.fog
+		s.mist *= look.mist
+		s.contrast = lerpf(1.0, s.contrast, 0.2) * look.contrast
+		s.colour = lerpf(1.0, s.colour, 0.2) * look.colour
+	elif PolyGame.on: # plain planes of colour drink the light: less amber and less haze, so that every hue stays itself
 		var white: float = 0.15 * (1.0 - s.night)
 		# more from the sun and less from the sky: light and shade part, and the land gets depth. Shade is cool, never black
 		var open: float = (1.0 - s.night) * (1.0 - s.rain * 0.7)

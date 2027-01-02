@@ -5,6 +5,7 @@ extends SliceLimbs
 ## lower foot asks for, the foot turned with the ground. Only the picture
 ## changes; where he stands for the game stays as it is.
 
+const STEP := 0.36 ## higher than this is not stepped on by just standing there
 const MOST := 0.3 ## how far one foot may be from the other (of a man's size)
 
 var who: SliceActor
@@ -79,6 +80,9 @@ func _process_modification_with_delta(dt: float) -> void:
 			if absf(t - h) > 0.25: # over an edge: the sole stays level on the higher side
 				y = maxf(h, t) - o.y
 				tip = 0.0
+		if y > STEP * size: # an altar or a wall beside him is no step: that foot stays on his own ground
+			y = 0.0
+			tip = 0.0
 		_y[i] = y
 		_t[i] = tip
 		_off[i] = lerpf(_off[i], y, 1.0 - exp(-dt * 16.0))

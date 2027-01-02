@@ -16,7 +16,7 @@ var _prey: MeshInstance3D ## the same lotus, red as a hibiscus, round the feet o
 var _prey_k := 0.0
 var _prey_at := Vector3.INF
 var _prey_on := false
-var _seen: SliceDemon ## he whose shape shows through the leaves
+var _marked := {} ## foes whose shape shows through what hides them
 static var _shape: ShaderMaterial
 var _t := 0.0
 var _held := 0.0 ## seconds the marked tree still stays marked when the stick rests
@@ -116,19 +116,38 @@ static func shape() -> ShaderMaterial:
 	return _shape
 
 
-## The guard underneath is seen through the crown.
-func _point_out(d: SliceDemon) -> void:
-	if d == _seen:
+## Whoever hunts him or fights him is seen through trees and walls, and the guard he could drop on.
+func _outlines(under: SliceDemon) -> void:
+	if Engine.get_process_frames() % 4 != 0:
 		return
-	if is_instance_valid(_seen):
-		for q in _seen.meshes:
-			if is_instance_valid(q) and q.material_overlay == shape():
-				q.material_overlay = null
-	_seen = d
-	if d:
-		for q in d.meshes:
-			if is_instance_valid(q):
-				q.material_overlay = shape()
+	var play := not lv.in_scene()
+	for one in lv.demons:
+		if not is_instance_valid(one) or one.flash_mat == null:
+			continue
+		var d: SliceDemon = one
+		var on: bool = play and not d.dead and d.visible and (d == under or not d.unaware() and d.state not in ["dormant", "emerge"])
+		if on == _marked.has(d):
+			continue
+		if on:
+			_marked[d] = true
+			_line_on(d, true)
+		else:
+			_marked.erase(d)
+			_line_on(d, false)
+	for d in _marked.keys():
+		if not is_instance_valid(d):
+			_marked.erase(d)
+
+
+func _line_on(d: SliceDemon, on: bool) -> void:
+	d.outlined = on
+	for q: MeshInstance3D in d.meshes:
+		if not is_instance_valid(q):
+			continue
+		if on and not d._is_lit and (q.material_overlay == null or q.material_overlay == d.flash_mat):
+			q.material_overlay = shape()
+		elif not on and q.material_overlay == shape():
+			q.material_overlay = null
 
 
 func _show(m: SliceMover, dt: float) -> void:
@@ -136,7 +155,7 @@ func _show(m: SliceMover, dt: float) -> void:
 	var free: bool = lv.mode == "play" and not h.dead and h.input_enabled and not lv.in_scene() and not h.attacking()
 	var prey: Dictionary = h._silent_prey() if free and h.takedown.is_empty() and (m.perch or m.state == "hang") else {}
 	_prey_on = not prey.is_empty()
-	_point_out(prey.d if _prey_on else null)
+	_outlines(prey.d if _prey_on else null)
 	if _prey_on:
 		_prey_at = prey.d.position
 	_prey_k = move_toward(_prey_k, 0.0 if prey.is_empty() else 1.0, dt * 7.0)

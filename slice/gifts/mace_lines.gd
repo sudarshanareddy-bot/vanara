@@ -10,6 +10,7 @@ const HIGH := 0.085
 var _there := PackedFloat32Array()
 var _lit := PackedFloat32Array()
 var _m: ShaderMaterial
+var _signs := {} ## god: the piece with his sign, where the mace has them
 
 
 static func of(h: SliceHero) -> SliceMaceLines:
@@ -38,6 +39,13 @@ static func show_on(h: SliceHero, id: String, stays := true) -> void:
 
 
 func _make(h: SliceHero) -> void:
+	_there.resize(9)
+	_lit.resize(9)
+	for m in get_parent().find_children("mark_*", "MeshInstance3D", true, false): # his new mace has every sign as a piece of its own
+		_signs[String(m.name).trim_prefix("mark_")] = m
+	if not _signs.is_empty():
+		_count(h)
+		return
 	var girth := _girth(get_parent())
 	var widest := girth.find(Array(girth).max()) * STEP
 	var low := widest + 0.03 # just past the jewels
@@ -64,8 +72,6 @@ func _make(h: SliceHero) -> void:
 	mesh = am
 	position.y = low + HIGH * 0.5
 	set_meta("dressed", true)
-	_there.resize(9)
-	_lit.resize(9)
 	_m = ShaderMaterial.new()
 	_m.shader = preload("res://slice/gifts/mace_lines.gdshader")
 	material_override = _m
@@ -74,6 +80,10 @@ func _make(h: SliceHero) -> void:
 		var t: Color = SliceWonder.OF[id]
 		lights.append(Vector3(t.r, t.g, t.b))
 	_m.set_shader_parameter("light", lights)
+	_count(h)
+
+
+func _count(h: SliceHero) -> void:
 	var now: int = SliceChapters.of(h.level.plan.d.id) if h.level and h.level.plan else 0
 	for i in 9: # chapter 2 brings the first, chapter 10 the last
 		if now > i + 2:
@@ -130,5 +140,16 @@ func light(id: String, much: float, secs := 0.8) -> void:
 
 
 func _tell() -> void:
+	for id in _signs:
+		var i := SliceGiftLight.ORDER.find(id)
+		var m: MeshInstance3D = _signs[id]
+		m.visible = _there[i] > 0.02
+		var mat := m.get_active_material(0) as StandardMaterial3D
+		if mat and (_lit[i] > 0.0 or mat.emission_enabled):
+			mat.emission_enabled = true
+			mat.emission = SliceWonder.OF[id]
+			mat.emission_energy_multiplier = _lit[i] * 2.5
+	if not _signs.is_empty():
+		return
 	_m.set_shader_parameter("there", _there)
 	_m.set_shader_parameter("lit", _lit)

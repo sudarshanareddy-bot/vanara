@@ -17,5 +17,5 @@ void fragment() {
 	if (hidden < 0.5 || length(at - hero_chest) < 0.8) discard;
 	float rim = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	ALBEDO = glow.rgb;
-	ALPHA = 0.16 + 0.6 * rim * rim;
+	ALPHA = 0.10 + 0.85 * smoothstep(0.35, 0.85, rim); // a line of gold, and only a breath of it inside
 }

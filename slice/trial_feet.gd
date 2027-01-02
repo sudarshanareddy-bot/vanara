@@ -1,10 +1,11 @@
 class_name SliceTrialFeet
 extends SliceLimbs
-## TEST COPY ONLY: in a blow a foot that is down stays exactly where it is. Where the clip lifts it, it goes with the
+## In a blow a foot that is down stays exactly where it is. Where the clip lifts it, it goes with the
 ## clip; when the next clip wants it elsewhere, he lifts it and sets it down there, one foot at a time. Nobody glides.
 
 const DOWN := 0.025 ## metres over the ground: lower than this the clip means the foot to stand
 const FAR := 0.07 ## so far from where the clip wants it he steps
+const MOST := 0.28 ## farther than this he does not wait for the other foot: the leg would be wrung
 
 var hero: SliceHero
 var steps := 0
@@ -59,7 +60,7 @@ func _process_modification_with_delta(dt: float) -> void:
 		else:
 			f.off -= moved
 			var other: Dictionary = _f[1 - i] if _f.size() > 1 else {"t": -1.0}
-			if (f.off as Vector3).length() > FAR and other.t < 0.0:
+			if (f.off as Vector3).length() > FAR and (other.t < 0.0 or (f.off as Vector3).length() > MOST):
 				f.t = 0.0
 				f.from = f.off
 		if (f.off as Vector3).length() > 0.002 or lift > 0.0:

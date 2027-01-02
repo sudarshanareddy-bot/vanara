@@ -303,10 +303,16 @@ func title() -> void:
 		items = [["Continue", main.begin_from.bind("start", now), "", false, _named(now, SliceCampaign.title(now))]]
 	else:
 		items = [["Play", main.begin_from.bind("start", SliceCampaign.first()), "", false, "The story begins in a burning grove."]]
-	if PolyGame.on and not PolyGame.old_land(): # the whole journey needs no level to try things in
+	var few := []
+	for l in SliceCampaign.all():
+		if not SliceCampaign.small().is_empty() and l.part == 0:
+			few.append([l.name, anew.bind("start", l.id) if on else main.begin_from.bind("start", l.id), "", false, "Chapter %s. %s" % [SliceChapters.WORDS[l.chapter].capitalize(), "Fights, stealth and a boss." if l.chapter == 1 else "Puzzles for two, with the twin gods' help."]])
+	if not few.is_empty():
+		items = items.slice(0, 1) if on else []
+		items.append_array(few)
+	elif PolyGame.on and not PolyGame.old_land(): # the whole journey needs no level to try things in
 		items.append(["Test level", anew.bind("start", "blocky_kishkindha") if on else main.begin_from.bind("start", "blocky_kishkindha"), "", false, "Angada and the four armies: every new thing in one place."])
-	_column(items + [
-		["Levels", journey, "", false, "Choose a level to play."],
+	_column(items + ([["Levels", journey, "", false, "Choose a level to play."]] if few.is_empty() else []) + [
 		["Powers playground", main.begin_from.bind("start", "playground"), "", false, "Every power of the gods, no waiting, and enemies on nine kinds of ground."],
 		["Level builder", levels.bind(title), "", false, "Build levels and boss battles of your own, and play them."],
 		["Settings", settings.bind(title), "", false, "Buttons, picture, sound and text size."],

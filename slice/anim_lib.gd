@@ -10,7 +10,8 @@ const BASE := "res://slice/assets/anim/UAL1.glb"
 const EXTRA := "res://slice/assets/anim/UAL2.glb"
 const EXTRA_CLIPS := ["Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C", "Hit_Knockback",
 	"Zombie_Idle", "Zombie_Walk_Fwd", "Zombie_Scratch", "OverhandThrow", "Melee_Hook", "Sword_Block",
-	"Idle_FoldArms", "Idle_No"]
+	"Idle_FoldArms", "Idle_No",
+	"Farm_Harvest", "Farm_PlantSeed", "Farm_Watering", "TreeChopping", "Chest_Open", "Idle_Lantern", "Walk_Carry", "Yes", "Idle_Rail", "Idle_Rail_Call", "Consume"] # people at work (extras/doings.gd)
 ## Climbing, leaping and landing clips from Mesh2Motion (CC0), already moved
 ## onto this rig by tools/build_moves.gd.
 const MOVES := "res://slice/assets/anim/moves.res"
@@ -22,7 +23,8 @@ const LOOPS := ["Idle", "Idle_Talking", "Idle_Torch", "Walk", "Walk_Formal", "Jo
 	"Crouch_Idle", "Crouch_Fwd", "Spell_Simple_Idle", "Sword_Idle", "Pistol_Idle", "Swim_Idle", "Swim_Fwd",
 	"Sitting_Idle", "Sitting_Talking", "Zombie_Idle", "Zombie_Walk_Fwd", "Dance",
 	"Leap_Fly", "Perch", "Bound_Run", "Climb_Trunk", "Climb_Wall", "Ledge_Hang", "Freefall", "Leap_Super", "Jump_Air", "Tumble", "Wall_Run",
-	"Polearm_Idle", "Polearm_Run", "Dizzy", "Idle_Hurt", "Rope_Hang", "Rope_Swing", "Idle_FoldArms", "Fixing_Kneeling", "Push"]
+	"Polearm_Idle", "Polearm_Run", "Dizzy", "Idle_Hurt", "Rope_Hang", "Rope_Swing", "Idle_FoldArms", "Fixing_Kneeling", "Push",
+	"Farm_Harvest", "Farm_PlantSeed", "Farm_Watering", "TreeChopping", "Idle_Lantern", "Walk_Carry", "Idle_Rail"]
 
 ## UAL2 bone -> UAL1 bone
 const MAP := {

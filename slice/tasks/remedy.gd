@@ -76,6 +76,9 @@ func _one(look: String, tint: String, at: Vector3, yaw: float, clip: String) -> 
 
 
 func _lies(m: SliceVanara) -> void:
+	if m.anim.has_animation("Wounded"): # he sits on the ground, a hand on his side, and breathes
+		m.play_clip("Wounded", 0.0)
+		return
 	m.play_action("Death_A", 1.0, 0.0)
 	m.anim.seek(m.anim.current_animation_length - 0.02, true)
 	m.anim.pause()

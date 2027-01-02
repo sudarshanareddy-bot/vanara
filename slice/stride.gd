@@ -19,14 +19,20 @@ var _tracks := {}
 static func give(sk: Skeleton3D, clip: Animation, pace_: float) -> SliceStride:
 	var m := SliceStride.new()
 	m.name = "Stride"
-	m.gait = clip
 	m.pace = pace_
 	sk.add_child(m)
+	m.use(clip)
+	return m
+
+
+## Takes another run: every clip has its tracks in its own order.
+func use(clip: Animation) -> void:
+	gait = clip
+	_tracks.clear()
 	for n in LEGS + ["DEF-hips"]:
 		for i in clip.get_track_count():
 			if str(clip.track_get_path(i)).ends_with(":" + n):
-				m._tracks[n + ("@" if clip.track_get_type(i) == Animation.TYPE_POSITION_3D else "")] = i
-	return m
+				_tracks[n + ("@" if clip.track_get_type(i) == Animation.TYPE_POSITION_3D else "")] = i
 
 
 ## Tells it at every step where he goes, and whether the clip that plays leaves the legs to it.
@@ -62,7 +68,7 @@ func _process_modification_with_delta(_dt: float) -> void:
 	h = Quaternion(Vector3.UP, _turned) * h
 	sk.set_bone_pose_rotation(hips, sk.get_bone_pose_rotation(hips).slerp(h, k))
 	if _tracks.has("DEF-hips@"):
-		sk.set_bone_pose_position(hips, sk.get_bone_pose_position(hips).lerp(gait.position_track_interpolate(_tracks["DEF-hips@"], _phase), k))
+		sk.set_bone_pose_position(hips, sk.get_bone_pose_position(hips).lerp(gait.position_track_interpolate(_tracks["DEF-hips@"], _phase) * sk.motion_scale, k))
 	for n in LEGS:
 		if _tracks.has(n):
 			var b := sk.find_bone(n)

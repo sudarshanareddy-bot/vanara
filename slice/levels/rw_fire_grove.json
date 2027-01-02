@@ -801,6 +801,356 @@
     101.5
    ],
    "says": "There you are. She's waiting for you."
+  },
+  {
+   "do": "doings",
+   "id": "people",
+   "people": [
+    {
+     "who": "hillman1",
+     "at": [
+      -6.4,
+      9.2
+     ],
+     "yaw": 70,
+     "when": [
+      "done:tree",
+      "!done:rows"
+     ],
+     "sees": "",
+     "does": [
+      {
+       "clip": "Wounded",
+       "secs": [
+        20,
+        30
+       ]
+      }
+     ]
+    },
+    {
+     "who": "mother",
+     "at": [
+      -5.2,
+      9.9
+     ],
+     "yaw": -120.0,
+     "when": [
+      "done:tree",
+      "!done:rows"
+     ],
+     "does": [
+      {
+       "clip": "Fixing_Kneeling",
+       "secs": [
+        7,
+        11
+       ],
+       "yaw": -120.0,
+       "rate": 0.7
+      },
+      {
+       "clip": "Knees_Hold",
+       "secs": [
+        3,
+        5
+       ]
+      }
+     ]
+    },
+    {
+     "who": "hillman2",
+     "at": [
+      -6.2,
+      42.5
+     ],
+     "has": "sapling",
+     "when": [
+      "done:road",
+      "!done:rows"
+     ],
+     "does": [
+      {
+       "clip": "TreeChopping",
+       "secs": [
+        4,
+        6
+       ],
+       "yaw": 300,
+       "bits": "dust",
+       "sound": [
+        "step",
+        1.3,
+        0.7
+       ]
+      },
+      {
+       "go": [
+        -8.2,
+        46.0
+       ]
+      },
+      {
+       "clip": "TreeChopping",
+       "secs": [
+        4,
+        6
+       ],
+       "yaw": 40,
+       "bits": "dust"
+      },
+      {
+       "clip": "Idle",
+       "secs": [
+        2,
+        4
+       ]
+      },
+      {
+       "home": true
+      }
+     ]
+    },
+    {
+     "who": "scout",
+     "at": [
+      6.4,
+      41.5
+     ],
+     "has": "sapling",
+     "when": [
+      "done:road",
+      "!done:rows"
+     ],
+     "does": [
+      {
+       "clip": "TreeChopping",
+       "secs": [
+        5,
+        7
+       ],
+       "yaw": 80,
+       "bits": "dust"
+      },
+      {
+       "go": [
+        7.6,
+        45.5
+       ],
+       "run": true
+      },
+      {
+       "clip": "TreeChopping",
+       "secs": [
+        5,
+        7
+       ],
+       "yaw": 20,
+       "bits": "dust"
+      },
+      {
+       "home": true
+      }
+     ]
+    },
+    {
+     "who": "maid1",
+     "at": [
+      -8.0,
+      61.5
+     ],
+     "when": [
+      "done:rows"
+     ],
+     "does": [
+      {
+       "clip": "Farm_PlantSeed",
+       "secs": [
+        6,
+        9
+       ],
+       "yaw": 270
+      },
+      {
+       "go": [
+        -10.5,
+        64.0
+       ]
+      },
+      {
+       "clip": "Farm_PlantSeed",
+       "secs": [
+        6,
+        9
+       ],
+       "yaw": 250
+      },
+      {
+       "clip": "Idle",
+       "secs": [
+        2,
+        4
+       ]
+      },
+      {
+       "home": true
+      }
+     ]
+    },
+    {
+     "who": "hillman2",
+     "at": [
+      -6.0,
+      65.0
+     ],
+     "has": "oil_jug",
+     "when": [
+      "done:rows"
+     ],
+     "does": [
+      {
+       "clip": "Farm_Watering",
+       "secs": [
+        5,
+        8
+       ],
+       "yaw": 200,
+       "bits": "water"
+      },
+      {
+       "go": [
+        -8.5,
+        75.5
+       ]
+      },
+      {
+       "clip": "Farm_Watering",
+       "secs": [
+        5,
+        8
+       ],
+       "yaw": 250,
+       "bits": "water"
+      },
+      {
+       "home": true
+      }
+     ]
+    },
+    {
+     "who": "child",
+     "at": [
+      -5.0,
+      74.0
+     ],
+     "when": [
+      "done:rows"
+     ],
+     "sees": "Talk",
+     "does": [
+      {
+       "clip": "Idle",
+       "secs": [
+        2,
+        3
+       ]
+      },
+      {
+       "go": [
+        -8.0,
+        63.5
+       ],
+       "run": true
+      },
+      {
+       "clip": "Fixing_Kneeling",
+       "secs": [
+        4,
+        6
+       ],
+       "yaw": 280
+      },
+      {
+       "home": true,
+       "run": true
+      }
+     ]
+    },
+    {
+     "who": "maid2",
+     "at": [
+      7.0,
+      103.6
+     ],
+     "yaw": -41.0,
+     "when": [
+      "lamp:shrine"
+     ],
+     "sees": "",
+     "does": [
+      {
+       "clip": "Knees_Pray",
+       "secs": [
+        12,
+        18
+       ],
+       "yaw": -41.0
+      }
+     ]
+    },
+    {
+     "who": "scout",
+     "at": [
+      -23.5,
+      101.0
+     ],
+     "yaw": 60,
+     "when": [
+      "done:watchers",
+      "!done:gate"
+     ],
+     "sees": "",
+     "does": [
+      {
+       "clip": "Sit",
+       "secs": [
+        20,
+        30
+       ]
+      }
+     ]
+    },
+    {
+     "who": "messenger",
+     "at": [
+      -22.0,
+      99.6
+     ],
+     "yaw": 330,
+     "when": [
+      "done:watchers",
+      "!done:gate"
+     ],
+     "does": [
+      {
+       "clip": "Fixing_Kneeling",
+       "secs": [
+        6,
+        9
+       ],
+       "yaw": 320,
+       "rate": 0.7
+      },
+      {
+       "clip": "Idle",
+       "secs": [
+        4,
+        6
+       ]
+      }
+     ]
+    }
+   ]
   }
  ],
  "allies": [
@@ -1325,8 +1675,12 @@
     {
      "kind": "warrior",
      "at": [
-      -4,
-      29
+      -5.4,
+      32.2
+     ],
+     "does": "TreeChopping",
+     "looks": [
+      -63.0
      ]
     },
     {
@@ -1334,6 +1688,10 @@
      "at": [
       4,
       31
+     ],
+     "does": "Fixing_Kneeling",
+     "looks": [
+      200
      ]
     },
     {
@@ -1420,8 +1778,9 @@
       111
      ],
      "looks": [
-      90
-     ]
+      230
+     ],
+     "does": "Fixing_Kneeling"
     },
     {
      "kind": "scout",
@@ -2394,6 +2753,10 @@
      "at": [
       -4,
       153
+     ],
+     "does": "Fixing_Kneeling",
+     "looks": [
+      300
      ]
     },
     {
@@ -2424,8 +2787,12 @@
     {
      "kind": "brute",
      "at": [
-      -6,
-      161
+      -8.0,
+      162.0
+     ],
+     "does": "TreeChopping",
+     "looks": [
+      -63.0
      ]
     }
    ],
@@ -2614,6 +2981,10 @@
      "at": [
       -18,
       40.5
+     ],
+     "does": "Fixing_Kneeling",
+     "looks": [
+      180
      ]
     },
     {
