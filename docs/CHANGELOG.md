@@ -2,6 +2,16 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Two levels polished, small build 0.59.0, 2 January (branch `claude/project-thread-a5sqw4`)
+Reddy: "Make a build with just 1 or 2 levels ... Refine them based on the feedback I've given you so far". The levels: Fire in the Sacred Grove, The Hall of Two Doors.
+- `slice/small_build.json` names the levels of a small build; delete it for the whole game (or start with `whole`). Playground and level builder stay in.
+- NEW ANGADA whole, with his own clips and his new gada (`characters/weapons/angada_gada.glb`, the gods' marks are pieces `mark_<god>`, lit by `gifts/mace_lines.gd`). Hair, beard, knot, beads and tassels swing in the wind (`trial_swing.gd`). The torn hair was the old body's fur, shown again by mistake (`angada_look.gd set_fur`).
+- Blows: he runs up, then strikes standing; planted feet hold. A quick light, light, heavy press no longer loses a blow (`hero.gd`, "_then").
+- LIGHT: numbers in `weather.gd` "look". My choice: brighter and warmer than option A as measured, for that looked flat and dark in the levels; no rim light, calmer colours. Shadows begin at the sole.
+- Trees and things stay solid; he shows through in gold, hunting enemies in red. His devotion lights the diya after he has sat down.
+- People and guards are at work (`tools/levels/rework/people_at_work.py`, `extras/doings.gd`). The Hall goes from morning to dusk.
+- Harder fights joined; tests of ranks, styles and fight follow the new numbers.
+
 ## Small mends after Full Game 1 (1 January, branch claude/project-thread-4up0kk)
 - A GOD'S POWER IN EVERY LEVEL: The Stealer of Faces (Garuda) and the three parts of Rama and Ravana (Vishvakarma) named no "gift" in their files. They do now. The chapter map says of each level which power he has, or that it comes later (`SliceChapters.power_words`); `tools/check.sh powers` holds both.
 - THE OIL TRAIL (The First Lamp of Harvest): the drops were measured from the extra's own place and lay 53 m beside their street. Now right, larger, golden (`extras/oil_drops.gdshader`), no grass over them, a light runs along the right way, and the golden sign goes from bend to bend. The step has no "search" any more.

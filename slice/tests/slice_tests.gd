@@ -734,7 +734,7 @@ func _clear_group(lv: SliceLevel, g: String) -> void:
 			if d.state in ["dormant", "emerge"]:
 				d.wake()
 				d.state = "chase"
-			d.take_hit(d.hp + 1, lv.hero.global_position)
+			d.take_hit(d.hp * 9.0 + 1, lv.hero.global_position)
 			await _frames(1)
 
 

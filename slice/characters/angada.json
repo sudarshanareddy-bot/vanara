@@ -5,6 +5,7 @@
 	"extra": ["DEF-forearm_twist.L", "DEF-forearm_twist.R", "pad.L", "pad.R", "hpad.L", "hpad.R",
 		"swing_hair_a.01", "swing_hair_a.02", "swing_hair_a.03", "swing_hair_b.01", "swing_hair_b.02", "swing_hair_b.03",
 		"swing_hair_c.01", "swing_hair_c.02", "swing_hair_c.03", "swing_hair_d.01", "swing_hair_d.02", "swing_hair_d.03",
-		"swing_hair_e.01", "swing_hair_e.02", "swing_hair_e.03", "swing_beard_a.01", "swing_beard_a.02", "swing_knot_a.01"],
+		"swing_hair_e.01", "swing_hair_e.02", "swing_hair_e.03", "swing_beard_a.01", "swing_beard_a.02", "swing_knot_a.01",
+		"swing_neck_a.01", "swing_neck_a.02", "swing_tassel_a.01"],
 	"fist": {"L": [[0.0196, -0.0963, 0.0141], [0.0457, -0.157, 0.9865]], "R": [[-0.0196, -0.0963, 0.0141], [-0.0457, -0.157, 0.9865]]}
 }

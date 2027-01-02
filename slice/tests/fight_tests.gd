@@ -360,7 +360,11 @@ func _finisher() -> void:
 		await _wait(0.3)
 		t._check(d.state == "stunned", "nearly beaten, he stands dazed")
 		await _press("s_interact")
-		await _wait(2.5)
+		var took := 0.0
+		while took < 4.0 and (took < 0.3 or not h.finishing.is_empty()):
+			await _wait(0.1)
+			took += 0.1
+		print("FINISHER %s: %.1f s" % [w, took])
 		t._check(not is_instance_valid(d) or d.dead, "the finisher with the %s kills" % w)
 		t._check(h.finishing.is_empty(), "and lets him go")
 

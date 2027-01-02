@@ -24,6 +24,7 @@ var mv := {}
 var ct := 0.0 ## where the blow's clip is, in seconds
 var hit_done := false
 var queued := "" ## the next blow asked for: "", light or heavy
+var _then := "" ## and a heavy one asked for after that light one: quick fingers lose nothing
 var charge := 0.0 ## 0..1, how long a heavy blow was held back
 var holding := false
 var target = null ## the SliceDemon he is striking at; may have died and gone
@@ -1012,7 +1013,10 @@ func start_attack(heavy := false) -> void:
 			level.audio.play_at("swing2", global_position, -4.0, 0.8)
 		return
 	if attacking():
-		queued = "heavy" if heavy else "light"
+		if heavy and queued == "light":
+			_then = "heavy"
+		else:
+			queued = "heavy" if heavy else "light"
 		return
 	if dodge_t > 0.0:
 		if dodge_t > 0.3 or shoots:
@@ -1069,7 +1073,8 @@ func _begin_move(id: String, keep_aim := false) -> void:
 		mv.dmg *= 1.6
 	ct = mv.from
 	hit_done = false
-	queued = ""
+	queued = _then
+	_then = ""
 	charge = 0.0
 	holding = false
 	_charged_fx = false
@@ -1143,6 +1148,7 @@ func _end_attack() -> void:
 	move_id = ""
 	mv = {}
 	queued = ""
+	_then = ""
 	holding = false
 	charge = 0.0
 	finishing = []

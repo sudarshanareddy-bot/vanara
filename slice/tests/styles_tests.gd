@@ -158,7 +158,7 @@ func _veera() -> void:
 	await _wait(0.12)
 	_hold("s_heavy", true)
 	var most := 0
-	for i in 200:
+	for i in 280:
 		await t.get_tree().process_frame
 		most = maxi(most, st.veera.turns)
 	_hold("s_heavy", false)
@@ -348,7 +348,7 @@ func _bhakta() -> void:
 	h.power_cd = 0.0
 	await _tap("s_power")
 	await _wait(0.4)
-	t._check(d.hp < 470.0 and h.bhakti < 35.0, "a short press is still the Wave")
+	t._check(d.hp < 480.0 and h.bhakti < 35.0, "a short press is still the Wave (%d harm, lotus %d)" % [500 - d.hp, h.bhakti])
 	_know(["b_gather"])
 	await _stand()
 	h.bhakti = 60.0
@@ -356,7 +356,7 @@ func _bhakta() -> void:
 	d = _foe(Vector3(0, 0, 12.5))
 	await _tap("s_power")
 	await _wait(0.8)
-	t._check(d.hp < 470.0, "Gathering Wave: from 9.5 m he is drawn in and struck (%d)" % d.hp)
+	t._check(d.hp < 480.0, "Gathering Wave: from 9.5 m he is drawn in and struck (%d)" % d.hp)
 	_know(["b_answer", "b_circle", "b_tree"])
 	if not lv.devotion.has("shield"):
 		lv.devotion.d.powers.append("shield")

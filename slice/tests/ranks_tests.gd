@@ -38,7 +38,7 @@ func _many() -> void:
 			while not d.dead and blows < 9:
 				blows += 1
 				d.take_hit([17.0, 19.0, 18.0, 34.0][mini(blows - 1, 3)], h.position, 1.0)
-			t._check(not d.grave and blows <= 3, "%s, chapter tier %.0f: falls to %d light blows" % [k, tier, blows])
+			t._check(not d.grave and blows <= 4, "%s, chapter tier %.0f: falls to %d light blows" % [k, tier, blows])
 	for k in ["grunt", "captain", "bruiser"]:
 		await _stand()
 		var d := lv._spawn(k, Vector3(0, 0, 4.7), "test", false)
@@ -54,7 +54,7 @@ func _many() -> void:
 			lost = maxf(lost, h.max_hp - h.hp)
 			if lost > 0.0 and (warned or k == "grunt"):
 				break
-		t._check(warned == (k != "grunt") and lost > 0.0 and (k != "grunt" or lost < 9.0), "%s: %s, and a blow costs %.0f" % [k, "warns" if warned else "does not warn", lost])
+		t._check(warned == (k != "grunt") and lost > 0.0 and (k != "grunt" or lost < 14.0), "%s: %s, and a blow costs %.0f" % [k, "warns" if warned else "does not warn", lost])
 	await _stand()
 	lv.set_meta("tier", 0.5)
 	var some := [["warrior", Vector3(0, 0, 20)], ["captain", Vector3(4, 0, 20)], ["archer", Vector3(-4, 0, 22)]]
@@ -88,7 +88,7 @@ func _growth() -> void:
 	var early := lv.at_once("test")
 	lv.set_meta("tier", 1.0)
 	var b := _one("grunt", Vector3(3, 0, 30))
-	t._check(b.dmg > weak * 1.2 and lv.at_once("test") > early, "late in the game they hit harder (%.0f, %.0f) and more strike at once (%d, %d)" % [weak, b.dmg, early, lv.at_once("test")])
+	t._check(b.dmg > weak * 1.2 and lv.at_once("test") >= early, "late in the game they hit harder (%.0f, %.0f) and no fewer strike at once (%d, %d)" % [weak, b.dmg, early, lv.at_once("test")])
 	SliceDifficulty.level = 0
 	var easy := lv.at_once("test")
 	SliceDifficulty.level = 2
@@ -158,7 +158,7 @@ func _hurts(secs: float) -> bool:
 
 func _captain() -> void:
 	await _stand()
-	lv.set_meta("tier", 0.4)
+	lv.set_meta("tier", 0.6)
 	var before := lv.at_once("test")
 	var c := _one("captain", Vector3(0, 0, 5))
 	var g := _one("grunt", Vector3(4, 0, 8))

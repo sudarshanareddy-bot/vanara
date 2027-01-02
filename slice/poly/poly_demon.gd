@@ -5,7 +5,7 @@ extends RefCounted
 ## line in SliceRakshasa.KINDS or in the boss's look; otherwise r_<body>.
 
 const MAN := 1.86 ## height of the figures to the top of the head
-const ARMS := ["khadga", "spear", "trident", "parashu", "mace", "sapling", "club", "bow", "staff", "shield", "gada", "axe", "broadaxe", "pike", "knife", "cudgel", "targe"]
+const ARMS := ["khadga", "spear", "trident", "parashu", "mace", "angada_gada", "sapling", "club", "bow", "staff", "shield", "gada", "axe", "broadaxe", "pike", "knife", "cudgel", "targe"]
 
 static var _lib: AnimationLibrary
 

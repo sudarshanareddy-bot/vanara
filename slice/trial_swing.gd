@@ -1,11 +1,12 @@
 class_name SliceTrialSwing
 extends SkeletonModifier3D
-## Hair, beard and knot of the new Angada hang, trail behind him and move in the same wind as
+## Hair, beard, knot, beads and tassels of the new Angada hang, trail behind him and move in the same wind as
 ## the plants (the sums of wind.gdshaderinc), and never turn further than his limits file allows.
 
 const WAY := Vector2(0.80, 0.60) ## wind.gdshaderinc WIND_WAY
-## degrees: [away from the head, towards it, sideways], stiffness, drag
-const KINDS := {"swing_hair": [25.0, 4.0, 22.0, 60.0, 6.0], "swing_beard": [10.0, 3.0, 10.0, 110.0, 10.0], "swing_knot": [8.0, 8.0, 8.0, 160.0, 12.0]}
+## degrees: [away from the body, towards it, sideways], stiffness, drag
+const KINDS := {"swing_hair": [25.0, 4.0, 22.0, 60.0, 6.0], "swing_beard": [10.0, 3.0, 10.0, 110.0, 10.0], "swing_knot": [8.0, 8.0, 8.0, 160.0, 12.0],
+	"swing_neck": [20.0, 0.0, 6.0, 110.0, 11.0], "swing_tassel": [40.0, 0.0, 20.0, 60.0, 6.0]}
 
 static var most := {} ## kind: the largest turn so far, in degrees
 var _bones := [] # {i, along (rest, own axes), out, side, kind, k, at, v}

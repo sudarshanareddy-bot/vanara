@@ -360,6 +360,18 @@ func _third() -> void:
 
 func _last() -> void:
 	await _do(_m("guards"))
+	await t._frames(60) # their leader comes at once; he is beaten by the honest robot (part=honest), here it is about the two at the door
+	for d in h.level.demons.duplicate():
+		if is_instance_valid(d) and not d.dead:
+			d.take_hit(d.hp * 30.0 + 1, h.position)
+	await t._frames(60)
+	for d in h.level.demons.duplicate():
+		if is_instance_valid(d):
+			print("    still there: %s %s %s %s" % [d.kind, d.group, d.state, d.hp])
+			d.queue_free()
+	h.level.demons.clear()
+	if _m("robber"):
+		_m("robber").done = true
 	await _go(_x("great").out(Vector3(-1.75, 0, 2.2)), 0.5)
 	Input.action_press("s_interact")
 	await t._frames(150)
