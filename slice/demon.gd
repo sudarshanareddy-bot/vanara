@@ -456,6 +456,9 @@ func _voice(what: String, at: Vector3, loud := 0.0, high := 1.0) -> void:
 	level.audio.play_at(what, at, loud, high)
 
 
+const FALL := 6.0 ## metres he drops when he cannot come on foot
+
+
 func wake() -> void:
 	if state != "dormant":
 		return
@@ -464,7 +467,14 @@ func wake() -> void:
 	visible = true
 	if group == "boss" and level.arena and level.arena.entrance: # he has an entrance of his own
 		return
-	SliceFx.burst(level, global_position + Vector3(0, 0.3, 0), "ash", Vector3.UP, 1.0 if kind != "brute" else 2.2)
+	if group != "boss":
+		if SliceArrive.send(self): # on foot, from out of the picture
+			known = level.hero.position
+			aware = 1.0
+			chased = true
+			_set_state("chase")
+		else:
+			model.position.y = FALL # no way on foot from out of sight: he jumps down from above
 	if kind == "spy":
 		SliceDread.veil(level, global_position, 1.8, SliceDread.HEX, 0.9)
 	_voice("roar" if kind == "brute" else ("growl%d" % (randi() % 2)), global_position, 0.0 if kind == "brute" else -4.0, 1.0 if kind != "spy" else 1.5)
@@ -747,8 +757,11 @@ func tick(dt: float) -> void:
 					SliceFx.burst(level, position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.8)
 					_set_state("chase")
 		"emerge":
-			model.position.y = lerpf(-2.0, 0.0, clampf(st_t / 0.8, 0, 1))
-			play_clip("idle")
+			var k := clampf(st_t / 0.7, 0, 1)
+			model.position.y = FALL * (1.0 - k * k) # he comes down to them from a roof, a tree, a rock: never up out of the ground
+			play_clip("Leap_Fly" if k < 1.0 and group != "boss" else "idle", 0.1)
+			if k >= 1.0 and st_t - dt < 0.7:
+				SliceFx.burst(level, position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.8)
 			turn_towards(to_hero, dt, 6.0)
 			if st_t > 0.8:
 				_set_state("chase")

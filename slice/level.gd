@@ -3108,6 +3108,8 @@ func _start_boss() -> void:
 	elif not arena.free:
 		hud.toast({"spray": "The sea closes round you again", "dust": "The ring closes round you again"}.get(arena.look, "The smoke closes round you again" if v.plan.get("smoky", v.plan.get("script", "") == "") else "%s waits for you" % v.plan.name.get_slice(",", 0)))
 	boss.wake()
+	if arena.free: # he walks up, and is not simply there
+		SliceArrive.send(boss)
 	boss.visible = not first
 	kick(0.4)
 

@@ -149,6 +149,9 @@ func _ready() -> void:
 	if "part=marks" in only: # with level=<id>: does the sign of every step stand where the step is?
 		await load("res://slice/tests/mark_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=arrive" in only: # with level=<id>: no enemy rises out of the ground or pops up in the picture
+		await load("res://slice/tests/arrive_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=goals" in only:
 		await load("res://slice/tests/goal_tests.gd").new().run(self, main.level)
 		return _done()

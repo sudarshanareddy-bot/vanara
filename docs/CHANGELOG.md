@@ -10,6 +10,7 @@ Reddy: "Make a build with just 1 or 2 levels ... Refine them based on the feedba
 - LIGHT: numbers in `weather.gd` "look". My choice: brighter and warmer than option A as measured, for that looked flat and dark in the levels; no rim light, calmer colours. Shadows begin at the sole.
 - Trees and things stay solid; he shows through in gold, hunting enemies in red. His devotion lights the diya after he has sat down.
 - People and guards are at work (`tools/levels/rework/people_at_work.py`, `extras/doings.gd`). The Hall goes from morning to dusk.
+- HOW ENEMIES COME (Reddy: they "appear" out of the ground, "it looks messed up"): nobody rises or pops up any more, in every level. Who is called begins on foot out of the picture and runs in (`slice/arrive.gd`); only where no way leads there on foot (a roof) he jumps down. Check: `arrive:<level id>`.
 - Harder fights joined; tests of ranks, styles and fight follow the new numbers.
 
 ## Small mends after Full Game 1 (1 January, branch claude/project-thread-4up0kk)

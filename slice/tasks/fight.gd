@@ -81,10 +81,13 @@ func tick(_dt: float) -> bool:
 		super.start()
 		_band()
 		_raise(foes(), d.guards.map(func(g): return g.at))
-		if d.get("awake") is bool and d.awake:
-			for f: SliceDemon in foes():
+		var come: bool = d.get("awake") is bool and d.awake
+		for f: SliceDemon in foes(): # nobody stands there all at once: who would be seen comes in from out of the picture
+			if come:
 				f.known = lv.hero.position
 				f.rouse(false)
+			if SliceArrive.seen(lv, f.position) and SliceArrive.send(f) and not come:
+				f._set_state("return")
 	var near := area_dist(lv.hero.position)
 	if d.get("awake") is float and lv.elapsed > float(d.awake) and near < 6.0 and not waits():
 		d.awake = true
@@ -117,7 +120,6 @@ func tick(_dt: float) -> bool:
 		var them := _send_wave(m[1])
 		_raise(them, m[1].map(func(q): return [q[1], q[2]]))
 		for one: SliceDemon in them:
-			SliceFx.burst(lv, one.position + Vector3(0, 0.6, 0), "dust", Vector3.UP, 1.2)
 			one.rouse(false) # they come for him, else they would stand far off and he looks for them
 		if m.size() > 2:
 			lv.hud.toast(m[2])
