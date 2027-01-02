@@ -59,6 +59,8 @@ static func _shown(n: Node3D) -> bool:
 
 func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
+	if SliceTrialAngada.clean and sk.has_meta("trial") and SliceTrialAngada.his_clip(sk): # his own clip closes his hands
+		return
 	for s in ["L", "R"]:
 		var want: String = "grip" if _holds(s) else ask[s]
 		if want != "" and want != _now[s] and _much[s] < 0.35:

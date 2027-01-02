@@ -221,6 +221,8 @@ func _process_modification_with_delta(dt: float) -> void:
 	if clip.ends_with("_Ready") and SliceManners.library(who, null) != null: # made on his own body, and the search below trembles where he only waits
 		clip = ""
 	var on := clip != "" and not REST.any(func(r: String) -> bool: return clip.begins_with(r))
+	if SliceTrialAngada.clean and SliceTrialAngada.LIES.any(func(x: String) -> bool: return clip.begins_with(x)):
+		on = false # his hand is meant to lie on the ground or on his knee
 	var second := sk.get_node_or_null("SecondHand") as PolySecondHand
 	if on and second and second.both(): # made so by hand; pushing one arm out would tear his fist off the shaft
 		on = false

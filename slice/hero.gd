@@ -142,7 +142,7 @@ func _embody() -> void:
 	tread = SliceTread.new()
 	tread.setup(level, skel)
 	SliceBowClip.add(anim.get_animation_library(""), skel)
-	stride = SliceStride.give(skel, anim.get_animation("Jog_Fwd"), 3.6)
+	stride = SliceStride.give(skel, anim.get_animation("Jog_Fwd"), 4.93)
 	arsenal.archer = PolyArcher.give(skel, arsenal.models.bow, anim, func(to: Vector3) -> void: SliceGoods.pull(arsenal.models.bow, to), SliceGoods.bow_tip())
 	mace_mat = arsenal.glow
 	_add_halo()
@@ -489,6 +489,8 @@ func tick(dt: float) -> void:
 	if dodge_t > 0.0:
 		dodge_t -= dt
 		want = dodge_dir * (14.0 * maxf(dodge_t, 0.0) / 0.45 + 5.0)
+	elif attacking() and close_t > 0.0:
+		want = aim * SPEED
 	elif attacking() and mover.grounded():
 		want = lunge + move * SPEED * (0.3 if mv.get("shape", "") == "shot" else mv.get("walk", 0.08))
 	elif land_lock > 0.0:
@@ -747,9 +749,12 @@ func _show(what: String, v: float) -> void:
 				land_lock = 0.35
 			elif v > 5.0:
 				# the hero landing: one knee, one fist, the ground answers
-				play_action("Land_Hero", 1.7, 0.05)
-				anim.seek(0.42, true)
-				action_left = 0.42
+				if anim.has_animation("Meditate_Sit"): # the trial's own landing
+					play_action("Leap_Land", 1.0, 0.05)
+				else:
+					play_action("Land_Hero", 1.7, 0.05)
+					anim.seek(0.42, true)
+					action_left = 0.42
 				land_lock = 0.24
 				SliceKeys.feel("ground")
 				level.ground_impact(mover.pos, clampf(v / 10.0, 0.6, 1.3))
@@ -819,7 +824,7 @@ func _animate(move: Vector3, dt: float) -> void:
 				if _held_up > 0.18: # a wall before him: he does not run on the spot
 					play_clip(_stand(), 0.2)
 					return
-				var pace: float = SPEED / 3.6 * move.length() * SliceMoves.KIT[weapon].speed
+				var pace: float = SPEED / 4.93 * move.length() * SliceMoves.KIT[weapon].speed
 				if tread and tread.depth > 0.4 and level.loose.held == null:
 					play_clip("Wade", 0.22, clampf(vel.length() / 1.7, 0.7, 1.9))
 				elif level.loose.held and level.solemn():
@@ -828,6 +833,8 @@ func _animate(move: Vector3, dt: float) -> void:
 					play_clip("run", 0.15, pace * maxf(level.loose.pace(), 0.35))
 				elif weapon in ["spear", "tree", "hammer"]:
 					play_clip("Polearm_Run", 0.15, pace * 0.9)
+				elif vel.length() < 2.0: # the trial's walk
+					play_clip("walk", 0.25, vel.length() / 0.81)
 				else:
 					play_clip("run", 0.15, pace)
 				_step_t -= dt
@@ -845,7 +852,8 @@ func _animate(move: Vector3, dt: float) -> void:
 		"wall", "cliff":
 			var v := mover.climbing
 			var way := v.y if absf(v.y) > 0.1 else absf(v.x)
-			play_clip("Climb_Wall", 0.15, clampf(way * 2.6, -2.6, 4.5))
+			play_clip("Climb_Wall", 0.15, clampf((position.y - _climbs) / dt / 0.4 if absf(v.y) > 0.1 else absf(v.x) * 2.0, -4.0, 4.0))
+			_climbs = position.y
 			_step_t -= dt * absf(way)
 			if _step_t <= 0.0:
 				_step_t = 0.26
@@ -1112,8 +1120,16 @@ func _begin_move(id: String, keep_aim := false) -> void:
 	elif mv.get("shape", "") != "shot":
 		lunge = aim * minf(mv.get("lunge", 0.0) * 0.4, 1.8) / windup
 	facing = atan2(aim.x, aim.z) if mover.state != "hang" else facing
+	close_t = 0.0
+	if SliceTrialAngada.clean and mover.grounded(): # he runs up to the foe, then strikes standing: nothing pushes him during a blow
+		var far := lunge.length() * windup if lunge.dot(aim) > 0.0 else 0.0
+		lunge = Vector3.ZERO
+		if target and far > 0.2:
+			close_t = far / SPEED
 	play_action(mv.clip, 1.0, 0.07)
 	anim.seek(ct, true)
+	if close_t > 0.0:
+		anim.play("Jog_Fwd", 0.12, SPEED / 4.93)
 	action_left = 99.0
 	level.audio.play_at(mv.sound, global_position, -4.0, 1.0 if weapon != "spear" else 1.25)
 	level.styles.veera.began()
@@ -1164,7 +1180,17 @@ func arsenal_trail(on: bool, limb := false) -> void:
 		arsenal.trail_limb = limb
 
 
+var _climbs := 0.0
+var close_t := 0.0 ## seconds he still runs up before the blow (trial)
+
+
 func _tick_attack(dt: float) -> void:
+	if close_t > 0.0:
+		close_t -= dt
+		if close_t <= 0.0:
+			anim.play(mv.clip, 0.28) # counted at the speed of the wind-up: about 0.11 s
+			anim.seek(ct, true)
+		return
 	var left := dt
 	var id := move_id
 	var was := ct
@@ -1180,7 +1206,7 @@ func _tick_attack(dt: float) -> void:
 
 func _step_attack(h: float) -> void:
 	# a slow draw, a blow too quick to follow, then weight: that is what a hit feels like
-	var speed: float = mv.wind
+	var speed: float = 2.5 if mv.has("back") and ct < mv.back else mv.wind
 	if ct >= mv.hit + 0.05:
 		speed = mv.rest
 	elif ct >= mv.hit - 0.1:
@@ -1938,7 +1964,8 @@ func dodge(dir: Vector3) -> void:
 	dodge_dir = dir.normalized()
 	facing = atan2(dodge_dir.x, dodge_dir.z)
 	var l := anim.get_animation("Roll").length if anim and anim.has_animation("Roll") else 0.8
-	play_action("Roll", l / 0.45, 0.05)
+	play_action("Roll", 2.0, 0.05) # the trial's: on the way from 0.1 to 1.0 s, twice as fast as it was made
+	anim.seek(0.1, true)
 	tire(0.06)
 	dodge_t = 0.45
 	dodge_cd = 0.75 if level.bag.swift <= 0.0 else 0.5

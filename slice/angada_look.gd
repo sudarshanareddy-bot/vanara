@@ -138,6 +138,15 @@ func _bend(sk: Skeleton3D, bone: String, axis: Vector3, angle: float) -> void:
 	sk.set_bone_global_pose(i, g)
 
 
+func _cloth(sk: Skeleton3D, f: float, b: float) -> void:
+	_bend(sk, "cloth_f.01", Vector3.RIGHT, -f)
+	_bend(sk, "cloth_f.02", Vector3.RIGHT, f * 0.35 + _front_v * 0.02)
+	_bend(sk, "cloth_f.03", Vector3.RIGHT, f * 0.35 + _front_v * 0.03)
+	_bend(sk, "cloth_b.01", Vector3.RIGHT, -b)
+	_bend(sk, "cloth_b.02", Vector3.RIGHT, b * 0.2 + _back_v * 0.02)
+	_bend(sk, "cloth_b.03", Vector3.RIGHT, b * 0.2 + _back_v * 0.03)
+
+
 func _pitch(sk: Skeleton3D, side: String) -> float:
 	## How far forward (+) or back (-) a thigh points.
 	var d := sk.get_bone_global_pose(sk.find_bone("DEF-shin" + side)).origin - sk.get_bone_global_pose(sk.find_bone("DEF-thigh" + side)).origin
@@ -150,6 +159,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 		return
 	for s in [".L", ".R"]:
 		var sg := 1.0 if s == ".L" else -1.0
+		if SliceTrialAngada.clean: # this was room for the first body's thick arms
+			break
 		# open the limb outwards; the foot turns back so the sole stays flat
 		_bend(sk, "DEF-upper_arm" + s, Vector3.BACK, sg * ARM_OUT)
 		_bend(sk, "DEF-forearm" + s, Vector3.BACK, -sg * ARM_OUT * 0.5)
@@ -188,12 +199,10 @@ func _process_modification_with_delta(_delta: float) -> void:
 		_swing = lerpf(_swing, clampf(turn * 0.12, -0.6, 0.6), h * 6.0)
 	var f := maxf(_front, want_f * 0.85)
 	var b := minf(_back, want_b * 0.85)
-	_bend(sk, "cloth_f.01", Vector3.RIGHT, -f)
-	_bend(sk, "cloth_f.02", Vector3.RIGHT, f * 0.35 + _front_v * 0.02)
-	_bend(sk, "cloth_f.03", Vector3.RIGHT, f * 0.35 + _front_v * 0.03)
-	_bend(sk, "cloth_b.01", Vector3.RIGHT, -b)
-	_bend(sk, "cloth_b.02", Vector3.RIGHT, b * 0.2 + _back_v * 0.02)
-	_bend(sk, "cloth_b.03", Vector3.RIGHT, b * 0.2 + _back_v * 0.03)
+	if SliceTrialAngada.clean and SliceTrialAngada.his_clip(sk): # his skirt has its own movement
+		pass
+	else:
+		_cloth(sk, f, b)
 	# tail: lifts and streams behind when running, sways lazily when still
 	for i in 10:
 		var n := "tail.%02d" % (i + 1)
