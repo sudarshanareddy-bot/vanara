@@ -677,6 +677,7 @@ func _do(m: SliceTask) -> void:
 				if foe == null and (m._hold > 1.5 or lv.in_scene()): # one who has crept up strikes at him while he prays
 					var by := h.position + Vector3(1.6, 0, 0)
 					foe = lv._spawn("grunt", lv.ground([by.x, by.z]), "extra", false)
+					foe.set_meta("by_test", true)
 					foe.visible = true
 					foe.rouse(false)
 					foe.cd = 0.0

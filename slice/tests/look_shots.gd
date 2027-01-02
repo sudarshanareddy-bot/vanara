@@ -73,6 +73,13 @@ func _ready() -> void:
 								print("LOOK ", x.tell())
 				if i == 3 and cam == "usual":
 					lv.views.snap() # the picture of the camera area he stands in
+				if i == 3 and o.has("twin") and lv.gifts is SlicePowers: # twin=1: the twin stands beside him, grown to his second step
+					if not "ashvins" in lv.gifts.have:
+						lv.gifts.have.append("ashvins")
+					lv.gifts.at = lv.gifts.have.find("ashvins")
+					lv.gifts.grow("ashvins", 2, true, {})
+					lv.gifts.aim.fixed = at + Vector3(3, 0, 2)
+					lv.gifts.use(lv.hero)
 				if cam != "usual":
 					var yaw := deg_to_rad(float(o.turn))
 					var to := Vector3(sin(yaw), 0, cos(yaw))

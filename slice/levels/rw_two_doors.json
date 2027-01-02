@@ -608,7 +608,7 @@
 					"to": 2,
 					"title": "The twin has learned to change places",
 					"says": "Call him a second time while he stands there. Now he does not come back: you and he change places.",
-					"news": {"kicker": "THE ASHVINS' GIFT HAS GROWN", "button": "s_gift", "was": "Call him back", "does": "Change places", "how": "Press it again while the twin stands somewhere. You and he change places.", "first": "change_places"}
+					"news": {"kicker": "THE ASHVINS' GIFT HAS GROWN", "button": "s_gift", "was": "Call him back", "does": "Change places", "how": "Press it again while the twin stands somewhere. You and he change places. Hold it, and you can send him to a new place.", "first": "change_places"}
 				},
 				{
 					"when": ["done:changing"],

@@ -28,6 +28,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _quick()
 	await _pieces()
 	await _changing()
+	await _anew()
 
 
 func _stand(x: float, z: float, look := Vector3.BACK) -> void:
@@ -229,6 +230,30 @@ func _changing() -> void:
 
 
 ## Levels whose powers work at once (gifts.gd).
+## The twin who stands already: a tap changes places with him, held he is sent somewhere else.
+func _anew() -> void:
+	var g := lv.gifts as SlicePowers
+	_clear_foes()
+	await _stand(38, 27)
+	_own("ashvins")
+	g.wait.clear()
+	await _tap()
+	await t._frames(90)
+	var first: Node3D = g.twin
+	var stood := h.position
+	await _tap()
+	await t._frames(6)
+	t._check(is_instance_valid(first) and g.twin == first and _flat(h.position, stood) > 1.0, "a tap changes places with the twin")
+	g.wait.clear()
+	await _lean(LT, 1.0)
+	await t._frames(24)
+	t._check(g.pad.on and g.aim.on and g.twin == first, "LT held chooses a new place for him while he still stands")
+	await _lean(LT, 0.0)
+	await t._frames(4)
+	t._check(is_instance_valid(g.twin) and g.twin != first, "let go, he is sent there")
+	g._drop_twin()
+
+
 func _old_powers() -> void:
 	var g := lv.gifts
 	g.have = ["indra", "varuna", "vishvakarma", "vayu", "agni"]

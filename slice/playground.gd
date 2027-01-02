@@ -15,7 +15,7 @@ const DOES := {
 	"indra": "Lightning. It leaps between the wet, and through water they stand in",
 	"vayu": "A gale: smoke, sails, arrows and foes go with it",
 	"agni": "Click: a ball of fire. Hold the click: your weapon burns",
-	"ashvins": "A twin who fights and draws their eyes. Press again to change places",
+	"ashvins": "A twin who fights and draws their eyes. Press again to change places, hold to send him anew",
 	"varuna": "Rain where you point. Mud holds foes, leaves on water bear you, roots grow",
 	"vishvakarma": "Raise a stone where you point. Mouse wheel: how high. Four at most",
 	"ocean": "Saagara is the ocean. By the sea: the tide draws back, and comes in over them",

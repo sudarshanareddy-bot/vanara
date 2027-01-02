@@ -154,7 +154,7 @@ L.bark("laghu", "Is somebody coming?", when=["done:guards", "entered:door", "!do
 L.bark("chapala", "Yes. He's always late, but he comes.", when=["said:b2", "!done:door"], now=True)
 L.extra("twin_grows", "grows", steps=[
     {"when": ["done:waiting"], "to": 2, "title": "The twin has learned to change places", "says": "Call him a second time while he stands there. Now he does not come back: you and he change places.",
-     "news": {"kicker": "THE ASHVINS' GIFT HAS GROWN", "button": "s_gift", "was": "Call him back", "does": "Change places", "how": "Press it again while the twin stands somewhere. You and he change places.", "first": "change_places"}},
+     "news": {"kicker": "THE ASHVINS' GIFT HAS GROWN", "button": "s_gift", "was": "Call him back", "does": "Change places", "how": "Press it again while the twin stands somewhere. You and he change places. Hold it, and you can send him to a new place.", "first": "change_places"}},
     {"when": ["done:changing"], "to": 3, "title": "The twin has learned to strike with you", "says": "Whenever you strike, he strikes at the same moment, wherever he stands.",
      "news": {"kicker": "THE ASHVINS' GIFT HAS GROWN", "button": "s_attack", "does": "The twin strikes with you", "how": "Send him to his place first. When you strike, he strikes at the same moment.", "first": "twin_strike"}}],
     hints=[

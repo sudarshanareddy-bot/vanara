@@ -269,7 +269,7 @@ func _struck_down() -> void:
 		return
 	lv.ground_impact(p, 1.2)
 	SliceBits.of(lv).wave(p + Vector3(0, 0.15, 0), 6.0, Color(2.4, 1.7, 0.6), 0.6, true, 1.4)
-	lv.kick(0.5, "slam")
+	lv.kick(0.5, "finish")
 	_flare = 0.6
 	lv.gifts.storm(lv.hero, 6.5, 70.0)
 	dived.emit(p)
@@ -285,7 +285,7 @@ func bounce(up := 9.0, from := Vector3.INF) -> void:
 	_unfold(lv.hero.mover)
 	_rise = up
 	lv.hitstop(0.16)
-	lv.kick(0.6, "slam")
+	lv.kick(0.6, "finish")
 
 
 func height_fallen() -> float:

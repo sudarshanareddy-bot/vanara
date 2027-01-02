@@ -51,6 +51,8 @@ var _boss_rest := {} ## power -> seconds until a boss can be opened by it again
 var _spread := 0.0
 var bolt_held := SliceCaughtBolt.new() ## Indra, third step: the lightning in his mace
 var _catch := false ## he points at himself: the mace shall catch it
+var _twin_key := -1.0 ## how long the button has been held while the twin stands: a tap changes places, held he is sent anew
+var _anew := false ## with the pad: he chooses a new place for the twin who stands already
 var _hold_key := 0.0 ## how long the button has been held since the aiming began
 var lifts := false ## the wind carries him wherever he is in the air, not only over a broken bridge (extras/wind.gd)
 
@@ -93,7 +95,7 @@ func aiming() -> bool:
 func span() -> float:
 	if ways.has(now()):
 		return ways[now()].own_span()
-	return 0.0 if now() == "garuda" or now() == "ashvins" and is_instance_valid(twin) else REACH.get(now(), 0.0)
+	return 0.0 if now() == "garuda" or now() == "ashvins" and is_instance_valid(twin) and not _anew else REACH.get(now(), 0.0)
 
 
 func _ready_to(_h: SliceHero) -> bool:
@@ -111,6 +113,33 @@ func _show_aim() -> void:
 
 func _hide_aim() -> void:
 	stop_aim()
+
+
+## From his second step on the twin who stands somewhere can be sent to another place: the button held.
+func sends_anew() -> bool:
+	return now() == "ashvins" and is_instance_valid(twin) and not silent and not (lv.plan.d.grown.has("ashvins") and grown("ashvins") < 2)
+
+
+func _twin_button(h: SliceHero, dt: float) -> void:
+	_twin_key += dt / maxf(Engine.time_scale, 0.01)
+	if not sends_anew(): # he went while the button was down
+		_twin_key = -1.0
+	elif not Input.is_action_pressed("s_gift"):
+		_twin_key = -1.0
+		use(h)
+	elif _twin_key > 0.28:
+		_twin_key = -1.0
+		choose_aim()
+
+
+func _pad_start() -> void:
+	_anew = sends_anew()
+	super._pad_start()
+
+
+func _pad_stop() -> void:
+	_anew = false
+	super._pad_stop()
 
 
 func _pad_buttons(h: SliceHero, dt: float) -> void:
@@ -191,9 +220,14 @@ func buttons(h: SliceHero, dt: float) -> void:
 	if aim.on:
 		_aim_buttons(h, dt)
 		return
+	if _twin_key >= 0.0:
+		_twin_button(h, dt)
+		return
 	if not Input.is_action_just_pressed("s_gift"):
 		return
-	if now() == "garuda" or now() == "ashvins" and is_instance_valid(twin):
+	if sends_anew():
+		_twin_key = 0.0
+	elif now() == "garuda" or now() == "ashvins" and is_instance_valid(twin):
 		use(h) # at once: up into the air, or change places
 	elif _over_bridge(h):
 		super.use(h)
@@ -291,7 +325,7 @@ func use(h: SliceHero) -> bool:
 		return false
 	if id == "garuda":
 		return super.use(h)
-	if id == "ashvins" and is_instance_valid(twin):
+	if id == "ashvins" and is_instance_valid(twin) and not _anew:
 		if lv.plan.d.grown.has("ashvins") and grown("ashvins") < 2: # his first step: he stands and holds. Called again, he comes back
 			_drop_twin()
 			wait.ashvins = 0.0
@@ -848,6 +882,9 @@ func _show_ashvins(_h: SliceHero) -> void:
 
 
 func _cast_ashvins(h: SliceHero) -> bool:
+	if is_instance_valid(twin): # sent anew: the one who stands there goes, he steps out of Angada again
+		_drop_twin()
+		twin = null
 	_use_ashvins(h, aim.dir)
 	_twin_t = TWIN_SECS
 	_twin_goal = aim.spot
@@ -862,7 +899,7 @@ func _cast_ashvins(h: SliceHero) -> bool:
 func label() -> String:
 	if now() != "ashvins" or not is_instance_valid(twin):
 		return ""
-	return "Call him back" if lv.plan.d.grown.has("ashvins") and grown("ashvins") < 2 else "Change places"
+	return "Call him back" if lv.plan.d.grown.has("ashvins") and grown("ashvins") < 2 else "Change places.  Hold: send him again"
 
 
 func _change_places(h: SliceHero) -> void:

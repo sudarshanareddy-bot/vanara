@@ -287,7 +287,7 @@ func _watch_him() -> void:
 			print("    JUMP in %s: life made %d" % [_step_id, h.max_hp])
 		life = h.max_hp
 		for x in lv.demons: # placed and never woken: he cannot be seen nor struck
-			if is_instance_valid(x) and not x.dead and x.state == "dormant" and x.group != "boss" and lv.mode == "play":
+			if is_instance_valid(x) and not x.dead and x.state == "dormant" and x.group != "boss" and not x.has_meta("by_test") and lv.mode == "play":
 				_asleep[x] = _asleep.get(x, 0.0) + (lv.elapsed - _tick_at)
 				if _asleep[x] > 10.0 and _asleep[x] < 9000.0:
 					_asleep[x] = 9999.0

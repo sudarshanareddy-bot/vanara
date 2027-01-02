@@ -105,7 +105,7 @@ func col(id := now()) -> Color:
 ## then changes places, and strikes with him only at the end.
 func does(id: String) -> String:
 	if id == "ashvins" and lv.plan.d.grown.has("ashvins") and grown(id) < 3:
-		return "A golden twin stands here. Again: " + ("call him back" if grown(id) < 2 else "change places")
+		return "A golden twin stands here. Again: " + ("call him back" if grown(id) < 2 else "change places. Hold: send him to a new place")
 	return str(book()[id].does)
 
 
@@ -221,7 +221,7 @@ func _pad_buttons(h: SliceHero, dt: float) -> void:
 			_pad_cast(h)
 		return
 	if Input.is_action_just_pressed("s_gift"):
-		if have.size() == 1 and span() <= 0.0 or have.size() == 1 and not _ready_to(h):
+		if have.size() == 1 and span() <= 0.0 and not sends_anew() or have.size() == 1 and not _ready_to(h):
 			use(h) # nothing to aim, or it says itself why it cannot be
 			return
 		_pad_t = 0.0
@@ -234,6 +234,11 @@ func _pad_buttons(h: SliceHero, dt: float) -> void:
 	elif _pad_t > TAP or Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down").length() > 0.35:
 		_pad_t = -1.0
 		_pad_start()
+
+
+## A power that stands already and can be sent to another place with the button held (powers.gd).
+func sends_anew() -> bool:
+	return false
 
 
 func _pad_start() -> void:
@@ -867,7 +872,7 @@ func storm(h: SliceHero, r: float, dmg: float) -> int:
 	for d: SliceDemon in hit:
 		_blow(d, dmg, h.position, 3.4, "down", 60.0)
 	if not hit.is_empty():
-		lv.kick(0.35, "slam")
+		lv.kick(0.35, "finish")
 		lv.hitstop(0.08)
 	return hit.size()
 
