@@ -167,6 +167,8 @@ func _campfire(at: Vector3, size := 0.55) -> void:
 			if l is FlickerLight:
 				l.base_energy *= 2.2
 				l.omni_range *= 1.7
+				if size < 1.2: # wide lights with shadows cost the road fight a fifth of its speed
+					l.set_meta("no_shade", true)
 				break
 	SliceFx.stain(lv, at, 2.6, true)
 	lv.world.add_box(Vector2(at.x, at.z), Vector2(0.4, 0.4), 0.0, at.y - 0.3, at.y + 0.35)

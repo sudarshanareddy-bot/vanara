@@ -339,7 +339,7 @@ func _shade_fires(p: Vector3) -> void:
 				near.append([far - l.omni_range * 0.5 - (1.5 if l.shadow_enabled else 0.0), l]) # a great fire first, and no changing to and fro
 	near.sort_custom(func(a, b): return a[0] < b[0])
 	for i in mini(casters, near.size()):
-		near[i][1].shade = true
+		near[i][1].shade = not near[i][1].has_meta("no_shade") # two of three bonfires only shine: the great one throws the shadows
 
 
 ## Everything he wears and holds, once.
