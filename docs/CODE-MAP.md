@@ -732,7 +732,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `trial_film.gd` 19: TEST COPY ONLY: films the new Angada through the real buttons, by the game's camera and close by at once.
 - `trial_tests.gd` 4: Measures how hard ordinary fights are: a robot of middling skill meets three camps, on every difficulty.
 - `trunk_tests.gd` 2: No tree is climbed: he runs and jumps at every trunk from all sides, and his hands never take hold there.
-- `twin_tests.gd` 27: The Hall of Two Doors, solved with the real power and the real buttons (part=twin level=rw_two_doors), and ...
+- `twin_tests.gd` 28: The Hall of Two Doors, solved with the real power and the real buttons (part=twin level=rw_two_doors), and ...
 - `ui_shots.gd` 12: Pictures of every screen, sign and hint, as the player sees them.
 - `ui_tests.gd` 20: Checks the menus, the buttons and the lessons through real key, mouse and pad events: -- --slice-tests part=ui
 - `veil_tests.gd` 1: part=veil: the window that opens in walls before Angada (slice/veil.gd).
