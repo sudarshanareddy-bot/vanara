@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Two levels, second round, small build 0.60.0, 2 January (branch `claude/project-thread-a5sqw4`)
+Found in the pictures of 0.59.0. Reddy: "Keep refining".
+- SHADOWS: the land no longer shades itself (a copy 0.3 m deeper throws its shadow: `level.gd` `_lay_tile`), so the sun's shadow can begin at the sole without covering the ground with fine stripes. A soft dark mark under every sole that touches the ground (`anim/soles.gd` `_press`, `sole_mark.gdshader`). All levels.
+- GREEN: the three files of these two levels have their own words in `lands.json`, between summer and monsoon.
+- NIGHT: the fight on the burning road stays in the last of the night, with three great bonfires (`fires` takes a third number, the size). In the dark Angada's own light comes from the side of the picture, low and warm, and fire and moon draw a line round him (`weather.gd` `_his_line`, "line", "fire"). Ash lies in drifts (`ground.gdshader`).
+- Home picture: new Angada at the Hall of Two Doors. The bird's hand that wasn't there no longer writes an error. Two fights of the Hall have truer names.
+
 ## Two levels polished, small build 0.59.0, 2 January (branch `claude/project-thread-a5sqw4`)
 Reddy: "Make a build with just 1 or 2 levels ... Refine them based on the feedback I've given you so far". The levels: Fire in the Sacred Grove, The Hall of Two Doors.
 - `slice/small_build.json` names the levels of a small build; delete it for the whole game (or start with `whole`). Playground and level builder stay in.
