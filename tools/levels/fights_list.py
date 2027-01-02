@@ -116,10 +116,10 @@ LEVELS = {
     },
     "rw_two_doors": {
         "steps": [
-            fight("wheel_men", "They Heard the Wheels", "Drive the robbers out of the first court", (0, 38), "galleries",
+            fight("wheel_men", "They Heard the Wheels", "Drive the robbers off the temple road", (0, 38), "galleries",
                   [g("captain", 1, 42, 180), g("warrior", -3, 41, 180), g("scout", 4, 39, 180), g("shield", -1, 44, 180), g("archer", 4, 46, 180)], r=8, entry=[0, 30], late=True, awake=True,
                   more=[[2, [["warrior", -3, 46], ["stalker", 3, 46], ["scout", 0, 47]], "Three more come down the temple road!", 0.25], [1, [["brute", 0, 47], ["warrior", -3, 46], ["scout", 4, 45]], "They send the strongest one!", 0.25]]),
-            fight("bell_men", "The Robbers of the Second Court", "Drive the robbers out of the second court", (0, 88), "guards",
+            fight("bell_men", "The Robbers Who Heard the Gongs", "Drive off the robbers who come down the road", (0, 88), "guards",
                   [g("brute", 0, 92, 180), g("warrior", -4, 90, 180), g("warrior", 4, 90, 180), g("scout", -6, 94, 180), g("archer", 5, 96, 180)], r=9, entry=[-3, 91], late=True, awake=True,
                   more=[[2, [["captain", 0, 98], ["shield", -4, 98], ["scout", 4, 98]], "Their leader brings the men from the great door!", 0.25], [1, [["stalker", -4, 98], ["stalker", 4, 98], ["warrior", 0, 99]], "The last ones jump down from the gallery!", 0.25]]),
             fight("bar_men", "The Camp on the Temple Road", "Defeat the leader who has the key of the second court", (-9, 70), "changing",
