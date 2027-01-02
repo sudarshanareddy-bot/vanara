@@ -32,7 +32,62 @@ static func give(a: SliceActor, d: SliceDrawn) -> void:
 		a.skel.move_child(s, last.get_index())
 
 
+## Where a sole touches the ground it is dark: two soft marks that come and go with the feet.
+var _marks: Array[MeshInstance3D] = []
+static var _mark: PlaneMesh
+
+
+func _press() -> void:
+	var near := who.is_visible_in_tree() and not who.dead and who.global_position.distance_to(drawn.lv.hero.global_position) < 24.0
+	if _marks.is_empty():
+		if not near:
+			return
+		if _mark == null:
+			_mark = PlaneMesh.new()
+			var skin := ShaderMaterial.new()
+			skin.shader = load("res://slice/sole_mark.gdshader")
+			_mark.material = skin
+			_mark.size = Vector2(0.34, 0.54)
+		for i in 2:
+			var m := MeshInstance3D.new()
+			m.mesh = _mark
+			m.top_level = true
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			m.set_meta("dressed", true)
+			who.add_child(m)
+			_marks.append(m)
+	var sk := get_skeleton()
+	var out := sk.global_transform
+	var size := out.basis.y.length()
+	for i in 2:
+		var m := _marks[i]
+		m.visible = near
+		if not near:
+			continue
+		var s_: String = ["L", "R"][i]
+		var ankle := out * sk.get_bone_global_pose(sk.find_bone("DEF-foot." + s_)).origin
+		var toe := out * sk.get_bone_global_pose(sk.find_bone("DEF-toe." + s_)).origin
+		var way := (toe - ankle) * Vector3(1, 0, 1)
+		var mid := ankle.lerp(toe, 0.75)
+		var y := drawn.top(mid.x, mid.z, who.global_position.y)
+		var high := minf(ankle.y - 0.085 * size, toe.y - 0.02 * size) - y
+		var much := 0.0 if y == INF or way.length() < 0.02 else 1.0 - smoothstep(0.02, 0.16, high / size)
+		m.visible = much > 0.02
+		if not m.visible:
+			continue
+		var b := Basis.looking_at(way.normalized(), Vector3.UP) * Basis(Vector3.RIGHT, _tip[i] * _w)
+		m.global_transform = Transform3D(b.scaled_local(Vector3.ONE * size), Vector3(mid.x, y + 0.01, mid.z))
+		m.set_instance_shader_parameter("press", much)
+
+
 func _process_modification_with_delta(dt: float) -> void:
+	if get_skeleton() == null or not is_instance_valid(who) or not who.is_inside_tree() or not is_instance_valid(drawn):
+		return
+	_set_down(dt)
+	_press()
+
+
+func _set_down(dt: float) -> void:
 	var sk := get_skeleton()
 	if sk == null or not is_instance_valid(who) or not who.is_inside_tree() or not is_instance_valid(drawn):
 		return

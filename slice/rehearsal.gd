@@ -121,7 +121,7 @@ func _make() -> void:
 		add_child(v)
 		v.setup(_bodies[who][0], Color(_bodies[who][1]))
 	for c in get_children(): # a thing in a hand is another look than the same thing lying about
-		if c is SliceVanara and c.skel and not _holds.is_empty():
+		if c is SliceVanara and c.skel and not _holds.is_empty() and c.skel.find_bone("DEF-hand.R") >= 0: # a bird has no hand
 			for what: String in _holds:
 				if what == "bow!":
 					SliceRakshasa.give(c.skel, "bow", "L", 1.0)

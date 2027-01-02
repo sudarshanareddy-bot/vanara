@@ -399,8 +399,8 @@ func _build_environment() -> void:
 	_sun_shadows(sun)
 	sun.light_volumetric_fog_energy = 0.9 # beams between the leaves
 	sun.shadow_blur = 1.3
-	sun.shadow_bias = 0.04 # the shadow begins at the sole: with the usual numbers everybody seemed to float
-	sun.shadow_normal_bias = 0.9
+	sun.shadow_bias = 0.02 # near the sole; the last finger's breadth is filled by the marks of anim/soles.gd
+	sun.shadow_normal_bias = 0.45
 	add_child(sun)
 	# rakshasa smoke hangs only over the corrupted clearings
 	for c in plan.burnt:
@@ -488,6 +488,14 @@ func _build_ground() -> void:
 			_ground_tile(i0, j0, mini(TILE, world.wide - i0), mini(TILE, world.deep - j0), mat)
 			j0 += TILE
 		i0 += TILE
+
+
+static var _shade: StandardMaterial3D
+
+static func _shade_only() -> StandardMaterial3D:
+	if _shade == null:
+		_shade = StandardMaterial3D.new()
+	return _shade
 
 
 static var _ready_trees := {} ## a kind of land -> its trees, for the level builder
@@ -609,6 +617,13 @@ func _lay_tile(i0: int, j0: int, mesh: ArrayMesh, mat: Material) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # land that shades itself is covered with fine stripes
+	var under := MeshInstance3D.new() # its shadow comes from the same land, lying a little deeper
+	under.mesh = mi.mesh
+	under.material_override = _shade_only()
+	under.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	under.position.y = -0.3
+	mi.add_child(under)
 	add_child(mi)
 	tiles[Vector2i(i0, j0)] = mi
 
