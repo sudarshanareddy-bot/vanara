@@ -24,7 +24,7 @@ const MANY := {
 	"ghoul": {"hp": [22.0, 32.0], "dmg": [3.0, 4.5]}, "archer": {"hp": [28.0, 38.0], "dmg": [5.0, 7.5]}, "spy": {"hp": [28.0, 38.0], "dmg": [5.0, 7.5]},
 }
 const QUICK := 0.7 ## how long an ordinary one draws back, as a share of his kind's windup
-const BAND := [5.0, 8.0] ## so many stand in a fight, first and last chapter; fellows() fills it up
+const BAND := [7.0, 8.0] ## so many stand in a fight, first and last chapter; fellows() fills it up
 static var two_kinds := true ## false: everybody is dangerous (the checks of the parry use it)
 
 
@@ -46,7 +46,7 @@ static func turn(d: SliceDemon) -> bool:
 		return great < d.level.at_once(d.group)
 	if d.grave:
 		return great == 0
-	return small + great < (2 if great > 0 else d.level.at_once(d.group))
+	return small + great < (d.level.at_once(d.group) - int(SliceDifficulty.level > 0) if great > 0 else d.level.at_once(d.group))
 
 
 ## Who else comes, so that a fight has its numbers: [[kind, place], ...] for these [kind, place] of a file.
@@ -99,7 +99,17 @@ static func at_once(lv: SliceLevel, g: String) -> int:
 	var n := 2 + int(tier(lv) >= 0.5)
 	if led(lv, g):
 		n += 1
-	return clampi(n + [-1, 0, 1][SliceDifficulty.level], 2, 3)
+	var crowd: Array = SliceDifficulty.KINDS[SliceDifficulty.level].crowd
+	return clampi(n + [-1, 0, 1][SliceDifficulty.level], crowd[0], crowd[1])
+
+
+## How much harder an ordinary one strikes ("many_hurts"), and how much more he takes ("many_endure"), than MANY says.
+## Asked at every blow, so a change of the difficulty holds at once. The playground stays as Reddy likes it.
+static func more(d: SliceDemon, what: String) -> float:
+	if d.level.playground or d.grave or not two_kinds or d.look.has("friend"):
+		return 1.0
+	var ends: Array = SliceDifficulty.KINDS[SliceDifficulty.level][what]
+	return lerpf(ends[0], ends[1], tier(d.level))
 
 
 ## Two blows never begin in the same moment: each can be read, and parried, for itself.
@@ -140,15 +150,24 @@ static func strengthen(d: SliceDemon) -> void:
 	d.hp = d.max_hp
 
 
+## Thrown off his feet, he is not thrown again for so many seconds. A dangerous one stands firm for longer: who only hammers
+## the button would otherwise throw him out of every blow (measured 1 Jan: a captain landed none of twelve).
+static func footing(d: SliceDemon) -> float:
+	return 1.0 if not d.grave or d.look.has("friend") else [1.0, 4.5, 6.0][SliceDifficulty.level]
+
+
 ## How fast he is ready again.
 static func pause(d: SliceDemon) -> float:
-	return lerpf(0.7, 0.6, tier(d.level)) * (0.75 if led(d.level, d.group) and d.kind != "captain" else 1.0)
+	return lerpf(0.7, 0.6, tier(d.level)) * (0.75 if led(d.level, d.group) and d.kind != "captain" else 1.0) * (1.0 if d.grave or not two_kinds else float(SliceDifficulty.KINDS[SliceDifficulty.level].rest))
 
 
 ## Once his weapon is on its way a light blow does not stop him: that wants a parry, a step
-## aside or a heavy blow. On Easy it does.
+## aside or a heavy blow. On Easy it does. An ordinary one is stopped for longer ("carries").
 static func steady(d: SliceDemon) -> bool:
-	return d.grave and SliceDifficulty.level > 0 and (d.state == "strike" or d.st_t > d._windup() * 0.4)
+	if not d.grave:
+		var from: float = SliceDifficulty.KINDS[SliceDifficulty.level].carries
+		return two_kinds and from < 1.0 and (d.state == "strike" or d.st_t > d._windup() * from)
+	return SliceDifficulty.level > 0 and (d.state == "strike" or d.st_t > d._windup() * (0.4 if not two_kinds or d.look.has("friend") else 0.15))
 
 
 # ------------------------------------------------------------------ shield

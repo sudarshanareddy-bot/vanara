@@ -4,11 +4,17 @@ extends RefCounted
 ##   timing  where "Parry timing" goes when this difficulty is chosen (TIMING below); the player may move it afterwards
 ##   block   what is left of a blow while he holds the button
 ##   hurts   how hard they hit him;  endure  how much they take
+## Ordinary enemies only (SliceRanks.MANY), on top of that, at the first and the last chapter:
+##   many_hurts, many_endure  the same two; on Normal he falls to three or four light blows, or one or two heavy ones
+##   crowd    how many of them may strike at once: [least, most]
+##   rest     how long one waits between two blows, as a share of what he waits on Easy
+##   carries  share of his windup after which a light blow no longer stops him (1: it always does)
+## Measured with the robots of part=trial: who only hammers the button must get into trouble on Normal, never on Easy.
 
 const KINDS := [
-	{"name": "Easy", "timing": 1, "block": 0.1, "hurts": 0.6, "endure": 0.8},
-	{"name": "Normal", "timing": 5, "block": 0.25, "hurts": 1.0, "endure": 1.0}, # Reddy's own number goes here
-	{"name": "Hard", "timing": 7, "block": 0.5, "hurts": 1.4, "endure": 1.3},
+	{"name": "Easy", "timing": 1, "block": 0.1, "hurts": 0.6, "endure": 0.8, "many_hurts": [1.0, 1.0], "many_endure": [1.0, 1.0], "crowd": [2, 3], "rest": 1.0, "carries": 1.0},
+	{"name": "Normal", "timing": 5, "block": 0.25, "hurts": 1.0, "endure": 1.0, "many_hurts": [2.4, 1.9], "many_endure": [1.7, 1.2], "crowd": [3, 4], "rest": 0.6, "carries": 0.45}, # Reddy's own number goes here
+	{"name": "Hard", "timing": 7, "block": 0.5, "hurts": 1.4, "endure": 1.3, "many_hurts": [2.4, 1.9], "many_endure": [1.7, 1.2], "crowd": [3, 4], "rest": 0.6, "carries": 0.3},
 ]
 
 ## "Parry timing", 1 (easy) to 10 (very hard). 3 is what Normal was until 31 December.
